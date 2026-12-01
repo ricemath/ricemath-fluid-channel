@@ -10,9 +10,12 @@ use ricemath_fluid_channel::{
 };
 
 let culvert = Culvert {
-    barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 }, // m
-    length: 8.0, // m
-    n: 0.013, // illustrative caller-supplied Manning roughness, SI convention
+    barrel: Barrel::Box {
+        span: 2.0_f64,
+        rise: 2.0,
+    }, // m
+    length: 8.0,        // m
+    n: 0.013,           // illustrative caller-supplied Manning roughness, SI convention
     entrance_loss: 0.5, // illustrative dimensionless coefficient
 };
 let (q, k, g, outlet_depth, slope) = (4.0, 1.0, 10.0, 2.0, 0.001); // SI
@@ -31,7 +34,9 @@ Use consistent units. All numeric inputs must be finite; coefficients are caller
 |---|---|---|
 | Circular `diameter`; box `span`, `rise` | m | > 0 |
 | `length`, `outlet_depth` | m | ≥ 0; outlet depth above outlet invert |
-| `n`, `k`, `g` | SI roughness convention, unit factor, m/s² | > 0 |
+| `n` | s/m⅓ with SI `k = 1` | > 0 |
+| `k` | dimensionless unit factor | > 0 |
+| `g` | m/s² | > 0 |
 | `entrance_loss` | dimensionless | ≥ 0 |
 | `discharge` | m³/s | ≥ 0 |
 | Bed `slope` | dimensionless | Any finite value; positive downhill |

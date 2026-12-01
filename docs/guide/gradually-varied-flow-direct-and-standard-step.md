@@ -29,7 +29,9 @@ All numeric inputs must be finite; use consistent units and caller-supplied Mann
 | Section widths, diameter; depth(s) | m | > 0; circular depth ≤ diameter |
 | Section side slope | horizontal/vertical | Trapezoid ≥ 0; triangle > 0 |
 | `discharge` | m³/s | ≥ 0 for slopes; > 0 for steps |
-| `n`, `k`, `g` | SI roughness convention, unit factor, m/s² | > 0; g used for GVF and steps |
+| `n` | s/m⅓ with SI `k = 1` | > 0 |
+| `k` | dimensionless unit factor | > 0 |
+| `g` | m/s² | > 0; used for GVF and steps |
 | Bed `slope` | dimensionless | Any finite value; unused by friction slope |
 | `steps` | count | ≥ 1 for direct step |
 | `dx` | m | > 0 upstream if subcritical; < 0 downstream if supercritical |

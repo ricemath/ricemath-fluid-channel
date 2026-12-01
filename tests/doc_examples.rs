@@ -264,7 +264,8 @@ fn readme_task_groups_have_indexed_guides() {
         .and_then(|s| s.split("## Install").next())
         .expect("README tasks");
     let mut count = 0;
-    for target in tasks.split("](docs/guide/").skip(1) {
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let target = line.split_once("](docs/guide/").expect("task guide link").1;
         let page = target.split(')').next().expect("guide target");
         assert!(
             root.join("docs/guide").join(page).is_file(),
@@ -289,8 +290,8 @@ fn readme_and_guide_links_resolve_and_rust_blocks_run() {
     }
     let source = include_str!("doc_examples.rs");
     for page in pages {
-        let text = std::fs::read_to_string(&page).expect("documentation page");
-        for link in text.split("](").skip(1) {
+        let document = std::fs::read_to_string(&page).expect("documentation page");
+        for link in document.split("](").skip(1) {
             let target = link.split(')').next().expect("link target");
             assert!(!target.contains("://"), "external link: {target}");
             let file = target.split('#').next().expect("file target");
@@ -305,7 +306,7 @@ fn readme_and_guide_links_resolve_and_rust_blocks_run() {
                 "link leaves repository: {target}"
             );
         }
-        for (i, block) in text.split("```rust\n").skip(1).enumerate() {
+        for (i, block) in document.split("```rust\n").skip(1).enumerate() {
             let body = block.split_once("```").expect("closed Rust block").0;
             let indented = body
                 .lines()
