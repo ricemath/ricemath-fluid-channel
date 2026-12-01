@@ -1,7 +1,6 @@
 # Compute channel area, wetted perimeter, and hydraulic radius
 
-Compute open-channel flow area (m²), wetted perimeter (m), top width (m), hydraulic radius (m), and centroid depth (m) for rectangles, symmetric trapezoids, triangles, and part-full circles.
-Use `Section` with one consistent unit system; the crate does not convert units.
+Compute open-channel flow area (m²), wetted perimeter (m), top width (m), hydraulic radius (m), and centroid depth (m) for rectangles, symmetric trapezoids, triangles, and part-full circles. Use `Section` with one consistent unit system; the crate does not convert units.
 
 ## Compute geometry at a flow depth
 
