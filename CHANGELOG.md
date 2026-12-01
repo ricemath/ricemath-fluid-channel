@@ -1,13 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded from the ricemath-fluid-particles seed (gate, rules, licences) with lint
-  standard v1.
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, `Section`
-  (rectangle, trapezoid, triangle, circle) and the private bracketing solver.
-- `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius`, `centroid_depth`,
-  `froude_number` and `critical_depth`, with unit tests and the replay of every fixture row (f64
-  and f32).
-- Stub modules and specs for the other 20 functions; fixtures for all of them with an mpmath oracle,
-  an independent mpmath route and numpy or scipy values; fixture, spec and lint checks in the gate.
+- Public types: sealed `Float` trait (`f32`, `f64`, `libm`), `Error`, `Section`
+  (rectangle, symmetric trapezoid, triangle, part-full circle), `Barrel` (circle, box) and `Culvert`.
+- Geometry and critical flow: `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius`,
+  `centroid_depth`, `froude_number`, `critical_depth`.
+- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`,
+  `chezy_normal_depth`; constants `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and
+  `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`.
+- Energy and momentum: `specific_energy`, `alternate_depth`, `specific_force`, `sequent_depth`,
+  `jump_head_loss`.
+- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `standard_step_depth`.
+- Weirs: `rectangular_weir_discharge`, `v_notch_weir_discharge`, `broad_crested_weir_discharge`,
+  `rectangular_weir_head`, with caller coefficients.
+- Culvert outlet control with a full barrel: `culvert_full_flow_loss`,
+  `culvert_outlet_control_headwater`. No inlet-control equations or coefficient tables.
+- All 27 functions and culvert types are re-exported at the crate root; `VERSION` reports the version.
+- [`docs/validation-report.json`](docs/validation-report.json) records fixture replay counts and
+  largest route O errors for every function in `f64` and `f32`. The gate compares regenerated output.
+  Validation includes mpmath at 100 digits, numpy/scipy and properties, including error and edge cases.
+- `no_std` without the default `std` feature, no allocation, no unsafe code, `libm` as the only
+  dependency, lint standard v1. Publication remains disabled until the owner's first publish.
