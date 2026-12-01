@@ -19,6 +19,19 @@
 //! holds the description of the functions that a row writes; functions are called by their
 //! module path, for example `ricemath_fluid_channel::critical::critical_depth`.
 //!
+//! Root imports are available for every flow calculation and culvert type:
+//!
+//! ```
+//! use ricemath_fluid_channel::{
+//!     manning_discharge, critical_slope, normal_depth, chezy_normal_depth,
+//!     specific_energy, alternate_depth, sequent_depth, jump_head_loss, gvf_slope,
+//!     direct_step_length, standard_step_depth, v_notch_weir_discharge,
+//!     rectangular_weir_head, Barrel, Culvert, culvert_outlet_control_headwater,
+//!     MANNING_MAX_DISCHARGE_DEPTH_RATIO,
+//! };
+//! assert!(MANNING_MAX_DISCHARGE_DEPTH_RATIO > 0.9);
+//! ```
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
