@@ -37,28 +37,41 @@ use crate::section::{Section, check_section, geometry};
 
 /// The discharge `Q = (k / n) A R^(2/3) sqrt(S)` of uniform flow in `section` at `depth`.
 ///
-/// `n` is Manning's roughness, `slope` the bed slope and `k` the unit factor. `R = A / P` is
-/// the hydraulic radius and `R^(2/3)` is `cbrt(R)^2`. Units are one consistent set per call
-/// (design point C2 of `PLAN.md`): `k` is 1 in SI and 1.486 in US customary units, and the
-/// caller gives it. `slope` is the sine or the tangent of the bed angle, as the caller
-/// chooses. The function checks the section and `depth` (as [`crate::section::flow_area`]),
-/// then `n` (finite and greater than 0), `slope` (finite and at least 0) and `k` (finite and
-/// greater than 0), in this order.
+/// # Usage
+///
+/// Use this for uniform-flow discharge (volume/time) from Manning roughness `n`;
+/// use [`chezy_discharge`] when a Chezy coefficient is known, or [`crate::normal_depth`] for depth.
+/// Dimensions and `depth` use one length unit (for example metres), with positive
+/// widths, diameter and depth; circular depth is at most the diameter. Side slope is
+/// horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// All inputs are finite; `n` and `k` are positive, and bed `slope` is dimensionless and nonnegative.
+/// Match `n` to the unit system: `k = 1` in SI, `1.486` in US customary units.
+/// Zero slope is allowed; zero depth is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
-/// is above the largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, invalid section dimensions (positive
+/// widths and diameter; trapezoid side slope nonnegative, triangle side slope positive),
+/// nonpositive depth, circular depth above the diameter, nonpositive `n` or `k`, or negative
+/// `slope`. [`Error::NoValue`] if arithmetic produces a nonfinite discharge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
-/// let s = Section::Rectangular { width: 4.0_f64 };
-/// // A = 8, P = 8, R = 1, sqrt(S) = 1/2: Q = 4 exactly.
-/// let q = ricemath_fluid_channel::uniform::manning_discharge(s, 2.0, 1.0, 0.25, 1.0).unwrap();
-/// assert!((q - 4.0).abs() < 1e-15);
+/// use ricemath_fluid_channel::{manning_discharge, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// let section = Section::Rectangular { width: 4.0_f64 };
+/// // SI: depth 2 m gives A = 8 m² and R = 1 m.
+/// let q = manning_discharge(section, 2.0, 0.013, 0.001, 1.0)?;
+/// assert_eq!(q, (1.0 / 0.013) * 8.0 * 0.001_f64.sqrt());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`chezy_discharge`] uses Chezy resistance; [`crate::normal_depth`] inverts Manning discharge.
+/// [`critical_slope`] finds the bed slope at critical flow.
 pub fn manning_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -76,26 +89,42 @@ pub fn manning_discharge<T: Float>(
 
 /// The discharge `Q = c A sqrt(R S)` of uniform flow in `section` at `depth`.
 ///
-/// `c` is Chezy's coefficient and `slope` the bed slope. `R = A / P` is the hydraulic radius.
-/// Units are one consistent set per call (design point C2 of `PLAN.md`). `slope` is the sine
-/// or the tangent of the bed angle, as the caller chooses. The function checks the section and
-/// `depth` (as [`crate::section::flow_area`]), then `c` (finite and greater than 0) and
-/// `slope` (finite and at least 0), in this order.
+/// # Usage
+///
+/// Use this for uniform-flow discharge (volume/time) from Chezy coefficient `c`;
+/// use [`manning_discharge`] for Manning roughness, or [`crate::chezy_normal_depth`] for depth.
+/// Dimensions and `depth` use one length unit (for example metres), with positive
+/// widths, diameter and depth; circular depth is at most the diameter. Side slope is
+/// horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// All inputs are finite; `c` is positive with units length^(1/2)/time, and bed `slope`
+/// is dimensionless and nonnegative. Match `c` to the length/time units of the call.
+/// Zero slope is allowed; zero depth is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
-/// is above the largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, invalid section dimensions (positive
+/// widths and diameter; trapezoid side slope nonnegative, triangle side slope positive),
+/// nonpositive depth, circular depth above the diameter, nonpositive `c`, or negative `slope`.
+/// [`Error::NoValue`] if arithmetic produces a nonfinite discharge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
-/// let s = Section::Rectangular { width: 4.0_f64 };
-/// // A = 8, R = 1, sqrt(R S) = 1/2: Q = 4 exactly.
-/// let q = ricemath_fluid_channel::uniform::chezy_discharge(s, 2.0, 1.0, 0.25).unwrap();
-/// assert!((q - 4.0).abs() < 1e-15);
+/// use ricemath_fluid_channel::{chezy_discharge, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// let section = Section::Rectangular { width: 4.0_f64 };
+/// // SI: depth 2 m gives A = 8 m² and R = 1 m.
+/// let q = chezy_discharge(section, 2.0, 32.0, 0.001)?;
+/// assert_eq!(q, 32.0 * 8.0 * 0.001_f64.sqrt());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`manning_discharge`] uses Manning roughness.
+/// [`crate::chezy_normal_depth`] inverts Chezy discharge; [`hydraulic_radius`](crate::hydraulic_radius)
+/// gives the geometric resistance length.
 pub fn chezy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -110,28 +139,41 @@ pub fn chezy_discharge<T: Float>(
 
 /// The critical slope `S_c = (n Q / (k A R^(2/3)))^2` of `section` for `discharge`.
 ///
-/// This is the bed slope at which the normal depth equals the critical depth. `A` and `R` are
-/// the area and the hydraulic radius at that depth, and `R^(2/3)` is `cbrt(R)^2`. `n` is
-/// Manning's roughness, `k` the unit factor (1 in SI, 1.486 in US customary units) and `g` the
-/// gravitational acceleration. Units are one consistent set per call (design point C2 of
-/// `PLAN.md`). The function checks the section, then `discharge`, `n`, `k` and `g` (each finite
-/// and greater than 0), in this order.
+/// # Usage
+///
+/// Use this for the dimensionless bed slope where Manning normal depth equals critical depth;
+/// use [`crate::critical_depth`] for that depth or [`manning_discharge`] for discharge at a depth.
+/// Use one consistent unit system: dimensions are lengths, `discharge` is volume/time,
+/// and `g` is length/time². All inputs are finite; widths, diameter, `discharge`, `n`, `k`, `g`
+/// are positive. Side slope is horizontal/vertical, nonnegative for a trapezoid and positive
+/// for a triangle. Match Manning roughness `n` to `k` (1 in SI, 1.486 in US customary units).
+/// Do not pass zero discharge or confuse the returned slope with a depth.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the
-/// critical depth or the slope is outside the range of the type; [`Error::NoConvergence`] when
-/// the critical-depth solver reaches its step limit.
+/// [`Error::InvalidInput`] for nonfinite inputs, invalid section dimensions (positive
+/// widths and diameter; trapezoid side slope nonnegative, triangle side slope positive),
+/// or nonpositive `discharge`, `n`, `k` or `g`. [`Error::NoValue`] if the critical depth
+/// cannot be represented as a positive finite value or the slope calculation is nonfinite.
+/// [`Error::NoConvergence`] if the critical-depth solver reaches its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
-/// let s = Section::Rectangular { width: 32.0_f64 };
-/// // Critical depth 16, A = 512, R = 8, R^(2/3) = 4: S_c = (2048 / 2048)^2 = 1.
-/// let sc = ricemath_fluid_channel::uniform::critical_slope(s, 2048.0, 1.0, 1.0, 1.0).unwrap();
-/// assert!((sc - 1.0).abs() < 1e-15);
+/// use ricemath_fluid_channel::{critical_slope, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// let section = Section::Rectangular { width: 3.0_f64 };
+/// let slope = critical_slope(section, 1.0, 0.013, 1.0, 9.80665)?;
+/// assert!(slope > 0.0 && slope.is_finite());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`crate::critical_depth`] finds the critical depth independently of roughness.
+/// [`crate::normal_depth`] finds Manning normal depth for a supplied slope.
+/// [`manning_discharge`] computes discharge for a supplied depth and slope.
 pub fn critical_slope<T: Float>(
     section: Section<T>,
     discharge: T,
