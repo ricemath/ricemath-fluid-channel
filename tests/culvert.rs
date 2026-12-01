@@ -44,7 +44,10 @@ fn replay_all<T: Float>() -> [(usize, usize); 2] {
         };
         culvert_outlet_control_headwater(c, a[0], a[4], a[5], a[6], a[7])
     });
-    [(loss.rows, loss.error_rows), (headwater.rows, headwater.error_rows)]
+    [
+        (loss.rows, loss.error_rows),
+        (headwater.rows, headwater.error_rows),
+    ]
 }
 
 #[test]
@@ -75,7 +78,10 @@ fn loss_at(barrel: Barrel<f64>, length: f64, discharge: f64) -> f64 {
 fn loss_rises_with_discharge_and_length() {
     let barrels = [
         Barrel::Circular { diameter: 1.2 },
-        Barrel::Box { span: 2.0, rise: 1.5 },
+        Barrel::Box {
+            span: 2.0,
+            rise: 1.5,
+        },
     ];
     let discharges = [0.5, 1.0, 5.0];
     let lengths = [0.0, 30.0, 100.0];
@@ -84,7 +90,10 @@ fn loss_rises_with_discharge_and_length() {
             let mut previous = 0.0;
             for (i, &discharge) in discharges.iter().enumerate() {
                 let loss = loss_at(barrel, length, discharge);
-                assert!(i == 0 || loss > previous, "{barrel:?} L={length} Q={discharge}");
+                assert!(
+                    i == 0 || loss > previous,
+                    "{barrel:?} L={length} Q={discharge}"
+                );
                 previous = loss;
             }
         }
@@ -92,7 +101,10 @@ fn loss_rises_with_discharge_and_length() {
             let mut previous = 0.0;
             for (i, &length) in lengths.iter().enumerate() {
                 let loss = loss_at(barrel, length, discharge);
-                assert!(i == 0 || loss > previous, "{barrel:?} L={length} Q={discharge}");
+                assert!(
+                    i == 0 || loss > previous,
+                    "{barrel:?} L={length} Q={discharge}"
+                );
                 previous = loss;
             }
         }
@@ -138,7 +150,10 @@ fn headwater_falls_with_slope() {
     let outlet_depth = 1.0;
     for barrel in [
         Barrel::Circular { diameter: 1.2 },
-        Barrel::Box { span: 2.0, rise: 1.5 },
+        Barrel::Box {
+            span: 2.0,
+            rise: 1.5,
+        },
     ] {
         let culvert = sample(barrel, length);
         let flat = culvert_outlet_control_headwater(culvert, 1.0, 1.0, 9.80665, outlet_depth, 0.0)
@@ -146,7 +161,10 @@ fn headwater_falls_with_slope() {
         let sloped =
             culvert_outlet_control_headwater(culvert, 1.0, 1.0, 9.80665, outlet_depth, slope)
                 .unwrap();
-        assert!((flat - sloped - length * slope).abs() <= 1e-12, "{barrel:?}");
+        assert!(
+            (flat - sloped - length * slope).abs() <= 1e-12,
+            "{barrel:?}"
+        );
     }
 }
 
