@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: jump
 module: jump
-status: planned
+status: implemented
 row: HYDRAULIC-JUMP
 functions: [specific_force, sequent_depth, jump_head_loss]
 signatures: |
