@@ -60,36 +60,42 @@ pub struct Culvert<T> {
 
 /// The head loss `H = (1 + ke + 2 g n^2 L / (k^2 R^(4/3))) V^2 / (2 g)` of a full barrel.
 ///
-/// `V = Q / A` and `R = A / P` of [`Culvert::barrel`] (circle `A = pi D^2 / 4`, `P = pi D`;
-/// box `A = span * rise`, `P = 2 (span + rise)`). `ke` is [`Culvert::entrance_loss`].
+/// # Usage
 ///
-/// Units: one consistent set (for example SI: m and m^3/s, with `k = 1` and `g` in m/s^2).
-/// The result is a length in that set. `discharge` is a magnitude, finite and at least 0.
-/// `k` and `g` are finite and greater than 0. The barrel, `length`, `n` and `entrance_loss`
-/// are checked as [`Culvert`], then `discharge`, `k` and `g`, in that order.
-///
-/// A discharge of 0 gives a loss of 0. A length of 0 leaves the entrance and the exit only,
-/// `(1 + ke) V^2 / (2 g)`.
+/// Use for entrance, friction and exit head loss in a full barrel; the result is a length.
+/// Use [`culvert_outlet_control_headwater`] to include outlet depth and barrel fall.
+/// Use consistent units: barrel dimensions and length in m, discharge in m^3/s, `g` in m/s^2.
+/// All inputs must be finite: barrel dimensions, roughness `n`, `k` and `g` strictly positive;
+/// barrel length, entrance loss coefficient and discharge nonnegative.
+/// Use `k = 1` in SI, `1.486` in US customary units, with matching roughness and lengths.
+/// Do not apply this full-barrel equation to part-full flow or inlet control.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when an input is outside its domain (the name is the barrel field
-/// or the argument). [`Error::NoValue`] when the loss is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive barrel dimensions, `n`, `k`
+/// or `g`, or negative length, entrance loss coefficient or discharge.
+/// [`Error::NoValue`] if the computed head loss is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::culvert::{Barrel, Culvert};
+/// use ricemath_fluid_channel::culvert_full_flow_loss;
+/// use ricemath_fluid_channel::{Barrel, Culvert};
 /// let c = Culvert {
 ///     barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 },
 ///     length: 0.0,
-///     n: 1.0,
+///     n: 0.013,
 ///     entrance_loss: 0.0,
 /// };
-/// // A = 4, V = 1, ke = 0, L = 0, g = 1: H = V^2 / (2 g) = 0.5.
-/// let h = ricemath_fluid_channel::culvert::culvert_full_flow_loss(c, 4.0, 1.0, 1.0).unwrap();
-/// assert_eq!(h, 0.5);
+/// // A = 4, V = 1, ke = 0, L = 0, g = 10: H = V^2 / (2 g) = 0.05 m.
+/// let h = culvert_full_flow_loss(c, 4.0, 1.0, 10.0).unwrap();
+/// assert_eq!(h, 0.05);
 /// ```
+///
+/// # See also
+///
+/// - [`culvert_outlet_control_headwater`](crate::culvert_outlet_control_headwater): include outlet depth and barrel fall.
+/// - [`friction_slope`](crate::friction_slope): compute open-channel Manning friction.
 pub fn culvert_full_flow_loss<T: Float>(
     culvert: Culvert<T>,
     discharge: T,
@@ -105,36 +111,46 @@ pub fn culvert_full_flow_loss<T: Float>(
 
 /// The outlet-control headwater `HW = outlet_depth + H - L S` above the inlet invert.
 ///
-/// `H` is [`culvert_full_flow_loss`] of the same barrel, discharge, `k` and `g`. `S` is
-/// `slope` (rise over run), positive when the barrel falls in the direction of the flow.
-/// `HW` may be below 0; this release has no inlet-control comparison.
+/// # Usage
 ///
-/// Units are the same consistent set as [`culvert_full_flow_loss`]. `outlet_depth` is a
-/// depth at the outlet, finite and at least 0. `slope` is finite and may be negative.
-/// Checks are those of [`culvert_full_flow_loss`], then `outlet_depth`, then `slope`.
+/// Use for headwater above the inlet invert under full-barrel outlet control; the result is a length.
+/// Use [`culvert_full_flow_loss`] when only the loss is needed.
+/// Use consistent units: barrel dimensions and length in m, discharge in m^3/s, `g` in m/s^2.
+/// All inputs must be finite: barrel dimensions, roughness `n`, `k` and `g` strictly positive;
+/// barrel length, entrance loss coefficient and discharge nonnegative.
+/// Use `k = 1` in SI, `1.486` in US customary units, with matching roughness and lengths.
+/// Outlet depth must be finite and nonnegative; dimensionless bed slope must be finite.
+/// Slope is positive downhill; headwater may be negative. This does not check inlet control.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when an input is outside its domain (the name is the barrel field
-/// or the argument). [`Error::NoValue`] when the headwater is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive barrel dimensions, `n`, `k`
+/// or `g`, or negative length, entrance loss coefficient, discharge or outlet depth.
+/// [`Error::NoValue`] if the computed barrel loss or headwater is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::culvert::{Barrel, Culvert};
+/// use ricemath_fluid_channel::culvert_outlet_control_headwater;
+/// use ricemath_fluid_channel::{Barrel, Culvert};
 /// let c = Culvert {
 ///     barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 },
 ///     length: 8.0,
-///     n: 1.0,
+///     n: 0.013,
 ///     entrance_loss: 0.5,
 /// };
 /// // Q = 0 so H = 0. HW = 2 - 8 * 0.125 = 1.
-/// let hw = ricemath_fluid_channel::culvert::culvert_outlet_control_headwater(
-///     c, 0.0, 1.0, 1.0, 2.0, 0.125,
+/// let hw = culvert_outlet_control_headwater(
+///     c, 0.0, 1.0, 9.81, 2.0, 0.125,
 /// )
 /// .unwrap();
 /// assert_eq!(hw, 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`culvert_full_flow_loss`](crate::culvert_full_flow_loss): compute the loss without outlet depth or barrel fall.
+/// - [`specific_energy`](crate::specific_energy): evaluate open-channel energy above an invert.
 pub fn culvert_outlet_control_headwater<T: Float>(
     culvert: Culvert<T>,
     discharge: T,

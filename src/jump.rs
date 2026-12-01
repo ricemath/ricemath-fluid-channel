@@ -58,22 +58,34 @@ use crate::solve::{Grow, solve_monotone};
 /// Specific force `M = Q^2 / (g A) + A ybar`, where `ybar` is the centroid depth
 /// below the surface. Use consistent units; `M` has units of length cubed.
 ///
-/// Checks section dimensions, positive depth (at most the circular diameter),
-/// finite nonnegative discharge, and finite positive `g`, in that order.
+/// # Usage
+///
+/// Use the momentum function to compare possible jump depths; use [`sequent_depth`] for the other root.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2;
+/// the result is in m^3. Section dimensions must satisfy [`Section`] (side slopes horizontal/vertical).
+/// All inputs must be finite: `depth > 0`, `discharge >= 0`, `g > 0`.
+/// Circular depth must not exceed the diameter. This quantity is not a force in newtons.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
-/// when the result is not finite.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+/// depth or `g`, negative discharge, or circular depth above the diameter.
+/// [`Error::NoValue`] if the computed momentum function is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::specific_force;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 2.0_f64 };
-/// let m = ricemath_fluid_channel::jump::specific_force(s, 1.0, 0.0, 10.0).unwrap();
+/// let m = specific_force(s, 1.0, 0.0, 10.0).unwrap();
 /// assert!((m - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`sequent_depth`](crate::sequent_depth): find the other equal-momentum depth.
+/// - [`specific_energy`](crate::specific_energy): evaluate energy rather than momentum.
 pub fn specific_force<T: Float>(
     section: Section<T>,
     depth: T,
@@ -90,23 +102,38 @@ pub fn specific_force<T: Float>(
 /// The rectangle uses `4 F^2 y / (sqrt(1 + 8 F^2) + 1)`; other sections use
 /// the bracketing solver. Use consistent units; the result is a length.
 ///
-/// Checks section dimensions, positive depth (at most the circular diameter),
-/// finite positive discharge, and finite positive `g`, in that order.
+/// # Usage
+///
+/// Use to find the equal-momentum depth paired with a jump depth; the result is a length.
+/// Use [`crate::alternate_depth`] for equal energy instead of equal momentum.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge > 0`, `g > 0`.
+/// Circular depth must not exceed the diameter; a paired depth may not fit in the circle.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] if
-/// no conjugate depth fits in a circle or the result is not finite, and
-/// [`Error::NoConvergence`] if the solver reaches its step limit.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite or nonpositive depth,
+/// discharge or `g`, or circular depth above the diameter.
+/// [`Error::NoValue`] if no paired depth fits in a circle, a required value is outside the
+/// type's range, or the solver cannot bracket a root.
+/// [`Error::NoConvergence`] if the bracketing solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::sequent_depth;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 1.0_f64 };
-/// let y = ricemath_fluid_channel::jump::sequent_depth(s, 1.0, 2.0, 1.0).unwrap();
+/// let y = sequent_depth(s, 1.0, 2.0, 1.0).unwrap();
 /// assert!((y - (33.0_f64.sqrt() - 1.0) / 2.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`specific_force`](crate::specific_force): evaluate the conserved momentum function.
+/// - [`jump_head_loss`](crate::jump_head_loss): compute the energy dissipated by the jump.
+/// - [`alternate_depth`](crate::alternate_depth): find an equal-energy depth.
 pub fn sequent_depth<T: Float>(
     section: Section<T>,
     depth: T,
@@ -144,22 +171,37 @@ pub fn sequent_depth<T: Float>(
 /// The rectangle uses `(upper - lower)^3 / (4 lower upper)`.
 /// Use consistent units; the result is a nonnegative length.
 ///
-/// Checks section dimensions, positive depth (at most the circular diameter),
-/// finite positive discharge, and finite positive `g`, in that order.
+/// # Usage
+///
+/// Use to compute the energy dissipated between paired jump depths, as a nonnegative length.
+/// Use [`sequent_depth`] if only the paired depth is needed; either paired depth may be supplied here.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge > 0`, `g > 0`.
+/// Circular depth must not exceed the diameter. Do not supply an equal-energy alternate depth.
 ///
 /// # Errors
 ///
-/// Returns the errors of [`sequent_depth`], or [`Error::NoValue`] when the
-/// computed loss is not finite.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite or nonpositive depth,
+/// discharge or `g`, or circular depth above the diameter.
+/// [`Error::NoValue`] if no sequent depth fits in a circle, a required value is outside the
+/// type's range, a root cannot be bracketed, or the computed loss is nonfinite.
+/// [`Error::NoConvergence`] if the sequent-depth solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::jump_head_loss;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 1.0_f64 };
-/// let h = ricemath_fluid_channel::jump::jump_head_loss(s, 1.0, 1.0, 1.0).unwrap();
+/// let h = jump_head_loss(s, 1.0, 1.0, 1.0).unwrap();
 /// assert!(h.abs() < 1e-15); // Critical flow has zero loss.
 /// ```
+///
+/// # See also
+///
+/// - [`sequent_depth`](crate::sequent_depth): compute the paired depth.
+/// - [`specific_energy`](crate::specific_energy): evaluate energy at either depth.
 pub fn jump_head_loss<T: Float>(
     section: Section<T>,
     depth: T,
