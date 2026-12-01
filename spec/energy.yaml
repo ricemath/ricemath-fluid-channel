@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: energy
 module: energy
-status: planned
+status: implemented
 row: SPECIFIC-ENERGY
 functions: [specific_energy, alternate_depth]
 signatures: |
