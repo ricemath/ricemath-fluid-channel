@@ -30,7 +30,6 @@ Use consistent units. All numeric inputs must be finite.
 | `depth` | m above invert | > 0; ≤ circular diameter |
 | `discharge` | m³/s | ≥ 0 for specific force; > 0 for sequent depth and loss |
 | `g` | m/s² | > 0 |
-
 See [jump spec](../../spec/jump.yaml) and [API](../../src/jump.rs).
 
 ## Handle errors

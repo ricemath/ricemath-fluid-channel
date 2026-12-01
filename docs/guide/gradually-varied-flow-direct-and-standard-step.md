@@ -29,13 +29,10 @@ All numeric inputs must be finite; use consistent units and caller-supplied Mann
 | Section widths, diameter; depth(s) | m | > 0; circular depth ≤ diameter |
 | Section side slope | horizontal/vertical | Trapezoid ≥ 0; triangle > 0 |
 | `discharge` | m³/s | ≥ 0 for slopes; > 0 for steps |
-| `n` | s/m⅓ with SI `k = 1` | > 0 |
-| `k` | dimensionless unit factor | > 0 |
-| `g` | m/s² | > 0; used for GVF and steps |
+| `n`, `k`, `g` | s/m⅓ (SI roughness), unit factor, m/s² | Each > 0; used for GVF and steps |
 | Bed `slope` | dimensionless | Any finite value; unused by friction slope |
 | `steps` | count | ≥ 1 for direct step |
 | `dx` | m | > 0 upstream if subcritical; < 0 downstream if supercritical |
-
 Use `k = 1` in SI or `1.486` in US customary units with matching roughness. See [GVF spec](../../spec/gvf.yaml), [step spec](../../spec/step.yaml), and [step API](../../src/step.rs).
 
 ## Handle errors
