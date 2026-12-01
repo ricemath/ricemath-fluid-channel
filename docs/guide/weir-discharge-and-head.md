@@ -25,15 +25,8 @@ Ok::<(), Error>(())
 
 All numeric inputs must be finite and use consistent units. Example `cd = 1` is illustrative, not a recommendation.
 
-| Input | Unit (SI) | Valid range |
-|---|---|---|
-| `width` | m | > 0 for rectangular and broad crests |
-| `head` | m above crest or notch vertex | ≥ 0 |
-| `discharge` (head inverse) | m³/s | ≥ 0 |
-| `cd` | dimensionless | > 0, supplied by caller |
-| `g` | m/s² | > 0 |
-| `angle` (full V-notch angle) | radians | 0 < angle < π |
-See [weir spec](../../spec/weir.yaml) and [API](../../src/weir.rs).
+Rectangular and broad-crest width is > 0 m. Head above the crest or notch vertex is ≥ 0 m; discharge for the head inverse is ≥ 0 m³/s.
+Caller-supplied `cd` is dimensionless and > 0; gravity `g` is > 0 m/s². The full V-notch angle is in radians, strictly between 0 and π.
 
 ## Handle errors
 

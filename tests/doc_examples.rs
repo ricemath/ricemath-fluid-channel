@@ -318,9 +318,7 @@ fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_f
     use ricemath_fluid_channel::{Error, Section, jump_head_loss, sequent_depth, specific_force};
 
     let section = Section::Rectangular { width: 1.0_f64 }; // m
-    let depth = 1.0; // m, supercritical approach depth
-    let discharge = 2.0; // m^3/s
-    let g = 1.0; // m/s^2, illustrative caller-selected gravity
+    let (depth, discharge, g) = (1.0, 2.0, 1.0); // m, m^3/s, m/s^2; illustrative gravity
     let sequent = sequent_depth(section, depth, discharge, g)?;
     let loss = jump_head_loss(section, depth, discharge, g)?;
     let momentum = specific_force(section, depth, discharge, g)?;

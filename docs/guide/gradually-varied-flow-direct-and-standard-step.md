@@ -24,16 +24,9 @@ Ok::<(), Error>(())
 
 All numeric inputs must be finite; use consistent units and caller-supplied Manning roughness.
 
-| Input | Unit (SI) | Valid range |
-|---|---|---|
-| Section widths, diameter; depth(s) | m | > 0; circular depth ≤ diameter |
-| Section side slope | horizontal/vertical | Trapezoid ≥ 0; triangle > 0 |
-| `discharge` | m³/s | ≥ 0 for slopes; > 0 for steps |
-| `n`, `k`, `g` | s/m⅓ (SI roughness), unit factor, m/s² | Each > 0; used for GVF and steps |
-| Bed `slope` | dimensionless | Any finite value; unused by friction slope |
-| `steps` | count | ≥ 1 for direct step |
-| `dx` | m | > 0 upstream if subcritical; < 0 downstream if supercritical |
-Use `k = 1` in SI or `1.486` in US customary units with matching roughness. See [GVF spec](../../spec/gvf.yaml), [step spec](../../spec/step.yaml), and [step API](../../src/step.rs).
+Section widths, diameters, and depths are > 0 m; circular depths are ≤ diameter. Trapezoid side slopes are ≥ 0; triangle side slopes are > 0 (horizontal/vertical).
+Discharge is ≥ 0 m³/s for slopes and > 0 m³/s for steps. Roughness `n` (s/m⅓ with SI `k = 1`), unit factor `k`, and gravity `g` (m/s²) are > 0; gravity is used for GVF and steps.
+Bed slope is dimensionless and may have either sign; friction slope does not use it. Direct-step `steps` is a count ≥ 1. Standard-step `dx` (m) is > 0 upstream if subcritical and < 0 downstream if supercritical.
 
 ## Handle errors
 
