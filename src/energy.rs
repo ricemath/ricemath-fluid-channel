@@ -45,25 +45,36 @@ use crate::solve::{Grow, solve_monotone};
 
 /// The specific energy `E = depth + V^2 / (2 g)`, where `V = discharge / area`.
 ///
-/// Use one consistent set of units (for example m, m^3/s and m/s^2); the result has
-/// units of length. The checks are section dimensions, depth (finite and positive,
-/// at most the diameter for a circle), discharge (finite and non-negative), then
-/// `g` (finite and positive). Zero discharge gives the depth exactly.
+/// # Usage
+///
+/// Use to compare energy above the invert; use [`alternate_depth`] for the other equal-energy depth.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2;
+/// the result is in m. Section dimensions must satisfy [`Section`] (side slopes horizontal/vertical).
+/// All inputs must be finite: `depth > 0`, `discharge >= 0`, `g > 0`.
+/// Circular depth must not exceed the diameter; zero discharge returns the depth.
+/// Do not confuse energy with the momentum function [`crate::specific_force`].
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] if
-/// the result is outside the finite range of the type.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+/// depth or `g`, negative discharge, or circular depth above the diameter.
+/// [`Error::NoValue`] if the computed energy is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::specific_energy;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 2.0_f64 };
 /// // A = 2 m^2, V = 2 m/s, g = 8 m/s^2: E = 1.25 m exactly.
-/// let e = ricemath_fluid_channel::energy::specific_energy(s, 1.0, 4.0, 8.0).unwrap();
+/// let e = specific_energy(s, 1.0, 4.0, 8.0).unwrap();
 /// assert_eq!(e, 1.25);
 /// ```
+///
+/// # See also
+///
+/// - [`alternate_depth`](crate::alternate_depth): invert equal specific energy.
+/// - [`specific_force`](crate::specific_force): evaluate momentum instead of energy.
 pub fn specific_energy<T: Float>(
     section: Section<T>,
     depth: T,
@@ -79,27 +90,39 @@ pub fn specific_energy<T: Float>(
 
 /// The other depth satisfying `E(y) = E(depth)`, with `E = y + (Q / A)^2 / (2 g)`.
 ///
-/// The root lies across the critical depth; at the minimum it is the critical depth
-/// itself. Use one consistent set of units (for example m, m^3/s and m/s^2); the
-/// result has units of length. The checks are section dimensions, depth (finite
-/// and positive, at most the diameter for a circle), discharge (finite and
-/// positive), then `g` (finite and positive). The method is in the module doc.
+/// # Usage
+///
+/// Use to find the other depth with equal energy, across the critical depth; the result is a length.
+/// For a hydraulic jump, use [`crate::sequent_depth`] instead: it conserves momentum.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge > 0`, `g > 0`.
+/// Circular depth must not exceed the diameter; the other root must also fit in the circle.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] if
-/// a circle has `E(diameter) < E(depth)` or a required value is outside the finite
-/// range of the type; [`Error::NoConvergence`] if the solver reaches its step limit.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite or nonpositive depth,
+/// discharge or `g`, or circular depth above the diameter.
+/// [`Error::NoValue`] if a circular upper root needs `E(depth) > E(diameter)`, a required
+/// value is nonfinite, or the solver cannot bracket a representable root.
+/// [`Error::NoConvergence`] if the bracketing solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::alternate_depth;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 1.0_f64 };
-/// let y = ricemath_fluid_channel::energy::alternate_depth(s, 1.0, 4.0, 8.0).unwrap();
+/// let y = alternate_depth(s, 1.0, 4.0, 8.0).unwrap();
 /// // E(1) = 2; the other positive root is (1 + sqrt(5)) / 2.
 /// assert!((y - (1.0 + 5.0_f64.sqrt()) / 2.0).abs() < 2e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`specific_energy`](crate::specific_energy): evaluate energy at a known depth.
+/// - [`critical_depth`](crate::critical_depth): find the minimum-energy depth.
+/// - [`sequent_depth`](crate::sequent_depth): find an equal-momentum depth.
 pub fn alternate_depth<T: Float>(
     section: Section<T>,
     depth: T,

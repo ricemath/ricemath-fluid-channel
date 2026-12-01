@@ -31,25 +31,35 @@ use crate::solve::{Grow, solve_monotone};
 /// The Froude number `Fr = V sqrt(T / (g A))` with `V = Q / A` of `section` at `depth` for
 /// the discharge `discharge` and the gravitational acceleration `g`.
 ///
-/// A full circle (top width 0) gives 0. The function checks the section, `depth` (as
-/// [`crate::section::flow_area`]), `discharge` (finite and at least 0) and `g` (finite and
-/// greater than 0), in this order.
+/// # Usage
+///
+/// Use to classify flow by its dimensionless Froude number; use [`critical_depth`] to find `Fr = 1`.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge >= 0`, `g > 0`.
+/// Circular depth must not exceed the diameter; a full circle returns 0, not 1.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
-/// is above the largest value of the type.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+///  depth or `g`, negative discharge, or circular depth above the diameter.
+/// [`Error::NoValue`] if the computed result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::critical::froude_number;
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::froude_number;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 1.0_f64 };
 /// // V = 4 m/s at 0.4 m depth with g = 10: Fr = 4 / sqrt(4) = 2.
 /// let fr = froude_number(s, 0.4, 1.6, 10.0).unwrap();
 /// assert!((fr - 2.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`critical_depth`](crate::critical_depth): find the depth where `Fr = 1`.
+/// - [`gvf_slope`](crate::gvf_slope): compute the depth gradient using `Fr`.
 pub fn froude_number<T: Float>(
     section: Section<T>,
     depth: T,
@@ -66,26 +76,36 @@ pub fn froude_number<T: Float>(
 /// The critical depth of `section` for the discharge `discharge`: the depth where the Froude
 /// number is 1, that is `Q^2 T = g A^3`.
 ///
-/// Every section has one critical depth for each discharge greater than 0 (for a circle it is
-/// below the diameter). The method is in the module doc. The function checks the section,
-/// `discharge` (finite and greater than 0) and `g` (finite and greater than 0), in this order.
+/// # Usage
+///
+/// Use to find the depth at `Fr = 1`; use [`froude_number`] to assess an existing depth.
+/// Use consistent units: section lengths and result in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// Discharge and `g` must be finite and strictly positive; zero discharge is invalid.
+/// For a circle, the result is below the diameter. Critical depth differs from normal depth.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
-/// is outside the range of the type; [`Error::NoConvergence`] when the solver reaches its step
-/// limit.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite discharge or `g`,
+/// or discharge or `g` at most zero.
+/// [`Error::NoValue`] if the depth is outside the type's range or no bracket can be found.
+/// [`Error::NoConvergence`] if the bracketing solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::critical::critical_depth;
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::critical_depth;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 2.0_f64 };
 /// // q = Q / b = 4 m^2/s, g = 8 m/s^2: y_c = (q^2 / g)^(1/3) = 2^(1/3) m.
 /// let yc = critical_depth(s, 8.0, 8.0).unwrap();
 /// assert!((yc - 2.0_f64.cbrt()).abs() < 4e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`froude_number`](crate::froude_number): evaluate `Fr` at a given depth.
+/// - [`normal_depth`](crate::normal_depth): solve uniform flow using Manning friction.
 pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error> {
     check_section(section)?;
     check_positive("discharge", discharge)?;
