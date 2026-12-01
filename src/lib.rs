@@ -14,10 +14,21 @@
 //! `k` of Manning's equation (1 in SI, 1.486 in US customary units) are inputs. Roughness
 //! coefficients and weir coefficients are inputs of the caller: the crate holds no table.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`section`] and [`critical`] are written. Each other function module
-//! holds the description of the functions that a row writes; functions are called by their
-//! module path, for example `ricemath_fluid_channel::critical::critical_depth`.
+//! All flow functions and culvert types are available at the crate root and through their
+//! modules, for example `ricemath_fluid_channel::critical_depth`.
+//!
+//! Root imports are available for every flow calculation and culvert type:
+//!
+//! ```
+//! use ricemath_fluid_channel::{
+//!     manning_discharge, critical_slope, normal_depth, chezy_normal_depth,
+//!     specific_energy, alternate_depth, sequent_depth, jump_head_loss, gvf_slope,
+//!     direct_step_length, standard_step_depth, v_notch_weir_discharge,
+//!     rectangular_weir_head, Barrel, Culvert, culvert_outlet_control_headwater,
+//!     MANNING_MAX_DISCHARGE_DEPTH_RATIO,
+//! };
+//! assert!(MANNING_MAX_DISCHARGE_DEPTH_RATIO > 0.9);
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -51,11 +62,24 @@ pub mod weir;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
 pub use critical::{critical_depth, froude_number};
+pub use culvert::{Barrel, Culvert, culvert_full_flow_loss, culvert_outlet_control_headwater};
+pub use energy::{alternate_depth, specific_energy};
+pub use gvf::{direct_step_length, friction_slope, gvf_slope};
+pub use jump::{jump_head_loss, sequent_depth, specific_force};
+pub use normal::{
+    CHEZY_MAX_DISCHARGE_DEPTH_RATIO, MANNING_MAX_DISCHARGE_DEPTH_RATIO, chezy_normal_depth,
+    normal_depth,
+};
 pub use section::{
     Section, centroid_depth, flow_area, hydraulic_radius, top_width, wetted_perimeter,
+};
+
+pub use step::standard_step_depth;
+pub use uniform::{chezy_discharge, critical_slope, manning_discharge};
+pub use weir::{
+    broad_crested_weir_discharge, rectangular_weir_discharge, rectangular_weir_head,
+    v_notch_weir_discharge,
 };
 
 /// The crate version, from `Cargo.toml`.
