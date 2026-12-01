@@ -32,7 +32,10 @@ fn replay_f32() {
 }
 
 fn relative(a: f64, b: f64, tolerance: f64) {
-    assert!((a - b).abs() <= tolerance * a.abs().max(b.abs()), "{a} != {b}");
+    assert!(
+        (a - b).abs() <= tolerance * a.abs().max(b.abs()),
+        "{a} != {b}"
+    );
 }
 
 #[test]
@@ -57,7 +60,11 @@ fn force_minimum_conjugacy_and_energy_balance() {
                 }
                 let y2 = result.unwrap();
                 assert!((y - yc) * (y2 - yc) < 0.0);
-                relative(specific_force(s, y, q, g).unwrap(), specific_force(s, y2, q, g).unwrap(), 1e-12);
+                relative(
+                    specific_force(s, y, q, g).unwrap(),
+                    specific_force(s, y2, q, g).unwrap(),
+                    1e-12,
+                );
                 relative(sequent_depth(s, y2, q, g).unwrap(), y, 1e-10);
                 let energy = |depth| {
                     let v = q / flow_area(s, depth).unwrap();
@@ -78,7 +85,11 @@ fn rectangular_belanger_and_loss_order() {
     let y = 0.2;
     for f2 in [0.5_f64, 2.0, 10.0] {
         let q = 3.0 * y * (f2 * g * y).sqrt();
-        relative(sequent_depth(s, y, q, g).unwrap(), y * ((1.0 + 8.0 * f2).sqrt() - 1.0) / 2.0, 1e-12);
+        relative(
+            sequent_depth(s, y, q, g).unwrap(),
+            y * ((1.0 + 8.0 * f2).sqrt() - 1.0) / 2.0,
+            1e-12,
+        );
     }
     let mut previous = (f64::INFINITY, f64::INFINITY);
     for depth in [0.05, 0.1, 0.2] {
@@ -94,7 +105,10 @@ fn rectangular_belanger_and_loss_order() {
 fn zero_discharge_is_invalid_for_sequent_depth() {
     assert!(matches!(
         sequent_depth(Section::Rectangular { width: 3.0 }, 0.2, 0.0, 9.80665),
-        Err(Error::InvalidInput { name: "discharge", .. })
+        Err(Error::InvalidInput {
+            name: "discharge",
+            ..
+        })
     ));
 }
 
@@ -108,11 +122,24 @@ fn f32_agrees_with_f64_at_identical_inputs() {
             let g = 9.80665_f32;
             let inputs = (f64::from(depth), f64::from(q), f64::from(g));
             for (a, b) in [
-                (specific_force(s32, depth, q, g), specific_force(s64, inputs.0, inputs.1, inputs.2)),
-                (sequent_depth(s32, depth, q, g), sequent_depth(s64, inputs.0, inputs.1, inputs.2)),
-                (jump_head_loss(s32, depth, q, g), jump_head_loss(s64, inputs.0, inputs.1, inputs.2)),
+                (
+                    specific_force(s32, depth, q, g),
+                    specific_force(s64, inputs.0, inputs.1, inputs.2),
+                ),
+                (
+                    sequent_depth(s32, depth, q, g),
+                    sequent_depth(s64, inputs.0, inputs.1, inputs.2),
+                ),
+                (
+                    jump_head_loss(s32, depth, q, g),
+                    jump_head_loss(s64, inputs.0, inputs.1, inputs.2),
+                ),
             ] {
-                relative(f64::from(a.unwrap()), b.unwrap(), 64.0 * f64::from(f32::EPSILON));
+                relative(
+                    f64::from(a.unwrap()),
+                    b.unwrap(),
+                    64.0 * f64::from(f32::EPSILON),
+                );
             }
         }
     }
