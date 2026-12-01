@@ -13,7 +13,7 @@ import pathlib
 import re
 import sys
 
-PUB_FN = re.compile(r'\s*pub\s+(?:(?:const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)')
+PUB_FN = re.compile(r'pub\s+(?:(?:const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)')
 WHERE = re.compile(r"\bwhere\b")
 SECTIONS = ("Usage", "Examples", "See also")
 OPEN = "([{<"
@@ -63,24 +63,24 @@ def check_file(text: str) -> tuple[int, list[tuple[int, str, list[str]]]]:
     faults = []
     doc: list[str] = []
     attribute_depth = 0
-    for number, line in enumerate(lines, 1):
-        s = line.strip()
+    for number, raw in enumerate(lines, 1):
+        s = raw.strip()
         if attribute_depth or s.startswith("#["):
             code = re.sub(r'"(?:\\.|[^"\\])*"', '""', s)
             attribute_depth += code.count("[") - code.count("]")
             # An item may follow its attribute on the same line.
             if attribute_depth or code.endswith("]"):
                 continue
-            line = s = s[s.rindex("]") + 1:]
+            s = s[s.rindex("]") + 1:].strip()
         if s.startswith("///") and not s.startswith("////"):
             doc.append(s[3:])
             continue
         if not s or (s.startswith("//") and not s.startswith("//!")):
             continue
-        found = PUB_FN.match(line)
+        found = PUB_FN.match(s)
         if found:
             count += 1
-            signature = "\n".join(x.split("//")[0] for x in [line, *lines[number:]])
+            signature = "\n".join(x.split("//")[0] for x in [s, *lines[number:]])
             wanted = [*SECTIONS, "Errors"] if returns_result(signature) else list(SECTIONS)
             have = headings(doc)
             missing = [f"# {name}" for name in wanted if name not in have]

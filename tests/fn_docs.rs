@@ -36,9 +36,9 @@ const COMPLETE: &str = "\
 /// # Errors
 /// # Examples
 /// # See also
-#[expect(
-    clippy::too_many_arguments,
-    reason = \"x ]\"
+#[cfg_attr(
+    unix,
+    must_use = \"x ]\"
 )]
 pub fn f<F: Fn(u8) -> u8>(a: [u8; 2], g: F) -> Result<u8, ()> {
 ";
