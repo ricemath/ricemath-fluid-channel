@@ -57,10 +57,10 @@ use crate::float::Float;
 /// ```
 /// use ricemath_fluid_channel::rectangular_weir_discharge;
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// // SI; cd = 1 is an illustrative caller input.
-/// let q = rectangular_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
-/// assert!(q > 0.0 && q.is_finite());
-/// Ok(())
+///     // SI; cd = 1 is an illustrative caller input.
+///     let q = rectangular_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
+///     assert!(q > 0.0 && q.is_finite());
+///     Ok(())
 /// }
 /// ```
 ///
@@ -99,10 +99,10 @@ pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> R
 /// ```
 /// use ricemath_fluid_channel::v_notch_weir_discharge;
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// // SI, right-angle notch; cd = 1 is an illustrative caller input.
-/// let q = v_notch_weir_discharge(core::f64::consts::FRAC_PI_2, 0.5, 1.0, 9.80665)?;
-/// assert!(q > 0.0 && q.is_finite());
-/// Ok(())
+///     // SI, right-angle notch; cd = 1 is an illustrative caller input.
+///     let q = v_notch_weir_discharge(core::f64::consts::FRAC_PI_2, 0.5, 1.0, 9.80665)?;
+///     assert!(q > 0.0 && q.is_finite());
+///     Ok(())
 /// }
 /// ```
 ///
@@ -157,10 +157,10 @@ pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Resul
 /// ```
 /// use ricemath_fluid_channel::broad_crested_weir_discharge;
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// // SI; cd = 1 is an illustrative caller input.
-/// let q = broad_crested_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
-/// assert!(q > 0.0 && q.is_finite());
-/// Ok(())
+///     // SI; cd = 1 is an illustrative caller input.
+///     let q = broad_crested_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
+///     assert!(q > 0.0 && q.is_finite());
+///     Ok(())
 /// }
 /// ```
 ///
@@ -198,10 +198,10 @@ pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) ->
 /// ```
 /// use ricemath_fluid_channel::rectangular_weir_head;
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// // SI; cd = 1 is an illustrative caller input.
-/// let head = rectangular_weir_head(3.0_f64, 1.0, 1.0, 9.80665)?;
-/// assert!(head > 0.0 && head.is_finite());
-/// Ok(())
+///     // SI; cd = 1 is an illustrative caller input.
+///     let head = rectangular_weir_head(3.0_f64, 1.0, 1.0, 9.80665)?;
+///     assert!(head > 0.0 && head.is_finite());
+///     Ok(())
 /// }
 /// ```
 ///

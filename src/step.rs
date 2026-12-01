@@ -76,11 +76,11 @@ use crate::solve::{Grow, solve_monotone};
 /// ```
 /// use ricemath_fluid_channel::{standard_step_depth, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 3.0_f64 };
-/// // SI: step 10 m upstream from a known depth of 1 m.
-/// let depth = standard_step_depth(section, 1.0, 0.013, 0.001, 1.0, 9.80665, 1.0, 10.0)?;
-/// assert!(depth > 0.98 && depth < 1.0);
-/// Ok(())
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     // SI: step 10 m upstream from a known depth of 1 m.
+///     let depth = standard_step_depth(section, 1.0, 0.013, 0.001, 1.0, 9.80665, 1.0, 10.0)?;
+///     assert!(depth > 0.98 && depth < 1.0);
+///     Ok(())
 /// }
 /// ```
 ///

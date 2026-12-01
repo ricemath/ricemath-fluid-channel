@@ -240,9 +240,9 @@ pub(crate) fn geometry<T: Float>(section: Section<T>, depth: T) -> Result<Geomet
 /// ```
 /// use ricemath_fluid_channel::{flow_area, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };
-/// assert_eq!(flow_area(section, 1.0)?, 3.5);
-/// Ok(())
+///     let section = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };
+///     assert_eq!(flow_area(section, 1.0)?, 3.5);
+///     Ok(())
 /// }
 /// ```
 ///
@@ -276,9 +276,9 @@ pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_fluid_channel::{wetted_perimeter, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 3.0_f64 };
-/// assert_eq!(wetted_perimeter(section, 0.5)?, 4.0);
-/// Ok(())
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     assert_eq!(wetted_perimeter(section, 0.5)?, 4.0);
+///     Ok(())
 /// }
 /// ```
 ///
@@ -313,10 +313,10 @@ pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 /// ```
 /// use ricemath_fluid_channel::{top_width, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Circular { diameter: 1.0_f64 };
-/// assert_eq!(top_width(section, 0.5)?, 1.0);
-/// assert_eq!(top_width(section, 1.0)?, 0.0);
-/// Ok(())
+///     let section = Section::Circular { diameter: 1.0_f64 };
+///     assert_eq!(top_width(section, 0.5)?, 1.0);
+///     assert_eq!(top_width(section, 1.0)?, 0.0);
+///     Ok(())
 /// }
 /// ```
 ///
@@ -350,9 +350,9 @@ pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_fluid_channel::{hydraulic_radius, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 4.0_f64 };
-/// assert_eq!(hydraulic_radius(section, 2.0)?, 1.0);
-/// Ok(())
+///     let section = Section::Rectangular { width: 4.0_f64 };
+///     assert_eq!(hydraulic_radius(section, 2.0)?, 1.0);
+///     Ok(())
 /// }
 /// ```
 ///
@@ -387,9 +387,9 @@ pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 /// ```
 /// use ricemath_fluid_channel::{centroid_depth, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 3.0_f64 };
-/// assert_eq!(centroid_depth(section, 1.0)?, 0.5);
-/// Ok(())
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     assert_eq!(centroid_depth(section, 1.0)?, 0.5);
+///     Ok(())
 /// }
 /// ```
 ///
