@@ -126,3 +126,34 @@ fn package_and_repository_search_metadata() {
     );
     assert!((10..=20).contains(&metadata_strings(metadata, "search_phrases").len()));
 }
+
+#[test]
+fn first_four_guides_have_sections_and_executable_blocks() {
+    // Given the first four tasks, when reading their guides, then sections and tested blocks exist.
+    let source = include_str!("doc_examples.rs");
+    for page in [
+        "channel-section-geometry",
+        "froude-number-and-critical-depth",
+        "manning-chezy-discharge-and-normal-depth",
+        "specific-energy-and-alternate-depth",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).expect("guide exists");
+        assert!(guide.lines().count() <= 70, "{page} exceeds 70 lines");
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(heading), "{page} missing {heading}");
+        }
+        let mut count = 0;
+        for block in guide.split("```rust\n").skip(1) {
+            let body = block.split_once("```").expect("closed Rust block").0;
+            let indented = body.lines().map(|line| {
+                if line.is_empty() { String::new() } else { format!("    {line}") }
+            }).collect::<Vec<_>>().join("\n");
+            count += 1;
+            let name = format!("fn {}_block_{count}()", page.replace('-', "_"));
+            let test = source.split_once(&name).expect("named example test").1;
+            assert!(test.split("\n}\n").next().unwrap_or_default().contains(&indented), "{page} block differs from test");
+        }
+        assert_eq!(count, 1, "{page} needs one complete example");
+    }
+}
