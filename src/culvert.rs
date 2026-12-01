@@ -94,7 +94,7 @@ pub struct Culvert<T> {
 ///
 /// # See also
 ///
-/// - [`culvert_outlet_control_headwater`](crate::culvert_outlet_control_headwater): include outlet depth and barrel fall.
+/// - [`culvert_outlet_control_headwater`]: include outlet depth and barrel fall.
 /// - [`friction_slope`](crate::friction_slope): compute open-channel Manning friction.
 pub fn culvert_full_flow_loss<T: Float>(
     culvert: Culvert<T>,
@@ -149,7 +149,7 @@ pub fn culvert_full_flow_loss<T: Float>(
 ///
 /// # See also
 ///
-/// - [`culvert_full_flow_loss`](crate::culvert_full_flow_loss): compute the loss without outlet depth or barrel fall.
+/// - [`culvert_full_flow_loss`]: compute the loss without outlet depth or barrel fall.
 /// - [`specific_energy`](crate::specific_energy): evaluate open-channel energy above an invert.
 pub fn culvert_outlet_control_headwater<T: Float>(
     culvert: Culvert<T>,
