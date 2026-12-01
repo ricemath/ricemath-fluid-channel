@@ -258,12 +258,18 @@ fn readme_task_groups_have_indexed_guides() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## What you can compute").nth(1)
-        .and_then(|s| s.split("## Install").next()).expect("README tasks");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .and_then(|s| s.split("## Install").next())
+        .expect("README tasks");
     let mut count = 0;
     for target in tasks.split("](docs/guide/").skip(1) {
         let page = target.split(')').next().expect("guide target");
-        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        assert!(
+            root.join("docs/guide").join(page).is_file(),
+            "missing {page}"
+        );
         assert!(index.contains(&format!("]({page})")), "unindexed {page}");
         count += 1;
     }
@@ -288,28 +294,59 @@ fn readme_and_guide_links_resolve_and_rust_blocks_run() {
             let target = link.split(')').next().expect("link target");
             assert!(!target.contains("://"), "external link: {target}");
             let file = target.split('#').next().expect("file target");
-            let resolved = page.parent().expect("page directory").join(file)
-                .canonicalize().expect("link resolves");
-            assert!(resolved.starts_with(root), "link leaves repository: {target}");
+            let resolved = page
+                .parent()
+                .expect("page directory")
+                .join(file)
+                .canonicalize()
+                .expect("link resolves");
+            assert!(
+                resolved.starts_with(root),
+                "link leaves repository: {target}"
+            );
         }
         for (i, block) in text.split("```rust\n").skip(1).enumerate() {
             let body = block.split_once("```").expect("closed Rust block").0;
-            let indented = body.lines().map(|line| {
-                if line.is_empty() { String::new() } else { format!("    {line}") }
-            }).collect::<Vec<_>>().join("\n");
-            let stem = page.file_stem().and_then(|s| s.to_str()).expect("page name");
-            let name = if stem == "README" { "readme_quick_start".to_owned() }
-                else { stem.replace('-', "_") };
+            let indented = body
+                .lines()
+                .map(|line| {
+                    if line.is_empty() {
+                        String::new()
+                    } else {
+                        format!("    {line}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            let stem = page
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .expect("page name");
+            let name = if stem == "README" {
+                "readme_quick_start".to_owned()
+            } else {
+                stem.replace('-', "_")
+            };
             let signature = format!("fn {name}_block_{}()", i + 1);
-            let test = source.split_once(&signature).expect("named executable example").1;
-            assert!(test.split("\n}\n").next().expect("test body").contains(&indented),
-                "example differs from test: {}", page.display());
+            let test = source
+                .split_once(&signature)
+                .expect("named executable example")
+                .1;
+            assert!(
+                test.split("\n}\n")
+                    .next()
+                    .expect("test body")
+                    .contains(&indented),
+                "example differs from test: {}",
+                page.display()
+            );
         }
     }
 }
 
 #[test]
-fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_fluid_channel::Error>
+{
     use ricemath_fluid_channel::{Error, Section, jump_head_loss, sequent_depth, specific_force};
 
     let section = Section::Rectangular { width: 1.0_f64 }; // m
@@ -325,7 +362,8 @@ fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_f
 }
 
 #[test]
-fn gradually_varied_flow_direct_and_standard_step_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+fn gradually_varied_flow_direct_and_standard_step_block_1()
+-> Result<(), ricemath_fluid_channel::Error> {
     use ricemath_fluid_channel::{
         Error, Section, direct_step_length, friction_slope, gvf_slope, standard_step_depth,
     };
@@ -366,9 +404,12 @@ fn culvert_outlet_control_headwater_block_1() -> Result<(), ricemath_fluid_chann
     };
 
     let culvert = Culvert {
-        barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 }, // m
-        length: 8.0, // m
-        n: 0.013, // illustrative caller-supplied Manning roughness, SI convention
+        barrel: Barrel::Box {
+            span: 2.0_f64,
+            rise: 2.0,
+        }, // m
+        length: 8.0,        // m
+        n: 0.013,           // illustrative caller-supplied Manning roughness, SI convention
         entrance_loss: 0.5, // illustrative dimensionless coefficient
     };
     let (q, k, g, outlet_depth, slope) = (4.0, 1.0, 10.0, 2.0, 0.001); // SI
