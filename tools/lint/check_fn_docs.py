@@ -77,10 +77,13 @@ def check_file(text: str) -> tuple[int, list[tuple[int, str, list[str]]]]:
             continue
         if not s or (s.startswith("//") and not s.startswith("//!")):
             continue
-        found = PUB_FN.match(s)
+        # Visibility and qualifiers may be on different lines from `fn`.
+        signature = ""
+        if re.match(r"pub\b", s):
+            signature = "\n".join(x.split("//")[0] for x in [s, *lines[number:]])
+        found = PUB_FN.match(signature)
         if found:
             count += 1
-            signature = "\n".join(x.split("//")[0] for x in [s, *lines[number:]])
             wanted = [*SECTIONS, "Errors"] if returns_result(signature) else list(SECTIONS)
             have = headings(doc)
             missing = [f"# {name}" for name in wanted if name not in have]

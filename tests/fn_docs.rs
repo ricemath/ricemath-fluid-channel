@@ -99,7 +99,8 @@ fn a_tree_without_public_functions_fails() {
 
 #[test]
 fn a_multiline_public_declaration_is_checked() {
-    let source = "/// # Usage\n/// # Examples\npub\nconst\nfn split() -> core::result::Result<(), ()> {\n";
+    let source =
+        "/// # Usage\n/// # Examples\npub\nconst\nfn split() -> core::result::Result<(), ()> {\n";
     let (ok, out) = run_on("multiline", source);
     let want = "src/sub/x.rs:3: split: missing # See also, # Errors\n";
     assert!(!ok && out == want, "{out}");
