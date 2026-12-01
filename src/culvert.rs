@@ -1,35 +1,21 @@
-//! Culverts under outlet control with the barrel flowing full: the head loss through the
-//! barrel and the headwater depth above the inlet invert.
+//! Culverts under outlet control with the barrel flowing full: head loss and headwater depth.
 //!
-//! Row: `CULVERT-OUTLET-CONTROL`. Spec: `spec/culvert.yaml`. Fixture rows:
-//! `tests/fixtures/values.tsv` (and the `_f32` twin), functions `culvert_full_flow_loss` and
-//! `culvert_outlet_control_headwater`.
+//! Row `CULVERT-OUTLET-CONTROL`. Spec: `spec/culvert.yaml`. Fixtures: `tests/fixtures/values.tsv`
+//! and `values_f32.tsv`, functions `culvert_full_flow_loss` and `culvert_outlet_control_headwater`.
 //!
-//! ```text
-//! H  = (1 + ke + 2 g n^2 L / (k^2 R^(4/3))) V^2 / (2 g)
-//! V  = Q / A,   R = A / P
-//! circle:  A = pi D^2 / 4,  P = pi D
-//! box:     A = span * rise, P = 2 (span + rise)
-//! HW = outlet_depth + H - L S
-//! ```
+//! `H = (1 + ke + 2 g n^2 L / (k^2 R^(4/3))) V^2 / (2 g)`, `V = Q / A`, `R = A / P`
+//! (circle `A = pi D^2 / 4`, `P = pi D`; box `A = span * rise`, `P = 2 (span + rise)`).
+//! `HW = outlet_depth + H - L S` (it may be below 0). One consistent set of units per call;
+//! `k` and `g` are inputs. A full box wets its crown, so these closed forms are not
+//! `section::geometry`. Inlet control is not in release 0.1 (`PLAN.md`).
 //!
-//! Units: one consistent set per call (design point C2 of `PLAN.md`). `g` is the
-//! gravitational acceleration and `k` is Manning's unit factor (1 in SI). The inlet-control
-//! equations and coefficient tables are not in release 0.1 (`PLAN.md`). A full box wets its
-//! crown, so the area and the perimeter are these closed forms (the operation order below),
-//! not the open-channel geometry.
-//!
-//! Checks first (`crate::error`): the barrel (`check_positive` of `diameter`, or of `span`
-//! then `rise`), `check_non_negative("length")`, `check_positive("n")`,
-//! `check_non_negative("entrance_loss")`, then `check_non_negative("discharge")`,
-//! `check_positive("k")`, `check_positive("g")`, and for the headwater
-//! `check_non_negative("outlet_depth")`, `check_finite("slope")`. Then, left to right:
-//!
-//! 1. The area `a` and the wetted perimeter `p` of the full barrel, as above.
-//! 2. `c = (a / p).cbrt()`, `v = discharge / a`,
-//!    `fric = (g + g) * (n * n) * length / (k * k * (c * c * c * c))`,
-//!    `loss = (1 + entrance_loss + fric) * (v * v) / (g + g)`, then `value(loss)`.
-//! 3. Headwater: `value(outlet_depth + loss - length * slope)`. It may be below 0.
+//! Checks, in order: the barrel (`diameter`, or `span` then `rise`), `length` at least 0,
+//! `n` greater than 0, `entrance_loss` at least 0, `discharge` at least 0, `k` and `g`
+//! greater than 0, then `outlet_depth` at least 0 and `slope` finite. Then
+//! `c = (a / p).cbrt()`, `v = discharge / a`,
+//! `fric = (g + g) * (n * n) * length / (k * k * (c * c * c * c))`,
+//! `loss = (1 + entrance_loss + fric) * (v * v) / (g + g)`, and
+//! `value(outlet_depth + loss - length * slope)`.
 
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
@@ -167,7 +153,6 @@ pub fn culvert_outlet_control_headwater<T: Float>(
     value(outlet_depth + loss - culvert.length * slope)
 }
 
-/// The barrel, then `length`, `n` and `entrance_loss`.
 fn check_culvert<T: Float>(culvert: Culvert<T>) -> Result<(), Error> {
     match culvert.barrel {
         Barrel::Circular { diameter } => check_positive("diameter", diameter)?,
@@ -181,7 +166,6 @@ fn check_culvert<T: Float>(culvert: Culvert<T>) -> Result<(), Error> {
     check_non_negative("entrance_loss", culvert.entrance_loss)
 }
 
-/// Steps 1 and 2 of the module doc. The caller has already checked every input.
 fn full_loss<T: Float>(culvert: Culvert<T>, discharge: T, k: T, g: T) -> Result<T, Error> {
     let (a, p) = match culvert.barrel {
         Barrel::Box { span, rise } => (span * rise, (span + rise) * T::TWO),
