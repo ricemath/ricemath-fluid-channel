@@ -73,7 +73,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
-/// - [`alternate_depth`](crate::alternate_depth): invert equal specific energy.
+/// - [`alternate_depth`]: invert equal specific energy.
 /// - [`specific_force`](crate::specific_force): evaluate momentum instead of energy.
 pub fn specific_energy<T: Float>(
     section: Section<T>,
@@ -120,8 +120,8 @@ pub fn specific_energy<T: Float>(
 ///
 /// # See also
 ///
-/// - [`specific_energy`](crate::specific_energy): evaluate energy at a known depth.
-/// - [`critical_depth`](crate::critical_depth): find the minimum-energy depth.
+/// - [`specific_energy`]: evaluate energy at a known depth.
+/// - [`critical_depth`]: find the minimum-energy depth.
 /// - [`sequent_depth`](crate::sequent_depth): find an equal-momentum depth.
 pub fn alternate_depth<T: Float>(
     section: Section<T>,

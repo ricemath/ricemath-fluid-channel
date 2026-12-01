@@ -84,7 +84,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
-/// - [`sequent_depth`](crate::sequent_depth): find the other equal-momentum depth.
+/// - [`sequent_depth`]: find the other equal-momentum depth.
 /// - [`specific_energy`](crate::specific_energy): evaluate energy rather than momentum.
 pub fn specific_force<T: Float>(
     section: Section<T>,
@@ -131,8 +131,8 @@ pub fn specific_force<T: Float>(
 ///
 /// # See also
 ///
-/// - [`specific_force`](crate::specific_force): evaluate the conserved momentum function.
-/// - [`jump_head_loss`](crate::jump_head_loss): compute the energy dissipated by the jump.
+/// - [`specific_force`]: evaluate the conserved momentum function.
+/// - [`jump_head_loss`]: compute the energy dissipated by the jump.
 /// - [`alternate_depth`](crate::alternate_depth): find an equal-energy depth.
 pub fn sequent_depth<T: Float>(
     section: Section<T>,
@@ -200,7 +200,7 @@ pub fn sequent_depth<T: Float>(
 ///
 /// # See also
 ///
-/// - [`sequent_depth`](crate::sequent_depth): compute the paired depth.
+/// - [`sequent_depth`]: compute the paired depth.
 /// - [`specific_energy`](crate::specific_energy): evaluate energy at either depth.
 pub fn jump_head_loss<T: Float>(
     section: Section<T>,

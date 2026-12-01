@@ -86,7 +86,7 @@ use crate::section::{Section, check_section, geometry};
 ///
 /// # See also
 ///
-/// - [`gvf_slope`](crate::gvf_slope): combine friction and bed slope.
+/// - [`gvf_slope`]: combine friction and bed slope.
 /// - [`normal_depth`](crate::normal_depth): find the depth where friction equals bed slope.
 pub fn friction_slope<T: Float>(
     section: Section<T>,
@@ -134,8 +134,8 @@ pub fn friction_slope<T: Float>(
 ///
 /// # See also
 ///
-/// - [`friction_slope`](crate::friction_slope): evaluate friction alone.
-/// - [`direct_step_length`](crate::direct_step_length): sum distances over depth increments.
+/// - [`friction_slope`]: evaluate friction alone.
+/// - [`direct_step_length`]: sum distances over depth increments.
 /// - [`standard_step_depth`](crate::standard_step_depth): advance depth over a given distance.
 pub fn gvf_slope<T: Float>(
     section: Section<T>,
@@ -196,7 +196,7 @@ pub fn gvf_slope<T: Float>(
 ///
 /// # See also
 ///
-/// - [`gvf_slope`](crate::gvf_slope): evaluate the local depth gradient.
+/// - [`gvf_slope`]: evaluate the local depth gradient.
 /// - [`standard_step_depth`](crate::standard_step_depth): solve depth from distance.
 /// - [`specific_energy`](crate::specific_energy): evaluate the energy used in each step.
 pub fn direct_step_length<T: Float>(
