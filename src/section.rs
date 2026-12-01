@@ -220,36 +220,72 @@ pub(crate) fn geometry<T: Float>(section: Section<T>, depth: T) -> Result<Geomet
 
 /// The flow area `A` of `section` at `depth`.
 ///
+/// # Usage
+///
+/// Use this for wetted area in square length units; use [`top_width`] for surface width.
+/// Use one length unit for dimensions and `depth` (for example metres); depth is
+/// measured from the invert. All inputs must be finite. Widths and diameter are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Depth must be positive and no greater than the diameter for a circle.
+/// Do not pass a dry depth of zero.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a section dimension (its field name) or `"depth"` outside its
-/// domain (depth finite and greater than 0, at most the diameter of a circle);
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter or depth,
+/// a negative trapezoid side slope, a nonpositive triangle side slope, or depth above a
+/// circle's diameter. [`Error::NoValue`] if arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, flow_area};
-/// let s = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };
-/// assert_eq!(flow_area(s, 1.0), Ok(3.5));
+/// use ricemath_fluid_channel::{flow_area, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };
+///     assert_eq!(flow_area(section, 1.0)?, 3.5);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`wetted_perimeter`] measures the wetted boundary; [`top_width`] measures the free surface.
+/// [`hydraulic_radius`] returns area divided by wetted perimeter.
 pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.area)
 }
 
 /// The wetted perimeter `P` of `section` at `depth` (the free surface is not part of it).
 ///
+/// # Usage
+///
+/// Use this for the length of the wetted boundary; use [`top_width`] for surface width.
+/// Use one length unit for dimensions and `depth` (for example metres); depth is
+/// measured from the invert. All inputs must be finite. Widths and diameter are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Depth must be positive and no greater than the diameter for a circle.
+/// Do not include the free surface in the wetted boundary.
+///
 /// # Errors
 ///
-/// As [`flow_area`].
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter or depth,
+/// a negative trapezoid side slope, a nonpositive triangle side slope, or depth above a
+/// circle's diameter. [`Error::NoValue`] if arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, wetted_perimeter};
-/// let s = Section::Rectangular { width: 3.0_f64 };
-/// assert_eq!(wetted_perimeter(s, 0.5), Ok(4.0));
+/// use ricemath_fluid_channel::{wetted_perimeter, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     assert_eq!(wetted_perimeter(section, 0.5)?, 4.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`flow_area`] gives the wetted area; [`top_width`] gives the free-surface width.
+/// [`hydraulic_radius`] combines area and wetted perimeter.
 pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.perimeter)
 }
@@ -257,35 +293,73 @@ pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 /// The top width `T` of `section` at `depth` (the width of the free surface; 0 for a full
 /// circle).
 ///
+/// # Usage
+///
+/// Use this for free-surface width in length units; use [`wetted_perimeter`] for the boundary.
+/// Use one length unit for dimensions and `depth` (for example metres); depth is
+/// measured from the invert. All inputs must be finite. Widths and diameter are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Depth must be positive and no greater than the diameter for a circle.
+/// A full circle is allowed and has zero top width; a dry depth of zero is invalid.
+///
 /// # Errors
 ///
-/// As [`flow_area`].
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter or depth,
+/// a negative trapezoid side slope, a nonpositive triangle side slope, or depth above a
+/// circle's diameter. [`Error::NoValue`] if arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, top_width};
-/// let s = Section::Circular { diameter: 1.0_f64 };
-/// assert_eq!(top_width(s, 0.5), Ok(1.0));
+/// use ricemath_fluid_channel::{top_width, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Circular { diameter: 1.0_f64 };
+///     assert_eq!(top_width(section, 0.5)?, 1.0);
+///     assert_eq!(top_width(section, 1.0)?, 0.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`wetted_perimeter`] measures the wetted boundary; [`flow_area`] gives the wetted area.
+/// [`crate::froude_number`] uses top width to measure the flow regime.
 pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.top_width)
 }
 
 /// The hydraulic radius `R = A / P` of `section` at `depth`.
 ///
+/// # Usage
+///
+/// Use this for the length ratio of area to wetted perimeter in resistance calculations.
+/// Use one length unit for dimensions and `depth` (for example metres); depth is
+/// measured from the invert. All inputs must be finite. Widths and diameter are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Depth must be positive and no greater than the diameter for a circle.
+/// Use [`flow_area`] for area; hydraulic radius is not the radius of a circular pipe.
+///
 /// # Errors
 ///
-/// As [`flow_area`].
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter or depth,
+/// a negative trapezoid side slope, a nonpositive triangle side slope, or depth above a
+/// circle's diameter. [`Error::NoValue`] if arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, hydraulic_radius};
-/// let s = Section::Circular { diameter: 1.0_f64 };
-/// let r = hydraulic_radius(s, 1.0).unwrap(); // a full pipe: D / 4
-/// assert!((r - 0.25).abs() < 1e-15);
+/// use ricemath_fluid_channel::{hydraulic_radius, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Rectangular { width: 4.0_f64 };
+///     assert_eq!(hydraulic_radius(section, 2.0)?, 1.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`flow_area`] supplies the numerator; [`wetted_perimeter`] supplies the denominator.
+/// [`crate::manning_discharge`] uses hydraulic radius for uniform flow.
 pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     let g = geometry(section, depth)?;
     value(g.area / g.perimeter)
@@ -293,18 +367,36 @@ pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 
 /// The depth of the centroid of the flow area below the free surface, `M1 / A`.
 ///
+/// # Usage
+///
+/// Use this for centroid depth below the surface in length units, for hydrostatic moments.
+/// Use one length unit for dimensions and `depth` (for example metres); depth is
+/// measured from the invert. All inputs must be finite. Widths and diameter are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Depth must be positive and no greater than the diameter for a circle.
+/// This is measured below the free surface, not from the invert; use [`flow_area`] for area.
+///
 /// # Errors
 ///
-/// As [`flow_area`].
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter or depth,
+/// a negative trapezoid side slope, a nonpositive triangle side slope, or depth above a
+/// circle's diameter. [`Error::NoValue`] if arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, centroid_depth};
-/// let s = Section::Triangular { side_slope: 2.0_f64 };
-/// let c = centroid_depth(s, 3.0).unwrap(); // a triangle: y / 3
-/// assert!((c - 1.0).abs() < 1e-15);
+/// use ricemath_fluid_channel::{centroid_depth, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     assert_eq!(centroid_depth(section, 1.0)?, 0.5);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`flow_area`] gives the area whose centroid is measured.
+/// [`crate::specific_force`] includes the hydrostatic moment about the surface.
 pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     let g = geometry(section, depth)?;
     value(g.first_moment / g.area)
