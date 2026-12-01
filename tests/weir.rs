@@ -168,7 +168,10 @@ fn zero_head_and_invalid_inputs() {
     ));
     assert!(matches!(
         rectangular_weir_head(2.0, -1.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "discharge", .. })
+        Err(Error::InvalidInput {
+            name: "discharge",
+            ..
+        })
     ));
 }
 
@@ -184,23 +187,43 @@ fn f32_agrees_with_f64() {
         let pairs = [
             (
                 rectangular_weir_discharge(width, head, cd, g).unwrap(),
-                rectangular_weir_discharge(f64::from(width), f64::from(head), f64::from(cd), f64::from(g))
-                    .unwrap(),
+                rectangular_weir_discharge(
+                    f64::from(width),
+                    f64::from(head),
+                    f64::from(cd),
+                    f64::from(g),
+                )
+                .unwrap(),
             ),
             (
                 v_notch_weir_discharge(angle, head, cd, g).unwrap(),
-                v_notch_weir_discharge(f64::from(angle), f64::from(head), f64::from(cd), f64::from(g))
-                    .unwrap(),
+                v_notch_weir_discharge(
+                    f64::from(angle),
+                    f64::from(head),
+                    f64::from(cd),
+                    f64::from(g),
+                )
+                .unwrap(),
             ),
             (
                 broad_crested_weir_discharge(width, head, cd, g).unwrap(),
-                broad_crested_weir_discharge(f64::from(width), f64::from(head), f64::from(cd), f64::from(g))
-                    .unwrap(),
+                broad_crested_weir_discharge(
+                    f64::from(width),
+                    f64::from(head),
+                    f64::from(cd),
+                    f64::from(g),
+                )
+                .unwrap(),
             ),
             (
                 rectangular_weir_head(width, head, cd, g).unwrap(),
-                rectangular_weir_head(f64::from(width), f64::from(head), f64::from(cd), f64::from(g))
-                    .unwrap(),
+                rectangular_weir_head(
+                    f64::from(width),
+                    f64::from(head),
+                    f64::from(cd),
+                    f64::from(g),
+                )
+                .unwrap(),
             ),
         ];
         for (got, full) in pairs {
