@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weir
+module: weir
+status: planned
+row: WEIRS
+functions: [rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head]
+signatures: |
+  pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error>
+  pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error>
+  pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error>
+  pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+summary: "the discharge of sharp-crested rectangular, V-notch and broad-crested weirs with a coefficient of the caller, and the head of a rectangular weir"
+fixture: values.tsv rectangular_weir_discharge
+formula: "Q = cd (2/3) sqrt(2 g) b H^(3/2); Q = cd (8/15) sqrt(2 g) tan(angle / 2) H^(5/2); Q = cd b sqrt(g) (2 H / 3)^(3/2); H = (3 Q / (2 cd b sqrt(2 g)))^(2/3)"
+range_note: "width, cd, g finite and > 0; head and discharge finite and >= 0; angle finite with 0 < angle < pi; no coefficient table (the caller gives cd)"
+citations:
+  - source: "The weir equations from the energy equation and critical flow as the hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: the exp/log form at 120 digits; the head by secant on the discharge."
+    test: tests/weir.rs
+  - route: X
+    what: "numpy float64 of the textbook forms, the x column; check as in the fixture header"
+    test: tests/weir.rs
+  - route: P
+    what: "Q rises with the head; the head of the discharge is the head; Q scales with cd and the width; the V-notch at 90 degrees has tan = 1; f32 agrees with f64"
+    test: tests/weir.rs
+types: [f32, f64]

@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gvf
+module: gvf
+status: planned
+row: GVF-DIRECT-STEP
+functions: [friction_slope, gvf_slope, direct_step_length]
+signatures: |
+  pub fn friction_slope<T: Float>(section: Section<T>, depth: T, discharge: T, n: T, k: T) -> Result<T, Error>
+  pub fn gvf_slope<T: Float>(section: Section<T>, depth: T, discharge: T, n: T, slope: T, k: T, g: T) -> Result<T, Error>
+  pub fn direct_step_length<T: Float>(section: Section<T>, discharge: T, n: T, slope: T, k: T, g: T, depths: [T; 2], steps: u32) -> Result<T, Error>
+summary: "the friction slope, the slope of a gradually varied flow profile and the direct step length of a profile"
+fixture: values.tsv gvf_slope
+formula: "Sf = (n Q / (k A R^(2/3)))^2; dy/dx = (S0 - Sf) / (1 - Fr^2); direct step: sum over equal depth steps of (E1 - E0) / (S0 - (Sf0 + Sf1) / 2)"
+range_note: "the section and depths as in section.yaml; discharge finite, >= 0 (friction, gvf), > 0 (direct step); n, k, g finite and > 0; slope finite; steps >= 1 (InvalidInput steps); Fr = 1 or S0 = mean Sf is NoValue"
+citations:
+  - source: "The gradually varied flow equation and the direct step method as the open-channel hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route O: the closed forms and the discrete direct step sum in mpmath; route S: the route S geometry and a rearranged form."
+    test: tests/gvf.rs
+  - route: X
+    what: "numpy float64 of the textbook forms and of the direct step sum, the x column; check as in the fixture header"
+    test: tests/gvf.rs
+  - route: P
+    what: "Sf falls with the depth; dy/dx is 0 at the normal depth; the direct step length of the reversed depths is the negative length; the lengths with 64 and 128 steps agree to 1e-3 relative; f32 agrees with f64"
+    test: tests/gvf.rs
+types: [f32, f64]

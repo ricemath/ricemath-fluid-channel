@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: step
+module: step
+status: planned
+row: STANDARD-STEP
+functions: [standard_step_depth]
+signatures: |
+  pub fn standard_step_depth<T: Float>(section: Section<T>, discharge: T, n: T, slope: T, k: T, g: T, depth: T, dx: T) -> Result<T, Error>
+summary: "the depth one standard step upstream (subcritical) or downstream (supercritical) of a station"
+fixture: values.tsv standard_step_depth
+formula: "E2 - dx Sf2 / 2 = E1 + dx Sf1 / 2 - S0 dx, the root on the side of the critical depth of the given depth"
+range_note: "the section and depth as in section.yaml; discharge, n, k, g finite and > 0; slope finite; dx finite and not 0; a subcritical depth needs dx > 0, a supercritical depth dx < 0 (OutOfRange dx); no root on the branch is NoValue"
+citations:
+  - source: "The energy equation of the standard step method as the open-channel hydraulics textbooks give it; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route O: mpmath findroot (anderson) on the branch; route S: secant with the route S geometry."
+    test: tests/step.rs
+  - route: X
+    what: "none in the seed (no independent package); the route X test computes the energy balance at the result in f64; check as in the fixture header"
+    test: tests/step.rs
+  - route: P
+    what: "the energy equation holds at the result; a step of 0+ returns near the depth; two steps of dx/2 are near one step of dx; on a mild slope above the normal depth the depth rises downstream (falls upstream); f32 agrees with f64"
+    test: tests/step.rs
+types: [f32, f64]

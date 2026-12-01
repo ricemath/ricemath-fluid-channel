@@ -1,0 +1,182 @@
+//! Critical flow: the Froude number of a section at a depth, and the critical depth.
+//!
+//! Row: seed. Spec: `spec/critical.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `froude_number` and `critical_depth`.
+//!
+//! ```text
+//! Froude number:  Fr = V / sqrt(g A / T),  V = Q / A
+//! critical depth: Fr = 1, that is Q^2 T = g A^3
+//! rectangle:      y_c = (q^2 / g)^(1/3), q = Q / b
+//! triangle:       y_c = (2 Q^2 / (g z^2))^(1/5)
+//! ```
+//!
+//! Units: any consistent set (for example SI: m, m^3/s, m/s^2). `g` is the gravitational
+//! acceleration of the caller (9.80665 m/s^2 is standard gravity in SI). The Froude number has
+//! no unit. The discharge `Q` is a magnitude.
+//!
+//! Method of [`critical_depth`] (design point C5 of `PLAN.md`): the closed forms for the
+//! rectangle (`c = cbrt(Q / b / sqrt(g))`, `y_c = c * c`) and the triangle
+//! (`u = Q / (z sqrt(g / 2))`, `y_c = u^0.4`); else the private bracketing solver
+//! `crate::solve::solve_monotone` on `f(y) = (V * V) * (T / (g A))` (`V = Q / A`), which falls
+//! from infinity to 0 as `y` rises, with the target 1. The trapezoid starts at the rectangle
+//! value `y0` of its bed width: the bracket `[y0 / 2, y0]` grows down when `f(y0) < 1`, else
+//! `[y0, 2 y0]` grows up. The circle solves in `[D / 2, D]` with no growth when
+//! `f(D / 2) >= 1` (`f(D) = 0`), else in `[D / 4, D / 2]` growing down.
+
+use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::float::Float;
+use crate::section::{Section, check_section, geometry};
+use crate::solve::{Grow, solve_monotone};
+
+/// The Froude number `Fr = V sqrt(T / (g A))` with `V = Q / A` of `section` at `depth` for
+/// the discharge `discharge` and the gravitational acceleration `g`.
+///
+/// A full circle (top width 0) gives 0. The function checks the section, `depth` (as
+/// [`crate::section::flow_area`]), `discharge` (finite and at least 0) and `g` (finite and
+/// greater than 0), in this order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
+/// is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_channel::critical::froude_number;
+/// use ricemath_fluid_channel::section::Section;
+/// let s = Section::Rectangular { width: 1.0_f64 };
+/// // V = 4 m/s at 0.4 m depth with g = 10: Fr = 4 / sqrt(4) = 2.
+/// let fr = froude_number(s, 0.4, 1.6, 10.0).unwrap();
+/// assert!((fr - 2.0).abs() < 1e-15);
+/// ```
+pub fn froude_number<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error> {
+    let geo = geometry(section, depth)?;
+    check_non_negative("discharge", discharge)?;
+    check_positive("g", g)?;
+    let v = discharge / geo.area;
+    value(v * (geo.top_width / (g * geo.area)).sqrt())
+}
+
+/// The critical depth of `section` for the discharge `discharge`: the depth where the Froude
+/// number is 1, that is `Q^2 T = g A^3`.
+///
+/// Every section has one critical depth for each discharge greater than 0 (for a circle it is
+/// below the diameter). The method is in the module doc. The function checks the section,
+/// `discharge` (finite and greater than 0) and `g` (finite and greater than 0), in this order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the result
+/// is outside the range of the type; [`Error::NoConvergence`] when the solver reaches its step
+/// limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_channel::critical::critical_depth;
+/// use ricemath_fluid_channel::section::Section;
+/// let s = Section::Rectangular { width: 2.0_f64 };
+/// // q = Q / b = 4 m^2/s, g = 8 m/s^2: y_c = (q^2 / g)^(1/3) = 2^(1/3) m.
+/// let yc = critical_depth(s, 8.0, 8.0).unwrap();
+/// assert!((yc - 2.0_f64.cbrt()).abs() < 4e-15);
+/// ```
+pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error> {
+    check_section(section)?;
+    check_positive("discharge", discharge)?;
+    check_positive("g", g)?;
+    let q = discharge;
+    let froude_squared = |y: T| -> Result<T, Error> {
+        let geo = geometry(section, y)?;
+        let v = q / geo.area;
+        Ok((v * v) * (geo.top_width / (g * geo.area)))
+    };
+    let y = match section {
+        Section::Rectangular { width } => {
+            let c = (q / width / g.sqrt()).cbrt();
+            c * c
+        }
+        Section::Triangular { side_slope } => {
+            let u = q / (side_slope * (g * T::HALF).sqrt());
+            u.powf(T::from_f64(0.4))
+        }
+        Section::Trapezoidal { bottom_width, .. } => {
+            let c = (q / bottom_width / g.sqrt()).cbrt();
+            let y0 = c * c;
+            if froude_squared(y0)? < T::ONE {
+                solve_monotone(froude_squared, y0 * T::HALF, y0, Grow::Down, T::ONE)?
+            } else {
+                solve_monotone(froude_squared, y0, y0 * T::TWO, Grow::Up, T::ONE)?
+            }
+        }
+        Section::Circular { diameter } => {
+            let half = diameter * T::HALF;
+            if froude_squared(half)? < T::ONE {
+                solve_monotone(froude_squared, half * T::HALF, half, Grow::Down, T::ONE)?
+            } else {
+                solve_monotone(froude_squared, half, diameter, Grow::No, T::ONE)?
+            }
+        }
+    };
+    if y > T::ZERO {
+        value(y)
+    } else {
+        Err(Error::NoValue {
+            reason: "the critical depth is below the smallest value of the type",
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{critical_depth, froude_number};
+    use crate::error::Error;
+    use crate::float::Float;
+    use crate::section::Section;
+
+    #[test]
+    fn the_froude_number_is_one_at_the_critical_depth() {
+        let sections = [
+            Section::Trapezoidal {
+                bottom_width: 2.0_f64,
+                side_slope: 1.5,
+            },
+            Section::Circular { diameter: 1.2 },
+            Section::Triangular { side_slope: 0.75 },
+        ];
+        for s in sections {
+            for q in [1e-3, 0.5, 3.0] {
+                let yc = critical_depth(s, q, 9.80665).unwrap();
+                let fr = froude_number(s, yc, q, 9.80665).unwrap();
+                assert!(Float::abs(fr - 1.0) <= 1e-12, "{s:?} {q} {fr}");
+            }
+        }
+    }
+
+    #[test]
+    fn checks_in_order() {
+        assert!(matches!(
+            critical_depth(Section::Circular { diameter: -1.0_f32 }, 0.0, 0.0),
+            Err(Error::InvalidInput {
+                name: "diameter",
+                ..
+            })
+        ));
+        assert!(matches!(
+            critical_depth(Section::Circular { diameter: 1.0_f64 }, 0.0, 9.8),
+            Err(Error::InvalidInput {
+                name: "discharge",
+                ..
+            })
+        ));
+        assert!(matches!(
+            froude_number(Section::Rectangular { width: 1.0_f64 }, 1.0, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "g", .. })
+        ));
+    }
+}

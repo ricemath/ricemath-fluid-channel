@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal
+module: normal
+status: planned
+row: NORMAL-DEPTH
+functions: [normal_depth, chezy_normal_depth]
+signatures: |
+  pub fn normal_depth<T: Float>(section: Section<T>, discharge: T, n: T, slope: T, k: T) -> Result<T, Error>
+  pub fn chezy_normal_depth<T: Float>(section: Section<T>, discharge: T, c: T, slope: T) -> Result<T, Error>
+summary: "the normal depth of uniform flow by Manning and by Chezy (an inverse solve)"
+fixture: values.tsv normal_depth
+formula: "the root y of A R^(2/3) = Q n / (k sqrt S) (Manning) or A R^(1/2) = Q / (C sqrt S) (Chezy); a circle: the root below the depth of the largest discharge"
+range_note: "the section as in section.yaml; discharge, n, c, slope, k finite and > 0; a discharge above the largest discharge of a circle is NoValue"
+citations:
+  - source: "Manning's and Chezy's equations of uniform flow as the open-channel hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route O: mpmath findroot (anderson) of the log of the conveyance ratio in a bracket; route S: secant with the route S geometry. The largest discharge of a circle at the depth ratios of normal.rs (60 digits)."
+    test: tests/normal.rs
+  - route: X
+    what: "scipy brentq on the textbook form below the depth of the largest discharge, the x column; check as in the fixture header"
+    test: tests/normal.rs
+  - route: P
+    what: "the normal depth rises with Q and falls with the slope; the Manning discharge at the result is Q; a circle above the largest discharge is NoValue; f32 agrees with f64"
+    test: tests/normal.rs
+types: [f32, f64]
