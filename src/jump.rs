@@ -1,12 +1,10 @@
 //! The hydraulic jump: the specific force (momentum function), the sequent depth and the
 //! energy loss of the jump.
 //!
-//! Status: planned. Row `HYDRAULIC-JUMP` writes this module and its test file
-//! `tests/jump.rs`, and sets `status: implemented` in `spec/jump.yaml`. Nothing else is in
-//! this file yet.
+//! Row `HYDRAULIC-JUMP`. Spec: `spec/jump.yaml`. Fixture replay and properties:
+//! `tests/jump.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Public signatures (the spec file holds the formula, input rules, citations and routes):
 //!
 //! ```text
 //! pub fn specific_force<T: Float>(section: Section<T>, depth: T, discharge: T, g: T) -> Result<T, Error>

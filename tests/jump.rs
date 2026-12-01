@@ -116,7 +116,25 @@ fn zero_discharge_is_invalid_for_sequent_depth() {
 fn f32_agrees_with_f64_at_identical_inputs() {
     for variant in ["rect/3", "trap/2/1.5", "tri/0.75", "circ/1.2"] {
         let s32 = common::section::<f32>(variant);
-        let s64 = common::section::<f64>(variant);
+        let s64 = match s32 {
+            Section::Rectangular { width } => Section::Rectangular {
+                width: f64::from(width),
+            },
+            Section::Trapezoidal {
+                bottom_width,
+                side_slope,
+            } => Section::Trapezoidal {
+                bottom_width: f64::from(bottom_width),
+                side_slope: f64::from(side_slope),
+            },
+            Section::Triangular { side_slope } => Section::Triangular {
+                side_slope: f64::from(side_slope),
+            },
+            Section::Circular { diameter } => Section::Circular {
+                diameter: f64::from(diameter),
+            },
+            _ => panic!("unsupported fixture section"),
+        };
         for depth in [0.2_f32, 0.4, 0.8] {
             let q = 0.1_f32;
             let g = 9.80665_f32;
