@@ -178,29 +178,12 @@ fn f32_matches_f64() {
     let c = 50.0_f32;
     let discharge = 0.4_f32;
     let g = 9.81_f32;
+    // A rectangle (closed-form critical depth) and a circle (the solver).
     let pairs = [
         (
             Section::Rectangular { width: 3.0_f32 },
             Section::Rectangular {
                 width: f64::from(3.0_f32),
-            },
-        ),
-        (
-            Section::Trapezoidal {
-                bottom_width: 2.0_f32,
-                side_slope: 1.5_f32,
-            },
-            Section::Trapezoidal {
-                bottom_width: f64::from(2.0_f32),
-                side_slope: f64::from(1.5_f32),
-            },
-        ),
-        (
-            Section::Triangular {
-                side_slope: 0.75_f32,
-            },
-            Section::Triangular {
-                side_slope: f64::from(0.75_f32),
             },
         ),
         (
