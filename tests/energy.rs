@@ -30,7 +30,10 @@ fn replay_f32() {
 }
 
 fn relative(got: f64, want: f64, tolerance: f64) {
-    assert!((got - want).abs() <= tolerance * want.abs(), "{got} != {want}");
+    assert!(
+        (got - want).abs() <= tolerance * want.abs(),
+        "{got} != {want}"
+    );
 }
 
 #[test]
@@ -86,7 +89,10 @@ fn zero_discharge_energy_is_depth_and_has_no_alternate() {
             assert_eq!(specific_energy(s, depth, 0.0, 9.80665), Ok(depth));
             assert!(matches!(
                 alternate_depth(s, depth, 0.0, 9.80665),
-                Err(Error::InvalidInput { name: "discharge", .. })
+                Err(Error::InvalidInput {
+                    name: "discharge",
+                    ..
+                })
             ));
         }
     }
@@ -95,8 +101,10 @@ fn zero_discharge_energy_is_depth_and_has_no_alternate() {
 #[test]
 fn circle_has_no_alternate_above_full_depth_energy() {
     let s = Section::Circular { diameter: 1.2_f64 };
-    assert!(specific_energy(s, 1.2, 0.1, 9.80665).unwrap()
-        < specific_energy(s, 0.01, 0.1, 9.80665).unwrap());
+    assert!(
+        specific_energy(s, 1.2, 0.1, 9.80665).unwrap()
+            < specific_energy(s, 0.01, 0.1, 9.80665).unwrap()
+    );
     assert!(matches!(
         alternate_depth(s, 0.01, 0.1, 9.80665),
         Err(Error::NoValue { .. })
@@ -107,7 +115,10 @@ fn circle_has_no_alternate_above_full_depth_energy() {
 fn velocity_form_avoids_discharge_squared_overflow() {
     let s = Section::Rectangular { width: 3.0_f32 };
     assert!(specific_energy(s, 1.0, 5e19, 9.80665).unwrap().is_finite());
-    assert!(matches!(specific_energy(s, 1e-4, 5e19, 9.80665), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        specific_energy(s, 1e-4, 5e19, 9.80665),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -117,7 +128,9 @@ fn f32_agrees_with_f64_at_same_inputs() {
         let small = common::section::<f32>(variant);
         // These section dimensions are exactly representable in f32 except the circle.
         let large = match small {
-            Section::Circular { diameter } => Section::Circular { diameter: f64::from(diameter) },
+            Section::Circular { diameter } => Section::Circular {
+                diameter: f64::from(diameter),
+            },
             _ => common::section::<f64>(variant),
         };
         for q in [0.1_f32, 2.0] {
