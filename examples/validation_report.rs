@@ -1,5 +1,13 @@
 //! Replay every fixture and write a deterministic validation report to the first argument.
 
+#[expect(
+    unused_imports,
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "shared test helper reused by the validation report example"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -39,125 +47,56 @@ fn pipe<T: Float>(barrel: Barrel<T>, length: T, n: T, entrance_loss: T) -> Culve
     }
 }
 
-fn reports<T: Float>() -> [(&'static str, common::Report); 27] {
-    // Slice patterns check the fixture arity without unchecked indexing.
-    macro_rules! replay {
-        ($name:ident, $v:ident, [$($a:ident),*], $body:expr) => {
-            (stringify!($name), common::replay::<T, _>(stringify!($name), |$v, args| {
-                let &[$($a),*] = args else {
-                    return Err(Error::InvalidInput {
-                        name: "args", reason: "wrong fixture argument count",
-                    });
-                };
-                $body
-            }))
-        };
-    }
+macro_rules! replay {
+    ($name:ident, $v:ident, [$($a:ident),*], $body:expr) => {
+        (stringify!($name), common::replay::<T, _>(stringify!($name), |$v, args| {
+            let &[$($a),*] = args else {
+                return Err(Error::InvalidInput {
+                    name: "args", reason: "wrong fixture argument count",
+                });
+            };
+            $body
+        }))
+    };
+}
+
+macro_rules! section_replay {
+    ($name:ident, [$($a:ident),*]) => {
+        replay!($name, v, [$($a),*], $name(common::section::<T>(v), $($a),*))
+    };
+}
+
+fn geometry_reports<T: Float>() -> [(&'static str, common::Report); 7] {
     [
-        replay!(flow_area, v, [a0], flow_area(common::section::<T>(v), a0)),
-        replay!(
-            wetted_perimeter,
-            v,
-            [a0],
-            wetted_perimeter(common::section::<T>(v), a0)
-        ),
-        replay!(top_width, v, [a0], top_width(common::section::<T>(v), a0)),
-        replay!(
-            hydraulic_radius,
-            v,
-            [a0],
-            hydraulic_radius(common::section::<T>(v), a0)
-        ),
-        replay!(
-            centroid_depth,
-            v,
-            [a0],
-            centroid_depth(common::section::<T>(v), a0)
-        ),
-        replay!(
-            froude_number,
-            v,
-            [a0, a1, a2],
-            froude_number(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            critical_depth,
-            v,
-            [a0, a1],
-            critical_depth(common::section::<T>(v), a0, a1)
-        ),
-        replay!(
-            manning_discharge,
-            v,
-            [a0, a1, a2, a3],
-            manning_discharge(common::section::<T>(v), a0, a1, a2, a3)
-        ),
-        replay!(
-            chezy_discharge,
-            v,
-            [a0, a1, a2],
-            chezy_discharge(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            critical_slope,
-            v,
-            [a0, a1, a2, a3],
-            critical_slope(common::section::<T>(v), a0, a1, a2, a3)
-        ),
-        replay!(
-            normal_depth,
-            v,
-            [a0, a1, a2, a3],
-            normal_depth(common::section::<T>(v), a0, a1, a2, a3)
-        ),
-        replay!(
-            chezy_normal_depth,
-            v,
-            [a0, a1, a2],
-            chezy_normal_depth(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            specific_energy,
-            v,
-            [a0, a1, a2],
-            specific_energy(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            alternate_depth,
-            v,
-            [a0, a1, a2],
-            alternate_depth(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            specific_force,
-            v,
-            [a0, a1, a2],
-            specific_force(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            sequent_depth,
-            v,
-            [a0, a1, a2],
-            sequent_depth(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            jump_head_loss,
-            v,
-            [a0, a1, a2],
-            jump_head_loss(common::section::<T>(v), a0, a1, a2)
-        ),
-        replay!(
-            friction_slope,
-            v,
-            [a0, a1, a2, a3],
-            friction_slope(common::section::<T>(v), a0, a1, a2, a3)
-        ),
-        replay!(
-            gvf_slope,
-            v,
-            [a0, a1, a2, a3, a4, a5],
-            gvf_slope(common::section::<T>(v), a0, a1, a2, a3, a4, a5)
-        ),
+        section_replay!(flow_area, [a0]),
+        section_replay!(wetted_perimeter, [a0]),
+        section_replay!(top_width, [a0]),
+        section_replay!(hydraulic_radius, [a0]),
+        section_replay!(centroid_depth, [a0]),
+        section_replay!(froude_number, [a0, a1, a2]),
+        section_replay!(critical_depth, [a0, a1]),
+    ]
+}
+
+fn flow_reports<T: Float>() -> [(&'static str, common::Report); 10] {
+    [
+        section_replay!(manning_discharge, [a0, a1, a2, a3]),
+        section_replay!(chezy_discharge, [a0, a1, a2]),
+        section_replay!(critical_slope, [a0, a1, a2, a3]),
+        section_replay!(normal_depth, [a0, a1, a2, a3]),
+        section_replay!(chezy_normal_depth, [a0, a1, a2]),
+        section_replay!(specific_energy, [a0, a1, a2]),
+        section_replay!(alternate_depth, [a0, a1, a2]),
+        section_replay!(specific_force, [a0, a1, a2]),
+        section_replay!(sequent_depth, [a0, a1, a2]),
+        section_replay!(jump_head_loss, [a0, a1, a2]),
+    ]
+}
+
+fn remaining_reports<T: Float>() -> [(&'static str, common::Report); 10] {
+    [
+        section_replay!(friction_slope, [a0, a1, a2, a3]),
+        section_replay!(gvf_slope, [a0, a1, a2, a3, a4, a5]),
         replay!(
             direct_step_length,
             v,
@@ -173,12 +112,7 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 27] {
                 common::steps(v)
             )
         ),
-        replay!(
-            standard_step_depth,
-            v,
-            [a0, a1, a2, a3, a4, a5, a6],
-            standard_step_depth(common::section::<T>(v), a0, a1, a2, a3, a4, a5, a6)
-        ),
+        section_replay!(standard_step_depth, [a0, a1, a2, a3, a4, a5, a6]),
         replay!(
             rectangular_weir_discharge,
             _v,
@@ -218,12 +152,17 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 27] {
     ]
 }
 
+fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
+    geometry_reports::<T>()
+        .into_iter()
+        .chain(flow_reports::<T>())
+        .chain(remaining_reports::<T>())
+}
+
 fn write_report(out: &mut impl Write) -> io::Result<()> {
     writeln!(out, "[")?;
     let mut separator = "";
-    for ((name, f64_report), (other_name, f32_report)) in
-        reports::<f64>().into_iter().zip(reports::<f32>())
-    {
+    for ((name, f64_report), (other_name, f32_report)) in reports::<f64>().zip(reports::<f32>()) {
         assert_eq!(name, other_name);
         for (kind, report) in [("f64", f64_report), ("f32", f32_report)] {
             write!(
