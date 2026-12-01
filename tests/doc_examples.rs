@@ -118,11 +118,11 @@ fn package_and_repository_search_metadata() {
         }));
     }
     let categories = metadata_strings(package, "categories");
-    assert!(!categories.is_empty());
     assert!(
-        categories
-            .iter()
-            .all(|value| ["science", "mathematics", "no-std"].contains(value))
+        !categories.is_empty()
+            && categories
+                .iter()
+                .all(|value| ["science", "mathematics", "no-std"].contains(value))
     );
     assert!((10..=20).contains(&metadata_strings(metadata, "search_phrases").len()));
 }
