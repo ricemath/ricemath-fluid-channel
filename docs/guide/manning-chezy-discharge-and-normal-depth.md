@@ -1,7 +1,5 @@
 # Compute Manning and Chezy discharge and normal depth
-
 Compute uniform open-channel discharge (m³/s) and normal depth (m) with Manning's or Chezy's equation, using caller-supplied roughness or Chezy coefficient and bed slope.
-The crate supplies no roughness tables; use one consistent unit system per call.
 
 ## Compute discharge and recover normal depth
 
@@ -9,7 +7,6 @@ The crate supplies no roughness tables; use one consistent unit system per call.
 use ricemath_fluid_channel::{
     Error, Section, chezy_discharge, chezy_normal_depth, manning_discharge, normal_depth,
 };
-
 let section = Section::Rectangular { width: 3.0_f64 }; // m
 let depth = 1.0; // m
 let n = 0.03; // caller's Manning roughness, SI convention
@@ -40,14 +37,12 @@ All numeric inputs must be finite; invalid ranges return `Error::InvalidInput`.
 | `slope` | dimensionless | ≥ 0 for discharge; > 0 for normal depth | `InvalidInput` |
 | `discharge` (normal depth) | m³/s | > 0 | `InvalidInput` |
 
-Use `k = 1` in SI or `1.486` in US customary units, with the corresponding roughness convention.
-See [uniform spec](../../spec/uniform.yaml), [normal-depth spec](../../spec/normal.yaml), and [API](../../src/normal.rs).
+Use `k = 1` in SI or `1.486` in US customary units, with the corresponding roughness convention. See [uniform spec](../../spec/uniform.yaml), [normal-depth spec](../../spec/normal.yaml), and [API](../../src/normal.rs).
+
 
 ## Handle errors
 
-Propagate with `?` or display the error; correct the named input for `InvalidInput`.
-`NoValue` means numeric range failure or circular discharge above the attainable maximum.
-`NoConvergence` means an inverse solver reached its limit; report the failed calculation.
+Propagate with `?` or display the error; correct the named input for `InvalidInput`. `NoValue` means numeric range failure or circular discharge above the attainable maximum. `NoConvergence` means an inverse solver reached its limit; report the failed calculation.
 
 ## Accuracy on the validation rows
 
@@ -66,8 +61,7 @@ Fixture results do not guarantee all-input accuracy or suitability of chosen rou
 ## Pitfalls
 
 Zero slope gives zero discharge but is invalid for normal depth; slope is not a percentage.
-Circular discharge decreases past its maximum; normal-depth calls return the smaller root.
-The public `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO` mark those maxima.
+Circular discharge decreases past its maximum; normal-depth calls return the smaller root. The public `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO` mark those maxima.
 `f32` has less range and precision; unit consistency still matters when using `f64`.
 
 ## Related calculations
