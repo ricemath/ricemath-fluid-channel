@@ -307,3 +307,74 @@ fn readme_and_guide_links_resolve_and_rust_blocks_run() {
         }
     }
 }
+
+#[test]
+fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{Error, Section, jump_head_loss, sequent_depth, specific_force};
+
+    let section = Section::Rectangular { width: 1.0_f64 }; // m
+    let depth = 1.0; // m, supercritical approach depth
+    let discharge = 2.0; // m^3/s
+    let g = 1.0; // m/s^2, illustrative caller-selected gravity
+    let sequent = sequent_depth(section, depth, discharge, g)?;
+    let loss = jump_head_loss(section, depth, discharge, g)?;
+    let momentum = specific_force(section, depth, discharge, g)?;
+    assert!(sequent > depth && loss > 0.0);
+    assert!((specific_force(section, sequent, discharge, g)? - momentum).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn gradually_varied_flow_direct_and_standard_step_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Error, Section, direct_step_length, friction_slope, gvf_slope, standard_step_depth,
+    };
+
+    let section = Section::Rectangular { width: 3.0_f64 }; // m
+    let (q, n, slope, k, g) = (1.0, 0.013, 0.001, 1.0, 9.80665); // SI
+    let sf = friction_slope(section, 1.0, q, n, k)?;
+    let gradient = gvf_slope(section, 1.0, q, n, slope, k, g)?;
+    let distance = direct_step_length(section, q, n, slope, k, g, [1.0, 1.1], 64)?;
+    let upstream = standard_step_depth(section, q, n, slope, k, g, 1.0, 10.0)?;
+    assert!(sf > 0.0 && gradient > 0.0 && distance > 0.0);
+    assert!(upstream > 0.0 && upstream < 1.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn weir_discharge_and_head_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Error, broad_crested_weir_discharge, rectangular_weir_discharge, rectangular_weir_head,
+        v_notch_weir_discharge,
+    };
+
+    let (width, head, cd, g) = (3.0_f64, 0.5, 1.0, 9.80665); // m, m, dimensionless, m/s^2
+    let rectangular = rectangular_weir_discharge(width, head, cd, g)?;
+    let broad = broad_crested_weir_discharge(width, head, cd, g)?;
+    let notch = v_notch_weir_discharge(core::f64::consts::FRAC_PI_2, head, cd, g)?;
+    let recovered = rectangular_weir_head(width, rectangular, cd, g)?;
+    assert!(rectangular > 0.0 && broad > 0.0 && notch > 0.0);
+    assert!((recovered - head).abs() < 1e-12);
+    assert_eq!(rectangular_weir_discharge(width, 0.0, cd, g)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn culvert_outlet_control_headwater_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Barrel, Culvert, Error, culvert_full_flow_loss, culvert_outlet_control_headwater,
+    };
+
+    let culvert = Culvert {
+        barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 }, // m
+        length: 8.0, // m
+        n: 0.013, // illustrative caller-supplied Manning roughness, SI convention
+        entrance_loss: 0.5, // illustrative dimensionless coefficient
+    };
+    let (q, k, g, outlet_depth, slope) = (4.0, 1.0, 10.0, 2.0, 0.001); // SI
+    let loss = culvert_full_flow_loss(culvert, q, k, g)?;
+    let headwater = culvert_outlet_control_headwater(culvert, q, k, g, outlet_depth, slope)?;
+    assert!(loss > 0.0);
+    assert!((headwater - (outlet_depth + loss - culvert.length * slope)).abs() < 1e-12);
+    Ok::<(), Error>(())
+}

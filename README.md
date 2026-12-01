@@ -13,7 +13,7 @@ Open-channel hydraulics in Rust for engineers and scientists: compute discharge 
 - [Compute rectangular, V-notch, and broad-crested weir flow](docs/guide/weir-discharge-and-head.md) with a caller-supplied discharge coefficient.
 - [Compute full-barrel culvert outlet-control headwater](docs/guide/culvert-outlet-control-headwater.md).
 
-These guide paths are reserved for the next documentation rows; their pages are not present yet.
+Browse the [how-to guide index and function map](docs/guide/index.md) to choose a calculation.
 The crate implements pure mechanics. Roughness and weir coefficients are caller inputs;
 it provides no design-code factors or coefficient tables.
 
