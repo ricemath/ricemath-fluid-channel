@@ -51,28 +51,44 @@ use crate::solve::{Grow, solve_monotone};
 /// `E2 - dx Sf2 / 2 = E1 + dx Sf1 / 2 - slope dx` on the same critical-flow branch.
 /// Here `E = y + (Q / A)^2 / (2 g)` and `Sf = (n Q / (k A R^(2/3)))^2`.
 ///
-/// Use one consistent unit system; `k` is Manning's unit factor and `g` is gravitational
-/// acceleration. Positive `dx` measures upstream, negative `dx` downstream.
-/// The section is checked first, then positive finite `discharge` and `n`, finite `slope`,
-/// positive finite `k` and `g`, the section's depth domain, and finite nonzero `dx`.
-/// Subcritical flow requires positive `dx`; supercritical flow requires negative `dx`.
+/// # Usage
+///
+/// Use this for one profile station's depth; use [`crate::direct_step_length`] for distance
+/// between known depths. Use consistent units: dimensions, `depth`, `dx` are lengths,
+/// `discharge` is volume/time, `g` is length/time²; `slope` is dimensionless and may be negative.
+/// All inputs are finite; widths, diameter, depth, discharge, `n`, `k`, `g` are positive;
+/// side slope is horizontal/vertical, nonnegative for a trapezoid and positive for a triangle.
+/// Circular depth is at most the diameter. Match roughness `n` to `k` (1 SI, 1.486 US customary).
+/// `dx` must be nonzero: positive upstream for subcritical flow, negative downstream for
+/// supercritical flow. Do not reverse this sign convention when looping over stations.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::OutOfRange`] naming
-/// `dx` for the wrong direction; [`Error::NoValue`] for no root on the branch or a result
-/// outside the finite range of the type; [`Error::NoConvergence`] for a solver step limit.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive widths, diameter, depth,
+/// discharge, `n`, `k` or `g`, invalid side slopes, circular depth above the diameter, or zero `dx`.
+/// [`Error::OutOfRange`] naming `dx` for the wrong direction for the critical-flow branch.
+/// [`Error::NoValue`] for no root on that branch (including a root above a circle's diameter),
+/// a critical depth outside the type's range, or nonfinite arithmetic in the solve.
+/// [`Error::NoConvergence`] if either bracketing solver reaches its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
-/// let section = Section::Rectangular { width: 3.0_f64 };
-/// let depth = ricemath_fluid_channel::step::standard_step_depth(
-///     section, 1.0, 0.013, 0.001, 1.0, 9.80665, 1.0, 10.0,
-/// ).unwrap();
-/// assert!(depth > 0.98 && depth < 1.0);
+/// use ricemath_fluid_channel::{standard_step_depth, Section};
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     // SI: step 10 m upstream from a known depth of 1 m.
+///     let depth = standard_step_depth(section, 1.0, 0.013, 0.001, 1.0, 9.80665, 1.0, 10.0)?;
+///     assert!(depth > 0.98 && depth < 1.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`crate::direct_step_length`] finds distance between two depths.
+/// [`crate::gvf_slope`] gives the local depth gradient; [`crate::normal_depth`] finds uniform depth.
+/// [`critical_depth`] locates the boundary between the two flow branches.
 pub fn standard_step_depth<T: Float>(
     section: Section<T>,
     discharge: T,
