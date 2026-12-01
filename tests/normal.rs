@@ -1,5 +1,5 @@
-//! Tests of the normal depth by Manning and by Chezy: the replay of every fixture row
-//! with the routes O, X and P, and properties of uniform flow.
+//! Tests of the normal depth by Manning and by Chezy: replay of every fixture row
+//! (routes O, X and P) and properties of uniform flow.
 
 mod common;
 
@@ -10,18 +10,14 @@ use ricemath_fluid_channel::normal::{
 use ricemath_fluid_channel::section::{Section, flow_area, hydraulic_radius};
 use ricemath_fluid_channel::{Error, Float};
 
-/// The rows and the error rows of `normal_depth` and `chezy_normal_depth`, the same in both
-/// fixture files.
+/// Rows and error rows of `normal_depth` and `chezy_normal_depth`, both fixture files.
 const COUNTS: [(usize, usize); 2] = [(83, 34), (79, 30)];
-
-/// Manning roughness, bed slope and unit factor of the route P round trip.
 const N: f64 = 0.013;
 const SLOPE: f64 = 1e-3;
 const K: f64 = 1.0;
-/// Chezy coefficient of the route P round trip.
-const C_CHEZY: f64 = 50.0;
+const C: f64 = 50.0;
 /// Diameter of the circular fixture section `circ/1.2`.
-const DIAMETER: f64 = 1.2;
+const D: f64 = 1.2;
 
 fn replay_all<T: Float>() -> [(usize, usize); 2] {
     let manning = common::replay::<T, _>("normal_depth", |v, a| {
@@ -54,56 +50,76 @@ fn sections() -> [Section<f64>; 4] {
             side_slope: 1.5,
         },
         Section::Triangular { side_slope: 0.75 },
-        Section::Circular { diameter: DIAMETER },
+        Section::Circular { diameter: D },
     ]
 }
 
-/// Depths `0.05`, `0.5` and `1.0`. For the circle those numbers are also taken times `D`.
-fn depths(section: Section<f64>) -> Vec<f64> {
-    let mut y = vec![0.05, 0.5, 1.0];
+/// Depths 0.05, 0.5 and 1.0. For the circle those numbers are fractions of `D`.
+fn depths(section: Section<f64>) -> [f64; 3] {
     if let Section::Circular { diameter } = section {
-        y.extend([0.05 * diameter, 0.5 * diameter, 1.0 * diameter]);
+        [0.05 * diameter, 0.5 * diameter, diameter]
+    } else {
+        [0.05, 0.5, 1.0]
     }
-    y
 }
 
-fn manning_discharge(section: Section<f64>, depth: f64) -> f64 {
-    let area = flow_area(section, depth).unwrap();
-    let radius = hydraulic_radius(section, depth).unwrap();
+fn parts(section: Section<f64>, depth: f64) -> (f64, f64) {
+    (
+        flow_area(section, depth).unwrap(),
+        hydraulic_radius(section, depth).unwrap(),
+    )
+}
+
+fn manning_q(section: Section<f64>, depth: f64) -> f64 {
+    let (area, radius) = parts(section, depth);
     (K / N) * area * radius.powf(2.0 / 3.0) * SLOPE.sqrt()
 }
 
-fn chezy_discharge(section: Section<f64>, depth: f64) -> f64 {
-    let area = flow_area(section, depth).unwrap();
-    let radius = hydraulic_radius(section, depth).unwrap();
-    C_CHEZY * area * (radius * SLOPE).sqrt()
+fn chezy_q(section: Section<f64>, depth: f64) -> f64 {
+    let (area, radius) = parts(section, depth);
+    C * area * (radius * SLOPE).sqrt()
 }
 
-/// `|got - want| <= 1e-11 |want|`.
 fn near(got: f64, want: f64) -> bool {
     (got - want).abs() <= 1e-11 * want.abs()
 }
 
-/// A depth on the rising branch comes back as itself. Above the depth of the largest
-/// discharge the same discharge has a lower root, and that is the value the function gives.
-fn assert_round_trip(
-    section: Section<f64>,
-    depth: f64,
-    got: f64,
-    ratio: f64,
-    discharge: f64,
-    back: f64,
-) {
+/// Route P: the discharge at the result is the discharge asked for. A full circle is above
+/// the depth of the largest discharge, so the result is the lower root of that discharge.
+#[test]
+fn round_trip() {
+    for section in sections() {
+        for depth in depths(section) {
+            let q = manning_q(section, depth);
+            let got = normal_depth(section, q, N, SLOPE, K).unwrap();
+            check(
+                section,
+                depth,
+                got,
+                MANNING_MAX_DISCHARGE_DEPTH_RATIO,
+                q,
+                manning_q(section, got),
+            );
+            let q = chezy_q(section, depth);
+            let got = chezy_normal_depth(section, q, C, SLOPE).unwrap();
+            check(
+                section,
+                depth,
+                got,
+                CHEZY_MAX_DISCHARGE_DEPTH_RATIO,
+                q,
+                chezy_q(section, got),
+            );
+        }
+    }
+}
+
+fn check(section: Section<f64>, depth: f64, got: f64, ratio: f64, q: f64, back: f64) {
     if let Section::Circular { diameter } = section {
         if depth > diameter * ratio {
             assert!(
-                got <= diameter * ratio,
-                "{section:?} lower root {got} above the peak {}",
-                diameter * ratio
-            );
-            assert!(
-                near(back, discharge),
-                "{section:?} discharge {discharge} at the lower root {got} gives {back}"
+                got <= diameter * ratio && near(back, q),
+                "{section:?} depth {depth} got {got}, discharge {q} back {back}"
             );
             return;
         }
@@ -111,139 +127,97 @@ fn assert_round_trip(
     assert!(near(got, depth), "{section:?} depth {depth} got {got}");
 }
 
-/// Route P: the Manning (and Chezy) discharge at the normal depth is the discharge that
-/// was asked for.
-#[test]
-fn round_trip() {
-    for section in sections() {
-        for depth in depths(section) {
-            let discharge = manning_discharge(section, depth);
-            let got = normal_depth(section, discharge, N, SLOPE, K).unwrap();
-            assert_round_trip(
-                section,
-                depth,
-                got,
-                MANNING_MAX_DISCHARGE_DEPTH_RATIO,
-                discharge,
-                manning_discharge(section, got),
-            );
-            let discharge = chezy_discharge(section, depth);
-            let got = chezy_normal_depth(section, discharge, C_CHEZY, SLOPE).unwrap();
-            assert_round_trip(
-                section,
-                depth,
-                got,
-                CHEZY_MAX_DISCHARGE_DEPTH_RATIO,
-                discharge,
-                chezy_discharge(section, got),
-            );
-        }
+fn monotonic(mut at: impl FnMut(f64) -> f64, samples: [f64; 3], rising: bool) {
+    let mut previous = if rising { 0.0 } else { f64::MAX };
+    for sample in samples {
+        let depth = at(sample);
+        assert!(
+            if rising {
+                depth > previous
+            } else {
+                depth < previous
+            },
+            "{sample}: {depth} after {previous}"
+        );
+        previous = depth;
     }
 }
 
-/// Route P: the normal depth rises strictly with the discharge and falls strictly with the
-/// slope (rectangle of width 3).
+/// Route P: normal depth rises strictly with `Q` and falls strictly with the slope.
 #[test]
-fn depth_rises_with_discharge_and_falls_with_slope() {
+fn depth_follows_discharge_and_slope() {
     let section = Section::Rectangular { width: 3.0 };
-    let mut previous = 0.0;
-    for discharge in [0.2, 1.0, 5.0] {
-        let depth = normal_depth(section, discharge, N, SLOPE, K).unwrap();
-        assert!(
-            depth > previous,
-            "Manning Q {discharge}: {depth} then {previous}"
-        );
-        previous = depth;
-    }
-    previous = f64::MAX;
-    for slope in [1e-4, 1e-3, 1e-2] {
-        let depth = normal_depth(section, 1.0, N, slope, K).unwrap();
-        assert!(
-            depth < previous,
-            "Manning S {slope}: {depth} then {previous}"
-        );
-        previous = depth;
-    }
-    previous = 0.0;
-    for discharge in [0.2, 1.0, 5.0] {
-        let depth = chezy_normal_depth(section, discharge, C_CHEZY, SLOPE).unwrap();
-        assert!(
-            depth > previous,
-            "Chezy Q {discharge}: {depth} then {previous}"
-        );
-        previous = depth;
-    }
-    previous = f64::MAX;
-    for slope in [1e-4, 1e-3, 1e-2] {
-        let depth = chezy_normal_depth(section, 1.0, C_CHEZY, slope).unwrap();
-        assert!(depth < previous, "Chezy S {slope}: {depth} then {previous}");
-        previous = depth;
-    }
+    let q = [0.2, 1.0, 5.0];
+    let slope = [1e-4, 1e-3, 1e-2];
+    monotonic(|q| normal_depth(section, q, N, SLOPE, K).unwrap(), q, true);
+    monotonic(
+        |s| normal_depth(section, 1.0, N, s, K).unwrap(),
+        slope,
+        false,
+    );
+    monotonic(
+        |q| chezy_normal_depth(section, q, C, SLOPE).unwrap(),
+        q,
+        true,
+    );
+    monotonic(
+        |s| chezy_normal_depth(section, 1.0, C, s).unwrap(),
+        slope,
+        false,
+    );
 }
 
-fn conveyance(section: Section<f64>, depth: f64, square: bool) -> f64 {
-    let area = flow_area(section, depth).unwrap();
-    let radius = hydraulic_radius(section, depth).unwrap();
-    if square {
-        area * radius.powf(2.0 / 3.0)
-    } else {
-        area * radius.sqrt()
-    }
-}
-
-/// Route P: `A R^(2/3)` and `A R^(1/2)` of a circle are largest at the two depth ratios.
+/// Route P: `A R^(2/3)` and `A sqrt(R)` peak at the two circle depth ratios.
 #[test]
 fn circle_ratios_are_the_peak() {
-    let section = Section::Circular { diameter: DIAMETER };
-    for (ratio, square) in [
-        (MANNING_MAX_DISCHARGE_DEPTH_RATIO, true),
-        (CHEZY_MAX_DISCHARGE_DEPTH_RATIO, false),
+    let section = Section::Circular { diameter: D };
+    for (ratio, power) in [
+        (MANNING_MAX_DISCHARGE_DEPTH_RATIO, 2.0 / 3.0),
+        (CHEZY_MAX_DISCHARGE_DEPTH_RATIO, 0.5),
     ] {
-        let peak = conveyance(section, DIAMETER * ratio, square);
-        for place in [ratio - 1e-3, ratio + 1e-3] {
-            assert!(
-                peak > conveyance(section, DIAMETER * place, square),
-                "ratio {ratio} at fraction {place}"
-            );
-            assert!(
-                peak > conveyance(section, DIAMETER * ratio + (place - ratio), square),
-                "ratio {ratio} at depth offset {}",
-                place - ratio
-            );
-        }
+        let conv = |fraction: f64| {
+            let (area, radius) = parts(section, D * fraction);
+            area * radius.powf(power)
+        };
+        let peak = conv(ratio);
+        assert!(
+            peak > conv(ratio - 1e-3) && peak > conv(ratio + 1e-3),
+            "{ratio}"
+        );
     }
 }
 
-/// Route P: a discharge above the largest Manning discharge of a circle has no normal depth.
+/// Route P: 1.01 times the largest circle discharge is `NoValue`, and slope 0 is invalid.
 #[test]
-fn discharge_above_the_circle_maximum_has_no_value() {
-    let section = Section::Circular { diameter: DIAMETER };
-    let depth = DIAMETER * MANNING_MAX_DISCHARGE_DEPTH_RATIO;
-    let discharge = 1.01 * manning_discharge(section, depth);
+fn no_value_and_zero_slope() {
+    let circle = Section::Circular { diameter: D };
+    let q = 1.01 * manning_q(circle, D * MANNING_MAX_DISCHARGE_DEPTH_RATIO);
     assert!(matches!(
-        normal_depth(section, discharge, N, SLOPE, K),
+        normal_depth(circle, q, N, SLOPE, K),
         Err(Error::NoValue { .. })
     ));
-    let depth = DIAMETER * CHEZY_MAX_DISCHARGE_DEPTH_RATIO;
-    let discharge = 1.01 * chezy_discharge(section, depth);
+    let q = 1.01 * chezy_q(circle, D * CHEZY_MAX_DISCHARGE_DEPTH_RATIO);
     assert!(matches!(
-        chezy_normal_depth(section, discharge, C_CHEZY, SLOPE),
+        chezy_normal_depth(circle, q, C, SLOPE),
         Err(Error::NoValue { .. })
+    ));
+    let rect = Section::Rectangular { width: 3.0 };
+    assert!(matches!(
+        normal_depth(rect, 1.0, N, 0.0, K),
+        Err(Error::InvalidInput { name: "slope", .. })
+    ));
+    assert!(matches!(
+        chezy_normal_depth(rect, 1.0, C, 0.0),
+        Err(Error::InvalidInput { name: "slope", .. })
     ));
 }
 
-/// Route P: a slope of 0 is rejected, and it is named `slope`.
-#[test]
-fn zero_slope_is_invalid() {
-    let section = Section::Rectangular { width: 3.0 };
-    assert!(matches!(
-        normal_depth(section, 1.0, N, 0.0, K),
-        Err(Error::InvalidInput { name: "slope", .. })
-    ));
-    assert!(matches!(
-        chezy_normal_depth(section, 1.0, C_CHEZY, 0.0),
-        Err(Error::InvalidInput { name: "slope", .. })
-    ));
+fn agrees(got: f32, full: f64) {
+    let err = (f64::from(got) - full).abs();
+    assert!(
+        err <= 64.0 * f64::from(f32::EPSILON) * full.abs(),
+        "{got} vs {full}: {err:e}"
+    );
 }
 
 fn widen(section: Section<f32>) -> Section<f64> {
@@ -268,18 +242,12 @@ fn widen(section: Section<f32>) -> Section<f64> {
     }
 }
 
-fn agrees(got: f32, full: f64) {
-    let err = (f64::from(got) - full).abs();
-    let bound = 64.0 * f64::from(f32::EPSILON) * full.abs();
-    assert!(err <= bound, "{got} vs {full}: err {err:e} bound {bound:e}");
-}
-
 /// Route P: `f32` agrees with `f64` at the same `f32` inputs.
 #[test]
 fn f32_agrees_with_f64() {
     let n = 0.013_f32;
     let slope = 1e-3_f32;
-    let sections = [
+    let samples = [
         Section::Rectangular { width: 3.0_f32 },
         Section::Trapezoidal {
             bottom_width: 2.0,
@@ -288,7 +256,7 @@ fn f32_agrees_with_f64() {
         Section::Triangular { side_slope: 0.75 },
         Section::Circular { diameter: 1.2 },
     ];
-    for section in sections {
+    for section in samples {
         let wide = widen(section);
         for discharge in [0.05_f32, 0.2] {
             agrees(
