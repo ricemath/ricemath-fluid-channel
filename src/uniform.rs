@@ -60,11 +60,11 @@ use crate::section::{Section, check_section, geometry};
 /// ```
 /// use ricemath_fluid_channel::{manning_discharge, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 4.0_f64 };
-/// // SI: depth 2 m gives A = 8 m² and R = 1 m.
-/// let q = manning_discharge(section, 2.0, 0.013, 0.001, 1.0)?;
-/// assert_eq!(q, (1.0 / 0.013) * 8.0 * 0.001_f64.sqrt());
-/// Ok(())
+///     let section = Section::Rectangular { width: 4.0_f64 };
+///     // SI: depth 2 m gives A = 8 m² and R = 1 m.
+///     let q = manning_discharge(section, 2.0, 0.013, 0.001, 1.0)?;
+///     assert_eq!(q, (1.0 / 0.013) * 8.0 * 0.001_f64.sqrt());
+///     Ok(())
 /// }
 /// ```
 ///
@@ -112,11 +112,11 @@ pub fn manning_discharge<T: Float>(
 /// ```
 /// use ricemath_fluid_channel::{chezy_discharge, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 4.0_f64 };
-/// // SI: depth 2 m gives A = 8 m² and R = 1 m.
-/// let q = chezy_discharge(section, 2.0, 32.0, 0.001)?;
-/// assert_eq!(q, 32.0 * 8.0 * 0.001_f64.sqrt());
-/// Ok(())
+///     let section = Section::Rectangular { width: 4.0_f64 };
+///     // SI: depth 2 m gives A = 8 m² and R = 1 m.
+///     let q = chezy_discharge(section, 2.0, 32.0, 0.001)?;
+///     assert_eq!(q, 32.0 * 8.0 * 0.001_f64.sqrt());
+///     Ok(())
 /// }
 /// ```
 ///
@@ -162,10 +162,10 @@ pub fn chezy_discharge<T: Float>(
 /// ```
 /// use ricemath_fluid_channel::{critical_slope, Section};
 /// fn main() -> Result<(), ricemath_fluid_channel::Error> {
-/// let section = Section::Rectangular { width: 3.0_f64 };
-/// let slope = critical_slope(section, 1.0, 0.013, 1.0, 9.80665)?;
-/// assert!(slope > 0.0 && slope.is_finite());
-/// Ok(())
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     let slope = critical_slope(section, 1.0, 0.013, 1.0, 9.80665)?;
+///     assert!(slope > 0.0 && slope.is_finite());
+///     Ok(())
 /// }
 /// ```
 ///
