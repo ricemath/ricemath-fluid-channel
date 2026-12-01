@@ -1,7 +1,6 @@
 # Compute specific energy and alternate depth
 
-Compute open-channel specific energy head (m) and the alternate depth (m) with the same energy at a fixed discharge, using depth plus velocity head.
-Use `specific_energy` for E = y + V²/(2g), with V = Q/A, and `alternate_depth` for the root across critical depth.
+Compute open-channel specific energy head (m) and the alternate depth (m) with the same energy at a fixed discharge, using depth plus velocity head. Use `specific_energy` for E = y + V²/(2g), with V = Q/A, and `alternate_depth` for the root across critical depth.
 
 ## Compute energy and the other depth
 
@@ -36,11 +35,7 @@ See [energy spec](../../spec/energy.yaml) and [API](../../src/energy.rs).
 
 ## Handle errors
 
-Propagate errors with `?` or display them to the caller.
-For `InvalidInput`, fix section fields, depth, discharge, then gravity in that check order.
-`NoValue` means numeric range failure or no alternate depth within a circular section.
-In particular, no circular alternate exists when E(diameter) < E(input depth).
-`NoConvergence` means the inverse solver reached its limit; report the failed calculation.
+Propagate errors with `?` or display them to the caller. For `InvalidInput`, fix section fields, depth, discharge, then gravity in that check order. `NoValue` means numeric range failure or no alternate depth within a circular section. In particular, no circular alternate exists when E(diameter) < E(input depth). `NoConvergence` means the inverse solver reached its limit; report the failed calculation.
 
 ## Accuracy on the validation rows
 
@@ -51,20 +46,12 @@ In particular, no circular alternate exists when E(diameter) < E(input depth).
 | `specific_energy` | 3.870e0 | 3.341e0 |
 | `alternate_depth` | 9.588e-1 | 1.238e0 |
 
-`worst` is error in units of `epsilon * scale`, not percent or ULPs; root scales include conditioning.
-Alternate depth has zero route X comparisons; energy has them for both types.
-Fixtures omit depths within 1e-4 of critical depth; results do not guarantee accuracy there or for all inputs.
+`worst` is error in units of `epsilon * scale`, not percent or ULPs; root scales include conditioning. Alternate depth has zero route X comparisons; energy has them for both types. Fixtures omit depths within 1e-4 of critical depth; results do not guarantee accuracy there or for all inputs.
 
 ## Pitfalls
 
-Specific energy is a length above the channel invert, not energy in joules.
-At critical depth the two roots coincide; away from it the alternate is on the opposite flow branch.
-Zero discharge gives energy equal to depth but cannot be used for alternate depth.
-Use `f64` when `f32` range or precision is insufficient; the spec includes an energy case finite only in `f64`.
-Alternate depth is an equal-energy root; a hydraulic jump instead uses equal momentum and loses energy.
+Specific energy is a length above the channel invert, not energy in joules. At critical depth the two roots coincide; away from it the alternate is on the opposite flow branch. Zero discharge gives energy equal to depth but cannot be used for alternate depth. Use `f64` when `f32` range or precision is insufficient; the spec includes an energy case finite only in `f64`. Alternate depth is an equal-energy root; a hydraulic jump instead uses equal momentum and loses energy.
 
 ## Related calculations
 
-[Geometry](channel-section-geometry.md) supplies area; [critical flow](froude-number-and-critical-depth.md) locates the energy minimum.
-[Manning and Chezy](manning-chezy-discharge-and-normal-depth.md) compute uniform-flow depths.
-For a hydraulic jump, see [`specific_force`, `sequent_depth`, and `jump_head_loss`](../../src/jump.rs).
+[Geometry](channel-section-geometry.md) supplies area; [critical flow](froude-number-and-critical-depth.md) locates the energy minimum. [Manning and Chezy](manning-chezy-discharge-and-normal-depth.md) compute uniform-flow depths. For a hydraulic jump, see [`specific_force`, `sequent_depth`, and `jump_head_loss`](../../src/jump.rs).

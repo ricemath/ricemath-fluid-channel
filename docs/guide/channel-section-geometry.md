@@ -37,9 +37,7 @@ See [section spec](../../spec/section.yaml) and [geometry API](../../src/section
 
 ## Handle errors
 
-Propagate errors with `?`, as above, or display them with `Error`'s `Display` implementation.
-Fix the named dimension or depth for `InvalidInput`; section fields are checked before depth.
-`NoValue` means the result is outside the finite range of the type; check magnitudes and unit consistency.
+Propagate errors with `?`, as above, or display them with `Error`'s `Display` implementation. Fix the named dimension or depth for `InvalidInput`; section fields are checked before depth. `NoValue` means the result is outside the finite range of the type; check magnitudes and unit consistency.
 
 ## Accuracy on the validation rows
 
@@ -53,18 +51,12 @@ Fix the named dimension or depth for `InvalidInput`; section fields are checked 
 | `hydraulic_radius` | 1.717e0 | 1.636e0 |
 | `centroid_depth` | 1.328e1 | 7.424e0 |
 
-`worst` is error in units of `epsilon * scale`, not percent or ULPs; bounds vary by fixture row.
-These are fixture results, not a guarantee for all inputs or measured channels.
+`worst` is error in units of `epsilon * scale`, not percent or ULPs; bounds vary by fixture row. These are fixture results, not a guarantee for all inputs or measured channels.
 
 ## Pitfalls
 
-Hydraulic radius is area/perimeter, not hydraulic depth (area/top width).
-Wetted perimeter excludes the free surface; centroid depth is below that surface, not above the invert.
-A full circle is accepted and has zero top width; a dry section is rejected.
-Use one float type throughout; `f32` has less range and precision, and extreme magnitudes can give `NoValue`.
+Hydraulic radius is area/perimeter, not hydraulic depth (area/top width). Wetted perimeter excludes the free surface; centroid depth is below that surface, not above the invert. A full circle is accepted and has zero top width; a dry section is rejected. Use one float type throughout; `f32` has less range and precision, and extreme magnitudes can give `NoValue`.
 
 ## Related calculations
 
-[Froude number and critical depth](froude-number-and-critical-depth.md) use area and top width.
-[Manning and Chezy](manning-chezy-discharge-and-normal-depth.md) use hydraulic radius.
-[Specific energy](specific-energy-and-alternate-depth.md) uses discharge/area for velocity.
+[Froude number and critical depth](froude-number-and-critical-depth.md) use area and top width. [Manning and Chezy](manning-chezy-discharge-and-normal-depth.md) use hydraulic radius. [Specific energy](specific-energy-and-alternate-depth.md) uses discharge/area for velocity.

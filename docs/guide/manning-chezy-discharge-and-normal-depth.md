@@ -1,4 +1,5 @@
 # Compute Manning and Chezy discharge and normal depth
+
 Compute uniform open-channel discharge (m³/s) and normal depth (m) with Manning's or Chezy's equation, using caller-supplied roughness or Chezy coefficient and bed slope.
 
 ## Compute discharge and recover normal depth
@@ -32,13 +33,13 @@ All numeric inputs must be finite; invalid ranges return `Error::InvalidInput`.
 | Section widths, diameter | m | > 0 | `InvalidInput` |
 | Section side slope | horizontal/vertical | Trapezoid ≥ 0; triangle > 0 | `InvalidInput` |
 | `depth` (discharge calls) | m | > 0; ≤ circular diameter | `InvalidInput` |
-| `n`, `k` (Manning) | Roughness convention; unit factor | > 0 | `InvalidInput` |
+| `n` (Manning, with SI `k = 1`) | s/m⅓ | > 0 | `InvalidInput` |
+| `k` (Manning unit factor) | dimensionless | > 0 | `InvalidInput` |
 | `c` (Chezy) | m½/s | > 0 | `InvalidInput` |
 | `slope` | dimensionless | ≥ 0 for discharge; > 0 for normal depth | `InvalidInput` |
 | `discharge` (normal depth) | m³/s | > 0 | `InvalidInput` |
 
 Use `k = 1` in SI or `1.486` in US customary units, with the corresponding roughness convention. See [uniform spec](../../spec/uniform.yaml), [normal-depth spec](../../spec/normal.yaml), and [API](../../src/normal.rs).
-
 
 ## Handle errors
 
@@ -55,16 +56,12 @@ Propagate with `?` or display the error; correct the named input for `InvalidInp
 | `normal_depth` | 1.278e0 | 1.167e0 |
 | `chezy_normal_depth` | 5.938e-1 | 6.656e-1 |
 
-Bounds vary by row; root scales include conditioning. Only Manning discharge has route X rows here.
-Fixture results do not guarantee all-input accuracy or suitability of chosen roughness.
+Bounds vary by row; root scales include conditioning. Only Manning discharge has route X rows here. Fixture results do not guarantee all-input accuracy or suitability of chosen roughness.
 
 ## Pitfalls
 
-Zero slope gives zero discharge but is invalid for normal depth; slope is not a percentage.
-Circular discharge decreases past its maximum; normal-depth calls return the smaller root. The public `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO` mark those maxima.
-`f32` has less range and precision; unit consistency still matters when using `f64`.
+Zero slope gives zero discharge but is invalid for normal depth; slope is not a percentage. Circular discharge decreases past its maximum; normal-depth calls return the smaller root. The public `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO` mark those maxima. `f32` has less range and precision; unit consistency still matters when using `f64`.
 
 ## Related calculations
 
-[Geometry](channel-section-geometry.md) supplies hydraulic radius; [critical flow](froude-number-and-critical-depth.md) explains critical depth.
-Use [`critical_slope`](../../src/uniform.rs) for the Manning slope at critical depth; [specific energy](specific-energy-and-alternate-depth.md) compares alternate depths.
+[Geometry](channel-section-geometry.md) supplies hydraulic radius; [critical flow](froude-number-and-critical-depth.md) explains critical depth. Use [`critical_slope`](../../src/uniform.rs) for the Manning slope at critical depth; [specific energy](specific-energy-and-alternate-depth.md) compares alternate depths.
