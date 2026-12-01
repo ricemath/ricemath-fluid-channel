@@ -33,7 +33,6 @@ All numeric inputs must be finite and use consistent units. Example `cd = 1` is 
 | `cd` | dimensionless | > 0, supplied by caller |
 | `g` | m/s² | > 0 |
 | `angle` (full V-notch angle) | radians | 0 < angle < π |
-
 See [weir spec](../../spec/weir.yaml) and [API](../../src/weir.rs).
 
 ## Handle errors
