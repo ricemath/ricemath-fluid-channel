@@ -104,35 +104,45 @@ fn circle_peak<T: Float>(section: Section<T>, ratio: f64) -> Option<T> {
 /// The normal depth of `section` for the discharge `discharge` by Manning's equation:
 /// `Q = (k / n) A R^(2/3) sqrt(S)` with `R = A / P`.
 ///
-/// The depth is the one on the rising branch. For a circle that is the root at or below
-/// [`MANNING_MAX_DISCHARGE_DEPTH_RATIO`] times the diameter; a discharge above the largest
-/// discharge of the circle has no value. The method is in the module doc.
+/// # Usage
 ///
-/// Units: one consistent set per call. `n` is Manning's roughness, `slope` the bed slope and
-/// `k` Manning's unit factor (1 in SI). Each of `discharge`, `n`, `slope` and `k` is finite
-/// and greater than 0. The section is checked first.
+/// Use for uniform-flow depth with Manning roughness; use [`chezy_normal_depth`] for a Chezy coefficient.
+/// Use consistent units: section lengths and result in m, discharge in m^3/s; bed `slope` is dimensionless.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// Discharge, roughness `n`, bed `slope` and unit factor `k` must be finite and strictly positive.
+/// Use `k = 1` in SI, `1.486` in US customary units, with matching roughness and lengths.
+/// Zero or adverse bed slope is invalid. A circle returns the root at or below
+/// [`MANNING_MAX_DISCHARGE_DEPTH_RATIO`] times its diameter, not the deeper root when two exist.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain (the section's field name, then
-/// `"discharge"`, `"n"`, `"slope"` or `"k"`); [`Error::NoValue`] when the discharge is above
-/// the largest discharge of a circle or the result is not finite; [`Error::NoConvergence`]
-/// when the solver reaches its step limit.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, or nonpositive
+/// discharge, `n`, `slope` or `k`.
+/// [`Error::NoValue`] if discharge exceeds a circle's maximum, no root can be bracketed,
+/// or a required value is outside the type's range.
+/// [`Error::NoConvergence`] if the bracketing solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, flow_area, hydraulic_radius};
+/// use ricemath_fluid_channel::normal_depth;
+/// use ricemath_fluid_channel::{Section, flow_area, hydraulic_radius};
 /// let s = Section::Rectangular { width: 2.0_f64 };
 /// let y = 0.5;
 /// let area = flow_area(s, y).unwrap();
 /// let radius = hydraulic_radius(s, y).unwrap();
 /// // Q = (k / n) A R^(2/3) sqrt(S), n = 0.013, S = 0.001, k = 1.
 /// let discharge = (1.0 / 0.013) * area * radius.powf(2.0 / 3.0) * 0.001_f64.sqrt();
-/// let depth = ricemath_fluid_channel::normal::normal_depth(s, discharge, 0.013, 0.001, 1.0)
+/// let depth = normal_depth(s, discharge, 0.013, 0.001, 1.0)
 ///     .unwrap();
 /// assert!((depth - y).abs() <= 1e-11 * y);
 /// ```
+///
+/// # See also
+///
+/// - [`manning_discharge`](crate::manning_discharge): compute discharge from depth.
+/// - [`chezy_normal_depth`]: use Chezy friction instead.
+/// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
 pub fn normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -156,35 +166,45 @@ pub fn normal_depth<T: Float>(
 /// The normal depth of `section` for the discharge `discharge` by Chezy's equation:
 /// `Q = C A sqrt(R S)` with `R = A / P`.
 ///
-/// The depth is the one on the rising branch. For a circle that is the root at or below
-/// [`CHEZY_MAX_DISCHARGE_DEPTH_RATIO`] times the diameter; a discharge above the largest
-/// discharge of the circle has no value. The method is in the module doc.
+/// # Usage
 ///
-/// Units: one consistent set per call. `c` is Chezy's coefficient and `slope` the bed slope.
-/// Each of `discharge`, `c` and `slope` is finite and greater than 0. The section is checked
-/// first.
+/// Use for uniform-flow depth with a Chezy coefficient; use [`normal_depth`] for Manning roughness.
+/// Use consistent units: section lengths and result in m, discharge in m^3/s; bed `slope` is dimensionless.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// Discharge, Chezy coefficient `c` and bed `slope` must be finite and strictly positive.
+/// The units of `c` are length^(1/2)/time (m^(1/2)/s in SI); do not pass Manning roughness as `c`.
+/// Zero or adverse bed slope is invalid. A circle returns the root at or below
+/// [`CHEZY_MAX_DISCHARGE_DEPTH_RATIO`] times its diameter, not the deeper root when two exist.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain (the section's field name, then
-/// `"discharge"`, `"c"` or `"slope"`); [`Error::NoValue`] when the discharge is above the
-/// largest discharge of a circle or the result is not finite; [`Error::NoConvergence`] when
-/// the solver reaches its step limit.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, or nonpositive
+/// discharge, `c` or `slope`.
+/// [`Error::NoValue`] if discharge exceeds a circle's maximum, no root can be bracketed,
+/// or a required value is outside the type's range.
+/// [`Error::NoConvergence`] if the bracketing solver reaches its refinement limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::{Section, flow_area, hydraulic_radius};
+/// use ricemath_fluid_channel::chezy_normal_depth;
+/// use ricemath_fluid_channel::{Section, flow_area, hydraulic_radius};
 /// let s = Section::Rectangular { width: 2.0_f64 };
 /// let y = 0.5;
 /// let area = flow_area(s, y).unwrap();
 /// let radius = hydraulic_radius(s, y).unwrap();
 /// // Q = C A sqrt(R S), C = 50, S = 0.001.
 /// let discharge = 50.0 * area * (radius * 0.001_f64).sqrt();
-/// let depth = ricemath_fluid_channel::normal::chezy_normal_depth(s, discharge, 50.0, 0.001)
+/// let depth = chezy_normal_depth(s, discharge, 50.0, 0.001)
 ///     .unwrap();
 /// assert!((depth - y).abs() <= 1e-11 * y);
 /// ```
+///
+/// # See also
+///
+/// - [`chezy_discharge`](crate::chezy_discharge): compute discharge from depth.
+/// - [`normal_depth`]: use Manning friction instead.
+/// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
 pub fn chezy_normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,

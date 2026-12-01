@@ -59,23 +59,35 @@ use crate::section::{Section, check_section, geometry};
 
 /// Manning friction slope `Sf = (n Q / (k A R^(2/3)))^2` at `depth`.
 ///
-/// Use consistent units, with Manning's unit factor `k` and roughness `n` supplied by the
-/// caller. The slope is dimensionless. Checks the section and depth, then finite discharge
-/// at least zero, and finite positive `n` and `k`, in that order.
+/// # Usage
+///
+/// Use for Manning friction slope; use [`gvf_slope`] for the actual depth gradient `dy/dx`.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s; the result is dimensionless.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge >= 0`, roughness `n > 0`, unit factor `k > 0`.
+/// Use `k = 1` for SI or `1.486` for US customary units, with matching roughness and lengths.
+/// Circular depth must not exceed the diameter. Friction slope is not the bed slope.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid inputs, including depth above a circle's diameter;
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+/// depth, `n` or `k`, negative discharge, or circular depth above the diameter.
+/// [`Error::NoValue`] if the computed friction slope is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::friction_slope;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 3.0_f64 };
-/// let sf = ricemath_fluid_channel::gvf::friction_slope(s, 1.0, 0.0, 0.013, 1.0).unwrap();
+/// let sf = friction_slope(s, 1.0, 0.0, 0.013, 1.0).unwrap();
 /// assert!(sf.abs() < f64::EPSILON); // Zero discharge gives exactly zero friction slope.
 /// ```
+///
+/// # See also
+///
+/// - [`gvf_slope`]: combine friction and bed slope.
+/// - [`normal_depth`](crate::normal_depth): find the depth where friction equals bed slope.
 pub fn friction_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -94,24 +106,37 @@ pub fn friction_slope<T: Float>(
 
 /// Profile slope `dy/dx = (slope - Sf) / (1 - Fr^2)`, with `x` along the flow.
 ///
-/// Use consistent units for depth, discharge, roughness `n`, Manning's factor `k` and gravity
-/// `g`. Both slopes are dimensionless; the bed slope may be negative. Checks section and
-/// depth, finite nonnegative discharge, finite positive `n`, finite `slope`, then finite
-/// positive `k` and `g`, in that order.
+/// # Usage
+///
+/// Use for the local depth gradient; use [`direct_step_length`] for distance between two depths.
+/// Use consistent units: depth and section lengths in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: `depth > 0`, `discharge >= 0`, `n > 0`, `k > 0`, `g > 0`.
+/// Bed `slope` and result are dimensionless; negative bed slope denotes an adverse bed.
+/// Use `k = 1` in SI, `1.486` in US customary units; circular depth must not exceed the diameter.
+/// Avoid critical flow (`Fr = 1`): the gradient is singular there.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] when `Fr^2` equals one
-/// or an intermediate or final result is nonfinite.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+/// depth, `n`, `k` or `g`, negative discharge, or circular depth above the diameter.
+/// [`Error::NoValue`] when the computed `Fr^2` is exactly 1 or a required result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::gvf_slope;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 3.0_f64 };
-/// let dy_dx = ricemath_fluid_channel::gvf::gvf_slope(s, 1.0, 0.0, 0.013, 0.001, 1.0, 9.81).unwrap();
+/// let dy_dx = gvf_slope(s, 1.0, 0.0, 0.013, 0.001, 1.0, 9.81).unwrap();
 /// assert!((dy_dx - 0.001).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`friction_slope`]: evaluate friction alone.
+/// - [`direct_step_length`]: sum distances over depth increments.
+/// - [`standard_step_depth`](crate::standard_step_depth): advance depth over a given distance.
 pub fn gvf_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -140,30 +165,40 @@ pub fn gvf_slope<T: Float>(
 
 /// Direct step length: sum `(E1 - E0) / (slope - (Sf0 + Sf1) / 2)` over equal depth steps.
 ///
-/// `E = y + (Q / A)^2 / (2 g)`. The result is a signed distance along the flow from
-/// `depths[0]` to `depths[1]`, in the caller's consistent length units. Supply roughness `n`,
-/// Manning's factor `k` and gravity `g` in that same unit system. This is a discrete sum
-/// with exactly `steps` steps, as described in the module documentation.
+/// # Usage
 ///
-/// Checks section, finite positive discharge and `n`, finite bed `slope`, finite positive
-/// `k`, `g`, start depth and end depth, then nonzero `steps`, in that order. Geometry checks
-/// each evaluated depth against the section's domain.
+/// Use for signed distance from `depths[0]` to `depths[1]` using exactly `steps` equal depth increments.
+/// Use [`crate::standard_step_depth`] when distance is known and the next depth is needed.
+/// Use consistent units: section lengths, depths and result in m, discharge in m^3/s, `g` in m/s^2.
+/// Section dimensions must satisfy [`Section`]; side slopes are horizontal/vertical.
+/// All inputs must be finite: discharge, `n`, `k`, `g` and both depths strictly positive; `steps >= 1`.
+/// Bed `slope` is dimensionless and may be negative; use `k = 1` in SI, `1.486` in US customary units.
+/// Circular depths must not exceed the diameter. Negative distance means upstream; this is a discrete sum.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid inputs, including zero steps or depth above a circle's
-/// diameter; [`Error::NoValue`] for a zero step denominator or nonfinite result.
+/// [`Error::InvalidInput`] for invalid section dimensions, nonfinite inputs, nonpositive
+/// discharge, `n`, `k`, `g` or either depth, zero `steps`, or circular depth above the diameter.
+/// [`Error::NoValue`] if bed slope equals a step's mean friction slope, a required friction
+/// slope is nonfinite, or the accumulated distance is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_channel::section::Section;
+/// use ricemath_fluid_channel::direct_step_length;
+/// use ricemath_fluid_channel::Section;
 /// let s = Section::Rectangular { width: 3.0_f64 };
-/// let dx = ricemath_fluid_channel::gvf::direct_step_length(
+/// let dx = direct_step_length(
 ///     s, 1.0, 0.013, 0.001, 1.0, 9.81, [1.0, 1.0], 8,
 /// ).unwrap();
 /// assert!(dx.abs() < f64::EPSILON); // Equal depths give exactly zero here.
 /// ```
+///
+/// # See also
+///
+/// - [`gvf_slope`]: evaluate the local depth gradient.
+/// - [`standard_step_depth`](crate::standard_step_depth): solve depth from distance.
+/// - [`specific_energy`](crate::specific_energy): evaluate the energy used in each step.
 pub fn direct_step_length<T: Float>(
     section: Section<T>,
     discharge: T,
