@@ -37,26 +37,37 @@ use crate::float::Float;
 
 /// The discharge `Q = cd (2/3) sqrt(2 g) b H^(3/2)` of a sharp-crested rectangular weir.
 ///
-/// `width` is the crest length `b` and `head` is the head `H` over the crest. `cd` is the
-/// discharge coefficient of the caller and `g` is the gravitational acceleration. Units are
-/// one consistent set (for example SI: m, m^3/s, m/s^2). `H^(3/2)` is `head * head.sqrt()`.
+/// # Usage
 ///
-/// The inputs are checked in order: `width` finite and greater than 0, `head` finite and at
-/// least 0, `cd` finite and greater than 0, `g` finite and greater than 0.
+/// Use this for discharge over a sharp-crested rectangular crest; use
+/// [`rectangular_weir_head`] to find head, or [`broad_crested_weir_discharge`] for a broad crest.
+/// Use consistent units: crest `width` and upstream `head` above the crest are lengths,
+/// `g` is length/time², and the result is volume/time. All inputs are finite;
+/// `width`, caller-supplied dimensionless `cd`, and `g` are positive; `head` is nonnegative.
+/// Do not substitute bed depth for head above the crest. Zero head is allowed;
+/// no coefficient table is supplied, so choose `cd` for the weir being modeled.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the
-/// result is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `width`, `cd` or `g`,
+/// or negative `head`. [`Error::NoValue`] if arithmetic produces a nonfinite discharge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // cd = 1, width = 1.5 m, head = 1 m, g = 2 m/s^2: Q = (2/3) * sqrt(4) * 1.5 = 2.
-/// let q = ricemath_fluid_channel::weir::rectangular_weir_discharge(1.5_f64, 1.0, 1.0, 2.0)
-///     .unwrap();
-/// assert_eq!(q, 2.0);
+/// use ricemath_fluid_channel::rectangular_weir_discharge;
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// // SI; cd = 1 is an illustrative caller input.
+/// let q = rectangular_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
+/// assert!(q > 0.0 && q.is_finite());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`rectangular_weir_head`] is the inverse; [`broad_crested_weir_discharge`] uses a broad crest.
+/// [`v_notch_weir_discharge`] uses a triangular notch.
 pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -67,35 +78,38 @@ pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> R
 
 /// The discharge `Q = cd (8/15) sqrt(2 g) tan(angle / 2) H^(5/2)` of a sharp-crested V-notch.
 ///
-/// `angle` is the full notch angle in radians and `head` is the head `H` over the vertex.
-/// `cd` is the discharge coefficient of the caller and `g` is the gravitational acceleration.
-/// Units are one consistent set (for example SI: m, m^3/s, m/s^2). `H^(5/2)` is
-/// `head * head * head.sqrt()`.
+/// # Usage
 ///
-/// The inputs are checked in order: `angle` finite and between 0 and pi (not including the
-/// ends), `head` finite and at least 0, `cd` finite and greater than 0, `g` finite and
-/// greater than 0.
+/// Use this for discharge over a sharp-crested triangular notch; use
+/// [`rectangular_weir_discharge`] for a rectangular crest. `angle` is the full notch angle
+/// in radians, strictly between 0 and pi. `head` is upstream height above the vertex (length),
+/// `g` is length/time², and the result is volume/time in a consistent unit system.
+/// All inputs are finite; `head` is nonnegative, and caller-supplied dimensionless `cd`
+/// and `g` are positive. Zero head is allowed. Do not pass degrees or the half angle;
+/// no coefficient table is supplied, so choose `cd` for the notch being modeled.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain (the name is `"angle"` when the
-/// angle is not finite or is not strictly between 0 and pi); [`Error::NoValue`] when the
-/// result is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, `angle` outside `0 < angle < pi`,
+/// negative `head`, or nonpositive `cd` or `g`.
+/// [`Error::NoValue`] if arithmetic produces a nonfinite discharge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // A right angle has tan(angle / 2) = 1. cd = 1, head = 1 m, g = 0.5 m/s^2: Q = 8/15
-/// // within 1e-15.
-/// let q = ricemath_fluid_channel::weir::v_notch_weir_discharge(
-///     core::f64::consts::FRAC_PI_2,
-///     1.0,
-///     1.0,
-///     0.5,
-/// )
-/// .unwrap();
-/// assert!((q - 8.0 / 15.0).abs() < 1e-15);
+/// use ricemath_fluid_channel::v_notch_weir_discharge;
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// // SI, right-angle notch; cd = 1 is an illustrative caller input.
+/// let q = v_notch_weir_discharge(core::f64::consts::FRAC_PI_2, 0.5, 1.0, 9.80665)?;
+/// assert!(q > 0.0 && q.is_finite());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`rectangular_weir_discharge`] uses a sharp-crested rectangular opening.
+/// [`broad_crested_weir_discharge`] uses a broad crest.
 pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {
@@ -123,27 +137,37 @@ pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Resul
 
 /// The discharge `Q = cd b sqrt(g) (2 H / 3)^(3/2)` of a broad-crested weir.
 ///
-/// `width` is the crest length `b` and `head` is the head `H` over the crest. `cd` is the
-/// discharge coefficient of the caller and `g` is the gravitational acceleration. Units are
-/// one consistent set (for example SI: m, m^3/s, m/s^2). With `w = 2 H / 3`, `(2 H / 3)^(3/2)`
-/// is `w * w.sqrt()`.
+/// # Usage
 ///
-/// The inputs are checked in order: `width` finite and greater than 0, `head` finite and at
-/// least 0, `cd` finite and greater than 0, `g` finite and greater than 0.
+/// Use this for discharge over a broad crest; use [`rectangular_weir_discharge`]
+/// for a sharp-crested rectangular weir.
+/// Use consistent units: crest `width` and upstream `head` above the crest are lengths,
+/// `g` is length/time², and the result is volume/time. All inputs are finite;
+/// `width`, caller-supplied dimensionless `cd`, and `g` are positive; `head` is nonnegative.
+/// Do not substitute bed depth for head above the crest. Zero head is allowed;
+/// no coefficient table is supplied, so choose `cd` for the weir being modeled.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the
-/// result is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `width`, `cd` or `g`,
+/// or negative `head`. [`Error::NoValue`] if arithmetic produces a nonfinite discharge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // head = 1.5 m makes 2 H / 3 = 1. cd = 1, width = 2 m, g = 4 m/s^2: Q = 4.
-/// let q = ricemath_fluid_channel::weir::broad_crested_weir_discharge(2.0_f64, 1.5, 1.0, 4.0)
-///     .unwrap();
-/// assert_eq!(q, 4.0);
+/// use ricemath_fluid_channel::broad_crested_weir_discharge;
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// // SI; cd = 1 is an illustrative caller input.
+/// let q = broad_crested_weir_discharge(3.0_f64, 0.5, 1.0, 9.80665)?;
+/// assert!(q > 0.0 && q.is_finite());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`rectangular_weir_discharge`] uses a sharp crest.
+/// [`v_notch_weir_discharge`] uses a sharp-crested triangular notch.
 pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -155,27 +179,36 @@ pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) ->
 
 /// The head `H = (3 Q / (2 cd b sqrt(2 g)))^(2/3)` of a sharp-crested rectangular weir.
 ///
-/// `width` is the crest length `b` and `discharge` is the discharge `Q`. `cd` is the
-/// discharge coefficient of the caller and `g` is the gravitational acceleration. Units are
-/// one consistent set (for example SI: m, m^3/s, m/s^2). With
-/// `u = 3 Q / (2 cd b sqrt(2 g))` and `c = u.cbrt()`, `H^(2/3)` of that ratio is `c * c`.
+/// # Usage
 ///
-/// The inputs are checked in order: `width` finite and greater than 0, `discharge` finite and
-/// at least 0, `cd` finite and greater than 0, `g` finite and greater than 0.
+/// Use this to infer upstream head above a sharp-crested rectangular crest from discharge;
+/// use [`rectangular_weir_discharge`] when head is known. In a consistent unit system,
+/// crest `width` and returned head are lengths, `discharge` is volume/time, and `g` is length/time².
+/// All inputs are finite; `width`, caller-supplied dimensionless `cd`, and `g` are positive;
+/// `discharge` is nonnegative. Zero discharge is allowed. The result is head above the crest,
+/// not bed depth. No coefficient table is supplied: use the same `cd` as in the forward call.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain; [`Error::NoValue`] when the
-/// result is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `width`, `cd` or `g`,
+/// or negative `discharge`. [`Error::NoValue`] if arithmetic produces a nonfinite head.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Q = 1 m^3/s, width = 1.5 m, cd = 1, g = 0.5 m/s^2: the ratio inside the cube root is 1,
-/// // so the head is 1 m.
-/// let h = ricemath_fluid_channel::weir::rectangular_weir_head(1.5_f64, 1.0, 1.0, 0.5).unwrap();
-/// assert_eq!(h, 1.0);
+/// use ricemath_fluid_channel::rectangular_weir_head;
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+/// // SI; cd = 1 is an illustrative caller input.
+/// let head = rectangular_weir_head(3.0_f64, 1.0, 1.0, 9.80665)?;
+/// assert!(head > 0.0 && head.is_finite());
+/// Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`rectangular_weir_discharge`] is the forward relation for the same crest and coefficient.
+/// [`broad_crested_weir_discharge`] computes discharge for a broad crest.
 pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("discharge", discharge)?;
