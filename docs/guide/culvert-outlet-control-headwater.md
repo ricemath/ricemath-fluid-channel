@@ -30,15 +30,9 @@ Ok::<(), Error>(())
 
 Use consistent units. All numeric inputs must be finite; coefficients are caller inputs.
 
-| Input | Unit (SI) | Valid range |
-|---|---|---|
-| Circular `diameter`; box `span`, `rise` | m | > 0 |
-| `length`, `outlet_depth` | m | ≥ 0; outlet depth above outlet invert |
-| `n`, `k`, `g` | s/m⅓ (SI roughness), unit factor, m/s² | Each > 0 |
-| `entrance_loss` | dimensionless | ≥ 0 |
-| `discharge` | m³/s | ≥ 0 |
-| Bed `slope` | dimensionless | Any finite value; positive downhill |
-Use `k = 1` in SI or `1.486` in US customary units with matching roughness. Use `Barrel::Circular { diameter }` for a circular barrel. See [culvert spec](../../spec/culvert.yaml) and [API](../../src/culvert.rs).
+Circular diameter and box span and rise are > 0 m. Length and outlet depth above the outlet invert are ≥ 0 m.
+Roughness `n` (s/m⅓ with SI `k = 1`), unit factor `k`, and gravity `g` (m/s²) are > 0. Entrance-loss coefficient is dimensionless and ≥ 0; discharge is ≥ 0 m³/s.
+Bed slope is dimensionless, may have either sign, and is positive downhill.
 
 ## Handle errors
 

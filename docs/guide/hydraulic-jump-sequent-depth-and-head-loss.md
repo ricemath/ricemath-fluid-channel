@@ -8,9 +8,7 @@ Compute hydraulic jump sequent (conjugate) depth (m), specific force or momentum
 use ricemath_fluid_channel::{Error, Section, jump_head_loss, sequent_depth, specific_force};
 
 let section = Section::Rectangular { width: 1.0_f64 }; // m
-let depth = 1.0; // m, supercritical approach depth
-let discharge = 2.0; // m^3/s
-let g = 1.0; // m/s^2, illustrative caller-selected gravity
+let (depth, discharge, g) = (1.0, 2.0, 1.0); // m, m^3/s, m/s^2; illustrative gravity
 let sequent = sequent_depth(section, depth, discharge, g)?;
 let loss = jump_head_loss(section, depth, discharge, g)?;
 let momentum = specific_force(section, depth, discharge, g)?;
@@ -23,14 +21,8 @@ Ok::<(), Error>(())
 
 Use consistent units. All numeric inputs must be finite.
 
-| Input | Unit (SI) | Valid range |
-|---|---|---|
-| Section widths, diameter | m | > 0 |
-| Section side slope | horizontal/vertical | Trapezoid ≥ 0; triangle > 0 |
-| `depth` | m above invert | > 0; ≤ circular diameter |
-| `discharge` | m³/s | ≥ 0 for specific force; > 0 for sequent depth and loss |
-| `g` | m/s² | > 0 |
-See [jump spec](../../spec/jump.yaml) and [API](../../src/jump.rs).
+Section widths and diameters must be > 0 m; depth must be > 0 m and ≤ a circle's diameter. Trapezoid side slopes are ≥ 0; triangle side slopes are > 0 (horizontal/vertical).
+Discharge is ≥ 0 m³/s for specific force and > 0 m³/s for sequent depth and loss. Gravity `g` is > 0 m/s².
 
 ## Handle errors
 
