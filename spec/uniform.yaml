@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: uniform
 module: uniform
-status: planned
+status: implemented
 row: UNIFORM-FLOW
 functions: [manning_discharge, chezy_discharge, critical_slope]
 signatures: |
