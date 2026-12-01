@@ -169,7 +169,6 @@ fn zero_coefficient_is_invalid() {
 /// Route P: the first invalid argument is reported.
 #[test]
 fn invalid_input_order_is_preserved() {
-    let g = 9.80665_f64;
     assert!(matches!(
         rectangular_weir_discharge(0.0, -1.0, 0.0, 0.0),
         Err(Error::InvalidInput { name: "width", .. })
