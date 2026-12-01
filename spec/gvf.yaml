@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gvf
 module: gvf
-status: planned
+status: implemented
 row: GVF-DIRECT-STEP
 functions: [friction_slope, gvf_slope, direct_step_length]
 signatures: |
