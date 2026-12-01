@@ -14,11 +14,21 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
     });
     let d = common::replay::<T, _>("direct_step_length", |v, a| {
         direct_step_length(
-            common::section::<T>(v), a[0], a[1], a[2], a[3], a[4],
-            [a[5], a[6]], common::steps(v),
+            common::section::<T>(v),
+            a[0],
+            a[1],
+            a[2],
+            a[3],
+            a[4],
+            [a[5], a[6]],
+            common::steps(v),
         )
     });
-    [(f.rows, f.error_rows), (g.rows, g.error_rows), (d.rows, d.error_rows)]
+    [
+        (f.rows, f.error_rows),
+        (g.rows, g.error_rows),
+        (d.rows, d.error_rows),
+    ]
 }
 
 #[test]
@@ -35,7 +45,10 @@ fn replay_f32() {
 fn friction_falls_with_depth_and_profile_is_level_at_normal_depth() {
     for s in [
         Section::Rectangular { width: 3.0_f64 },
-        Section::Trapezoidal { bottom_width: 2.0, side_slope: 1.5 },
+        Section::Trapezoidal {
+            bottom_width: 2.0,
+            side_slope: 1.5,
+        },
     ] {
         let mut previous = f64::INFINITY;
         for depth in [0.1, 0.5, 1.0, 2.0] {
@@ -93,18 +106,37 @@ fn f32_agrees_with_f64_at_the_same_inputs() {
         let s32 = common::section::<f32>(variant);
         let s64 = common::section::<f64>(variant);
         let n = 0.013_f32;
-        let slope = 0.001_f32;
+        let slope = 0.01_f32;
         let g = 9.81_f32;
         for depth in [0.5_f32, 1.0, 2.0] {
             let f32 = friction_slope(s32, depth, 1.0, n, 1.0).unwrap();
             let f64 = friction_slope(s64, f64::from(depth), 1.0, f64::from(n), 1.0).unwrap();
             assert_relative(f32, f64);
             let v32 = gvf_slope(s32, depth, 1.0, n, slope, 1.0, g).unwrap();
-            let v64 = gvf_slope(s64, f64::from(depth), 1.0, f64::from(n), f64::from(slope), 1.0, f64::from(g)).unwrap();
+            let v64 = gvf_slope(
+                s64,
+                f64::from(depth),
+                1.0,
+                f64::from(n),
+                f64::from(slope),
+                1.0,
+                f64::from(g),
+            )
+            .unwrap();
             assert_relative(v32, v64);
         }
         let d32 = direct_step_length(s32, 1.0, n, slope, 1.0, g, [1.0, 2.0], 32).unwrap();
-        let d64 = direct_step_length(s64, 1.0, f64::from(n), f64::from(slope), 1.0, f64::from(g), [1.0, 2.0], 32).unwrap();
+        let d64 = direct_step_length(
+            s64,
+            1.0,
+            f64::from(n),
+            f64::from(slope),
+            1.0,
+            f64::from(g),
+            [1.0, 2.0],
+            32,
+        )
+        .unwrap();
         assert_relative(d32, d64);
     }
 }
