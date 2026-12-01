@@ -128,14 +128,18 @@ fn package_and_repository_search_metadata() {
 }
 
 #[test]
-fn first_four_guides_have_sections_and_executable_blocks() {
-    // Given the first four tasks, when reading their guides, then sections and tested blocks exist.
+fn all_guides_have_sections_and_executable_blocks() {
+    // Given every task guide, when reading it, then sections and named executable blocks exist.
     let source = include_str!("doc_examples.rs");
     for page in [
         "channel-section-geometry",
         "froude-number-and-critical-depth",
         "manning-chezy-discharge-and-normal-depth",
         "specific-energy-and-alternate-depth",
+        "hydraulic-jump-sequent-depth-and-head-loss",
+        "gradually-varied-flow-direct-and-standard-step",
+        "weir-discharge-and-head",
+        "culvert-outlet-control-headwater",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).expect("guide exists");
@@ -248,5 +252,136 @@ fn specific_energy_and_alternate_depth_block_1() -> Result<(), ricemath_fluid_ch
     println!("Specific energy={energy} m, alternate depth={alternate} m");
     assert!((specific_energy(section, alternate, discharge, g)? - energy).abs() < 1e-12);
     assert!(alternate > depth);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn readme_task_groups_have_indexed_guides() {
+    // Given README tasks, when opening the index, then every task has a linked guide.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .and_then(|s| s.split("## Install").next())
+        .expect("README tasks");
+    let mut count = 0;
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let target = line.split_once("](docs/guide/").expect("task guide link").1;
+        let page = target.split(')').next().expect("guide target");
+        assert!(
+            root.join("docs/guide").join(page).is_file(),
+            "missing {page}"
+        );
+        assert!(index.contains(&format!("]({page})")), "unindexed {page}");
+        count += 1;
+    }
+    assert_eq!(count, 8);
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and all guides, when following links, then targets exist inside the repository.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let document = std::fs::read_to_string(&page).expect("documentation page");
+        for link in document.split("](").skip(1) {
+            let target = link.split(')').next().expect("link target");
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().expect("file target");
+            let resolved = page
+                .parent()
+                .expect("page directory")
+                .join(file)
+                .canonicalize()
+                .expect("link resolves");
+            assert!(
+                resolved.starts_with(root),
+                "link leaves repository: {target}"
+            );
+        }
+    }
+}
+
+#[test]
+fn hydraulic_jump_sequent_depth_and_head_loss_block_1() -> Result<(), ricemath_fluid_channel::Error>
+{
+    use ricemath_fluid_channel::{Error, Section, jump_head_loss, sequent_depth, specific_force};
+
+    let section = Section::Rectangular { width: 1.0_f64 }; // m
+    let (depth, discharge, g) = (1.0, 2.0, 1.0); // m, m^3/s, m/s^2; illustrative gravity
+    let sequent = sequent_depth(section, depth, discharge, g)?;
+    let loss = jump_head_loss(section, depth, discharge, g)?;
+    let momentum = specific_force(section, depth, discharge, g)?;
+    assert!(sequent > depth && loss > 0.0);
+    assert!((specific_force(section, sequent, discharge, g)? - momentum).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn gradually_varied_flow_direct_and_standard_step_block_1()
+-> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Error, Section, direct_step_length, friction_slope, gvf_slope, standard_step_depth,
+    };
+
+    let section = Section::Rectangular { width: 3.0_f64 }; // m
+    let (q, n, slope, k, g) = (1.0, 0.013, 0.001, 1.0, 9.80665); // SI
+    let sf = friction_slope(section, 1.0, q, n, k)?;
+    let gradient = gvf_slope(section, 1.0, q, n, slope, k, g)?;
+    let distance = direct_step_length(section, q, n, slope, k, g, [1.0, 1.1], 64)?;
+    let upstream = standard_step_depth(section, q, n, slope, k, g, 1.0, 10.0)?;
+    assert!(sf > 0.0 && gradient > 0.0 && distance > 0.0);
+    assert!(upstream > 0.0 && upstream < 1.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn weir_discharge_and_head_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Error, broad_crested_weir_discharge, rectangular_weir_discharge, rectangular_weir_head,
+        v_notch_weir_discharge,
+    };
+
+    let (width, head, cd, g) = (3.0_f64, 0.5, 1.0, 9.80665); // m, m, dimensionless, m/s^2
+    let rectangular = rectangular_weir_discharge(width, head, cd, g)?;
+    let broad = broad_crested_weir_discharge(width, head, cd, g)?;
+    let notch = v_notch_weir_discharge(core::f64::consts::FRAC_PI_2, head, cd, g)?;
+    let recovered = rectangular_weir_head(width, rectangular, cd, g)?;
+    assert!(rectangular > 0.0 && broad > 0.0 && notch > 0.0);
+    assert!((recovered - head).abs() < 1e-12);
+    assert_eq!(rectangular_weir_discharge(width, 0.0, cd, g)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn culvert_outlet_control_headwater_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Barrel, Culvert, Error, culvert_full_flow_loss, culvert_outlet_control_headwater,
+    };
+
+    let culvert = Culvert {
+        barrel: Barrel::Box {
+            span: 2.0_f64,
+            rise: 2.0,
+        }, // m
+        length: 8.0,        // m
+        n: 0.013,           // illustrative caller-supplied Manning roughness, SI convention
+        entrance_loss: 0.5, // illustrative dimensionless coefficient
+    };
+    let (q, k, g, outlet_depth, slope) = (4.0, 1.0, 10.0, 2.0, 0.001); // SI
+    let loss = culvert_full_flow_loss(culvert, q, k, g)?;
+    let headwater = culvert_outlet_control_headwater(culvert, q, k, g, outlet_depth, slope)?;
+    assert!(loss > 0.0);
+    assert!((headwater - (outlet_depth + loss - culvert.length * slope)).abs() < 1e-12);
     Ok::<(), Error>(())
 }
