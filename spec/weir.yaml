@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: weir
 module: weir
-status: planned
+status: implemented
 row: WEIRS
 functions: [rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head]
 signatures: |
