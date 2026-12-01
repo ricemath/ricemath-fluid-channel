@@ -250,3 +250,60 @@ fn specific_energy_and_alternate_depth_block_1() -> Result<(), ricemath_fluid_ch
     assert!(alternate > depth);
     Ok::<(), Error>(())
 }
+
+#[test]
+fn readme_task_groups_have_indexed_guides() {
+    // Given README tasks, when opening the index, then every task has a linked guide.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## What you can compute").nth(1)
+        .and_then(|s| s.split("## Install").next()).expect("README tasks");
+    let mut count = 0;
+    for target in tasks.split("](docs/guide/").skip(1) {
+        let page = target.split(')').next().expect("guide target");
+        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        assert!(index.contains(&format!("]({page})")), "unindexed {page}");
+        count += 1;
+    }
+    assert_eq!(count, 8);
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_rust_blocks_run() {
+    // Given README and all guides, when checking links and examples, then files and named tests exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    let source = include_str!("doc_examples.rs");
+    for page in pages {
+        let text = std::fs::read_to_string(&page).expect("documentation page");
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().expect("link target");
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().expect("file target");
+            let resolved = page.parent().expect("page directory").join(file)
+                .canonicalize().expect("link resolves");
+            assert!(resolved.starts_with(root), "link leaves repository: {target}");
+        }
+        for (i, block) in text.split("```rust\n").skip(1).enumerate() {
+            let body = block.split_once("```").expect("closed Rust block").0;
+            let indented = body.lines().map(|line| {
+                if line.is_empty() { String::new() } else { format!("    {line}") }
+            }).collect::<Vec<_>>().join("\n");
+            let stem = page.file_stem().and_then(|s| s.to_str()).expect("page name");
+            let name = if stem == "README" { "readme_quick_start".to_owned() }
+                else { stem.replace('-', "_") };
+            let signature = format!("fn {name}_block_{}()", i + 1);
+            let test = source.split_once(&signature).expect("named executable example").1;
+            assert!(test.split("\n}\n").next().expect("test body").contains(&indented),
+                "example differs from test: {}", page.display());
+        }
+    }
+}
