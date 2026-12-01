@@ -124,7 +124,7 @@ fn zero_length_is_entrance_and_exit() {
         };
         let loss = culvert_full_flow_loss(culvert, discharge, 1.0, g).unwrap();
         let velocity = discharge / area;
-        let want = (1.0 + ke) * (velocity * velocity) / (g + g);
+        let want = (1.0 + ke) * (velocity * velocity) / (2.0 * g);
         let relative = (loss - want).abs() / want.abs();
         assert!(relative <= 1e-14, "{barrel:?} {relative}");
     }
@@ -157,7 +157,7 @@ fn zero_discharge_and_rejected_inputs() {
         span: 2.0_f64,
         rise: 1.5,
     };
-    assert_eq!(loss_at(barrel, 30.0, 0.0), 0.0);
+    assert_eq!(loss_at(barrel, 30.0, 0.0).to_bits(), 0.0_f64.to_bits());
     let flat = Culvert {
         barrel: Barrel::Box {
             span: 2.0,
@@ -182,13 +182,11 @@ fn zero_discharge_and_rejected_inputs() {
 }
 
 fn agree(left: f64, right: f64) {
-    let scale = right.abs().max(left.abs());
-    let relative = if scale == 0.0 {
-        (left - right).abs()
-    } else {
-        (left - right).abs() / scale
-    };
-    assert!(relative <= 16.0 * f64::from(f32::EPSILON), "{left} vs {right}");
+    let diff = (left - right).abs();
+    assert!(
+        diff <= 16.0 * f64::from(f32::EPSILON) * right.abs(),
+        "{left} vs {right}"
+    );
 }
 
 /// Route P: `f32` and `f64` agree on the same `f32` inputs.
