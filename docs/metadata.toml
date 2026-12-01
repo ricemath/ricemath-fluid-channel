@@ -1,0 +1,22 @@
+description = "Open-channel hydraulics in Rust for engineers and scientists: section geometry, Froude number, Manning and Chezy discharge and normal depth, specific energy, Belanger hydraulic jumps, direct and standard steps, weir flow, and full-barrel culvert outlet control. Supports f32, f64, and no_std."
+topics = ["rust", "no-std", "hydraulics", "open-channel-flow", "manning-equation", "chezy-equation", "froude-number", "critical-depth", "normal-depth", "hydraulic-radius", "specific-energy", "hydraulic-jump", "belanger-equation", "gradually-varied-flow", "direct-step-method", "standard-step-method", "weir-discharge", "v-notch-weir", "culvert", "outlet-control"]
+search_phrases = [
+    "Rust open channel hydraulics",
+    "Manning equation discharge calculator",
+    "Chezy equation normal depth",
+    "normal depth partially full circular pipe",
+    "Froude number critical depth",
+    "trapezoidal channel hydraulic radius",
+    "specific energy alternate depth",
+    "Belanger hydraulic jump sequent depth",
+    "hydraulic jump energy loss",
+    "gradually varied flow slope",
+    "direct step method water surface profile",
+    "standard step method channel depth",
+    "sharp crested rectangular weir discharge",
+    "V notch weir discharge head",
+    "broad crested weir flow",
+    "culvert outlet control headwater",
+    "full culvert barrel head loss",
+    "no_std hydraulics f32 f64",
+]

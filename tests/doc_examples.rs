@@ -52,12 +52,77 @@ fn readme_rust_blocks_match_executable_examples() {
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default();
-        let indented = body.lines().map(|line| {
-            if line.is_empty() { String::new() } else { format!("    {line}") }
-        }).collect::<Vec<_>>().join("\n");
-        assert!(source.contains(&indented), "README example differs from its test");
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            source.contains(&indented),
+            "README example differs from its test"
+        );
         assert_eq!(body.lines().count(), 10);
         count += 1;
     }
     assert_eq!(count, 1);
+}
+
+fn metadata_strings<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
+    let assignment = text
+        .lines()
+        .find(|line| line.starts_with(&format!("{key} = ")));
+    let start = assignment.and_then(|line| text.find(line));
+    let value = start
+        .and_then(|offset| text.get(offset..))
+        .and_then(|rest| rest.split_once('='))
+        .map_or("", |(_, rest)| rest.trim_start());
+    let end = if value.starts_with('[') { ']' } else { '\n' };
+    value
+        .split(end)
+        .next()
+        .unwrap_or_default()
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect()
+}
+
+#[test]
+fn package_and_repository_search_metadata() {
+    // Given both metadata files, when inspecting search fields, then limits and slugs hold.
+    let package = include_str!("../Cargo.toml");
+    let metadata = include_str!("../docs/metadata.toml");
+    for (text, limit) in [(package, 200), (metadata, 350)] {
+        let descriptions = metadata_strings(text, "description");
+        assert_eq!(descriptions.len(), 1);
+        assert!(
+            descriptions
+                .iter()
+                .all(|value| !value.is_empty() && value.len() <= limit)
+        );
+    }
+    for (text, key, limit) in [(package, "keywords", 5), (metadata, "topics", 20)] {
+        let values = metadata_strings(text, key);
+        assert!(!values.is_empty() && values.len() <= limit);
+        assert!(values.iter().all(|value| {
+            !value.is_empty()
+                && value
+                    .bytes()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        }));
+    }
+    let categories = metadata_strings(package, "categories");
+    assert!(!categories.is_empty());
+    assert!(
+        categories
+            .iter()
+            .all(|value| ["science", "mathematics", "no-std"].contains(value))
+    );
+    assert!((10..=20).contains(&metadata_strings(metadata, "search_phrases").len()));
 }
