@@ -1,12 +1,15 @@
 //! Replay every fixture and write a deterministic validation report to the first argument.
 
-#[expect(
-    unused_imports,
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
+#[cfg_attr(
+    not(test),
+    expect(
+        unused_imports,
+        dead_code,
+        clippy::panic,
+        clippy::indexing_slicing,
+        clippy::print_stderr,
+        reason = "shared test helper reused by the validation report example"
+    )
 )]
 #[path = "../tests/common/mod.rs"]
 mod common;
