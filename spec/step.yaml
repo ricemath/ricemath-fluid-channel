@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: step
 module: step
-status: planned
+status: implemented
 row: STANDARD-STEP
 functions: [standard_step_depth]
 signatures: |
