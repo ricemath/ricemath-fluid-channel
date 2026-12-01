@@ -123,9 +123,9 @@ fn v_notch_at_a_right_angle() {
     assert!(relative <= 1e-14, "{discharge} vs {expect} ({relative:e})");
 }
 
-/// Route P: a head of 0 gives 0, and a bad angle or a coefficient of 0 is rejected.
+/// Route P: a head of 0 gives 0, and invalid angles are rejected.
 #[test]
-fn zero_head_and_invalid_inputs() {
+fn zero_head_and_invalid_angles() {
     let g = 9.80665_f64;
     for discharge in [
         rectangular_weir_discharge(1.0, 0.0, 0.62, g).unwrap(),
@@ -142,6 +142,12 @@ fn zero_head_and_invalid_inputs() {
         v_notch_weir_discharge(0.0, 0.3, 0.62, g),
         Err(Error::InvalidInput { name: "angle", .. })
     ));
+}
+
+/// Route P: every function rejects a zero discharge coefficient.
+#[test]
+fn zero_coefficient_is_invalid() {
+    let g = 9.80665_f64;
     assert!(matches!(
         rectangular_weir_discharge(2.0, 0.3, 0.0, g),
         Err(Error::InvalidInput { name: "cd", .. })
@@ -158,6 +164,12 @@ fn zero_head_and_invalid_inputs() {
         rectangular_weir_head(2.0, 1.0, 0.0, g),
         Err(Error::InvalidInput { name: "cd", .. })
     ));
+}
+
+/// Route P: the first invalid argument is reported.
+#[test]
+fn invalid_input_order_is_preserved() {
+    let g = 9.80665_f64;
     assert!(matches!(
         rectangular_weir_discharge(0.0, -1.0, 0.0, 0.0),
         Err(Error::InvalidInput { name: "width", .. })
