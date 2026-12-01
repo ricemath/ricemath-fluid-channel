@@ -1,11 +1,9 @@
 # PLAN: ricemath-fluid-channel
 
-Status 2026-12-01: repository seeded (shared API, `section` and `critical` with tests, the private
-bracketing solver, oracle and fixtures of every planned function, stubs and specs, gate with lint
-standard v1). The rows below are drafted for the SkyBuild project `fluidchannel`; a row key is
-written here by its tail (the service adds the prefix `FCHAN-`). Nothing is published, pushed,
-filed or enrolled. Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md
-row FLUID-4; 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
+Status 2026-12-01: all rows of release 0.1 are done. Version 0.1.0 is ready for the owner;
+the owner publishes. Nothing is published on crates.io; `publish = false` remains in place.
+Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-4;
+08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Why this crate (the plan row's note: "Real gap in both languages; civil engineers")
 
