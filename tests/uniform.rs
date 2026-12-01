@@ -22,7 +22,11 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
     let s = common::replay::<T, _>("critical_slope", |v, a| {
         critical_slope(common::section::<T>(v), a[0], a[1], a[2], a[3])
     });
-    [(m.rows, m.error_rows), (c.rows, c.error_rows), (s.rows, s.error_rows)]
+    [
+        (m.rows, m.error_rows),
+        (c.rows, c.error_rows),
+        (s.rows, s.error_rows),
+    ]
 }
 
 #[test]
@@ -147,24 +151,12 @@ fn manning_at_the_critical_slope_equals_the_discharge() {
 #[test]
 fn checks_in_order() {
     assert!(matches!(
-        manning_discharge(
-            Section::Circular { diameter: 1.2 },
-            1.3,
-            0.013,
-            1e-3,
-            1.0
-        ),
-        Err(Error::InvalidInput {
-            name: "depth",
-            ..
-        })
+        manning_discharge(Section::Circular { diameter: 1.2 }, 1.3, 0.013, 1e-3, 1.0),
+        Err(Error::InvalidInput { name: "depth", .. })
     ));
     assert!(matches!(
         chezy_discharge(Section::Rectangular { width: 3.0 }, 0.5, 50.0, -1e-3),
-        Err(Error::InvalidInput {
-            name: "slope",
-            ..
-        })
+        Err(Error::InvalidInput { name: "slope", .. })
     ));
 }
 
@@ -212,9 +204,7 @@ fn f32_matches_f64() {
             },
         ),
         (
-            Section::Circular {
-                diameter: 1.2_f32,
-            },
+            Section::Circular { diameter: 1.2_f32 },
             Section::Circular {
                 diameter: f64::from(1.2_f32),
             },
