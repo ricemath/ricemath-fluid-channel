@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: culvert
 module: culvert
-status: planned
+status: implemented
 row: CULVERT-OUTLET-CONTROL
 functions: [culvert_full_flow_loss, culvert_outlet_control_headwater]
 signatures: |
