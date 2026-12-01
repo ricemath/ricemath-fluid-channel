@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: jump
+module: jump
+status: planned
+row: HYDRAULIC-JUMP
+functions: [specific_force, sequent_depth, jump_head_loss]
+signatures: |
+  pub fn specific_force<T: Float>(section: Section<T>, depth: T, discharge: T, g: T) -> Result<T, Error>
+  pub fn sequent_depth<T: Float>(section: Section<T>, depth: T, discharge: T, g: T) -> Result<T, Error>
+  pub fn jump_head_loss<T: Float>(section: Section<T>, depth: T, discharge: T, g: T) -> Result<T, Error>
+summary: "the specific force, the sequent depth of a hydraulic jump and its energy loss"
+fixture: values.tsv sequent_depth
+formula: "M = Q^2 / (g A) + A ybar; the sequent depth: the other root of M(y) = M(depth); rectangle y (sqrt(1 + 8 F^2) - 1) / 2 in the form 4 F^2 y / (sqrt(1 + 8 F^2) + 1); loss E(lower) - E(upper), rectangle (y2 - y1)^3 / (4 y1 y2)"
+range_note: "the section and depth as in section.yaml; discharge finite, >= 0 (force), > 0 (sequent, loss); g finite and > 0; a circle with M(D) < M(depth) has no sequent depth (NoValue)"
+citations:
+  - source: "The momentum function and the hydraulic jump (Belanger) as the hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route O: mpmath findroot (anderson) of M(y) / M1 - 1 on the far side of the critical depth; route S: secant with the route S geometry; the rectangle loss by (y2 - y1)^3 / (4 y1 y2)."
+    test: tests/jump.rs
+  - route: X
+    what: "numpy float64 of the textbook form; scipy brentq for the sequent depth, the x column (the loss has no x); check as in the fixture header"
+    test: tests/jump.rs
+  - route: P
+    what: "M is least at the critical depth; the sequent depth of the sequent depth is the depth; M is the same at both depths; the loss is at least 0 and rises with the Froude number of the lower depth; f32 agrees with f64"
+    test: tests/jump.rs
+types: [f32, f64]

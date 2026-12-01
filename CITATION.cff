@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-fluid-channel"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Open-channel hydraulics for f32 and f64: section geometry, critical and normal depth, specific energy, hydraulic jump, gradually varied flow, weirs and culvert outlet control."

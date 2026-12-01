@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: section
+module: section
+status: implemented
+row: seed
+functions: [flow_area, wetted_perimeter, top_width, hydraulic_radius, centroid_depth]
+signatures: |
+  pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+  pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+  pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+  pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+  pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+summary: "the flow area, wetted perimeter, top width, hydraulic radius and centroid depth of a rectangle, trapezoid, triangle or circle at a depth"
+fixture: values.tsv flow_area
+formula: "rectangle A = b y; trapezoid A = (b + z y) y, P = b + 2 y sqrt(1 + z^2); triangle A = z y^2; circle A = (D/2)^2 (phi - sin phi cos phi), P = D phi, T = 2 sqrt(y (D - y)), cos phi = 1 - 2 y / D, series for phi < 1"
+range_note: "section dimensions finite: width, bottom_width, diameter > 0; side_slope >= 0 (trapezoid), > 0 (triangle); depth finite and > 0, at most the diameter of a circle (InvalidInput depth); NoValue above the largest value of the type"
+citations:
+  - source: "The geometry of the rectangle, trapezoid, triangle and circular segment as the hydraulics and geometry textbooks give it; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: shoelace sums of the wetted polygon; the circle from the antiderivative of the strip width 2 sqrt(eta (D - eta)) (asin and atan2 forms)."
+    test: tests/section.rs
+  - route: X
+    what: "numpy float64 of the textbook forms (the circle with 2 acos(1 - 2 y / D)), the x column; check as in the fixture header"
+    test: tests/section.rs
+  - route: P
+    what: "the mono column (area, perimeter, radius and centroid depth rise with the depth); a trapezoid of side slope 0 is the rectangle; a trapezoid is a rectangle plus a triangle; a circle at y and at D - y fills the circle; lengths scale with s, areas with s^2; f32 agrees with f64"
+    test: tests/section.rs
+types: [f32, f64]

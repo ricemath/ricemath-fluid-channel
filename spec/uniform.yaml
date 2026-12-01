@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uniform
+module: uniform
+status: planned
+row: UNIFORM-FLOW
+functions: [manning_discharge, chezy_discharge, critical_slope]
+signatures: |
+  pub fn manning_discharge<T: Float>(section: Section<T>, depth: T, n: T, slope: T, k: T) -> Result<T, Error>
+  pub fn chezy_discharge<T: Float>(section: Section<T>, depth: T, c: T, slope: T) -> Result<T, Error>
+  pub fn critical_slope<T: Float>(section: Section<T>, discharge: T, n: T, k: T, g: T) -> Result<T, Error>
+summary: "the discharge of uniform flow by Manning and by Chezy, and the critical slope"
+fixture: values.tsv manning_discharge
+formula: "Manning Q = (k / n) A R^(2/3) sqrt(S); Chezy Q = C A sqrt(R S); critical slope Sc = (n Q / (k A R^(2/3)))^2 at the critical depth"
+range_note: "the section and depth as in section.yaml; n, k, c finite and > 0; slope finite and >= 0; discharge and g finite and > 0 (critical slope)"
+citations:
+  - source: "Manning's and Chezy's equations of uniform flow as the open-channel hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: the route S geometry and a rearranged form; the critical slope from the route S critical depth."
+    test: tests/uniform.rs
+  - route: X
+    what: "numpy float64 of the textbook Manning form, the x column (Chezy and the critical slope have no x); check as in the fixture header"
+    test: tests/uniform.rs
+  - route: P
+    what: "the discharge rises with the depth (open sections) and with the slope; Q scales with k / n; Manning and Chezy agree when C = k R^(1/6) / n; at the critical slope the normal depth is the critical depth; f32 agrees with f64"
+    test: tests/uniform.rs
+types: [f32, f64]
