@@ -68,7 +68,10 @@ fn rises(values: &[f64]) {
 fn loss_rises_with_discharge_and_length() {
     let barrels = [
         Barrel::Circular { diameter: 1.2 },
-        Barrel::Box { span: 2.0, rise: 1.5 },
+        Barrel::Box {
+            span: 2.0,
+            rise: 1.5,
+        },
     ];
     let discharges = [0.5, 1.0, 5.0];
     let lengths = [0.0, 30.0, 100.0];
@@ -113,27 +116,47 @@ fn headwater_falls_with_slope() {
     let slope = 0.01;
     for barrel in [
         Barrel::Circular { diameter: 1.2 },
-        Barrel::Box { span: 2.0, rise: 1.5 },
+        Barrel::Box {
+            span: 2.0,
+            rise: 1.5,
+        },
     ] {
         let culvert = pipe(barrel, length, 0.013, 0.5);
         let flat = culvert_outlet_control_headwater(culvert, 1.0, 1.0, 9.80665, 1.0, 0.0).unwrap();
         let sloped =
             culvert_outlet_control_headwater(culvert, 1.0, 1.0, 9.80665, 1.0, slope).unwrap();
-        assert!((flat - sloped - length * slope).abs() <= 1e-12, "{barrel:?}");
+        assert!(
+            (flat - sloped - length * slope).abs() <= 1e-12,
+            "{barrel:?}"
+        );
     }
 }
 
 /// Route P: a discharge of 0 loses nothing; a rise of 0 and a negative length are rejected.
 #[test]
 fn zero_discharge_and_rejected_inputs() {
-    let barrel = Barrel::Box { span: 2.0, rise: 1.5 };
+    let barrel = Barrel::Box {
+        span: 2.0,
+        rise: 1.5,
+    };
     assert_eq!(loss_at(barrel, 30.0, 0.0).to_bits(), 0.0_f64.to_bits());
-    let flat = pipe(Barrel::Box { span: 2.0, rise: 0.0 }, 30.0, 0.013, 0.5);
+    let flat = pipe(
+        Barrel::Box {
+            span: 2.0,
+            rise: 0.0,
+        },
+        30.0,
+        0.013,
+        0.5,
+    );
     assert!(matches!(
         culvert_full_flow_loss(flat, 1.0, 1.0, 9.80665),
         Err(Error::InvalidInput { name: "rise", .. })
     ));
-    let negative = Culvert { length: -1.0, ..pipe(barrel, 30.0, 0.013, 0.5) };
+    let negative = Culvert {
+        length: -1.0,
+        ..pipe(barrel, 30.0, 0.013, 0.5)
+    };
     assert!(matches!(
         culvert_full_flow_loss(negative, 1.0, 1.0, 9.80665),
         Err(Error::InvalidInput { name: "length", .. })
@@ -142,15 +165,23 @@ fn zero_discharge_and_rejected_inputs() {
 
 fn widen(barrel: Barrel<f32>) -> Barrel<f64> {
     match barrel {
-        Barrel::Circular { diameter } => Barrel::Circular { diameter: f64::from(diameter) },
-        Barrel::Box { span, rise } => Barrel::Box { span: f64::from(span), rise: f64::from(rise) },
+        Barrel::Circular { diameter } => Barrel::Circular {
+            diameter: f64::from(diameter),
+        },
+        Barrel::Box { span, rise } => Barrel::Box {
+            span: f64::from(span),
+            rise: f64::from(rise),
+        },
         _ => panic!("barrel"),
     }
 }
 
 fn near(got: f32, oracle: f64) {
     let diff = (f64::from(got) - oracle).abs();
-    assert!(diff <= 16.0 * f64::from(f32::EPSILON) * oracle.abs(), "{got} {oracle}");
+    assert!(
+        diff <= 16.0 * f64::from(f32::EPSILON) * oracle.abs(),
+        "{got} {oracle}"
+    );
 }
 
 /// Route P: `f32` agrees with `f64` on the same `f32` inputs, within `16` ulps of `f32`.
@@ -163,7 +194,12 @@ fn f32_agrees_with_f64() {
         let (length, n, ke) = (30.0_f32, 0.013_f32, 0.5_f32);
         let (q, k, g, ho, slope) = (1.0_f32, 1.0_f32, 9.80665_f32, 1.0_f32, 0.01_f32);
         let c32 = pipe(narrow, length, n, ke);
-        let c64 = pipe(widen(narrow), f64::from(length), f64::from(n), f64::from(ke));
+        let c64 = pipe(
+            widen(narrow),
+            f64::from(length),
+            f64::from(n),
+            f64::from(ke),
+        );
         near(
             culvert_full_flow_loss(c32, q, k, g).unwrap(),
             culvert_full_flow_loss(c64, f64::from(q), f64::from(k), f64::from(g)).unwrap(),
