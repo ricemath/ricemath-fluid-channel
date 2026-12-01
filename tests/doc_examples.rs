@@ -1,0 +1,128 @@
+//! Executable README examples and documentation acceptance checks.
+
+#[test]
+fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
+
+    // SI inputs: width and depth in m; slope is rise/run; k = 1.
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let depth = 1.0;
+    let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
+    let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
+    assert!(discharge > 0.0); // Discharge is in m^3/s.
+    assert!((recovered - depth).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn readme_sections_and_root_function_index() {
+    // Given the root exports, when reading the README, then every function has an index row.
+    let readme = include_str!("../README.md");
+    let root = include_str!("../src/lib.rs");
+    for export in root.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap_or_default();
+        let names = declaration.split("::").last().unwrap_or_default();
+        for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
+            if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
+                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+            }
+        }
+    }
+    let mut remainder = readme;
+    for heading in [
+        "# ricemath-fluid-channel",
+        "## What you can compute",
+        "## Install and compute Manning discharge",
+        "## Find a function",
+        "## Handle errors and choose input types",
+        "## Accuracy and validation",
+        "## Citations and licence",
+    ] {
+        let (_, rest) = remainder.split_once(heading).unwrap_or_default();
+        assert!(!rest.is_empty(), "missing or out-of-order {heading}");
+        remainder = rest;
+    }
+}
+
+#[test]
+fn readme_rust_blocks_match_executable_examples() {
+    // Given the README, when extracting Rust blocks, then each body matches its test.
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let mut count = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            source.contains(&indented),
+            "README example differs from its test"
+        );
+        assert_eq!(body.lines().count(), 10);
+        count += 1;
+    }
+    assert_eq!(count, 1);
+}
+
+fn metadata_strings<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
+    let assignment = text
+        .lines()
+        .find(|line| line.starts_with(&format!("{key} = ")));
+    let start = assignment.and_then(|line| text.find(line));
+    let value = start
+        .and_then(|offset| text.get(offset..))
+        .and_then(|rest| rest.split_once('='))
+        .map_or("", |(_, rest)| rest.trim_start());
+    let end = if value.starts_with('[') { ']' } else { '\n' };
+    value
+        .split(end)
+        .next()
+        .unwrap_or_default()
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect()
+}
+
+#[test]
+fn package_and_repository_search_metadata() {
+    // Given both metadata files, when inspecting search fields, then limits and slugs hold.
+    let package = include_str!("../Cargo.toml");
+    let metadata = include_str!("../docs/metadata.toml");
+    for (text, limit) in [(package, 200), (metadata, 350)] {
+        let descriptions = metadata_strings(text, "description");
+        assert_eq!(descriptions.len(), 1);
+        assert!(
+            descriptions
+                .iter()
+                .all(|value| !value.is_empty() && value.len() <= limit)
+        );
+    }
+    for (text, key, limit) in [(package, "keywords", 5), (metadata, "topics", 20)] {
+        let values = metadata_strings(text, key);
+        assert!(!values.is_empty() && values.len() <= limit);
+        assert!(values.iter().all(|value| {
+            !value.is_empty()
+                && value
+                    .bytes()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        }));
+    }
+    let categories = metadata_strings(package, "categories");
+    assert!(
+        !categories.is_empty()
+            && categories
+                .iter()
+                .all(|value| ["science", "mathematics", "no-std"].contains(value))
+    );
+    assert!((10..=20).contains(&metadata_strings(metadata, "search_phrases").len()));
+}

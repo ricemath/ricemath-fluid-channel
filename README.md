@@ -1,82 +1,141 @@
 # ricemath-fluid-channel
 
-Open-channel hydraulics in Rust for `f32` and `f64`: the geometry of rectangular, trapezoidal,
-triangular and circular sections, the Froude number and the critical depth, uniform flow and the
-normal depth (Manning, Chezy), specific energy and alternate depths, the hydraulic jump (specific
-force, sequent depth, energy loss), gradually varied flow (friction slope, profile slope, direct
-step, standard step), weirs with a coefficient of the caller, and culverts under outlet control.
-`no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
-transcendental math through `libm`).
+Open-channel hydraulics in Rust for engineers and scientists: compute discharge (m³/s), depth (m), and water surface steps with Manning, Chezy, Froude, Belanger, and the direct and standard step methods.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All release 0.1 functions are implemented and validated. Version 0.1.0 is ready for the owner;
-nothing is on crates.io yet. The crate keeps `publish = false`. See the
-[release checklist](docs/release-checklist-0.1.md) for the owner's first publish.
-Every function is checked against an mpmath oracle at 100 digits (two independent calculations that
-must agree), against numpy and scipy in float64, and by properties (the critical depth balances
-`Q^2 T = g A^3`, a circle at `y` and at `D - y` fills the circle, inverse functions round-trip). The
-crate is pure mechanics: it holds no design-code factor and no coefficient table; roughness and weir
-coefficients are inputs.
+- [Compute channel area, wetted perimeter, and hydraulic radius](docs/guide/channel-section-geometry.md) for rectangles, symmetric trapezoids, triangles, and part-full circles.
+- [Compute Froude number and critical depth](docs/guide/froude-number-and-critical-depth.md).
+- [Compute Manning and Chezy discharge and normal depth](docs/guide/manning-chezy-discharge-and-normal-depth.md).
+- [Compute specific energy and alternate depth](docs/guide/specific-energy-and-alternate-depth.md).
+- [Compute hydraulic jump sequent depth and head loss](docs/guide/hydraulic-jump-sequent-depth-and-head-loss.md) using the momentum function and the rectangular Belanger relation.
+- [Compute gradually varied flow with direct and standard steps](docs/guide/gradually-varied-flow-direct-and-standard-step.md).
+- [Compute rectangular, V-notch, and broad-crested weir flow](docs/guide/weir-discharge-and-head.md) with a caller-supplied discharge coefficient.
+- [Compute full-barrel culvert outlet-control headwater](docs/guide/culvert-outlet-control-headwater.md).
 
-```rust
-use ricemath_fluid_channel::{Section, critical_depth, flow_area, normal_depth};
+These guide paths are reserved for the next documentation rows; their pages are not present yet.
+The crate implements pure mechanics. Roughness and weir coefficients are caller inputs;
+it provides no design-code factors or coefficient tables.
 
-let s = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };
-let a = flow_area(s, 1.0).unwrap(); // 3.5
-// SI: discharge 4 m^3/s, caller roughness n = 0.03, slope = 0.001, k = 1.
-let yn = normal_depth(s, 4.0, 0.03, 0.001, 1.0).unwrap();
-assert!(yn > 0.0);
-let yc = critical_depth(Section::Circular { diameter: 1.2_f64 }, 0.5, 9.80665).unwrap();
+## Install and compute Manning discharge
+
+Version 0.1.0 is ready for the owner but has not been published to crates.io; `publish = false`
+remains set. For a local checkout, add this line under `[dependencies]`, adjusting the path:
+
+```toml
+ricemath-fluid-channel = { path = "../ricemath-fluid-channel" }
 ```
 
-The crate is unit-neutral: give the inputs of one call in one consistent set of units (for example
-SI: m, m^2, m^3/s, m/s^2). The gravitational acceleration `g` and the unit factor `k` of Manning's
-equation (1 for SI, 1.486 for US customary units) are inputs. The Froude number, slopes, roughness
-and discharge coefficients have no unit; angles are in radians.
+Compute uniform discharge and recover its normal depth using Manning's equation.
+This example uses the public crate root and runs in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Functions
+```rust
+use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
 
-The summaries and short ranges below come from [`spec/`](spec/). All numeric inputs must be
-finite. "Section, depth" means positive width, bottom width and diameter; nonnegative trapezoid
-side slope, positive triangle side slope; depth > 0 and at most the circle diameter D.
-Unrestricted bed slopes are finite. Unrepresentable results give `NoValue`; see each spec for
-full input and error rules. Q is discharge; C is the Chezy coefficient.
+// SI inputs: width and depth in m; slope is rise/run; k = 1.
+let section = Section::Rectangular { width: 3.0_f64 };
+let depth = 1.0;
+let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
+let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
+assert!(discharge > 0.0); // Discharge is in m^3/s.
+assert!((recovered - depth).abs() < 1e-12);
+Ok::<(), Error>(())
+```
 
-Errors are the largest route O errors (`worst`) in [`docs/validation-report.json`](docs/validation-report.json),
-in units of `epsilon * scale` from the fixture header, not percentages or ULP counts.
-They measure agreement on the fixture rows, not a bound over every possible input.
+## Find a function
 
-| Function | What it gives | Stated range (short form) | f64 error | f32 error |
-|---|---|---|---:|---:|
-| `flow_area` | Flow area | Section, depth | 1.908e+00 | 1.820e+00 |
-| `wetted_perimeter` | Wetted perimeter | Section, depth | 9.476e-01 | 7.138e-01 |
-| `top_width` | Top width | Section, depth | 9.904e-01 | 4.858e-01 |
-| `hydraulic_radius` | Hydraulic radius | Section, depth | 1.717e+00 | 1.636e+00 |
-| `centroid_depth` | Centroid depth | Section, depth | 1.328e+01 | 7.424e+00 |
-| `froude_number` | Froude number at a depth | Section, depth; Q >= 0; g > 0 | 2.780e+00 | 2.640e+00 |
-| `critical_depth` | Critical depth | Section; Q, g > 0 | 1.270e+00 | 1.359e+00 |
-| `manning_discharge` | Uniform discharge by Manning | Section, depth; n, k > 0; slope >= 0 | 2.975e+00 | 2.973e+00 |
-| `chezy_discharge` | Uniform discharge by Chezy | Section, depth; C > 0; slope >= 0 | 2.812e+00 | 2.822e+00 |
-| `critical_slope` | Critical slope | Section; Q, n, k, g > 0 | 1.021e+00 | 8.825e-01 |
-| `normal_depth` | Normal depth by Manning (inverse solve) | Section; Q, n, slope, k > 0; circle above maximum Q: NoValue | 1.278e+00 | 1.167e+00 |
-| `chezy_normal_depth` | Normal depth by Chezy (inverse solve) | Section; Q, C, slope > 0; circle above maximum Q: NoValue | 5.938e-01 | 6.656e-01 |
-| `specific_energy` | Specific energy | Section, depth; Q >= 0; g > 0 | 3.870e+00 | 3.341e+00 |
-| `alternate_depth` | Alternate depth | Section, depth; Q, g > 0; circle with E(D) < E(depth): NoValue | 9.588e-01 | 1.238e+00 |
-| `specific_force` | Specific force | Section, depth; Q >= 0; g > 0 | 1.127e+01 | 5.734e+00 |
-| `sequent_depth` | Sequent depth of a hydraulic jump | Section, depth; Q, g > 0; circle with M(D) < M(depth): NoValue | 1.555e+00 | 1.845e+00 |
-| `jump_head_loss` | Energy loss of a hydraulic jump | Section, depth; Q, g > 0; circle with M(D) < M(depth): NoValue | 1.241e+00 | 1.065e+00 |
-| `friction_slope` | Friction slope | Section, depth; Q >= 0; n, k > 0 | 3.968e+00 | 5.523e+00 |
-| `gvf_slope` | Slope of a gradually varied flow profile | Section, depth; Q >= 0; n, k, g > 0; Fr = 1: NoValue | 1.607e+00 | 2.721e+00 |
-| `direct_step_length` | Direct step length of a profile | Section, depths; Q, n, k, g > 0; steps >= 1; S0 = mean Sf: NoValue | 2.340e+00 | 3.067e+00 |
-| `standard_step_depth` | Depth one standard step upstream (subcritical) or downstream (supercritical) | Section, depth; Q, n, k, g > 0; dx > 0 subcritical, dx < 0 supercritical; no branch root: NoValue | 7.391e-01 | 7.071e-01 |
-| `rectangular_weir_discharge` | Sharp-crested rectangular weir discharge | width, cd, g > 0; head >= 0 | 7.284e-01 | 8.136e-01 |
-| `v_notch_weir_discharge` | V-notch weir discharge | cd, g > 0; head >= 0; 0 < angle < pi | 1.376e+00 | 1.170e+00 |
-| `broad_crested_weir_discharge` | Broad-crested weir discharge | width, cd, g > 0; head >= 0 | 1.831e+00 | 1.415e+00 |
-| `rectangular_weir_head` | Head of a rectangular weir | width, cd, g > 0; Q >= 0 | 9.427e-01 | 9.618e-01 |
-| `culvert_full_flow_loss` | Head loss of a full culvert barrel | Barrel dimensions, n, k, g > 0; length, entrance_loss, Q >= 0 | 1.338e+00 | 9.282e-01 |
-| `culvert_outlet_control_headwater` | Headwater depth under outlet control | Barrel dimensions, n, k, g > 0; length, entrance_loss, Q, outlet_depth >= 0; full barrel only | 6.690e-01 | 4.704e-01 |
+Every calculation re-exported by [src/lib.rs](src/lib.rs) is listed below.
+All functions return `Result<T, Error>`. Units shown are SI examples; the crate accepts any
+consistent unit system. `section` supplies dimensions in m and side slopes as horizontal/vertical;
+`y` is depth above the invert (m), `Q` is discharge (m³/s), and `g` is acceleration (m/s²).
+For Manning calls, supply roughness `n` and unit factor `k` (1 in SI, 1.486 in US customary units)
+using the convention of [src/uniform.rs](src/uniform.rs). `C` is the Chezy coefficient
+(m½/s in SI); `cd`, entrance-loss coefficients, and slopes are dimensionless. Angles are in radians.
 
-## Licence
+| Function | Returns (SI units) | Main inputs (SI units) | Note |
+|---|---|---|---|
+| `flow_area` | Flow area (m²) | section, y (m) | Wetted cross-sectional area. |
+| `wetted_perimeter` | Wetted perimeter (m) | section, y (m) | Excludes the free surface. |
+| `top_width` | Free-surface width (m) | section, y (m) | Zero at a full circular section. |
+| `hydraulic_radius` | Hydraulic radius (m) | section, y (m) | Area divided by wetted perimeter. |
+| `centroid_depth` | Centroid depth (m) | section, y (m) | Measured below the free surface. |
+| `froude_number` | Froude number (dimensionless) | section, y (m), Q (m³/s), g (m/s²) | Uses hydraulic depth, area/top width. |
+| `critical_depth` | Critical depth (m) | section, Q (m³/s), g (m/s²) | Solves the critical-flow balance. |
+| `manning_discharge` | Uniform discharge (m³/s) | section, y (m), n, slope, k | Manning equation. |
+| `chezy_discharge` | Uniform discharge (m³/s) | section, y (m), C (m½/s), slope | Chezy equation. |
+| `critical_slope` | Critical bed slope (dimensionless) | section, Q (m³/s), n, k, g (m/s²) | Manning friction slope at critical depth. |
+| `normal_depth` | Normal depth (m) | section, Q (m³/s), n, slope, k | Manning inverse; smaller root for a circle. |
+| `chezy_normal_depth` | Normal depth (m) | section, Q (m³/s), C (m½/s), slope | Chezy inverse; smaller root for a circle. |
+| `specific_energy` | Specific energy head (m) | section, y (m), Q (m³/s), g (m/s²) | Depth plus velocity head. |
+| `alternate_depth` | Alternate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Other depth with equal specific energy. |
+| `specific_force` | Momentum function (m³) | section, y (m), Q (m³/s), g (m/s²) | Specific force, not force in newtons. |
+| `sequent_depth` | Sequent/conjugate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Equal momentum; Belanger form for rectangles. |
+| `jump_head_loss` | Hydraulic jump head loss (m) | section, y (m), Q (m³/s), g (m/s²) | Energy difference between conjugate depths. |
+| `friction_slope` | Friction slope (dimensionless) | section, y (m), Q (m³/s), n, k | Manning friction relation. |
+| `gvf_slope` | Depth gradient dy/dx (dimensionless) | section, y (m), Q (m³/s), n, bed slope, k, g (m/s²) | x increases along the flow. |
+| `direct_step_length` | Signed distance (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), depths (m), steps (count) | Discrete sum; positive downstream. |
+| `standard_step_depth` | Next station depth (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), y and dx (m) | dx positive upstream for subcritical flow; negative downstream for supercritical flow. |
+| `rectangular_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Sharp-crested rectangular weir. |
+| `v_notch_weir_discharge` | Discharge (m³/s) | full notch angle (rad), head (m), cd, g (m/s²) | Sharp-crested triangular weir. |
+| `broad_crested_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Critical flow over a broad crest. |
+| `rectangular_weir_head` | Head over crest (m) | width (m), Q (m³/s), cd, g (m/s²) | Inverse sharp-crested rectangular relation. |
+| `culvert_full_flow_loss` | Total head loss (m) | Culvert dimensions and length (m), n, entrance loss, Q (m³/s), k, g (m/s²) | Full circle or box; includes entrance, friction, and exit. |
+| `culvert_outlet_control_headwater` | Headwater above inlet invert (m) | Culvert, Q (m³/s), k, g (m/s²), outlet depth (m), bed slope | Full barrel; headwater may be negative. |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+`Section`, `Barrel`, `Culvert`, `Float`, and `Error` are also available at the root,
+along with `VERSION`, `MANNING_MAX_DISCHARGE_DEPTH_RATIO`, and
+`CHEZY_MAX_DISCHARGE_DEPTH_RATIO`. The ratios mark the circular discharge maxima.
+
+## Handle errors and choose input types
+
+All numeric inputs must be finite. Section widths and diameters must be positive;
+trapezoid side slopes may be zero, while triangle side slopes must be positive.
+Depth must be positive and cannot exceed a circle's diameter. Gravity, roughness,
+Chezy coefficients, Manning unit factors, and weir discharge coefficients must be positive.
+Weir head and culvert discharge may be zero; V-notch angles must be between zero and π.
+Uniform discharge calls allow zero bed slope; normal-depth calls require positive slope and discharge.
+Energy, momentum, Froude, friction-slope, and GVF-slope calls accept zero discharge;
+critical, alternate, sequent, jump-loss, and step calculations require positive discharge.
+GVF bed slopes and culvert bed slopes may be negative. Direct steps require at least one step.
+See [spec/](spec/) and each function's rustdoc for argument order and complete domains.
+
+The non-exhaustive `Error` type implements `Display` and `core::error::Error`:
+
+- `InvalidInput { name, reason }`: a nonfinite value or an argument outside its physical domain.
+  Checks run before computation, in the documented order; the first failing argument is named.
+- `OutOfRange { name, reason }`: valid inputs outside the method's range, such as a standard
+  step in the wrong direction for its critical-flow branch.
+- `NoValue { reason }`: no finite result, including overflow, an unattainable circular discharge,
+  no alternate/sequent/standard-step root, or a zero GVF/direct-step denominator.
+- `NoConvergence { reason }`: an inverse solver reaches its iteration limit.
+
+Functions are generic over the sealed `Float` trait, implemented for `f32` and `f64`.
+Select the type with a suffix such as `3.0_f32`; use the same type for all inputs in a call.
+For `no_std`, add `default-features = false` to the dependency declaration.
+The crate allocates nothing and routes transcendental math through `libm`.
+
+## Accuracy and validation
+
+[The validation report](docs/validation-report.json) records 27 functions with 2,342 rows per type: 665 error rows for `f64` and 666 for `f32`.
+Route O compares values with mpmath at 100 digits; route S independently checks the oracle, as described in [PLAN.md](PLAN.md).
+Route X records 998 `f64` and 954 `f32` comparisons with numpy/scipy float64 textbook forms; some functions have no X rows.
+Route P checks properties such as scaling, monotonicity, balances, and inverse round trips; see [tests/](tests/).
+Report `worst` values measure error in units of `epsilon * scale`, with per-row bounds from the fixtures; they are neither percentages nor ULP counts.
+These checks establish agreement on the fixture rows, not accuracy for all inputs or agreement with measured data or an independent hydraulics package.
+
+## Citations and licence
+
+[The specs](spec/) record these citations; [PROVENANCE.md](PROVENANCE.md) records their permitted use:
+
+- Textbook geometry, Froude and critical flow, Manning and Chezy relations, energy and momentum
+  (Belanger), GVF, step methods, weir relations, and full-barrel energy balance:
+  `read: none`, locator `missing`.
+- V. T. Chow, *Open-Channel Hydraulics*, McGraw-Hill, 1959: `read: none`, locator `missing`.
+- FHWA HDS-5 is named in the culvert citation but was not read: `read: none`, locator `missing`.
+  Its inlet-control equations and coefficient tables are outside this release.
+- numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause): `read: none`; the recorded locator is route X
+  values only, using numpy float64 textbook forms and scipy `brentq` for roots; source was not read.
+  The oracle uses mpmath 1.4.1 (BSD-3-Clause), as recorded in provenance.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE)
+for the third-party material statement.
