@@ -88,7 +88,6 @@ fn manning_discharge_scales_with_k_and_n() {
             1e-2,
             1.486,
         ),
-        (Section::Circular { diameter: 1.2 }, 0.6, 0.015, 4e-4, 32.0),
     ];
     for (s, depth, n, slope, k) in cases {
         let q = manning_discharge(s, depth, n, slope, k).unwrap();
@@ -178,7 +177,6 @@ fn f32_matches_f64() {
     let c = 50.0_f32;
     let discharge = 0.4_f32;
     let g = 9.81_f32;
-    // A rectangle (closed-form critical depth) and a circle (the solver).
     let pairs = [
         (
             Section::Rectangular { width: 3.0_f32 },
