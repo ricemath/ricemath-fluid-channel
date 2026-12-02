@@ -149,7 +149,7 @@ func sectionGeometry[T Float](s Section[T], depth T) (geometry[T], error) {
 	}
 }
 
-// FlowArea returns A in length²: by* for a rectangle (b*y), (b+z*y)*y
+// FlowArea returns A in length²: b*y for a rectangle, (b+z*y)*y
 // for a trapezoid, z*y² for a triangle, or the circular segment area.
 // InvalidInputError reports invalid active dimensions or depth; NoValueError reports nonfinite output.
 func FlowArea[T Float](section Section[T], depth T) (T, error) {
