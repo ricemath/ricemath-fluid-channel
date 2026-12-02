@@ -123,9 +123,8 @@ fn not_null<T>(name: &'static str, pointer: *const T) -> Result<(), Fail> {
 }
 fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(body)) {
-        Ok(result) => result,
-        Err(_) => return RM_FLUIDCHANNEL_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(body)) else {
+        return RM_FLUIDCHANNEL_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = body();
@@ -228,7 +227,7 @@ pub extern "C" fn rm_fluidchannel_version() -> *const c_char {
     static VERSION: [u8; ricemath_fluid_channel::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_fluid_channel::VERSION.len() + 1];
         let mut input = ricemath_fluid_channel::VERSION.as_bytes();
-        let mut output = bytes.as_mut_slice();
+        let mut output: &mut [u8] = &mut bytes;
         while let (Some((v, rest)), Some((slot, remaining))) =
             (input.split_first(), output.split_first_mut())
         {
@@ -276,6 +275,11 @@ mod tests {
                         RmFluidchannelSection { width: 0.0, bottom_width: 0.0, side_slope: 0.75, diameter: 0.0, kind: 2 },
                         RmFluidchannelSection { width: 0.0, bottom_width: 0.0, side_slope: 0.0, diameter: 1.2, kind: 3 },
                     ]
+                }
+                #[test]
+                fn layout() {
+                    let unit = core::mem::size_of::<F>();
+                    assert_eq!((core::mem::size_of::<RmFluidchannelSection<F>>(), core::mem::offset_of!(RmFluidchannelSection<F>, bottom_width), core::mem::offset_of!(RmFluidchannelSection<F>, side_slope), core::mem::offset_of!(RmFluidchannelSection<F>, diameter), core::mem::offset_of!(RmFluidchannelSection<F>, kind)), (unit * 5, unit, unit * 2, unit * 3, unit * 4));
                 }
                 #[test]
                 fn core_bits_and_conversion() {
@@ -329,31 +333,25 @@ mod tests {
     }
     suite! { double, f64, rm_fluidchannel_flow_area, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_top_width, rm_fluidchannel_hydraulic_radius, rm_fluidchannel_centroid_depth, rm_fluidchannel_froude_number, rm_fluidchannel_critical_depth, rm_fluidchannel_specific_energy, rm_fluidchannel_alternate_depth, rm_fluidchannel_specific_force, rm_fluidchannel_sequent_depth, rm_fluidchannel_jump_head_loss, rm_fluidchannel_rectangular_weir_discharge, rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_rectangular_weir_head }
     suite! { single, f32, rm_fluidchannel_flow_area_f32, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_top_width_f32, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_froude_number_f32, rm_fluidchannel_critical_depth_f32, rm_fluidchannel_specific_energy_f32, rm_fluidchannel_alternate_depth_f32, rm_fluidchannel_specific_force_f32, rm_fluidchannel_sequent_depth_f32, rm_fluidchannel_jump_head_loss_f32, rm_fluidchannel_rectangular_weir_discharge_f32, rm_fluidchannel_v_notch_weir_discharge_f32, rm_fluidchannel_broad_crested_weir_discharge_f32, rm_fluidchannel_rectangular_weir_head_f32 }
+    macro_rules! cases {
+        ($name:ident, $($actual:expr => $expected:expr);+ $(;)?) => {
+            #[test]
+            fn $name() { $(assert_eq!($actual, $expected);)+ }
+        };
+    }
+    cases! { error_codes,
+        error_code(&Error::OutOfRange { name: "dx", reason: "r" }, &["section", "dx"]) => 514;
+        error_code(&Error::NoConvergence { reason: "r" }, &[]) => 4;
+        error_code(&Error::NoValue { reason: "r" }, &[]) => 3;
+        error_code(&Error::InvalidInput { name: "none", reason: "r" }, &[]) => 1;
+        rm_fluidchannel_error_kind(773) => 5;
+    }
+    cases! { ratios,
+        RM_FLUIDCHANNEL_MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
+        RM_FLUIDCHANNEL_CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
+    }
     #[test]
-    fn codes_metadata_layout_and_examples() {
-        assert_eq!(
-            error_code(
-                &Error::OutOfRange {
-                    name: "dx",
-                    reason: "r"
-                },
-                &["section", "dx"]
-            ),
-            514
-        );
-        assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 4);
-        assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 3);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "none",
-                    reason: "r"
-                },
-                &[]
-            ),
-            1
-        );
-        assert_eq!(rm_fluidchannel_error_kind(773), 5);
+    fn names_and_version() {
         for (code, name) in (0..)
             .zip([
                 "ok",
@@ -368,44 +366,19 @@ mod tests {
             .chain([(773, "null_pointer"), (99, "unknown")])
         {
             // SAFETY: each name is a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) }.to_bytes(),
-                name.as_bytes()
-            );
+            let actual = unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) };
+            assert_eq!(actual.to_bytes(), name.as_bytes());
         }
         // SAFETY: version is a static NUL-terminated array.
+        let version = unsafe { CStr::from_ptr(rm_fluidchannel_version()) };
         assert_eq!(
-            unsafe { CStr::from_ptr(rm_fluidchannel_version()) }.to_bytes(),
+            version.to_bytes(),
             ricemath_fluid_channel::VERSION.as_bytes()
         );
-        assert_eq!(
-            RM_FLUIDCHANNEL_MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits(),
-            ricemath_fluid_channel::MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits()
-        );
-        assert_eq!(
-            RM_FLUIDCHANNEL_CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits(),
-            ricemath_fluid_channel::CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits()
-        );
-        macro_rules! layout {
-            ($t:ty, $size:expr, $b:expr, $s:expr, $d:expr, $k:expr) => {
-                assert_eq!(core::mem::size_of::<RmFluidchannelSection<$t>>(), $size);
-                assert_eq!(
-                    core::mem::offset_of!(RmFluidchannelSection<$t>, bottom_width),
-                    $b
-                );
-                assert_eq!(
-                    core::mem::offset_of!(RmFluidchannelSection<$t>, side_slope),
-                    $s
-                );
-                assert_eq!(
-                    core::mem::offset_of!(RmFluidchannelSection<$t>, diameter),
-                    $d
-                );
-                assert_eq!(core::mem::offset_of!(RmFluidchannelSection<$t>, kind), $k);
-            };
-        }
-        layout! { f64, 40, 8, 16, 24, 32 }
-        layout! { f32, 20, 4, 8, 12, 16 }
+    }
+    #[test]
+    fn examples() {
+        type F = f64;
         let s = RmFluidchannelSection {
             width: 2.0,
             bottom_width: 2.0,
@@ -413,13 +386,12 @@ mod tests {
             diameter: 0.0,
             kind: 1,
         };
-        type F = f64;
         assert_eq!(
-            call!(rm_fluidchannel_flow_area, &s, 1.0),
+            call!(rm_fluidchannel_flow_area, &raw const s, 1.0),
             (0, 3.5_f64.to_bits())
         );
         let s = RmFluidchannelSection { kind: 0, ..s };
-        let (code, bits) = call!(rm_fluidchannel_critical_depth, &s, 8.0, 8.0);
+        let (code, bits) = call!(rm_fluidchannel_critical_depth, &raw const s, 8.0, 8.0);
         assert_eq!(code, 0);
         assert!(Float::abs(f64::from_bits(bits) - 1.259_921_049_894_873) < 1e-14);
     }
