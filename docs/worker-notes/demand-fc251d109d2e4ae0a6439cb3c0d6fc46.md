@@ -8,3 +8,4 @@ All 300 fixture rows pass focused race tests; forward and inverse properties pas
 Strict lint found unused future math wrappers and NaN self-comparison; added wrapper checks and used math.IsNaN. Full gate started with a writable temporary lint cache.
 Refactored shared validation and culvert dispatch to remove repeated code while preserving first-error reporting and arithmetic order.
 Deliberately multiplied CulvertFullFlowLoss by 1+2^-40; the f64 replay failed with failed rows, then restored the implementation. Persistent 1+1e-6 rejection test also passes.
+Fixed lint findings in compressed test assertions. The implementation is functionally complete, but the draft remains above the requested 400-line limit; continuing to reduce duplication without dropping required checks.
