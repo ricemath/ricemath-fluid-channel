@@ -34,15 +34,11 @@ type Culvert[T Float] struct {
 }
 
 func checkCulvert[T Float](c Culvert[T]) error {
-	var e error
-	switch c.Barrel.Kind {
-	case BarrelCircular:
-		e = checkPositive("diameter", c.Barrel.Diameter)
-	case BarrelBox:
-		e = cmp.Or(checkPositive("span", c.Barrel.Span), checkPositive("rise", c.Barrel.Rise))
-	default:
-		e = &InvalidInputError{"barrel", "unknown kind"}
+	b := c.Barrel
+	if b.Kind > BarrelBox {
+		return &InvalidInputError{"barrel", "unknown kind"}
 	}
+	e := choose(b.Kind == BarrelCircular, checkPositive("diameter", b.Diameter), cmp.Or(checkPositive("span", b.Span), checkPositive("rise", b.Rise)))
 	return cmp.Or(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
 }
 
@@ -76,10 +72,7 @@ func CulvertOutletControlDischarge[T Float](c Culvert[T], h, k, g, d, s T) (T, e
 
 func evalCulvert[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
 	name := [4]string{"discharge", "discharge", "loss", "headwater"}[mode]
-	check := checkNonNegative[T]
-	if mode == 3 {
-		check = checkFinite[T]
-	}
+	check := choose(mode == 3, checkFinite[T], checkNonNegative[T])
 	e := cmp.Or(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g), checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
 	if e != nil {
 		return 0, e
