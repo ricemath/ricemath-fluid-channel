@@ -9,7 +9,7 @@ It has no formula of its own beyond the Rust steps. The package is not published
 |---|---|---|
 | 1 to 7 | Ports of all 40 functions, with fixture replays | done |
 | 8 | This document, the checked example and the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -156,3 +156,46 @@ loss = 0 m, error = <nil>
 true false
 argument depth: must be at most the diameter of a circular section
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo`
+(package name `fluidchannelcgo`) returns the Rust results through the C library.
+Build the static library from the repository root before building or testing Go:
+
+```sh
+cargo build --release -p ricemath-fluid-channel-capi
+cd go
+CGO_ENABLED=1 go test -race ./cgo/
+```
+
+It requires cgo and a C compiler. It links the static library at
+`target/release/libricemath_fluid_channel_capi.a` with `dl`, `pthread` and `m`.
+The 27 functions declared by the C header are exposed as float64 functions with
+pure Go names and signatures, plus float32 functions with the suffix `F32`.
+Inputs use `fluidchannel.Section` and `fluidchannel.Culvert`; errors use the same
+four error types and sentinels as pure Go. Each call owns its error record, so
+concurrent calls do not share error state. The package comment lists the 13
+functions available only in pure Go. With `CGO_ENABLED=0`, the package builds
+as documentation only; its wrappers and tests are excluded.
+
+One benchmark run, on Intel(R) Xeon(R) CPU @ 2.80GHz, using the first successful
+fixture row of each function:
+
+```sh
+cd go
+go test -run '^$' -bench . -count=1 ./cgo/
+```
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkCulvertFullFlowLossGo | 315.8 |
+| BenchmarkCulvertFullFlowLossCgo | 647.9 |
+| BenchmarkManningDischargeGo | 181.0 |
+| BenchmarkManningDischargeCgo | 487.6 |
+
+These are measurements from one run with `GOMAXPROCS=2`; timing varies with
+inputs and CPU load. Fixture parsing and adapter setup are outside the timed loop.
+Use pure Go by default: it covers all 40 functions, needs no Rust or C toolchain,
+and was faster in these calls. Choose cgo when the exact Rust result bits matter
+and the static library build and C linkage fit the deployment.
