@@ -93,8 +93,7 @@ func StandardStepProfile[T Float](section Section[T], reach Reach[T], depth T, s
 			return err
 		}
 		depths[i] = y
-		depth = y
-		previous = x
+		depth, previous = y, x
 	}
 	return nil
 }

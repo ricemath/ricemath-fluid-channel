@@ -77,12 +77,10 @@ func GvfSlope[T Float](section Section[T], depth, discharge, n, slope, k, g T) (
 }
 
 func checkGvfInputs[T Float](q, n, slope, k, g T, positive bool) error {
-	for _, v := range []struct {
-		name  string
-		x     T
-		level int
-	}{{"discharge", q, choose(positive, 2, 1)}, {"n", n, 2}, {"slope", slope, 0}, {"k", k, 2}, {"g", g, 2}} {
-		if err := checkInput(v.name, v.x, v.level); err != nil {
+	for i, name := range [...]string{"discharge", "n", "slope", "k", "g"} {
+		x := [...]T{q, n, slope, k, g}[i]
+		level := [...]int{choose(positive, 2, 1), 2, 0, 2, 2}[i]
+		if err := checkInput(name, x, level); err != nil {
 			return err
 		}
 	}
@@ -165,16 +163,10 @@ func ProfileClass[T Float](section Section[T], depth, discharge, n, slope, k, g 
 		return 0, boundary
 	}
 	if yn > yc {
-		if depth > yn {
-			return ProfileM1, nil
-		}
-		return choose(depth > yc, ProfileM2, ProfileM3), nil
+		return choose(depth > yn, ProfileM1, choose(depth > yc, ProfileM2, ProfileM3)), nil
 	}
 	if yn < yc {
-		if depth > yc {
-			return ProfileS1, nil
-		}
-		return choose(depth > yn, ProfileS2, ProfileS3), nil
+		return choose(depth > yc, ProfileS1, choose(depth > yn, ProfileS2, ProfileS3)), nil
 	}
 	return choose(depth > yc, ProfileC1, ProfileC3), nil
 }
