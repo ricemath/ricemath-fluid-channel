@@ -88,13 +88,7 @@ func EnergyDischarge[T Float](section Section[T], depth, energy, g T) (T, error)
 // MaxDischargeAtEnergy returns Q = A sqrt(gA/T) at y + A/(2T) = energy, in volume/time units.
 // InvalidInputError reports invalid dimensions or nonpositive/nonfinite energy/g. NoValueError reports a nonfinite result or missing bracket; NoConvergenceError reports solver exhaustion.
 func MaxDischargeAtEnergy[T Float](section Section[T], energy, g T) (T, error) {
-	if err := checkSection(section); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("energy", energy); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkSectionInputs(section, []string{"energy", "g"}, energy, g); err != nil {
 		return 0, err
 	}
 	f := func(y T) (T, error) {
