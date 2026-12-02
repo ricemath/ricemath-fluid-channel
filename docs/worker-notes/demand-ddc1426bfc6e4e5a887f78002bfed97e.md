@@ -4,3 +4,4 @@ Limit implementation changes to go/cgo and docs/go.md; record progress here as r
 Run focused Go checks, record benchmark results, and finish with the project gate.
 Read header, Go signatures and fixture helpers; use per-call C error details and table-driven f64/f32 agreement tests. CodeGraph index is empty, so source reads follow its unsuccessful query.
 - 2026-12-02T22:28:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ddc1426bfc6e4e5a887f78002bfed97e.md.
+Wrote all 27 header-declared function pairs into fixture tests before implementation; initial compile should fail on missing cgo wrappers. Header has 27 pairs, not the packet estimate of 30.
