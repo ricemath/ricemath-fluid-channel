@@ -32,7 +32,7 @@ func culvertReplay[T Float](t *testing.T) {
 			t.Fatalf("%s: %+v", name, r)
 		}
 		if i >= 2 {
-			inverseProperties(t, file, name, i)
+			inverseProperties[T](t, file, name, i)
 		}
 	}
 }
