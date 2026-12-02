@@ -19,30 +19,28 @@ func conveyance[T Float](s Section[T], depth T, manning bool) (T, error) {
 
 func solveRising[T Float](s Section[T], target T, manning bool) (T, error) {
 	h := func(y T) (T, error) { return conveyance(s, y, manning) }
-	var depth T
-	var err error
+	lo, hi, grow := T(0.5), T(1), growDown
 	if s.Kind == SectionCircular {
 		ratio := choose(manning, manningMaxDischargeDepthRatio, chezyMaxDischargeDepthRatio)
-		ym := fromF64[T](ratio) * s.Diameter
-		peak, e := h(ym)
-		if e != nil {
-			return 0, e
+		hi = fromF64[T](ratio) * s.Diameter
+		peak, err := h(hi)
+		if err != nil {
+			return 0, err
 		}
 		if peak < target {
 			return 0, &NoValueError{"the discharge is above the largest discharge of a circular section"}
 		}
-		depth, err = solveMonotone(h, ym*T(0.5), ym, growDown, target)
+		lo = hi * T(0.5)
 	} else {
-		one, e := h(1)
-		if e != nil {
-			return 0, e
+		one, err := h(1)
+		if err != nil {
+			return 0, err
 		}
 		if one < target {
-			depth, err = solveMonotone(h, 1, 2, growUp, target)
-		} else {
-			depth, err = solveMonotone(h, T(0.5), 1, growDown, target)
+			lo, hi, grow = 1, 2, growUp
 		}
 	}
+	depth, err := solveMonotone(h, lo, hi, grow, target)
 	if err != nil {
 		return 0, err
 	}
