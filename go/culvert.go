@@ -101,7 +101,7 @@ func fullDischarge[T Float](c Culvert[T], loss, k, g T) (T, error) {
 // CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
 // InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowLoss[T Float](culvert Culvert[T], discharge, k, g T) (T, error) {
-	y, e := culvertValue(culvert, discharge, k, g, 0, 0, 0); return y * fromF64[T](1 + 0x1p-40), e
+	return culvertValue(culvert, discharge, k, g, 0, 0, 0)
 }
 
 // CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units.
