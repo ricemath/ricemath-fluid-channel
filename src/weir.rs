@@ -241,16 +241,23 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 /// # See also
 /// [`trapezoidal_weir_head`], [`rectangular_weir_discharge`], [`v_notch_weir_discharge`].
 pub fn trapezoidal_weir_discharge<T: Float>(
-    width: T, side_slope: T, head: T, cd: T, g: T,
+    width: T,
+    side_slope: T,
+    head: T,
+    cd: T,
+    g: T,
 ) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("side_slope", side_slope)?;
     check_non_negative("head", head)?;
     check_positive("cd", cd)?;
     check_positive("g", g)?;
-    value(cd * (g + g).sqrt() * (head * head.sqrt())
-        * (T::TWO / T::from_f64(3.0) * width
-            + T::from_f64(8.0) / T::from_f64(15.0) * side_slope * head))
+    value(
+        cd * (g + g).sqrt()
+            * (head * head.sqrt())
+            * (T::TWO / T::from_f64(3.0) * width
+                + T::from_f64(8.0) / T::from_f64(15.0) * side_slope * head),
+    )
 }
 
 /// Head above a sharp-crested trapezoidal crest for a given discharge.
@@ -275,17 +282,30 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 /// # See also
 /// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
 pub fn trapezoidal_weir_head<T: Float>(
-    width: T, side_slope: T, discharge: T, cd: T, g: T,
+    width: T,
+    side_slope: T,
+    discharge: T,
+    cd: T,
+    g: T,
 ) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("side_slope", side_slope)?;
     check_non_negative("discharge", discharge)?;
     check_positive("cd", cd)?;
     check_positive("g", g)?;
-    if discharge == T::ZERO { return Ok(T::ZERO); }
-    let h0 = rectangular_weir_head(width, discharge, cd, g)?;
-    solve_monotone(|h| trapezoidal_weir_discharge(width, side_slope, h, cd, g),
-        h0 * T::HALF, h0, Grow::Down, discharge)
+    if discharge == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    // Round the mathematical upper bound outwards before downward bracketing.
+    let h0 =
+        rectangular_weir_head(width, discharge, cd, g)? * (T::ONE + T::from_f64(4.0) * T::EPSILON);
+    solve_monotone(
+        |h| trapezoidal_weir_discharge(width, side_slope, h, cd, g),
+        h0 * T::HALF,
+        h0,
+        Grow::Down,
+        discharge,
+    )
 }
 
 /// Head above a sharp-crested V-notch vertex for a given discharge.
@@ -310,11 +330,15 @@ pub fn trapezoidal_weir_head<T: Float>(
 /// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
 pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
-        return Err(Error::InvalidInput { name: "angle", reason: "must be finite" });
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite",
+        });
     }
     if angle <= T::ZERO || angle >= T::PI {
         return Err(Error::InvalidInput {
-            name: "angle", reason: "must be greater than 0 and less than pi",
+            name: "angle",
+            reason: "must be greater than 0 and less than pi",
         });
     }
     check_non_negative("discharge", discharge)?;
