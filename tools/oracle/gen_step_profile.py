@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))  # python -I does not add the script folder
 G = importlib.import_module("gen_fixtures")
 
 F = G.F
+FN = "standard_step_profile"
 
 Q, N, K, G0 = 1.0, 0.013, 1.0, G.G0
 # (variant, slope, start depth, h): subcritical upstream, supercritical downstream.
@@ -68,9 +69,7 @@ def x_chain(v: str, a: list[float], h: float, m: int) -> float | None:
     def eb(z: float) -> tuple[float, float]:
         """Return the specific head and the friction slope at depth z."""
         ar, p = gx("flow_area", v, z), gx("wetted_perimeter", v, z)
-        return z + q * q / (2 * g * ar * ar), (
-            n * q / (k * ar * (ar / p) ** (2 / 3))
-        ) ** 2
+        return z + q * q / (2 * g * ar * ar), (n * q / (k * ar * (ar / p) ** (2 / 3))) ** 2
 
     top = d[0] * (1 - 1e-15) if kind == "circ" else 1e3
     low = d[0] * 1e-12 if kind == "circ" else 1e-9
@@ -80,9 +79,7 @@ def x_chain(v: str, a: list[float], h: float, m: int) -> float | None:
         yc = float(
             optimize.brentq(
                 lambda z: float(
-                    np.log(
-                        q * q * gx("top_width", v, z) / (g * gx("flow_area", v, z) ** 3)
-                    )
+                    np.log(q * q * gx("top_width", v, z) / (g * gx("flow_area", v, z) ** 3))
                 ),
                 low,
                 top,
@@ -93,7 +90,8 @@ def x_chain(v: str, a: list[float], h: float, m: int) -> float | None:
         )
         lo, hi = (yc, top) if h > 0 else (low, yc)
         for _ in range(m):
-            rhs = eb(y)[0] + h * eb(y)[1] / 2 - s0 * h
+            e0, f0 = eb(y)
+            rhs = e0 + h * f0 / 2 - s0 * h
             y = float(
                 optimize.brentq(
                     lambda z, r=rhs: eb(z)[0] - h * eb(z)[1] / 2 - r,
@@ -121,25 +119,12 @@ class Profile(G.Gen):
         try:
             o, sc = chain_o(v, am, mp.mpf(hh), m)
         except F.OutOfRangeError as e:
-            self.add(
-                "standard_step_profile",
-                v,
-                [*a, hh, float(m)],
-                error=f"OutOfRange:{e.name}",
-            )
+            self.add(FN, v, [*a, hh, float(m)], error=f"OutOfRange:{e.name}")
             return
         x = x_chain(v, a, float(hh), m)
         if x is not None and abs(x - float(o)) > 1e-6 * float(sc):
             x = None
-        self.add(
-            "standard_step_profile",
-            v,
-            [*a, hh, float(m)],
-            o=o,
-            scale=sc,
-            k=K_SOLVER,
-            x=x,
-        )
+        self.add(FN, v, [*a, hh, float(m)], o=o, scale=sc, k=K_SOLVER, x=x)
 
     def run(self) -> None:
         """Make every row."""
@@ -154,12 +139,7 @@ class Profile(G.Gen):
             ([*base[:5], float("nan"), 50.0, 3.0], "InvalidInput:depth"),
         ]
         for args, error in errors:
-            self.add(
-                "standard_step_profile",
-                "rect/3",
-                [self.typ.r(z) for z in args],
-                error=error,
-            )
+            self.add(FN, "rect/3", [self.typ.r(z) for z in args], error=error)
 
 
 def write(gen: Profile, path: pathlib.Path, date: str) -> int:
@@ -197,10 +177,7 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for dt, name in (
-        (np.float64, "step_profile.tsv"),
-        (np.float32, "step_profile_f32.tsv"),
-    ):
+    for dt, name in ((np.float64, "step_profile.tsv"), (np.float32, "step_profile_f32.tsv")):
         typ = G.Typ(dt)
         F.CFG["round"] = typ.r
         gen = Profile(typ)
