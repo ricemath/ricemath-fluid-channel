@@ -25,7 +25,7 @@ func opt(s string) (float64, bool) {
 func within(e, b float64) bool { return e <= b }
 func eps[T Float]() float64    { return float64(epsilon[T]()) }
 func closeTo[T Float](a, b T, k float64) bool {
-	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
+	return within(abs(float64(a)-float64(b)), k*eps[T]()*abs(float64(b)))
 }
 
 func fixtureFile[T Float]() string {
@@ -76,14 +76,13 @@ func barrel[T Float](v string) Barrel[T] {
 func isError(want string, got error) bool {
 	var invalid *InvalidInputError
 	var out *OutOfRangeError
-	switch {
-	case strings.HasPrefix(want, "InvalidInput:"):
-		return errors.As(got, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
-	case strings.HasPrefix(want, "OutOfRange:"):
-		return errors.As(got, &out) && out.Name == strings.TrimPrefix(want, "OutOfRange:")
-	default:
-		return want == "NoValue" && errors.Is(got, ErrNoValue)
+	if errors.As(got, &invalid) {
+		return want == "InvalidInput:"+invalid.Name
 	}
+	if errors.As(got, &out) {
+		return want == "OutOfRange:"+out.Name
+	}
+	return want == "NoValue" && errors.Is(got, ErrNoValue)
 }
 
 type replayReport struct {
@@ -104,6 +103,11 @@ func finish(t replayTester, file string, failures []string) {
 func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error), visit ...func(string, []T, T, float64)) replayReport {
 	table, r := readTable(file), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
+	check := func(ok bool, at string) {
+		if !ok {
+			failures = append(failures, at)
+		}
+	}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
 		if field("function") != function {
@@ -115,7 +119,7 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 		at := fmt.Sprintf("%s %s variant=%s args=%v got=%v error=%v", file, function, v, a, got, e)
 		if field("error") != "-" {
 			r.ErrorRows++
-			failures = append(failures, failed(isError(field("error"), e), at+" expected "+field("error"))...)
+			check(isError(field("error"), e), at+" expected "+field("error"))
 			continue
 		}
 		if e != nil {
@@ -130,14 +134,14 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 		if unit > 0 {
 			r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
 		}
-		failures = append(failures, failed(within(math.Abs(y-o), bound), at+" route O")...)
+		check(within(math.Abs(y-o), bound), at+" route O")
 		if x, ok := opt(field("x")); ok {
 			r.XRows++
-			failures = append(failures, failed(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")...)
+			check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 		}
-		failures = append(failures, monotonic(&r, last, field("mono"), v+"|"+strings.Join(row[3:10], " "), y, bound, at)...)
+		monotonic(&r, last, field("mono"), v+"|"+strings.Join(row[3:10], " "), y, bound, at, check)
 	}
-	failures = append(failures, failed(r.Rows > 0, "no rows of "+function)...)
+	check(r.Rows > 0, "no rows of "+function)
 	finish(t, file, failures)
 	return r
 }
@@ -146,16 +150,14 @@ type failureRecorder struct{ message string }
 
 func (r *failureRecorder) Errorf(format string, a ...any) { r.message = fmt.Sprintf(format, a...) }
 func TestReplayRejectsWrongValues(t *testing.T) {
-	r := &failureRecorder{}
-	bad := func(v string, a []float64) (float64, error) {
-		y, e := culvertCall[float64](0)(v, a)
-		return y * (1 + 1e-6), e
+	for _, name := range []string{"culvert_full_flow_loss", "absent"} {
+		r := &failureRecorder{}
+		replay(r, fixtureFile[float64](), name, func(v string, a []float64) (float64, error) {
+			y, e := culvertCall[float64](0)(v, a)
+			return y * (1 + 1e-6), e
+		})
+		require(t, strings.HasPrefix(r.message, "failed rows") && (name != "absent" || strings.Contains(r.message, "no rows")), "replay guard", r.message)
 	}
-	replay(r, fixtureFile[float64](), "culvert_full_flow_loss", bad)
-	require(t, strings.HasPrefix(r.message, "failed rows"), "wrong values accepted")
-	r.message = ""
-	replay(r, fixtureFile[float64](), "absent", bad)
-	require(t, strings.Contains(r.message, "no rows"), "missing function accepted")
 }
 
 func TestReplayHelpers(t *testing.T) {
@@ -166,23 +168,16 @@ func TestReplayHelpers(t *testing.T) {
 	require(t, abs(-2.0) == 2 && sqrt(float32(9)) == 3 && cbrt(8.0) == 2 && powf(2.0, 3) == 8 && asin(0.0) == 0 && tan(0.0) == 0 && hypot(3.0, 4) == 5 && fmax(3.0, 2) == 3 && fmin(1.0, 2) == 1 && !isFinite(math.Inf(1)), "math wrappers")
 }
 
-func failed(ok bool, at string) []string {
-	if ok {
-		return nil
-	}
-	return []string{at}
-}
-
-func monotonic(r *replayReport, last map[string][2]float64, mono, key string, y, bound float64, at string) []string {
+func monotonic(r *replayReport, last map[string][2]float64, mono, key string, y, bound float64, at string, check func(bool, string)) {
 	sign := map[string]float64{"up": 1, "down": -1}[mono]
 	if sign == 0 {
-		return nil
+		return
 	}
 	prev, ok := last[key]
 	last[key] = [2]float64{y, bound}
 	if !ok {
-		return nil
+		return
 	}
 	r.MonoSteps++
-	return failed(within(sign*(prev[0]-y), 2*math.Max(bound, prev[1])), at+" route P")
+	check(within(sign*(prev[0]-y), 2*math.Max(bound, prev[1])), at+" route P")
 }
