@@ -29,10 +29,9 @@ func (p Profile) String() string {
 	return names[p]
 }
 
-// FrictionSlope returns dimensionless Sf = (n Q / (k A R^(2/3)))².
-// Use consistent length/time units and matching Manning n and k (1 SI, 1.486 US).
-// InvalidInputError reports invalid geometry, negative discharge or nonpositive n/k;
-// all inputs must be finite. NoValueError reports nonfinite arithmetic.
+// FrictionSlope returns dimensionless Sf = (n Q / (k A R^(2/3)))² in consistent units.
+// InvalidInputError: invalid geometry, negative Q, nonpositive n/k or nonfinite inputs.
+// NoValueError: nonfinite arithmetic. Match Manning n to k (1 SI, 1.486 US).
 func FrictionSlope[T Float](section Section[T], depth, discharge, n, k T) (T, error) {
 	geo, err := sectionGeometry(section, depth)
 	if err != nil {
@@ -53,9 +52,9 @@ func FrictionSlope[T Float](section Section[T], depth, discharge, n, k T) (T, er
 }
 
 // GvfSlope returns dimensionless dy/dx = (slope-Sf)/(1-Fr²), x along flow.
-// Lengths, discharge (volume/time), g (length/time²), n and k must use consistent units.
-// InvalidInputError reports invalid geometry, nonfinite inputs, negative discharge,
-// or nonpositive n/k/g. NoValueError reports critical flow or nonfinite arithmetic.
+// Use consistent lengths, Q (volume/time), g (length/time²) and Manning n/k.
+// InvalidInputError: invalid geometry, negative Q, nonpositive n/k/g or nonfinite inputs.
+// NoValueError: critical flow or nonfinite arithmetic.
 func GvfSlope[T Float](section Section[T], depth, discharge, n, slope, k, g T) (T, error) {
 	if _, err := sectionGeometry(section, depth); err != nil {
 		return 0, err
@@ -92,10 +91,9 @@ func checkGvfInputs[T Float](q, n, slope, k, g T, positive bool) error {
 }
 
 // DirectStepLength sums (E1-E0)/(slope-(Sf0+Sf1)/2) over equal depth increments.
-// The signed result is length along flow; use consistent length/time units.
-// InvalidInputError reports invalid geometry, nonfinite inputs, nonpositive
-// discharge/n/k/g/depths or zero steps. NoValueError reports a zero denominator
-// or nonfinite friction or accumulated length.
+// The signed result is length along flow; use consistent length/time and Manning units.
+// InvalidInputError: invalid geometry, nonfinite inputs, nonpositive Q/n/k/g/depths or zero steps.
+// NoValueError: zero denominator, nonfinite friction or accumulated length.
 func DirectStepLength[T Float](section Section[T], discharge, n, slope, k, g T, depths [2]T, steps uint32) (T, error) {
 	if err := checkSection(section); err != nil {
 		return 0, err
@@ -154,10 +152,9 @@ func DirectStepLength[T Float](section Section[T], discharge, n, slope, k, g T, 
 }
 
 // ProfileClass compares depth to critical and Manning normal depths (dimensionless class).
-// Use consistent length/time units, with g in length/time² and matching n/k.
-// InvalidInputError reports invalid geometry, nonfinite inputs or nonpositive
-// discharge/n/k/g. NoValueError reports zone boundaries or missing roots;
-// NoConvergenceError reports root solver exhaustion.
+// Use consistent length/time units, g in length/time² and matching Manning n/k.
+// InvalidInputError: invalid geometry, nonfinite inputs or nonpositive Q/n/k/g.
+// NoValueError: zone boundaries or missing roots; NoConvergenceError: solver exhaustion.
 func ProfileClass[T Float](section Section[T], depth, discharge, n, slope, k, g T) (Profile, error) {
 	if _, err := sectionGeometry(section, depth); err != nil {
 		return 0, err

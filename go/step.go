@@ -60,28 +60,12 @@ func StandardStepDepth[T Float](section Section[T], discharge, n, slope, k, g, d
 	if fc > rhs {
 		return 0, &NoValueError{"there is no root on the given critical-flow branch"}
 	}
-	result, err := standardStepRoot(section, yc, rhs, sub, f)
+	result, err := conjugateRoot(section, choose(sub, T(0), yc*2), yc, rhs, f,
+		"the root would exceed the circular section diameter")
 	if err != nil {
 		return 0, err
 	}
 	return value(result)
-}
-
-func standardStepRoot[T Float](s Section[T], yc, rhs T, sub bool, f func(T) (T, error)) (T, error) {
-	if !sub {
-		return solveMonotone(f, yc*T(0.5), yc, growDown, rhs)
-	}
-	if s.Kind == SectionCircular {
-		full, err := f(s.Diameter)
-		if err != nil {
-			return 0, err
-		}
-		if full < rhs {
-			return 0, &NoValueError{"the root would exceed the circular section diameter"}
-		}
-		return solveMonotone(f, yc, s.Diameter, growNo, rhs)
-	}
-	return solveMonotone(f, yc, yc*2, growUp, rhs)
 }
 
 // StandardStepProfile repeats StandardStepDepth at caller stations, without allocation.
