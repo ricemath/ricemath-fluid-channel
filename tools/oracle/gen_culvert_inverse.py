@@ -63,6 +63,23 @@ def mirror(kind: int, dt: type, variant: str, a: list[float]) -> float:
     return float(area * np.sqrt((g + g) * loss / (dt(1) + ke + fric)))
 
 
+def headwater_args(dt: type, loss: float, a: list[float]) -> list[float]:
+    """Construct rounded headwaters, with an exact representable zero-flow boundary."""
+    a.extend([float(dt(1.0)), float(dt(0.01))])
+    if loss == 0:
+        fall = mp.mpf(a[1]) * mp.mpf(a[7])
+        rounded = dt(float(fall))
+        if mp.mpf(float(rounded)) > fall:
+            rounded = np.nextafter(rounded, dt(0))
+        a[6] = float(fall - mp.mpf(float(rounded)))
+    head = mp.mpf(a[0]) + mp.mpf(a[6]) - mp.mpf(a[1]) * mp.mpf(a[7])
+    a[0] = float(dt(float(head)))
+    # Round a zero-loss head upward when needed to remain in the domain.
+    if mp.mpf(a[0]) < head:
+        a[0] = float(np.nextafter(dt(a[0]), dt(np.inf)))
+    return a
+
+
 def generate(dt: type, date: str, path: pathlib.Path) -> None:
     """Write eight value rows and four named error rows for each inverse."""
     rows = []
@@ -74,18 +91,7 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             for loss in (0.0, 0.01, 0.5, 3.0):
                 a = [float(dt(v)) for v in (loss, 30.0, 0.013, 0.5, 1.0, 9.80665)]
                 if kind:
-                    a.extend([float(dt(1.0)), float(dt(0.01))])
-                    if loss == 0:
-                        fall = mp.mpf(a[1]) * mp.mpf(a[7])
-                        rounded = dt(float(fall))
-                        if mp.mpf(float(rounded)) > fall:
-                            rounded = np.nextafter(rounded, dt(0))
-                        a[6] = float(fall - mp.mpf(float(rounded)))
-                    head = mp.mpf(a[0]) + mp.mpf(a[6]) - mp.mpf(a[1]) * mp.mpf(a[7])
-                    a[0] = float(dt(float(head)))
-                    # Round a zero-loss head upward when needed to remain in the domain.
-                    if mp.mpf(a[0]) < head:
-                        a[0] = float(np.nextafter(dt(a[0]), dt(np.inf)))
+                    a = headwater_args(dt, loss, a)
                 o, x = reference(kind, variant, a)
                 values.append((variant, a, o, x))
         worst = max((float(abs(mp.mpf(mirror(kind, dt, v, a)) - o) / abs(o))
