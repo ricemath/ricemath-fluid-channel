@@ -66,11 +66,10 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
         for i, h in enumerate([0.0, 0.001, 0.01, 0.1, 0.3, 0.7, 1.0, 3.0]):
             z = [0.0, 0.25, 1.0][i % 3]
             angle = [math.pi / 3, math.pi / 2][i % 2]
-            base = [2.0, z, h, 0.62, 9.80665]
-            q = flow(*map(mp.mpf, base))
-            a = base if kind == 0 else ([2.0, z, float(q), 0.62, 9.80665] if kind == 1
-                else [angle, float(flow(mp.mpf(0), mp.tan(angle / 2), mp.mpf(h),
-                                       mp.mpf(0.62), mp.mpf(9.80665))), 0.62, 9.80665])
+            b, slope = (0.0, float(mp.tan(angle / 2))) if kind == 2 else (2.0, z)
+            q = float(flow(*map(mp.mpf, [b, slope, h, 0.62, 9.80665])))
+            a = [angle, q, 0.62, 9.80665] if kind == 2 else [b, z, h if kind == 0 else q,
+                                                                       0.62, 9.80665]
             a = [float(dt(v)) for v in a]
             o, scale, x = reference(kind, a)
             values.append((a, o, scale, x))
