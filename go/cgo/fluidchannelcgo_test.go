@@ -15,41 +15,37 @@ import (
 	"github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture"
 )
 
-type port struct {
+var ports = []struct {
 	name                     string
 	go64, cgo64, go32, cgo32 any
-}
-
-func ports() []port {
-	return []port{
-		{"manning_discharge", fc.ManningDischarge[float64], ManningDischarge, fc.ManningDischarge[float32], ManningDischargeF32},
-		{"chezy_discharge", fc.ChezyDischarge[float64], ChezyDischarge, fc.ChezyDischarge[float32], ChezyDischargeF32},
-		{"critical_slope", fc.CriticalSlope[float64], CriticalSlope, fc.CriticalSlope[float32], CriticalSlopeF32},
-		{"normal_depth", fc.NormalDepth[float64], NormalDepth, fc.NormalDepth[float32], NormalDepthF32},
-		{"chezy_normal_depth", fc.ChezyNormalDepth[float64], ChezyNormalDepth, fc.ChezyNormalDepth[float32], ChezyNormalDepthF32},
-		{"friction_slope", fc.FrictionSlope[float64], FrictionSlope, fc.FrictionSlope[float32], FrictionSlopeF32},
-		{"gvf_slope", fc.GvfSlope[float64], GvfSlope, fc.GvfSlope[float32], GvfSlopeF32},
-		{"standard_step_depth", fc.StandardStepDepth[float64], StandardStepDepth, fc.StandardStepDepth[float32], StandardStepDepthF32},
-		{"direct_step_length", fc.DirectStepLength[float64], DirectStepLength, fc.DirectStepLength[float32], DirectStepLengthF32},
-		{"culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64], CulvertFullFlowLoss, fc.CulvertFullFlowLoss[float32], CulvertFullFlowLossF32},
-		{"culvert_outlet_control_headwater", fc.CulvertOutletControlHeadwater[float64], CulvertOutletControlHeadwater, fc.CulvertOutletControlHeadwater[float32], CulvertOutletControlHeadwaterF32},
-		{"flow_area", fc.FlowArea[float64], FlowArea, fc.FlowArea[float32], FlowAreaF32},
-		{"wetted_perimeter", fc.WettedPerimeter[float64], WettedPerimeter, fc.WettedPerimeter[float32], WettedPerimeterF32},
-		{"top_width", fc.TopWidth[float64], TopWidth, fc.TopWidth[float32], TopWidthF32},
-		{"hydraulic_radius", fc.HydraulicRadius[float64], HydraulicRadius, fc.HydraulicRadius[float32], HydraulicRadiusF32},
-		{"centroid_depth", fc.CentroidDepth[float64], CentroidDepth, fc.CentroidDepth[float32], CentroidDepthF32},
-		{"froude_number", fc.FroudeNumber[float64], FroudeNumber, fc.FroudeNumber[float32], FroudeNumberF32},
-		{"critical_depth", fc.CriticalDepth[float64], CriticalDepth, fc.CriticalDepth[float32], CriticalDepthF32},
-		{"specific_energy", fc.SpecificEnergy[float64], SpecificEnergy, fc.SpecificEnergy[float32], SpecificEnergyF32},
-		{"alternate_depth", fc.AlternateDepth[float64], AlternateDepth, fc.AlternateDepth[float32], AlternateDepthF32},
-		{"specific_force", fc.SpecificForce[float64], SpecificForce, fc.SpecificForce[float32], SpecificForceF32},
-		{"sequent_depth", fc.SequentDepth[float64], SequentDepth, fc.SequentDepth[float32], SequentDepthF32},
-		{"jump_head_loss", fc.JumpHeadLoss[float64], JumpHeadLoss, fc.JumpHeadLoss[float32], JumpHeadLossF32},
-		{"rectangular_weir_discharge", fc.RectangularWeirDischarge[float64], RectangularWeirDischarge, fc.RectangularWeirDischarge[float32], RectangularWeirDischargeF32},
-		{"v_notch_weir_discharge", fc.VNotchWeirDischarge[float64], VNotchWeirDischarge, fc.VNotchWeirDischarge[float32], VNotchWeirDischargeF32},
-		{"broad_crested_weir_discharge", fc.BroadCrestedWeirDischarge[float64], BroadCrestedWeirDischarge, fc.BroadCrestedWeirDischarge[float32], BroadCrestedWeirDischargeF32},
-		{"rectangular_weir_head", fc.RectangularWeirHead[float64], RectangularWeirHead, fc.RectangularWeirHead[float32], RectangularWeirHeadF32},
-	}
+}{
+	{"manning_discharge", fc.ManningDischarge[float64], ManningDischarge, fc.ManningDischarge[float32], ManningDischargeF32},
+	{"chezy_discharge", fc.ChezyDischarge[float64], ChezyDischarge, fc.ChezyDischarge[float32], ChezyDischargeF32},
+	{"critical_slope", fc.CriticalSlope[float64], CriticalSlope, fc.CriticalSlope[float32], CriticalSlopeF32},
+	{"normal_depth", fc.NormalDepth[float64], NormalDepth, fc.NormalDepth[float32], NormalDepthF32},
+	{"chezy_normal_depth", fc.ChezyNormalDepth[float64], ChezyNormalDepth, fc.ChezyNormalDepth[float32], ChezyNormalDepthF32},
+	{"friction_slope", fc.FrictionSlope[float64], FrictionSlope, fc.FrictionSlope[float32], FrictionSlopeF32},
+	{"gvf_slope", fc.GvfSlope[float64], GvfSlope, fc.GvfSlope[float32], GvfSlopeF32},
+	{"standard_step_depth", fc.StandardStepDepth[float64], StandardStepDepth, fc.StandardStepDepth[float32], StandardStepDepthF32},
+	{"direct_step_length", fc.DirectStepLength[float64], DirectStepLength, fc.DirectStepLength[float32], DirectStepLengthF32},
+	{"culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64], CulvertFullFlowLoss, fc.CulvertFullFlowLoss[float32], CulvertFullFlowLossF32},
+	{"culvert_outlet_control_headwater", fc.CulvertOutletControlHeadwater[float64], CulvertOutletControlHeadwater, fc.CulvertOutletControlHeadwater[float32], CulvertOutletControlHeadwaterF32},
+	{"flow_area", fc.FlowArea[float64], FlowArea, fc.FlowArea[float32], FlowAreaF32},
+	{"wetted_perimeter", fc.WettedPerimeter[float64], WettedPerimeter, fc.WettedPerimeter[float32], WettedPerimeterF32},
+	{"top_width", fc.TopWidth[float64], TopWidth, fc.TopWidth[float32], TopWidthF32},
+	{"hydraulic_radius", fc.HydraulicRadius[float64], HydraulicRadius, fc.HydraulicRadius[float32], HydraulicRadiusF32},
+	{"centroid_depth", fc.CentroidDepth[float64], CentroidDepth, fc.CentroidDepth[float32], CentroidDepthF32},
+	{"froude_number", fc.FroudeNumber[float64], FroudeNumber, fc.FroudeNumber[float32], FroudeNumberF32},
+	{"critical_depth", fc.CriticalDepth[float64], CriticalDepth, fc.CriticalDepth[float32], CriticalDepthF32},
+	{"specific_energy", fc.SpecificEnergy[float64], SpecificEnergy, fc.SpecificEnergy[float32], SpecificEnergyF32},
+	{"alternate_depth", fc.AlternateDepth[float64], AlternateDepth, fc.AlternateDepth[float32], AlternateDepthF32},
+	{"specific_force", fc.SpecificForce[float64], SpecificForce, fc.SpecificForce[float32], SpecificForceF32},
+	{"sequent_depth", fc.SequentDepth[float64], SequentDepth, fc.SequentDepth[float32], SequentDepthF32},
+	{"jump_head_loss", fc.JumpHeadLoss[float64], JumpHeadLoss, fc.JumpHeadLoss[float32], JumpHeadLossF32},
+	{"rectangular_weir_discharge", fc.RectangularWeirDischarge[float64], RectangularWeirDischarge, fc.RectangularWeirDischarge[float32], RectangularWeirDischargeF32},
+	{"v_notch_weir_discharge", fc.VNotchWeirDischarge[float64], VNotchWeirDischarge, fc.VNotchWeirDischarge[float32], VNotchWeirDischargeF32},
+	{"broad_crested_weir_discharge", fc.BroadCrestedWeirDischarge[float64], BroadCrestedWeirDischarge, fc.BroadCrestedWeirDischarge[float32], BroadCrestedWeirDischargeF32},
+	{"rectangular_weir_head", fc.RectangularWeirHead[float64], RectangularWeirHead, fc.RectangularWeirHead[float32], RectangularWeirHeadF32},
 }
 
 func check(t *testing.T, ok bool, args ...any) {
@@ -92,10 +88,7 @@ func fixtureArgs[T fc.Float](f any, variant string, a []T) []reflect.Value {
 	case reflect.TypeOf(fc.Section[T]{}):
 		args = append(args, reflect.ValueOf(sections[parts[0]]))
 	case reflect.TypeOf(fc.Culvert[T]{}):
-		b := fc.NewBarrelCircular(d[0])
-		if parts[0] == "box" {
-			b = fc.NewBarrelBox(d[0], d[1])
-		}
+		b := map[string]fc.Barrel[T]{"circ": fc.NewBarrelCircular(d[0]), "box": fc.NewBarrelBox(d[0], d[1])}[parts[0]]
 		args = append(args, reflect.ValueOf(fc.Culvert[T]{Barrel: b, Length: a[1], N: a[2], EntranceLoss: a[3]}))
 		a = append([]T{a[0]}, a[4:]...)
 	}
@@ -128,7 +121,7 @@ func TestAgreement(t *testing.T) {
 
 func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 	tab := table(suffix)
-	for _, p := range ports() {
+	for _, p := range ports {
 		goFn, cFn := p.go64, p.cgo64
 		if suffix != "" {
 			goFn, cFn = p.go32, p.cgo32
@@ -143,10 +136,7 @@ func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 			args := fixtureArgs(goFn, field("variant"), rowArgs[T](tab, row))
 			y, ge := call[T](goFn, args)
 			z, ce := call[T](cFn, args)
-			if !reflect.DeepEqual(ge, ce) || (ge == nil) != (field("error") == "-") {
-				t.Errorf("%s%s row %d: go=%v cgo=%v want=%s", p.name, suffix, rows, ge, ce, field("error"))
-				continue
-			}
+			check(t, reflect.DeepEqual(ge, ce) && (ge == nil) == (field("error") == "-"), p.name, suffix, rows, ge, ce, field("error"))
 			if ge != nil {
 				continue
 			}
