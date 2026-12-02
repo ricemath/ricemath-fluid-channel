@@ -1,38 +1,33 @@
 package fluidchannel
 
-import "math"
-
-// BarrelKind selects a full circular or box cross section (dimensions in length units).
-// Other values are invalid inputs.
-type BarrelKind uint8
+import (
+	"cmp"
+	"math"
+)
 
 // BarrelCircular and BarrelBox identify circle (area pi D²/4) and box (area span rise).
 const (
-	BarrelCircular BarrelKind = iota
+	BarrelCircular = iota
 	BarrelBox
 )
 
 // Barrel describes a full cross section in length units; dimensions must be positive and finite.
 type Barrel[T Float] struct {
-	Kind                 BarrelKind
+	Kind                 uint8
 	Diameter, Span, Rise T
 }
 
-// NewBarrelCircular constructs a circle of area pi diameter²/4; diameter uses length units.
-// Evaluation rejects a nonpositive or nonfinite diameter with InvalidInputError.
+// NewBarrelCircular constructs area pi diameter²/4 in length²; evaluation rejects invalid diameter.
 func NewBarrelCircular[T Float](diameter T) Barrel[T] {
 	return Barrel[T]{Kind: BarrelCircular, Diameter: diameter}
 }
 
-// NewBarrelBox constructs a box of area span rise, in squared length units.
-// Evaluation rejects nonpositive or nonfinite span or rise with InvalidInputError.
+// NewBarrelBox constructs area span rise in length²; evaluation rejects invalid dimensions.
 func NewBarrelBox[T Float](span, rise T) Barrel[T] {
 	return Barrel[T]{Kind: BarrelBox, Span: span, Rise: rise}
 }
 
-// Culvert describes a full barrel: Length uses length units, N is Manning roughness,
-// and EntranceLoss is dimensionless. Length and EntranceLoss must be finite and
-// nonnegative, N positive and finite; evaluation returns InvalidInputError otherwise.
+// Culvert has length L, roughness N and dimensionless EntranceLoss; invalid fields give InvalidInputError.
 type Culvert[T Float] struct {
 	Barrel                  Barrel[T]
 	Length, N, EntranceLoss T
@@ -44,11 +39,11 @@ func checkCulvert[T Float](c Culvert[T]) error {
 	case BarrelCircular:
 		e = checkPositive("diameter", c.Barrel.Diameter)
 	case BarrelBox:
-		e = firstError(checkPositive("span", c.Barrel.Span), checkPositive("rise", c.Barrel.Rise))
+		e = cmp.Or(checkPositive("span", c.Barrel.Span), checkPositive("rise", c.Barrel.Rise))
 	default:
 		e = &InvalidInputError{"barrel", "unknown kind"}
 	}
-	return firstError(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
+	return cmp.Or(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
 }
 
 func barrelGeometry[T Float](b Barrel[T]) (T, T) {
@@ -96,9 +91,9 @@ func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, 
 	if mode == 3 {
 		check = checkFinite[T]
 	}
-	e := firstError(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
+	e := cmp.Or(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
 	if mode%2 == 1 {
-		e = firstError(e, checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
+		e = cmp.Or(e, checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
 	}
 	if e != nil {
 		return 0, e
