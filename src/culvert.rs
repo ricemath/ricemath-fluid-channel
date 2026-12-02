@@ -203,13 +203,11 @@ fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
 /// # Usage
 ///
 /// Inverts [`culvert_full_flow_loss`]: `Q = A sqrt(2 g loss / (1 + ke + fric))`.
-/// Use consistent units, with caller-supplied Manning unit factor `k` and gravity `g`.
-/// The loss must be finite and nonnegative; this model assumes a full barrel.
+/// Use consistent units, a full barrel and finite nonnegative loss.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid culvert fields, negative or nonfinite `loss`,
-/// or nonpositive or nonfinite `k` or `g`, checked in that order.
+/// [`Error::InvalidInput`] for invalid culvert, loss, `k`, then `g` (positive, finite).
 /// [`Error::NoValue`] if the computed discharge is nonfinite.
 ///
 /// # Examples
@@ -241,10 +239,9 @@ pub fn culvert_full_flow_discharge<T: Float>(
 ///
 /// # Usage
 ///
-/// Inverts [`culvert_outlet_control_headwater`] using
-/// `loss = headwater - outlet_depth + length * slope`. Slope is positive downhill.
-/// Use consistent units and a full barrel. Finite negative headwater is permitted
-/// when the available loss remains nonnegative. Zero loss gives zero discharge.
+/// Inverts [`culvert_outlet_control_headwater`] with `loss = headwater - outlet_depth + L S`.
+/// Use consistent units and a full barrel; slope is positive downhill.
+/// Negative headwater is valid if loss is nonnegative; zero loss gives zero discharge.
 ///
 /// # Errors
 ///
