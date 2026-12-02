@@ -392,6 +392,10 @@ mod tests {
                 #[test]
                 fn layout() {
                     let unit = core::mem::size_of::<F>();
+                    assert_eq!(core::mem::size_of::<RmFluidchannelReach<F>>(), 5 * unit);
+                    assert_eq!([core::mem::offset_of!(RmFluidchannelReach<F>, discharge), core::mem::offset_of!(RmFluidchannelReach<F>, n), core::mem::offset_of!(RmFluidchannelReach<F>, slope), core::mem::offset_of!(RmFluidchannelReach<F>, k), core::mem::offset_of!(RmFluidchannelReach<F>, g)], [0, unit, 2 * unit, 3 * unit, 4 * unit]);
+                    assert_eq!(core::mem::size_of::<RmFluidchannelCulvert<F>>(), 7 * unit);
+                    assert_eq!([core::mem::offset_of!(RmFluidchannelCulvert<F>, diameter), core::mem::offset_of!(RmFluidchannelCulvert<F>, span), core::mem::offset_of!(RmFluidchannelCulvert<F>, rise), core::mem::offset_of!(RmFluidchannelCulvert<F>, length), core::mem::offset_of!(RmFluidchannelCulvert<F>, n), core::mem::offset_of!(RmFluidchannelCulvert<F>, entrance_loss), core::mem::offset_of!(RmFluidchannelCulvert<F>, barrel)], [0, unit, 2 * unit, 3 * unit, 4 * unit, 5 * unit, 6 * unit]);
                     assert_eq!((core::mem::size_of::<RmFluidchannelSection<F>>(), core::mem::offset_of!(RmFluidchannelSection<F>, bottom_width), core::mem::offset_of!(RmFluidchannelSection<F>, side_slope), core::mem::offset_of!(RmFluidchannelSection<F>, diameter), core::mem::offset_of!(RmFluidchannelSection<F>, kind)), (unit * 5, unit, unit * 2, unit * 3, unit * 4));
                 }
                 #[test]
@@ -464,6 +468,101 @@ mod tests {
     }
     suite! { double, f64, rm_fluidchannel_flow_area, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_top_width, rm_fluidchannel_hydraulic_radius, rm_fluidchannel_centroid_depth, rm_fluidchannel_froude_number, rm_fluidchannel_critical_depth, rm_fluidchannel_specific_energy, rm_fluidchannel_alternate_depth, rm_fluidchannel_specific_force, rm_fluidchannel_sequent_depth, rm_fluidchannel_jump_head_loss, rm_fluidchannel_rectangular_weir_discharge, rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_rectangular_weir_head }
     suite! { single, f32, rm_fluidchannel_flow_area_f32, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_top_width_f32, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_froude_number_f32, rm_fluidchannel_critical_depth_f32, rm_fluidchannel_specific_energy_f32, rm_fluidchannel_alternate_depth_f32, rm_fluidchannel_specific_force_f32, rm_fluidchannel_sequent_depth_f32, rm_fluidchannel_jump_head_loss_f32, rm_fluidchannel_rectangular_weir_discharge_f32, rm_fluidchannel_v_notch_weir_discharge_f32, rm_fluidchannel_broad_crested_weir_discharge_f32, rm_fluidchannel_rectangular_weir_head_f32 }
+    macro_rules! flow_suite {
+        ($module:ident, $t:ty, $man:ident, $chezy:ident, $critical:ident, $normal:ident, $cnormal:ident, $friction:ident, $gvf:ident, $direct:ident, $step:ident, $loss:ident, $head:ident) => {
+            mod $module {
+                use super::*;
+                use ricemath_fluid_channel::{Barrel, Culvert, culvert, gvf, normal, step, uniform};
+                type F = $t;
+                fn sections() -> [RmFluidchannelSection<F>; 2] {
+                    let r = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                    [r, RmFluidchannelSection { diameter: 1.2, kind: 3, ..r }]
+                }
+                fn reach() -> RmFluidchannelReach<F> {
+                    RmFluidchannelReach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.81 }
+                }
+                fn culverts() -> [RmFluidchannelCulvert<F>; 2] {
+                    let p = RmFluidchannelCulvert { diameter: 1.2, span: 2.0, rise: 1.5, length: 30.0, n: 0.013, entrance_loss: 0.5, barrel: RM_FLUIDCHANNEL_BARREL_CIRCULAR };
+                    [p, RmFluidchannelCulvert { barrel: RM_FLUIDCHANNEL_BARREL_BOX, ..p }]
+                }
+                #[test]
+                fn flow_core_bits_and_conversion() {
+                    let q = reach();
+                    for (s, core) in sections().iter().zip([Section::Rectangular { width: 3.0 }, Section::Circular { diameter: 1.2 }]) {
+                        same! { $man, uniform::manning_discharge(core, 0.5, q.n, q.slope, q.k), &["section", "depth", "n", "slope", "k", "out"], s, 0.5, q.n, q.slope, q.k }
+                        same! { $chezy, uniform::chezy_discharge(core, 0.5, 50.0, q.slope), &["section", "depth", "c", "slope", "out"], s, 0.5, 50.0, q.slope }
+                        same! { $critical, uniform::critical_slope(core, q.discharge, q.n, q.k, q.g), &["section", "discharge", "n", "k", "g", "out"], s, q.discharge, q.n, q.k, q.g }
+                        same! { $normal, normal::normal_depth(core, q.discharge, q.n, q.slope, q.k), &["section", "discharge", "n", "slope", "k", "out"], s, q.discharge, q.n, q.slope, q.k }
+                        same! { $cnormal, normal::chezy_normal_depth(core, q.discharge, 50.0, q.slope), &["section", "discharge", "c", "slope", "out"], s, q.discharge, 50.0, q.slope }
+                        same! { $friction, gvf::friction_slope(core, 0.5, q.discharge, q.n, q.k), &["section", "depth", "discharge", "n", "k", "out"], s, 0.5, q.discharge, q.n, q.k }
+                        same! { $gvf, gvf::gvf_slope(core, 0.5, q.discharge, q.n, q.slope, q.k, q.g), &["section", "depth", "discharge", "n", "slope", "k", "g", "out"], s, 0.5, q.discharge, q.n, q.slope, q.k, q.g }
+                        same! { $direct, gvf::direct_step_length(core, q.discharge, q.n, q.slope, q.k, q.g, [0.6, 0.8], 8), &["section", "reach", "depth_start", "depth_end", "steps", "out"], s, &q, 0.6, 0.8, 8 }
+                        same! { $step, step::standard_step_depth(core, q.discharge, q.n, q.slope, q.k, q.g, 1.0, 10.0), &["section", "reach", "depth", "dx", "out"], s, &q, 1.0, 10.0 }
+                    }
+                    let expected = [Barrel::Circular { diameter: 1.2 }, Barrel::Box { span: 2.0, rise: 1.5 }];
+                    for (c, barrel) in culverts().iter().zip(expected) {
+                        let core = Culvert { barrel, length: 30.0, n: 0.013, entrance_loss: 0.5 };
+                        assert_eq!(culvert_of(c), Ok(core));
+                        same! { $loss, culvert::culvert_full_flow_loss(core, 2.0, 1.0, 9.81), &["culvert", "discharge", "k", "g", "out"], c, 2.0, 1.0, 9.81 }
+                        same! { $head, culvert::culvert_outlet_control_headwater(core, 2.0, 1.0, 9.81, 1.0, 0.01), &["culvert", "discharge", "k", "g", "outlet_depth", "slope", "out"], c, 2.0, 1.0, 9.81, 1.0, 0.01 }
+                    }
+                }
+                #[test]
+                fn flow_errors_preserve_output() {
+                    let [r, c] = sections();
+                    let q = reach();
+                    let [p, b] = culverts();
+                    let marker = F::from_f64(77.0).to_bits();
+                    for (actual, expected) in [
+                        (call!($step, &r, &q, 1.0, -10.0), 1026),
+                        (call!($step, &r, &q, 1.0, 0.0), 1025),
+                        (call!($direct, &r, &RmFluidchannelReach { n: 0.0, ..q }, 0.6, 0.8, 8), 513),
+                        (call!($direct, &r, &q, 0.0, 0.8, 8), 769),
+                        (call!($direct, &r, &q, 0.6, 0.0, 8), 1025),
+                        (call!($direct, &r, &q, 0.6, 0.8, 0), 1281),
+                        (call!($direct, &c, &q, 1.5, 1.0, 8), 1),
+                        (call!($loss, &RmFluidchannelCulvert { barrel: 2, ..p }, 2.0, 1.0, 9.81), 257),
+                        (call!($loss, &RmFluidchannelCulvert { barrel: -1, ..p }, 2.0, 1.0, 9.81), 257),
+                        (call!($loss, &RmFluidchannelCulvert { span: 0.0, ..b }, 2.0, 1.0, 9.81), 257),
+                        (call!($loss, &RmFluidchannelCulvert { length: -1.0, ..p }, 2.0, 1.0, 9.81), 257),
+                        (call!($loss, &RmFluidchannelCulvert { n: 0.0, ..p }, 2.0, 1.0, 9.81), 257),
+                        (call!($head, &p, 2.0, 1.0, 9.81, 1.0, F::NAN), 1537),
+                        (call!($normal, &r, 1.0, 0.013, 0.0, 1.0), 1025),
+                        (call!($man, &r, 0.5, 0.0, 0.001, 1.0), 769),
+                        (call!($man, &r, 0.5, 0.013, 0.001, 0.0), 1281),
+                        (call!($step, core::ptr::null(), &q, 1.0, 10.0), 261),
+                        (call!($step, &r, core::ptr::null(), 1.0, 10.0), 517),
+                        (call!($loss, core::ptr::null(), 2.0, 1.0, 9.81), 261),
+                    ] { assert_eq!(actual, (expected, marker)); }
+                    // SAFETY: valid inputs; null output is rejected before use.
+                    assert_eq!(unsafe { $step(&r, &q, 1.0, 10.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 1285);
+                    // SAFETY: valid inputs; null output is rejected before use.
+                    assert_eq!(unsafe { $direct(&r, &q, 0.6, 0.8, 8, core::ptr::null_mut(), core::ptr::null_mut()) }, 1541);
+                    // SAFETY: valid inputs; null output is rejected before use.
+                    assert_eq!(unsafe { $loss(&p, 2.0, 1.0, 9.81, core::ptr::null_mut(), core::ptr::null_mut()) }, 1285);
+                }
+                #[test]
+                fn flow_examples_and_details() {
+                    let [r, c] = sections();
+                    let q = RmFluidchannelReach { g: 9.80665, ..reach() };
+                    let [p, _] = culverts();
+                    let (code, bits) = call!($direct, &r, &q, 1.0, 1.0, 8);
+                    assert_eq!(code, 0);
+                    assert!(Float::abs(F::from_bits(bits)) < F::EPSILON);
+                    let (code, bits) = call!($step, &r, &q, 1.0, 10.0);
+                    assert_eq!(code, 0);
+                    assert!(F::from_bits(bits) > 0.98 && F::from_bits(bits) < 1.0);
+                    d! { $step, 1026, "dx", "must be positive for subcritical flow and negative for supercritical flow", &r, &q, 1.0, -10.0 }
+                    d! { $direct, 1, "depth", "must be at most the diameter of a circular section", &c, &q, 1.5, 1.0, 8 }
+                    d! { $direct, 513, "n", "must be greater than 0", &r, &RmFluidchannelReach { n: 0.0, ..q }, 0.6, 0.8, 8 }
+                    d! { $loss, 257, "barrel", "must be 0 (circular) or 1 (box)", &RmFluidchannelCulvert { barrel: 2, ..p }, 2.0, 1.0, 9.81 }
+                    d! { $step, 517, "reach", "the pointer is null", &r, core::ptr::null(), 1.0, 10.0 }
+                }
+            }
+        };
+    }
+    flow_suite! { flow_double, f64, rm_fluidchannel_manning_discharge, rm_fluidchannel_chezy_discharge, rm_fluidchannel_critical_slope, rm_fluidchannel_normal_depth, rm_fluidchannel_chezy_normal_depth, rm_fluidchannel_friction_slope, rm_fluidchannel_gvf_slope, rm_fluidchannel_direct_step_length, rm_fluidchannel_standard_step_depth, rm_fluidchannel_culvert_full_flow_loss, rm_fluidchannel_culvert_outlet_control_headwater }
+    flow_suite! { flow_single, f32, rm_fluidchannel_manning_discharge_f32, rm_fluidchannel_chezy_discharge_f32, rm_fluidchannel_critical_slope_f32, rm_fluidchannel_normal_depth_f32, rm_fluidchannel_chezy_normal_depth_f32, rm_fluidchannel_friction_slope_f32, rm_fluidchannel_gvf_slope_f32, rm_fluidchannel_direct_step_length_f32, rm_fluidchannel_standard_step_depth_f32, rm_fluidchannel_culvert_full_flow_loss_f32, rm_fluidchannel_culvert_outlet_control_headwater_f32 }
     macro_rules! cases {
         ($name:ident, $body:block) => { #[test] fn $name() $body };
         ($name:ident, $($actual:expr => $expected:expr);+ $(;)?) => { #[test] fn $name() { $(assert_eq!($actual, $expected);)+ } };
