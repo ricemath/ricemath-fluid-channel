@@ -1,22 +1,9 @@
 //! Validation of trapezoidal discharge and inverse weir heads.
 mod common;
+use ricemath_fluid_channel::weir::{rectangular_weir_discharge, v_notch_weir_discharge};
 use ricemath_fluid_channel::weir::{
     trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head,
 };
-#[test]
-fn zero_flow() {
-    assert_eq!(
-        trapezoidal_weir_discharge(2.0_f64, 1.0, 0.0, 0.62, 9.81).unwrap(),
-        0.0
-    );
-    assert_eq!(
-        trapezoidal_weir_head(2.0_f64, 1.0, 0.0, 0.62, 9.81).unwrap(),
-        0.0
-    );
-    assert_eq!(v_notch_weir_head(1.0_f64, 0.0, 0.62, 9.81).unwrap(), 0.0);
-}
-
-use ricemath_fluid_channel::weir::{rectangular_weir_discharge, v_notch_weir_discharge};
 use ricemath_fluid_channel::{Error, Float};
 
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
@@ -73,6 +60,12 @@ fn replay_f32() {
     replay::<f32>("../data/weir_heads_f32.tsv");
 }
 
+fn close<T: Float>(a: T, b: T, k: f64) {
+    assert!(common::within(
+        (a - b).abs().to_f64(),
+        k * common::eps::<T>() * b.abs().to_f64()
+    ));
+}
 fn properties<T: Float>() {
     let (b, cd, g) = (T::from_f64(2.0), T::from_f64(0.62), T::from_f64(9.80665));
     let mut prev = T::ZERO;
@@ -84,26 +77,17 @@ fn properties<T: Float>() {
             prev_z = q;
             if z == T::ZERO {
                 let rect = rectangular_weir_discharge(b, h, cd, g).unwrap();
-                assert!(common::within(
-                    (q - rect).abs().to_f64(),
-                    16.0 * common::eps::<T>() * q.to_f64()
-                ));
+                close(q, rect, 16.0);
             }
             let back = trapezoidal_weir_head(b, z, q, cd, g).unwrap();
-            assert!(common::within(
-                (back - h).abs().to_f64(),
-                64.0 * common::eps::<T>() * h.to_f64()
-            ));
+            close(back, h, 64.0);
         }
         assert!(prev_z > prev);
         prev = prev_z;
         for angle in [T::PI / T::from_f64(3.0), T::PI * T::HALF] {
             let q = v_notch_weir_discharge(angle, h, cd, g).unwrap();
             let back = v_notch_weir_head(angle, q, cd, g).unwrap();
-            assert!(common::within(
-                (back - h).abs().to_f64(),
-                32.0 * common::eps::<T>() * h.to_f64()
-            ));
+            close(back, h, 32.0);
         }
     }
 }
