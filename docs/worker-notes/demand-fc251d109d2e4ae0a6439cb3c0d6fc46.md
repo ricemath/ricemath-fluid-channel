@@ -6,3 +6,4 @@ Focused race tests pass for all 300 fixture rows and properties; continuing to r
 Reused cmp.Or for ordered error selection and fixture.Float for optional fields; consolidated float predicate checks and f32/f64 checks into replay.
 - 2026-12-02T18:04:04Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/worker-notes/demand-fc251d109d2e4ae0a6439cb3c0d6fc46.md, go/culvert.go, go/culvert_test.go, go/float.go, go/replay_test.go.
 Focused tests remain green; lint requires explicit bounded step parsing and separate enum constants. Preserved per-row inverse k via replay observers.
+Reduced the four Go files to 400 lines; all fixture bounds and inverse per-row k values remain unchanged. Running final lint, mutation check and gate.
