@@ -24,7 +24,7 @@ from scipy import optimize
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "data"
-VERSION = "1.0"
+VERSION = "1.1"
 K_SOLVER = 64
 
 
@@ -107,8 +107,19 @@ def max_scale(v: str, e: mp.mpf, g: mp.mpf) -> mp.mpf:
 
 def x_min(v: str, q: float, g: float) -> float | None:
     """Route X of the minimum energy."""
-    yc = F.critical_x(v, q, g)
-    return None if yc is None else G.x_energy(v, yc, q, g)
+    kind, d, _ = F.split(v)
+    lo, hi = (d[0] * 1e-14, d[0] * (1 - 1e-15)) if kind == "circ" else (1e-30, 1e6)
+
+    def f(y: float) -> float:
+        a = F.geometry_x("flow_area", v, y)
+        t = F.geometry_x("top_width", v, y)
+        return float(2 * np.log(q) + np.log(t) - np.log(g) - 3 * np.log(a))
+    try:
+        yc = float(optimize.brentq(f, lo, hi, xtol=1e-300,
+                                  rtol=4 * np.finfo(float).eps, maxiter=500))
+    except ValueError:
+        return None
+    return G.x_energy(v, yc, q, g)
 
 
 def x_energy_q(v: str, y: float, e: float, g: float) -> float:
@@ -124,7 +135,8 @@ def x_max(v: str, e: float, g: float) -> float | None:
         return y + F.geometry_x("flow_area", v, y) / (2 * F.geometry_x("top_width", v, y)) - e
     lo, hi = (d[0] * 1e-14, d[0] * (1 - 1e-15)) if kind == "circ" else (1e-300, e)
     try:
-        y = float(optimize.brentq(f, lo, hi, xtol=1e-300, rtol=4e-16, maxiter=500))
+        y = float(optimize.brentq(f, lo, hi, xtol=1e-300,
+                                 rtol=4 * np.finfo(float).eps, maxiter=500))
     except ValueError:
         return None
     a, t = F.geometry_x("flow_area", v, y), F.geometry_x("top_width", v, y)
