@@ -4,6 +4,8 @@ import argparse
 import importlib.util
 import pathlib
 import platform
+from collections.abc import Callable
+from itertools import pairwise
 
 import mpmath as mp
 import numpy as np
@@ -17,7 +19,7 @@ F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 
 
-def roots(v, a, *, oracle):
+def roots(v: str, a: list[mp.mpf], *, oracle: bool) -> tuple[mp.mpf, mp.mpf | None]:
     """Return critical and (for a positive bed slope) normal depths by O or X."""
     _, q, n, s, k, g = a
     if oracle:
@@ -30,7 +32,7 @@ def roots(v, a, *, oracle):
         return yc, None
     target = q * n / (k * np.sqrt(s))
 
-    def conveyance(y):
+    def conveyance(y: float) -> float:
         ar = F.geometry_x("flow_area", v, y)
         return ar * (ar / F.geometry_x("wetted_perimeter", v, y)) ** (2 / 3)
     hi = 100.0
@@ -42,10 +44,10 @@ def roots(v, a, *, oracle):
     return yc, brentq(lambda y: conveyance(y) - target, 1e-8, hi, xtol=1e-14)
 
 
-def classify(a, yc, yn):
+def classify(a: list[mp.mpf], yc: mp.mpf, yn: mp.mpf | None) -> int:
     """Return the specified one-based class index, excluding zone boundaries."""
     y, _, _, s, _, _ = a
-    if y == yc or y == yn:
+    if y in (yc, yn):
         raise F.NoValueError
     if s <= 0:
         return (9 if s == 0 else 11) + int(y < yc)
@@ -56,14 +58,19 @@ def classify(a, yc, yn):
     return 7 if y > yc else 8
 
 
-def row(v, a):
+def check_inputs(v: str, a: list[mp.mpf]) -> None:
+    """Validate input domains independently of the Rust checks."""
+    for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
+        if not mp.isfinite(val) or (name != "slope" and val <= 0):
+            raise F.InvalidInputError(name)
+    F.check_depth(F.section(v), a[0])
+
+
+def row(v: str, a: list[mp.mpf]) -> str | None:
     """Evaluate a row, validate independent agreement and format the shared table schema."""
     error, value = "-", "-"
     try:
-        for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
-            if not mp.isfinite(val) or (name != "slope" and val <= 0):
-                raise F.InvalidInputError(name)
-        F.check_depth(F.section(v), a[0])
+        check_inputs(v, a)
         yc, yn = roots(v, a, oracle=True)
         for boundary in (yc, yn):
             if boundary is not None and abs(a[0] - boundary) <= mp.mpf("1e-6") * abs(boundary):
@@ -83,15 +90,17 @@ def row(v, a):
         except F.NoValueError:
             pass
         else:
-            raise AssertionError("X must also reject maximum discharge") from None
+            message = "X must also reject maximum discharge"
+            raise AssertionError(message) from None
     tail = [error, value, value, "0", "0", value, "-"]
     return "\t".join(["profile_class", v, *[repr(float(x)) for x in a], "-", "-", *tail])
 
 
-def generate(date, dtype):
+def generate(date: str, dtype: Callable[[float], float]) -> None:
     """Write type-rounded rows with two depths in every available zone and six errors."""
     F.CFG["round"] = lambda x: float(dtype(x))
-    cast = lambda a: [mp.mpf(float(dtype(x))) for x in a]
+    def cast(a: list[mp.mpf | float]) -> list[mp.mpf]:
+        return [mp.mpf(float(dtype(x))) for x in a]
     rows = []
     for v in ("rect/3", "trap/2/1.5", "tri/0.75", "circ/3"):
         for s in (1e-4, 0.05, 0, -1e-3):
@@ -99,9 +108,9 @@ def generate(date, dtype):
             yc, yn = roots(v, a, oracle=True)
             boundaries = sorted([yc] if yn is None else [yc, yn])
             edges = [mp.mpf(0), *boundaries, boundaries[-1] * 2]
-            for lo, hi in zip(edges[:-1], edges[1:], strict=True):
-                for fraction in (0.33, 0.67):
-                    rows.append(row(v, cast([lo + fraction * (hi - lo), *a[1:]])))
+            for lo, hi in pairwise(edges):
+                rows.extend(row(v, cast([lo + fraction * (hi - lo), *a[1:]]))
+                            for fraction in (0.33, 0.67))
     for pos, val in ((0, np.nan), (1, 0), (2, 0), (4, 0), (5, 0), (1, 100)):
         a = [1, 1, 0.013, 1e-4, 1, 9.81]
         a[pos] = val
@@ -109,7 +118,8 @@ def generate(date, dtype):
     kind = "f32" if dtype == np.float32 else "f64"
     suffix = "_f32" if kind == "f32" else ""
     header = (f"# generator: tools/oracle/gen_profile_class.py 1.0; date {date}; type {kind}\n"
-              f"# python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, "
+              f"# python {platform.python_version()}, mpmath {mp.__version__}, "
+              f"numpy {np.__version__}, "
               f"scipy {scipy.__version__}; precision 100 digits\n"
               "# O: mpmath roots; X: scipy brentq; exact indices, scale = k = 0.\n"
               "# Only separated depth/root comparisons (>1e-6 relative) with O/X agreement.\n")
