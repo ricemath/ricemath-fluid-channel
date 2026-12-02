@@ -97,9 +97,7 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 	table, r := must(fixture.Read(file)), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
 	check := func(ok bool, at string) {
-		if !ok {
-			failures = append(failures, at)
-		}
+		failures = append(failures, choose(ok, nil, []string{at})...)
 	}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
@@ -120,9 +118,7 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 				}
 				y, o, unit := float64(got), num(field("o")), eps[T]()*num(field("scale"))
 				bound := num(field("k")) * unit
-				if unit > 0 {
-					r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
-				}
+				r.Worst = choose(unit > 0, math.Max(r.Worst, math.Abs(y-o)/unit), r.Worst)
 				check(within(math.Abs(y-o), bound), at+" route O")
 				if x, ok := opt(field("x")); ok {
 					r.XRows++
