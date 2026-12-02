@@ -1,7 +1,7 @@
 //! Exact fixture replay and depth-order properties of profile classification.
 mod common;
 use ricemath_fluid_channel::gvf::{Profile, gvf_slope, profile_class};
-use ricemath_fluid_channel::{Error, Float, Section, critical_depth, normal_depth};
+use ricemath_fluid_channel::{Error, Float, critical_depth, normal_depth};
 
 fn index(p: Profile) -> u8 {
     match p {
@@ -27,7 +27,7 @@ fn replay<T: Float>() {
         let result = profile_class(section, *y, *q, *n, *s, *k, *g);
         let error = &r[t.col("error")];
         if error != "-" {
-            assert!(common::is_error(result.map(|p| T::from_f64(f64::from(index(p)))), error));
+            assert!(common::is_error(error, &result.map(|p| T::from_f64(f64::from(index(p))))));
             errors += 1;
         } else {
             let p = result.unwrap();
