@@ -3,3 +3,4 @@ Write fixture replay tests first, then add property and edge-case tests within t
 Run focused Go tests and the declared project gate; leave git writes to the launcher.
 Verified empty CodeGraph index; read Rust implementations and Go solver/replay helpers. Next: write replay tests and prove missing APIs fail.
 - 2026-12-02T19:19:56Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-1d9dc9ba4d58456d95f66e3c25fd88ba.md, go/energy_test.go, go/jump_test.go, go/normal_test.go.
+Replay tests failed on all ten missing APIs, as required. Implemented the ten functions and branch helpers; next run replays and add independent properties.
