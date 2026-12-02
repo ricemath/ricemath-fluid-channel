@@ -42,13 +42,7 @@ fn replay<T: Float>() {
         let section = common::section::<T>(&r[t.col("variant")]);
         let result = profile_class(section, *y, *q, *n, *s, *k, *g);
         let error = &r[t.col("error")];
-        if error != "-" {
-            assert!(common::is_error(
-                error,
-                &result.map(|p| T::from_f64(f64::from(index(p))))
-            ));
-            errors += 1;
-        } else {
+        if error == "-" {
             let p = result.unwrap();
             let actual = T::from_f64(f64::from(index(p))).to_f64();
             assert!((actual - common::num(&r[t.col("o")])).abs() < f64::EPSILON);
@@ -59,6 +53,12 @@ fn replay<T: Float>() {
                 Profile::M1 | Profile::M3 | Profile::S1 | Profile::S3 | Profile::H3 | Profile::A3
             );
             assert_eq!(gradient > T::ZERO, rising);
+        } else {
+            assert!(common::is_error(
+                error,
+                &result.map(|p| T::from_f64(f64::from(index(p))))
+            ));
+            errors += 1;
         }
     }
     assert_eq!(errors, 6);
@@ -74,7 +74,7 @@ fn depth_order_and_boundaries() {
             (0.05, [Profile::S3, Profile::S2, Profile::S1]),
         ] {
             let yn = normal_depth(section, 1.0, 0.013, s, 1.0).unwrap();
-            let depths = [0.5 * yn.min(yc), 0.5 * (yn + yc), 1.2 * yn.max(yc)];
+            let depths = [0.5 * yn.min(yc), yn.midpoint(yc), 1.2 * yn.max(yc)];
             for (y, p) in depths.into_iter().zip(expected) {
                 assert_eq!(
                     profile_class(section, y, 1.0, 0.013, s, 1.0, 9.81).unwrap(),
