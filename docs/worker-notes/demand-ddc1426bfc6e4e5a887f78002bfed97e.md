@@ -11,3 +11,4 @@ Full Go race checks and focused lint pass with all 4,684 rows. Replacing closure
 Shared typed operation methods replace duplicate closures; C returns a caller-owned result record for both precisions. Checking line count, benchmarks and the full gate next.
 Lint and race tests pass; 4,684 rows, equal bits 1,497 f64 and 1,612 f32. Updated four benchmark measurements; running the full gate.
 Gate reached Go lint after Rust/C checks, but staticcheck cache is read-only. Rerunning with XDG_CACHE_HOME under /tmp; no gate changes.
+Finished: full gate exits 0 with GATE GREEN, including race tests, all four benchmarks and five cross builds. Final diff adds 399 lines including this record; no tests or wrappers omitted.
