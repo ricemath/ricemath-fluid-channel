@@ -18,6 +18,7 @@ if SPEC is None or SPEC.loader is None:
     raise SystemExit(message)
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
+# The shared oracle initializes mpmath at 100 digits and imports SciPy for route X.
 mp = F.mp
 brentq = F.optimize.brentq
 
@@ -61,14 +62,19 @@ def classify(a: list[mp.mpf], yc: mp.mpf, yn: mp.mpf | None) -> int:
     return 7 if y > yc else 8
 
 
+def check_inputs(v: str, a: list[mp.mpf]) -> None:
+    """Validate input domains independently of the Rust checks."""
+    for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
+        if not mp.isfinite(val) or (name != "slope" and val <= 0):
+            raise F.InvalidInputError(name)
+    F.check_depth(F.section(v), a[0])
+
+
 def row(v: str, a: list[mp.mpf]) -> str | None:
     """Evaluate a row, validate independent agreement and format the shared table schema."""
     error, value = "-", "-"
     try:
-        for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
-            if not mp.isfinite(val) or (name != "slope" and val <= 0):
-                raise F.InvalidInputError(name)
-        F.check_depth(F.section(v), a[0])
+        check_inputs(v, a)
         yc, yn = roots(v, a, oracle=True)
         for boundary in (yc, yn):
             if boundary is not None and abs(a[0] - boundary) <= mp.mpf("1e-6") * abs(boundary):
@@ -97,22 +103,20 @@ def row(v: str, a: list[mp.mpf]) -> str | None:
 def generate(date: str, dtype: Callable[[float], float]) -> None:
     """Write type-rounded rows with two depths in every available zone and six errors."""
     F.CFG["round"] = dtype
-    def cast(a: list[mp.mpf | float]) -> list[mp.mpf]:
-        return [mp.mpf(dtype(x)) for x in a]
     rows = []
     for v in ("rect/3", "trap/2/1.5", "tri/0.75", "circ/3"):
         for s in (1e-4, 0.05, 0, -1e-3):
-            a = cast([1, 1, 0.013, s, 1, 9.81])
+            a = list(map(F.rnd, [1, 1, 0.013, s, 1, 9.81]))
             yc, yn = roots(v, a, oracle=True)
             boundaries = sorted([yc] if yn is None else [yc, yn])
             edges = [mp.mpf(0), *boundaries, boundaries[-1] * 2]
             for lo, hi in pairwise(edges):
-                rows.extend(row(v, cast([lo + fraction * (hi - lo), *a[1:]]))
+                rows.extend(row(v, list(map(F.rnd, [lo + fraction * (hi - lo), *a[1:]])))
                             for fraction in (0.33, 0.67))
     for pos, val in ((0, np.nan), (1, 0), (2, 0), (4, 0), (5, 0), (1, 100)):
         a = [1, 1, 0.013, 1e-4, 1, 9.81]
         a[pos] = val
-        rows.append(row("circ/3", cast(a)))
+        rows.append(row("circ/3", list(map(F.rnd, a))))
     kind = "f32" if dtype is not float else "f64"
     suffix = "_f32" if kind == "f32" else ""
     header = (f"# generator: tools/oracle/gen_profile_class.py 1.0; date {date}; type {kind}\n"
