@@ -58,8 +58,9 @@ func TestSolveErrorsPassThrough(t *testing.T) {
 				return 0, fault
 			}
 			return x, nil
-		}, 0, 1, growUp, 1.5)
-		require(t, err == fault, "error identity", bad, err)
+		}, 0, 1, growUp, choose(bad == 0.5, 0.25, 1.5))
+		var actual *NoConvergenceError
+		require(t, errors.As(err, &actual) && actual == fault, "error identity", bad, err)
 	}
 }
 
