@@ -3,17 +3,10 @@ package fluidchannel
 import "math"
 
 // SpecificEnergy returns E = y + (Q/A)²/(2g), in length units.
-// InvalidInputError reports invalid dimensions/depth, negative discharge, or nonpositive g;
-// all inputs must be finite. NoValueError reports a nonfinite result.
+// InvalidInputError reports invalid dimensions/depth, negative discharge, or nonpositive g; all inputs must be finite. NoValueError reports a nonfinite result.
 func SpecificEnergy[T Float](section Section[T], depth, discharge, g T) (T, error) {
-	geo, err := sectionGeometry(section, depth)
+	geo, err := flowGeometry(section, depth, discharge, g, false)
 	if err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("discharge", discharge); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
 		return 0, err
 	}
 	v := discharge / geo.area
@@ -21,18 +14,10 @@ func SpecificEnergy[T Float](section Section[T], depth, discharge, g T) (T, erro
 }
 
 // AlternateDepth returns the other root of E(y) = E(depth), in length units.
-// InvalidInputError reports invalid geometry or nonpositive/nonfinite discharge or g.
-// NoValueError reports an unrepresentable root or one beyond a circular diameter;
-// NoConvergenceError reports solver exhaustion.
+// InvalidInputError reports invalid geometry or nonpositive/nonfinite discharge or g. NoValueError reports an unrepresentable root or one beyond a circular diameter; NoConvergenceError reports solver exhaustion.
 func AlternateDepth[T Float](section Section[T], depth, discharge, g T) (T, error) {
-	geo, err := sectionGeometry(section, depth)
+	geo, err := flowGeometry(section, depth, discharge, g, true)
 	if err != nil {
-		return 0, err
-	}
-	if err := checkPositive("discharge", discharge); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
 		return 0, err
 	}
 	v := discharge / geo.area
@@ -72,33 +57,17 @@ func conjugateRoot[T Float](s Section[T], depth, yc, target T, f func(T) (T, err
 }
 
 // MinimumSpecificEnergy returns E(yc) = yc + (Q/A(yc))²/(2g), in length units.
-// InvalidInputError reports invalid dimensions or nonpositive/nonfinite discharge or g.
-// NoValueError reports a nonfinite result or missing root; NoConvergenceError reports solver exhaustion.
+// InvalidInputError reports invalid dimensions or nonpositive/nonfinite discharge or g. NoValueError reports a nonfinite result or missing root; NoConvergenceError reports solver exhaustion.
 func MinimumSpecificEnergy[T Float](section Section[T], discharge, g T) (T, error) {
-	if err := checkSection(section); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("discharge", discharge); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
-		return 0, err
-	}
 	yc, err := CriticalDepth(section, discharge, g)
 	if err != nil {
 		return 0, err
 	}
-	geo, err := sectionGeometry(section, yc)
-	if err != nil {
-		return 0, err
-	}
-	v := discharge / geo.area
-	return value(yc + T(v*v/(g+g)))
+	return SpecificEnergy(section, yc, discharge, g)
 }
 
 // EnergyDischarge returns Q = A sqrt(2g(E-y)), in volume/time units.
-// InvalidInputError reports invalid geometry, nonfinite energy, energy below depth,
-// or nonpositive/nonfinite g. NoValueError reports a nonfinite result.
+// InvalidInputError reports invalid geometry, nonfinite energy, energy below depth, or nonpositive/nonfinite g. NoValueError reports a nonfinite result.
 func EnergyDischarge[T Float](section Section[T], depth, energy, g T) (T, error) {
 	geo, err := sectionGeometry(section, depth)
 	if err != nil {
@@ -116,9 +85,8 @@ func EnergyDischarge[T Float](section Section[T], depth, energy, g T) (T, error)
 	return value(geo.area * sqrt((g+g)*(energy-depth)))
 }
 
-// MaxDischargeAtEnergy returns Q = A sqrt(gA/T) at y + A/(2T) = energy,
-// in volume/time units. InvalidInputError reports invalid dimensions or nonpositive/nonfinite energy/g.
-// NoValueError reports a nonfinite result or missing bracket; NoConvergenceError reports solver exhaustion.
+// MaxDischargeAtEnergy returns Q = A sqrt(gA/T) at y + A/(2T) = energy, in volume/time units.
+// InvalidInputError reports invalid dimensions or nonpositive/nonfinite energy/g. NoValueError reports a nonfinite result or missing bracket; NoConvergenceError reports solver exhaustion.
 func MaxDischargeAtEnergy[T Float](section Section[T], energy, g T) (T, error) {
 	if err := checkSection(section); err != nil {
 		return 0, err
@@ -176,4 +144,16 @@ func energyMaximumRoot[T Float](s Section[T], energy T, f func(T) (T, error)) (T
 		return lo, nil
 	}
 	return solveMonotone(f, lo, energy, growNo, energy)
+}
+
+// flowGeometry preserves geometry, discharge, then gravity validation order.
+func flowGeometry[T Float](s Section[T], y, q, g T, positive bool) (geometry[T], error) {
+	geo, err := sectionGeometry(s, y)
+	if err == nil {
+		err = checkInput("discharge", q, choose(positive, 2, 1))
+	}
+	if err == nil {
+		err = checkPositive("g", g)
+	}
+	return geo, err
 }
