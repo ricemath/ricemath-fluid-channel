@@ -1,0 +1,119 @@
+# generator: tools/oracle/gen_uniform_inverse.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# type: f32; eps = 1.1920928955078125e-07; mpmath at 100 digits
+# Route O: |y - o| <= k * eps * scale (o: the oracle at the inputs of the row, which are values of the type; a row with scale 0 must give exactly o).
+# Route X: |y - x| <= k * eps * scale + |x - o| where x is given (numpy or scipy).
+# Route P: column mono: up or down over the rows of one function, variant and a2..a8 in file order; a step against it may be at most 2 * k * eps * scale (the larger bound).
+# Column error: InvalidInput:<argument>, OutOfRange:<argument> or NoValue; o, scale and k are - there.
+# Column variant: the section (rect/<width>, trap/<bottom width>/<side slope>, tri/<side slope>, circ/<diameter>, box/<span>/<rise>), then @<steps>; - for none.
+# Routes O and S agree to 6.12e-101 relative (limit 1.0e-45).
+# k = the smallest power of two at least 4 times the largest mirror error of the function and section kind, at least 16; 64 for a solver result.
+# Counts: route S rows 25; route X rows 25
+# Largest mirror error in units of eps * scale: chezy_coefficient/circ 0.88, chezy_coefficient/rect 1.02, chezy_coefficient/trap 1.28, chezy_coefficient/tri 0.887, manning_roughness/circ 1.49, manning_roughness/rect 0.946, manning_roughness/trap 1.8, manning_roughness/tri 0.561, mean_boundary_shear_stress/circ 0.349, mean_boundary_shear_stress/rect 0.441, mean_boundary_shear_stress/trap 0.602, mean_boundary_shear_stress/tri 0.509
+function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	o_dec	scale	k	x	mono
+manning_roughness	rect/3	0.10000000149011612	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.001957802114154913	0.001957802114154913385280693891635731820066	0.001957802114154913	16	0.0019578021141549136	-
+manning_roughness	rect/3	0.8999999761581421	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.05818067774578103	0.05818067774578102537382029910059063020465	0.05818067774578103	16	0.05818067774578102	-
+manning_roughness	trap/2/1.5	0.10000000149011612	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.0013763261333233072	0.001376326133323307229524886713063510971058	0.0013763261333233072	16	0.0013763261333233075	-
+manning_roughness	trap/2/1.5	0.8999999761581421	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.06591466763752858	0.06591466763752858224263056818817569048707	0.06591466763752858	16	0.06591466763752858	-
+manning_roughness	tri/0.75	0.10000000149011612	1.0	0.0010000000474974513	1.0	-	-	-	-	-	2.2898592794231403e-05	0.00002289859279423140363516798944410334142736	2.2898592794231403e-05	16	2.2898592794231406e-05	-
+manning_roughness	tri/0.75	0.8999999761581421	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.008025192119391759	0.008025192119391759310174613324245398447173	0.008025192119391759	16	0.00802519211939176	-
+manning_roughness	circ/1.2	0.10000000149011612	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.00022788053634668537	0.0002278805363466853770785376790178472927215	0.00022788053634668537	16	0.00022788053634668513	-
+manning_roughness	circ/1.2	0.8999999761581421	1.0	0.0010000000474974513	1.0	-	-	-	-	-	0.01461514588462884	0.01461514588462883993815409188766374847674	0.01461514588462884	16	0.01461514588462884	-
+manning_roughness	rect/3	0.0	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+manning_roughness	rect/3	-1.0	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+manning_roughness	rect/3	nan	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+manning_roughness	rect/3	inf	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	0.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	-1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	nan	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	inf	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	0.0	1.0	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	-1.0	1.0	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	nan	1.0	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	inf	1.0	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	0.0010000000474974513	0.0	-	-	-	-	InvalidInput:k	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	0.0010000000474974513	-1.0	-	-	-	-	InvalidInput:k	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	0.0010000000474974513	nan	-	-	-	-	InvalidInput:k	-	-	-	-	-	-
+manning_roughness	rect/3	0.5	1.0	0.0010000000474974513	inf	-	-	-	-	InvalidInput:k	-	-	-	-	-	-
+manning_roughness	rect/0	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+manning_roughness	rect/-1	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+manning_roughness	rect/nan	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+manning_roughness	rect/inf	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+manning_roughness	trap/0/1	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:bottom_width	-	-	-	-	-	-
+manning_roughness	trap/2/-1	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+manning_roughness	trap/2/nan	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+manning_roughness	tri/0	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+manning_roughness	tri/-2	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+manning_roughness	circ/0	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+manning_roughness	circ/nan	0.5	1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+manning_roughness	circ/1.2	1.2999999523162842	-1.0	0.0010000000474974513	1.0	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+manning_roughness	rect/3	2.0	1.0	1.0	3.4028234663852886e+38	-	-	-	-	NoValue	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.10000000149011612	1.0	0.0010000000474974513	-	-	-	-	-	-	344.26517061907373	344.2651706190737330042718008003929358395	344.26517061907373	16	344.2651706190737	-
+chezy_coefficient	rect/3	0.8999999761581421	1.0	0.0010000000474974513	-	-	-	-	-	-	15.61618614824069	15.61618614824068969873884638819205388540	15.61618614824069	16	15.616186148240692	-
+chezy_coefficient	trap/2/1.5	0.10000000149011612	1.0	0.0010000000474974513	-	-	-	-	-	-	487.3594185802623	487.3594185802622632234564478466929185865	487.3594185802623	16	487.35941858026223	-
+chezy_coefficient	trap/2/1.5	0.8999999761581421	1.0	0.0010000000474974513	-	-	-	-	-	-	13.833804133518699	13.83380413351869821822379725970124024299	13.833804133518699	16	13.833804133518699	-
+chezy_coefficient	tri/0.75	0.10000000149011612	1.0	0.0010000000474974513	-	-	-	-	-	-	24343.22329303109	24343.22329303109085686106843902850650531	24343.22329303109	16	24343.22329303109	-
+chezy_coefficient	tri/0.75	0.8999999761581421	1.0	0.0010000000474974513	-	-	-	-	-	-	100.17788400030842	100.1778840003084196691882068719614081931	100.17788400030842	16	100.17788400030842	-
+chezy_coefficient	circ/1.2	0.10000000149011612	1.0	0.0010000000474974513	-	-	-	-	-	-	2775.7408258322153	2775.740825832215415131571679349621504589	2775.7408258322153	16	2775.7408258322184	-
+chezy_coefficient	circ/1.2	0.8999999761581421	1.0	0.0010000000474974513	-	-	-	-	-	-	57.76345668149305	57.76345668149304430469148164385150850838	57.76345668149305	16	57.763456681493054	-
+chezy_coefficient	rect/3	0.0	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+chezy_coefficient	rect/3	-1.0	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+chezy_coefficient	rect/3	nan	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+chezy_coefficient	rect/3	inf	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	0.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	-1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	nan	0.0010000000474974513	-	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	inf	0.0010000000474974513	-	-	-	-	-	InvalidInput:discharge	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	1.0	0.0	-	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	1.0	-1.0	-	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	1.0	nan	-	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	1.0	inf	-	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+chezy_coefficient	rect/0	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+chezy_coefficient	rect/-1	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+chezy_coefficient	rect/nan	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+chezy_coefficient	rect/inf	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+chezy_coefficient	trap/0/1	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:bottom_width	-	-	-	-	-	-
+chezy_coefficient	trap/2/-1	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+chezy_coefficient	trap/2/nan	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+chezy_coefficient	tri/0	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+chezy_coefficient	tri/-2	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+chezy_coefficient	circ/0	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+chezy_coefficient	circ/nan	0.5	1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+chezy_coefficient	circ/1.2	1.2999999523162842	-1.0	0.0010000000474974513	-	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+chezy_coefficient	rect/3	0.5	3.4028234663852886e+38	0.0010000000474974513	-	-	-	-	-	NoValue	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.10000000149011612	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	0.9193735091748167	0.9193735091748167927942846569804766888247	0.9193735091748167	16	0.9193735091748169	-
+mean_boundary_shear_stress	rect/3	0.8999999761581421	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	5.516240886656353	5.516240886656352566055275181988919429583	5.516240886656353	16	5.516240886656353	-
+mean_boundary_shear_stress	trap/2/1.5	0.10000000149011612	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	0.893192405941616	0.8931924059416159520937504870927311477379	0.893192405941616	16	0.8931924059416161	-
+mean_boundary_shear_stress	trap/2/1.5	0.8999999761581421	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	5.637192133962401	5.637192133962400879402345191422823833961	5.637192133962401	16	5.637192133962402	-
+mean_boundary_shear_stress	tri/0.75	0.10000000149011612	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	0.29419952320993603	0.2941995232099360308455175331699001876201	0.29419952320993603	16	0.29419952320993603	-
+mean_boundary_shear_stress	tri/0.75	0.8999999761581421	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	2.647795599291563	2.647795599291562948135514983895918289525	2.647795599291563	16	2.647795599291563	-
+mean_boundary_shear_stress	circ/1.2	0.10000000149011612	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	0.628112707267776	0.6281127072677759952078540366684149869550	0.628112707267776	16	0.6281127072677757	-
+mean_boundary_shear_stress	circ/1.2	0.8999999761581421	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	-	3.5502478911370687	3.550247891137068764736911830668990419899	3.5502478911370687	16	3.550247891137069	-
+mean_boundary_shear_stress	rect/3	0.0	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	-1.0	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	nan	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	inf	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	-1.0	1000.0	9.806650161743164	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	nan	1000.0	9.806650161743164	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	inf	1000.0	9.806650161743164	-	-	-	-	InvalidInput:slope	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	0.0	9.806650161743164	-	-	-	-	InvalidInput:density	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	-1.0	9.806650161743164	-	-	-	-	InvalidInput:density	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	nan	9.806650161743164	-	-	-	-	InvalidInput:density	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	inf	9.806650161743164	-	-	-	-	InvalidInput:density	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	1000.0	0.0	-	-	-	-	InvalidInput:g	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	1000.0	-1.0	-	-	-	-	InvalidInput:g	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	1000.0	nan	-	-	-	-	InvalidInput:g	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0010000000474974513	1000.0	inf	-	-	-	-	InvalidInput:g	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/0	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/-1	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/nan	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/inf	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:width	-	-	-	-	-	-
+mean_boundary_shear_stress	trap/0/1	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:bottom_width	-	-	-	-	-	-
+mean_boundary_shear_stress	trap/2/-1	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+mean_boundary_shear_stress	trap/2/nan	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+mean_boundary_shear_stress	tri/0	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+mean_boundary_shear_stress	tri/-2	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:side_slope	-	-	-	-	-	-
+mean_boundary_shear_stress	circ/0	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+mean_boundary_shear_stress	circ/nan	0.5	0.0010000000474974513	1000.0	9.806650161743164	-	-	-	-	InvalidInput:diameter	-	-	-	-	-	-
+mean_boundary_shear_stress	circ/1.2	1.2999999523162842	-1.0	1000.0	9.806650161743164	-	-	-	-	InvalidInput:depth	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	1.0	1000.0	3.4028234663852886e+38	-	-	-	-	NoValue	-	-	-	-	-	-
+mean_boundary_shear_stress	rect/3	0.5	0.0	1000.0	9.806650161743164	-	-	-	-	-	0.0	0.0	0.0	16	0.0	-
