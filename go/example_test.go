@@ -51,5 +51,5 @@ func Example_errors() {
 
 	// Output:
 	// true false
-	// argument depth: x
+	// argument depth: must be at most the diameter of a circular section
 }
