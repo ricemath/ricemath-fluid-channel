@@ -47,7 +47,7 @@ func fixtureFile[T Float]() string {
 func readTable(t *testing.T, file string) *fixture.Table {
 	t.Helper()
 	table, e := fixture.Read(file)
-	require(t, !(e != nil), e)
+	require(t, e == nil, e)
 	return table
 }
 
@@ -204,9 +204,9 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	s := collectReplay(t, fixtureFile[float64](), "culvert_full_flow_loss", bad)
 	r := &failureRecorder{}
 	finish(r, "guard", s.failures)
-	require(t, !(!strings.HasPrefix(r.message, "failed rows")), "replay accepted wrong values")
+	require(t, strings.HasPrefix(r.message, "failed rows"), "replay accepted wrong values")
 	absent := collectReplay(t, fixtureFile[float64](), "absent", bad)
-	require(t, !(len(absent.failures) == 0), "accepted missing function")
+	require(t, len(absent.failures) != 0, "accepted missing function")
 }
 
 func TestReplayFloatHelpers(t *testing.T) {

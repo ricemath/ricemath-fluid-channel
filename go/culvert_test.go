@@ -66,11 +66,11 @@ func inverseProperties[T Float](t *testing.T, file, name string, i int) {
 		}
 		bound := 8 * num(row[table.Col("k")]) * eps[T]() * (math.Abs(float64(loss)) + math.Abs(float64(head)))
 		require(t, within(math.Abs(float64(head)-float64(a[0])), bound), "round trip", row)
-		require(t, !(i == 2 && a[0] == 0 && q != 0), "zero loss")
+		require(t, i != 2 || a[0] != 0 || q == 0, "zero loss")
 		if i == 3 {
 			a[0]++
 			more, e := culvertCall[T](i)(v, a)
-			require(t, !(e != nil || more <= q), "headwater monotonicity", e)
+			require(t, e == nil && more > q, "headwater monotonicity", e)
 		}
 	}
 }
@@ -83,10 +83,10 @@ func TestCulvertProperties(t *testing.T) {
 			return y
 		}
 		for _, l := range []float64{0, 30, 100} {
-			require(t, !(!(lossAt(l, 0.5) < lossAt(l, 1) && lossAt(l, 1) < lossAt(l, 5))), "discharge monotonicity")
+			require(t, lossAt(l, 0.5) < lossAt(l, 1) && lossAt(l, 1) < lossAt(l, 5), "discharge monotonicity")
 		}
 		for _, q := range []float64{0.5, 1, 5} {
-			require(t, !(!(lossAt(0, q) < lossAt(30, q) && lossAt(30, q) < lossAt(100, q))), "length monotonicity")
+			require(t, lossAt(0, q) < lossAt(30, q) && lossAt(30, q) < lossAt(100, q), "length monotonicity")
 		}
 		area, _ := barrelGeometry(b)
 		want := 1.5 * (1 / area) * (1 / area) / (2 * 9.80665)
@@ -100,7 +100,7 @@ func TestCulvertProperties(t *testing.T) {
 	}
 	for _, c := range []Culvert[float64]{testPipe(NewBarrelBox(2.0, 0.0), 30), testPipe(NewBarrelBox(2.0, 1.5), -1)} {
 		_, e := CulvertFullFlowLoss(c, 1, 1, 9.80665)
-		require(t, !(!isError("InvalidInput:rise", e) && !isError("InvalidInput:length", e)), e)
+		require(t, isError("InvalidInput:rise", e) || isError("InvalidInput:length", e), e)
 	}
 }
 
