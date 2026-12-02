@@ -1,0 +1,25 @@
+name: weir_heads
+module: weir
+status: implemented
+row: FCHAN-TRAPEZOIDAL-WEIR-AND-WEIR-HEADS
+functions: [trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head]
+signatures: "pub fn trapezoidal_weir_discharge<T: Float>(width: T, side_slope: T, head: T, cd: T, g: T) -> Result<T, Error>; pub fn trapezoidal_weir_head<T: Float>(width: T, side_slope: T, discharge: T, cd: T, g: T) -> Result<T, Error>; pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error>"
+summary: "Trapezoidal sharp-crested discharge and inverse heads with caller coefficients"
+fixture: ../data/weir_heads.tsv trapezoidal_weir_discharge
+formula: "Q = cd sqrt(2g) H^(3/2) (2b/3 + 8zH/15); trapezoidal inverse by downward bracket from rectangular head; V-notch H = (15Q/(8cd tan(angle/2) sqrt(2g)))^(2/5)"
+range_note: "Finite positive width, cd, g; finite nonnegative side_slope and head or discharge; finite angle strictly between 0 and pi. Width zero is rejected."
+citations:
+  - source: "Strip integral of the energy relation; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 100 digits at target-type inputs; eight values and three errors per function and type; conditioned scales and C8 mirror bounds"
+    test: tests/weir_heads.rs
+  - route: X
+    what: "scipy quad of the strip integral and brentq of that quadrature; every value row"
+    test: tests/weir_heads.rs
+  - route: P
+    what: "Zero flow, rectangular limit, inverse round trips, discharge increasing with head and slope, both float types"
+    test: tests/weir_heads.rs
+types: [f32, f64]
