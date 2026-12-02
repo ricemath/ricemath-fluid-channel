@@ -23,10 +23,9 @@ F, M, mp = G.F, G.M, G.mp
 NAMES = ["manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress"]
 
 
-def evaluate(name: str, route: str, variant: str | type, *args: np.floating) -> object:
+def evaluate(name: str, route: str, dt: type, variant: str, *args: np.floating) -> object:
     """Evaluate independent O/S/X geometry or the specified target-type method mirror."""
     if route == "m":
-        dt, variant, args = variant, args[0], args[1:]
         kind, dims, _ = F.split(variant)
         area, perimeter, _, _ = M.geo(dt, kind, [dt(v) for v in dims], args[0])
         r = area / perimeter
@@ -77,8 +76,9 @@ if __name__ == "__main__":
                  ["depth", "slope", "density", "g"]]
     for name, args in zip(NAMES, arguments, strict=True):
         rules = ["ge0" if a == "slope" and name == NAMES[2] else "gt0" for a in args]
-        G.FUNCS[name] = G.Fn(args, rules, partial(evaluate, name, "o"),
-                             partial(evaluate, name, "s"), partial(evaluate, name, "x"),
+        G.FUNCS[name] = G.Fn(args, rules, partial(evaluate, name, "o", np.float64),
+                             partial(evaluate, name, "s", np.float64),
+                             partial(evaluate, name, "x", np.float64),
                              partial(evaluate, name, "m"))
     for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
         typ = G.Typ(dt)
