@@ -54,13 +54,6 @@ func barrelGeometry[T Float](b Barrel[T]) (T, T) {
 	return pi * fromF64[T](0.25) * (b.Diameter * b.Diameter), pi * b.Diameter
 }
 
-func coefficient[T Float](c Culvert[T], k, g T) (T, T) {
-	a, p := barrelGeometry(c.Barrel)
-	r := cbrt(a / p)
-	fric := (g + g) * (c.N * c.N) * c.Length / (k * k * (r * r * r * r))
-	return a, 1 + c.EntranceLoss + fric
-}
-
 // CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
 // InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
@@ -104,7 +97,10 @@ func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, 
 			return 0, &NoValueError{"headwater below zero flow"}
 		}
 	}
-	a, coeff := coefficient(c, k, g)
+	a, p := barrelGeometry(c.Barrel)
+	r := cbrt(a / p)
+	fric := (g + g) * (c.N * c.N) * c.Length / (k * k * (r * r * r * r))
+	coeff := 1 + c.EntranceLoss + fric
 	if mode >= 2 {
 		return value(a * sqrt((g+g)*x/coeff))
 	}
