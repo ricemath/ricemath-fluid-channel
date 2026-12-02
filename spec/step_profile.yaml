@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: step_profile
+module: step
+status: implemented
+row: REACH-PROFILE-BY-STANDARD-STEPS
+functions: [standard_step_profile]
+signatures: |
+  pub fn standard_step_profile<T: Float>(section: Section<T>, reach: Reach<T>, depth: T, stations: &[T], depths: &mut [T]) -> Result<(), Error>
+summary: "the water surface depths at caller stations by repeated standard steps from a known start depth"
+fixture: ../data/step_profile.tsv standard_step_profile
+formula: "y_i = standard_step_depth(y_(i-1), x_i - x_(i-1)) with x_0 = 0 and y_0 = depth; x is the distance from the start, positive upstream"
+range_note: "the section, depth and reach fields as in step.yaml; stations not empty, finite, not 0, of one sign and strictly growing in size (InvalidInput stations); depths of the length of stations (InvalidInput depths); a step error ends the profile and earlier depths keep their values"
+citations:
+  - source: "The standard step method of water surface profiles as the open-channel hydraulics textbooks give it; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits, m chained steps, step_profile.tsv and its _f32 twin; the scale carries each step through the later steps; the error rows"
+    test: tests/step_profile.rs
+  - route: X
+    what: "the same chain in numpy float64 with scipy brentq for each step"
+    test: tests/step_profile.rs
+  - route: P
+    what: "bits of a loop of standard_step_depth; slice errors (length, zero, falling, mixed sign); depths fall upstream on a mild slope"
+    test: tests/step_profile.rs
+types: [f32, f64]
