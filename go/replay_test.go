@@ -90,9 +90,7 @@ type replayReport struct {
 	Rows, ErrorRows, XRows, MonoSteps int
 	Worst                             float64
 }
-type replayTester interface {
-	Errorf(string, ...any)
-}
+type replayTester interface{ Errorf(string, ...any) }
 
 func finish(t replayTester, file string, failures []string) {
 	if len(failures) > 0 {
@@ -103,7 +101,7 @@ func finish(t replayTester, file string, failures []string) {
 // replay checks every row: O <= k eps scale; X adds |x-o|; P allows
 // 2 max(current bound, previous bound) against monotonicity. No bound is widened.
 // Groups use variant and original a2..a8 text. Errors match kind and input name.
-func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error)) replayReport {
+func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error), visit ...func(string, []T, T, float64)) replayReport {
 	table, r := readTable(file), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
 	check := func(ok bool, at string) {
@@ -129,6 +127,9 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 			check(false, at+" expected value")
 			continue
 		}
+		for _, observe := range visit {
+			observe(v, a, got, num(field("k")))
+		}
 		y, o, unit := float64(got), num(field("o")), eps[T]()*num(field("scale"))
 		bound := num(field("k")) * unit
 		if unit > 0 {
@@ -146,9 +147,7 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 	return r
 }
 
-type failureRecorder struct {
-	message string
-}
+type failureRecorder struct{ message string }
 
 func (r *failureRecorder) Errorf(format string, a ...any) { r.message = fmt.Sprintf(format, a...) }
 func TestReplayRejectsWrongValues(t *testing.T) {
