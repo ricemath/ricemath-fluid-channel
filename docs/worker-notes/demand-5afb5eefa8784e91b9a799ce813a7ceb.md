@@ -4,3 +4,5 @@ Keep implementation changes in capi/src/lib.rs; preserve generated fixtures and 
 Verify both float widths, error positions, pointer handling and layouts, then run tools/gate.sh.
 - 2026-12-02T11:10:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5afb5eefa8784e91b9a799ce813a7ceb.md.
 - 2026-12-02T11:11:56Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-5afb5eefa8784e91b9a799ce813a7ceb.md.
+Tests first failed because the new structs and exports were absent; after implementation all 25 C API tests pass, including both widths and error details. Next run the gate and inspect the export set and line budget.
+Base comparison: listed signatures and validation behavior are preserved; culvert_full_flow_loss now uses an extracted barrel_geometry helper with the same operations. Later core APIs remain outside this C scope.
