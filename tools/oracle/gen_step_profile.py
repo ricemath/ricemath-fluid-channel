@@ -65,7 +65,7 @@ def chain_o(v: str, a: list[mp.mpf], h: mp.mpf, m: int) -> tuple[mp.mpf, mp.mpf]
     for i in range(1, m + 1):
         s = F.standard_step_scale(v, *a[:5], ys[i - 1], h)
         for j in range(i + 1, m + 1):
-            s *= abs(mp.diff(lambda y, j=j: step_o(v, a, y, h), ys[j - 1]))
+            s *= abs(mp.diff(lambda y: step_o(v, a, y, h), ys[j - 1]))
         scale += s
     return ys[m], max(scale, abs(ys[m]))
 
@@ -151,7 +151,7 @@ def write(gen: Profile, path: pathlib.Path, date: str) -> int:
         f"# type: {gen.typ.name}; eps = {gen.typ.eps!r}; mpmath at {mp.mp.dps} digits",
         "# Route O: |y - o| <= k * eps * scale; route X: |y - x| <= k * eps * scale + |x - o|.",
         f"# bound: k = {K_SOLVER}; stations h, 2h, .., m h with h = a7 and m = a8.",
-        "# Column error: InvalidInput:<argument> or OutOfRange:<argument>; o, scale and k are - there.",
+        "# Column error: InvalidInput:<argument> or OutOfRange:<argument>; o, scale, k: -.",
         "\t".join(G.COLUMNS),
     ]
     for row in gen.rows:

@@ -7,11 +7,17 @@ use ricemath_fluid_channel::step::{Reach, standard_step_depth, standard_step_pro
 use ricemath_fluid_channel::{Error, Float};
 
 /// The stations `h, 2h, .., m h`.
-fn stations<T: Float>(h: T, m: usize) -> Vec<T> {
-    (1..=m).map(|i| h * T::from_f64(i as f64)).collect()
+fn stations<T: Float>(h: T, m: T) -> Vec<T> {
+    let mut xs = Vec::new();
+    let mut i = T::ZERO;
+    while i < m {
+        i = i + T::ONE;
+        xs.push(h * i);
+    }
+    xs
 }
 
-fn profile<T: Float>(variant: &str, a: &[T], m: usize) -> Result<Vec<T>, Error> {
+fn profile<T: Float>(variant: &str, a: &[T], m: T) -> Result<Vec<T>, Error> {
     let reach = Reach {
         discharge: a[0],
         n: a[1],
@@ -20,7 +26,7 @@ fn profile<T: Float>(variant: &str, a: &[T], m: usize) -> Result<Vec<T>, Error> 
         g: a[4],
     };
     let xs = stations(a[6], m);
-    let mut depths = vec![T::ZERO; m];
+    let mut depths = vec![T::ZERO; xs.len()];
     standard_step_profile(common::section(variant), reach, a[5], &xs, &mut depths)?;
     Ok(depths)
 }
@@ -34,8 +40,7 @@ fn replay<T: Float>(file: &str) -> (usize, usize, usize) {
     for r in &t.rows {
         rows += 1;
         let a = common::args::<T>(&t, r);
-        let m = a[7].to_f64() as usize;
-        let got = profile::<T>(&r[cv], &a, m).map(|d| d.last().copied().unwrap_or(T::ZERO));
+        let got = profile::<T>(&r[cv], &a, a[7]).map(|d| d.last().copied().unwrap_or(T::ZERO));
         let at = format!("{file} {} {a:?}", r[cv]);
         if r[ce] != "-" {
             errors += 1;
@@ -154,7 +159,7 @@ fn earlier_depths_are_kept_on_a_step_error() {
 #[test]
 fn depths_are_monotone_on_a_mild_slope() {
     let s = common::section::<f64>("rect/3");
-    let xs = stations(50.0, 4);
+    let xs = stations(50.0, 4.0);
     let mut d = [0.0; 4];
     standard_step_profile(s, reach(), 0.85, &xs, &mut d).unwrap();
     assert!(d[0] < 0.85 && d.windows(2).all(|w| w[1] < w[0]));
