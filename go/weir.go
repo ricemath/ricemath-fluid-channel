@@ -3,8 +3,7 @@ package fluidchannel
 import "math"
 
 // RectangularWeirDischarge returns Q = (2/3) cd width sqrt(2g) head^(3/2), in volume/time units.
-// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative head, in argument order.
-// NoValueError reports a nonfinite result. Zero head gives zero discharge.
+// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative head, in argument order. NoValueError reports a nonfinite result. Zero head gives zero discharge.
 func RectangularWeirDischarge[T Float](width, head, cd, g T) (T, error) {
 	if err := checkWeirInputs(width, "width", head, "head", cd, g, false); err != nil {
 		return 0, err
@@ -13,8 +12,7 @@ func RectangularWeirDischarge[T Float](width, head, cd, g T) (T, error) {
 }
 
 // VNotchWeirDischarge returns Q = (8/15) cd tan(angle/2) sqrt(2g) head^(5/2), in volume/time units.
-// InvalidInputError reports angle outside (0,pi), negative head, nonpositive cd/g or nonfinite inputs, in order.
-// NoValueError reports a nonfinite result. Zero head gives zero discharge.
+// InvalidInputError reports angle outside (0,pi), negative head, nonpositive cd/g or nonfinite inputs, in order. NoValueError reports a nonfinite result. Zero head gives zero discharge.
 func VNotchWeirDischarge[T Float](angle, head, cd, g T) (T, error) {
 	if err := checkWeirInputs(angle, "angle", head, "head", cd, g, true); err != nil {
 		return 0, err
@@ -23,8 +21,7 @@ func VNotchWeirDischarge[T Float](angle, head, cd, g T) (T, error) {
 }
 
 // BroadCrestedWeirDischarge returns Q = cd width sqrt(g) (2 head/3)^(3/2), in volume/time units.
-// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative head, in argument order.
-// NoValueError reports a nonfinite result. Zero head gives zero discharge.
+// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative head, in argument order. NoValueError reports a nonfinite result. Zero head gives zero discharge.
 func BroadCrestedWeirDischarge[T Float](width, head, cd, g T) (T, error) {
 	if err := checkWeirInputs(width, "width", head, "head", cd, g, false); err != nil {
 		return 0, err
@@ -34,8 +31,7 @@ func BroadCrestedWeirDischarge[T Float](width, head, cd, g T) (T, error) {
 }
 
 // RectangularWeirHead returns H = (3 Q/(2 cd width sqrt(2g)))^(2/3), in length units.
-// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative discharge, in argument order.
-// NoValueError reports a nonfinite result. Zero discharge gives zero head.
+// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative discharge, in argument order. NoValueError reports a nonfinite result. Zero discharge gives zero head.
 func RectangularWeirHead[T Float](width, discharge, cd, g T) (T, error) {
 	if err := checkWeirInputs(width, "width", discharge, "discharge", cd, g, false); err != nil {
 		return 0, err
@@ -46,8 +42,7 @@ func RectangularWeirHead[T Float](width, discharge, cd, g T) (T, error) {
 }
 
 // TrapezoidalWeirDischarge returns Q = cd sqrt(2g) H^(3/2) (2 width/3 + 8 sideSlope H/15), in volume/time units.
-// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative side_slope/head, in order.
-// NoValueError reports a nonfinite result. Zero head gives zero discharge.
+// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative side_slope/head, in order. NoValueError reports a nonfinite result. Zero head gives zero discharge.
 func TrapezoidalWeirDischarge[T Float](width, sideSlope, head, cd, g T) (T, error) {
 	if err := checkTrapezoidalWeirInputs(width, sideSlope, head, "head", cd, g); err != nil {
 		return 0, err
@@ -56,8 +51,7 @@ func TrapezoidalWeirDischarge[T Float](width, sideSlope, head, cd, g T) (T, erro
 }
 
 // TrapezoidalWeirHead solves Q = cd sqrt(2g) H^(3/2) (2 width/3 + 8 sideSlope H/15), returning length units.
-// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative side_slope/discharge, in order.
-// NoValueError reports an unrepresentable root; NoConvergenceError reports solver exhaustion. Zero Q gives zero H.
+// InvalidInputError reports nonfinite inputs, nonpositive width/cd/g or negative side_slope/discharge, in order. NoValueError reports an unrepresentable root; NoConvergenceError reports solver exhaustion. Zero Q gives zero H.
 func TrapezoidalWeirHead[T Float](width, sideSlope, discharge, cd, g T) (T, error) {
 	if err := checkTrapezoidalWeirInputs(width, sideSlope, discharge, "discharge", cd, g); err != nil {
 		return 0, err
@@ -75,8 +69,7 @@ func TrapezoidalWeirHead[T Float](width, sideSlope, discharge, cd, g T) (T, erro
 }
 
 // VNotchWeirHead returns H = (15 Q/(8 cd tan(angle/2) sqrt(2g)))^(2/5), in length units.
-// InvalidInputError reports angle outside (0,pi), negative discharge, nonpositive cd/g or nonfinite inputs, in order.
-// NoValueError reports a nonfinite result. Zero discharge gives zero head.
+// InvalidInputError reports angle outside (0,pi), negative discharge, nonpositive cd/g or nonfinite inputs, in order. NoValueError reports a nonfinite result. Zero discharge gives zero head.
 func VNotchWeirHead[T Float](angle, discharge, cd, g T) (T, error) {
 	if err := checkWeirInputs(angle, "angle", discharge, "discharge", cd, g, true); err != nil {
 		return 0, err
