@@ -22,7 +22,9 @@ COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
 
 def flow(b: Real, z: Real, h: Real, cd: Real, g: Real) -> Real:
     """Evaluate the strip integral in closed form at 100 digits."""
-    return cd * mp.sqrt(2 * g) * h ** mp.mpf("1.5") * (2 * b / 3 + 8 * z * h / 15)
+    bottom, slope, head, coefficient, gravity = map(mp.mpf, (b, z, h, cd, g))
+    return (coefficient * mp.sqrt(2 * gravity) * head ** mp.mpf("1.5")
+            * (2 * bottom / 3 + 8 * slope * head / 15))
 
 
 def reference(kind: int, a: list[float]) -> tuple[Real, Real, float]:
@@ -39,7 +41,7 @@ def reference(kind: int, a: list[float]) -> tuple[Real, Real, float]:
             0, h, epsabs=1e-24, epsrel=1e-12)[0]
     if kind == 0:
         o = flow(b, z, q, cd, g)
-        return o, abs(o), integral(float(q))
+        return o, mp.fabs(o), integral(float(q))
     upper = (3 * q / (2 * cd * b * mp.sqrt(2 * g))) ** (mp.mpf(2) / 3) if b else (
         15 * q / (8 * cd * z * mp.sqrt(2 * g))) ** mp.mpf("0.4")
     o = mp.findroot(lambda h: flow(b, z, h, cd, g) - q,
