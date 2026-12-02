@@ -155,3 +155,112 @@ pub fn standard_step_depth<T: Float>(
     };
     value(result)
 }
+
+/// The reach constants of a profile: the same for every station.
+///
+/// `discharge` is volume/time, `n` the Manning roughness, `slope` the bed slope (dimensionless,
+/// may be negative), `k` the unit constant of the Manning equation, `g` the gravity.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reach<T> {
+    /// The discharge.
+    pub discharge: T,
+    /// The Manning roughness.
+    pub n: T,
+    /// The bed slope.
+    pub slope: T,
+    /// The unit constant of the Manning equation (1 SI, 1.486 US customary).
+    pub k: T,
+    /// The gravity.
+    pub g: T,
+}
+
+/// The water surface depths at caller stations, by repeated [`standard_step_depth`] from a known
+/// start depth at station 0.
+///
+/// # Usage
+///
+/// `stations[i]` is the distance from the start of station `i`: positive upstream (subcritical
+/// flow), negative downstream (supercritical flow). All have one sign, are not 0 and grow in
+/// size. `depths[i]` receives the depth at `stations[i]`. Nothing is allocated.
+/// On an error the depths written before it keep their values; the others are not changed.
+///
+/// # Errors
+///
+/// As [`standard_step_depth`]. [`Error::InvalidInput`] naming `stations` for no station, a
+/// nonfinite or zero station, a mixed sign, or stations that do not grow in size, and naming
+/// `depths` when its length differs from that of `stations`. An error of a step ends the
+/// profile.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::step::{standard_step_profile, Reach};
+/// use ricemath_fluid_channel::Section;
+/// fn main() -> Result<(), ricemath_fluid_channel::Error> {
+///     let section = Section::Rectangular { width: 3.0_f64 };
+///     let reach = Reach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.80665 };
+///     let mut depths = [0.0; 2];
+///     standard_step_profile(section, reach, 1.0, &[10.0, 20.0], &mut depths)?;
+///     assert!(depths[1] < depths[0] && depths[0] < 1.0);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// [`standard_step_depth`] is one step. [`crate::direct_step_length`] gives the distance
+/// between known depths.
+pub fn standard_step_profile<T: Float>(
+    section: Section<T>,
+    reach: Reach<T>,
+    depth: T,
+    stations: &[T],
+    depths: &mut [T],
+) -> Result<(), Error> {
+    let Reach {
+        discharge,
+        n,
+        slope,
+        k,
+        g,
+    } = reach;
+    check_section(section)?;
+    check_positive("discharge", discharge)?;
+    check_positive("n", n)?;
+    check_finite("slope", slope)?;
+    check_positive("k", k)?;
+    check_positive("g", g)?;
+    geometry(section, depth)?;
+    let bad_stations = Error::InvalidInput {
+        name: "stations",
+        reason: "must be finite, not empty, not zero, of one sign and growing in size",
+    };
+    let Some(&first) = stations.first() else {
+        return Err(bad_stations);
+    };
+    let mut previous = T::ZERO;
+    for &x in stations {
+        let ok = x.is_finite()
+            && x != T::ZERO
+            && (x > T::ZERO) == (first > T::ZERO)
+            && x.abs() > previous.abs();
+        if !ok {
+            return Err(bad_stations);
+        }
+        previous = x;
+    }
+    if depths.len() != stations.len() {
+        return Err(Error::InvalidInput {
+            name: "depths",
+            reason: "must have the length of stations",
+        });
+    }
+    let mut previous = T::ZERO;
+    let mut y = depth;
+    for (&x, out) in stations.iter().zip(depths.iter_mut()) {
+        y = standard_step_depth(section, discharge, n, slope, k, g, y, x - previous)?;
+        *out = y;
+        previous = x;
+    }
+    Ok(())
+}
