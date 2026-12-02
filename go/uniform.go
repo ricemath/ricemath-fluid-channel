@@ -79,18 +79,18 @@ func MeanBoundaryShearStress[T Float](section Section[T], depth, slope, density,
 
 // uniformGeometry validates geometry before scalar inputs in the supplied order.
 func uniformGeometry[T Float](s Section[T], depth T, names []string, levels []int, inputs ...T) (geometry[T], error) {
- geo, err := sectionGeometry(s, depth)
- if err == nil {
-  err = checkOrderedInputs(names, levels, inputs...)
- }
- return geo, err
+	geo, err := sectionGeometry(s, depth)
+	if err == nil {
+		err = checkOrderedInputs(names, levels, inputs...)
+	}
+	return geo, err
 }
 
 func checkOrderedInputs[T Float](names []string, levels []int, inputs ...T) error {
- for i, name := range names {
-  if err := checkInput(name, inputs[i], levels[i]); err != nil {
-   return err
-  }
- }
- return nil
+	for i, name := range names {
+		if err := checkInput(name, inputs[i], levels[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
