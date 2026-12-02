@@ -183,13 +183,106 @@ fn check_culvert<T: Float>(culvert: Culvert<T>) -> Result<(), Error> {
 }
 
 fn full_loss<T: Float>(culvert: Culvert<T>, discharge: T, k: T, g: T) -> Result<T, Error> {
-    let (a, p) = match culvert.barrel {
-        Barrel::Box { span, rise } => (span * rise, (span + rise) * T::TWO),
-        Barrel::Circular { diameter: d } => (T::PI * T::from_f64(0.25) * (d * d), T::PI * d),
-    };
+    let (a, p) = barrel_geometry(culvert.barrel);
     let c = (a / p).cbrt();
     let v = discharge / a;
     let fric = (g + g) * (culvert.n * culvert.n) * culvert.length / (k * k * (c * c * c * c));
     let loss = (T::ONE + culvert.entrance_loss + fric) * (v * v) / (g + g);
     value(loss)
+}
+
+fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
+    match barrel {
+        Barrel::Box { span, rise } => (span * rise, (span + rise) * T::TWO),
+        Barrel::Circular { diameter: d } => (T::PI * T::from_f64(0.25) * (d * d), T::PI * d),
+    }
+}
+
+
+/// Discharge of a full culvert barrel at a specified head loss.
+///
+/// # Usage
+///
+/// Inverts [`culvert_full_flow_loss`]: `Q = A sqrt(2 g loss / (1 + ke + fric))`.
+/// Use consistent units, with caller-supplied Manning unit factor `k` and gravity `g`.
+/// The loss must be finite and nonnegative; this model assumes a full barrel.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid culvert fields, negative or nonfinite `loss`,
+/// or nonpositive or nonfinite `k` or `g`, checked in that order.
+/// [`Error::NoValue`] if the computed discharge is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::culvert::{Barrel, Culvert, culvert_full_flow_discharge};
+/// let c = Culvert { barrel: Barrel::Box { span: 2.0_f64, rise: 2.0 },
+///                   length: 0.0, n: 0.013, entrance_loss: 0.0 };
+/// assert_eq!(culvert_full_flow_discharge(c, 0.05, 1.0, 10.0), Ok(4.0));
+/// ```
+///
+/// # See also
+///
+/// [`culvert_outlet_control_discharge`] includes outlet depth and barrel fall.
+pub fn culvert_full_flow_discharge<T: Float>(
+    culvert: Culvert<T>, loss: T, k: T, g: T,
+) -> Result<T, Error> {
+    check_culvert(culvert)?;
+    check_non_negative("loss", loss)?;
+    check_positive("k", k)?;
+    check_positive("g", g)?;
+    full_discharge(culvert, loss, k, g)
+}
+
+/// Discharge at an outlet-control headwater above the inlet invert.
+///
+/// # Usage
+///
+/// Inverts [`culvert_outlet_control_headwater`] using
+/// `loss = headwater - outlet_depth + length * slope`. Slope is positive downhill.
+/// Use consistent units and a full barrel. Finite negative headwater is permitted
+/// when the available loss remains nonnegative. Zero loss gives zero discharge.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid culvert fields, nonfinite `headwater`,
+/// nonpositive or nonfinite `k` or `g`, negative or nonfinite `outlet_depth`,
+/// or nonfinite `slope`, checked in that order.
+/// [`Error::NoValue`] for headwater below zero flow or a nonfinite computed discharge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::culvert::{Barrel, Culvert, culvert_outlet_control_discharge};
+/// let c = Culvert { barrel: Barrel::Circular { diameter: 1.2_f64 },
+///                   length: 8.0, n: 0.013, entrance_loss: 0.5 };
+/// assert_eq!(culvert_outlet_control_discharge(c, 1.0, 1.0, 9.81, 2.0, 0.125), Ok(0.0));
+/// ```
+///
+/// # See also
+///
+/// [`culvert_full_flow_discharge`] accepts the head loss directly.
+pub fn culvert_outlet_control_discharge<T: Float>(
+    culvert: Culvert<T>, headwater: T, k: T, g: T, outlet_depth: T, slope: T,
+) -> Result<T, Error> {
+    check_culvert(culvert)?;
+    check_finite("headwater", headwater)?;
+    check_positive("k", k)?;
+    check_positive("g", g)?;
+    check_non_negative("outlet_depth", outlet_depth)?;
+    check_finite("slope", slope)?;
+    let loss = headwater - outlet_depth + culvert.length * slope;
+    if loss < T::ZERO {
+        return Err(Error::NoValue { reason: "headwater below zero flow" });
+    }
+    full_discharge(culvert, loss, k, g)
+}
+
+fn full_discharge<T: Float>(culvert: Culvert<T>, loss: T, k: T, g: T) -> Result<T, Error> {
+    let (a, p) = barrel_geometry(culvert.barrel);
+    let c = (a / p).cbrt();
+    let fric = (g + g) * (culvert.n * culvert.n) * culvert.length / (k * k * (c * c * c * c));
+    let coefficient = T::ONE + culvert.entrance_loss + fric;
+    value(a * ((g + g) * loss / coefficient).sqrt())
 }
