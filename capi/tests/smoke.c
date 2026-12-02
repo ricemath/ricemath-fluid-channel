@@ -161,11 +161,12 @@ SUITE(_f32, float, FLT_EPSILON, 1e-6)
 static void details(void)
 {
     rm_fluidchannel_error_detail d;
-    const rm_fluidchannel_error_detail zero = {0};
+    rm_fluidchannel_error_detail zero;
     rm_fluidchannel_section section = {0, 0, 0, 0, 0};
     const rm_fluidchannel_section circle = {0, 0, 0, 1.2, 3};
     const rm_fluidchannel_reach reach = {1, 0.013, 0.001, 1, 9.80665};
     double out = 77;
+    memset(&zero, 0, sizeof zero);
     CHECK(sizeof(d) == 208);
     OFFSET(rm_fluidchannel_error_detail, code, 0);
     OFFSET(rm_fluidchannel_error_detail, set, 4);
@@ -190,7 +191,7 @@ static void details(void)
     CHECK(d.code == 1 && strcmp(d.field, "depth") == 0);
     memset(&d, 0x5A, sizeof d);
     CHECK(rm_fluidchannel_flow_area(&section, 1, &out, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof d) == 0);
 }
 
 static void strings(void)
