@@ -19,12 +19,12 @@ COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
            "error", "o", "o_dec", "scale", "k", "x", "mono"]
 
 
-def flow(b: mp.mpf, z: mp.mpf, h: mp.mpf, cd: mp.mpf, g: mp.mpf) -> mp.mpf:
+def flow(b, z, h, cd, g):
     """Evaluate the strip integral in closed form at 100 digits."""
     return cd * mp.sqrt(2 * g) * h ** mp.mpf("1.5") * (2 * b / 3 + 8 * z * h / 15)
 
 
-def reference(kind: int, a: list[float]) -> tuple[mp.mpf, mp.mpf, float]:
+def reference(kind: int, a: list[float]):
     """Return O, its conditioned scale, and independent quadrature/brentq X."""
     m = [mp.mpf(v) for v in a]
     if kind == 2:
