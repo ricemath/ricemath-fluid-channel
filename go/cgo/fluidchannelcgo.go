@@ -109,234 +109,232 @@ func culvertCall[T fc.Float](op int, c fc.Culvert[T], a ...T) (T, error) {
 
 func scalarCall[T fc.Float](op int, a ...T) (T, error) { return invoke(op, C.bridge_input{}, a) }
 
+// Aliases keep the paired wrapper signatures readable; inputs remain pure Go types.
+type (
+	section64 = fc.Section[float64]
+	section32 = fc.Section[float32]
+	culvert64 = fc.Culvert[float64]
+	culvert32 = fc.Culvert[float32]
+)
+
 // ManningDischarge returns the Rust manning_discharge result (float64).
-func ManningDischarge(section fc.Section[float64], depth, n, slope, k float64) (float64, error) {
-	return sectionCall(0, section, 0, depth, n, slope, k)
+func ManningDischarge(s section64, depth, n, slope, k float64) (float64, error) {
+	return sectionCall(0, s, 0, depth, n, slope, k)
 }
 
 // ManningDischargeF32 returns the Rust manning_discharge result (float32).
-func ManningDischargeF32(section fc.Section[float32], depth, n, slope, k float32) (float32, error) {
-	return sectionCall(0, section, 0, depth, n, slope, k)
+func ManningDischargeF32(s section32, depth, n, slope, k float32) (float32, error) {
+	return sectionCall(0, s, 0, depth, n, slope, k)
 }
 
 // ChezyDischarge returns the Rust chezy_discharge result (float64).
-func ChezyDischarge(section fc.Section[float64], depth, c, slope float64) (float64, error) {
-	return sectionCall(1, section, 0, depth, c, slope)
+func ChezyDischarge(s section64, depth, c, slope float64) (float64, error) {
+	return sectionCall(1, s, 0, depth, c, slope)
 }
 
 // ChezyDischargeF32 returns the Rust chezy_discharge result (float32).
-func ChezyDischargeF32(section fc.Section[float32], depth, c, slope float32) (float32, error) {
-	return sectionCall(1, section, 0, depth, c, slope)
+func ChezyDischargeF32(s section32, depth, c, slope float32) (float32, error) {
+	return sectionCall(1, s, 0, depth, c, slope)
 }
 
 // CriticalSlope returns the Rust critical_slope result (float64).
-func CriticalSlope(section fc.Section[float64], discharge, n, k, g float64) (float64, error) {
-	return sectionCall(2, section, 0, discharge, n, k, g)
+func CriticalSlope(s section64, discharge, n, k, g float64) (float64, error) {
+	return sectionCall(2, s, 0, discharge, n, k, g)
 }
 
 // CriticalSlopeF32 returns the Rust critical_slope result (float32).
-func CriticalSlopeF32(section fc.Section[float32], discharge, n, k, g float32) (float32, error) {
-	return sectionCall(2, section, 0, discharge, n, k, g)
+func CriticalSlopeF32(s section32, discharge, n, k, g float32) (float32, error) {
+	return sectionCall(2, s, 0, discharge, n, k, g)
 }
 
 // NormalDepth returns the Rust normal_depth result (float64).
-func NormalDepth(section fc.Section[float64], discharge, n, slope, k float64) (float64, error) {
-	return sectionCall(3, section, 0, discharge, n, slope, k)
+func NormalDepth(s section64, discharge, n, slope, k float64) (float64, error) {
+	return sectionCall(3, s, 0, discharge, n, slope, k)
 }
 
 // NormalDepthF32 returns the Rust normal_depth result (float32).
-func NormalDepthF32(section fc.Section[float32], discharge, n, slope, k float32) (float32, error) {
-	return sectionCall(3, section, 0, discharge, n, slope, k)
+func NormalDepthF32(s section32, discharge, n, slope, k float32) (float32, error) {
+	return sectionCall(3, s, 0, discharge, n, slope, k)
 }
 
 // ChezyNormalDepth returns the Rust chezy_normal_depth result (float64).
-func ChezyNormalDepth(section fc.Section[float64], discharge, c, slope float64) (float64, error) {
-	return sectionCall(4, section, 0, discharge, c, slope)
+func ChezyNormalDepth(s section64, discharge, c, slope float64) (float64, error) {
+	return sectionCall(4, s, 0, discharge, c, slope)
 }
 
 // ChezyNormalDepthF32 returns the Rust chezy_normal_depth result (float32).
-func ChezyNormalDepthF32(section fc.Section[float32], discharge, c, slope float32) (float32, error) {
-	return sectionCall(4, section, 0, discharge, c, slope)
+func ChezyNormalDepthF32(s section32, discharge, c, slope float32) (float32, error) {
+	return sectionCall(4, s, 0, discharge, c, slope)
 }
 
 // FrictionSlope returns the Rust friction_slope result (float64).
-func FrictionSlope(section fc.Section[float64], depth, discharge, n, k float64) (float64, error) {
-	return sectionCall(5, section, 0, depth, discharge, n, k)
+func FrictionSlope(s section64, depth, discharge, n, k float64) (float64, error) {
+	return sectionCall(5, s, 0, depth, discharge, n, k)
 }
 
 // FrictionSlopeF32 returns the Rust friction_slope result (float32).
-func FrictionSlopeF32(section fc.Section[float32], depth, discharge, n, k float32) (float32, error) {
-	return sectionCall(5, section, 0, depth, discharge, n, k)
+func FrictionSlopeF32(s section32, depth, discharge, n, k float32) (float32, error) {
+	return sectionCall(5, s, 0, depth, discharge, n, k)
 }
 
 // GvfSlope returns the Rust gvf_slope result (float64).
-func GvfSlope(section fc.Section[float64], depth, discharge, n, slope, k, g float64) (float64, error) {
-	return sectionCall(6, section, 0, depth, discharge, n, slope, k, g)
+func GvfSlope(s section64, depth, discharge, n, slope, k, g float64) (float64, error) {
+	return sectionCall(6, s, 0, depth, discharge, n, slope, k, g)
 }
 
 // GvfSlopeF32 returns the Rust gvf_slope result (float32).
-func GvfSlopeF32(section fc.Section[float32], depth, discharge, n, slope, k, g float32) (float32, error) {
-	return sectionCall(6, section, 0, depth, discharge, n, slope, k, g)
+func GvfSlopeF32(s section32, depth, discharge, n, slope, k, g float32) (float32, error) {
+	return sectionCall(6, s, 0, depth, discharge, n, slope, k, g)
 }
 
 // StandardStepDepth returns the Rust standard_step_depth result (float64).
-func StandardStepDepth(section fc.Section[float64], discharge, n, slope, k, g, depth, dx float64) (float64, error) {
-	return sectionCall(7, section, 0, discharge, n, slope, k, g, depth, dx)
+func StandardStepDepth(s section64, discharge, n, slope, k, g, depth, dx float64) (float64, error) {
+	return sectionCall(7, s, 0, discharge, n, slope, k, g, depth, dx)
 }
 
 // StandardStepDepthF32 returns the Rust standard_step_depth result (float32).
-func StandardStepDepthF32(section fc.Section[float32], discharge, n, slope, k, g, depth, dx float32) (float32, error) {
-	return sectionCall(7, section, 0, discharge, n, slope, k, g, depth, dx)
+func StandardStepDepthF32(s section32, discharge, n, slope, k, g, depth, dx float32) (float32, error) {
+	return sectionCall(7, s, 0, discharge, n, slope, k, g, depth, dx)
 }
 
 // DirectStepLength returns the Rust direct_step_length result (float64).
-func DirectStepLength(section fc.Section[float64], discharge, n, slope, k, g float64, depths [2]float64, steps uint32) (float64, error) {
-	return sectionCall(8, section, steps, discharge, n, slope, k, g, depths[0], depths[1])
+func DirectStepLength(s section64, discharge, n, slope, k, g float64, depths [2]float64, steps uint32) (float64, error) {
+	return sectionCall(8, s, steps, discharge, n, slope, k, g, depths[0], depths[1])
 }
 
 // DirectStepLengthF32 returns the Rust direct_step_length result (float32).
-func DirectStepLengthF32(section fc.Section[float32], discharge, n, slope, k, g float32, depths [2]float32, steps uint32) (float32, error) {
-	return sectionCall(8, section, steps, discharge, n, slope, k, g, depths[0], depths[1])
+func DirectStepLengthF32(s section32, discharge, n, slope, k, g float32, depths [2]float32, steps uint32) (float32, error) {
+	return sectionCall(8, s, steps, discharge, n, slope, k, g, depths[0], depths[1])
 }
 
 // CulvertFullFlowLoss returns the Rust culvert_full_flow_loss result (float64).
-func CulvertFullFlowLoss(c fc.Culvert[float64], q, k, g float64) (float64, error) {
+func CulvertFullFlowLoss(c culvert64, q, k, g float64) (float64, error) {
 	return culvertCall(9, c, q, k, g)
 }
 
 // CulvertFullFlowLossF32 returns the Rust culvert_full_flow_loss result (float32).
-func CulvertFullFlowLossF32(c fc.Culvert[float32], q, k, g float32) (float32, error) {
+func CulvertFullFlowLossF32(c culvert32, q, k, g float32) (float32, error) {
 	return culvertCall(9, c, q, k, g)
 }
 
 // CulvertOutletControlHeadwater returns the Rust culvert_outlet_control_headwater result (float64).
-func CulvertOutletControlHeadwater(c fc.Culvert[float64], q, k, g, d, s float64) (float64, error) {
+func CulvertOutletControlHeadwater(c culvert64, q, k, g, d, s float64) (float64, error) {
 	return culvertCall(10, c, q, k, g, d, s)
 }
 
 // CulvertOutletControlHeadwaterF32 returns the Rust culvert_outlet_control_headwater result (float32).
-func CulvertOutletControlHeadwaterF32(c fc.Culvert[float32], q, k, g, d, s float32) (float32, error) {
+func CulvertOutletControlHeadwaterF32(c culvert32, q, k, g, d, s float32) (float32, error) {
 	return culvertCall(10, c, q, k, g, d, s)
 }
 
 // FlowArea returns the Rust flow_area result (float64).
-func FlowArea(section fc.Section[float64], depth float64) (float64, error) {
-	return sectionCall(11, section, 0, depth)
-}
+func FlowArea(s section64, depth float64) (float64, error) { return sectionCall(11, s, 0, depth) }
 
 // FlowAreaF32 returns the Rust flow_area result (float32).
-func FlowAreaF32(section fc.Section[float32], depth float32) (float32, error) {
-	return sectionCall(11, section, 0, depth)
-}
+func FlowAreaF32(s section32, depth float32) (float32, error) { return sectionCall(11, s, 0, depth) }
 
 // WettedPerimeter returns the Rust wetted_perimeter result (float64).
-func WettedPerimeter(section fc.Section[float64], depth float64) (float64, error) {
-	return sectionCall(12, section, 0, depth)
+func WettedPerimeter(s section64, depth float64) (float64, error) {
+	return sectionCall(12, s, 0, depth)
 }
 
 // WettedPerimeterF32 returns the Rust wetted_perimeter result (float32).
-func WettedPerimeterF32(section fc.Section[float32], depth float32) (float32, error) {
-	return sectionCall(12, section, 0, depth)
+func WettedPerimeterF32(s section32, depth float32) (float32, error) {
+	return sectionCall(12, s, 0, depth)
 }
 
 // TopWidth returns the Rust top_width result (float64).
-func TopWidth(section fc.Section[float64], depth float64) (float64, error) {
-	return sectionCall(13, section, 0, depth)
-}
+func TopWidth(s section64, depth float64) (float64, error) { return sectionCall(13, s, 0, depth) }
 
 // TopWidthF32 returns the Rust top_width result (float32).
-func TopWidthF32(section fc.Section[float32], depth float32) (float32, error) {
-	return sectionCall(13, section, 0, depth)
-}
+func TopWidthF32(s section32, depth float32) (float32, error) { return sectionCall(13, s, 0, depth) }
 
 // HydraulicRadius returns the Rust hydraulic_radius result (float64).
-func HydraulicRadius(section fc.Section[float64], depth float64) (float64, error) {
-	return sectionCall(14, section, 0, depth)
+func HydraulicRadius(s section64, depth float64) (float64, error) {
+	return sectionCall(14, s, 0, depth)
 }
 
 // HydraulicRadiusF32 returns the Rust hydraulic_radius result (float32).
-func HydraulicRadiusF32(section fc.Section[float32], depth float32) (float32, error) {
-	return sectionCall(14, section, 0, depth)
+func HydraulicRadiusF32(s section32, depth float32) (float32, error) {
+	return sectionCall(14, s, 0, depth)
 }
 
 // CentroidDepth returns the Rust centroid_depth result (float64).
-func CentroidDepth(section fc.Section[float64], depth float64) (float64, error) {
-	return sectionCall(15, section, 0, depth)
-}
+func CentroidDepth(s section64, depth float64) (float64, error) { return sectionCall(15, s, 0, depth) }
 
 // CentroidDepthF32 returns the Rust centroid_depth result (float32).
-func CentroidDepthF32(section fc.Section[float32], depth float32) (float32, error) {
-	return sectionCall(15, section, 0, depth)
+func CentroidDepthF32(s section32, depth float32) (float32, error) {
+	return sectionCall(15, s, 0, depth)
 }
 
 // FroudeNumber returns the Rust froude_number result (float64).
-func FroudeNumber(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(16, section, 0, depth, discharge, g)
+func FroudeNumber(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(16, s, 0, depth, discharge, g)
 }
 
 // FroudeNumberF32 returns the Rust froude_number result (float32).
-func FroudeNumberF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(16, section, 0, depth, discharge, g)
+func FroudeNumberF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(16, s, 0, depth, discharge, g)
 }
 
 // CriticalDepth returns the Rust critical_depth result (float64).
-func CriticalDepth(section fc.Section[float64], discharge, g float64) (float64, error) {
-	return sectionCall(17, section, 0, discharge, g)
+func CriticalDepth(s section64, discharge, g float64) (float64, error) {
+	return sectionCall(17, s, 0, discharge, g)
 }
 
 // CriticalDepthF32 returns the Rust critical_depth result (float32).
-func CriticalDepthF32(section fc.Section[float32], discharge, g float32) (float32, error) {
-	return sectionCall(17, section, 0, discharge, g)
+func CriticalDepthF32(s section32, discharge, g float32) (float32, error) {
+	return sectionCall(17, s, 0, discharge, g)
 }
 
 // SpecificEnergy returns the Rust specific_energy result (float64).
-func SpecificEnergy(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(18, section, 0, depth, discharge, g)
+func SpecificEnergy(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(18, s, 0, depth, discharge, g)
 }
 
 // SpecificEnergyF32 returns the Rust specific_energy result (float32).
-func SpecificEnergyF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(18, section, 0, depth, discharge, g)
+func SpecificEnergyF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(18, s, 0, depth, discharge, g)
 }
 
 // AlternateDepth returns the Rust alternate_depth result (float64).
-func AlternateDepth(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(19, section, 0, depth, discharge, g)
+func AlternateDepth(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(19, s, 0, depth, discharge, g)
 }
 
 // AlternateDepthF32 returns the Rust alternate_depth result (float32).
-func AlternateDepthF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(19, section, 0, depth, discharge, g)
+func AlternateDepthF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(19, s, 0, depth, discharge, g)
 }
 
 // SpecificForce returns the Rust specific_force result (float64).
-func SpecificForce(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(20, section, 0, depth, discharge, g)
+func SpecificForce(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(20, s, 0, depth, discharge, g)
 }
 
 // SpecificForceF32 returns the Rust specific_force result (float32).
-func SpecificForceF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(20, section, 0, depth, discharge, g)
+func SpecificForceF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(20, s, 0, depth, discharge, g)
 }
 
 // SequentDepth returns the Rust sequent_depth result (float64).
-func SequentDepth(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(21, section, 0, depth, discharge, g)
+func SequentDepth(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(21, s, 0, depth, discharge, g)
 }
 
 // SequentDepthF32 returns the Rust sequent_depth result (float32).
-func SequentDepthF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(21, section, 0, depth, discharge, g)
+func SequentDepthF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(21, s, 0, depth, discharge, g)
 }
 
 // JumpHeadLoss returns the Rust jump_head_loss result (float64).
-func JumpHeadLoss(section fc.Section[float64], depth, discharge, g float64) (float64, error) {
-	return sectionCall(22, section, 0, depth, discharge, g)
+func JumpHeadLoss(s section64, depth, discharge, g float64) (float64, error) {
+	return sectionCall(22, s, 0, depth, discharge, g)
 }
 
 // JumpHeadLossF32 returns the Rust jump_head_loss result (float32).
-func JumpHeadLossF32(section fc.Section[float32], depth, discharge, g float32) (float32, error) {
-	return sectionCall(22, section, 0, depth, discharge, g)
+func JumpHeadLossF32(s section32, depth, discharge, g float32) (float32, error) {
+	return sectionCall(22, s, 0, depth, discharge, g)
 }
 
 // RectangularWeirDischarge returns the Rust rectangular_weir_discharge result (float64).
