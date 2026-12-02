@@ -64,20 +64,13 @@ def mirror(kind: int, dt: type, variant: str, a: list[float]) -> float:
     return float(area * np.sqrt((g + g) * loss / (dt(1) + ke + fric)))
 
 
-def headwater_args(dt: type, loss: float, a: list[float]) -> list[float]:
-    """Construct rounded headwaters, with an exact representable zero-flow boundary."""
-    a.extend([float(dt(1.0)), float(dt(0.01))])
-    if loss == 0:
-        fall = mp.mpf(a[1]) * mp.mpf(a[7])
-        rounded = dt(float(fall))
-        if mp.mpf(float(rounded)) > fall:
-            rounded = np.nextafter(rounded, dt(0))
-        a[6] = float(fall - mp.mpf(float(rounded)))
-    head = mp.mpf(a[0]) + mp.mpf(a[6]) - mp.mpf(a[1]) * mp.mpf(a[7])
-    a[0] = float(dt(float(head)))
-    # Round heads upward to remain in the nonnegative-loss domain.
-    if mp.mpf(a[0]) < head:
-        a[0] = float(np.nextafter(dt(a[0]), dt(np.inf)))
+def headwater_args(dt: type, a: list[float]) -> list[float]:
+    """Split the fall exactly so zero loss has a representable negative headwater."""
+    slope = float(dt(0.01))
+    fall = mp.mpf(a[1]) * mp.mpf(slope)
+    rounded = float(np.nextafter(dt(float(fall)), dt(0)))
+    a.extend([float(fall - mp.mpf(rounded)), slope])
+    a[0] = float(dt(float(mp.mpf(a[0]) - mp.mpf(rounded))))
     return a
 
 
@@ -92,7 +85,7 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             for loss in (0.0, 0.01, 0.5, 3.0):
                 a = [float(dt(v)) for v in (loss, 30.0, 0.013, 0.5, 1.0, 9.80665)]
                 if kind:
-                    a = headwater_args(dt, loss, a)
+                    a = headwater_args(dt, a)
                 o, x = reference(kind, variant, a)
                 values.append((variant, a, o, x))
         worst = max((float(abs(mp.mpf(mirror(kind, dt, v, a)) - o) / abs(o))
@@ -103,12 +96,10 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             rows.append([name, variant, *map(repr, a), *["-"] * (8 - len(a)), "-",
                          repr(float(o)), mp.nstr(o, 100), repr(float(abs(o))),
                          str(k), repr(x), "up"])
-        errors = [(0, -1.0, "InvalidInput:loss"), (4, 0.0, "InvalidInput:k"),
-                  (0, float("nan"), "InvalidInput:loss"), (5, 0.0, "InvalidInput:g")]
-        if kind:
-            errors = [(0, float("nan"), "InvalidInput:headwater"),
-                      (0, -1.0, "NoValue"), (4, 0.0, "InvalidInput:k"),
-                      (6, -1.0, "InvalidInput:outlet_depth")]
+        first = "headwater" if kind else "loss"
+        errors = [(0, float("nan"), f"InvalidInput:{first}"), (4, 0.0, "InvalidInput:k"),
+                  (0, -1.0, "NoValue" if kind else "InvalidInput:loss"),
+                  (6, -1.0, "InvalidInput:outlet_depth") if kind else (5, 0.0, "InvalidInput:g")]
         for index, bad, error in errors:
             a = [1.0, 30.0, 0.013, 0.5, 1.0, 9.80665, *([1.0, 0.01] if kind else [])]
             a = [float(dt(v)) for v in a]
@@ -120,7 +111,7 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}"),
               "# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o); scale=abs(o).",
               "# C8: k is a power of two >=4*max mirror error/(eps scale), floor 16.",
-              "# Zero-flow headwaters use an exact fall split; other heads round upward."]
+              "# Headwaters use an exact fall split; zero loss has negative headwater."]
     path.write_text("\n".join(["; ".join(header), "\t".join(COLUMNS),
                                *("\t".join(row) for row in rows)]) + "\n", encoding="utf-8")
 

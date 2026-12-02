@@ -53,10 +53,7 @@ fn replay<T: Float>(file: &str) {
         let o = common::num(&row[table.col("o")]);
         let k = common::num(&row[table.col("k")]);
         let bound = k * common::eps::<T>() * common::num(&row[table.col("scale")]);
-        assert!(
-            common::within((q.to_f64() - o).abs(), bound),
-            "O: {row:?}: {q:?}"
-        );
+        assert!(common::within((q.to_f64() - o).abs(), bound), "{row:?}");
         let x = common::num(&row[table.col("x")]);
         counts[index].2 += 1;
         assert!(common::within(
