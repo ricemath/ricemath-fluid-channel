@@ -90,3 +90,27 @@ fn depth_order_and_boundaries() {
         }
     }
 }
+
+#[test]
+fn critical_bed_classes_and_horizontal_boundaries() {
+    critical_cases::<f64>();
+    critical_cases::<f32>();
+}
+fn critical_cases<T: Float>() {
+    let s = common::section::<T>("rect/2");
+    let one = T::ONE;
+    // At y=1, A=2, R=1/2; choose k so Manning conveyance is exactly 2.
+    let k = one / T::HALF.cbrt().powf(T::TWO);
+    let yc = critical_depth(s, T::TWO, one).unwrap();
+    let yn = normal_depth(s, T::TWO, one, one, k).unwrap();
+    assert!((yn - yc).abs() < T::EPSILON);
+    for (y, p) in [(T::HALF, Profile::C3), (T::TWO, Profile::C1)] {
+        assert_eq!(profile_class(s, y, T::TWO, one, one, k, one).unwrap(), p);
+    }
+    for slope in [T::ZERO, -one] {
+        assert!(matches!(
+            profile_class(s, yc, T::TWO, one, slope, k, one),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
