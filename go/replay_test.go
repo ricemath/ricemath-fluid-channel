@@ -19,10 +19,8 @@ func must[V any](v V, e error) V {
 }
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
-	}
-	return num(s), true
+	v, ok, e := fixture.Float(s)
+	return must(v, e), ok
 }
 func within(e, b float64) bool { return e <= b }
 func eps[T Float]() float64    { return float64(epsilon[T]()) }
@@ -60,11 +58,7 @@ func section[T Float](v string) (string, []T) {
 
 func steps(v string) uint32 {
 	_, s, _ := strings.Cut(v, "@")
-	n, e := strconv.ParseUint(s, 10, 32)
-	if e != nil {
-		panic(e)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(s, 10, 32)))
 }
 
 func barrel[T Float](v string) Barrel[T] {
@@ -92,16 +86,13 @@ func isError(want string, got error) bool {
 	}
 }
 
-type (
-	replayReport struct {
-		Rows, ErrorRows, XRows, MonoSteps int
-		Worst                             float64
-	}
-	replayTester interface {
-		Errorf(string, ...any)
-		Logf(string, ...any)
-	}
-)
+type replayReport struct {
+	Rows, ErrorRows, XRows, MonoSteps int
+	Worst                             float64
+}
+type replayTester interface {
+	Errorf(string, ...any)
+}
 
 func finish(t replayTester, file string, failures []string) {
 	if len(failures) > 0 {
@@ -152,18 +143,16 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 	}
 	check(r.Rows > 0, "no rows of "+function)
 	finish(t, file, failures)
-	t.Logf("%s %s: %+v", file, function, r)
 	return r
 }
 
 type failureRecorder struct {
-	*testing.T
 	message string
 }
 
 func (r *failureRecorder) Errorf(format string, a ...any) { r.message = fmt.Sprintf(format, a...) }
 func TestReplayRejectsWrongValues(t *testing.T) {
-	r := &failureRecorder{T: t}
+	r := &failureRecorder{}
 	bad := func(v string, a []float64) (float64, error) {
 		y, e := culvertCall[float64](0)(v, a)
 		return y * (1 + 1e-6), e
