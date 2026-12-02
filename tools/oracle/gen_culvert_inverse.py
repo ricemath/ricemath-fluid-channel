@@ -25,7 +25,7 @@ COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
 
 def geometry(variant: str, cast: object, pi: object) -> tuple:
     """Evaluate full-barrel geometry in the requested arithmetic."""
-    dims = [cast(v) for v in variant.split('/')[1:]]
+    dims = [cast(float(v)) for v in variant.split("/")[1:]]
     if variant.startswith("circ/"):
         d = dims[0]
         return pi * cast(0.25) * (d * d), pi * d
@@ -69,12 +69,18 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
     for kind, name in enumerate(NAMES):
         values = []
         for base_variant in ("circ/1.2", "box/2/1.5"):
-            parts = base_variant.split('/')
-            variant = '/'.join([parts[0], *[repr(float(dt(v))) for v in parts[1:]]])
+            parts = base_variant.split("/")
+            variant = "/".join([parts[0], *[repr(float(dt(v))) for v in parts[1:]]])
             for loss in (0.0, 0.01, 0.5, 3.0):
                 a = [float(dt(v)) for v in (loss, 30.0, 0.013, 0.5, 1.0, 9.80665)]
                 if kind:
                     a.extend([float(dt(1.0)), float(dt(0.01))])
+                    if loss == 0:
+                        fall = mp.mpf(a[1]) * mp.mpf(a[7])
+                        rounded = dt(float(fall))
+                        if mp.mpf(float(rounded)) > fall:
+                            rounded = np.nextafter(rounded, dt(0))
+                        a[6] = float(fall - mp.mpf(float(rounded)))
                     head = mp.mpf(a[0]) + mp.mpf(a[6]) - mp.mpf(a[1]) * mp.mpf(a[7])
                     a[0] = float(dt(float(head)))
                     # Round a zero-loss head upward when needed to remain in the domain.
@@ -88,7 +94,8 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
         for variant, a, o, x in values:
             assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
             rows.append([name, variant, *map(repr, a), *["-"] * (8 - len(a)), "-",
-                         repr(float(o)), mp.nstr(o, 100), repr(float(abs(o))), str(k), repr(x), "up"])
+                         repr(float(o)), mp.nstr(o, 100), repr(float(abs(o))),
+                         str(k), repr(x), "up"])
         errors = [(0, -1.0, "InvalidInput:loss"), (4, 0.0, "InvalidInput:k"),
                   (0, float("nan"), "InvalidInput:loss"), (5, 0.0, "InvalidInput:g")]
         if kind:
@@ -106,9 +113,9 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}"),
               "# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o); scale=abs(o).",
               "# C8: k is a power of two >=4*max mirror error/(eps scale), floor 16.",
-              "# Headwaters round upward to stay above zero flow; cancellation is included in C8."]
-    path.write_text('\n'.join([*header, '\t'.join(COLUMNS),
-                               *('\t'.join(row) for row in rows)]) + '\n', encoding="utf-8")
+              "# Zero-flow headwaters use an exact fall split; other heads round upward."]
+    path.write_text("\n".join([*header, "\t".join(COLUMNS),
+                               *("\t".join(row) for row in rows)]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
