@@ -4,6 +4,7 @@ package fluidchannel
 // M, S, C, H and A denote mild, steep, critical, horizontal and adverse beds.
 type Profile int
 
+// Profile zones use the conventional bed letter and depth-zone number.
 const (
 	ProfileM1 Profile = iota // Mild bed, above normal depth.
 	ProfileM2                // Mild bed, between critical and normal depths.
@@ -146,7 +147,7 @@ func DirectStepLength[T Float](section Section[T], discharge, n, slope, k, g T, 
 		if den == 0 {
 			return 0, &NoValueError{"the mean friction slope equals the bed slope"}
 		}
-		total = total + (e1-e0)/den
+		total += (e1 - e0) / den
 		e0, f0 = e1, f1
 	}
 	return value(total)
