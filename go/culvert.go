@@ -38,15 +38,6 @@ type Culvert[T Float] struct {
 	Length, N, EntranceLoss T
 }
 
-func firstError(es ...error) error {
-	for _, e := range es {
-		if e != nil {
-			return e
-		}
-	}
-	return nil
-}
-
 func checkCulvert[T Float](c Culvert[T]) error {
 	var e error
 	switch c.Barrel.Kind {
