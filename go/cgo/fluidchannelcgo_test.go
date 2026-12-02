@@ -6,7 +6,6 @@ import (
 	"errors"
 	"math"
 	"reflect"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -62,8 +61,8 @@ func must[V any](v V, err error) V {
 	return v
 }
 func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
-func table(file string) *fixture.Table {
-	return must(fixture.Read("../../tests/fixtures/values" + file + ".tsv"))
+func table(s string) *fixture.Table {
+	return must(fixture.Read("../../tests/fixtures/values" + s + ".tsv"))
 }
 
 func rowArgs[T fc.Float](tab *fixture.Table, row []string) []T {
@@ -99,18 +98,12 @@ func fixtureArgs[T fc.Float](f any, variant string, a []T) []reflect.Value {
 			i++
 		case reflect.TypeOf(uint32(0)):
 			_, steps, _ := strings.Cut(variant, "@")
-			args = append(args, reflect.ValueOf(uint32(must(strconv.ParseUint(steps, 10, 32))&math.MaxUint32)))
+			args = append(args, reflect.ValueOf(uint32(number(steps))))
 		default:
 			args = append(args, reflect.ValueOf(a[i]))
 		}
 	}
 	return args
-}
-
-func call[T fc.Float](f any, args []reflect.Value) (T, error) {
-	out := reflect.ValueOf(f).Call(args)
-	err, _ := out[1].Interface().(error)
-	return out[0].Interface().(T), err
 }
 
 // Given all wrapped fixture rows, when both implementations run, then oracle bounds, agreement and error types and fields match.
@@ -134,13 +127,13 @@ func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 			}
 			rows++
 			args := fixtureArgs(goFn, field("variant"), rowArgs[T](tab, row))
-			y, ge := call[T](goFn, args)
-			z, ce := call[T](cFn, args)
+			g, c := reflect.ValueOf(goFn).Call(args), reflect.ValueOf(cFn).Call(args)
+			ge, ce := g[1].Interface(), c[1].Interface()
 			check(t, reflect.DeepEqual(ge, ce) && (ge == nil) == (field("error") == "-"), p.name, suffix, rows, ge, ce, field("error"))
 			if ge != nil {
 				continue
 			}
-			yf, zf, o := float64(y), float64(z), number(field("o"))
+			yf, zf, o := g[0].Float(), c[0].Float(), number(field("o"))
 			bound := number(field("k")) * eps * number(field("scale"))
 			check(t, math.Abs(yf-o) <= bound && math.Abs(zf-o) <= bound && math.Abs(yf-zf) <= 2*bound, p.name, suffix, rows, yf, zf, o, bound)
 			if math.Float64bits(yf) == math.Float64bits(zf) {
@@ -160,17 +153,12 @@ func TestConcurrentCalls(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for range 100 {
-				width, depth := float64(id+1), float64(id+2)
-				width *= []float64{-1, 1, -1, 1, -1, 1, -1, 1}[id]
-				depth *= []float64{1, 1, 1, -1, 1, 1, 1, 1}[id]
-				s := fc.NewSectionRectangular(width)
+				s, depth := fc.NewSectionRectangular(float64(id-3)), []float64{1, 2, 3, 4, -1, 6, 7, 8}[id]
 				want, we := fc.FlowArea(s, depth)
 				got, ge := FlowArea(s, depth)
 				check(t, got == want && reflect.DeepEqual(ge, we), id, got, ge, want, we)
-				if ge != nil {
-					var a, b *fc.InvalidInputError
-					check(t, errors.As(ge, &a) && errors.As(we, &b) && a.Name == b.Name, ge, we)
-				}
+				var a, b *fc.InvalidInputError
+				check(t, ge == nil || (errors.As(ge, &a) && errors.As(we, &b) && a.Name == b.Name), ge, we)
 			}
 		}()
 	}

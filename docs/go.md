@@ -159,13 +159,9 @@ argument depth: must be at most the diameter of a circular section
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo` as `fluidchannelcgo` for Rust results through the C library.
-Build first: `cargo build --release -p ricemath-fluid-channel-capi`; then `cd go && CGO_ENABLED=1 go test -race ./cgo/`.
-The 27 C functions have float64 calls and `F32` calls, accepting pure Go types and returning its error types.
-Each call owns its error record. With cgo disabled, only package documentation builds. See package docs for the 13 pure Go only functions.
-The typed call adapters are function values. Use them as calls; do not reassign them.
+Import `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo` as `fluidchannelcgo` for Rust results through the C library. Build first: `cargo build --release -p ricemath-fluid-channel-capi`; then `cd go && CGO_ENABLED=1 go test -race ./cgo/`. The 27 C functions have float64 and `F32` calls, with pure Go input and error types and a separate error record per call. These typed function values should not be reassigned. With cgo disabled only documentation builds; package docs list the 13 pure Go only functions. Choose pure Go by default for all 40 functions and no Rust/C build; choose cgo for exact Rust result bits with static C linkage (`dl`, `pthread`, `m` on Linux).
 
-One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture rows, parsing and setup excluded:
+One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture rows, parsing and setup excluded. Reproduce: `cd go && go test -run '^$' -bench . ./cgo/`. Timing varies with CPU load and inputs.
 
 | Benchmark | ns/op |
 |---|---:|
@@ -173,7 +169,3 @@ One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture ro
 | BenchmarkCulvertFullFlowLossCgo | 647.9 |
 | BenchmarkManningDischargeGo | 181.0 |
 | BenchmarkManningDischargeCgo | 487.6 |
-
-Reproduce: `cd go && go test -run '^$' -bench . ./cgo/`. Timing varies with CPU load and inputs.
-Choose pure Go by default for all 40 functions, no Rust/C build, and lower call overhead here.
-Choose cgo for exact Rust result bits when static C linkage fits deployment (`dl`, `pthread`, `m` on Linux).
