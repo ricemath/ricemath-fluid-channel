@@ -198,7 +198,6 @@ fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
     }
 }
 
-
 /// Discharge of a full culvert barrel at a specified head loss.
 ///
 /// # Usage
@@ -226,7 +225,10 @@ fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
 ///
 /// [`culvert_outlet_control_discharge`] includes outlet depth and barrel fall.
 pub fn culvert_full_flow_discharge<T: Float>(
-    culvert: Culvert<T>, loss: T, k: T, g: T,
+    culvert: Culvert<T>,
+    loss: T,
+    k: T,
+    g: T,
 ) -> Result<T, Error> {
     check_culvert(culvert)?;
     check_non_negative("loss", loss)?;
@@ -264,7 +266,12 @@ pub fn culvert_full_flow_discharge<T: Float>(
 ///
 /// [`culvert_full_flow_discharge`] accepts the head loss directly.
 pub fn culvert_outlet_control_discharge<T: Float>(
-    culvert: Culvert<T>, headwater: T, k: T, g: T, outlet_depth: T, slope: T,
+    culvert: Culvert<T>,
+    headwater: T,
+    k: T,
+    g: T,
+    outlet_depth: T,
+    slope: T,
 ) -> Result<T, Error> {
     check_culvert(culvert)?;
     check_finite("headwater", headwater)?;
@@ -274,7 +281,9 @@ pub fn culvert_outlet_control_discharge<T: Float>(
     check_finite("slope", slope)?;
     let loss = headwater - outlet_depth + culvert.length * slope;
     if loss < T::ZERO {
-        return Err(Error::NoValue { reason: "headwater below zero flow" });
+        return Err(Error::NoValue {
+            reason: "headwater below zero flow",
+        });
     }
     full_discharge(culvert, loss, k, g)
 }
