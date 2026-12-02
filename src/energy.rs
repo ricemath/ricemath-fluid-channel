@@ -271,18 +271,18 @@ pub fn energy_discharge<T: Float>(
 ///
 /// - [`minimum_specific_energy`]: the inverse.
 /// - [`energy_discharge`]: the discharge at a chosen depth.
-pub fn max_discharge_at_energy<T: Float>(
-    section: Section<T>,
-    energy: T,
-    g: T,
-) -> Result<T, Error> {
+pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -> Result<T, Error> {
     check_section(section)?;
     check_positive("energy", energy)?;
     check_positive("g", g)?;
     let f = |y| {
         let geo = geometry(section, y)?;
         let t = geo.top_width;
-        let half_depth = if t > T::ZERO { geo.area / (t + t) } else { T::MAX };
+        let half_depth = if t > T::ZERO {
+            geo.area / (t + t)
+        } else {
+            T::MAX
+        };
         Ok(y + half_depth)
     };
     let y = if let Section::Circular { diameter } = section {
@@ -294,7 +294,13 @@ pub fn max_discharge_at_energy<T: Float>(
         }
     } else {
         let lo = (energy + energy) / T::from_f64(3.0);
-        solve_monotone(f, lo, energy, Grow::No, energy)?
+        // The exact lower bound satisfies f(lo) <= energy. Rounding can put
+        // the rectangular root just outside the bracket; retain that endpoint.
+        if f(lo)? > energy {
+            lo
+        } else {
+            solve_monotone(f, lo, energy, Grow::No, energy)?
+        }
     };
     let geo = geometry(section, y)?;
     value(geo.area * (g * geo.area / geo.top_width).sqrt())

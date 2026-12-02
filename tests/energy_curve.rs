@@ -119,7 +119,10 @@ fn discharge_at_the_root_is_the_maximum_and_less_off_it() {
         let qmax = max_discharge_at_energy(s, e, g).unwrap();
         let yc = critical_depth(s, qmax, g).unwrap();
         let at_root = energy_discharge(s, yc, e, g).unwrap();
-        assert!(common::close(at_root, qmax, 256.0), "{v}: {at_root} != {qmax}");
+        assert!(
+            common::close(at_root, qmax, 256.0),
+            "{v}: {at_root} != {qmax}"
+        );
         for m in [0.99, 1.01] {
             let off = energy_discharge(s, yc * m, e, g).unwrap();
             assert!(off < qmax, "{v}: {off} not below {qmax}");
