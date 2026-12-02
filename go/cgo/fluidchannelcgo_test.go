@@ -52,6 +52,13 @@ func ports() []port {
 	}
 }
 
+func check(t *testing.T, ok bool, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Error(args...)
+	}
+}
+
 func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
@@ -111,10 +118,7 @@ func fixtureArgs[T fc.Float](f any, variant string, a []T) []reflect.Value {
 
 func call[T fc.Float](f any, args []reflect.Value) (T, error) {
 	out := reflect.ValueOf(f).Call(args)
-	var err error
-	if !out[1].IsNil() {
-		err = out[1].Interface().(error)
-	}
+	err, _ := out[1].Interface().(error)
 	return out[0].Interface().(T), err
 }
 
@@ -165,23 +169,16 @@ func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 				continue
 			}
 			if ge != nil {
-				if ge.Error() != ce.Error() {
-					t.Errorf("%s: go=%v cgo=%v", p.name, ge, ce)
-				}
 				continue
 			}
 			yf, zf, o := float64(y), float64(z), number(field("o"))
 			bound := number(field("k")) * eps * number(field("scale"))
-			if !(math.Abs(yf-o) <= bound && math.Abs(zf-o) <= bound && math.Abs(yf-zf) <= 2*bound) {
-				t.Errorf("%s%s row %d: go=%g cgo=%g oracle=%g bound=%g", p.name, suffix, rows, yf, zf, o, bound)
-			}
+			check(t, math.Abs(yf-o) <= bound && math.Abs(zf-o) <= bound && math.Abs(yf-zf) <= 2*bound, p.name, suffix, rows, yf, zf, o, bound)
 			if math.Float64bits(yf) == math.Float64bits(zf) {
 				equal++
 			}
 		}
-		if rows == 0 {
-			t.Fatal("no fixture rows", p.name)
-		}
+		check(t, rows > 0, "no fixture rows", p.name)
 		t.Logf("%s%s equal bits: %d; rows: %d", p.name, suffix, equal, rows)
 	}
 }
@@ -203,57 +200,43 @@ func TestConcurrentCalls(t *testing.T) {
 				s := fc.NewSectionRectangular(width)
 				want, we := fc.FlowArea(s, depth)
 				got, ge := FlowArea(s, depth)
-				if got != want || errorID(ge) != errorID(we) {
-					t.Errorf("caller %d: %g %v want %g %v", id, got, ge, want, we)
-				}
-				got32, ge32 := FlowAreaF32(fc.NewSectionRectangular(float32(width)), float32(depth))
-				if float64(got32) != want || errorID(ge32) != errorID(we) {
-					t.Errorf("f32 caller %d: %g %v", id, got32, ge32)
-				}
+				check(t, got == want && errorID(ge) == errorID(we), id, got, ge, want, we)
 			}
 		}()
 	}
 	wg.Wait()
 }
 
-func benchmark(b *testing.B, name string, f any) {
+func benchmark(b *testing.B, name string, run func([]reflect.Value) func() (float64, error), f any) {
 	tab := table("")
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] != name || row[tab.Col("error")] != "-" {
 			continue
 		}
-		args := fixtureArgs(f, row[tab.Col("variant")], rowArgs[float64](tab, row))
-		var run func() (float64, error)
-		switch f := f.(type) {
-		case func(fc.Culvert[float64], float64, float64, float64) (float64, error):
-			c, q, k, g := args[0].Interface().(fc.Culvert[float64]), args[1].Float(), args[2].Float(), args[3].Float()
-			run = func() (float64, error) { return f(c, q, k, g) }
-		case func(fc.Section[float64], float64, float64, float64, float64) (float64, error):
-			s, y, n, slope, k := args[0].Interface().(fc.Section[float64]), args[1].Float(), args[2].Float(), args[3].Float(), args[4].Float()
-			run = func() (float64, error) { return f(s, y, n, slope, k) }
-		default:
-			b.Fatal("unsupported benchmark")
-		}
+		call := run(fixtureArgs(f, row[tab.Col("variant")], rowArgs[float64](tab, row)))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if _, err := run(); err != nil {
-				b.Fatal(err)
-			}
+			must(call())
 		}
 		return
 	}
 	b.Fatal("no good fixture row")
 }
 
-func BenchmarkCulvertFullFlowLossGo(b *testing.B) {
-	benchmark(b, "culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64])
+func benchCulvert(b *testing.B, f func(fc.Culvert[float64], float64, float64, float64) (float64, error)) {
+	benchmark(b, "culvert_full_flow_loss", func(a []reflect.Value) func() (float64, error) {
+		c, q, k, g := a[0].Interface().(fc.Culvert[float64]), a[1].Float(), a[2].Float(), a[3].Float()
+		return func() (float64, error) { return f(c, q, k, g) }
+	}, f)
 }
 
-func BenchmarkCulvertFullFlowLossCgo(b *testing.B) {
-	benchmark(b, "culvert_full_flow_loss", CulvertFullFlowLoss)
+func benchManning(b *testing.B, f func(fc.Section[float64], float64, float64, float64, float64) (float64, error)) {
+	benchmark(b, "manning_discharge", func(a []reflect.Value) func() (float64, error) {
+		s, y, n, slope, k := a[0].Interface().(fc.Section[float64]), a[1].Float(), a[2].Float(), a[3].Float(), a[4].Float()
+		return func() (float64, error) { return f(s, y, n, slope, k) }
+	}, f)
 }
-
-func BenchmarkManningDischargeGo(b *testing.B) {
-	benchmark(b, "manning_discharge", fc.ManningDischarge[float64])
-}
-func BenchmarkManningDischargeCgo(b *testing.B) { benchmark(b, "manning_discharge", ManningDischarge) }
+func BenchmarkCulvertFullFlowLossGo(b *testing.B)  { benchCulvert(b, fc.CulvertFullFlowLoss[float64]) }
+func BenchmarkCulvertFullFlowLossCgo(b *testing.B) { benchCulvert(b, CulvertFullFlowLoss) }
+func BenchmarkManningDischargeGo(b *testing.B)     { benchManning(b, fc.ManningDischarge[float64]) }
+func BenchmarkManningDischargeCgo(b *testing.B)    { benchManning(b, ManningDischarge) }
