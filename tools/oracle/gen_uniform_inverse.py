@@ -9,7 +9,6 @@ import pathlib
 import sys
 from functools import partial
 
-import mpmath as mp
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -20,58 +19,44 @@ if SPEC is None or SPEC.loader is None:
 G = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = G
 SPEC.loader.exec_module(G)
-F, M = G.F, G.M
+F, M, mp = G.F, G.M, G.mp
 NAMES = ["manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress"]
 
 
-def oracle(name: str, route: str, variant: str, *args: mp.mpf) -> mp.mpf:
-    """Evaluate at 100 digits with textbook (O) or polygon/strip (S) geometry."""
-    area, perimeter, _, _ = (F.geo_o if route == "o" else F.geo_s)(
-        F.section(variant), args[0])
-    r = area / perimeter
+def evaluate(name: str, route: str, variant: str | type, *args: np.floating) -> object:
+    """Evaluate independent O/S/X geometry or the specified target-type method mirror."""
+    if route == "m":
+        dt, variant, args = variant, args[0], args[1:]
+        kind, dims, _ = F.split(variant)
+        area, perimeter, _, _ = M.geo(dt, kind, [dt(v) for v in dims], args[0])
+        r = area / perimeter
+        c = np.cbrt(r)
+        power, sqrt = c * c, np.sqrt
+    elif route == "x":
+        # Canonicalize dimensions to the fixture type before evaluating in float64.
+        kind, dims = F.section(variant)
+        rounded = "/".join([kind, *[repr(float(v)) for v in dims]])
+        area = F.geometry_x("flow_area", rounded, args[0])
+        r = F.geometry_x("hydraulic_radius", rounded, args[0])
+        power, sqrt = np.power(r, 2.0 / 3.0), np.sqrt
+    else:
+        area, perimeter, _, _ = (F.geo_o if route == "o" else F.geo_s)(
+            F.section(variant), args[0])
+        r = area / perimeter
+        power, sqrt = r ** (mp.mpf(2) / 3), mp.sqrt
     if name == NAMES[0]:
-        _, q, slope, k = args
-        return k * area * r ** (mp.mpf(2) / 3) * mp.sqrt(slope) / q
-    if name == NAMES[1]:
-        _, q, slope = args
-        return q / (area * mp.sqrt(r * slope))
-    _, slope, density, g = args
-    return density * g * r * slope
-
-
-def mirror(name: str, dt: type, variant: str, *args: np.floating) -> np.floating:
-    """Mirror the specified evaluation order, with every operation in the target type."""
-    kind, dims, _ = F.split(variant)
-    area, perimeter, _, _ = M.geo(dt, kind, [dt(v) for v in dims], args[0])
-    if name == NAMES[0]:
-        _, q, slope, k = args
-        c = np.cbrt(area / perimeter)
-        return k * area * (c * c) * np.sqrt(slope) / q
-    if name == NAMES[1]:
-        _, q, slope = args
-        return q / (area * np.sqrt(area / perimeter * slope))
-    _, slope, density, g = args
-    return density * g * (area / perimeter) * slope
-
-
-def route_x(name: str, variant: str, *args: float) -> float:
-    """Numpy float64 textbook forms using geometry independent of the method mirror."""
-    # Canonicalize dimensions to the fixture type before evaluating in float64.
-    kind, dims = F.section(variant)
-    rounded = "/".join([kind, *[repr(float(v)) for v in dims]])
-    area = F.geometry_x("flow_area", rounded, args[0])
-    r = F.geometry_x("hydraulic_radius", rounded, args[0])
-    if name == NAMES[0]:
-        return float(args[3] * area * np.power(r, 2.0 / 3.0) * np.sqrt(args[2]) / args[1])
-    if name == NAMES[1]:
-        return float(args[1] / (area * np.sqrt(r * args[2])))
-    return float(args[2] * args[3] * r * args[1])
+        result = args[3] * area * power * sqrt(args[2]) / args[1]
+    elif name == NAMES[1]:
+        result = args[1] / (area * sqrt(r * args[2]))
+    else:
+        result = args[2] * args[3] * r * args[1]
+    return float(result) if route == "x" else result
 
 
 class Generator(G.Gen):
     """Apply geometry validation before later arguments, including simultaneous failures."""
 
-    def outcome(self, fname: str, variant: str, ar: list[float]) -> str | mp.mpf | None:
+    def outcome(self, fname: str, variant: str, ar: list[float]) -> object:
         """Check section and depth before the common argument checks and oracle."""
         try:
             sec = F.section(variant)
@@ -83,8 +68,7 @@ class Generator(G.Gen):
         return super().outcome(fname, variant, ar)
 
 
-def main() -> None:
-    """Register the new relations in memory and write only the two new data files."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -93,16 +77,16 @@ def main() -> None:
                  ["depth", "slope", "density", "g"]]
     for name, args in zip(NAMES, arguments, strict=True):
         rules = ["ge0" if a == "slope" and name == NAMES[2] else "gt0" for a in args]
-        G.FUNCS[name] = G.Fn(args, rules, partial(oracle, name, "o"),
-                             partial(oracle, name, "s"), partial(route_x, name),
-                             partial(mirror, name))
-    for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+        G.FUNCS[name] = G.Fn(args, rules, partial(evaluate, name, "o"),
+                             partial(evaluate, name, "s"), partial(evaluate, name, "x"),
+                             partial(evaluate, name, "m"))
+    for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
         typ = G.Typ(dt)
         F.CFG["round"] = typ.r
         gen = Generator(typ)
         for name in NAMES:
             for variant in G.SEC_MAIN:
-                for depth in [0.1, 0.9]:
+                for depth in (0.1, 0.9):
                     args = gen.defaults(name)
                     args[0] = depth
                     gen.row(name, variant, args)
@@ -128,6 +112,3 @@ def main() -> None:
         path.write_text(header, encoding="utf-8")
         print(f"{path.name}: {count} rows")
 
-
-if __name__ == "__main__":
-    main()
