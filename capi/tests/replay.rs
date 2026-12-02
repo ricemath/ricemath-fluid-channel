@@ -1,6 +1,7 @@
 //! Fixture replay through the C exports and independent checks of concurrent calls.
 #[cfg(test)]
 mod tests {
+    use core::ffi::c_char;
     use ricemath_fluid_channel::{
         Barrel, Culvert, Error, Float, Section, critical, culvert, energy, gvf, jump, normal,
         section, step, uniform, weir,
@@ -24,10 +25,41 @@ mod tests {
             u64::from(self.to_bits())
         }
     }
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq)]
     struct Outcome {
         code: i32,
         bits: u64,
+        detail: RmFluidchannelErrorDetail,
+    }
+
+    fn used_detail() -> RmFluidchannelErrorDetail {
+        RmFluidchannelErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: u64::MAX,
+            found: u64::MAX,
+            index: u64::MAX,
+            expected_value: -1.0,
+            found_value: -1.0,
+            field: [c_char::from_ne_bytes([0x5A]); 32],
+            reason: [c_char::from_ne_bytes([0x5A]); 128],
+        }
+    }
+    const ZERO_DETAIL: RmFluidchannelErrorDetail = RmFluidchannelErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+    fn detail_text(bytes: &[c_char]) -> String {
+        let end = bytes.iter().position(|&b| b == 0).unwrap();
+        assert!(bytes.iter().skip(end).all(|&b| b == 0));
+        String::from_utf8(bytes.iter().take(end).map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
     }
 
     #[derive(Debug)]
@@ -220,9 +252,18 @@ mod tests {
         (@run $core:path, $c:expr, $out:ident, $run:ident; [$($a:expr),*]; [$($b:expr),*]) => {{
             let expected = $run.then(|| $core($($a),*));
             let function = $c;
-            // SAFETY: all pointers borrow aligned live locals; output is exclusively borrowed and detail is null.
-            let code = unsafe { function($($b,)* &raw mut $out, core::ptr::null_mut()) };
-            (expected, Outcome { code, bits: $out.bits() })
+            let mut detail = used_detail();
+            let mut fresh_out = $out;
+            // SAFETY: pointers borrow aligned live locals; output and detail are exclusive and disjoint.
+            let code = unsafe { function($($b,)* &raw mut $out, &raw mut detail) };
+            if expected.as_ref().is_some_and(Result::is_err) {
+                let before = fresh_out.bits();
+                // SAFETY: input locals remain live; fresh output is exclusive and detail is null.
+                let again = unsafe { function($($b,)* &raw mut fresh_out, core::ptr::null_mut()) };
+                assert_eq!(again, code);
+                assert_eq!(fresh_out.bits(), before);
+            }
+            (expected, Outcome { code, bits: $out.bits(), detail })
         }};
         (section, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
             let (s, c) = $r.section();
@@ -246,37 +287,37 @@ mod tests {
     }
     macro_rules! table {
         ($emit:ident, $($prefix:tt)*) => { $emit! { $($prefix)*;
-            (section::flow_area, rm_fluidchannel_flow_area, rm_fluidchannel_flow_area_f32, section, [0], 79, 17),
-            (section::wetted_perimeter, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_wetted_perimeter_f32, section, [0], 79, 17),
-            (section::top_width, rm_fluidchannel_top_width, rm_fluidchannel_top_width_f32, section, [0], 79, 17),
-            (section::hydraulic_radius, rm_fluidchannel_hydraulic_radius, rm_fluidchannel_hydraulic_radius_f32, section, [0], 79, 17),
-            (section::centroid_depth, rm_fluidchannel_centroid_depth, rm_fluidchannel_centroid_depth_f32, section, [0], 79, 17),
-            (critical::froude_number, rm_fluidchannel_froude_number, rm_fluidchannel_froude_number_f32, section, [0, 1, 2], 146, 22),
-            (critical::critical_depth, rm_fluidchannel_critical_depth, rm_fluidchannel_critical_depth_f32, section, [0, 1], 75, 19),
-            (energy::specific_energy, rm_fluidchannel_specific_energy, rm_fluidchannel_specific_energy_f32, section, [0, 1, 2], 129, 22),
-            (energy::alternate_depth, rm_fluidchannel_alternate_depth, rm_fluidchannel_alternate_depth_f32, section, [0, 1, 2], 91, 29),
-            (jump::specific_force, rm_fluidchannel_specific_force, rm_fluidchannel_specific_force_f32, section, [0, 1, 2], 127, 22),
-            (jump::sequent_depth, rm_fluidchannel_sequent_depth, rm_fluidchannel_sequent_depth_f32, section, [0, 1, 2], 92, 27),
-            (jump::jump_head_loss, rm_fluidchannel_jump_head_loss, rm_fluidchannel_jump_head_loss_f32, section, [0, 1, 2], 92, 27),
-            (weir::rectangular_weir_discharge, rm_fluidchannel_rectangular_weir_discharge, rm_fluidchannel_rectangular_weir_discharge_f32, numbers, [0, 1, 2, 3], 25, 15),
-            (weir::v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge_f32, numbers, [0, 1, 2, 3], 32, 16),
-            (weir::broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge_f32, numbers, [0, 1, 2, 3], 25, 15),
-            (weir::rectangular_weir_head, rm_fluidchannel_rectangular_weir_head, rm_fluidchannel_rectangular_weir_head_f32, numbers, [0, 1, 2, 3], 23, 15),
-            (uniform::manning_discharge, rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, section, [0, 1, 2, 3], 131, 26),
-            (uniform::chezy_discharge, rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, section, [0, 1, 2], 127, 22),
-            (uniform::critical_slope, rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, section, [0, 1, 2, 3], 55, 27),
-            (normal::normal_depth, rm_fluidchannel_normal_depth, rm_fluidchannel_normal_depth_f32, section, [0, 1, 2, 3], 83, 34),
-            (normal::chezy_normal_depth, rm_fluidchannel_chezy_normal_depth, rm_fluidchannel_chezy_normal_depth_f32, section, [0, 1, 2], 79, 30),
-            (gvf::friction_slope, rm_fluidchannel_friction_slope, rm_fluidchannel_friction_slope_f32, section, [0, 1, 2, 3], 88, 26),
-            (gvf::gvf_slope, rm_fluidchannel_gvf_slope, rm_fluidchannel_gvf_slope_f32, section, [0, 1, 2, 3, 4, 5], 157, 33),
-            (gvf::direct_step_length, rm_fluidchannel_direct_step_length, rm_fluidchannel_direct_step_length_f32, steps, [0, 1, 2, 3, 4], 123, 39),
-            (step::standard_step_depth, rm_fluidchannel_standard_step_depth, rm_fluidchannel_standard_step_depth_f32, reach, [0, 1, 2, 3, 4, 5, 6], 121, 60),
-            (culvert::culvert_full_flow_loss, rm_fluidchannel_culvert_full_flow_loss, rm_fluidchannel_culvert_full_flow_loss_f32, culvert, [0, 4, 5], 48, 24),
-            (culvert::culvert_outlet_control_headwater, rm_fluidchannel_culvert_outlet_control_headwater, rm_fluidchannel_culvert_outlet_control_headwater_f32, culvert, [0, 4, 5, 6, 7], 78, 30),
+            (section::flow_area, rm_fluidchannel_flow_area, rm_fluidchannel_flow_area_f32, section, [0], ["section", "depth", "out"], 79, 17),
+            (section::wetted_perimeter, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_wetted_perimeter_f32, section, [0], ["section", "depth", "out"], 79, 17),
+            (section::top_width, rm_fluidchannel_top_width, rm_fluidchannel_top_width_f32, section, [0], ["section", "depth", "out"], 79, 17),
+            (section::hydraulic_radius, rm_fluidchannel_hydraulic_radius, rm_fluidchannel_hydraulic_radius_f32, section, [0], ["section", "depth", "out"], 79, 17),
+            (section::centroid_depth, rm_fluidchannel_centroid_depth, rm_fluidchannel_centroid_depth_f32, section, [0], ["section", "depth", "out"], 79, 17),
+            (critical::froude_number, rm_fluidchannel_froude_number, rm_fluidchannel_froude_number_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 146, 22),
+            (critical::critical_depth, rm_fluidchannel_critical_depth, rm_fluidchannel_critical_depth_f32, section, [0, 1], ["section", "discharge", "g", "out"], 75, 19),
+            (energy::specific_energy, rm_fluidchannel_specific_energy, rm_fluidchannel_specific_energy_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 129, 22),
+            (energy::alternate_depth, rm_fluidchannel_alternate_depth, rm_fluidchannel_alternate_depth_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 91, 29),
+            (jump::specific_force, rm_fluidchannel_specific_force, rm_fluidchannel_specific_force_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 127, 22),
+            (jump::sequent_depth, rm_fluidchannel_sequent_depth, rm_fluidchannel_sequent_depth_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 92, 27),
+            (jump::jump_head_loss, rm_fluidchannel_jump_head_loss, rm_fluidchannel_jump_head_loss_f32, section, [0, 1, 2], ["section", "depth", "discharge", "g", "out"], 92, 27),
+            (weir::rectangular_weir_discharge, rm_fluidchannel_rectangular_weir_discharge, rm_fluidchannel_rectangular_weir_discharge_f32, numbers, [0, 1, 2, 3], ["width", "head", "cd", "g", "out"], 25, 15),
+            (weir::v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge_f32, numbers, [0, 1, 2, 3], ["angle", "head", "cd", "g", "out"], 32, 16),
+            (weir::broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge_f32, numbers, [0, 1, 2, 3], ["width", "head", "cd", "g", "out"], 25, 15),
+            (weir::rectangular_weir_head, rm_fluidchannel_rectangular_weir_head, rm_fluidchannel_rectangular_weir_head_f32, numbers, [0, 1, 2, 3], ["width", "discharge", "cd", "g", "out"], 23, 15),
+            (uniform::manning_discharge, rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, section, [0, 1, 2, 3], ["section", "depth", "n", "slope", "k", "out"], 131, 26),
+            (uniform::chezy_discharge, rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, section, [0, 1, 2], ["section", "depth", "c", "slope", "out"], 127, 22),
+            (uniform::critical_slope, rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, section, [0, 1, 2, 3], ["section", "discharge", "n", "k", "g", "out"], 55, 27),
+            (normal::normal_depth, rm_fluidchannel_normal_depth, rm_fluidchannel_normal_depth_f32, section, [0, 1, 2, 3], ["section", "discharge", "n", "slope", "k", "out"], 83, 34),
+            (normal::chezy_normal_depth, rm_fluidchannel_chezy_normal_depth, rm_fluidchannel_chezy_normal_depth_f32, section, [0, 1, 2], ["section", "discharge", "c", "slope", "out"], 79, 30),
+            (gvf::friction_slope, rm_fluidchannel_friction_slope, rm_fluidchannel_friction_slope_f32, section, [0, 1, 2, 3], ["section", "depth", "discharge", "n", "k", "out"], 88, 26),
+            (gvf::gvf_slope, rm_fluidchannel_gvf_slope, rm_fluidchannel_gvf_slope_f32, section, [0, 1, 2, 3, 4, 5], ["section", "depth", "discharge", "n", "slope", "k", "g", "out"], 157, 33),
+            (gvf::direct_step_length, rm_fluidchannel_direct_step_length, rm_fluidchannel_direct_step_length_f32, steps, [0, 1, 2, 3, 4], ["section", "reach", "depth_start", "depth_end", "steps", "out"], 123, 39),
+            (step::standard_step_depth, rm_fluidchannel_standard_step_depth, rm_fluidchannel_standard_step_depth_f32, reach, [0, 1, 2, 3, 4, 5, 6], ["section", "reach", "depth", "dx", "out"], 121, 60),
+            (culvert::culvert_full_flow_loss, rm_fluidchannel_culvert_full_flow_loss, rm_fluidchannel_culvert_full_flow_loss_f32, culvert, [0, 4, 5], ["culvert", "discharge", "k", "g", "out"], 48, 24),
+            (culvert::culvert_outlet_control_headwater, rm_fluidchannel_culvert_outlet_control_headwater, rm_fluidchannel_culvert_outlet_control_headwater_f32, culvert, [0, 4, 5, 6, 7], ["culvert", "discharge", "k", "g", "outlet_depth", "slope", "out"], 78, 30),
         } };
     }
     macro_rules! dispatch {
-        ($name:ident, $t:ty, $precision:ident; $(($module:ident::$core:ident, $d:ident, $s:ident, $shape:ident, [$($i:literal),*], $n:literal, $e:literal)),* $(,)?) => {
+        ($name:ident, $t:ty, $precision:ident; $(($module:ident::$core:ident, $d:ident, $s:ident, $shape:ident, [$($i:literal),*], $params:tt, $n:literal, $e:literal)),* $(,)?) => {
             fn $name(r: &Row<'_, $t>, run: bool) -> (Option<Result<$t, Error>>, Outcome) {
                 let mut out = <$t as Float>::from_f64(MARKER);
                 match r.function {
@@ -287,8 +328,14 @@ mod tests {
         };
     }
     macro_rules! counts {
-        (; $(($module:ident::$core:ident, $d:ident, $s:ident, $shape:ident, $args:tt, $n:literal, $e:literal)),* $(,)?) => {
+        (; $(($module:ident::$core:ident, $d:ident, $s:ident, $shape:ident, $args:tt, [$($param:literal),*], $n:literal, $e:literal)),* $(,)?) => {
             const COUNTS: &[(&str, usize, usize)] = &[$((stringify!($core), $n, $e)),*];
+            fn parameters(function: &str) -> &'static [&'static str] {
+                match function {
+                    $(stringify!($core) => &[$($param),*],)*
+                    _ => panic!("uncovered function {function}"),
+                }
+            }
         };
     }
     table!(dispatch, call64, f64, double);
@@ -310,14 +357,20 @@ mod tests {
             count.0 += 1;
             count.1 += usize::from(row.error != "-");
             let (result, actual) = call(row, true);
-            let (code, bits, label) = match result.unwrap() {
-                Ok(value) => (0, value.bits(), "-".to_string()),
+            let (code, bits, label, detail) = match result.unwrap() {
+                Ok(value) => (0, value.bits(), "-".to_string(), ZERO_DETAIL),
                 Err(e) => {
                     let (code, label) = expected_error(row.function, &e);
-                    (code, T::from_f64(MARKER).bits(), label)
+                    let detail = fault_of(&e, parameters(row.function)).detail();
+                    assert_eq!(actual.detail.code, actual.code, "{file} {row:?}");
+                    assert_eq!(actual.detail.set, 0, "{file} {row:?}");
+                    let field = row.error.split_once(':').map_or("", |(_, name)| name);
+                    assert_eq!(detail_text(&actual.detail.field), field, "{file} {row:?}");
+                    let _ = detail_text(&actual.detail.reason);
+                    (code, T::from_f64(MARKER).bits(), label, detail)
                 }
             };
-            let expected = Outcome { code, bits };
+            let expected = Outcome { code, bits, detail };
             if row.function == "standard_step_depth" && row.error == "OutOfRange:dx" {
                 dx += 1;
                 assert_eq!(expected.code, 1026);
