@@ -7,3 +7,5 @@ Replay tests failed on all ten missing APIs, as required. Implemented the ten fu
 - 2026-12-02T19:21:26Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-1d9dc9ba4d58456d95f66e3c25fd88ba.md, go/energy.go, go/energy_test.go, go/jump.go, go/jump_test.go, go/normal.go, go/normal_test.go.
 All 693 main-fixture and 85 energy-curve rows pass for both float types. Added all Rust property-test ports, including same-input precision checks and input error ordering.
 The six Go files total 712 lines, below the 800-line waiver; no property-test ports omitted. Focused race tests, Go lint, and the project gate are running.
+Focused race tests pass, including all property ports. Go lint reports zero issues; the gate has passed fixture integrity and lint checks and is running Rust tests.
+Verified diff against dependency head: only six new Go files plus the launcher-required worker notes. Rust tests pass in standard mode; no_std tests are progressing.
