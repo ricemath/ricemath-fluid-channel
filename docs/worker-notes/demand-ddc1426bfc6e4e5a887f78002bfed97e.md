@@ -1,0 +1,3 @@
+Inspect the existing cgo row and reduce its counted additions to the 400-line post-check budget.
+Preserve wrappers, fixture agreement, error isolation and benchmark coverage.
+Run focused Go checks and the declared project gate; record results here.
