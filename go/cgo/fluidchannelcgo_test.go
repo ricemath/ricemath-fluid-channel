@@ -65,17 +65,15 @@ func must[V any](v V, err error) V {
 	}
 	return v
 }
-func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
 func table(file string) *fixture.Table {
 	return must(fixture.Read("../../tests/fixtures/values" + file + ".tsv"))
 }
 
 func rowArgs[T fc.Float](tab *fixture.Table, row []string) []T {
 	a := make([]T, 0, 8)
-	for _, col := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
-		if v := row[tab.Col(col)]; v != "-" {
-			a = append(a, T(number(v)))
-		}
+	for _, v := range row[tab.Col("a1") : tab.Col("a8")+1] {
+		a = append(a, T(number(v)))
 	}
 	return a
 }
@@ -122,25 +120,6 @@ func call[T fc.Float](f any, args []reflect.Value) (T, error) {
 	return out[0].Interface().(T), err
 }
 
-func errorID(err error) string {
-	var invalid *fc.InvalidInputError
-	var bounds *fc.OutOfRangeError
-	switch {
-	case err == nil:
-		return "-"
-	case errors.As(err, &invalid):
-		return "InvalidInput:" + invalid.Name
-	case errors.As(err, &bounds):
-		return "OutOfRange:" + bounds.Name
-	case errors.Is(err, fc.ErrNoValue):
-		return "NoValue"
-	case errors.Is(err, fc.ErrNoConvergence):
-		return "NoConvergence"
-	default:
-		return err.Error()
-	}
-}
-
 // Given all wrapped fixture rows, when both implementations run, then oracle bounds, agreement and error types and fields match.
 func TestAgreement(t *testing.T) {
 	agreement[float64](t, "", math.Nextafter(1, 2)-1)
@@ -164,7 +143,7 @@ func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 			args := fixtureArgs(goFn, field("variant"), rowArgs[T](tab, row))
 			y, ge := call[T](goFn, args)
 			z, ce := call[T](cFn, args)
-			if errorID(ge) != field("error") || errorID(ce) != field("error") {
+			if !reflect.DeepEqual(ge, ce) || (ge == nil) != (field("error") == "-") {
 				t.Errorf("%s%s row %d: go=%v cgo=%v want=%s", p.name, suffix, rows, ge, ce, field("error"))
 				continue
 			}
@@ -192,15 +171,16 @@ func TestConcurrentCalls(t *testing.T) {
 			defer wg.Done()
 			for range 100 {
 				width, depth := float64(id+1), float64(id+2)
-				if id%2 == 0 {
-					width = -width
-				} else if id%3 == 0 {
-					depth = -depth
-				}
+				width *= []float64{-1, 1, -1, 1, -1, 1, -1, 1}[id]
+				depth *= []float64{1, 1, 1, -1, 1, 1, 1, 1}[id]
 				s := fc.NewSectionRectangular(width)
 				want, we := fc.FlowArea(s, depth)
 				got, ge := FlowArea(s, depth)
-				check(t, got == want && errorID(ge) == errorID(we), id, got, ge, want, we)
+				check(t, got == want && reflect.DeepEqual(ge, we), id, got, ge, want, we)
+				if ge != nil {
+					var a, b *fc.InvalidInputError
+					check(t, errors.As(ge, &a) && errors.As(we, &b) && a.Name == b.Name, ge, we)
+				}
 			}
 		}()
 	}
