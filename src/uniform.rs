@@ -192,3 +192,123 @@ pub fn critical_slope<T: Float>(
     let u = n * discharge / (k * geo.area * (c * c));
     value(u * u)
 }
+/// Manning roughness `n = k A R^(2/3) sqrt(S) / Q` from a measured discharge.
+///
+/// # Usage
+///
+/// Supply a positive measured `discharge`, positive bed `slope` and positive unit factor
+/// `k` (1 for SI, 1.486 for US customary units). Use consistent length and time units.
+/// Section dimensions and depth follow [`manning_discharge`]; all inputs must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid section dimensions or depth, or nonpositive or
+/// nonfinite discharge, slope or k. Geometry is checked first, then arguments in order.
+/// [`Error::NoValue`] if the result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::{Section, uniform::{manning_discharge, manning_roughness}};
+/// let s = Section::Rectangular { width: 3.0_f64 };
+/// let q = manning_discharge(s, 0.5, 0.013, 0.001, 1.0).unwrap();
+/// let n = manning_roughness(s, 0.5, q, 0.001, 1.0).unwrap();
+/// assert!((n - 0.013).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`manning_discharge`], [`chezy_coefficient`].
+pub fn manning_roughness<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    slope: T,
+    k: T,
+) -> Result<T, Error> {
+    let geo = geometry(section, depth)?;
+    check_positive("discharge", discharge)?;
+    check_positive("slope", slope)?;
+    check_positive("k", k)?;
+    let c = (geo.area / geo.perimeter).cbrt();
+    value(k * geo.area * (c * c) * slope.sqrt() / discharge)
+}
+
+/// Chezy coefficient `C = Q / (A sqrt(R S))` from a measured discharge.
+///
+/// # Usage
+///
+/// Supply positive discharge and bed slope in consistent units. Section dimensions and
+/// depth follow [`chezy_discharge`]; all inputs must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid section dimensions or depth, or nonpositive or
+/// nonfinite discharge or slope. Geometry is checked first, then discharge and slope.
+/// [`Error::NoValue`] if the result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::{Section, uniform::{chezy_discharge, chezy_coefficient}};
+/// let s = Section::Rectangular { width: 3.0_f64 };
+/// let q = chezy_discharge(s, 0.5, 50.0, 0.001).unwrap();
+/// let c = chezy_coefficient(s, 0.5, q, 0.001).unwrap();
+/// assert!((c - 50.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`chezy_discharge`], [`manning_roughness`].
+pub fn chezy_coefficient<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    slope: T,
+) -> Result<T, Error> {
+    let geo = geometry(section, depth)?;
+    check_positive("discharge", discharge)?;
+    check_positive("slope", slope)?;
+    value(discharge / (geo.area * (geo.area / geo.perimeter * slope).sqrt()))
+}
+
+/// Mean boundary shear stress `tau = density * g * R * slope` in uniform flow.
+///
+/// # Usage
+///
+/// Supply nonnegative bed slope, positive mass density and positive gravitational
+/// acceleration in consistent units (SI gives stress in pascals). Zero slope gives zero
+/// stress. Section dimensions and depth follow [`manning_discharge`]; all inputs are finite.
+/// This is a mean over the wetted perimeter, rather than a local bed stress.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid section dimensions or depth, negative or nonfinite
+/// slope, or nonpositive or nonfinite density or g. Geometry is checked first, then the
+/// remaining arguments in order. [`Error::NoValue`] if the result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::{Section, uniform::mean_boundary_shear_stress};
+/// let s = Section::Rectangular { width: 4.0_f64 };
+/// let tau = mean_boundary_shear_stress(s, 2.0, 0.001, 1000.0, 9.81).unwrap();
+/// assert!((tau - 9.81).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`crate::hydraulic_radius`], [`manning_discharge`], [`chezy_discharge`].
+pub fn mean_boundary_shear_stress<T: Float>(
+    section: Section<T>,
+    depth: T,
+    slope: T,
+    density: T,
+    g: T,
+) -> Result<T, Error> {
+    let geo = geometry(section, depth)?;
+    check_non_negative("slope", slope)?;
+    check_positive("density", density)?;
+    check_positive("g", g)?;
+    value(density * g * (geo.area / geo.perimeter) * slope)
+}
