@@ -15,17 +15,29 @@ int main(void)
     float out_f32 = 0;
     int32_t code;
 
-    if (rm_fluidchannel_flow_area(&trap, 1, &out, NULL) != 0) return 1;
+    if (rm_fluidchannel_flow_area(&trap, 1, &out, NULL) != 0) {
+        return 1;
+    }
     printf("flow_area: %.15g\n", out);
-    if (rm_fluidchannel_critical_depth(&critical, 8, 8, &out, NULL) != 0) return 1;
+    if (rm_fluidchannel_critical_depth(&critical, 8, 8, &out, NULL) != 0) {
+        return 1;
+    }
     printf("critical_depth: %.15g\n", out);
-    if (rm_fluidchannel_normal_depth(&rectangle, 1, 0.013, 0.001, 1, &out, NULL) != 0) return 1;
+    if (rm_fluidchannel_normal_depth(&rectangle, 1, 0.013, 0.001, 1, &out, NULL) != 0) {
+        return 1;
+    }
     printf("normal_depth: %.15g\n", out);
-    if (rm_fluidchannel_standard_step_depth(&rectangle, &reach, 1, 10, &out, NULL) != 0) return 1;
+    if (rm_fluidchannel_standard_step_depth(&rectangle, &reach, 1, 10, &out, NULL) != 0) {
+        return 1;
+    }
     printf("standard_step_depth: %.15g\n", out);
-    if (rm_fluidchannel_culvert_full_flow_loss(&culvert, 2, 1, 9.81, &out, NULL) != 0) return 1;
+    if (rm_fluidchannel_culvert_full_flow_loss(&culvert, 2, 1, 9.81, &out, NULL) != 0) {
+        return 1;
+    }
     printf("culvert_full_flow_loss: %.15g\n", out);
-    if (rm_fluidchannel_flow_area_f32(&trap_f32, 1, &out_f32, NULL) != 0) return 1;
+    if (rm_fluidchannel_flow_area_f32(&trap_f32, 1, &out_f32, NULL) != 0) {
+        return 1;
+    }
     printf("flow_area_f32: %.6g\n", (double)out_f32);
     code = rm_fluidchannel_standard_step_depth(&rectangle, &reach, 1, -10, &out, &d);
     printf("standard_step_depth error: code=%" PRId32 " kind=%" PRId32 " %s position=%" PRId32 " field=%s\n",
