@@ -1,7 +1,7 @@
-// Abs and comparisons are exact; sqrt is correctly rounded, including float32.
-// Other math wrappers differ from Rust libm; float32 uses float64 then rounds within fixture tolerances.
 package fluidchannel
 
+// Abs and comparisons are exact; sqrt is correctly rounded, including float32.
+// Other math wrappers differ from Rust libm; float32 uses float64 then rounds within fixture tolerances.
 import "math"
 
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }

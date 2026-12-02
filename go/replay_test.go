@@ -156,7 +156,7 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 			y, e := culvertCall[float64](0)(v, a)
 			return y * (1 + 1e-6), e
 		})
-		require(t, strings.HasPrefix(r.message, "failed rows") && (name != "absent" || strings.Contains(r.message, "no rows")), "replay guard", r.message)
+		require(t, strings.HasPrefix(r.message, "failed rows") && strings.Contains(r.message, choose(name == "absent", "no rows", "route O")), "replay guard", r.message)
 	}
 	nan := math.NaN()
 	_, ok := opt("-")
