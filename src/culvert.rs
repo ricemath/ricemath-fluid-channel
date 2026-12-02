@@ -207,7 +207,7 @@ fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid culvert, loss, `k`, then `g` (positive, finite).
+/// [`Error::InvalidInput`] for invalid culvert, negative/nonfinite loss, or nonpositive/nonfinite `k`, `g`.
 /// [`Error::NoValue`] if the computed discharge is nonfinite.
 ///
 /// # Examples
