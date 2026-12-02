@@ -1,7 +1,6 @@
 package fluidchannel
 
 import (
-	"fmt"
 	"math"
 	"testing"
 )
@@ -22,6 +21,14 @@ func culvertReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, file, name, func(v string, a []T) (T, error) {
 			q, e := culvertCall[T](i)(v, a)
+			if is32[T]() && i < 2 && e == nil {
+				wide := make([]float64, len(a))
+				for j, x := range a {
+					wide[j] = float64(x)
+				}
+				z := must(culvertCall[float64](i)(v, wide))
+				require(t, within(math.Abs(float64(q)-z), 16*eps[T]()*math.Abs(z)), "f32/f64", v, a)
+			}
 			if i >= 2 && e == nil {
 				inverseProperties(t, v, a, i, q)
 			}
@@ -90,20 +97,6 @@ func TestCulvertProperties(t *testing.T) {
 	for _, c := range []Culvert[float64]{testPipe(NewBarrelBox(2.0, 0.0), 30), testPipe(NewBarrelBox(2.0, 1.5), -1)} {
 		_, e := CulvertFullFlowLoss(c, 1, 1, 9.80665)
 		require(t, isError("InvalidInput:rise", e) || isError("InvalidInput:length", e), e)
-	}
-}
-
-func TestCulvertF32AgreesWithF64(t *testing.T) {
-	for _, v := range []string{fmt.Sprintf("circ/%g", float64(float32(1.2))), "box/2/1.5"} {
-		a := []float32{1, 30, 0.013, 0.5, 1, 9.80665, 1, 0.01}
-		wide := make([]float64, len(a))
-		for j, x := range a {
-			wide[j] = float64(x)
-		}
-		for i := range 2 {
-			y, z := must(culvertCall[float32](i)(v, a)), must(culvertCall[float64](i)(v, wide))
-			require(t, within(math.Abs(float64(y)-z), 16*eps[float32]()*math.Abs(z)), y, z)
-		}
 	}
 }
 

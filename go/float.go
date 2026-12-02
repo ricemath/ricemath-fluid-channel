@@ -1,7 +1,6 @@
 package fluidchannel
 
 import (
-	"cmp"
 	"math"
 )
 
@@ -40,22 +39,18 @@ func asin[T Float](x T) T        { return T(math.Asin(float64(x))) }
 func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
 func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
 
-// inputError preserves the first failed predicate and its Rust reason.
-func inputError(n string, bad bool, reason string) error {
-	if bad {
-		return &InvalidInputError{n, reason}
+func checkFinite[T Float](n string, x T) error      { return checkInput(n, x, 0) }
+func checkNonNegative[T Float](n string, x T) error { return checkInput(n, x, 1) }
+func checkPositive[T Float](n string, x T) error    { return checkInput(n, x, 2) }
+
+// checkInput preserves the finite, nonnegative, positive predicate order and reasons.
+func checkInput[T Float](n string, x T, level int) error {
+	for i, bad := range [3]bool{!isFinite(x), x < 0, x == 0} {
+		if i <= level && bad {
+			return &InvalidInputError{n, [3]string{"must be finite", "must be at least 0", "must be greater than 0"}[i]}
+		}
 	}
 	return nil
-}
-
-func checkFinite[T Float](n string, x T) error { return inputError(n, !isFinite(x), "must be finite") }
-
-func checkNonNegative[T Float](n string, x T) error {
-	return cmp.Or(checkFinite(n, x), inputError(n, x < 0, "must be at least 0"))
-}
-
-func checkPositive[T Float](n string, x T) error {
-	return cmp.Or(checkNonNegative(n, x), inputError(n, x == 0, "must be greater than 0"))
 }
 
 func value[T Float](x T) (T, error) {
