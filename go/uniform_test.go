@@ -18,16 +18,16 @@ func uniformWeirReplay[T Float](t *testing.T) {
 		name, data          string
 		rows, errors, xrows int
 	}{
-		{"manning_discharge", "", 131, 26, 0},
-		{"chezy_discharge", "", 127, 22, 0},
-		{"critical_slope", "", 55, 27, 0},
+		{"manning_discharge", "", 131, 26, 105},
+		{"chezy_discharge", "", 127, 22, 105},
+		{"critical_slope", "", 55, 27, 28},
 		{"manning_roughness", "uniform_inverse", 37, 29, 8},
 		{"chezy_coefficient", "uniform_inverse", 33, 25, 8},
 		{"mean_boundary_shear_stress", "uniform_inverse", 37, 28, 9},
-		{"rectangular_weir_discharge", "", 25, 15, 0},
-		{"v_notch_weir_discharge", "", 32, 16, 0},
-		{"broad_crested_weir_discharge", "", 25, 15, 0},
-		{"rectangular_weir_head", "", 23, 15, 0},
+		{"rectangular_weir_discharge", "", 25, 15, 10},
+		{"v_notch_weir_discharge", "", 32, 16, 16},
+		{"broad_crested_weir_discharge", "", 25, 15, 10},
+		{"rectangular_weir_head", "", 23, 15, 8},
 		{"trapezoidal_weir_discharge", "weir_heads", 11, 3, 8},
 		{"trapezoidal_weir_head", "weir_heads", 11, 3, 8},
 		{"v_notch_weir_head", "weir_heads", 11, 3, 8},
