@@ -140,11 +140,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoFunctions()
 	seen := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
-	for _, module := range []string{"critical", "culvert", "energy", "gvf", "jump", "normal", "section", "step", "uniform", "weir"} {
-		source, err := os.ReadFile("../src/" + module + ".rs")
-		if err != nil {
-			t.Fatal(err)
-		}
+	sources := [][]byte{
+		must(os.ReadFile("../src/critical.rs")),
+		must(os.ReadFile("../src/culvert.rs")),
+		must(os.ReadFile("../src/energy.rs")),
+		must(os.ReadFile("../src/gvf.rs")),
+		must(os.ReadFile("../src/jump.rs")),
+		must(os.ReadFile("../src/normal.rs")),
+		must(os.ReadFile("../src/section.rs")),
+		must(os.ReadFile("../src/step.rs")),
+		must(os.ReadFile("../src/uniform.rs")),
+		must(os.ReadFile("../src/weir.rs")),
+	}
+	for _, source := range sources {
 		sourceText, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(sourceText, -1) {
 			name := match[1]
