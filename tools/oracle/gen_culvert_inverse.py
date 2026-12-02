@@ -121,7 +121,7 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
               "# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o); scale=abs(o).",
               "# C8: k is a power of two >=4*max mirror error/(eps scale), floor 16.",
               "# Zero-flow headwaters use an exact fall split; other heads round upward."]
-    path.write_text("\n".join([*header, "\t".join(COLUMNS),
+    path.write_text("\n".join(["; ".join(header), "\t".join(COLUMNS),
                                *("\t".join(row) for row in rows)]) + "\n", encoding="utf-8")
 
 

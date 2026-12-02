@@ -1,8 +1,4 @@
-# tools/oracle/gen_culvert_inverse.py 1.0; 2026-12-01; precision 100 digits
-# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o); scale=abs(o).
-# C8: k is a power of two >=4*max mirror error/(eps scale), floor 16.
-# Zero-flow headwaters use an exact fall split; other heads round upward.
+# tools/oracle/gen_culvert_inverse.py 1.0; 2026-12-01; precision 100 digits; # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; # O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o); scale=abs(o).; # C8: k is a power of two >=4*max mirror error/(eps scale), floor 16.; # Zero-flow headwaters use an exact fall split; other heads round upward.
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	o_dec	scale	k	x	mono
 culvert_full_flow_discharge	circ/1.2000000476837158	0.0	30.0	0.013000000268220901	0.5	1.0	9.806650161743164	-	-	-	0.0	0.0	0.0	16	0.0	up
 culvert_full_flow_discharge	circ/1.2000000476837158	0.009999999776482582	30.0	0.013000000268220901	0.5	1.0	9.806650161743164	-	-	-	0.35460166580094726	0.3546016658009472828804563014023791730739662849978455483415007345961865008980383277247050865224053005	0.35460166580094726	16	0.35460166580094726	up

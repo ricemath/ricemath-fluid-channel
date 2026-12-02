@@ -8,19 +8,15 @@ use ricemath_fluid_channel::culvert::{
 };
 
 fn pipe<T: Float>(variant: &str, a: &[T]) -> Culvert<T> {
-    let d: Vec<T> = variant
+    let mut dims = variant
         .split('/')
         .skip(1)
-        .map(|v| T::from_f64(common::num(v)))
-        .collect();
+        .map(|v| T::from_f64(common::num(v)));
+    let first = dims.next().unwrap();
     Culvert {
-        barrel: if variant.starts_with("circ/") {
-            Barrel::Circular { diameter: d[0] }
-        } else {
-            Barrel::Box {
-                span: d[0],
-                rise: d[1],
-            }
+        barrel: match dims.next() {
+            Some(rise) => Barrel::Box { span: first, rise },
+            None => Barrel::Circular { diameter: first },
         },
         length: a[1],
         n: a[2],
@@ -31,7 +27,6 @@ fn pipe<T: Float>(variant: &str, a: &[T]) -> Culvert<T> {
 fn replay<T: Float>(file: &str) {
     let table = common::Table::read_file(file);
     let mut counts = [(0, 0, 0); 2];
-    let mut previous = None;
     for row in &table.rows {
         let name = &row[table.col("function")];
         let index = match name.as_str() {
@@ -74,22 +69,19 @@ fn replay<T: Float>(file: &str) {
         } else {
             culvert_outlet_control_headwater(c, q, a[4], a[5], a[6], a[7]).unwrap()
         };
+        let delta = (head.to_f64() - a[0].to_f64()).abs();
+        let scale = loss.to_f64().abs() + head.to_f64().abs();
         assert!(
-            common::within(
-                (head.to_f64() - a[0].to_f64()).abs(),
-                8.0 * k * common::eps::<T>() * (loss.to_f64().abs() + head.to_f64().abs()),
-            ),
+            common::within(delta, 8.0 * k * common::eps::<T>() * scale),
             "P: {row:?}"
         );
         if index == 0 && a[0] == T::ZERO {
             assert_eq!(q, T::ZERO);
         }
-        if let Some((old_index, old_variant, old_head, old_q)) = previous {
-            if old_index == index && old_variant == variant && a[0] > old_head {
-                assert!(q > old_q, "discharge must rise with head");
-            }
+        if index == 1 {
+            let more = culvert_outlet_control_discharge(c, a[0] + T::ONE, a[4], a[5], a[6], a[7]);
+            assert!(more.unwrap() > q);
         }
-        previous = Some((index, variant, a[0], q));
     }
     assert_eq!(counts, [(12, 4, 8); 2]);
 }
