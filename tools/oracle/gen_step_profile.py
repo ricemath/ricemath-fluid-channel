@@ -12,6 +12,7 @@ scale: the scale of each step carried through the later steps by dy_j / dy_(j-1)
 """
 
 import argparse
+import importlib
 import pathlib
 import sys
 
@@ -24,7 +25,7 @@ OUT = HERE.parent.parent / "tests" / "data"
 VERSION = "1.0"
 K_SOLVER = 64
 sys.path.insert(0, str(HERE))  # python -I does not add the script folder
-import gen_fixtures as G
+G = importlib.import_module("gen_fixtures")
 
 F = G.F
 
@@ -63,19 +64,14 @@ def x_chain(v: str, a: list[float], h: float, m: int) -> float | None:
     q, n, s0, k, g = a[:5]
     kind, d, _ = F.split(v)
     gx = F.geometry_x
-    sf = lambda z: (
-        (
-            n
-            * q
-            / (
-                k
-                * gx("flow_area", v, z)
-                * (gx("flow_area", v, z) / gx("wetted_perimeter", v, z)) ** (2 / 3)
-            )
-        )
-        ** 2
-    )
-    head = lambda z: z + q * q / (2 * g * gx("flow_area", v, z) ** 2)
+
+    def eb(z: float) -> tuple[float, float]:
+        """Return the specific head and the friction slope at depth z."""
+        ar, p = gx("flow_area", v, z), gx("wetted_perimeter", v, z)
+        return z + q * q / (2 * g * ar * ar), (
+            n * q / (k * ar * (ar / p) ** (2 / 3))
+        ) ** 2
+
     top = d[0] * (1 - 1e-15) if kind == "circ" else 1e3
     low = d[0] * 1e-12 if kind == "circ" else 1e-9
     eps = 4 * np.finfo(float).eps
@@ -97,10 +93,10 @@ def x_chain(v: str, a: list[float], h: float, m: int) -> float | None:
         )
         lo, hi = (yc, top) if h > 0 else (low, yc)
         for _ in range(m):
-            rhs = head(y) + h * sf(y) / 2 - s0 * h
+            rhs = eb(y)[0] + h * eb(y)[1] / 2 - s0 * h
             y = float(
                 optimize.brentq(
-                    lambda z, r=rhs: head(z) - h * sf(z) / 2 - r,
+                    lambda z, r=rhs: eb(z)[0] - h * eb(z)[1] / 2 - r,
                     lo,
                     hi,
                     xtol=1e-300,
