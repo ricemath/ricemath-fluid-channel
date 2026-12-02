@@ -34,6 +34,7 @@
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
+use crate::solve::{Grow, solve_monotone};
 
 /// The discharge `Q = cd (2/3) sqrt(2 g) b H^(3/2)` of a sharp-crested rectangular weir.
 ///
@@ -217,4 +218,108 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
     let u = discharge * T::from_f64(3.0) / (cd * T::TWO * width * (g + g).sqrt());
     let c = u.cbrt();
     value(c * c)
+}
+
+/// Discharge `Q = cd sqrt(2g) H^(3/2) (2b/3 + 8zH/15)` over a trapezoidal notch.
+/// # Usage
+/// Consistent units: width/head are lengths, g is length/time², discharge is volume/time.
+/// `side_slope` is horizontal/vertical per side; zero gives a rectangular weir.
+/// Inputs are finite: width, caller coefficient `cd`, and `g` positive; slope and head nonnegative.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid inputs in argument order; [`Error::NoValue`] for overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_fluid_channel::weir::trapezoidal_weir_discharge(2.0_f64, 1.0, 0.5, 0.62, 9.81).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`trapezoidal_weir_head`] and [`rectangular_weir_discharge`].
+pub fn trapezoidal_weir_discharge<T: Float>(
+    width: T,
+    side_slope: T,
+    head: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("width", width)?;
+    check_non_negative("side_slope", side_slope)?;
+    check_non_negative("head", head)?;
+    check_positive("cd", cd)?;
+    check_positive("g", g)?;
+    value(
+        cd * (g + g).sqrt()
+            * (head * head.sqrt())
+            * (T::TWO / T::from_f64(3.0) * width
+                + T::from_f64(8.0) / T::from_f64(15.0) * side_slope * head),
+    )
+}
+/// Head above a sharp-crested trapezoidal crest for a given discharge.
+/// # Usage
+/// Domains/units match [`trapezoidal_weir_discharge`]; discharge is volume/time; returns length.
+/// Zero discharge gives zero. The rectangular upper bound grows downwards to bracket the root.
+/// # Errors
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for arithmetic/bracketing failure;
+/// [`Error::NoConvergence`] if refinement exhausts the solver limit.
+/// # Examples
+/// ```
+/// assert!(ricemath_fluid_channel::weir::trapezoidal_weir_head(2.0_f64, 1.0, 1.0, 0.62, 9.81).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
+pub fn trapezoidal_weir_head<T: Float>(
+    width: T,
+    side_slope: T,
+    discharge: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("width", width)?;
+    check_non_negative("side_slope", side_slope)?;
+    check_non_negative("discharge", discharge)?;
+    check_positive("cd", cd)?;
+    check_positive("g", g)?;
+    if discharge == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    // Round the mathematical upper bound outwards before downward bracketing.
+    let h0 =
+        rectangular_weir_head(width, discharge, cd, g)? * (T::ONE + T::from_f64(4.0) * T::EPSILON);
+    solve_monotone(
+        |h| trapezoidal_weir_discharge(width, side_slope, h, cd, g),
+        h0 * T::HALF,
+        h0,
+        Grow::Down,
+        discharge,
+    )
+}
+/// Head above a sharp-crested V-notch vertex for a given discharge.
+/// # Usage
+/// Full `angle` is finite radians in (0, pi); discharge is finite nonnegative volume/time.
+/// Caller `cd` and `g` are finite positive inputs. Returns length; zero discharge gives zero.
+/// # Errors
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for a nonfinite computed head.
+/// # Examples
+/// ```
+/// assert!(ricemath_fluid_channel::weir::v_notch_weir_head(1.0_f64, 1.0, 0.62, 9.81).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
+pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
+    if !angle.is_finite() {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite",
+        });
+    }
+    if angle <= T::ZERO || angle >= T::PI {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be greater than 0 and less than pi",
+        });
+    }
+    check_non_negative("discharge", discharge)?;
+    check_positive("cd", cd)?;
+    check_positive("g", g)?;
+    let u = T::from_f64(15.0) * discharge
+        / (T::from_f64(8.0) * cd * (angle * T::HALF).tan() * (g + g).sqrt());
+    value(u.powf(T::from_f64(0.4)))
 }
