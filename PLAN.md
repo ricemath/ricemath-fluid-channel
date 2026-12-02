@@ -116,6 +116,8 @@ exception (`src/float.rs`: the `f64` to `f32` cast of `from_f64`) and an empty r
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for 27 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+
 Each function row edits only its own module file and spec file and creates its own test file, so the
 eight rows without a dependency run in parallel on disjoint files.
 
@@ -127,5 +129,5 @@ eight rows without a dependency run in parallel on disjoint files.
 - No comparison with printed tables or measured data. Route X is numpy/scipy of the same textbook
   forms (a check of the method, not of an independent package).
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
-- No CI workflow file: adding one is an owner step. No C ABI, WebAssembly or other language binding.
+- No CI workflow file: adding one is an owner step. No WebAssembly or other language binding (the C library `capi/` came after the seed).
 - Speed is not measured.
