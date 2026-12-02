@@ -6,8 +6,7 @@ use ricemath_fluid_channel::{Error, Float, Section, critical, energy, jump, sect
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
     // The core functions return errors and do not panic; a static library is the last Rust
-    // artifact of a firmware image, so it must hold the handler; firmware links one Rust
-    // static library only.
+    // artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
     loop {
         core::hint::spin_loop();
     }
@@ -257,14 +256,12 @@ mod tests {
             mod $module {
                 use super::*;
                 type F = $t;
-                fn sections() -> [RmFluidchannelSection<F>; 4] {
-                    [
+                fn sections() -> [RmFluidchannelSection<F>; 4] { [
                         RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 },
                         RmFluidchannelSection { width: 0.0, bottom_width: 2.0, side_slope: 1.5, diameter: 0.0, kind: 1 },
                         RmFluidchannelSection { width: 0.0, bottom_width: 0.0, side_slope: 0.75, diameter: 0.0, kind: 2 },
                         RmFluidchannelSection { width: 0.0, bottom_width: 0.0, side_slope: 0.0, diameter: 1.2, kind: 3 },
-                    ]
-                }
+                ] }
                 #[test]
                 fn examples() {
                     let [r, z, ..] = sections();
