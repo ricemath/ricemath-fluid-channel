@@ -277,6 +277,16 @@ mod tests {
                     ]
                 }
                 #[test]
+                fn examples() {
+                    let [r, z, ..] = sections();
+                    assert_eq!(call!($area, &z, 1.0), (0, F::from_f64(3.5).to_bits()));
+                    let s = RmFluidchannelSection { width: 2.0, ..r };
+                    let (code, bits) = call!($critical, &s, 8.0, 8.0);
+                    assert_eq!(code, 0);
+                    let tolerance = if F::MANTISSA_DIGITS == 53 { 1e-14 } else { 1e-6 };
+                    assert!(Float::abs(F::from_bits(bits).to_f64() - 1.259_921_049_894_873) < tolerance);
+                }
+                #[test]
                 fn layout() {
                     let unit = core::mem::size_of::<F>();
                     assert_eq!((core::mem::size_of::<RmFluidchannelSection<F>>(), core::mem::offset_of!(RmFluidchannelSection<F>, bottom_width), core::mem::offset_of!(RmFluidchannelSection<F>, side_slope), core::mem::offset_of!(RmFluidchannelSection<F>, diameter), core::mem::offset_of!(RmFluidchannelSection<F>, kind)), (unit * 5, unit, unit * 2, unit * 3, unit * 4));
@@ -350,60 +360,30 @@ mod tests {
         RM_FLUIDCHANNEL_MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
         RM_FLUIDCHANNEL_CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
     }
-    #[test]
-    fn names_and_version() {
-        for (code, name) in (0..)
-            .zip([
-                "ok",
-                "invalid_input",
-                "out_of_range",
-                "no_value",
-                "no_convergence",
-                "null_pointer",
-                "panic",
-                "unknown_error",
-            ])
-            .chain([(773, "null_pointer"), (99, "unknown")])
-        {
-            // SAFETY: each name is a static NUL-terminated string.
-            let actual = unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) };
-            assert_eq!(actual.to_bytes(), name.as_bytes());
-        }
-        // SAFETY: version is a static NUL-terminated array.
-        let version = unsafe { CStr::from_ptr(rm_fluidchannel_version()) };
-        assert_eq!(
-            version.to_bytes(),
-            ricemath_fluid_channel::VERSION.as_bytes()
-        );
+    fn kind_name(code: i32) -> &'static CStr {
+        // SAFETY: every returned name is static and NUL-terminated.
+        unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) }
     }
-    #[test]
-    fn examples() {
-        type F = f64;
-        let s = RmFluidchannelSection {
-            width: 2.0,
-            bottom_width: 2.0,
-            side_slope: 1.5,
-            diameter: 0.0,
-            kind: 1,
-        };
-        assert_eq!(
-            call!(rm_fluidchannel_flow_area, &raw const s, 1.0),
-            (0, 3.5_f64.to_bits())
-        );
-        let s = RmFluidchannelSection { kind: 0, ..s };
-        let (code, bits) = call!(rm_fluidchannel_critical_depth, &raw const s, 8.0, 8.0);
-        assert_eq!(code, 0);
-        assert!(Float::abs(f64::from_bits(bits) - 1.259_921_049_894_873) < 1e-14);
+    cases! { names,
+        kind_name(0).to_bytes() => b"ok";
+        kind_name(1).to_bytes() => b"invalid_input";
+        kind_name(2).to_bytes() => b"out_of_range";
+        kind_name(3).to_bytes() => b"no_value";
+        kind_name(4).to_bytes() => b"no_convergence";
+        kind_name(5).to_bytes() => b"null_pointer";
+        kind_name(6).to_bytes() => b"panic";
+        kind_name(7).to_bytes() => b"unknown_error";
+        kind_name(773).to_bytes() => b"null_pointer";
+        kind_name(99).to_bytes() => b"unknown";
+    }
+    cases! { version,
+        {
+            // SAFETY: version is a static NUL-terminated array.
+            unsafe { CStr::from_ptr(rm_fluidchannel_version()) }.to_bytes()
+        } => ricemath_fluid_channel::VERSION.as_bytes();
     }
     #[cfg(feature = "std")]
-    #[test]
-    fn panic_is_a_code() {
-        assert_eq!(
-            finish(&[], || {
-                let _ = 1 / core::hint::black_box(0);
-                Ok(())
-            }),
-            6
-        );
+    cases! { panic_is_a_code,
+        finish(&[], || { let _ = 1 / core::hint::black_box(0); Ok(()) }) => 6;
     }
 }
