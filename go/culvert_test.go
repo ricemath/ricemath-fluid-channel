@@ -121,9 +121,9 @@ func TestCulvertF32AgreesWithF64(t *testing.T) {
 	}
 }
 
-func require(t *testing.T, ok bool, message string, values ...any) {
+func require(t *testing.T, ok bool, values ...any) {
 	t.Helper()
 	if !ok {
-		t.Fatal(message, values)
+		t.Fatal(values...)
 	}
 }
