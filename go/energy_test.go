@@ -59,3 +59,10 @@ func replaySection[T Float](t *testing.T, file, name string, call func(Section[T
 	t.Logf("%s %s: %+v", file, name, r)
 	return r.Rows
 }
+
+func TestMaxDischargeAtEnergyRectangleClosedForm(t *testing.T) {
+	for _, e := range []float64{0.1, 1, 7.5} {
+		q := must(MaxDischargeAtEnergy(NewSectionRectangular(3.0), e, 9.80665))
+		require(t, closeTo(q, 3*math.Sqrt(9.80665)*math.Pow(2*e/3, 1.5), 64), "rectangular maximum", e)
+	}
+}
