@@ -140,8 +140,8 @@ macro_rules! section {
                 not_null("section", section)?;
                 not_null("out", out)?;
                 // SAFETY: caller guarantees readable aligned storage; null was checked first.
-                let s = unsafe { section.read() };
-                let value = $module::$core(section_of(&s)?, $($arg),+)?;
+                let s = unsafe { &*section };
+                let value = $module::$core(section_of(s)?, $($arg),+)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked first.
                 unsafe { out.write(value) };
                 Ok(())
@@ -331,10 +331,7 @@ mod tests {
     suite! { single, f32, rm_fluidchannel_flow_area_f32, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_top_width_f32, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_froude_number_f32, rm_fluidchannel_critical_depth_f32, rm_fluidchannel_specific_energy_f32, rm_fluidchannel_alternate_depth_f32, rm_fluidchannel_specific_force_f32, rm_fluidchannel_sequent_depth_f32, rm_fluidchannel_jump_head_loss_f32, rm_fluidchannel_rectangular_weir_discharge_f32, rm_fluidchannel_v_notch_weir_discharge_f32, rm_fluidchannel_broad_crested_weir_discharge_f32, rm_fluidchannel_rectangular_weir_head_f32 }
     macro_rules! cases {
         ($name:ident, $body:block) => { #[test] fn $name() $body };
-        ($name:ident, $($actual:expr => $expected:expr);+ $(;)?) => {
-            #[test]
-            fn $name() { $(assert_eq!($actual, $expected);)+ }
-        };
+        ($name:ident, $($actual:expr => $expected:expr);+ $(;)?) => { #[test] fn $name() { $(assert_eq!($actual, $expected);)+ } };
     }
     cases! { error_codes,
         error_code(&Error::OutOfRange { name: "dx", reason: "r" }, &["section", "dx"]) => 514;
