@@ -9,16 +9,16 @@
 static unsigned checks = 0;
 static int failed = 0;
 
-static void check(int passed, const char *name)
+static void check(int passed, const char *function, const char *name)
 {
     ++checks;
     if (!passed) {
-        printf("FAIL: %s\n", name);
+        printf("FAIL: %s: %s\n", function, name);
         failed = 1;
     }
 }
 
-#define CHECK(expr) check((expr), #expr)
+#define CHECK(expr) check((expr), __func__, #expr)
 #define API_INNER(name, suffix) rm_fluidchannel_##name##suffix
 #define API(name, suffix) API_INNER(name, suffix)
 #define OFFSET(type, member, expected) CHECK(offsetof(type, member) == (expected))
