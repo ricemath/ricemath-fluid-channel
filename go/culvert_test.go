@@ -7,9 +7,6 @@ import (
 	"testing"
 )
 
-func testPipe[T Float](b Barrel[T], length T) Culvert[T] {
-	return Culvert[T]{b, length, fromF64[T](0.013), fromF64[T](0.5)}
-}
 func TestCulvertReplayF64(t *testing.T) { culvertReplay[float64](t) }
 func TestCulvertReplayF32(t *testing.T) { culvertReplay[float32](t) }
 func culvertReplay[T Float](t *testing.T) {
@@ -58,7 +55,7 @@ func inverseProperties[T Float](t *testing.T, v string, a []T, i int, q T, k flo
 func TestCulvertProperties(t *testing.T) {
 	for _, b := range []Barrel[float64]{NewBarrelCircular(1.2), NewBarrelBox(2.0, 1.5)} {
 		lossAt := func(l, q float64) float64 {
-			return must(CulvertFullFlowLoss(testPipe(b, l), q, 1, 9.80665))
+			return must(CulvertFullFlowLoss(Culvert[float64]{b, l, 0.013, 0.5}, q, 1, 9.80665))
 		}
 		for _, l := range []float64{0, 30, 100} {
 			require(t, lossAt(l, 0.5) < lossAt(l, 1) && lossAt(l, 1) < lossAt(l, 5), "discharge monotonicity")
@@ -69,13 +66,13 @@ func TestCulvertProperties(t *testing.T) {
 		area, _ := barrelGeometry(b)
 		want := 1.5 * (1 / area) * (1 / area) / (2 * 9.80665)
 		require(t, within(math.Abs(lossAt(0, 1)-want), 1e-14*want), "entrance and exit")
-		c := testPipe(b, 30)
+		c := Culvert[float64]{b, 30, 0.013, 0.5}
 		flat := must(CulvertOutletControlHeadwater(c, 1, 1, 9.80665, 1, 0))
 		sloped := must(CulvertOutletControlHeadwater(c, 1, 1, 9.80665, 1, 0.01))
 		require(t, within(math.Abs(flat-sloped-0.3), 1e-12), "slope")
 		require(t, math.Float64bits(lossAt(30, 0)) == 0, "zero discharge")
 	}
-	for _, c := range []Culvert[float64]{testPipe(NewBarrelBox(2.0, 0.0), 30), testPipe(NewBarrelBox(2.0, 1.5), -1)} {
+	for _, c := range []Culvert[float64]{{NewBarrelBox(2.0, 0.0), 30, 0.013, 0.5}, {NewBarrelBox(2.0, 1.5), -1, 0.013, 0.5}} {
 		_, e := CulvertFullFlowLoss(c, 1, 1, 9.80665)
 		require(t, isError("InvalidInput:rise", e) || isError("InvalidInput:length", e), e)
 	}
