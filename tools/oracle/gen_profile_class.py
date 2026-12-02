@@ -23,7 +23,9 @@ def roots(v, a, *, oracle):
     if oracle:
         return (F.critical_depth("o", v, q, g),
                 F.normal("o", "manning", v, q, n, s, k) if s > 0 else None)
-    yc = F.critical_x(v, q, g)
+    top = float(F.section(v)[1][0]) if v.startswith("circ") else 100.0
+    yc = brentq(lambda y: np.log(F.x_textbook_fr2(v, y, q, g)),
+                1e-8, top * (1 - 1e-12), xtol=1e-14)
     if s <= 0:
         return yc, None
     target = q * n / (k * np.sqrt(s))
