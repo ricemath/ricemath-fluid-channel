@@ -91,9 +91,8 @@ func finish(t replayTester, file string, failures []string) {
 	}
 }
 
-// replay checks every row: O <= k eps scale; X adds |x-o|; P allows
-// 2 max(current bound, previous bound) against monotonicity. No bound is widened.
-// Groups use variant and original a2..a8 text. Errors match kind and input name.
+// replay checks O <= k eps scale, X adding |x-o|, and P within 2 max(current, previous bound).
+// P groups use variant and original a2..a8 text; errors match kind and input name.
 func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error), visit ...func(string, []T, T, float64)) replayReport {
 	table, r := must(fixture.Read(file)), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
@@ -109,12 +108,13 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 			v, a := field("variant"), args[T](table, row)
 			got, e := f(v, a)
 			at := fmt.Sprintf("%s %s variant=%s args=%v got=%v error=%v", file, function, v, a, got, e)
-			if field("error") != "-" {
+			switch {
+			case field("error") != "-":
 				r.ErrorRows++
 				check(isError(field("error"), e), at+" expected "+field("error"))
-			} else if e != nil {
+			case e != nil:
 				failures = append(failures, at+" expected value")
-			} else {
+			default:
 				for _, observe := range visit {
 					observe(v, a, got, num(field("k")))
 				}
