@@ -1,0 +1,27 @@
+name: culvert_inverse
+module: culvert
+status: implemented
+row: FCHAN-CULVERT-DISCHARGE-AT-HEADWATER
+functions: [culvert_full_flow_discharge, culvert_outlet_control_discharge]
+signatures: |
+  pub fn culvert_full_flow_discharge<T: Float>(culvert: Culvert<T>, loss: T, k: T, g: T) -> Result<T, Error>
+  pub fn culvert_outlet_control_discharge<T: Float>(culvert: Culvert<T>, headwater: T, k: T, g: T, outlet_depth: T, slope: T) -> Result<T, Error>
+summary: "Full-barrel discharge at a loss or outlet-control headwater"
+fixture: ../data/culvert_inverse.tsv culvert_full_flow_discharge
+formula: "R = A/P; fric = 2 g n^2 L / (k^2 R^(4/3)); Q = A sqrt(2 g loss / (1 + ke + fric)); loss = HW - outlet_depth + L slope"
+range_note: "Culvert checked first, then signature order. Loss and outlet depth nonnegative; headwater and slope finite; k and g positive. Negative available loss or nonfinite result gives NoValue."
+citations:
+  - source: "Textbook full-barrel energy and Manning relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Closed form at 100 digits, checked against formulas.culvert forward within 1e-40; f32/f64 k eps scale bounds and named errors"
+    test: tests/culvert_inverse.rs
+  - route: X
+    what: "numpy float64 forward loss independently inverted with scipy brentq"
+    test: tests/culvert_inverse.rs
+  - route: P
+    what: "Forward loss and headwater round trips within 8 k eps (abs(loss) + abs(headwater)); zero loss gives zero; discharge increases with headwater"
+    test: tests/culvert_inverse.rs
+types: [f32, f64]
