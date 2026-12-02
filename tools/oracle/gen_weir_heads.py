@@ -1,15 +1,18 @@
 """Generate weir extension data; run with oracle Python -I and --date YYYY-MM-DD."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.integrate import quad
-from scipy.optimize import brentq
+
+# Scientific packages are required only in the dedicated oracle environment.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+quad = importlib.import_module("scipy.integrate").quad
+brentq = importlib.import_module("scipy.optimize").brentq
 
 NAMES = ["trapezoidal_weir_discharge", "trapezoidal_weir_head", "v_notch_weir_head"]
 COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
@@ -81,8 +84,8 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
             rows.append([name, "-", *map(repr, a), *["-"] * (8 - len(a)), "-",
                          repr(float(o)), mp.nstr(o, 100), repr(float(scale)), str(k), repr(x), "-"])
-        for index, bad in [(0, 0.0), (1, -1.0), (-1, float("nan"))]:
-            a = [angle, 1.0, 0.62, 9.80665] if kind == 2 else [2.0, 1.0, 1.0, 0.62, 9.80665]
+        for index, bad in ((0, 0.0), (1, -1.0), (-1, float("nan"))):
+            a = [math.pi / 2, 1.0, 0.62, 9.80665] if kind == 2 else [2.0, 1.0, 1.0, 0.62, 9.80665]
             a[index] = bad
             arg = (["angle", "discharge", "cd", "g"] if kind == 2 else
                    ["width", "side_slope", "head" if kind == 0 else "discharge", "cd", "g"])[index]
@@ -98,17 +101,12 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
                                *("\t".join(row) for row in rows)]) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Generate both precision files without calling the crate."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 100
     folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     folder.mkdir(parents=True, exist_ok=True)
-    for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        generate(dt, date, folder / f"weir_heads{suffix}.tsv")
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(100):
+        for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            generate(dt, date, folder / f"weir_heads{suffix}.tsv")
