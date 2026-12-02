@@ -9,3 +9,4 @@ Initial test compile failed on missing wrappers as expected. Implemented 54 wrap
 Focused lint found two test-helper issues (exhaustive enum switch and function length); split scalar adaptation and use a condition switch. Lint cache is read-only; use a writable temporary cache on subsequent checks.
 Race tests passed: all 2342 fixture rows per precision, including errors; successful equal-bit rows 1497 f64 and 1612 f32 (3109 total). Resolving the final staticcheck test-helper suggestion without lint exemptions; full gate started.
 Benchmarks completed: Go/cgo culvert 315.8/647.9 ns/op; Manning 181.0/487.6 ns/op. Added build, coverage, choice guidance and measured results to docs/go.md.
+Full gate passed Rust/C checks but stopped at staticcheck because its default cache is read-only. Re-run with writable cache environment; test helper now switches on reflect.Type to satisfy both exhaustive and style linters.
