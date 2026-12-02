@@ -56,10 +56,7 @@ func section[T Float](v string) (string, []T) {
 func steps(v string) uint32 {
 	_, s, _ := strings.Cut(v, "@")
 	n := must(strconv.ParseUint(s, 10, 32))
-	if n > math.MaxUint32 {
-		panic("steps overflow")
-	}
-	return uint32(n)
+	return uint32(n & math.MaxUint32)
 }
 
 func barrel[T Float](v string) Barrel[T] {
