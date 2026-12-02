@@ -47,7 +47,7 @@ func culvertCall[T Float](i int) func(string, []T) (T, error) {
 }
 
 func inverseProperties[T Float](t *testing.T, file, name string, i int) {
-	table := readTable(t, file)
+	table := readTable(file)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue
