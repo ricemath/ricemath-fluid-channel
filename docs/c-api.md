@@ -236,4 +236,11 @@ The gate compiles it with both libraries and compares each output with this bloc
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+flow_area: 3.5
+critical_depth: 1.25992104989487
+normal_depth: 0.328466887251547
+standard_step_depth: 0.990264274530057
+culvert_full_flow_loss: 0.318029201959759
+flow_area_f32: 3.5
+standard_step_depth error: code=1026 kind=2 out_of_range position=3 field=dx
 ```
