@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: energy_curve
+module: energy
+status: implemented
+row: ENERGY-MINIMUM-AND-DISCHARGE-AT-ENERGY
+functions: [minimum_specific_energy, energy_discharge, max_discharge_at_energy]
+signatures: |
+  pub fn minimum_specific_energy<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error>
+  pub fn energy_discharge<T: Float>(section: Section<T>, depth: T, energy: T, g: T) -> Result<T, Error>
+  pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -> Result<T, Error>
+summary: "the minimum specific energy, the discharge at a depth and an energy, and the largest discharge at an energy"
+fixture: ../data/energy_curve.tsv minimum_specific_energy
+formula: "Emin = yc + V^2 / (2 g) at the critical depth; Q = A sqrt(2 g (E - y)); the largest Q at E: A sqrt(g A / T) at the depth where y + A / (2 T) = E"
+range_note: "the section and depth as in section.yaml; discharge, energy and g finite and > 0; energy >= depth for energy_discharge (else InvalidInput energy)"
+citations:
+  - source: "The specific energy and the discharge diagram of open-channel flow as the hydraulics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits (routes O and S of the generator agree), energy_curve.tsv and its _f32 twin; the error rows (InvalidInput with its name)"
+    test: tests/energy_curve.rs
+  - route: X
+    what: "numpy float64 of the textbook form; scipy brentq for the largest discharge"
+    test: tests/energy_curve.rs
+  - route: P
+    what: "rectangle maximum b sqrt(g) (2E/3)^(3/2); minimum_specific_energy of the maximum discharge is E; energy_discharge at the root equals the maximum and is less 1% off it"
+    test: tests/energy_curve.rs
+types: [f32, f64]

@@ -38,9 +38,9 @@
 //! 5. The result goes through `crate::error::value`.
 
 use crate::critical::critical_depth;
-use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
-use crate::section::{Section, geometry};
+use crate::section::{Section, check_section, geometry};
 use crate::solve::{Grow, solve_monotone};
 
 /// The specific energy `E = depth + V^2 / (2 g)`, where `V = discharge / area`.
@@ -149,4 +149,159 @@ pub fn alternate_depth<T: Float>(
         solve_monotone(e, yc, yc * T::TWO, Grow::Up, e1)?
     };
     value(y)
+}
+
+/// The least specific energy of `section` at `discharge`: `E` at the critical depth.
+///
+/// # Usage
+///
+/// Use to find the energy below which the discharge cannot pass the section.
+/// Use consistent units: lengths in m, discharge in m^3/s, `g` in m/s^2; the result is in m.
+/// Inputs must be finite: `discharge > 0`, `g > 0`; the section must satisfy [`Section`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid section, or a nonfinite or nonpositive discharge or
+/// `g`. [`Error::NoValue`] if the critical depth or the result is not a finite value, or the
+/// critical depth solver fails (see [`critical_depth`]).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::Section;
+/// use ricemath_fluid_channel::energy::minimum_specific_energy;
+/// let s = Section::Rectangular { width: 1.0_f64 };
+/// // q = 2, g = 8: yc = (4 / 8)^(1/3), Emin = 1.5 yc.
+/// let e = minimum_specific_energy(s, 2.0, 8.0).unwrap();
+/// assert!((e - 1.5 * 0.5_f64.cbrt()).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// - [`specific_energy`]: energy at any depth.
+/// - [`max_discharge_at_energy`]: the inverse, the largest discharge at an energy.
+pub fn minimum_specific_energy<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    g: T,
+) -> Result<T, Error> {
+    check_section(section)?;
+    check_positive("discharge", discharge)?;
+    check_positive("g", g)?;
+    let yc = critical_depth(section, discharge, g)?;
+    let geo = geometry(section, yc)?;
+    let v = discharge / geo.area;
+    value(yc + v * v / (g + g))
+}
+
+/// The discharge that has specific energy `energy` at `depth`: `Q = A sqrt(2 g (E - y))`.
+///
+/// # Usage
+///
+/// Use to draw the discharge diagram: discharge against depth at a fixed energy.
+/// Use consistent units: lengths and energy in m, discharge in m^3/s, `g` in m/s^2.
+/// Inputs must be finite: `depth > 0`, `energy >= depth`, `g > 0`.
+/// Circular depth must not exceed the diameter. Energy equal to the depth gives 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid section or depth, a nonfinite energy, an energy
+/// below the depth (name `energy`), or a nonpositive `g`.
+/// [`Error::NoValue`] if the result is not a finite value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::Section;
+/// use ricemath_fluid_channel::energy::energy_discharge;
+/// let s = Section::Rectangular { width: 2.0_f64 };
+/// // A = 2, 2 g (E - y) = 16 (E - y) = 4: Q = 2 * 2 = 4 exactly.
+/// let q = energy_discharge(s, 1.0, 1.25, 8.0).unwrap();
+/// assert_eq!(q, 4.0);
+/// ```
+///
+/// # See also
+///
+/// - [`specific_energy`]: the energy at a known discharge.
+/// - [`max_discharge_at_energy`]: the largest discharge over all depths.
+pub fn energy_discharge<T: Float>(
+    section: Section<T>,
+    depth: T,
+    energy: T,
+    g: T,
+) -> Result<T, Error> {
+    let geo = geometry(section, depth)?;
+    check_finite("energy", energy)?;
+    if energy < depth {
+        return Err(Error::InvalidInput {
+            name: "energy",
+            reason: "must be at least the depth",
+        });
+    }
+    check_positive("g", g)?;
+    value(geo.area * ((g + g) * (energy - depth)).sqrt())
+}
+
+/// The largest discharge that `section` carries at specific energy `energy`.
+///
+/// # Usage
+///
+/// Use for the top of the discharge diagram: the discharge at critical flow.
+/// Use consistent units: lengths and energy in m, discharge in m^3/s, `g` in m/s^2.
+/// Inputs must be finite: `energy > 0`, `g > 0`; the section must satisfy [`Section`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid section, or a nonfinite or nonpositive energy or `g`.
+/// [`Error::NoValue`] if the solver cannot bracket the critical depth or the result is not
+/// finite. [`Error::NoConvergence`] if the solver reaches its refinement limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::Section;
+/// use ricemath_fluid_channel::energy::max_discharge_at_energy;
+/// let s = Section::Rectangular { width: 1.0_f64 };
+/// // yc = 2E/3 = 1, so Q = sqrt(g) = 2 for g = 4.
+/// let q = max_discharge_at_energy(s, 1.5, 4.0).unwrap();
+/// assert!((q - 2.0).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// - [`minimum_specific_energy`]: the inverse.
+/// - [`energy_discharge`]: the discharge at a chosen depth.
+pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -> Result<T, Error> {
+    check_section(section)?;
+    check_positive("energy", energy)?;
+    check_positive("g", g)?;
+    let f = |y| {
+        let geo = geometry(section, y)?;
+        let t = geo.top_width;
+        let half_depth = if t > T::ZERO {
+            geo.area / (t + t)
+        } else {
+            T::MAX
+        };
+        Ok(y + half_depth)
+    };
+    let y = if let Section::Circular { diameter } = section {
+        let h = diameter * T::HALF;
+        if f(h)? >= energy {
+            solve_monotone(f, h * T::HALF, h, Grow::Down, energy)?
+        } else {
+            solve_monotone(f, h, diameter, Grow::No, energy)?
+        }
+    } else {
+        let lo = (energy + energy) / T::from_f64(3.0);
+        // The exact lower bound satisfies f(lo) <= energy. Rounding can put
+        // the rectangular root just outside the bracket; retain that endpoint.
+        if f(lo)? > energy {
+            lo
+        } else {
+            solve_monotone(f, lo, energy, Grow::No, energy)?
+        }
+    };
+    let geo = geometry(section, y)?;
+    value(geo.area * (g * geo.area / geo.top_width).sqrt())
 }
