@@ -45,7 +45,7 @@ COMMENT = """/*
  * The first null required pointer in parameter order gives kind 5 and its
  * position before any other check. An error writes no single output value.
  * Optional caller-owned rm_fluidchannel_error_detail *detail is last; NULL never changes the code.
- * Non-NULL: the whole struct is written on every outcome: all zero on success; else code, core field,
+ * Non-NULL writes the whole struct on every outcome: all zero on success; else code, core field,
  * reason; set is 0 in this version. Use one struct for each call in progress.
  * No stored state: concurrent calls need different outputs and different detail structs.
  * Returned strings are static and must not be freed.
@@ -80,7 +80,7 @@ def register(name: str, names: set[str], line: int) -> str:
 
 def field_decl(field: str, kind: str, scalar: str, line: int) -> str:
     """Translate one field, including the fixed character arrays."""
-    if kind == "T":
+    if kind == "T" and scalar:
         return f"{scalar} {field};"
     if kind in TYPES:
         return f"{TYPES[kind]} {field};"
@@ -120,7 +120,8 @@ def macro_shape(block: str, line: int) -> str:
     ):
         fail(
             line,
-            f"unsupported {shape} signature; expected final detail: *mut RmFluidchannelErrorDetail\n{block}",
+            f"unsupported {shape} signature; expected final "
+            f"detail: *mut RmFluidchannelErrorDetail\n{block}",
         )
     return shape
 
@@ -183,7 +184,7 @@ def generate(source: str) -> str:
             )
             name = register(match[1], names, line)
             constants.append(f"#define {name} {match[3].replace('_', '')}")
-        elif text == "#[repr(C)]" or text.startswith(("macro_rules!", "#[unsafe(no_mangle)]")):
+        elif text.startswith(("#[repr(C)]", "macro_rules!", "#[unsafe(no_mangle)]")):
             start = index - 1
             while index < len(lines) and lines[index] != "}":
                 index += 1
@@ -191,7 +192,7 @@ def generate(source: str) -> str:
                 fail(line, text)
             block = "\n".join(lines[start : index + 1])
             index += 1
-            if text == "#[repr(C)]":
+            if text.startswith("#[repr(C)]"):
                 structs.extend(structure(block, names, line))
             elif text.startswith("macro_rules!"):
                 shape = macro_shape(block, line)
