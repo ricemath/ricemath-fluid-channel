@@ -223,18 +223,17 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 /// Discharge `Q = cd sqrt(2g) H^(3/2) (2b/3 + 8zH/15)` over a trapezoidal notch.
 /// # Usage
 /// Consistent units: width/head are lengths, g is length/time², discharge is volume/time.
-/// `side_slope` is horizontal/vertical per side; zero slope gives a rectangular weir.
+/// `side_slope` is horizontal/vertical per side; zero gives a rectangular weir.
 /// Inputs are finite: width, caller coefficient `cd`, and `g` positive; slope and head nonnegative.
 /// # Errors
-/// [`Error::InvalidInput`] for inputs outside these domains, checked in argument order.
-/// [`Error::NoValue`] for a nonfinite computed discharge.
+/// [`Error::InvalidInput`] for invalid inputs in argument order; [`Error::NoValue`] for overflow.
 /// # Examples
 /// ```
 /// use ricemath_fluid_channel::weir::trapezoidal_weir_discharge;
 /// assert!(trapezoidal_weir_discharge(2.0_f64, 1.0, 0.5, 0.62, 9.81).unwrap() > 0.0);
 /// ```
 /// # See also
-/// [`trapezoidal_weir_head`], [`rectangular_weir_discharge`], [`v_notch_weir_discharge`].
+/// [`trapezoidal_weir_head`] and [`rectangular_weir_discharge`].
 pub fn trapezoidal_weir_discharge<T: Float>(
     width: T,
     side_slope: T,
@@ -256,12 +255,10 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 }
 /// Head above a sharp-crested trapezoidal crest for a given discharge.
 /// # Usage
-/// Domains and units match [`trapezoidal_weir_discharge`]; discharge is volume/time.
-/// Returns length; zero discharge gives zero. Use the same coefficient.
-/// The rectangular head bounds the root above; the bracket grows downwards.
+/// Domains/units match [`trapezoidal_weir_discharge`]; discharge is volume/time; returns length.
+/// Zero discharge gives zero. The rectangular upper bound grows downwards to bracket the root.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
-/// [`Error::NoValue`] for nonfinite arithmetic or failure to bracket the root;
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for arithmetic/bracketing failure;
 /// [`Error::NoConvergence`] if refinement exhausts the solver limit.
 /// # Examples
 /// ```
@@ -299,11 +296,9 @@ pub fn trapezoidal_weir_head<T: Float>(
 /// Head above a sharp-crested V-notch vertex for a given discharge.
 /// # Usage
 /// Full `angle` is finite radians in (0, pi); discharge is finite nonnegative volume/time.
-/// Caller coefficient `cd` and gravity `g` are finite positive inputs.
-/// Returns head as a length in consistent units; zero discharge gives zero.
+/// Caller `cd` and `g` are finite positive inputs. Returns length; zero discharge gives zero.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
-/// [`Error::NoValue`] for a nonfinite computed head.
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for a nonfinite computed head.
 /// # Examples
 /// ```
 /// use ricemath_fluid_channel::weir::v_notch_weir_head;
