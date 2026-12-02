@@ -9,7 +9,7 @@ It has no formula of its own beyond the Rust steps. The package is not published
 |---|---|---|
 | 1 to 7 | Ports of all 40 functions, with fixture replays | done |
 | 8 | This document, the checked example and the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -156,3 +156,16 @@ loss = 0 m, error = <nil>
 true false
 argument depth: must be at most the diameter of a circular section
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo` as `fluidchannelcgo` for Rust results through the C library. Build first: `cargo build --release -p ricemath-fluid-channel-capi`; then `cd go && CGO_ENABLED=1 go test -race ./cgo/`. The 27 C functions have float64 and `F32` calls, with pure Go input and error types and a separate error record per call. These typed function values should not be reassigned. With cgo disabled only documentation builds; package docs list the 13 pure Go only functions. Choose pure Go by default for all 40 functions and no Rust/C build; choose cgo for exact Rust result bits with static C linkage (`dl`, `pthread`, `m` on Linux).
+
+One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture rows, parsing and setup excluded. Reproduce: `cd go && go test -run '^$' -bench . ./cgo/`. Timing varies with CPU load and inputs.
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkCulvertFullFlowLossGo | 325.5 |
+| BenchmarkCulvertFullFlowLossCgo | 490.4 |
+| BenchmarkManningDischargeGo | 130.0 |
+| BenchmarkManningDischargeCgo | 481.2 |

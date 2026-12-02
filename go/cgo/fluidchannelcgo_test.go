@@ -1,0 +1,201 @@
+//go:build cgo
+
+package fluidchannelcgo
+
+import (
+	"errors"
+	"math"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+
+	fc "github.com/ricemath/ricemath-fluid-channel-rust/go"
+	"github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture"
+)
+
+var ports = []struct {
+	name                     string
+	go64, cgo64, go32, cgo32 any
+}{
+	{"manning_discharge", fc.ManningDischarge[float64], ManningDischarge, fc.ManningDischarge[float32], ManningDischargeF32},
+	{"chezy_discharge", fc.ChezyDischarge[float64], ChezyDischarge, fc.ChezyDischarge[float32], ChezyDischargeF32},
+	{"critical_slope", fc.CriticalSlope[float64], CriticalSlope, fc.CriticalSlope[float32], CriticalSlopeF32},
+	{"normal_depth", fc.NormalDepth[float64], NormalDepth, fc.NormalDepth[float32], NormalDepthF32},
+	{"chezy_normal_depth", fc.ChezyNormalDepth[float64], ChezyNormalDepth, fc.ChezyNormalDepth[float32], ChezyNormalDepthF32},
+	{"friction_slope", fc.FrictionSlope[float64], FrictionSlope, fc.FrictionSlope[float32], FrictionSlopeF32},
+	{"gvf_slope", fc.GvfSlope[float64], GvfSlope, fc.GvfSlope[float32], GvfSlopeF32},
+	{"standard_step_depth", fc.StandardStepDepth[float64], StandardStepDepth, fc.StandardStepDepth[float32], StandardStepDepthF32},
+	{"direct_step_length", fc.DirectStepLength[float64], DirectStepLength, fc.DirectStepLength[float32], DirectStepLengthF32},
+	{"culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64], CulvertFullFlowLoss, fc.CulvertFullFlowLoss[float32], CulvertFullFlowLossF32},
+	{"culvert_outlet_control_headwater", fc.CulvertOutletControlHeadwater[float64], CulvertOutletControlHeadwater, fc.CulvertOutletControlHeadwater[float32], CulvertOutletControlHeadwaterF32},
+	{"flow_area", fc.FlowArea[float64], FlowArea, fc.FlowArea[float32], FlowAreaF32},
+	{"wetted_perimeter", fc.WettedPerimeter[float64], WettedPerimeter, fc.WettedPerimeter[float32], WettedPerimeterF32},
+	{"top_width", fc.TopWidth[float64], TopWidth, fc.TopWidth[float32], TopWidthF32},
+	{"hydraulic_radius", fc.HydraulicRadius[float64], HydraulicRadius, fc.HydraulicRadius[float32], HydraulicRadiusF32},
+	{"centroid_depth", fc.CentroidDepth[float64], CentroidDepth, fc.CentroidDepth[float32], CentroidDepthF32},
+	{"froude_number", fc.FroudeNumber[float64], FroudeNumber, fc.FroudeNumber[float32], FroudeNumberF32},
+	{"critical_depth", fc.CriticalDepth[float64], CriticalDepth, fc.CriticalDepth[float32], CriticalDepthF32},
+	{"specific_energy", fc.SpecificEnergy[float64], SpecificEnergy, fc.SpecificEnergy[float32], SpecificEnergyF32},
+	{"alternate_depth", fc.AlternateDepth[float64], AlternateDepth, fc.AlternateDepth[float32], AlternateDepthF32},
+	{"specific_force", fc.SpecificForce[float64], SpecificForce, fc.SpecificForce[float32], SpecificForceF32},
+	{"sequent_depth", fc.SequentDepth[float64], SequentDepth, fc.SequentDepth[float32], SequentDepthF32},
+	{"jump_head_loss", fc.JumpHeadLoss[float64], JumpHeadLoss, fc.JumpHeadLoss[float32], JumpHeadLossF32},
+	{"rectangular_weir_discharge", fc.RectangularWeirDischarge[float64], RectangularWeirDischarge, fc.RectangularWeirDischarge[float32], RectangularWeirDischargeF32},
+	{"v_notch_weir_discharge", fc.VNotchWeirDischarge[float64], VNotchWeirDischarge, fc.VNotchWeirDischarge[float32], VNotchWeirDischargeF32},
+	{"broad_crested_weir_discharge", fc.BroadCrestedWeirDischarge[float64], BroadCrestedWeirDischarge, fc.BroadCrestedWeirDischarge[float32], BroadCrestedWeirDischargeF32},
+	{"rectangular_weir_head", fc.RectangularWeirHead[float64], RectangularWeirHead, fc.RectangularWeirHead[float32], RectangularWeirHeadF32},
+}
+
+func check(t *testing.T, ok bool, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Error(args...)
+	}
+}
+
+func must[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
+func table(s string) *fixture.Table {
+	return must(fixture.Read("../../tests/fixtures/values" + s + ".tsv"))
+}
+
+func rowArgs[T fc.Float](tab *fixture.Table, row []string) []T {
+	a := make([]T, 0, 8)
+	for _, v := range row[tab.Col("a1") : tab.Col("a8")+1] {
+		a = append(a, T(number(v)))
+	}
+	return a
+}
+
+// fixtureArgs converts fixture dimensions before adapting the public signatures.
+func fixtureArgs[T fc.Float](f any, variant string, a []T) []reflect.Value {
+	parts := strings.Split(strings.SplitN(variant, "@", 2)[0], "/")
+	var d [2]T
+	for i, p := range parts[1:] {
+		d[i] = T(number(p))
+	}
+	sections := map[string]fc.Section[T]{"rect": fc.NewSectionRectangular(d[0]), "trap": fc.NewSectionTrapezoidal(d[0], d[1]), "tri": fc.NewSectionTriangular(d[0]), "circ": fc.NewSectionCircular(d[0])}
+	signature := reflect.TypeOf(f)
+	args := make([]reflect.Value, 0, signature.NumIn())
+	switch signature.In(0) {
+	case reflect.TypeOf(fc.Section[T]{}):
+		args = append(args, reflect.ValueOf(sections[parts[0]]))
+	case reflect.TypeOf(fc.Culvert[T]{}):
+		b := map[string]fc.Barrel[T]{"circ": fc.NewBarrelCircular(d[0]), "box": fc.NewBarrelBox(d[0], d[1])}[parts[0]]
+		args = append(args, reflect.ValueOf(fc.Culvert[T]{Barrel: b, Length: a[1], N: a[2], EntranceLoss: a[3]}))
+		a = append([]T{a[0]}, a[4:]...)
+	}
+	for i := 0; len(args) < signature.NumIn(); i++ {
+		switch signature.In(len(args)) {
+		case reflect.TypeOf([2]T{}):
+			args = append(args, reflect.ValueOf([2]T{a[i], a[i+1]}))
+			i++
+		case reflect.TypeOf(uint32(0)):
+			_, steps, _ := strings.Cut(variant, "@")
+			args = append(args, reflect.ValueOf(uint32(number(steps))))
+		default:
+			args = append(args, reflect.ValueOf(a[i]))
+		}
+	}
+	return args
+}
+
+// Given all wrapped fixture rows, when both implementations run, then oracle bounds, agreement and error types and fields match.
+func TestAgreement(t *testing.T) {
+	agreement[float64](t, "", math.Nextafter(1, 2)-1)
+	agreement[float32](t, "_f32", float64(math.Nextafter32(1, 2)-1))
+}
+
+func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
+	tab := table(suffix)
+	for _, p := range ports {
+		goFn, cFn := p.go64, p.cgo64
+		if suffix != "" {
+			goFn, cFn = p.go32, p.cgo32
+		}
+		rows, equal := 0, 0
+		for _, row := range tab.Rows {
+			field := func(key string) string { return row[tab.Col(key)] }
+			if field("function") != p.name {
+				continue
+			}
+			rows++
+			args := fixtureArgs(goFn, field("variant"), rowArgs[T](tab, row))
+			g, c := reflect.ValueOf(goFn).Call(args), reflect.ValueOf(cFn).Call(args)
+			ge, ce := g[1].Interface(), c[1].Interface()
+			check(t, reflect.DeepEqual(ge, ce) && (ge == nil) == (field("error") == "-"), p.name, suffix, rows, ge, ce, field("error"))
+			if ge != nil {
+				continue
+			}
+			yf, zf, o := g[0].Float(), c[0].Float(), number(field("o"))
+			bound := number(field("k")) * eps * number(field("scale"))
+			check(t, math.Abs(yf-o) <= bound && math.Abs(zf-o) <= bound && math.Abs(yf-zf) <= 2*bound, p.name, suffix, rows, yf, zf, o, bound)
+			if math.Float64bits(yf) == math.Float64bits(zf) {
+				equal++
+			}
+		}
+		check(t, rows > 0, "no fixture rows", p.name)
+		t.Logf("%s%s equal bits: %d; rows: %d", p.name, suffix, equal, rows)
+	}
+}
+
+// Given eight callers, when valid and invalid inputs interleave, then every call retains its own result and error field.
+func TestConcurrentCalls(t *testing.T) {
+	var wg sync.WaitGroup
+	for id := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range 100 {
+				s, depth := fc.NewSectionRectangular(float64(id-3)), []float64{1, 2, 3, 4, -1, 6, 7, 8}[id]
+				want, we := fc.FlowArea(s, depth)
+				got, ge := FlowArea(s, depth)
+				check(t, got == want && reflect.DeepEqual(ge, we), id, got, ge, want, we)
+				var a, b *fc.InvalidInputError
+				check(t, ge == nil || (errors.As(ge, &a) && errors.As(we, &b) && a.Name == b.Name), ge, we)
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+func benchmark(b *testing.B, name string, run func([]reflect.Value) func() (float64, error), f any) {
+	tab := table("")
+	for _, row := range tab.Rows {
+		if row[tab.Col("function")] != name || row[tab.Col("error")] != "-" {
+			continue
+		}
+		call := run(fixtureArgs(f, row[tab.Col("variant")], rowArgs[float64](tab, row)))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			must(call())
+		}
+		return
+	}
+	b.Fatal("no good fixture row")
+}
+
+func benchCulvert(b *testing.B, f func(fc.Culvert[float64], float64, float64, float64) (float64, error)) {
+	benchmark(b, "culvert_full_flow_loss", func(a []reflect.Value) func() (float64, error) {
+		c, q, k, g := a[0].Interface().(fc.Culvert[float64]), a[1].Float(), a[2].Float(), a[3].Float()
+		return func() (float64, error) { return f(c, q, k, g) }
+	}, f)
+}
+
+func benchManning(b *testing.B, f func(fc.Section[float64], float64, float64, float64, float64) (float64, error)) {
+	benchmark(b, "manning_discharge", func(a []reflect.Value) func() (float64, error) {
+		s, y, n, slope, k := a[0].Interface().(fc.Section[float64]), a[1].Float(), a[2].Float(), a[3].Float(), a[4].Float()
+		return func() (float64, error) { return f(s, y, n, slope, k) }
+	}, f)
+}
+
+func BenchmarkCulvertFullFlowLossGo(b *testing.B)  { benchCulvert(b, fc.CulvertFullFlowLoss[float64]) }
+func BenchmarkCulvertFullFlowLossCgo(b *testing.B) { benchCulvert(b, CulvertFullFlowLoss) }
+func BenchmarkManningDischargeGo(b *testing.B)     { benchManning(b, fc.ManningDischarge[float64]) }
+func BenchmarkManningDischargeCgo(b *testing.B)    { benchManning(b, ManningDischarge) }
