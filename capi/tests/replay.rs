@@ -56,11 +56,10 @@ mod tests {
         field: [0; 32],
         reason: [0; 128],
     };
-    fn text(bytes: &[c_char]) -> String {
+    fn detail_text(bytes: &[c_char]) -> String {
         let end = bytes.iter().position(|&b| b == 0).unwrap();
         assert!(bytes.iter().skip(end).all(|&b| b == 0));
-        String::from_utf8(bytes.iter().take(end).map(|b| b.to_ne_bytes()[0]).collect())
-            .unwrap()
+        String::from_utf8(bytes.iter().take(end).map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
     }
 
     #[derive(Debug)]
@@ -253,9 +252,18 @@ mod tests {
         (@run $core:path, $c:expr, $out:ident, $run:ident; [$($a:expr),*]; [$($b:expr),*]) => {{
             let expected = $run.then(|| $core($($a),*));
             let function = $c;
-            // SAFETY: all pointers borrow aligned live locals; output is exclusively borrowed and detail is null.
-            let code = unsafe { function($($b,)* &raw mut $out, core::ptr::null_mut()) };
-            (expected, Outcome { code, bits: $out.bits(), detail: used_detail() })
+            let mut detail = used_detail();
+            let mut fresh_out = $out;
+            // SAFETY: pointers borrow aligned live locals; output and detail are exclusive and disjoint.
+            let code = unsafe { function($($b,)* &raw mut $out, &raw mut detail) };
+            if expected.as_ref().is_some_and(Result::is_err) {
+                let before = fresh_out.bits();
+                // SAFETY: input locals remain live; fresh output is exclusive and detail is null.
+                let again = unsafe { function($($b,)* &raw mut fresh_out, core::ptr::null_mut()) };
+                assert_eq!(again, code);
+                assert_eq!(fresh_out.bits(), before);
+            }
+            (expected, Outcome { code, bits: $out.bits(), detail })
         }};
         (section, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
             let (s, c) = $r.section();
@@ -357,8 +365,8 @@ mod tests {
                     assert_eq!(actual.detail.code, actual.code, "{file} {row:?}");
                     assert_eq!(actual.detail.set, 0, "{file} {row:?}");
                     let field = row.error.split_once(':').map_or("", |(_, name)| name);
-                    assert_eq!(text(&actual.detail.field), field, "{file} {row:?}");
-                    let _ = text(&actual.detail.reason);
+                    assert_eq!(detail_text(&actual.detail.field), field, "{file} {row:?}");
+                    let _ = detail_text(&actual.detail.reason);
                     (code, T::from_f64(MARKER).bits(), label, detail)
                 }
             };
