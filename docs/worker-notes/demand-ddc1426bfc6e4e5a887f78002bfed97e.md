@@ -5,3 +5,4 @@ Shared the C operation table across both precisions and compacted the typed forw
 Race tests pass after sharing C dispatch. Checking formatter and lint constraints before consolidating fixture and benchmark adapters.
 Consolidating typed call adapters by argument shape; all existing fixture and concurrency checks remain in place during refactoring.
 Typed adapters now share ten argument shapes; fixture argument conversion also serves benchmark setup. Focused lint and race checks are running.
+- 2026-12-02T22:41:04Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ddc1426bfc6e4e5a887f78002bfed97e.md, go/cgo/doc.go, go/cgo/fluidchannelcgo.go, go/cgo/fluidchannelcgo_test.go.
