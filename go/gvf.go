@@ -111,19 +111,7 @@ func DirectStepLength[T Float](section Section[T], discharge, n, slope, k, g T, 
 	if steps == 0 {
 		return 0, &InvalidInputError{"steps", "must be at least 1"}
 	}
-	energy := func(y T) (T, error) {
-		geo, err := sectionGeometry(section, y)
-		if err != nil {
-			return 0, err
-		}
-		v := discharge / geo.area
-		return y + T(v*v/(g+g)), nil
-	}
-	e0, err := energy(start)
-	if err != nil {
-		return 0, err
-	}
-	f0, err := FrictionSlope(section, start, discharge, n, k)
+	e0, f0, err := directStepEnergyFriction(section, start, discharge, n, k, g)
 	if err != nil {
 		return 0, err
 	}
@@ -133,11 +121,7 @@ func DirectStepLength[T Float](section Section[T], discharge, n, slope, k, g T, 
 		if i != uint64(steps) {
 			y1 = start + T((end-start)*(T(i)/T(steps)))
 		}
-		e1, e := energy(y1)
-		if e != nil {
-			return 0, e
-		}
-		f1, e := FrictionSlope(section, y1, discharge, n, k)
+		e1, f1, e := directStepEnergyFriction(section, y1, discharge, n, k, g)
 		if e != nil {
 			return 0, e
 		}
@@ -196,4 +180,23 @@ func ProfileClass[T Float](section Section[T], depth, discharge, n, slope, k, g 
 		return choose(depth > yn, ProfileS2, ProfileS3), nil
 	}
 	return choose(depth > yc, ProfileC1, ProfileC3), nil
+}
+
+func sectionEnergyFriction[T Float](s Section[T], y, q, n, k, g T) (T, T, error) {
+	geo, err := sectionGeometry(s, y)
+	if err != nil {
+		return 0, 0, err
+	}
+	v := q / geo.area
+	c := cbrt(geo.area / geo.perimeter)
+	u := n * q / (k * geo.area * (c * c))
+	return y + T(v*v/(g+g)), u * u, nil
+}
+
+func directStepEnergyFriction[T Float](s Section[T], y, q, n, k, g T) (T, T, error) {
+	e, sf, err := sectionEnergyFriction(s, y, q, n, k, g)
+	if err == nil {
+		sf, err = value(sf)
+	}
+	return e, sf, err
 }
