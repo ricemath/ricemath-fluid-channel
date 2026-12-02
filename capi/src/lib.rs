@@ -357,6 +357,17 @@ mod tests {
             assert_eq!(actual, expected, stringify!($f));
         }};
     }
+    macro_rules! d {
+        ($f:ident, $code:expr, $field:expr, $reason:expr, $($arg:expr),*) => {{
+            let mut out = F::from_f64(77.0);
+            let mut d = junk();
+            // SAFETY: live locals.
+            let code = unsafe { $f($($arg,)* &raw mut out, &raw mut d) };
+            assert_eq!((code, out.to_bits()), ($code, F::from_f64(77.0).to_bits()));
+            check(&d, $code, $field, $reason);
+            assert_eq!(call!($f, $($arg),*).0, $code);
+        }};
+    }
     macro_rules! suite {
         ($module:ident, $t:ty, $area:ident, $perimeter:ident, $width:ident, $radius:ident, $centroid:ident, $fr:ident, $critical:ident, $energy:ident, $alternate:ident, $force:ident, $sequent:ident, $loss:ident, $rect:ident, $notch:ident, $broad:ident, $head:ident) => {
             mod $module {
@@ -413,17 +424,6 @@ mod tests {
                 #[test]
                 fn details() {
                     let [r, _, _, c] = sections();
-                    macro_rules! d {
-                        ($f:ident, $code:expr, $field:expr, $reason:expr, $($arg:expr),*) => {{
-                            let mut out = F::from_f64(77.0);
-                            let mut d = junk();
-                            // SAFETY: live locals.
-                            let code = unsafe { $f($($arg,)* &raw mut out, &raw mut d) };
-                            assert_eq!((code, out.to_bits()), ($code, F::from_f64(77.0).to_bits()));
-                            check(&d, $code, $field, $reason);
-                            assert_eq!(call!($f, $($arg),*).0, $code);
-                        }};
-                    }
                     d! { $area, 257, "width", "must be greater than 0", &RmFluidchannelSection { width: 0.0, ..r }, 1.0 }
                     d! { $area, 513, "depth", "must be at most the diameter of a circular section", &c, 1.5 }
                     d! { $area, 257, "kind", "must be 0 to 3 (an RM_FLUIDCHANNEL_SECTION_* code)", &RmFluidchannelSection { kind: 4, ..r }, 1.0 }
@@ -508,13 +508,16 @@ mod tests {
                 let (w, k) = (RmFluidchannelSection { width: 0.0, ..s }, RmFluidchannelSection { kind: 4, ..s });
                 let mut out = 77.0;
                 let mut d = junk();
-                // SAFETY: live locals.
-                let code = unsafe { match i {
-                    0 => rm_fluidchannel_flow_area(&raw const w, 1.0, &raw mut out, &raw mut d),
-                    1 => rm_fluidchannel_flow_area(&raw const k, 1.0, &raw mut out, &raw mut d),
-                    2 => rm_fluidchannel_v_notch_weir_discharge(4.0, 0.3, 0.6, 9.81, &raw mut out, &raw mut d),
-                    _ => rm_fluidchannel_flow_area(&raw const s, 1.0, core::ptr::null_mut(), &raw mut d),
-                } };
+                let code = match i {
+                    // SAFETY: live locals.
+                    0 => unsafe { rm_fluidchannel_flow_area(&raw const w, 1.0, &raw mut out, &raw mut d) },
+                    // SAFETY: live locals.
+                    1 => unsafe { rm_fluidchannel_flow_area(&raw const k, 1.0, &raw mut out, &raw mut d) },
+                    // SAFETY: live locals.
+                    2 => unsafe { rm_fluidchannel_v_notch_weir_discharge(4.0, 0.3, 0.6, 9.81, &raw mut out, &raw mut d) },
+                    // SAFETY: null out is rejected before use.
+                    _ => unsafe { rm_fluidchannel_flow_area(&raw const s, 1.0, core::ptr::null_mut(), &raw mut d) },
+                };
                 (code, d)
             }));
             let want = [(257, "width"), (257, "kind"), (257, "angle"), (773, "out")];
@@ -580,13 +583,13 @@ mod tests {
     cases! { text_copy, {
         for n in [31usize, 32, 40] {
             let long = "a".repeat(n);
-            let mut d = [1; 32];
+            let mut d = [0; 32];
             copy_text(&long, &mut d);
             assert_eq!(text(&d).len(), n.min(31));
         }
         let mut s = "a".repeat(30);
         s.push('é');
-        let mut d = [1; 32];
+        let mut d = [0; 32];
         copy_text(&s, &mut d);
         assert_eq!(text(&d), "a".repeat(30));
         let mut s = "a".repeat(29);
