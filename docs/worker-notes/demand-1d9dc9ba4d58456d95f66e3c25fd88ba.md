@@ -9,3 +9,4 @@ All 693 main-fixture and 85 energy-curve rows pass for both float types. Added a
 The six Go files total 712 lines, below the 800-line waiver; no property-test ports omitted. Focused race tests, Go lint, and the project gate are running.
 Focused race tests pass, including all property ports. Go lint reports zero issues; the gate has passed fixture integrity and lint checks and is running Rust tests.
 Verified diff against dependency head: only six new Go files plus the launcher-required worker notes. Rust tests pass in standard mode; no_std tests are progressing.
+Gate passed Rust, C, no_std, Go build/vet and formatting, then staticcheck failed writing its read-only default cache. Retrying unchanged gate with temporary cache environment paths.
