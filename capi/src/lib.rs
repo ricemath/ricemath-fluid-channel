@@ -111,18 +111,122 @@ impl From<Error> for Fail {
 fn not_null<T>(name: &'static str, pointer: *const T) -> Result<(), Fail> {
     (!pointer.is_null()).then_some(()).ok_or(Fail::Null(name))
 }
-fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
+/// Bit of `set`: `expected` is valid.
+pub const RM_FLUIDCHANNEL_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` is valid.
+pub const RM_FLUIDCHANNEL_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` is valid.
+pub const RM_FLUIDCHANNEL_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` is valid.
+pub const RM_FLUIDCHANNEL_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` is valid.
+pub const RM_FLUIDCHANNEL_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error detail; the layout is shared by all ricemath libraries.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmFluidchannelErrorDetail {
+    /// The full result code, as returned by the function.
+    pub code: i32,
+    /// Bits `RM_FLUIDCHANNEL_DETAIL_*`; a number is valid only if its bit is set, else it is 0.
+    pub set: u32,
+    /// Expected count or size (valid with the `EXPECTED` bit).
+    pub expected: u64,
+    /// Found count or size (valid with the `FOUND` bit).
+    pub found: u64,
+    /// Index of the bad element (valid with the `INDEX` bit).
+    pub index: u64,
+    /// Expected value (valid with the `EXPECTED_VALUE` bit).
+    pub expected_value: f64,
+    /// Found value (valid with the `FOUND_VALUE` bit).
+    pub found_value: f64,
+    /// Core name of the bad field, UTF-8, ended and filled with 0.
+    pub field: [c_char; 32],
+    /// Reason, UTF-8, ended and filled with 0.
+    pub reason: [c_char; 128],
+}
+/// A failure: code, core field name and reason. Small, so it can be a `Result` error.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Build the fault of a core error; the code is `error_code(e, inputs)`.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } | Error::OutOfRange { name, reason } => {
+            (*name, *reason)
+        }
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+fn copy_text<const N: usize>(text: &str, dest: &mut [c_char; N]) {
+    let mut end = text.len().min(N.saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    for (slot, byte) in dest.iter_mut().zip(text.as_bytes().iter().take(end)) {
+        *slot = c_char::from_ne_bytes([*byte]);
+    }
+}
+impl Fault {
+    /// Make the detail struct: numbers 0, texts cut at a character boundary.
+    #[must_use]
+    pub fn detail(&self) -> RmFluidchannelErrorDetail {
+        let mut d = RmFluidchannelErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn run(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(body)) else {
-        return RM_FLUIDCHANNEL_PANIC;
+        return Err(Fault {
+            code: RM_FLUIDCHANNEL_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = body();
-    match result {
-        Ok(()) => RM_FLUIDCHANNEL_OK,
-        Err(Fail::Null(name)) => code(RM_FLUIDCHANNEL_NULL_POINTER, name, params),
-        Err(Fail::Core(e)) => error_code(&e, params),
+    result.map_err(|fail| match fail {
+        Fail::Null(name) => Fault {
+            code: code(RM_FLUIDCHANNEL_NULL_POINTER, name, params),
+            field: name,
+            reason: "the pointer is null",
+        },
+        Fail::Core(e) => fault_of(&e, params),
+    })
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmFluidchannelErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: RM_FLUIDCHANNEL_OK,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: caller guarantees `detail` is null or aligned and valid for one write; it is never read.
+        unsafe { detail.write(fault.detail()) };
     }
+    fault.code
 }
 macro_rules! section {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
@@ -134,9 +238,10 @@ macro_rules! section {
         /// # Safety
         /// Nonnull pointers must be aligned and valid for one value, with writable `out`.
         /// Input and output storage must not be concurrently mutated during this call.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f(section: *const RmFluidchannelSection<$t>, $($arg: $t,)+ out: *mut $t) -> i32 {
-            finish(&["section", $(stringify!($arg),)+ "out"], || {
+        pub unsafe extern "C" fn $f(section: *const RmFluidchannelSection<$t>, $($arg: $t,)+ out: *mut $t, detail: *mut RmFluidchannelErrorDetail) -> i32 {
+            finish(run(&["section", $(stringify!($arg),)+ "out"], || {
                 not_null("section", section)?;
                 not_null("out", out)?;
                 // SAFETY: caller guarantees readable aligned storage; null was checked first.
@@ -145,7 +250,7 @@ macro_rules! section {
                 // SAFETY: caller guarantees writable aligned storage; null was checked first.
                 unsafe { out.write(value) };
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -158,15 +263,16 @@ macro_rules! numbers {
         #[doc = $doc]
         /// # Safety
         /// Nonnull `out` must be aligned, writable for one value and exclusively accessible.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $t) -> i32 {
-            finish(&[$(stringify!($arg),)+ "out"], || {
+        pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $t, detail: *mut RmFluidchannelErrorDetail) -> i32 {
+            finish(run(&[$(stringify!($arg),)+ "out"], || {
                 not_null("out", out)?;
                 let value = $module::$core($($arg),+)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked first.
                 unsafe { out.write(value) };
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -236,7 +342,7 @@ mod tests {
         ($f:ident, $($arg:expr),*) => {{
             let mut out = F::from_f64(77.0);
             // SAFETY: arguments are live, aligned locals or explicitly tested null pointers.
-            let code = unsafe { $f($($arg,)* &raw mut out) };
+            let code = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
             (code, out.to_bits())
         }};
     }
@@ -249,6 +355,17 @@ mod tests {
                 Err(e) => (error_code(&e, $params), F::from_f64(77.0).to_bits()),
             };
             assert_eq!(actual, expected, stringify!($f));
+        }};
+    }
+    macro_rules! d {
+        ($f:ident, $code:expr, $field:expr, $reason:expr, $($arg:expr),*) => {{
+            let mut out = F::from_f64(77.0);
+            let mut d = junk();
+            // SAFETY: live locals.
+            let code = unsafe { $f($($arg,)* &raw mut out, &raw mut d) };
+            assert_eq!((code, out.to_bits()), ($code, F::from_f64(77.0).to_bits()));
+            check(&d, $code, $field, $reason);
+            assert_eq!(call!($f, $($arg),*).0, $code);
         }};
     }
     macro_rules! suite {
@@ -305,6 +422,24 @@ mod tests {
                     same! { $head, weir::rectangular_weir_head(2.0, 0.5, 0.6, 9.81), &["width", "discharge", "cd", "g", "out"], 2.0, 0.5, 0.6, 9.81 }
                 }
                 #[test]
+                fn details() {
+                    let [r, _, _, c] = sections();
+                    d! { $area, 257, "width", "must be greater than 0", &RmFluidchannelSection { width: 0.0, ..r }, 1.0 }
+                    d! { $area, 513, "depth", "must be at most the diameter of a circular section", &c, 1.5 }
+                    d! { $area, 257, "kind", "must be 0 to 3 (an RM_FLUIDCHANNEL_SECTION_* code)", &RmFluidchannelSection { kind: 4, ..r }, 1.0 }
+                    d! { $notch, 257, "angle", "must be greater than 0 and less than pi", 4.0, 0.3, 0.6, 9.81 }
+                    let mut d = junk();
+                    // SAFETY: null out is rejected before use.
+                    let code = unsafe { $area(&raw const r, 1.0, core::ptr::null_mut(), &raw mut d) };
+                    assert_eq!(code, 773);
+                    check(&d, 773, "out", "the pointer is null");
+                    let mut out = F::from_f64(0.0);
+                    // SAFETY: live locals.
+                    let code = unsafe { $area(&raw const r, 1.0, &raw mut out, &raw mut d) };
+                    assert_eq!(code, 0);
+                    assert_eq!(d, RmFluidchannelErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] });
+                }
+                #[test]
                 fn failures_preserve_output_and_pointer_precedence() {
                     let [r, z, v, c] = sections();
                     for s in [RmFluidchannelSection { kind: 4, ..r }, RmFluidchannelSection { kind: -1, ..r }, RmFluidchannelSection { width: 0.0, ..r }, RmFluidchannelSection { bottom_width: 0.0, ..z }, RmFluidchannelSection { side_slope: -1.0, ..z }, RmFluidchannelSection { side_slope: 0.0, ..v }, RmFluidchannelSection { diameter: 0.0, ..c }] {
@@ -319,10 +454,10 @@ mod tests {
                     assert_eq!(call!($area, core::ptr::null(), 1.0), (261, F::from_f64(77.0).to_bits()));
                     for (s, expected) in [(core::ptr::from_ref(&r), 773), (core::ptr::null(), 261), (core::ptr::from_ref(&RmFluidchannelSection { kind: 4, ..r }), 773)] {
                         // SAFETY: live input or null; null output must be rejected before dereferencing.
-                        assert_eq!(unsafe { $area(s, 1.0, core::ptr::null_mut()) }, expected);
+                        assert_eq!(unsafe { $area(s, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, expected);
                     }
                     // SAFETY: null output must be rejected without dereferencing.
-                    assert_eq!(unsafe { $rect(2.0, 0.3, 0.6, 9.81, core::ptr::null_mut()) }, 1285);
+                    assert_eq!(unsafe { $rect(2.0, 0.3, 0.6, 9.81, core::ptr::null_mut(), core::ptr::null_mut()) }, 1285);
                 }
             }
         };
@@ -356,6 +491,110 @@ mod tests {
     } }
     #[cfg(feature = "std")]
     cases! { panic_is_a_code,
-        finish(&[], || { let _ = 1 / core::hint::black_box(0); Ok(()) }) => 6;
+        finish(run(&[], || { let _ = 1 / core::hint::black_box(0); Ok(()) }), core::ptr::null_mut()) => 6;
     }
+    #[cfg(feature = "std")]
+    cases! { panic_fills_detail, {
+        let mut d = junk();
+        let code = finish(run(&[], || { let _ = 1 / core::hint::black_box(0); Ok(()) }), &raw mut d);
+        assert_eq!(code, 6);
+        check(&d, 6, "", "the library had an internal error");
+    } }
+    #[cfg(feature = "std")]
+    cases! { threads_have_own_details, {
+        std::thread::scope(|scope| {
+            let jobs: [_; 4] = core::array::from_fn(|i| scope.spawn(move || {
+                let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                let (w, k) = (RmFluidchannelSection { width: 0.0, ..s }, RmFluidchannelSection { kind: 4, ..s });
+                let mut out = 77.0;
+                let mut d = junk();
+                let code = match i {
+                    // SAFETY: live locals.
+                    0 => unsafe { rm_fluidchannel_flow_area(&raw const w, 1.0, &raw mut out, &raw mut d) },
+                    // SAFETY: live locals.
+                    1 => unsafe { rm_fluidchannel_flow_area(&raw const k, 1.0, &raw mut out, &raw mut d) },
+                    // SAFETY: live locals.
+                    2 => unsafe { rm_fluidchannel_v_notch_weir_discharge(4.0, 0.3, 0.6, 9.81, &raw mut out, &raw mut d) },
+                    // SAFETY: null out is rejected before use.
+                    _ => unsafe { rm_fluidchannel_flow_area(&raw const s, 1.0, core::ptr::null_mut(), &raw mut d) },
+                };
+                (code, d)
+            }));
+            let want = [(257, "width"), (257, "kind"), (257, "angle"), (773, "out")];
+            for (job, (code, field)) in jobs.into_iter().zip(want) {
+                let (c, d) = job.join().unwrap();
+                assert_eq!(c, code);
+                assert_eq!(d.code, code);
+                assert_eq!(text(&d.field), field);
+            }
+        });
+    } }
+    fn junk() -> RmFluidchannelErrorDetail {
+        RmFluidchannelErrorDetail {
+            code: 99,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn bytes(t: &[c_char]) -> Vec<u8> {
+        t.iter().map(|c| c.to_ne_bytes()[0]).collect()
+    }
+    fn text(t: &[c_char]) -> String {
+        let b = bytes(t);
+        let n = b.iter().position(|x| *x == 0).expect("ended by 0");
+        assert!(b[n..].iter().all(|x| *x == 0), "bytes after the text are 0");
+        String::from_utf8(b[..n].to_vec()).expect("utf8")
+    }
+    fn check(d: &RmFluidchannelErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        assert_eq!(text(&d.field), field);
+        assert_eq!(text(&d.reason), reason);
+    }
+    cases! { detail_layout,
+        size_of::<RmFluidchannelErrorDetail>() => 208;
+        [core::mem::offset_of!(RmFluidchannelErrorDetail, code), core::mem::offset_of!(RmFluidchannelErrorDetail, set), core::mem::offset_of!(RmFluidchannelErrorDetail, expected), core::mem::offset_of!(RmFluidchannelErrorDetail, found), core::mem::offset_of!(RmFluidchannelErrorDetail, index), core::mem::offset_of!(RmFluidchannelErrorDetail, expected_value), core::mem::offset_of!(RmFluidchannelErrorDetail, found_value), core::mem::offset_of!(RmFluidchannelErrorDetail, field), core::mem::offset_of!(RmFluidchannelErrorDetail, reason)] => [0, 4, 8, 16, 24, 32, 40, 48, 80];
+    }
+    cases! { fault_mapping, {
+        let p = &["section", "dx"];
+        for (e, code, field, reason) in [
+            (Error::OutOfRange { name: "dx", reason: "r" }, 514, "dx", "r"),
+            (Error::InvalidInput { name: "none", reason: "r" }, 1, "none", "r"),
+            (Error::NoValue { reason: "r" }, 3, "", "r"),
+            (Error::NoConvergence { reason: "r" }, 4, "", "r"),
+        ] {
+            let f = fault_of(&e, p);
+            assert_eq!(f.code, code);
+            check(&f.detail(), code, field, reason);
+        }
+    } }
+    cases! { text_copy, {
+        for n in [31usize, 32, 40] {
+            let long = "a".repeat(n);
+            let mut d = [0; 32];
+            copy_text(&long, &mut d);
+            assert_eq!(text(&d).len(), n.min(31));
+        }
+        let mut s = "a".repeat(30);
+        s.push('é');
+        let mut d = [0; 32];
+        copy_text(&s, &mut d);
+        assert_eq!(text(&d), "a".repeat(30));
+        let mut s = "a".repeat(29);
+        s.push('é');
+        copy_text(&s, &mut d);
+        assert_eq!(text(&d), s);
+    } }
 }

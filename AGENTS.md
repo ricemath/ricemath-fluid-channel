@@ -103,3 +103,13 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1: configuration files, baselines and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each C function that can fail takes `detail: *mut RmFluidchannelErrorDetail` as its last argument; null is allowed.
+- `rm_fluidchannel_error_kind`, `rm_fluidchannel_error_kind_name` and `rm_fluidchannel_version` cannot fail and do not have it.
+- `run` returns `Result<(), Fault>` (`Fault` is small); `finish(result, detail)` writes the struct once and returns the code.
+- Order: null checks, conversions, core call, outputs on success, `detail`, return. `detail` is only written, never read.
+- The code gives the C argument position; `field` gives the core name of the bad field.
+- `set` and all number fields are 0: no core error has a number.
+- The library stores no error between calls (no `thread_local`, no `static mut`, no lock).
