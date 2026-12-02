@@ -25,7 +25,7 @@ extern "C" {
  * The first null required pointer in parameter order gives kind 5 and its
  * position before any other check. An error writes no single output value.
  * Optional caller-owned rm_fluidchannel_error_detail *detail is last; NULL never changes the code.
- * Non-NULL: the whole struct is written on every outcome: all zero on success; else code, core field,
+ * Non-NULL writes the whole struct on every outcome: all zero on success; else code, core field,
  * reason; set is 0 in this version. Use one struct for each call in progress.
  * No stored state: concurrent calls need different outputs and different detail structs.
  * Returned strings are static and must not be freed.
