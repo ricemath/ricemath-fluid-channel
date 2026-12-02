@@ -22,7 +22,7 @@ func culvertReplay[T Float](t *testing.T) {
 		r := replay(t, file, name, culvertCall[T](i))
 
 		counts := [4][2]int{{48, 24}, {78, 30}, {12, 4}, {12, 4}}
-		require(t, r.Rows == counts[i][0] && r.ErrorRows == counts[i][1], "replay counts", r)
+		require(t, r.Rows == counts[i][0] && r.ErrorRows == counts[i][1] && (i < 2 || r.XRows == 8), "replay counts", r)
 
 		if i >= 2 {
 			inverseProperties[T](t, file, name, i)
