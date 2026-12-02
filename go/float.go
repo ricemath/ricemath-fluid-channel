@@ -36,31 +36,25 @@ func powf[T Float](x, p T) T     { return T(math.Pow(float64(x), float64(p))) }
 func asin[T Float](x T) T        { return T(math.Asin(float64(x))) }
 func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
 func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
-func checkFinite[T Float](name string, x T) error {
-	if !isFinite(x) {
-		return &InvalidInputError{name, "must be finite"}
+
+// inputError preserves the first failed predicate and its Rust reason.
+func inputError(name string, bad bool, reason string) error {
+	if bad {
+		return &InvalidInputError{name, reason}
 	}
 	return nil
+}
+
+func checkFinite[T Float](name string, x T) error {
+	return inputError(name, !isFinite(x), "must be finite")
 }
 
 func checkNonNegative[T Float](name string, x T) error {
-	if e := checkFinite(name, x); e != nil {
-		return e
-	}
-	if x < 0 {
-		return &InvalidInputError{name, "must be at least 0"}
-	}
-	return nil
+	return firstError(checkFinite(name, x), inputError(name, x < 0, "must be at least 0"))
 }
 
 func checkPositive[T Float](name string, x T) error {
-	if e := checkNonNegative(name, x); e != nil {
-		return e
-	}
-	if x == 0 {
-		return &InvalidInputError{name, "must be greater than 0"}
-	}
-	return nil
+	return firstError(checkNonNegative(name, x), inputError(name, x == 0, "must be greater than 0"))
 }
 
 func value[T Float](x T) (T, error) {
