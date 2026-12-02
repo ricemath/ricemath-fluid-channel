@@ -100,14 +100,14 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
 
 def main() -> None:
     """Generate both precision files without calling the crate."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
-    args = parser.parse_args()
+    date = parser.parse_args().date
     mp.mp.dps = 100
     folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     folder.mkdir(parents=True, exist_ok=True)
     for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        generate(dt, args.date, folder / f"weir_heads{suffix}.tsv")
+        generate(dt, date, folder / f"weir_heads{suffix}.tsv")
 
 
 if __name__ == "__main__":
