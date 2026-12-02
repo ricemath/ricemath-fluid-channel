@@ -220,12 +220,11 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
     value(c * c)
 }
 
-/// Discharge over a sharp-crested trapezoidal notch, from the strip integral.
+/// Discharge `Q = cd sqrt(2g) H^(3/2) (2b/3 + 8zH/15)` over a trapezoidal notch.
 /// # Usage
-/// Use consistent units: `width` and `head` are lengths, `g` is length/time²,
-/// and discharge is volume/time. `side_slope` is horizontal/vertical per side.
-/// All inputs are finite; width, caller coefficient `cd`, and `g` are positive;
-/// slope and head are nonnegative. Zero slope gives a rectangular weir.
+/// Consistent units: width/head are lengths, g is length/time², discharge is volume/time.
+/// `side_slope` is horizontal/vertical per side; zero slope gives a rectangular weir.
+/// Inputs are finite: width, caller coefficient `cd`, and `g` positive; slope and head nonnegative.
 /// # Errors
 /// [`Error::InvalidInput`] for inputs outside these domains, checked in argument order.
 /// [`Error::NoValue`] for a nonfinite computed discharge.
@@ -255,11 +254,10 @@ pub fn trapezoidal_weir_discharge<T: Float>(
                 + T::from_f64(8.0) / T::from_f64(15.0) * side_slope * head),
     )
 }
-
 /// Head above a sharp-crested trapezoidal crest for a given discharge.
 /// # Usage
 /// Domains and units match [`trapezoidal_weir_discharge`]; discharge is volume/time.
-/// Returns head as a length; zero discharge gives zero. Use the same coefficient.
+/// Returns length; zero discharge gives zero. Use the same coefficient.
 /// The rectangular head bounds the root above; the bracket grows downwards.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
@@ -298,7 +296,6 @@ pub fn trapezoidal_weir_head<T: Float>(
         discharge,
     )
 }
-
 /// Head above a sharp-crested V-notch vertex for a given discharge.
 /// # Usage
 /// Full `angle` is finite radians in (0, pi); discharge is finite nonnegative volume/time.

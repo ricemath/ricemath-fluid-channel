@@ -89,7 +89,7 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
                    ["width", "side_slope", "head" if kind == 0 else "discharge", "cd", "g"])[index]
             rows.append([name, "-", *map(repr, a), *["-"] * (8 - len(a)),
                          f"InvalidInput:{arg}", *["-"] * 6])
-    header = [f"# gen_weir_heads.py version 1.0; date {date}; precision 100 digits",
+    header = [f"# gen_weir_heads.py v1.0; {date}; 100 digits",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}"),
               "# O: abs(y-o) <= k eps scale; X: abs(y-x) <= k eps scale + abs(x-o).",
