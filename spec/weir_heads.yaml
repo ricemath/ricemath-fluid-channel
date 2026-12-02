@@ -3,10 +3,7 @@ module: weir
 status: implemented
 row: FCHAN-TRAPEZOIDAL-WEIR-AND-WEIR-HEADS
 functions: [trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head]
-signatures: |
-  pub fn trapezoidal_weir_discharge<T: Float>(width: T, side_slope: T, head: T, cd: T, g: T) -> Result<T, Error>
-  pub fn trapezoidal_weir_head<T: Float>(width: T, side_slope: T, discharge: T, cd: T, g: T) -> Result<T, Error>
-  pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+signatures: "pub fn trapezoidal_weir_discharge<T: Float>(width: T, side_slope: T, head: T, cd: T, g: T) -> Result<T, Error>; pub fn trapezoidal_weir_head<T: Float>(width: T, side_slope: T, discharge: T, cd: T, g: T) -> Result<T, Error>; pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error>"
 summary: "Trapezoidal sharp-crested discharge and inverse heads with caller coefficients"
 fixture: ../data/weir_heads.tsv trapezoidal_weir_discharge
 formula: "Q = cd sqrt(2g) H^(3/2) (2b/3 + 8zH/15); trapezoidal inverse by downward bracket from rectangular head; V-notch H = (15Q/(8cd tan(angle/2) sqrt(2g)))^(2/5)"

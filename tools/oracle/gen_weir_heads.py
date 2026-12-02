@@ -91,9 +91,9 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
     header = [f"# gen_weir_heads.py v1.0; {date}; 100 digits",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}"),
-              "# O: abs(y-o) <= k eps scale; X: abs(y-x) <= k eps scale + abs(x-o).",
-              "# k: power of two >= 4 * maximum mirror error/(eps scale), floor 16; solver 64.",
-              "# Root scale = abs(H) + abs(Q)/abs(dQ/dH); other scale = abs(O)."]
+              ("# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o). "
+               "Root scale=abs(H)+abs(Q)/abs(dQ/dH), otherwise abs(O). "
+               "C8: k power of two >=4*max mirror error/(eps scale), floor 16; solver 64.")]
     path.write_text("\n".join([*header, "\t".join(COLUMNS),
                                *("\t".join(row) for row in rows)]) + "\n", encoding="utf-8")
 
