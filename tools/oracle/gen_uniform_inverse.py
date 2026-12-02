@@ -25,7 +25,7 @@ NAMES = ["manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress"]
 
 
 def oracle(name: str, route: str, variant: str, *args: mp.mpf) -> mp.mpf:
-    """Closed forms at 100 digits with textbook (O) or polygon/strip (S) geometry."""
+    """Evaluate at 100 digits with textbook (O) or polygon/strip (S) geometry."""
     area, perimeter, _, _ = (F.geo_o if route == "o" else F.geo_s)(
         F.section(variant), args[0])
     r = area / perimeter
