@@ -5,7 +5,6 @@ use ricemath_fluid_channel::weir::{
     trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head,
 };
 use ricemath_fluid_channel::{Error, Float};
-
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "trapezoidal_weir_discharge" => trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4]),
@@ -14,10 +13,9 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         _ => panic!("unknown function"),
     }
 }
-
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
-    let mut counts = [(0, 0, 0); 3];
+    let mut counts = [(0, 0); 3];
     for row in &t.rows {
         let name = &row[t.col("function")];
         let i = [
@@ -46,20 +44,14 @@ fn replay<T: Float>(file: &str) {
             "X {row:?}: {y}"
         );
         counts[i].0 += 1;
-        counts[i].2 += 1;
     }
-    assert_eq!(counts, [(8, 3, 8); 3]);
+    assert_eq!(counts, [(8, 3); 3]);
 }
-
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     replay::<f64>("../data/weir_heads.tsv");
-}
-#[test]
-fn replay_f32() {
     replay::<f32>("../data/weir_heads_f32.tsv");
 }
-
 fn close<T: Float>(a: T, b: T, k: f64) {
     assert!(common::within(
         (a - b).abs().to_f64(),
