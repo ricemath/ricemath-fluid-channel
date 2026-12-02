@@ -7,3 +7,4 @@ Base tests failed with missing culvert symbols as required. Implementation and r
 All 300 fixture rows pass focused race tests; forward and inverse properties pass. Checking strict Go lint before reducing the initial draft to the requested line budget.
 Strict lint found unused future math wrappers and NaN self-comparison; added wrapper checks and used math.IsNaN. Full gate started with a writable temporary lint cache.
 Refactored shared validation and culvert dispatch to remove repeated code while preserving first-error reporting and arithmetic order.
+Deliberately multiplied CulvertFullFlowLoss by 1+2^-40; the f64 replay failed with failed rows, then restored the implementation. Persistent 1+1e-6 rejection test also passes.
