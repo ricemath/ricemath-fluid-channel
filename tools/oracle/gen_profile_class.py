@@ -5,18 +5,21 @@ import importlib.util
 import pathlib
 import platform
 from collections.abc import Callable
+from importlib.metadata import version
 from itertools import pairwise
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
 
 # Isolated Python excludes the script directory; load only the permitted local formulas.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if SPEC is None or SPEC.loader is None:
+    message = "cannot load oracle formulas"
+    raise SystemExit(message)
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
+mp = F.mp
+brentq = F.optimize.brentq
 
 
 def roots(v: str, a: list[mp.mpf], *, oracle: bool) -> tuple[mp.mpf, mp.mpf | None]:
@@ -58,19 +61,14 @@ def classify(a: list[mp.mpf], yc: mp.mpf, yn: mp.mpf | None) -> int:
     return 7 if y > yc else 8
 
 
-def check_inputs(v: str, a: list[mp.mpf]) -> None:
-    """Validate input domains independently of the Rust checks."""
-    for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
-        if not mp.isfinite(val) or (name != "slope" and val <= 0):
-            raise F.InvalidInputError(name)
-    F.check_depth(F.section(v), a[0])
-
-
 def row(v: str, a: list[mp.mpf]) -> str | None:
     """Evaluate a row, validate independent agreement and format the shared table schema."""
     error, value = "-", "-"
     try:
-        check_inputs(v, a)
+        for name, val in zip(("depth", "discharge", "n", "slope", "k", "g"), a, strict=True):
+            if not mp.isfinite(val) or (name != "slope" and val <= 0):
+                raise F.InvalidInputError(name)
+        F.check_depth(F.section(v), a[0])
         yc, yn = roots(v, a, oracle=True)
         for boundary in (yc, yn):
             if boundary is not None and abs(a[0] - boundary) <= mp.mpf("1e-6") * abs(boundary):
@@ -98,9 +96,9 @@ def row(v: str, a: list[mp.mpf]) -> str | None:
 
 def generate(date: str, dtype: Callable[[float], float]) -> None:
     """Write type-rounded rows with two depths in every available zone and six errors."""
-    F.CFG["round"] = lambda x: float(dtype(x))
+    F.CFG["round"] = dtype
     def cast(a: list[mp.mpf | float]) -> list[mp.mpf]:
-        return [mp.mpf(float(dtype(x))) for x in a]
+        return [mp.mpf(dtype(x)) for x in a]
     rows = []
     for v in ("rect/3", "trap/2/1.5", "tri/0.75", "circ/3"):
         for s in (1e-4, 0.05, 0, -1e-3):
@@ -115,12 +113,12 @@ def generate(date: str, dtype: Callable[[float], float]) -> None:
         a = [1, 1, 0.013, 1e-4, 1, 9.81]
         a[pos] = val
         rows.append(row("circ/3", cast(a)))
-    kind = "f32" if dtype == np.float32 else "f64"
+    kind = "f32" if dtype is not float else "f64"
     suffix = "_f32" if kind == "f32" else ""
     header = (f"# generator: tools/oracle/gen_profile_class.py 1.0; date {date}; type {kind}\n"
               f"# python {platform.python_version()}, mpmath {mp.__version__}, "
               f"numpy {np.__version__}, "
-              f"scipy {scipy.__version__}; precision 100 digits\n"
+              f"scipy {version('scipy')}; precision 100 digits\n"
               "# O: mpmath roots; X: scipy brentq; exact indices, scale = k = 0.\n"
               "# Only separated depth/root comparisons (>1e-6 relative) with O/X agreement.\n")
     columns = "function variant a1 a2 a3 a4 a5 a6 a7 a8 error o o_dec scale k x mono"
@@ -134,6 +132,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 100
-    for precision in (np.float64, np.float32):
+    for precision in (float, lambda x: np.float32(x).item()):
         generate(args.date, precision)
