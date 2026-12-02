@@ -51,18 +51,6 @@ func checkCulvert[T Float](c Culvert[T]) error {
 	return firstError(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
 }
 
-func checkFlow[T Float](c Culvert[T], name string, x, k, g T, signed bool) error {
-	check := checkNonNegative[T]
-	if signed {
-		check = checkFinite[T]
-	}
-	return firstError(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
-}
-
-func checkOutlet[T Float](outletDepth, slope T) error {
-	return firstError(checkNonNegative("outlet_depth", outletDepth), checkFinite("slope", slope))
-}
-
 func barrelGeometry[T Float](b Barrel[T]) (T, T) {
 	if b.Kind == BarrelBox {
 		return b.Span * b.Rise, (b.Span + b.Rise) * 2
@@ -76,17 +64,6 @@ func coefficient[T Float](c Culvert[T], k, g T) (T, T) {
 	r := cbrt(a / p)
 	fric := (g + g) * (c.N * c.N) * c.Length / (k * k * (r * r * r * r))
 	return a, 1 + c.EntranceLoss + fric
-}
-
-func fullLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
-	a, coeff := coefficient(c, k, g)
-	v := q / a
-	return value(coeff * (v * v) / (g + g))
-}
-
-func fullDischarge[T Float](c Culvert[T], loss, k, g T) (T, error) {
-	a, coeff := coefficient(c, k, g)
-	return value(a * sqrt((g+g)*loss/coeff))
 }
 
 // CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
@@ -115,13 +92,16 @@ func CulvertOutletControlDischarge[T Float](culvert Culvert[T], headwater, k, g,
 
 func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
 	name := [4]string{"discharge", "discharge", "loss", "headwater"}[mode]
-	if e := checkFlow(c, name, x, k, g, mode == 3); e != nil {
-		return 0, e
+	check := checkNonNegative[T]
+	if mode == 3 {
+		check = checkFinite[T]
 	}
+	e := firstError(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
 	if mode%2 == 1 {
-		if e := checkOutlet(depth, slope); e != nil {
-			return 0, e
-		}
+		e = firstError(e, checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
+	}
+	if e != nil {
+		return 0, e
 	}
 	if mode == 3 {
 		x = x - depth + T(c.Length*slope)
@@ -129,10 +109,12 @@ func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, 
 			return 0, &NoValueError{"headwater below zero flow"}
 		}
 	}
+	a, coeff := coefficient(c, k, g)
 	if mode >= 2 {
-		return fullDischarge(c, x, k, g)
+		return value(a * sqrt((g+g)*x/coeff))
 	}
-	loss, e := fullLoss(c, x, k, g)
+	v := x / a
+	loss, e := value(coeff * (v * v) / (g + g))
 	if e != nil || mode == 0 {
 		return loss, e
 	}
