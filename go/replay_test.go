@@ -29,10 +29,7 @@ func closeTo[T Float](a, b T, k float64) bool {
 }
 
 func fixtureFile[T Float]() string {
-	if is32[T]() {
-		return "../tests/fixtures/values_f32.tsv"
-	}
-	return "../tests/fixtures/values.tsv"
+	return "../tests/fixtures/values" + choose(is32[T](), "_f32", "") + ".tsv"
 }
 func readTable(file string) *fixture.Table { return must(fixture.Read(file)) }
 func args[T Float](table *fixture.Table, row []string) []T {
