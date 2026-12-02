@@ -1,0 +1,28 @@
+name: uniform_inverse
+module: uniform
+status: implemented
+row: FCHAN-MANNING-ROUGHNESS-CHEZY-C-AND-SHEAR
+functions: [manning_roughness, chezy_coefficient, mean_boundary_shear_stress]
+signatures: |
+  pub fn manning_roughness<T: Float>(section: Section<T>, depth: T, discharge: T, slope: T, k: T) -> Result<T, Error>
+  pub fn chezy_coefficient<T: Float>(section: Section<T>, depth: T, discharge: T, slope: T) -> Result<T, Error>
+  pub fn mean_boundary_shear_stress<T: Float>(section: Section<T>, depth: T, slope: T, density: T, g: T) -> Result<T, Error>
+summary: "Manning roughness and Chezy coefficient from measured discharge; mean boundary shear"
+fixture: ../data/uniform_inverse.tsv manning_roughness
+formula: "R = A/P; n = k A R^(2/3) sqrt(S) / Q; C = Q / (A sqrt(R S)); tau = rho g R S"
+range_note: "Geometry first, then arguments in signature order. All finite; Q, k, rho, g positive; S positive for inverses, nonnegative for shear. Nonfinite arithmetic gives NoValue."
+citations:
+  - source: "Textbook Manning and Chezy relations and uniform-flow force balance; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits; independent polygon/strip route S; f64 and f32 data, k eps scale bounds, named errors and NoValue"
+    test: tests/uniform_inverse.rs
+  - route: X
+    what: "numpy float64 textbook geometry and relations, independently of the method mirror"
+    test: tests/uniform_inverse.rs
+  - route: P
+    what: "Both discharge round trips and shear linearity in density, g and slope, for f64 and f32"
+    test: tests/uniform_inverse.rs
+types: [f32, f64]
