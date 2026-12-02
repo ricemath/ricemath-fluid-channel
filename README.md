@@ -129,6 +129,8 @@ The C library `capi/` exposes the 27 functions listed in [docs/c-api.md](docs/c-
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 The C library is not published.
 
+A pure Go port of every function is in `go/` (package `fluidchannel`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these citations; [PROVENANCE.md](PROVENANCE.md) records their permitted use:
