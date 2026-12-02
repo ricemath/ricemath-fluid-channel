@@ -5,6 +5,7 @@ import importlib
 import math
 import pathlib
 import platform
+from numbers import Real
 
 import numpy as np
 
@@ -19,12 +20,12 @@ COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
            "error", "o", "o_dec", "scale", "k", "x", "mono"]
 
 
-def flow(b, z, h, cd, g):
+def flow(b: Real, z: Real, h: Real, cd: Real, g: Real) -> Real:
     """Evaluate the strip integral in closed form at 100 digits."""
     return cd * mp.sqrt(2 * g) * h ** mp.mpf("1.5") * (2 * b / 3 + 8 * z * h / 15)
 
 
-def reference(kind: int, a: list[float]):
+def reference(kind: int, a: list[float]) -> tuple[Real, Real, float]:
     """Return O, its conditioned scale, and independent quadrature/brentq X."""
     m = [mp.mpf(v) for v in a]
     if kind == 2:
