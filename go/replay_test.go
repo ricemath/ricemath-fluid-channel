@@ -18,6 +18,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -29,25 +30,27 @@ func eps[T Float]() float64        { return float64(epsilon[T]()) }
 func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
+
 func finish(t interface{ Errorf(string, ...any) }, file string, failures []string) {
 	if len(failures) != 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
 }
+
 func fixtureFile[T Float]() string {
 	if is32[T]() {
 		return "../tests/fixtures/values_f32.tsv"
 	}
 	return "../tests/fixtures/values.tsv"
 }
+
 func readTable(t *testing.T, file string) *fixture.Table {
 	t.Helper()
 	table, e := fixture.Read(file)
-	if e != nil {
-		t.Fatal(e)
-	}
+	require(t, !(e != nil), e)
 	return table
 }
+
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 8)
 	for _, key := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
@@ -68,6 +71,7 @@ func section[T Float](v string) (string, []T) {
 	}
 	return p[0], d
 }
+
 func steps(v string) uint32 {
 	_, s, ok := strings.Cut(v, "@")
 	if !ok {
@@ -79,6 +83,7 @@ func steps(v string) uint32 {
 	}
 	return uint32(n)
 }
+
 func barrel[T Float](v string) Barrel[T] {
 	kind, d := section[T](v)
 	if kind == "circ" && len(d) == 1 {
@@ -89,6 +94,7 @@ func barrel[T Float](v string) Barrel[T] {
 	}
 	panic("not a barrel: " + v)
 }
+
 func isError(want string, got error) bool {
 	var invalid *InvalidInputError
 	var out *OutOfRangeError
@@ -116,8 +122,7 @@ type replayState struct {
 // bounds against the named direction, grouped by variant and the original a2..a8 text.
 func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at string, y float64) {
 	field := func(key string) string { return row[table.Col(key)] }
-	o := num(field("o"))
-	unit := eps[T]() * num(field("scale"))
+	o, unit := num(field("o")), eps[T]()*num(field("scale"))
 	bound := num(field("k")) * unit
 	if unit > 0 {
 		s.report.Worst = math.Max(s.report.Worst, math.Abs(y-o)/unit)
@@ -157,6 +162,7 @@ func replay[T Float](t *testing.T, file, function string, f func(string, []T) (T
 	t.Logf("%s %s: %+v", file, function, s.report)
 	return s.report
 }
+
 func collectReplay[T Float](t *testing.T, file, function string, f func(string, []T) (T, error)) replayState {
 	table := readTable(t, file)
 	s := replayState{last: make(map[string][2]float64)}
@@ -165,8 +171,7 @@ func collectReplay[T Float](t *testing.T, file, function string, f func(string, 
 			continue
 		}
 		s.report.Rows++
-		v := row[table.Col("variant")]
-		a := args[T](table, row)
+		v, a := row[table.Col("variant")], args[T](table, row)
 		at := fmt.Sprintf("%s %s variant=%s args=%v", file, function, v, a)
 		y, e := f(v, a)
 		want := row[table.Col("error")]
@@ -199,22 +204,20 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	s := collectReplay(t, fixtureFile[float64](), "culvert_full_flow_loss", bad)
 	r := &failureRecorder{}
 	finish(r, "guard", s.failures)
-	if !strings.HasPrefix(r.message, "failed rows") {
-		t.Fatal("replay accepted wrong values")
-	}
+	require(t, !(!strings.HasPrefix(r.message, "failed rows")), "replay accepted wrong values")
 	absent := collectReplay(t, fixtureFile[float64](), "absent", bad)
-	if len(absent.failures) == 0 {
-		t.Error("accepted missing function")
-	}
+	require(t, !(len(absent.failures) == 0), "accepted missing function")
 }
+
 func TestReplayFloatHelpers(t *testing.T) {
 	nan := math.NaN()
-	if !math.IsNaN(fmin(1.0, nan)) || fmax(nan, 2.0) != 2 || within(nan, 1) {
-		t.Error("NaN rules")
-	}
+	require(t, !(!math.IsNaN(fmin(1.0, nan)) || fmax(nan, 2.0) != 2 || within(nan, 1)), "NaN rules")
 	_, ok := opt("-")
 	kind, dims := section[float32]("trap/2/1.5@8")
-	if ok || kind != "trap" || len(dims) != 2 || steps("circ/1.2@64") != 64 || !closeTo(1.0, 1+eps[float64](), 1) {
-		t.Error("small helpers")
-	}
+	require(t, !(ok || kind != "trap" || len(dims) != 2 || steps("circ/1.2@64") != 64 || !closeTo(1.0, 1+eps[float64](), 1)), "small helpers")
+}
+
+func TestReplayMathWrappers(t *testing.T) {
+	require(t, abs(-2.0) == 2 && sqrt(float32(9)) == 3 && cbrt(8.0) == 2 && powf(2.0, 3) == 8 && asin(0.0) == 0 && tan(0.0) == 0 && hypot(3.0, 4) == 5, "math wrappers")
+	require(t, fmax(3.0, 2) == 3 && fmin(1.0, 2) == 1 && !isFinite(math.Inf(1)) && !isFinite(math.NaN()), "comparison wrappers")
 }

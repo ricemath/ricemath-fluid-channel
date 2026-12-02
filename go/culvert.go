@@ -38,52 +38,40 @@ type Culvert[T Float] struct {
 	Length, N, EntranceLoss T
 }
 
+func firstError(es ...error) error {
+	for _, e := range es {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
 func checkCulvert[T Float](c Culvert[T]) error {
+	var e error
 	switch c.Barrel.Kind {
 	case BarrelCircular:
-		if e := checkPositive("diameter", c.Barrel.Diameter); e != nil {
-			return e
-		}
+		e = checkPositive("diameter", c.Barrel.Diameter)
 	case BarrelBox:
-		if e := checkPositive("span", c.Barrel.Span); e != nil {
-			return e
-		}
-		if e := checkPositive("rise", c.Barrel.Rise); e != nil {
-			return e
-		}
+		e = firstError(checkPositive("span", c.Barrel.Span), checkPositive("rise", c.Barrel.Rise))
 	default:
-		return &InvalidInputError{"barrel", "unknown kind"}
+		e = &InvalidInputError{"barrel", "unknown kind"}
 	}
-	if e := checkNonNegative("length", c.Length); e != nil {
-		return e
-	}
-	if e := checkPositive("n", c.N); e != nil {
-		return e
-	}
-	return checkNonNegative("entrance_loss", c.EntranceLoss)
+	return firstError(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
 }
+
 func checkFlow[T Float](c Culvert[T], name string, x, k, g T, signed bool) error {
-	if e := checkCulvert(c); e != nil {
-		return e
-	}
 	check := checkNonNegative[T]
 	if signed {
 		check = checkFinite[T]
 	}
-	if e := check(name, x); e != nil {
-		return e
-	}
-	if e := checkPositive("k", k); e != nil {
-		return e
-	}
-	return checkPositive("g", g)
+	return firstError(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
 }
+
 func checkOutlet[T Float](outletDepth, slope T) error {
-	if e := checkNonNegative("outlet_depth", outletDepth); e != nil {
-		return e
-	}
-	return checkFinite("slope", slope)
+	return firstError(checkNonNegative("outlet_depth", outletDepth), checkFinite("slope", slope))
 }
+
 func barrelGeometry[T Float](b Barrel[T]) (T, T) {
 	if b.Kind == BarrelBox {
 		return b.Span * b.Rise, (b.Span + b.Rise) * 2
@@ -91,17 +79,20 @@ func barrelGeometry[T Float](b Barrel[T]) (T, T) {
 	pi := fromF64[T](math.Pi)
 	return pi * fromF64[T](0.25) * (b.Diameter * b.Diameter), pi * b.Diameter
 }
+
 func coefficient[T Float](c Culvert[T], k, g T) (T, T) {
 	a, p := barrelGeometry(c.Barrel)
 	r := cbrt(a / p)
 	fric := (g + g) * (c.N * c.N) * c.Length / (k * k * (r * r * r * r))
 	return a, 1 + c.EntranceLoss + fric
 }
+
 func fullLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
 	a, coeff := coefficient(c, k, g)
 	v := q / a
 	return value(coeff * (v * v) / (g + g))
 }
+
 func fullDischarge[T Float](c Culvert[T], loss, k, g T) (T, error) {
 	a, coeff := coefficient(c, k, g)
 	return value(a * sqrt((g+g)*loss/coeff))
@@ -120,10 +111,7 @@ func CulvertFullFlowLoss[T Float](culvert Culvert[T], discharge, k, g T) (T, err
 // Errors: InvalidInputError for invalid culvert, discharge, k, g, outlet depth or slope;
 // NoValueError for nonfinite output. Slope is positive downhill.
 func CulvertOutletControlHeadwater[T Float](culvert Culvert[T], discharge, k, g, outletDepth, slope T) (T, error) {
-	if e := checkFlow(culvert, "discharge", discharge, k, g, false); e != nil {
-		return 0, e
-	}
-	if e := checkOutlet(outletDepth, slope); e != nil {
+	if e := firstError(checkFlow(culvert, "discharge", discharge, k, g, false), checkOutlet(outletDepth, slope)); e != nil {
 		return 0, e
 	}
 	loss, e := fullLoss(culvert, discharge, k, g)
@@ -146,10 +134,7 @@ func CulvertFullFlowDischarge[T Float](culvert Culvert[T], loss, k, g T) (T, err
 // Errors: InvalidInputError for invalid culvert, nonfinite headwater, invalid k, g,
 // outlet depth or slope; NoValueError below zero-flow headwater or for nonfinite output.
 func CulvertOutletControlDischarge[T Float](culvert Culvert[T], headwater, k, g, outletDepth, slope T) (T, error) {
-	if e := checkFlow(culvert, "headwater", headwater, k, g, true); e != nil {
-		return 0, e
-	}
-	if e := checkOutlet(outletDepth, slope); e != nil {
+	if e := firstError(checkFlow(culvert, "headwater", headwater, k, g, true), checkOutlet(outletDepth, slope)); e != nil {
 		return 0, e
 	}
 	loss := headwater - outletDepth + T(culvert.Length*slope)
