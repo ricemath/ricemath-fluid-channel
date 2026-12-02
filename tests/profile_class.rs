@@ -4,21 +4,8 @@ use ricemath_fluid_channel::gvf::{Profile, gvf_slope, profile_class};
 use ricemath_fluid_channel::{Error, Float, critical_depth, normal_depth};
 
 fn index(p: Profile) -> u8 {
-    match p {
-        Profile::M1 => 1,
-        Profile::M2 => 2,
-        Profile::M3 => 3,
-        Profile::S1 => 4,
-        Profile::S2 => 5,
-        Profile::S3 => 6,
-        Profile::C1 => 7,
-        Profile::C3 => 8,
-        Profile::H2 => 9,
-        Profile::H3 => 10,
-        Profile::A2 => 11,
-        Profile::A3 => 12,
-        _ => panic!("unknown profile"),
-    }
+    // Fieldless variants follow the specified one-based fixture order.
+    p as u8 + 1
 }
 
 #[test]
