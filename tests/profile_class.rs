@@ -52,7 +52,11 @@ fn replay<T: Float>() {
                 p,
                 Profile::M1 | Profile::M3 | Profile::S1 | Profile::S3 | Profile::H3 | Profile::A3
             );
-            assert_eq!(gradient > T::ZERO, rising);
+            assert!(if rising {
+                gradient > T::ZERO
+            } else {
+                gradient < T::ZERO
+            });
         } else {
             assert!(common::is_error(
                 error,
