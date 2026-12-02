@@ -1,0 +1,3 @@
+Review the existing Go helpers, culvert implementation and replay tests against the Rust reference.
+Reduce the four-file change from 542 to at most 400 lines without weakening checks or changing fixtures.
+Run focused Go tests, the replay mutation check, and the declared project gate.
