@@ -49,10 +49,8 @@ func solveRising[T Float](s Section[T], target T, manning bool) (T, error) {
 	return value(depth)
 }
 
-// NormalDepth solves A R^(2/3) = Q*n/(k*sqrt(slope)), returning length units.
-// For a circle it returns the lower root. InvalidInputError reports invalid dimensions
-// or nonpositive/nonfinite discharge, n, slope or k. NoValueError reports a missing
-// or unrepresentable root; NoConvergenceError reports solver exhaustion.
+// NormalDepth solves A R^(2/3) = Q*n/(k*sqrt(slope)), returning length units. For a circle it returns the lower root.
+// InvalidInputError reports invalid dimensions or nonpositive/nonfinite discharge, n, slope or k. NoValueError reports a missing or unrepresentable root; NoConvergenceError reports solver exhaustion.
 func NormalDepth[T Float](section Section[T], discharge, n, slope, k T) (T, error) {
 	if err := checkSection(section); err != nil {
 		return 0, err
@@ -73,10 +71,8 @@ func NormalDepth[T Float](section Section[T], discharge, n, slope, k T) (T, erro
 	return solveRising(section, target, true)
 }
 
-// ChezyNormalDepth solves A sqrt(R) = Q/(c*sqrt(slope)), returning length units.
-// For a circle it returns the lower root. InvalidInputError reports invalid dimensions
-// or nonpositive/nonfinite discharge, c or slope. NoValueError reports a missing
-// or unrepresentable root; NoConvergenceError reports solver exhaustion.
+// ChezyNormalDepth solves A sqrt(R) = Q/(c*sqrt(slope)), returning length units. For a circle it returns the lower root.
+// InvalidInputError reports invalid dimensions or nonpositive/nonfinite discharge, c or slope. NoValueError reports a missing or unrepresentable root; NoConvergenceError reports solver exhaustion.
 func ChezyNormalDepth[T Float](section Section[T], discharge, c, slope T) (T, error) {
 	if err := checkSection(section); err != nil {
 		return 0, err

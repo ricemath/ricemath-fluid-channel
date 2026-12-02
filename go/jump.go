@@ -1,36 +1,20 @@
 package fluidchannel
 
 // SpecificForce returns M = (Q/A)*Q/g + firstMoment, in length³ units.
-// InvalidInputError reports invalid geometry, negative discharge, or nonpositive g;
-// all inputs must be finite. NoValueError reports a nonfinite result.
+// InvalidInputError reports invalid geometry, negative discharge, or nonpositive g; all inputs must be finite. NoValueError reports a nonfinite result.
 func SpecificForce[T Float](section Section[T], depth, discharge, g T) (T, error) {
-	geo, err := sectionGeometry(section, depth)
+	geo, err := flowGeometry(section, depth, discharge, g, false)
 	if err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("discharge", discharge); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
 		return 0, err
 	}
 	return value(T(discharge/geo.area*discharge/g) + geo.firstMoment)
 }
 
-// SequentDepth returns the other root of M(y) = M(depth), in length units.
-// Rectangles use y*4Fr²/(sqrt(1+8Fr²)+1).
-// InvalidInputError reports invalid geometry or nonpositive/nonfinite discharge/g.
-// NoValueError reports an unrepresentable root or one beyond a circle;
-// NoConvergenceError reports solver exhaustion.
+// SequentDepth returns the other root of M(y) = M(depth), in length units. Rectangles use y*4Fr²/(sqrt(1+8Fr²)+1).
+// InvalidInputError reports invalid geometry or nonpositive/nonfinite discharge/g. NoValueError reports an unrepresentable root or one beyond a circle; NoConvergenceError reports solver exhaustion.
 func SequentDepth[T Float](section Section[T], depth, discharge, g T) (T, error) {
-	geo, err := sectionGeometry(section, depth)
+	geo, err := flowGeometry(section, depth, discharge, g, true)
 	if err != nil {
-		return 0, err
-	}
-	if err := checkPositive("discharge", discharge); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
 		return 0, err
 	}
 	if section.Kind == SectionRectangular {
@@ -54,10 +38,8 @@ func SequentDepth[T Float](section Section[T], depth, discharge, g T) (T, error)
 	return value(y)
 }
 
-// JumpHeadLoss returns |E(y1)-E(y2)|, in length units; rectangles use
-// (hi-lo)³/(4lo*hi). InvalidInputError reports invalid geometry or nonpositive/nonfinite
-// discharge/g. NoValueError reports missing roots or nonfinite values;
-// NoConvergenceError reports solver exhaustion.
+// JumpHeadLoss returns |E(y1)-E(y2)|, in length units; rectangles use (hi-lo)³/(4lo*hi).
+// InvalidInputError reports invalid geometry or nonpositive/nonfinite discharge/g. NoValueError reports missing roots or nonfinite values; NoConvergenceError reports solver exhaustion.
 func JumpHeadLoss[T Float](section Section[T], depth, discharge, g T) (T, error) {
 	y2, err := SequentDepth(section, depth, discharge, g)
 	if err != nil {
