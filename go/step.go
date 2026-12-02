@@ -37,22 +37,15 @@ func StandardStepDepth[T Float](section Section[T], discharge, n, slope, k, g, d
 	if sub != (dx > 0) {
 		return 0, &OutOfRangeError{"dx", "must be positive for subcritical flow and negative for supercritical flow"}
 	}
-	energyFriction := func(y T) (T, T, error) {
-		geo, e := sectionGeometry(section, y)
-		if e != nil {
-			return 0, 0, e
-		}
-		v := discharge / geo.area
-		c := cbrt(geo.area / geo.perimeter)
-		u := n * discharge / (k * geo.area * (c * c))
-		return y + T(v*v/(g+g)), u * u, nil
-	}
-	e, sf, err := energyFriction(depth)
+	e, sf, err := sectionEnergyFriction(section, depth, discharge, n, k, g)
 	if err != nil {
 		return 0, err
 	}
 	rhs := T(e+T(dx*sf*T(0.5))) - T(slope*dx)
-	f := func(y T) (T, error) { e, sf, err := energyFriction(y); return e - T(dx*sf*T(0.5)), err }
+	f := func(y T) (T, error) {
+		e, sf, err := sectionEnergyFriction(section, y, discharge, n, k, g)
+		return e - T(dx*sf*T(0.5)), err
+	}
 	fc, err := f(yc)
 	if err != nil {
 		return 0, err
