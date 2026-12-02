@@ -92,12 +92,23 @@ func fixtureCall[T fc.Float](f any, variant string, a []T) (T, error) {
 		args = append(args, reflect.ValueOf(fc.Culvert[T]{Barrel: b, Length: a[1], N: a[2], EntranceLoss: a[3]}))
 		a = append([]T{a[0]}, a[4:]...)
 	}
-	for i := 0; len(args) < fn.Type().NumIn(); i++ {
-		switch fn.Type().In(len(args)).Kind() {
-		case reflect.Array:
+	args = scalarArgs(fn.Type(), args, variant, a)
+	out := fn.Call(args)
+	var err error
+	if !out[1].IsNil() {
+		err = out[1].Interface().(error)
+	}
+	return out[0].Interface().(T), err
+}
+
+func scalarArgs[T fc.Float](signature reflect.Type, args []reflect.Value, variant string, a []T) []reflect.Value {
+	for i := 0; len(args) < signature.NumIn(); i++ {
+		kind := signature.In(len(args)).Kind()
+		switch {
+		case kind == reflect.Array:
 			args = append(args, reflect.ValueOf([2]T{a[i], a[i+1]}))
 			i++
-		case reflect.Uint32:
+		case kind == reflect.Uint32:
 			_, steps, _ := strings.Cut(variant, "@")
 			v, err := strconv.ParseUint(steps, 10, 32)
 			if err != nil {
@@ -108,12 +119,7 @@ func fixtureCall[T fc.Float](f any, variant string, a []T) (T, error) {
 			args = append(args, reflect.ValueOf(a[i]))
 		}
 	}
-	out := fn.Call(args)
-	var err error
-	if !out[1].IsNil() {
-		err = out[1].Interface().(error)
-	}
-	return out[0].Interface().(T), err
+	return args
 }
 
 func errorID(err error) string {
@@ -180,6 +186,9 @@ func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
 					continue
 				}
 				if ge != nil {
+					if ge.Error() != ce.Error() {
+						t.Errorf("row %d: error details differ: go=%v cgo=%v", rows, ge, ce)
+					}
 					continue
 				}
 				yf, zf, oracle := float64(y), float64(z), number(field("o"))
