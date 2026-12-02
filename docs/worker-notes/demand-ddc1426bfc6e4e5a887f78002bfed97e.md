@@ -9,3 +9,4 @@ Typed adapters now share ten argument shapes; fixture argument conversion also s
 - 2026-12-02T22:42:34Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ddc1426bfc6e4e5a887f78002bfed97e.md, go/cgo/doc.go, go/cgo/fluidchannelcgo.go, go/cgo/fluidchannelcgo_test.go.
 Full Go race checks and focused lint pass with all 4,684 rows. Replacing closure factories with shared typed operation methods to finish the line reduction.
 Shared typed operation methods replace duplicate closures; C returns a caller-owned result record for both precisions. Checking line count, benchmarks and the full gate next.
+Lint and race tests pass; 4,684 rows, equal bits 1,497 f64 and 1,612 f32. Updated four benchmark measurements; running the full gate.

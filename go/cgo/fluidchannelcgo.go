@@ -8,7 +8,6 @@ package fluidchannelcgo
 #include "ricemath_fluidchannel.h"
 #include <stdbool.h>
 
-// All packet fields are numeric. Each dispatch owns its converted input structs.
 typedef struct { double dimensions[4], barrel_dimensions[6], a[8]; int32_t kind, barrel; uint32_t steps; } bridge_input;
 #define NAME64(n) rm_fluidchannel_##n
 #define NAME32(n) rm_fluidchannel_##n##_f32
@@ -45,8 +44,7 @@ import (
 	fc "github.com/ricemath/ricemath-fluid-channel-rust/go"
 )
 
-// statusError uses the core field from detail: a struct argument position alone
-// cannot identify width, roughness, or another field within that argument.
+// statusError uses detail fields to identify errors within struct arguments.
 func statusError(code C.int32_t, d *C.rm_fluidchannel_error_detail) error {
 	if code == C.RM_FLUIDCHANNEL_OK {
 		return nil

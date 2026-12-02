@@ -165,7 +165,7 @@ One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture ro
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkCulvertFullFlowLossGo | 315.8 |
-| BenchmarkCulvertFullFlowLossCgo | 647.9 |
-| BenchmarkManningDischargeGo | 181.0 |
-| BenchmarkManningDischargeCgo | 487.6 |
+| BenchmarkCulvertFullFlowLossGo | 325.5 |
+| BenchmarkCulvertFullFlowLossCgo | 490.4 |
+| BenchmarkManningDischargeGo | 130.0 |
+| BenchmarkManningDischargeCgo | 481.2 |
