@@ -58,7 +58,10 @@ func TestCulvertProperties(t *testing.T) {
 		for _, pair := range [][4]float64{{0, .5, 0, 1}, {0, 1, 0, 5}, {30, .5, 30, 1}, {30, 1, 30, 5}, {100, .5, 100, 1}, {100, 1, 100, 5}, {0, .5, 30, .5}, {30, .5, 100, .5}, {0, 1, 30, 1}, {30, 1, 100, 1}, {0, 5, 30, 5}, {30, 5, 100, 5}} {
 			require(t, lossAt(pair[0], pair[1]) < lossAt(pair[2], pair[3]), "discharge/length monotonicity", pair)
 		}
-		area, _ := barrelGeometry(b)
+		area := 2.0 * 1.5
+		if b.Kind == BarrelCircular {
+			area = math.Pi * 0.25 * (b.Diameter * b.Diameter)
+		}
 		want := 1.5 * (1 / area) * (1 / area) / (2 * 9.80665)
 		require(t, within(math.Abs(lossAt(0, 1)-want), 1e-14*want) && math.Float64bits(lossAt(30, 0)) == 0, "entrance, exit, zero discharge")
 		c := Culvert[float64]{b, 30, 0.013, 0.5}

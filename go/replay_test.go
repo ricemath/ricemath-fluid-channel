@@ -42,6 +42,9 @@ func args[T Float](table *fixture.Table, row []string) []T {
 // section parses dimensions as f64, then converts to T; @steps is not a dimension.
 func section[T Float](v string) (string, []T) {
 	p := strings.Split(strings.SplitN(v, "@", 2)[0], "/")
+	if n, ok := map[string]int{"rect": 1, "trap": 2, "tri": 1, "circ": 1, "box": 2}[p[0]]; !ok || len(p) != n+1 {
+		panic("not a section or barrel: " + v)
+	}
 	d := make([]T, 0, len(p)-1)
 	for _, s := range p[1:] {
 		d = append(d, fromF64[T](num(s)))
