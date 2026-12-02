@@ -229,8 +229,7 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 /// [`Error::InvalidInput`] for invalid inputs in argument order; [`Error::NoValue`] for overflow.
 /// # Examples
 /// ```
-/// use ricemath_fluid_channel::weir::trapezoidal_weir_discharge;
-/// assert!(trapezoidal_weir_discharge(2.0_f64, 1.0, 0.5, 0.62, 9.81).unwrap() > 0.0);
+/// assert!(ricemath_fluid_channel::weir::trapezoidal_weir_discharge(2.0_f64, 1.0, 0.5, 0.62, 9.81).unwrap() > 0.0);
 /// ```
 /// # See also
 /// [`trapezoidal_weir_head`] and [`rectangular_weir_discharge`].
@@ -262,8 +261,7 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 /// [`Error::NoConvergence`] if refinement exhausts the solver limit.
 /// # Examples
 /// ```
-/// use ricemath_fluid_channel::weir::trapezoidal_weir_head;
-/// assert!(trapezoidal_weir_head(2.0_f64, 1.0, 1.0, 0.62, 9.81).unwrap() > 0.0);
+/// assert!(ricemath_fluid_channel::weir::trapezoidal_weir_head(2.0_f64, 1.0, 1.0, 0.62, 9.81).unwrap() > 0.0);
 /// ```
 /// # See also
 /// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
@@ -301,8 +299,7 @@ pub fn trapezoidal_weir_head<T: Float>(
 /// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for a nonfinite computed head.
 /// # Examples
 /// ```
-/// use ricemath_fluid_channel::weir::v_notch_weir_head;
-/// assert!(v_notch_weir_head(1.0_f64, 1.0, 0.62, 9.81).unwrap() > 0.0);
+/// assert!(ricemath_fluid_channel::weir::v_notch_weir_head(1.0_f64, 1.0, 0.62, 9.81).unwrap() > 0.0);
 /// ```
 /// # See also
 /// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
