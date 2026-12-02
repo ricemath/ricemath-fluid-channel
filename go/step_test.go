@@ -1,8 +1,6 @@
 package fluidchannel
 
-import (
-	"testing"
-)
+import "testing"
 
 // Given oracle tables, when standard steps run, then O, X and error checks pass.
 func TestStandardStepDepthStandardStepProfileReachReplay(t *testing.T) {
