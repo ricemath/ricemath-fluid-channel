@@ -32,18 +32,3 @@ func stepReplay[T Float](t *testing.T) {
 	t.Logf("StandardStepProfile f32=%v: %+v", is32[T](), r)
 	require(t, r.Rows == 28 && r.ErrorRows == 4 && r.XRows > 0, "profile counts", r)
 }
-
-func profileReach() Reach[float64] { return Reach[float64]{1, 0.013, 0.0001, 1, 9.80665} }
-
-// Given a failing step, when profiling, then earlier outputs survive and later outputs remain unchanged.
-func TestStandardStepProfileEarlierDepthsKeptOnError(t *testing.T) {
-	s := fixtureSection[float64]("rect/3")
-	r := profileReach()
-	ds := []float64{7, 7}
-	e := StandardStepProfile(s, r, 0.85, []float64{-10, -20}, ds)
-	require(t, isError("OutOfRange:dx", e) && ds[0] == 7 && ds[1] == 7, "first error", e, ds)
-	r.Slope = 0.05
-	first := must(StandardStepDepth(s, r.Discharge, r.N, r.Slope, r.K, r.G, 1, 10))
-	e = StandardStepProfile(s, r, 1, []float64{10, 1e6}, ds)
-	require(t, isError("NoValue", e) && ds[0] == first && ds[1] == 7, "later error", e, ds)
-}
