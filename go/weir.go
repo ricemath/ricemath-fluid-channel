@@ -57,7 +57,7 @@ func TrapezoidalWeirDischarge[T Float](width, sideSlope, head, cd, g T) (T, erro
 	if err := checkTrapezoidalWeirInputs(width, sideSlope, head, "head", cd, g); err != nil {
 		return 0, err
 	}
-	return value(cd * sqrt(T(g+g)) * (head * sqrt(head)) * T(T(2)/T(3)*width+T(8)/T(15)*sideSlope*head))
+	return value(cd * sqrt(T(g+g)) * (head * sqrt(head)) * (T(T(2)/T(3)*width) + T(T(8)/T(15)*sideSlope*head)))
 }
 
 // TrapezoidalWeirHead solves Q = cd sqrt(2g) H^(3/2) (2 width/3 + 8 sideSlope H/15), returning length units.
@@ -76,7 +76,7 @@ func TrapezoidalWeirHead[T Float](width, sideSlope, discharge, cd, g T) (T, erro
 		return 0, err
 	}
 	// Round the mathematical upper bound outwards before downward bracketing.
-	h0 := h * (T(1) + T(4)*epsilon[T]())
+	h0 := h * (T(1) + T(T(4)*epsilon[T]()))
 	return solveMonotone(func(h T) (T, error) { return TrapezoidalWeirDischarge(width, sideSlope, h, cd, g) }, h0*T(0.5), h0, growDown, discharge)
 }
 
