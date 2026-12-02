@@ -65,15 +65,15 @@ pub struct RmFluidchannelSection<T> {
 /// Returns `Error::InvalidInput` for an unknown section kind.
 pub fn section_of<T: Float>(s: &RmFluidchannelSection<T>) -> Result<Section<T>, Error> {
     match s.kind {
-        RM_FLUIDCHANNEL_SECTION_RECTANGULAR => Ok(Section::Rectangular { width: s.width }),
-        RM_FLUIDCHANNEL_SECTION_TRAPEZOIDAL => Ok(Section::Trapezoidal {
+        0 => Ok(Section::Rectangular { width: s.width }),
+        1 => Ok(Section::Trapezoidal {
             bottom_width: s.bottom_width,
             side_slope: s.side_slope,
         }),
-        RM_FLUIDCHANNEL_SECTION_TRIANGULAR => Ok(Section::Triangular {
+        2 => Ok(Section::Triangular {
             side_slope: s.side_slope,
         }),
-        RM_FLUIDCHANNEL_SECTION_CIRCULAR => Ok(Section::Circular {
+        3 => Ok(Section::Circular {
             diameter: s.diameter,
         }),
         _ => Err(Error::InvalidInput {
@@ -115,11 +115,7 @@ impl From<Error> for Fail {
     }
 }
 fn not_null<T>(name: &'static str, pointer: *const T) -> Result<(), Fail> {
-    if pointer.is_null() {
-        Err(Fail::Null(name))
-    } else {
-        Ok(())
-    }
+    (!pointer.is_null()).then_some(()).ok_or(Fail::Null(name))
 }
 fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
     #[cfg(feature = "std")]
