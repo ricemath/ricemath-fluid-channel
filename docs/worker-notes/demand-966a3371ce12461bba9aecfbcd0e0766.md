@@ -3,3 +3,4 @@ Read the repository plan and rules, then inspect the spec, generator, data paths
 Keep changes within the task file set, with this required worker note as the session record.
 Verify the correction with the focused Rust tests and the project gate.
 Confirmed tests/data is absent; spec validation fails on the missing fixture. The existing generator and expected paths agree; regenerate both data files with the supplied oracle interpreter.
+Generated both fixtures (85 rows each). Focused tests now expose a rounded lower-bracket f32 failure and missing route X solver values; gate also finds formatting issues. Fix these within the existing module/generator/test paths, then regenerate.
