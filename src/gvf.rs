@@ -253,3 +253,120 @@ pub fn direct_step_length<T: Float>(
     }
     value(total)
 }
+
+/// Gradually varied flow classes: mild, steep, critical, horizontal and adverse beds.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Profile {
+    /// Mild bed, above normal depth.
+    M1,
+    /// Mild bed, between critical and normal depths.
+    M2,
+    /// Mild bed, below critical depth.
+    M3,
+    /// Steep bed, above critical depth.
+    S1,
+    /// Steep bed, between normal and critical depths.
+    S2,
+    /// Steep bed, below normal depth.
+    S3,
+    /// Critical bed, above the common normal and critical depth.
+    C1,
+    /// Critical bed, below the common normal and critical depth.
+    C3,
+    /// Horizontal bed, above critical depth.
+    H2,
+    /// Horizontal bed, below critical depth.
+    H3,
+    /// Adverse bed, above critical depth.
+    A2,
+    /// Adverse bed, below critical depth.
+    A3,
+}
+
+/// Classify a gradually varied flow profile using normal and critical depths.
+///
+/// # Usage
+///
+/// Supply consistent units, positive finite depth, discharge, Manning roughness `n`,
+/// unit factor `k` and gravity `g`, and any finite bed `slope` (negative is adverse).
+/// Section dimensions follow [`Section`]; circular depth cannot exceed its diameter.
+/// A positive slope uses the shallower normal root for a circle with two roots.
+/// Depth and root comparisons are exact in `T`, including the critical bed test `yn == yc`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid geometry or inputs outside the domains above.
+/// [`Error::NoValue`] on either zone boundary, or when a required root has no value
+/// (including a circle above its maximum discharge). Root solver errors propagate,
+/// including [`Error::NoConvergence`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::{Section, gvf::{Profile, profile_class}};
+/// let s = Section::Rectangular { width: 3.0_f64 };
+/// assert_eq!(profile_class(s, 1.0, 1.0, 0.013, 0.0, 1.0, 9.81).unwrap(), Profile::H2);
+/// ```
+///
+/// # See also
+///
+/// - [`gvf_slope`]: evaluate the depth gradient.
+/// - [`critical_depth`](crate::critical::critical_depth): find the critical boundary.
+/// - [`normal_depth`](crate::normal::normal_depth): find the normal boundary.
+pub fn profile_class<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+) -> Result<Profile, Error> {
+    geometry(section, depth)?;
+    check_positive("discharge", discharge)?;
+    check_positive("n", n)?;
+    check_finite("slope", slope)?;
+    check_positive("k", k)?;
+    check_positive("g", g)?;
+    let yc = crate::critical::critical_depth(section, discharge, g)?;
+    let boundary = Error::NoValue {
+        reason: "depth is on a profile zone boundary",
+    };
+    if depth == yc {
+        return Err(boundary);
+    }
+    if slope <= T::ZERO {
+        return Ok(match (slope == T::ZERO, depth > yc) {
+            (true, true) => Profile::H2,
+            (true, false) => Profile::H3,
+            (false, true) => Profile::A2,
+            (false, false) => Profile::A3,
+        });
+    }
+    let yn = crate::normal::normal_depth(section, discharge, n, slope, k)?;
+    if depth == yn {
+        return Err(boundary);
+    }
+    Ok(if yn > yc {
+        if depth > yn {
+            Profile::M1
+        } else if depth > yc {
+            Profile::M2
+        } else {
+            Profile::M3
+        }
+    } else if yn < yc {
+        if depth > yc {
+            Profile::S1
+        } else if depth > yn {
+            Profile::S2
+        } else {
+            Profile::S3
+        }
+    } else if depth > yc {
+        Profile::C1
+    } else {
+        Profile::C3
+    })
+}
