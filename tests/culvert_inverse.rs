@@ -29,11 +29,8 @@ fn replay<T: Float>(file: &str) {
     let mut counts = [(0, 0, 0); 2];
     for row in &table.rows {
         let name = &row[table.col("function")];
-        let index = match name.as_str() {
-            "culvert_full_flow_discharge" => 0,
-            "culvert_outlet_control_discharge" => 1,
-            _ => panic!("unknown function {name}"),
-        };
+        let index = usize::from(name == "culvert_outlet_control_discharge");
+        assert!(index == 1 || name == "culvert_full_flow_discharge");
         let a = common::args::<T>(&table, row);
         let variant = &row[table.col("variant")];
         let c = pipe(variant, &a);
