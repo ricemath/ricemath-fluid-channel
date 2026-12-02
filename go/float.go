@@ -41,23 +41,21 @@ func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
 func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
 
 // inputError preserves the first failed predicate and its Rust reason.
-func inputError(name string, bad bool, reason string) error {
+func inputError(n string, bad bool, reason string) error {
 	if bad {
-		return &InvalidInputError{name, reason}
+		return &InvalidInputError{n, reason}
 	}
 	return nil
 }
 
-func checkFinite[T Float](name string, x T) error {
-	return inputError(name, !isFinite(x), "must be finite")
+func checkFinite[T Float](n string, x T) error { return inputError(n, !isFinite(x), "must be finite") }
+
+func checkNonNegative[T Float](n string, x T) error {
+	return cmp.Or(checkFinite(n, x), inputError(n, x < 0, "must be at least 0"))
 }
 
-func checkNonNegative[T Float](name string, x T) error {
-	return cmp.Or(checkFinite(name, x), inputError(name, x < 0, "must be at least 0"))
-}
-
-func checkPositive[T Float](name string, x T) error {
-	return cmp.Or(checkNonNegative(name, x), inputError(name, x == 0, "must be greater than 0"))
+func checkPositive[T Float](n string, x T) error {
+	return cmp.Or(checkNonNegative(n, x), inputError(n, x == 0, "must be greater than 0"))
 }
 
 func value[T Float](x T) (T, error) {

@@ -63,26 +63,26 @@ func coefficient[T Float](c Culvert[T], k, g T) (T, T) {
 
 // CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
 // InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
-func CulvertFullFlowLoss[T Float](culvert Culvert[T], discharge, k, g T) (T, error) {
-	return culvertValue(culvert, discharge, k, g, 0, 0, 0)
+func CulvertFullFlowLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
+	return culvertValue(c, q, k, g, 0, 0, 0)
 }
 
 // CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units.
 // InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
-func CulvertOutletControlHeadwater[T Float](culvert Culvert[T], discharge, k, g, outletDepth, slope T) (T, error) {
-	return culvertValue(culvert, discharge, k, g, outletDepth, slope, 1)
+func CulvertOutletControlHeadwater[T Float](c Culvert[T], q, k, g, d, s T) (T, error) {
+	return culvertValue(c, q, k, g, d, s, 1)
 }
 
 // CulvertFullFlowDischarge returns Q=A sqrt(2g loss/(1+ke+fric)), in volume/time units.
 // InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
-func CulvertFullFlowDischarge[T Float](culvert Culvert[T], loss, k, g T) (T, error) {
-	return culvertValue(culvert, loss, k, g, 0, 0, 2)
+func CulvertFullFlowDischarge[T Float](c Culvert[T], h, k, g T) (T, error) {
+	return culvertValue(c, h, k, g, 0, 0, 2)
 }
 
 // CulvertOutletControlDischarge uses loss=headwater-outletDepth+L*slope, returning volume/time.
 // InvalidInputError rejects invalid inputs; NoValueError rejects headwater below zero flow or nonfinite output.
-func CulvertOutletControlDischarge[T Float](culvert Culvert[T], headwater, k, g, outletDepth, slope T) (T, error) {
-	return culvertValue(culvert, headwater, k, g, outletDepth, slope, 3)
+func CulvertOutletControlDischarge[T Float](c Culvert[T], h, k, g, d, s T) (T, error) {
+	return culvertValue(c, h, k, g, d, s, 3)
 }
 
 func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
