@@ -68,11 +68,7 @@ fn replay<T: Float>(file: &str) {
         ));
     }
     // Counts pin the value, error, and route X coverage for every function.
-    assert!(
-        counts
-            .iter()
-            .all(|&(rows, errors, x)| rows == errors + x && x >= 8 && errors >= 16)
-    );
+    assert_eq!(counts, [(37, 29, 8), (33, 25, 8), (37, 28, 9)]);
 }
 
 #[test]
