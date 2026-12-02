@@ -165,9 +165,7 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	kind, d := section[float32]("trap/2/1.5@8")
 	require(t, math.IsNaN(fmin(1.0, nan)) && fmax(nan, 2.0) == 2 && !within(nan, 1) && !ok && kind == "trap" && len(d) == 2 && steps("circ/1.2@64") == 64 && closeTo(1.0, 1+eps[float64](), 1), "helpers")
 	require(t, abs(-2.0) == 2 && sqrt(float32(9)) == 3 && cbrt(8.0) == 2 && powf(2.0, 3) == 8 && asin(0.0) == 0 && tan(0.0) == 0 && hypot(3.0, 4) == 5 && fmax(3.0, 2) == 3 && fmin(1.0, 2) == 1 && !isFinite(math.Inf(1)), "math wrappers")
-}
 
-func TestReplayRejectsMalformedSection(t *testing.T) {
 	for _, variant := range []string{"unknown/2", "rect/2/3", "trap/2", "tri/1/2", "circ"} {
 		t.Run(variant, func(t *testing.T) {
 			defer func() { require(t, recover() != nil, "accepted malformed section", variant) }()

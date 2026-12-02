@@ -11,10 +11,7 @@ func TestCulvertReplayF64(t *testing.T) { culvertReplay[float64](t) }
 func TestCulvertReplayF32(t *testing.T) { culvertReplay[float32](t) }
 func culvertReplay[T Float](t *testing.T) {
 	for i, name := range []string{"culvert_full_flow_loss", "culvert_outlet_control_headwater", "culvert_full_flow_discharge", "culvert_outlet_control_discharge"} {
-		file := fixtureFile[T]()
-		if i >= 2 {
-			file = strings.Replace(file, "fixtures/values", "data/culvert_inverse", 1)
-		}
+		file := choose(i < 2, fixtureFile[T](), strings.Replace(fixtureFile[T](), "fixtures/values", "data/culvert_inverse", 1))
 		r := replay(t, file, name, culvertCall[T](i), func(v string, a []T, q T, k float64) {
 			if i < 2 {
 				return
@@ -58,10 +55,7 @@ func TestCulvertProperties(t *testing.T) {
 		for _, pair := range [][4]float64{{0, .5, 0, 1}, {0, 1, 0, 5}, {30, .5, 30, 1}, {30, 1, 30, 5}, {100, .5, 100, 1}, {100, 1, 100, 5}, {0, .5, 30, .5}, {30, .5, 100, .5}, {0, 1, 30, 1}, {30, 1, 100, 1}, {0, 5, 30, 5}, {30, 5, 100, 5}} {
 			require(t, lossAt(pair[0], pair[1]) < lossAt(pair[2], pair[3]), "discharge/length monotonicity", pair)
 		}
-		area := 2.0 * 1.5
-		if b.Kind == BarrelCircular {
-			area = math.Pi * 0.25 * (b.Diameter * b.Diameter)
-		}
+		area := choose(b.Kind == BarrelCircular, math.Pi*0.25*(b.Diameter*b.Diameter), b.Span*b.Rise)
 		want := 1.5 * (1 / area) * (1 / area) / (2 * 9.80665)
 		require(t, within(math.Abs(lossAt(0, 1)-want), 1e-14*want) && math.Float64bits(lossAt(30, 0)) == 0, "entrance, exit, zero discharge")
 		c := Culvert[float64]{b, 30, 0.013, 0.5}
