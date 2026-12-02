@@ -19,14 +19,18 @@ func culvertReplay[T Float](t *testing.T) {
 				file = "../tests/data/culvert_inverse_f32.tsv"
 			}
 		}
-		r := replay(t, file, name, culvertCall[T](i))
+		r := replay(t, file, name, func(v string, a []T) (T, error) {
+			q, e := culvertCall[T](i)(v, a)
+			if i >= 2 && e == nil {
+				inverseProperties(t, v, a, i, q)
+			}
+			return q, e
+		})
+		t.Logf("%s %s: %+v", file, name, r)
 
 		counts := [4][2]int{{48, 24}, {78, 30}, {12, 4}, {12, 4}}
 		require(t, r.Rows == counts[i][0] && r.ErrorRows == counts[i][1] && (i < 2 || r.XRows == 8), "replay counts", r)
 
-		if i >= 2 {
-			inverseProperties[T](t, file, name, i)
-		}
 	}
 }
 
@@ -46,28 +50,19 @@ func culvertCall[T Float](i int) func(string, []T) (T, error) {
 	}
 }
 
-func inverseProperties[T Float](t *testing.T, file, name string, i int) {
-	table := readTable(file)
-	for _, row := range table.Rows {
-		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
-			continue
-		}
-		a := args[T](table, row)
-		v := row[table.Col("variant")]
-		c := Culvert[T]{barrel[T](v), a[1], a[2], a[3]}
-		q := must(culvertCall[T](i)(v, a))
-		loss := must(CulvertFullFlowLoss(c, q, a[4], a[5]))
-		head := loss
-		if i == 3 {
-			head = must(CulvertOutletControlHeadwater(c, q, a[4], a[5], a[6], a[7]))
-		}
-		bound := 8 * num(row[table.Col("k")]) * eps[T]() * (math.Abs(float64(loss)) + math.Abs(float64(head)))
-		require(t, within(math.Abs(float64(head)-float64(a[0])), bound), "round trip", row)
-		require(t, i != 2 || a[0] != 0 || q == 0, "zero loss")
-		if i == 3 {
-			a[0]++
-			require(t, must(culvertCall[T](i)(v, a)) > q, "headwater monotonicity")
-		}
+func inverseProperties[T Float](t *testing.T, v string, a []T, i int, q T) {
+	c := Culvert[T]{barrel[T](v), a[1], a[2], a[3]}
+	loss := must(CulvertFullFlowLoss(c, q, a[4], a[5]))
+	head := loss
+	if i == 3 {
+		head = must(CulvertOutletControlHeadwater(c, q, a[4], a[5], a[6], a[7]))
+	}
+	bound := 8 * 16 * eps[T]() * (math.Abs(float64(loss)) + math.Abs(float64(head)))
+	require(t, within(math.Abs(float64(head)-float64(a[0])), bound), "round trip", a)
+	require(t, i != 2 || a[0] != 0 || q == 0, "zero loss")
+	if i == 3 {
+		a[0]++
+		require(t, must(culvertCall[T](i)(v, a)) > q, "headwater monotonicity")
 	}
 }
 
