@@ -315,7 +315,13 @@ pub enum Profile {
 /// - [`critical_depth`](crate::critical::critical_depth): find the critical boundary.
 /// - [`normal_depth`](crate::normal::normal_depth): find the normal boundary.
 pub fn profile_class<T: Float>(
-    section: Section<T>, depth: T, discharge: T, n: T, slope: T, k: T, g: T,
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
 ) -> Result<Profile, Error> {
     geometry(section, depth)?;
     check_positive("discharge", discharge)?;
@@ -324,19 +330,43 @@ pub fn profile_class<T: Float>(
     check_positive("k", k)?;
     check_positive("g", g)?;
     let yc = crate::critical::critical_depth(section, discharge, g)?;
-    let boundary = Error::NoValue { reason: "depth is on a profile zone boundary" };
-    if depth == yc { return Err(boundary); }
+    let boundary = Error::NoValue {
+        reason: "depth is on a profile zone boundary",
+    };
+    if depth == yc {
+        return Err(boundary);
+    }
     if slope <= T::ZERO {
         return Ok(match (slope == T::ZERO, depth > yc) {
-            (true, true) => Profile::H2, (true, false) => Profile::H3,
-            (false, true) => Profile::A2, (false, false) => Profile::A3,
+            (true, true) => Profile::H2,
+            (true, false) => Profile::H3,
+            (false, true) => Profile::A2,
+            (false, false) => Profile::A3,
         });
     }
     let yn = crate::normal::normal_depth(section, discharge, n, slope, k)?;
-    if depth == yn { return Err(boundary); }
+    if depth == yn {
+        return Err(boundary);
+    }
     Ok(if yn > yc {
-        if depth > yn { Profile::M1 } else if depth > yc { Profile::M2 } else { Profile::M3 }
+        if depth > yn {
+            Profile::M1
+        } else if depth > yc {
+            Profile::M2
+        } else {
+            Profile::M3
+        }
     } else if yn < yc {
-        if depth > yc { Profile::S1 } else if depth > yn { Profile::S2 } else { Profile::S3 }
-    } else if depth > yc { Profile::C1 } else { Profile::C3 })
+        if depth > yc {
+            Profile::S1
+        } else if depth > yn {
+            Profile::S2
+        } else {
+            Profile::S3
+        }
+    } else if depth > yc {
+        Profile::C1
+    } else {
+        Profile::C3
+    })
 }
