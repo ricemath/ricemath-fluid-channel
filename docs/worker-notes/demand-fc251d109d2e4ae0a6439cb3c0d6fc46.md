@@ -3,3 +3,4 @@ I will first write tests that fail on the base and preserve the Rust validation 
 Only the four requested Go files and this required worker record will be written.
 I will run the focused race tests, a deliberate replay perturbation, and the project gate.
 Wrote forward and inverse replay tests and property ports first; now implementing validation and replay with unchanged oracle bounds.
+Base tests failed with missing culvert symbols as required. Implementation and replay now written; running focused race tests and checking formatting/line budget.
