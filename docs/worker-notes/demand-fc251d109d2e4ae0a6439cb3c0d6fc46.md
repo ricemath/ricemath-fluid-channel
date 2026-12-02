@@ -11,3 +11,5 @@ Deliberately multiplied CulvertFullFlowLoss by 1+2^-40; the f64 replay failed wi
 Fixed lint findings in compressed test assertions. The implementation is functionally complete, but the draft remains above the requested 400-line limit; continuing to reduce duplication without dropping required checks.
 Consolidated replay collection into one shared runner with a captured-error reporter, preserving all route checks and rejection behavior. Re-running focused tests and lint.
 Gate stopped because staticcheck tried a read-only cache; restarted with XDG_CACHE_HOME under /tmp. Split replay monotonicity checks to satisfy function-size lint and preserved checked step-number conversion.
+Strict Go lint now reports zero issues. All fixture and property checks remain present; moved the common first-error helper into float.go so later modules can use it independently of culvert internals.
+The gate passed Rust/C checks, strict Go lint, and race tests; cross builds are still running. Four requested Go files plus this mandatory record are the only paths changed from the dependency base. The Go files remain over 400 lines.
