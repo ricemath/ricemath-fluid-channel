@@ -50,19 +50,11 @@ func JumpHeadLoss[T Float](section Section[T], depth, discharge, g T) (T, error)
 		d := hi - lo
 		return value(d * d * d / (4 * lo * hi))
 	}
-	energy := func(y T) (T, error) {
-		geo, e := sectionGeometry(section, y)
-		if e != nil {
-			return 0, e
-		}
-		v := discharge / geo.area
-		return y + T(v*v/(2*g)), nil
-	}
-	el, err := energy(lo)
+	el, err := SpecificEnergy(section, lo, discharge, g)
 	if err != nil {
 		return 0, err
 	}
-	eh, err := energy(hi)
+	eh, err := SpecificEnergy(section, hi, discharge, g)
 	if err != nil {
 		return 0, err
 	}
