@@ -58,7 +58,11 @@ func section[T Float](v string) (string, []T) {
 
 func steps(v string) uint32 {
 	_, s, _ := strings.Cut(v, "@")
-	return uint32(must(strconv.ParseUint(s, 10, 32)))
+	n := must(strconv.ParseUint(s, 10, 32))
+	if n > math.MaxUint32 {
+		panic("steps overflow")
+	}
+	return uint32(n)
 }
 
 func barrel[T Float](v string) Barrel[T] {
@@ -139,7 +143,18 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 			r.XRows++
 			check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 		}
-		monotonic(&r, last, field("mono"), v+"|"+strings.Join(row[3:10], " "), y, bound, at, check)
+		key := v + "|" + strings.Join(row[3:10], " ")
+		if mono := field("mono"); mono == "up" || mono == "down" {
+			if prev, ok := last[key]; ok {
+				r.MonoSteps++
+				delta := prev[0] - y
+				if mono == "down" {
+					delta = y - prev[0]
+				}
+				check(within(delta, 2*math.Max(bound, prev[1])), at+" route P")
+			}
+			last[key] = [2]float64{y, bound}
+		}
 	}
 	check(r.Rows > 0, "no rows of "+function)
 	finish(t, file, failures)
@@ -158,26 +173,10 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 		})
 		require(t, strings.HasPrefix(r.message, "failed rows") && (name != "absent" || strings.Contains(r.message, "no rows")), "replay guard", r.message)
 	}
-}
 
-func TestReplayHelpers(t *testing.T) {
 	nan := math.NaN()
 	_, ok := opt("-")
 	kind, d := section[float32]("trap/2/1.5@8")
 	require(t, math.IsNaN(fmin(1.0, nan)) && fmax(nan, 2.0) == 2 && !within(nan, 1) && !ok && kind == "trap" && len(d) == 2 && steps("circ/1.2@64") == 64 && closeTo(1.0, 1+eps[float64](), 1), "helpers")
 	require(t, abs(-2.0) == 2 && sqrt(float32(9)) == 3 && cbrt(8.0) == 2 && powf(2.0, 3) == 8 && asin(0.0) == 0 && tan(0.0) == 0 && hypot(3.0, 4) == 5 && fmax(3.0, 2) == 3 && fmin(1.0, 2) == 1 && !isFinite(math.Inf(1)), "math wrappers")
-}
-
-func monotonic(r *replayReport, last map[string][2]float64, mono, key string, y, bound float64, at string, check func(bool, string)) {
-	sign := map[string]float64{"up": 1, "down": -1}[mono]
-	if sign == 0 {
-		return
-	}
-	prev, ok := last[key]
-	last[key] = [2]float64{y, bound}
-	if !ok {
-		return
-	}
-	r.MonoSteps++
-	check(within(sign*(prev[0]-y), 2*math.Max(bound, prev[1])), at+" route P")
 }

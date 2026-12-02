@@ -6,7 +6,10 @@ import (
 )
 
 // BarrelCircular and BarrelBox identify circle (area pi D²/4) and box (area span rise).
-const BarrelCircular, BarrelBox = 0, 1
+const (
+	BarrelCircular = iota
+	BarrelBox
+)
 
 // Barrel describes a full cross section in length units; dimensions must be positive and finite.
 type Barrel[T Float] struct {
