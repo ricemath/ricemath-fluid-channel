@@ -67,7 +67,8 @@ def energy_q(route: str, v: str, y: mp.mpf, e: mp.mpf, g: mp.mpf) -> mp.mpf:
     sec = F.section(v)
     area = geo(route)(sec, y)[0]
     if e < y:
-        raise F.InvalidInputError("energy")
+        name = "energy"
+        raise F.InvalidInputError(name)
     return area * mp.sqrt(2 * g * (e - y))
 
 
@@ -189,8 +190,8 @@ def write(gen: Curve, path: pathlib.Path, date: str) -> int:
         f"# generator: tools/oracle/gen_energy_curve.py {VERSION}; {G.versions()}; date {date}",
         f"# type: {gen.typ.name}; eps = {gen.typ.eps!r}; mpmath at {mp.mp.dps} digits",
         "# Route O: |y - o| <= k * eps * scale; route X: |y - x| <= k * eps * scale + |x - o|.",
-        f"# bound: k = {K_SOLVER} (a solver result, design point C8); route S agrees with route O"
-        f" to {mp.nstr(gen.s_diff, 3)} relative (limit {mp.nstr(G.S_TOL, 3)}).",
+        (f"# bound: k = {K_SOLVER} (a solver result, design point C8); route S agrees with route O"
+         f" to {mp.nstr(gen.s_diff, 3)} relative (limit {mp.nstr(G.S_TOL, 3)})."),
         "# Column error: InvalidInput:<argument> or NoValue; o, scale and k are - there.",
         "\t".join(G.COLUMNS),
     ]
