@@ -44,7 +44,8 @@ def reference(kind: int, variant: str, a: list[float]) -> tuple:
     assert abs(F.culvert("o", variant, *forward) - head) <= mp.mpf("1e-40")
     ar, p = geometry(variant, np.float64, np.float64(np.pi))
     # Solve for the available loss, avoiding headwater cancellation in the root residual.
-    target = float(loss)
+    target = a[0] if kind == 0 else a[0] - a[6] + a[1] * a[7]
+    length, n, ke, k, g = map(np.float64, a[1:6])
     def residual(q: float) -> float:
         velocity = q / ar
         friction = length * (n * q / (k * ar * (ar / p)**(2.0 / 3.0)))**2
@@ -74,7 +75,7 @@ def headwater_args(dt: type, loss: float, a: list[float]) -> list[float]:
         a[6] = float(fall - mp.mpf(float(rounded)))
     head = mp.mpf(a[0]) + mp.mpf(a[6]) - mp.mpf(a[1]) * mp.mpf(a[7])
     a[0] = float(dt(float(head)))
-    # Round a zero-loss head upward when needed to remain in the domain.
+    # Round heads upward to remain in the nonnegative-loss domain.
     if mp.mpf(a[0]) < head:
         a[0] = float(np.nextafter(dt(a[0]), dt(np.inf)))
     return a
