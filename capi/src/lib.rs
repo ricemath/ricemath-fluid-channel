@@ -1,9 +1,7 @@
 //! Stateless C boundary for section geometry, critical flow, energy, jumps and weirs.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_fluid_channel::{Error, Float, Section, critical, energy, jump, section, weir};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -14,7 +12,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_FLUIDCHANNEL_OK: i32 = 0;
 /// Invalid input (`Error::InvalidInput`).
@@ -43,7 +40,6 @@ pub const RM_FLUIDCHANNEL_SECTION_CIRCULAR: i32 = 3;
 pub const RM_FLUIDCHANNEL_MANNING_MAX_DISCHARGE_DEPTH_RATIO: f64 = 0.938_181_216_160_607_1;
 /// Circular depth/diameter ratio at maximum Chezy discharge.
 pub const RM_FLUIDCHANNEL_CHEZY_MAX_DISCHARGE_DEPTH_RATIO: f64 = 0.949_713_845_237_237_9;
-
 /// Plain section; only the fields selected by `kind` are used.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,7 +55,6 @@ pub struct RmFluidchannelSection<T> {
     /// One of the `RM_FLUIDCHANNEL_SECTION_*` codes.
     pub kind: i32,
 }
-
 /// Convert a plain section without validating its dimensions.
 /// # Errors
 /// Returns `Error::InvalidInput` for an unknown section kind.
@@ -192,7 +187,6 @@ numbers! { "Rectangular weir discharge in cubed length units per time.", rm_flui
 numbers! { "V-notch weir discharge in cubed length units per time; angle in radians.", rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge_f32, weir::v_notch_weir_discharge, angle, head, cd, g }
 numbers! { "Broad-crested weir discharge in cubed length units per time.", rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge_f32, weir::broad_crested_weir_discharge, width, head, cd, g }
 numbers! { "Rectangular weir head in length units.", rm_fluidchannel_rectangular_weir_head, rm_fluidchannel_rectangular_weir_head_f32, weir::rectangular_weir_head, width, discharge, cd, g }
-
 /// Return the low-byte error kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -235,7 +229,6 @@ pub extern "C" fn rm_fluidchannel_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -340,6 +333,7 @@ mod tests {
     suite! { double, f64, rm_fluidchannel_flow_area, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_top_width, rm_fluidchannel_hydraulic_radius, rm_fluidchannel_centroid_depth, rm_fluidchannel_froude_number, rm_fluidchannel_critical_depth, rm_fluidchannel_specific_energy, rm_fluidchannel_alternate_depth, rm_fluidchannel_specific_force, rm_fluidchannel_sequent_depth, rm_fluidchannel_jump_head_loss, rm_fluidchannel_rectangular_weir_discharge, rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_rectangular_weir_head }
     suite! { single, f32, rm_fluidchannel_flow_area_f32, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_top_width_f32, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_froude_number_f32, rm_fluidchannel_critical_depth_f32, rm_fluidchannel_specific_energy_f32, rm_fluidchannel_alternate_depth_f32, rm_fluidchannel_specific_force_f32, rm_fluidchannel_sequent_depth_f32, rm_fluidchannel_jump_head_loss_f32, rm_fluidchannel_rectangular_weir_discharge_f32, rm_fluidchannel_v_notch_weir_discharge_f32, rm_fluidchannel_broad_crested_weir_discharge_f32, rm_fluidchannel_rectangular_weir_head_f32 }
     macro_rules! cases {
+        ($name:ident, $body:block) => { #[test] fn $name() $body };
         ($name:ident, $($actual:expr => $expected:expr);+ $(;)?) => {
             #[test]
             fn $name() { $(assert_eq!($actual, $expected);)+ }
@@ -356,28 +350,16 @@ mod tests {
         RM_FLUIDCHANNEL_MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::MANNING_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
         RM_FLUIDCHANNEL_CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits() => ricemath_fluid_channel::CHEZY_MAX_DISCHARGE_DEPTH_RATIO.to_bits();
     }
-    fn kind_name(code: i32) -> &'static CStr {
-        // SAFETY: every returned name is static and NUL-terminated.
-        unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) }
-    }
-    cases! { names,
-        kind_name(0).to_bytes() => b"ok";
-        kind_name(1).to_bytes() => b"invalid_input";
-        kind_name(2).to_bytes() => b"out_of_range";
-        kind_name(3).to_bytes() => b"no_value";
-        kind_name(4).to_bytes() => b"no_convergence";
-        kind_name(5).to_bytes() => b"null_pointer";
-        kind_name(6).to_bytes() => b"panic";
-        kind_name(7).to_bytes() => b"unknown_error";
-        kind_name(773).to_bytes() => b"null_pointer";
-        kind_name(99).to_bytes() => b"unknown";
-    }
-    cases! { version,
-        {
-            // SAFETY: version is a static NUL-terminated array.
-            unsafe { CStr::from_ptr(rm_fluidchannel_version()) }.to_bytes()
-        } => ricemath_fluid_channel::VERSION.as_bytes();
-    }
+    cases! { names_and_version, {
+        for (code, name) in (0..).zip(["ok", "invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"]).chain([(773, "null_pointer"), (99, "unknown")]) {
+            // SAFETY: every returned name is static and NUL-terminated.
+            let actual = unsafe { CStr::from_ptr(rm_fluidchannel_error_kind_name(code)) };
+            assert_eq!(actual.to_bytes(), name.as_bytes());
+        }
+        // SAFETY: version is a static NUL-terminated array.
+        let version = unsafe { CStr::from_ptr(rm_fluidchannel_version()) };
+        assert_eq!(version.to_bytes(), ricemath_fluid_channel::VERSION.as_bytes());
+    } }
     #[cfg(feature = "std")]
     cases! { panic_is_a_code,
         finish(&[], || { let _ = 1 / core::hint::black_box(0); Ok(()) }) => 6;
