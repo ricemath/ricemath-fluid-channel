@@ -5,11 +5,14 @@ import importlib.util
 import math
 import pathlib
 import platform
+from collections.abc import Callable
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+brentq = importlib.import_module("scipy.optimize").brentq
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("culvert_formulas", HERE / "formulas.py")
@@ -23,7 +26,7 @@ COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
            "error", "o", "o_dec", "scale", "k", "x", "mono"]
 
 
-def geometry(variant: str, cast: object, pi: object) -> tuple:
+def geometry(variant: str, cast: Callable[..., Any], pi: float) -> tuple:
     """Evaluate full-barrel geometry in the requested arithmetic."""
     dims = [cast(float(v)) for v in variant.split("/")[1:]]
     if variant.startswith("circ/"):
@@ -33,8 +36,8 @@ def geometry(variant: str, cast: object, pi: object) -> tuple:
     return span * rise, (span + rise) * cast(2)
 
 
-def reference(kind: int, variant: str, a: list[float]) -> tuple:
-    """Return closed-form O checked by the forward oracle and independent brentq X."""
+def reference(kind: int, dt: type, variant: str, a: list[float]) -> tuple:
+    """Return forward-checked O, independent brentq X and the C8 float mirror."""
     head, length, n, ke, k, g = map(mp.mpf, a[:6])
     loss = head if kind == 0 else head - mp.mpf(a[6]) + length * mp.mpf(a[7])
     area, perimeter = geometry(variant, mp.mpf, mp.pi)
@@ -51,27 +54,14 @@ def reference(kind: int, variant: str, a: list[float]) -> tuple:
         friction = length * (n * q / (k * ar * (ar / p)**(2.0 / 3.0)))**2
         return float((1 + ke) * velocity**2 / (2 * g) + friction) - target
     x = brentq(residual, 0.0, max(1.0, float(o) * 2), xtol=1e-100, rtol=1e-14) if loss else 0.0
-    return o, x
-
-
-def mirror(kind: int, dt: type, variant: str, a: list[float]) -> float:
-    """Mirror the specified closed form solely to derive C8 tolerance factors."""
+    # Mirror the specified closed form solely to derive C8 tolerance factors.
     head, length, n, ke, k, g = map(dt, a[:6])
     loss = head if kind == 0 else head - dt(a[6]) + length * dt(a[7])
     area, perimeter = geometry(variant, dt, dt(np.pi))
     c = np.cbrt(area / perimeter)
     fric = (g + g) * (n * n) * length / (k * k * (c * c * c * c))
-    return float(area * np.sqrt((g + g) * loss / (dt(1) + ke + fric)))
-
-
-def headwater_args(dt: type, a: list[float]) -> list[float]:
-    """Split the fall exactly so zero loss has a representable negative headwater."""
-    slope = float(dt(0.01))
-    fall = mp.mpf(a[1]) * mp.mpf(slope)
-    rounded = float(np.nextafter(dt(float(fall)), dt(0)))
-    a.extend([float(fall - mp.mpf(rounded)), slope])
-    a[0] = float(dt(float(mp.mpf(a[0]) - mp.mpf(rounded))))
-    return a
+    mirrored = float(area * np.sqrt((g + g) * loss / (dt(1) + ke + fric)))
+    return o, x, mirrored
 
 
 def generate(dt: type, date: str, path: pathlib.Path) -> None:
@@ -85,13 +75,18 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             for loss in (0.0, 0.01, 0.5, 3.0):
                 a = [float(dt(v)) for v in (loss, 30.0, 0.013, 0.5, 1.0, 9.80665)]
                 if kind:
-                    a = headwater_args(dt, a)
-                o, x = reference(kind, variant, a)
-                values.append((variant, a, o, x))
-        worst = max((float(abs(mp.mpf(mirror(kind, dt, v, a)) - o) / abs(o))
-                     / np.finfo(dt).eps for v, a, o, _ in values if o), default=0)
+                    # Split the fall exactly so zero loss has a negative headwater.
+                    slope = float(dt(0.01))
+                    fall = mp.mpf(a[1]) * mp.mpf(slope)
+                    rounded = float(np.nextafter(dt(float(fall)), dt(0)))
+                    a.extend([float(fall - mp.mpf(rounded)), slope])
+                    a[0] = float(dt(float(mp.mpf(a[0]) - mp.mpf(rounded))))
+                o, x, mirrored = reference(kind, dt, variant, a)
+                values.append((variant, a, o, x, mirrored))
+        worst = max((float(abs(mp.mpf(mirrored) - o) / abs(o))
+                     / np.finfo(dt).eps for _, _, o, _, mirrored in values if o), default=0)
         k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * worst))))
-        for variant, a, o, x in values:
+        for variant, a, o, x, _ in values:
             assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
             rows.append([name, variant, *map(repr, a), *["-"] * (8 - len(a)), "-",
                          repr(float(o)), mp.nstr(o, 100), repr(float(abs(o))),
