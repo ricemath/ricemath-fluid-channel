@@ -51,7 +51,7 @@ func TestErrors(t *testing.T) {
 				t.Fatal(tc.value.Error())
 			}
 			for _, sentinel := range []error{ErrInvalidInput, ErrOutOfRange, ErrNoValue, ErrNoConvergence, errors.New("other")} {
-				if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+				if errors.Is(wrapped, sentinel) != errors.Is(sentinel, tc.sentinel) {
 					t.Fatalf("wrong match for %v", sentinel)
 				}
 			}
@@ -124,6 +124,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1/2/3", "/")
 	if err != nil || !reflect.DeepEqual(values, []float64{1, 2, 3}) {
 		t.Fatalf("list: %v, %v", values, err)
