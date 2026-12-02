@@ -104,7 +104,7 @@ func sectionCircle[T Float](d, y T) geometry[T] {
 	if y <= d*T(0.5) {
 		phi = 2 * asin(sqrt(y/d))
 	} else {
-		phi = fromF64[T](math.Pi) - 2*asin(sqrt((d-y)/d))
+		phi = fromF64[T](math.Pi) - T(2*asin(sqrt((d-y)/d)))
 	}
 	top := 2 * sqrt(y*(d-y))
 	var g, f T
