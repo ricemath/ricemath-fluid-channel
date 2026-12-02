@@ -309,26 +309,15 @@ mod tests {
             let count = counts.entry(row.function).or_insert((0, 0));
             count.0 += 1;
             count.1 += usize::from(row.error != "-");
-            let (core, actual) = call(row, true);
-            let (expected, label) = match core.unwrap() {
-                Ok(value) => (
-                    Outcome {
-                        code: 0,
-                        bits: value.bits(),
-                    },
-                    "-".to_string(),
-                ),
+            let (result, actual) = call(row, true);
+            let (code, bits, label) = match result.unwrap() {
+                Ok(value) => (0, value.bits(), "-".to_string()),
                 Err(e) => {
                     let (code, label) = expected_error(row.function, &e);
-                    (
-                        Outcome {
-                            code,
-                            bits: T::from_f64(MARKER).bits(),
-                        },
-                        label,
-                    )
+                    (code, T::from_f64(MARKER).bits(), label)
                 }
             };
+            let expected = Outcome { code, bits };
             if row.function == "standard_step_depth" && row.error == "OutOfRange:dx" {
                 dx += 1;
                 assert_eq!(expected.code, 1026);
@@ -356,16 +345,12 @@ mod tests {
         assert_eq!(dx, 21);
         assert!(direct_n > 0);
         println!("{file}: {} rows ({errors} error rows)", rows.len());
+        let differences = failures.len();
+        failures.truncate(20);
         assert!(
             failures.is_empty(),
-            "{} differences:\n{}",
-            failures.len(),
-            failures
-                .iter()
-                .take(20)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join("\n")
+            "{differences} differences:\n{}",
+            failures.join("\n")
         );
     }
     #[test]
