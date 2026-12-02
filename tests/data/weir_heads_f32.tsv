@@ -1,8 +1,6 @@
 # gen_weir_heads.py v1.0; 2026-12-01; 100 digits
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: abs(y-o) <= k eps scale; X: abs(y-x) <= k eps scale + abs(x-o).
-# k: power of two >= 4 * maximum mirror error/(eps scale), floor 16; solver 64.
-# Root scale = abs(H) + abs(Q)/abs(dQ/dH); other scale = abs(O).
+# O: abs(y-o)<=k eps scale; X: abs(y-x)<=k eps scale+abs(x-o). Root scale=abs(H)+abs(Q)/abs(dQ/dH), otherwise abs(O). C8: k power of two >=4*max mirror error/(eps scale), floor 16; solver 64.
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	o_dec	scale	k	x	mono
 trapezoidal_weir_discharge	-	2.0	0.0	0.0	0.6200000047683716	9.806650161743164	-	-	-	-	0.0	0.0	0.0	16	0.0	-
 trapezoidal_weir_discharge	-	2.0	0.25	0.0010000000474974513	0.6200000047683716	9.806650161743164	-	-	-	-	0.00011578418069532683	0.0001157841806953268200220492877039840098263630046105225469818021445351111906031525508724690652006699055	0.00011578418069532683	16	0.0001157841806953268	-

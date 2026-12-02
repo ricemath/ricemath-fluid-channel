@@ -1,32 +1,24 @@
 //! Validation of trapezoidal discharge and inverse weir heads.
 mod common;
+use ricemath_fluid_channel::Float;
 use ricemath_fluid_channel::weir::{rectangular_weir_discharge, v_notch_weir_discharge};
 use ricemath_fluid_channel::weir::{
     trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head,
 };
-use ricemath_fluid_channel::{Error, Float};
-fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
-    match name {
-        "trapezoidal_weir_discharge" => trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4]),
-        "trapezoidal_weir_head" => trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4]),
-        "v_notch_weir_head" => v_notch_weir_head(a[0], a[1], a[2], a[3]),
-        _ => panic!("unknown function"),
-    }
-}
 fn replay<T: Float>(file: &str) {
     let t = common::Table::read_file(file);
     let mut counts = [(0, 0); 3];
     for row in &t.rows {
         let name = &row[t.col("function")];
-        let i = [
-            "trapezoidal_weir_discharge",
-            "trapezoidal_weir_head",
-            "v_notch_weir_head",
-        ]
-        .iter()
-        .position(|n| n == name)
-        .unwrap();
-        let got = call(name, &common::args::<T>(&t, row));
+        let a = common::args::<T>(&t, row);
+        let (i, got) = match name.as_str() {
+            "trapezoidal_weir_discharge" => {
+                (0, trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4]))
+            }
+            "trapezoidal_weir_head" => (1, trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4])),
+            "v_notch_weir_head" => (2, v_notch_weir_head(a[0], a[1], a[2], a[3])),
+            _ => panic!("unknown function"),
+        };
         let error = &row[t.col("error")];
         if error != "-" {
             assert!(common::is_error(error, &got), "{row:?}: {got:?}");
