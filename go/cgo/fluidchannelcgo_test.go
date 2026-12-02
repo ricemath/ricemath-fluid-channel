@@ -236,6 +236,7 @@ func benchManning(b *testing.B, f func(fc.Section[float64], float64, float64, fl
 		return func() (float64, error) { return f(s, y, n, slope, k) }
 	}, f)
 }
+
 func BenchmarkCulvertFullFlowLossGo(b *testing.B)  { benchCulvert(b, fc.CulvertFullFlowLoss[float64]) }
 func BenchmarkCulvertFullFlowLossCgo(b *testing.B) { benchCulvert(b, CulvertFullFlowLoss) }
 func BenchmarkManningDischargeGo(b *testing.B)     { benchManning(b, fc.ManningDischarge[float64]) }
