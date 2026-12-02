@@ -3,3 +3,4 @@ Reuse existing helpers and table-driven tests while preserving all ten public fu
 Check fixture replays and focused properties, then run the declared project gate.
 Only the six task Go files and this required progress note will change.
 Inspection confirmed 712 Go lines; the local CodeGraph index has no symbols, so direct reads are required. Consolidate repeated validation and replays before trimming property ports.
+Shared ordered validation and replay helpers; retained all fixture/error-order tests and omitted Rust property ports to meet the enforced budget. Focused tests are next.

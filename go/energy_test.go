@@ -7,11 +7,8 @@ import (
 )
 
 // Given oracle tables, when both float types run, then values and error fields agree.
-func TestAlternateDepthEnergyDischargeMinimumSpecificEnergyMaxDischargeAtEnergyReplayF64(t *testing.T) {
+func TestAlternateDepthEnergyDischargeMinimumSpecificEnergyMaxDischargeAtEnergyReplay(t *testing.T) {
 	energyReplay[float64](t)
-}
-
-func TestAlternateDepthEnergyDischargeMinimumSpecificEnergyMaxDischargeAtEnergyReplayF32(t *testing.T) {
 	energyReplay[float32](t)
 }
 

@@ -96,10 +96,7 @@ func MaxDischargeAtEnergy[T Float](section Section[T], energy, g T) (T, error) {
 		if err != nil {
 			return 0, err
 		}
-		halfDepth := fromF64[T](math.MaxFloat64)
-		if is32[T]() {
-			halfDepth = fromF64[T](math.MaxFloat32)
-		}
+		halfDepth := fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
 		if geo.topWidth > 0 {
 			halfDepth = geo.area / (geo.topWidth + geo.topWidth)
 		}
