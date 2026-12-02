@@ -90,8 +90,8 @@ def generate(dt: type, date: str, path: pathlib.Path) -> None:
             rows.append([name, "-", *map(repr, a), *["-"] * (8 - len(a)),
                          f"InvalidInput:{arg}", *["-"] * 6])
     header = [f"# gen_weir_heads.py version 1.0; date {date}; precision 100 digits",
-              f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}",
+              (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {scipy.__version__}"),
               "# O: abs(y-o) <= k eps scale; X: abs(y-x) <= k eps scale + abs(x-o).",
               "# k: power of two >= 4 * maximum mirror error/(eps scale), floor 16; solver 64.",
               "# Root scale = abs(H) + abs(Q)/abs(dQ/dH); other scale = abs(O)."]

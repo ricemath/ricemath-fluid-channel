@@ -221,23 +221,19 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 }
 
 /// Discharge over a sharp-crested trapezoidal notch, from the strip integral.
-///
 /// # Usage
 /// Use consistent units: `width` and `head` are lengths, `g` is length/time²,
 /// and discharge is volume/time. `side_slope` is horizontal/vertical per side.
 /// All inputs are finite; width, caller coefficient `cd`, and `g` are positive;
 /// slope and head are nonnegative. Zero slope gives a rectangular weir.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for inputs outside these domains, checked in argument order.
 /// [`Error::NoValue`] for a nonfinite computed discharge.
-///
 /// # Examples
 /// ```
 /// use ricemath_fluid_channel::weir::trapezoidal_weir_discharge;
 /// assert!(trapezoidal_weir_discharge(2.0_f64, 1.0, 0.5, 0.62, 9.81).unwrap() > 0.0);
 /// ```
-///
 /// # See also
 /// [`trapezoidal_weir_head`], [`rectangular_weir_discharge`], [`v_notch_weir_discharge`].
 pub fn trapezoidal_weir_discharge<T: Float>(
@@ -261,24 +257,19 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 }
 
 /// Head above a sharp-crested trapezoidal crest for a given discharge.
-///
 /// # Usage
-/// Units and domains match [`trapezoidal_weir_discharge`]; `discharge` is
-/// nonnegative volume/time and the returned head is a length. Use the same caller
-/// coefficient in forward and inverse calls. Zero discharge returns zero.
+/// Domains and units match [`trapezoidal_weir_discharge`]; discharge is volume/time.
+/// Returns head as a length; zero discharge gives zero. Use the same coefficient.
 /// The rectangular head bounds the root above; the bracket grows downwards.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
 /// [`Error::NoValue`] for nonfinite arithmetic or failure to bracket the root;
 /// [`Error::NoConvergence`] if refinement exhausts the solver limit.
-///
 /// # Examples
 /// ```
 /// use ricemath_fluid_channel::weir::trapezoidal_weir_head;
 /// assert!(trapezoidal_weir_head(2.0_f64, 1.0, 1.0, 0.62, 9.81).unwrap() > 0.0);
 /// ```
-///
 /// # See also
 /// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
 pub fn trapezoidal_weir_head<T: Float>(
@@ -309,23 +300,18 @@ pub fn trapezoidal_weir_head<T: Float>(
 }
 
 /// Head above a sharp-crested V-notch vertex for a given discharge.
-///
 /// # Usage
-/// `angle` is the full notch angle in radians, finite and strictly between 0 and pi.
-/// Discharge is finite nonnegative volume/time; caller coefficient `cd` and gravity
-/// `g` are finite positive inputs. The result is a length in consistent units.
-/// Zero discharge returns zero. Use the same coefficient as in the forward call.
-///
+/// Full `angle` is finite radians in (0, pi); discharge is finite nonnegative volume/time.
+/// Caller coefficient `cd` and gravity `g` are finite positive inputs.
+/// Returns head as a length in consistent units; zero discharge gives zero.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
 /// [`Error::NoValue`] for a nonfinite computed head.
-///
 /// # Examples
 /// ```
 /// use ricemath_fluid_channel::weir::v_notch_weir_head;
 /// assert!(v_notch_weir_head(1.0_f64, 1.0, 0.62, 9.81).unwrap() > 0.0);
 /// ```
-///
 /// # See also
 /// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
 pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
