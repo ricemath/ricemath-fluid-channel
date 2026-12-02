@@ -63,3 +63,12 @@ func value[T Float](x T) (T, error) {
 	}
 	return x, nil
 }
+
+func firstError(es ...error) error {
+	for _, e := range es {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
