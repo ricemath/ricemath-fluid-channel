@@ -115,6 +115,8 @@ def main() -> None:
             args[1 if name == NAMES[1] else 3] = typ.max
             if name == NAMES[0]:
                 args[0], args[2] = 2.0, 1.0
+            if name == NAMES[2]:
+                args[1] = 1.0
             gen.row(name, "rect/3", args)
         gen.row(NAMES[2], "rect/3", [0.5, 0.0, 1000.0, 9.80665])
         gen.set_k()
