@@ -22,17 +22,17 @@ static void check(int passed, const char *name)
 #define API_INNER(name, suffix) rm_fluidchannel_##name##suffix
 #define API(name, suffix) API_INNER(name, suffix)
 #define OFFSET(type, member, expected) CHECK(offsetof(type, member) == (expected))
-#define VALUE(name, ...) do { \
+#define VALUE(suffix, T, name, ...) do { \
     out = (T)NAN; \
     CHECK(API(name, suffix)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out)); \
 } while (0)
-#define ERROR(code, name, ...) do { \
+#define ERROR(suffix, T, code, name, ...) do { \
     out = (T)77; \
     CHECK(API(name, suffix)(__VA_ARGS__, &out, NULL) == (code)); \
     CHECK(out == (T)77); \
 } while (0)
-#define NULL_OUT(code, name, ...) \
+#define NULL_OUT(suffix, code, name, ...) \
     CHECK(API(name, suffix)(__VA_ARGS__, NULL, NULL) == (code))
 
 /* Given either scalar ABI, when called from C99, then all layouts and calls agree. */
@@ -71,52 +71,52 @@ static void geometry##suffix(void) \
     const API(section, suffix) trap = {0, 2, (T)1.5, 0, 1}; \
     const API(section, suffix) critical = {2, 0, 0, 0, 0}; \
     T out; \
-    VALUE(flow_area, &trap, 1); \
+    VALUE(suffix, T, flow_area, &trap, 1); \
     CHECK(out == (T)3.5); \
-    VALUE(critical_depth, &critical, 8, 8); \
+    VALUE(suffix, T, critical_depth, &critical, 8, 8); \
     CHECK(fabs((double)out - 1.259921049894873) < (tolerance)); \
-    VALUE(wetted_perimeter, &rectangle, 1); \
-    VALUE(top_width, &rectangle, 1); \
-    VALUE(hydraulic_radius, &rectangle, 1); \
-    VALUE(centroid_depth, &rectangle, 1); \
-    VALUE(froude_number, &rectangle, 1, 1, (T)9.81); \
-    VALUE(specific_energy, &rectangle, 1, 1, (T)9.81); \
-    VALUE(alternate_depth, &rectangle, 1, 1, (T)9.81); \
-    VALUE(specific_force, &rectangle, 1, 1, (T)9.81); \
-    VALUE(sequent_depth, &rectangle, 1, 1, (T)9.81); \
-    VALUE(jump_head_loss, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, wetted_perimeter, &rectangle, 1); \
+    VALUE(suffix, T, top_width, &rectangle, 1); \
+    VALUE(suffix, T, hydraulic_radius, &rectangle, 1); \
+    VALUE(suffix, T, centroid_depth, &rectangle, 1); \
+    VALUE(suffix, T, froude_number, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, specific_energy, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, alternate_depth, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, specific_force, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, sequent_depth, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, jump_head_loss, &rectangle, 1, 1, (T)9.81); \
 } \
 static void flow##suffix(void) \
 { \
     const API(section, suffix) rectangle = {3, 0, 0, 0, 0}; \
     API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
     T out; \
-    VALUE(standard_step_depth, &rectangle, &reach, 1, 10); \
+    VALUE(suffix, T, standard_step_depth, &rectangle, &reach, 1, 10); \
     CHECK(out > (T)0.98 && out < (T)1); \
     reach.g = (T)9.81; \
-    VALUE(direct_step_length, &rectangle, &reach, 1, 1, 8); \
+    VALUE(suffix, T, direct_step_length, &rectangle, &reach, 1, 1, 8); \
     CHECK(fabs((double)out) < (double)(epsilon)); \
-    VALUE(manning_discharge, &rectangle, 1, reach.n, reach.slope, 1); \
-    VALUE(chezy_discharge, &rectangle, 1, 50, reach.slope); \
-    VALUE(critical_slope, &rectangle, 1, reach.n, 1, reach.g); \
-    VALUE(normal_depth, &rectangle, 1, reach.n, reach.slope, 1); \
-    VALUE(chezy_normal_depth, &rectangle, 1, 50, reach.slope); \
-    VALUE(friction_slope, &rectangle, 1, 1, reach.n, 1); \
-    VALUE(gvf_slope, &rectangle, 1, 1, reach.n, reach.slope, 1, reach.g); \
+    VALUE(suffix, T, manning_discharge, &rectangle, 1, reach.n, reach.slope, 1); \
+    VALUE(suffix, T, chezy_discharge, &rectangle, 1, 50, reach.slope); \
+    VALUE(suffix, T, critical_slope, &rectangle, 1, reach.n, 1, reach.g); \
+    VALUE(suffix, T, normal_depth, &rectangle, 1, reach.n, reach.slope, 1); \
+    VALUE(suffix, T, chezy_normal_depth, &rectangle, 1, 50, reach.slope); \
+    VALUE(suffix, T, friction_slope, &rectangle, 1, 1, reach.n, 1); \
+    VALUE(suffix, T, gvf_slope, &rectangle, 1, 1, reach.n, reach.slope, 1, reach.g); \
 } \
 static void structures##suffix(void) \
 { \
     API(culvert, suffix) culvert = {(T)1.2, 2, (T)1.5, 30, (T)0.013, (T)0.5, 0}; \
     T out; \
-    VALUE(rectangular_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
-    VALUE(v_notch_weir_discharge, (T)1.5, (T)0.3, (T)0.6, (T)9.81); \
-    VALUE(broad_crested_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
-    VALUE(rectangular_weir_head, 2, (T)0.5, (T)0.6, (T)9.81); \
-    VALUE(culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
-    VALUE(culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
+    VALUE(suffix, T, rectangular_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, v_notch_weir_discharge, (T)1.5, (T)0.3, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, broad_crested_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, rectangular_weir_head, 2, (T)0.5, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
+    VALUE(suffix, T, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
     culvert.barrel = 1; \
-    VALUE(culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
-    VALUE(culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
+    VALUE(suffix, T, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
+    VALUE(suffix, T, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
 } \
 static void errors##suffix(void) \
 { \
@@ -125,14 +125,14 @@ static void errors##suffix(void) \
     const API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
     const API(culvert, suffix) culvert = {(T)1.2, 2, (T)1.5, 30, (T)0.013, (T)0.5, 2}; \
     T out; \
-    ERROR(257, flow_area, &section, 1); \
+    ERROR(suffix, T, 257, flow_area, &section, 1); \
     section.kind = 0; \
     section.width = 0; \
-    ERROR(257, flow_area, &section, 1); \
+    ERROR(suffix, T, 257, flow_area, &section, 1); \
     section.width = 3; \
-    ERROR(257, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
-    ERROR(1026, standard_step_depth, &section, &reach, 1, -10); \
-    ERROR(1, direct_step_length, &circle, &reach, (T)1.5, 1, 8); \
+    ERROR(suffix, T, 257, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
+    ERROR(suffix, T, 1026, standard_step_depth, &section, &reach, 1, -10); \
+    ERROR(suffix, T, 1, direct_step_length, &circle, &reach, (T)1.5, 1, 8); \
 } \
 static void nulls##suffix(void) \
 { \
@@ -140,19 +140,19 @@ static void nulls##suffix(void) \
     const API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
     const API(culvert, suffix) culvert = {(T)1.2, 2, (T)1.5, 30, (T)0.013, (T)0.5, 0}; \
     T out; \
-    ERROR(261, flow_area, NULL, 1); \
-    NULL_OUT(773, flow_area, &section, 1); \
-    NULL_OUT(1285, rectangular_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
-    NULL_OUT(1285, froude_number, &section, 1, 1, (T)9.81); \
-    NULL_OUT(2053, gvf_slope, &section, 1, 1, reach.n, reach.slope, 1, reach.g); \
-    ERROR(261, standard_step_depth, NULL, &reach, 1, 10); \
-    ERROR(517, standard_step_depth, &section, NULL, 1, 10); \
-    NULL_OUT(1285, standard_step_depth, &section, &reach, 1, 10); \
-    ERROR(517, direct_step_length, &section, NULL, 1, 1, 8); \
-    NULL_OUT(1541, direct_step_length, &section, &reach, 1, 1, 8); \
-    ERROR(261, culvert_full_flow_loss, NULL, 2, 1, (T)9.81); \
-    NULL_OUT(1285, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
-    NULL_OUT(1797, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
+    ERROR(suffix, T, 261, flow_area, NULL, 1); \
+    NULL_OUT(suffix, 773, flow_area, &section, 1); \
+    NULL_OUT(suffix, 1285, rectangular_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
+    NULL_OUT(suffix, 1285, froude_number, &section, 1, 1, (T)9.81); \
+    NULL_OUT(suffix, 2053, gvf_slope, &section, 1, 1, reach.n, reach.slope, 1, reach.g); \
+    ERROR(suffix, T, 261, standard_step_depth, NULL, &reach, 1, 10); \
+    ERROR(suffix, T, 517, standard_step_depth, &section, NULL, 1, 10); \
+    NULL_OUT(suffix, 1285, standard_step_depth, &section, &reach, 1, 10); \
+    ERROR(suffix, T, 517, direct_step_length, &section, NULL, 1, 1, 8); \
+    NULL_OUT(suffix, 1541, direct_step_length, &section, &reach, 1, 1, 8); \
+    ERROR(suffix, T, 261, culvert_full_flow_loss, NULL, 2, 1, (T)9.81); \
+    NULL_OUT(suffix, 1285, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
+    NULL_OUT(suffix, 1797, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
 }
 
 SUITE(, double, DBL_EPSILON, 1e-14)
