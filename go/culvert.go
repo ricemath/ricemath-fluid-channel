@@ -1,0 +1,95 @@
+package fluidchannel
+
+import (
+	"cmp"
+	"math"
+)
+
+// BarrelCircular and BarrelBox identify circle (area pi D²/4) and box (area span rise).
+const (
+	BarrelCircular = iota
+	BarrelBox
+)
+
+// Barrel describes a full cross section in length units; dimensions must be positive and finite.
+type Barrel[T Float] struct {
+	Kind                 uint8
+	Diameter, Span, Rise T
+}
+
+// NewBarrelCircular constructs area pi diameter²/4 in length²; evaluation rejects invalid diameter.
+func NewBarrelCircular[T Float](d T) Barrel[T] { return Barrel[T]{BarrelCircular, d, 0, 0} }
+
+// NewBarrelBox constructs area span rise in length²; evaluation rejects invalid dimensions.
+func NewBarrelBox[T Float](s, r T) Barrel[T] { return Barrel[T]{BarrelBox, 0, s, r} }
+
+// Culvert has length L, roughness N and dimensionless EntranceLoss; invalid fields give InvalidInputError.
+type Culvert[T Float] struct {
+	Barrel                  Barrel[T]
+	Length, N, EntranceLoss T
+}
+
+func checkCulvert[T Float](c Culvert[T]) error {
+	b := c.Barrel
+	if b.Kind > BarrelBox {
+		return &InvalidInputError{"barrel", "unknown kind"}
+	}
+	e := choose(b.Kind == BarrelCircular, checkPositive("diameter", b.Diameter), cmp.Or(checkPositive("span", b.Span), checkPositive("rise", b.Rise)))
+	return cmp.Or(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
+}
+
+func barrelGeometry[T Float](b Barrel[T]) (T, T) {
+	if b.Kind == BarrelBox {
+		return b.Span * b.Rise, (b.Span + b.Rise) * 2
+	}
+	pi := fromF64[T](math.Pi)
+	return pi * fromF64[T](0.25) * (b.Diameter * b.Diameter), pi * b.Diameter
+}
+
+// CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+func CulvertFullFlowLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
+	return eval(c, q, k, g, 0, 0, 0)
+}
+
+// CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+func CulvertOutletControlHeadwater[T Float](c Culvert[T], q, k, g, d, s T) (T, error) {
+	return eval(c, q, k, g, d, s, 1)
+}
+
+// CulvertFullFlowDischarge returns Q=A sqrt(2g loss/(1+ke+fric)), in volume/time units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+func CulvertFullFlowDischarge[T Float](c Culvert[T], h, k, g T) (T, error) {
+	return eval(c, h, k, g, 0, 0, 2)
+}
+
+// CulvertOutletControlDischarge uses loss=headwater-outletDepth+L*slope, returning volume/time; InvalidInputError rejects invalid inputs; NoValueError rejects headwater below zero flow or nonfinite output.
+func CulvertOutletControlDischarge[T Float](c Culvert[T], h, k, g, d, s T) (T, error) {
+	return eval(c, h, k, g, d, s, 3)
+}
+
+func eval[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
+	name := [4]string{"discharge", "discharge", "loss", "headwater"}[mode]
+	check := choose(mode == 3, checkFinite[T], checkNonNegative[T])
+	e := cmp.Or(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g), checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
+	if e != nil {
+		return 0, e
+	}
+	if mode == 3 {
+		x = x - depth + T(c.Length*slope)
+		if x < 0 {
+			return 0, &NoValueError{"headwater below zero flow"}
+		}
+	}
+	a, p := barrelGeometry(c.Barrel)
+	r := cbrt(a / p)
+	fric := (g + g) * (c.N * c.N) * c.Length / (k * k * (r * r * r * r))
+	coeff := 1 + c.EntranceLoss + fric
+	if mode >= 2 {
+		return value(a * sqrt((g+g)*x/coeff))
+	}
+	v := x / a
+	loss, e := value(coeff * (v * v) / (g + g))
+	if e != nil || mode == 0 {
+		return loss, e
+	}
+	return value(depth + loss - T(c.Length*slope))
+}
