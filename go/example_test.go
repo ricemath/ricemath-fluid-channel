@@ -13,6 +13,7 @@ func ExampleCulvertFullFlowLoss() {
 	loss, err := fc.CulvertFullFlowLoss(culvert, 0, 1, 9.80665)
 	fmt.Printf("loss = %.10g m, error = %v\n", loss, err)
 	// docs:end
+
 	// Output:
 	// loss = 0 m, error = <nil>
 }
@@ -47,6 +48,7 @@ func Example_errors() {
 		fmt.Printf("argument %s: %s\n", bad.Name, bad.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// true false
 	// argument depth: x
