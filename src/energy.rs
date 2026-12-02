@@ -249,8 +249,6 @@ pub fn energy_discharge<T: Float>(
 /// Use for the top of the discharge diagram: the discharge at critical flow.
 /// Use consistent units: lengths and energy in m, discharge in m^3/s, `g` in m/s^2.
 /// Inputs must be finite: `energy > 0`, `g > 0`; the section must satisfy [`Section`].
-/// A circle with an energy above the full-pipe maximum gives the value at the largest
-/// depth the solver finds below the diameter.
 ///
 /// # Errors
 ///
