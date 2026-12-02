@@ -1,0 +1,26 @@
+name: profile_class
+module: gvf
+status: implemented
+row: FCHAN-GVF-PROFILE-CLASS
+functions: [profile_class]
+signatures: |
+  pub fn profile_class<T: Float>(section: Section<T>, depth: T, discharge: T, n: T, slope: T, k: T, g: T) -> Result<Profile, Error>
+summary: "classify a gradually varied flow profile by normal and critical depths"
+fixture: ../data/profile_class.tsv profile_class
+formula: "positive slope: compare yn and yc (M, S, C), then depth to both; zero slope: H2/H3; adverse slope: A2/A3"
+range_note: "valid section; finite depth, discharge, n, k, g > 0; finite slope; exact depth == yn or yc gives NoValue; normal/critical solver errors propagate; circle uses the shallower normal root"
+citations:
+  - source: "Textbook gradually varied flow profile classification; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 inputs, when replay_both_types runs, then all rows match their exact class or stated error using mpmath roots at 100 digits"
+    test: tests/profile_class.rs
+  - route: X
+    what: "Given separated roots, when replay_both_types runs, then class indices equal independent scipy brentq classifications"
+    test: tests/profile_class.rs
+  - route: P
+    what: "Given rising depths, when depth_order_and_boundaries runs, then M3/M2/M1 and S3/S2/S1 occur in order and boundaries fail; replay_both_types proves gradient signs"
+    test: tests/profile_class.rs
+types: [f32, f64]
