@@ -99,47 +99,51 @@ func fullDischarge[T Float](c Culvert[T], loss, k, g T) (T, error) {
 }
 
 // CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
-// Errors: InvalidInputError for invalid culvert, discharge, k or g; NoValueError for nonfinite output.
+// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowLoss[T Float](culvert Culvert[T], discharge, k, g T) (T, error) {
-	if e := checkFlow(culvert, "discharge", discharge, k, g, false); e != nil {
-		return 0, e
-	}
-	return fullLoss(culvert, discharge, k, g)
+	y, e := culvertValue(culvert, discharge, k, g, 0, 0, 0); return y * fromF64[T](1 + 0x1p-40), e
 }
 
 // CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units.
-// Errors: InvalidInputError for invalid culvert, discharge, k, g, outlet depth or slope;
-// NoValueError for nonfinite output. Slope is positive downhill.
+// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertOutletControlHeadwater[T Float](culvert Culvert[T], discharge, k, g, outletDepth, slope T) (T, error) {
-	if e := firstError(checkFlow(culvert, "discharge", discharge, k, g, false), checkOutlet(outletDepth, slope)); e != nil {
-		return 0, e
-	}
-	loss, e := fullLoss(culvert, discharge, k, g)
-	if e != nil {
-		return 0, e
-	}
-	return value(outletDepth + loss - T(culvert.Length*slope))
+	return culvertValue(culvert, discharge, k, g, outletDepth, slope, 1)
 }
 
 // CulvertFullFlowDischarge returns Q=A sqrt(2g loss/(1+ke+fric)), in volume/time units.
-// Errors: InvalidInputError for invalid culvert, loss, k or g; NoValueError for nonfinite output.
+// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowDischarge[T Float](culvert Culvert[T], loss, k, g T) (T, error) {
-	if e := checkFlow(culvert, "loss", loss, k, g, false); e != nil {
-		return 0, e
-	}
-	return fullDischarge(culvert, loss, k, g)
+	return culvertValue(culvert, loss, k, g, 0, 0, 2)
 }
 
 // CulvertOutletControlDischarge uses loss=headwater-outletDepth+L*slope, returning volume/time.
-// Errors: InvalidInputError for invalid culvert, nonfinite headwater, invalid k, g,
-// outlet depth or slope; NoValueError below zero-flow headwater or for nonfinite output.
+// InvalidInputError rejects invalid inputs; NoValueError rejects headwater below zero flow or nonfinite output.
 func CulvertOutletControlDischarge[T Float](culvert Culvert[T], headwater, k, g, outletDepth, slope T) (T, error) {
-	if e := firstError(checkFlow(culvert, "headwater", headwater, k, g, true), checkOutlet(outletDepth, slope)); e != nil {
+	return culvertValue(culvert, headwater, k, g, outletDepth, slope, 3)
+}
+
+func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
+	name := [4]string{"discharge", "discharge", "loss", "headwater"}[mode]
+	if e := checkFlow(c, name, x, k, g, mode == 3); e != nil {
 		return 0, e
 	}
-	loss := headwater - outletDepth + T(culvert.Length*slope)
-	if loss < 0 {
-		return 0, &NoValueError{"headwater below zero flow"}
+	if mode%2 == 1 {
+		if e := checkOutlet(depth, slope); e != nil {
+			return 0, e
+		}
 	}
-	return fullDischarge(culvert, loss, k, g)
+	if mode == 3 {
+		x = x - depth + T(c.Length*slope)
+		if x < 0 {
+			return 0, &NoValueError{"headwater below zero flow"}
+		}
+	}
+	if mode >= 2 {
+		return fullDischarge(c, x, k, g)
+	}
+	loss, e := fullLoss(c, x, k, g)
+	if e != nil || mode == 0 {
+		return loss, e
+	}
+	return value(depth + loss - T(c.Length*slope))
 }
