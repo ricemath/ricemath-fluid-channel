@@ -17,13 +17,10 @@ func must[V any](v V, e error) V {
 	}
 	return v
 }
-func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func opt(s string) (float64, bool) {
-	v, ok, e := fixture.Float(s)
-	return must(v, e), ok
-}
-func within(e, b float64) bool { return e <= b }
-func eps[T Float]() float64    { return float64(epsilon[T]()) }
+func num(s string) float64         { return must(strconv.ParseFloat(s, 64)) }
+func opt(s string) (float64, bool) { return num(choose(s == "-", "0", s)), s != "-" }
+func within(e, b float64) bool     { return e <= b }
+func eps[T Float]() float64        { return float64(epsilon[T]()) }
 func closeTo[T Float](a, b T, k float64) bool {
 	return within(abs(float64(a)-float64(b)), k*eps[T]()*abs(float64(b)))
 }
@@ -31,7 +28,7 @@ func closeTo[T Float](a, b T, k float64) bool {
 func fixtureFile[T Float]() string {
 	return "../tests/fixtures/values" + choose(is32[T](), "_f32", "") + ".tsv"
 }
-func readTable(file string) *fixture.Table { return must(fixture.Read(file)) }
+
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 8)
 	for _, c := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
@@ -44,8 +41,7 @@ func args[T Float](table *fixture.Table, row []string) []T {
 
 // section parses dimensions as f64, then converts to T; @steps is not a dimension.
 func section[T Float](v string) (string, []T) {
-	body, _, _ := strings.Cut(v, "@")
-	p := strings.Split(body, "/")
+	p := strings.Split(strings.SplitN(v, "@", 2)[0], "/")
 	d := make([]T, 0, len(p)-1)
 	for _, s := range p[1:] {
 		d = append(d, fromF64[T](num(s)))
@@ -99,7 +95,7 @@ func finish(t replayTester, file string, failures []string) {
 // 2 max(current bound, previous bound) against monotonicity. No bound is widened.
 // Groups use variant and original a2..a8 text. Errors match kind and input name.
 func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error), visit ...func(string, []T, T, float64)) replayReport {
-	table, r := readTable(file), replayReport{}
+	table, r := must(fixture.Read(file)), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
 	check := func(ok bool, at string) {
 		if !ok {
@@ -108,46 +104,43 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 	}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
-		if field("function") != function {
-			continue
-		}
-		r.Rows++
-		v, a := field("variant"), args[T](table, row)
-		got, e := f(v, a)
-		at := fmt.Sprintf("%s %s variant=%s args=%v got=%v error=%v", file, function, v, a, got, e)
-		if field("error") != "-" {
-			r.ErrorRows++
-			check(isError(field("error"), e), at+" expected "+field("error"))
-			continue
-		}
-		if e != nil {
-			failures = append(failures, at+" expected value")
-			continue
-		}
-		for _, observe := range visit {
-			observe(v, a, got, num(field("k")))
-		}
-		y, o, unit := float64(got), num(field("o")), eps[T]()*num(field("scale"))
-		bound := num(field("k")) * unit
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
-		}
-		check(within(math.Abs(y-o), bound), at+" route O")
-		if x, ok := opt(field("x")); ok {
-			r.XRows++
-			check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
-		}
-		key := v + "|" + strings.Join(row[3:10], " ")
-		if mono := field("mono"); mono == "up" || mono == "down" {
-			if prev, ok := last[key]; ok {
-				r.MonoSteps++
-				delta := prev[0] - y
-				if mono == "down" {
-					delta = y - prev[0]
+		if field("function") == function {
+			r.Rows++
+			v, a := field("variant"), args[T](table, row)
+			got, e := f(v, a)
+			at := fmt.Sprintf("%s %s variant=%s args=%v got=%v error=%v", file, function, v, a, got, e)
+			if field("error") != "-" {
+				r.ErrorRows++
+				check(isError(field("error"), e), at+" expected "+field("error"))
+			} else if e != nil {
+				failures = append(failures, at+" expected value")
+			} else {
+				for _, observe := range visit {
+					observe(v, a, got, num(field("k")))
 				}
-				check(within(delta, 2*math.Max(bound, prev[1])), at+" route P")
+				y, o, unit := float64(got), num(field("o")), eps[T]()*num(field("scale"))
+				bound := num(field("k")) * unit
+				if unit > 0 {
+					r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
+				}
+				check(within(math.Abs(y-o), bound), at+" route O")
+				if x, ok := opt(field("x")); ok {
+					r.XRows++
+					check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
+				}
+				key := v + "|" + strings.Join(row[3:10], " ")
+				if mono := field("mono"); mono == "up" || mono == "down" {
+					if prev, ok := last[key]; ok {
+						r.MonoSteps++
+						delta := prev[0] - y
+						if mono == "down" {
+							delta = y - prev[0]
+						}
+						check(within(delta, 2*math.Max(bound, prev[1])), at+" route P")
+					}
+					last[key] = [2]float64{y, bound}
+				}
 			}
-			last[key] = [2]float64{y, bound}
 		}
 	}
 	check(r.Rows > 0, "no rows of "+function)
