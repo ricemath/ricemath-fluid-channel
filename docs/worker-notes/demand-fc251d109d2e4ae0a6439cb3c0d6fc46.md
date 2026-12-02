@@ -10,3 +10,4 @@ Refactored shared validation and culvert dispatch to remove repeated code while 
 Deliberately multiplied CulvertFullFlowLoss by 1+2^-40; the f64 replay failed with failed rows, then restored the implementation. Persistent 1+1e-6 rejection test also passes.
 Fixed lint findings in compressed test assertions. The implementation is functionally complete, but the draft remains above the requested 400-line limit; continuing to reduce duplication without dropping required checks.
 Consolidated replay collection into one shared runner with a captured-error reporter, preserving all route checks and rejection behavior. Re-running focused tests and lint.
+Gate stopped because staticcheck tried a read-only cache; restarted with XDG_CACHE_HOME under /tmp. Split replay monotonicity checks to satisfy function-size lint and preserved checked step-number conversion.
