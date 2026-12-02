@@ -7,3 +7,4 @@ Read header, Go signatures and fixture helpers; use per-call C error details and
 Wrote all 27 header-declared function pairs into fixture tests before implementation; initial compile should fail on missing cgo wrappers. Header has 27 pairs, not the packet estimate of 30.
 Initial test compile failed on missing wrappers as expected. Implemented 54 wrappers using numeric C-boundary packets and generic shape helpers; no unsafe or lint exemptions. Formatted code and tests total 709 lines.
 Focused lint found two test-helper issues (exhaustive enum switch and function length); split scalar adaptation and use a condition switch. Lint cache is read-only; use a writable temporary cache on subsequent checks.
+Race tests passed: all 2342 fixture rows per precision, including errors; successful equal-bit rows 1511 f64 and 1652 f32 (3163 total). Resolving the final staticcheck test-helper suggestion without lint exemptions; full gate started.

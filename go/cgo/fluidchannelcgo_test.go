@@ -104,18 +104,17 @@ func fixtureCall[T fc.Float](f any, variant string, a []T) (T, error) {
 func scalarArgs[T fc.Float](signature reflect.Type, args []reflect.Value, variant string, a []T) []reflect.Value {
 	for i := 0; len(args) < signature.NumIn(); i++ {
 		kind := signature.In(len(args)).Kind()
-		switch {
-		case kind == reflect.Array:
+		if kind == reflect.Array {
 			args = append(args, reflect.ValueOf([2]T{a[i], a[i+1]}))
 			i++
-		case kind == reflect.Uint32:
+		} else if kind == reflect.Uint32 {
 			_, steps, _ := strings.Cut(variant, "@")
 			v, err := strconv.ParseUint(steps, 10, 32)
 			if err != nil {
 				panic(err)
 			}
 			args = append(args, reflect.ValueOf(uint32(v&math.MaxUint32)))
-		default:
+		} else {
 			args = append(args, reflect.ValueOf(a[i]))
 		}
 	}
