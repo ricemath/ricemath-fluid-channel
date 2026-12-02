@@ -1,6 +1,5 @@
 // Abs and comparisons are exact; sqrt is correctly rounded, including float32.
-// Other math wrappers use algorithms different from Rust libm; float32 is computed
-// in float64 then rounded to float32, agreeing within the fixture tolerances.
+// Other math wrappers differ from Rust libm; float32 uses float64 then rounds within fixture tolerances.
 package fluidchannel
 
 import "math"
@@ -31,7 +30,6 @@ func checkFinite[T Float](n string, x T) error      { return checkInput(n, x, 0)
 func checkNonNegative[T Float](n string, x T) error { return checkInput(n, x, 1) }
 func checkPositive[T Float](n string, x T) error    { return checkInput(n, x, 2) }
 
-// checkInput preserves the finite, nonnegative, positive predicate order and reasons.
 func checkInput[T Float](n string, x T, level int) error {
 	for i, bad := range [3]bool{!isFinite(x), x < 0, x == 0} {
 		if i <= level && bad {
