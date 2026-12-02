@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, stateless error codes, optional caller-owned error details, generated header `capi/include/ricemath_fluidchannel.h`, 27 functions in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Public types: sealed `Float` trait (`f32`, `f64`, `libm`), `Error`, `Section`

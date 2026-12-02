@@ -123,6 +123,12 @@ Route P checks properties such as scaling, monotonicity, balances, and inverse r
 Report `worst` values measure error in units of `epsilon * scale`, with per-row bounds from the fixtures; they are neither percentages nor ULP counts.
 These checks establish agreement on the fixture rows, not accuracy for all inputs or agreement with measured data or an independent hydraulics package.
 
+## C library
+
+The C library `capi/` exposes the 27 functions listed in [docs/c-api.md](docs/c-api.md) to C with the bits of the Rust result.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 [The specs](spec/) record these citations; [PROVENANCE.md](PROVENANCE.md) records their permitted use:
