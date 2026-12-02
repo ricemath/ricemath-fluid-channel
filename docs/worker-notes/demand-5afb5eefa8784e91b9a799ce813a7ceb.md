@@ -7,3 +7,4 @@ Verify both float widths, error positions, pointer handling and layouts, then ru
 Tests first failed because the new structs and exports were absent; after implementation all 25 C API tests pass, including both widths and error details. Next run the gate and inspect the export set and line budget.
 Base comparison: listed signatures and validation behavior are preserved; culvert_full_flow_loss now uses an extracted barrel_geometry helper with the same operations. Later core APIs remain outside this C scope.
 Clippy and lint checks pass without exceptions. Verified the source declares exactly 27 f64/f32 wrapper pairs plus three infallible exports (57 names); implementation adds 324 lines relative to the error-detail dependency.
+Workspace tests and validation-report comparison pass. The gate is building no_std tests; the C API no_std test run is queued behind its build lock. Only capi/src/lib.rs and this required worker note differ from the dependency head.
