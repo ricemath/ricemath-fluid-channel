@@ -104,11 +104,6 @@ func finish(t replayTester, file string, failures []string) {
 func replay[T Float](t replayTester, file, function string, f func(string, []T) (T, error), visit ...func(string, []T, T, float64)) replayReport {
 	table, r := readTable(file), replayReport{}
 	failures, last := []string{}, make(map[string][2]float64)
-	check := func(ok bool, at string) {
-		if !ok {
-			failures = append(failures, at)
-		}
-	}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
 		if field("function") != function {
@@ -120,11 +115,11 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 		at := fmt.Sprintf("%s %s variant=%s args=%v got=%v error=%v", file, function, v, a, got, e)
 		if field("error") != "-" {
 			r.ErrorRows++
-			check(isError(field("error"), e), at+" expected "+field("error"))
+			failures = append(failures, failed(isError(field("error"), e), at+" expected "+field("error"))...)
 			continue
 		}
 		if e != nil {
-			check(false, at+" expected value")
+			failures = append(failures, at+" expected value")
 			continue
 		}
 		for _, observe := range visit {
@@ -135,14 +130,14 @@ func replay[T Float](t replayTester, file, function string, f func(string, []T) 
 		if unit > 0 {
 			r.Worst = math.Max(r.Worst, math.Abs(y-o)/unit)
 		}
-		check(within(math.Abs(y-o), bound), at+" route O")
+		failures = append(failures, failed(within(math.Abs(y-o), bound), at+" route O")...)
 		if x, ok := opt(field("x")); ok {
 			r.XRows++
-			check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
+			failures = append(failures, failed(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")...)
 		}
-		monotonic(&r, last, field("mono"), v+"|"+strings.Join(row[3:10], " "), y, bound, at, check)
+		failures = append(failures, monotonic(&r, last, field("mono"), v+"|"+strings.Join(row[3:10], " "), y, bound, at)...)
 	}
-	check(r.Rows > 0, "no rows of "+function)
+	failures = append(failures, failed(r.Rows > 0, "no rows of "+function)...)
 	finish(t, file, failures)
 	return r
 }
@@ -171,17 +166,23 @@ func TestReplayHelpers(t *testing.T) {
 	require(t, abs(-2.0) == 2 && sqrt(float32(9)) == 3 && cbrt(8.0) == 2 && powf(2.0, 3) == 8 && asin(0.0) == 0 && tan(0.0) == 0 && hypot(3.0, 4) == 5 && fmax(3.0, 2) == 3 && fmin(1.0, 2) == 1 && !isFinite(math.Inf(1)), "math wrappers")
 }
 
-func monotonic(r *replayReport, last map[string][2]float64, mono, key string, y, bound float64, at string, check func(bool, string)) {
-	if mono != "up" && mono != "down" {
-		return
+func failed(ok bool, at string) []string {
+	if ok {
+		return nil
 	}
-	if prev, ok := last[key]; ok {
-		r.MonoSteps++
-		delta := prev[0] - y
-		if mono == "down" {
-			delta = y - prev[0]
-		}
-		check(within(delta, 2*math.Max(bound, prev[1])), at+" route P")
+	return []string{at}
+}
+
+func monotonic(r *replayReport, last map[string][2]float64, mono, key string, y, bound float64, at string) []string {
+	sign := map[string]float64{"up": 1, "down": -1}[mono]
+	if sign == 0 {
+		return nil
 	}
+	prev, ok := last[key]
 	last[key] = [2]float64{y, bound}
+	if !ok {
+		return nil
+	}
+	r.MonoSteps++
+	return failed(within(sign*(prev[0]-y), 2*math.Max(bound, prev[1])), at+" route P")
 }

@@ -6,10 +6,7 @@ import (
 )
 
 // BarrelCircular and BarrelBox identify circle (area pi D²/4) and box (area span rise).
-const (
-	BarrelCircular = iota
-	BarrelBox
-)
+const BarrelCircular, BarrelBox = 0, 1
 
 // Barrel describes a full cross section in length units; dimensions must be positive and finite.
 type Barrel[T Float] struct {
@@ -54,40 +51,33 @@ func barrelGeometry[T Float](b Barrel[T]) (T, T) {
 	return pi * fromF64[T](0.25) * (b.Diameter * b.Diameter), pi * b.Diameter
 }
 
-// CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units.
-// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+// CulvertFullFlowLoss returns H=(1+ke+2gn²L/(k²R^(4/3)))V²/(2g), in length units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowLoss[T Float](c Culvert[T], q, k, g T) (T, error) {
-	return culvertValue(c, q, k, g, 0, 0, 0)
+	return evalCulvert(c, q, k, g, 0, 0, 0)
 }
 
-// CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units.
-// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+// CulvertOutletControlHeadwater returns outletDepth+H-L*slope in length units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertOutletControlHeadwater[T Float](c Culvert[T], q, k, g, d, s T) (T, error) {
-	return culvertValue(c, q, k, g, d, s, 1)
+	return evalCulvert(c, q, k, g, d, s, 1)
 }
 
-// CulvertFullFlowDischarge returns Q=A sqrt(2g loss/(1+ke+fric)), in volume/time units.
-// InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
+// CulvertFullFlowDischarge returns Q=A sqrt(2g loss/(1+ke+fric)), in volume/time units; InvalidInputError rejects invalid inputs; NoValueError rejects nonfinite output.
 func CulvertFullFlowDischarge[T Float](c Culvert[T], h, k, g T) (T, error) {
-	return culvertValue(c, h, k, g, 0, 0, 2)
+	return evalCulvert(c, h, k, g, 0, 0, 2)
 }
 
-// CulvertOutletControlDischarge uses loss=headwater-outletDepth+L*slope, returning volume/time.
-// InvalidInputError rejects invalid inputs; NoValueError rejects headwater below zero flow or nonfinite output.
+// CulvertOutletControlDischarge uses loss=headwater-outletDepth+L*slope, returning volume/time; InvalidInputError rejects invalid inputs; NoValueError rejects headwater below zero flow or nonfinite output.
 func CulvertOutletControlDischarge[T Float](c Culvert[T], h, k, g, d, s T) (T, error) {
-	return culvertValue(c, h, k, g, d, s, 3)
+	return evalCulvert(c, h, k, g, d, s, 3)
 }
 
-func culvertValue[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
+func evalCulvert[T Float](c Culvert[T], x, k, g, depth, slope T, mode int) (T, error) {
 	name := [4]string{"discharge", "discharge", "loss", "headwater"}[mode]
 	check := checkNonNegative[T]
 	if mode == 3 {
 		check = checkFinite[T]
 	}
-	e := cmp.Or(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g))
-	if mode%2 == 1 {
-		e = cmp.Or(e, checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
-	}
+	e := cmp.Or(checkCulvert(c), check(name, x), checkPositive("k", k), checkPositive("g", g), checkNonNegative("outlet_depth", depth), checkFinite("slope", slope))
 	if e != nil {
 		return 0, e
 	}
