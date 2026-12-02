@@ -1,6 +1,7 @@
 package fluidchannel
 
 import (
+	"fmt"
 	"math"
 	"testing"
 )
@@ -93,17 +94,14 @@ func TestCulvertProperties(t *testing.T) {
 }
 
 func TestCulvertF32AgreesWithF64(t *testing.T) {
-	for _, b := range []Barrel[float32]{NewBarrelCircular(float32(1.2)), NewBarrelBox(float32(2), float32(1.5))} {
-		c := testPipe(b, 30)
-		wide := Culvert[float64]{Barrel[float64]{b.Kind, float64(b.Diameter), float64(b.Span), float64(b.Rise)}, float64(c.Length), float64(c.N), float64(c.EntranceLoss)}
-		for i := 0; i < 2; i++ {
-			q, g, slope := float32(1), float32(9.80665), float32(0.01)
-			y := must(CulvertFullFlowLoss(c, q, 1, g))
-			z := must(CulvertFullFlowLoss(wide, float64(q), 1, float64(g)))
-			if i == 1 {
-				y = must(CulvertOutletControlHeadwater(c, q, 1, g, 1, slope))
-				z = must(CulvertOutletControlHeadwater(wide, float64(q), 1, float64(g), 1, float64(slope)))
-			}
+	for _, v := range []string{fmt.Sprintf("circ/%g", float64(float32(1.2))), "box/2/1.5"} {
+		a := []float32{1, 30, 0.013, 0.5, 1, 9.80665, 1, 0.01}
+		wide := make([]float64, len(a))
+		for j, x := range a {
+			wide[j] = float64(x)
+		}
+		for i := range 2 {
+			y, z := must(culvertCall[float32](i)(v, a)), must(culvertCall[float64](i)(v, wide))
 			require(t, within(math.Abs(float64(y)-z), 16*eps[float32]()*math.Abs(z)), y, z)
 		}
 	}

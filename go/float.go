@@ -1,6 +1,9 @@
 package fluidchannel
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // Abs and comparisons are exact; sqrt is correctly rounded, including float32
 // after conversion. The other math wrappers use algorithms other than Rust libm;
@@ -50,11 +53,11 @@ func checkFinite[T Float](name string, x T) error {
 }
 
 func checkNonNegative[T Float](name string, x T) error {
-	return firstError(checkFinite(name, x), inputError(name, x < 0, "must be at least 0"))
+	return cmp.Or(checkFinite(name, x), inputError(name, x < 0, "must be at least 0"))
 }
 
 func checkPositive[T Float](name string, x T) error {
-	return firstError(checkNonNegative(name, x), inputError(name, x == 0, "must be greater than 0"))
+	return cmp.Or(checkNonNegative(name, x), inputError(name, x == 0, "must be greater than 0"))
 }
 
 func value[T Float](x T) (T, error) {
@@ -62,13 +65,4 @@ func value[T Float](x T) (T, error) {
 		return 0, &NoValueError{"the result is not a finite value of the type"}
 	}
 	return x, nil
-}
-
-func firstError(es ...error) error {
-	for _, e := range es {
-		if e != nil {
-			return e
-		}
-	}
-	return nil
 }
