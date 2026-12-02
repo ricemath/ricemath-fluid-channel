@@ -93,14 +93,15 @@ def structure(block: str, names: set[str], line: int) -> list[str]:
     clean = re.sub(r"(?m)^\s*///[^\n]*\n|^#\[derive\([^\n]*\n", "", block)
     match = require(r"#\[repr\(C\)\]\n\s*pub struct (\w+)(<T>)? \{\n(.*?)\n\}", clean, line)
     fields = []
-    for offset, text in enumerate(match[3].splitlines()):
-        member = require(r"\s*pub (\w+): (.+),", text, line + offset)
-        fields.append((member[1], member[2]))
+    for text in match[3].splitlines():
+        member_line = line + block.splitlines().index(text)
+        member = require(r"\s*pub (\w+): (.+),", text, member_line)
+        fields.append((member[1], member[2], member_line))
     base = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower()
     result = []
     for scalar, suffix in (("double", ""), ("float", "_f32")) if match[2] else (("", ""),):
         name = register(base + suffix, names, line)
-        body = " ".join(field_decl(f, t, scalar, line) for f, t in fields)
+        body = " ".join(field_decl(f, t, scalar, n) for f, t, n in fields)
         result.append(f"typedef struct {{ {body} }} {name};")
     return result
 
@@ -217,9 +218,7 @@ def generate(source: str) -> str:
 def main() -> int:
     """Write the header, or check it without changing any file."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--check", action="store_true", help="fail if the header is missing or stale"
-    )
+    parser.add_argument("--check", action="store_true", help="check the header without writing")
     args = parser.parse_args()
     try:
         header = generate(SOURCE.read_text(encoding="utf-8"))
