@@ -158,68 +158,39 @@ mod tests {
         }
     }
 
-    // Independent C parameter positions, zero based; grouped struct fields share a position.
-    fn position(function: &str, name: &str) -> i32 {
-        if function.starts_with("culvert_") {
-            return match name {
-                "diameter" | "span" | "rise" | "length" | "n" | "entrance_loss" => 0,
-                "discharge" => 1,
-                "k" => 2,
-                "g" => 3,
-                "outlet_depth" if function == "culvert_outlet_control_headwater" => 4,
-                "slope" if function == "culvert_outlet_control_headwater" => 5,
-                _ => panic!("unknown error {function}:{name}"),
-            };
-        }
-        if function.contains("weir") {
-            let names = match function {
-                "v_notch_weir_discharge" => ["angle", "head", "cd", "g"],
-                "rectangular_weir_head" => ["width", "discharge", "cd", "g"],
-                _ => ["width", "head", "cd", "g"],
-            };
-            return i32::try_from(
-                names
-                    .iter()
-                    .position(|&n| n == name)
-                    .expect("unknown weir error"),
-            )
-            .unwrap();
-        }
-        if ["width", "bottom_width", "side_slope", "diameter"].contains(&name) {
-            return 0;
-        }
-        if ["direct_step_length", "standard_step_depth"].contains(&function) {
-            return match (function, name) {
-                (_, "discharge" | "n" | "slope" | "k" | "g") => 1,
-                ("direct_step_length", "depth_start") | ("standard_step_depth", "depth") => 2,
-                ("direct_step_length", "depth_end") | ("standard_step_depth", "dx") => 3,
-                ("direct_step_length", "steps") => 4,
-                _ => panic!("unknown error {function}:{name}"),
-            };
-        }
-        let names: &[&str] = match function {
-            "flow_area" | "wetted_perimeter" | "top_width" | "hydraulic_radius"
-            | "centroid_depth" => &["depth"],
-            "froude_number" | "specific_energy" | "alternate_depth" | "specific_force"
-            | "sequent_depth" | "jump_head_loss" => &["depth", "discharge", "g"],
-            "critical_depth" => &["discharge", "g"],
-            "manning_discharge" => &["depth", "n", "slope", "k"],
-            "chezy_discharge" => &["depth", "c", "slope"],
-            "critical_slope" => &["discharge", "n", "k", "g"],
-            "normal_depth" => &["discharge", "n", "slope", "k"],
-            "chezy_normal_depth" => &["discharge", "c", "slope"],
-            "friction_slope" => &["depth", "discharge", "n", "k"],
-            "gvf_slope" => &["depth", "discharge", "n", "slope", "k", "g"],
-            _ => panic!("unknown function {function}"),
+    // Independent (function, error field, zero-based C parameter) table.
+    macro_rules! positions {
+        ($($functions:pat => {$($names:pat => $position:literal),*}),* $(,)?) => {
+            fn position(function: &str, name: &str) -> i32 {
+                if !function.contains("weir") && !function.starts_with("culvert_")
+                    && ["width", "bottom_width", "side_slope", "diameter"].contains(&name) {
+                    return 0;
+                }
+                match (function, name) {
+                    $($(($functions, $names) => $position,)*)*
+                    _ => panic!("unknown error {function}:{name}"),
+                }
+            }
         };
-        i32::try_from(
-            names
-                .iter()
-                .position(|&n| n == name)
-                .unwrap_or_else(|| panic!("unknown error {function}:{name}")),
-        )
-        .unwrap()
-            + 1
+    }
+    positions! {
+        "flow_area" | "wetted_perimeter" | "top_width" | "hydraulic_radius" | "centroid_depth" => {"depth" => 1},
+        "froude_number" | "specific_energy" | "alternate_depth" | "specific_force" | "sequent_depth" | "jump_head_loss" => {"depth" => 1, "discharge" => 2, "g" => 3},
+        "critical_depth" => {"discharge" => 1, "g" => 2},
+        "manning_discharge" => {"depth" => 1, "n" => 2, "slope" => 3, "k" => 4},
+        "chezy_discharge" => {"depth" => 1, "c" => 2, "slope" => 3},
+        "critical_slope" => {"discharge" => 1, "n" => 2, "k" => 3, "g" => 4},
+        "normal_depth" => {"discharge" => 1, "n" => 2, "slope" => 3, "k" => 4},
+        "chezy_normal_depth" => {"discharge" => 1, "c" => 2, "slope" => 3},
+        "friction_slope" => {"depth" => 1, "discharge" => 2, "n" => 3, "k" => 4},
+        "gvf_slope" => {"depth" => 1, "discharge" => 2, "n" => 3, "slope" => 4, "k" => 5, "g" => 6},
+        "direct_step_length" => {"discharge" | "n" | "slope" | "k" | "g" => 1, "depth_start" => 2, "depth_end" => 3, "steps" => 4},
+        "standard_step_depth" => {"discharge" | "n" | "slope" | "k" | "g" => 1, "depth" => 2, "dx" => 3},
+        "rectangular_weir_discharge" | "broad_crested_weir_discharge" => {"width" => 0, "head" => 1, "cd" => 2, "g" => 3},
+        "v_notch_weir_discharge" => {"angle" => 0, "head" => 1, "cd" => 2, "g" => 3},
+        "rectangular_weir_head" => {"width" => 0, "discharge" => 1, "cd" => 2, "g" => 3},
+        "culvert_full_flow_loss" => {"diameter" | "span" | "rise" | "length" | "n" | "entrance_loss" => 0, "discharge" => 1, "k" => 2, "g" => 3},
+        "culvert_outlet_control_headwater" => {"diameter" | "span" | "rise" | "length" | "n" | "entrance_loss" => 0, "discharge" => 1, "k" => 2, "g" => 3, "outlet_depth" => 4, "slope" => 5},
     }
     fn expected_error(function: &str, e: &Error) -> (i32, String) {
         let (kind, name, label) = match e {
