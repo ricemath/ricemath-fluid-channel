@@ -48,18 +48,11 @@ func statusError(code C.int32_t, d *C.rm_fluidchannel_error_detail) error {
 		return nil
 	}
 	name, reason := C.GoString(&d.field[0]), C.GoString(&d.reason[0])
-	switch code % 256 {
-	case C.RM_FLUIDCHANNEL_INVALID_INPUT:
-		return &fc.InvalidInputError{Name: name, Reason: reason}
-	case C.RM_FLUIDCHANNEL_OUT_OF_RANGE:
-		return &fc.OutOfRangeError{Name: name, Reason: reason}
-	case C.RM_FLUIDCHANNEL_NO_VALUE:
-		return &fc.NoValueError{Reason: reason}
-	case C.RM_FLUIDCHANNEL_NO_CONVERGENCE:
-		return &fc.NoConvergenceError{Reason: reason}
-	default:
-		return fmt.Errorf("fluidchannel cgo: %s (status %d, argument %d)", C.GoString(C.rm_fluidchannel_error_kind_name(code)), int32(code), int32(code)/256-1)
+	kind := code % 256
+	if kind >= 1 && kind <= 4 {
+		return [...]error{&fc.InvalidInputError{Name: name, Reason: reason}, &fc.OutOfRangeError{Name: name, Reason: reason}, &fc.NoValueError{Reason: reason}, &fc.NoConvergenceError{Reason: reason}}[kind-1]
 	}
+	return fmt.Errorf("fluidchannel cgo: %s (status %d, argument %d)", C.GoString(C.rm_fluidchannel_error_kind_name(code)), int32(code), int32(code)/256-1)
 }
 
 func invoke[T fc.Float](op int, p C.bridge_input, a []T) (T, error) {
@@ -78,120 +71,105 @@ func invoke[T fc.Float](op int, p C.bridge_input, a []T) (T, error) {
 	return T(out), statusError(code, &d)
 }
 
-func sectionCall[T fc.Float](op int, s fc.Section[T], steps uint32, a ...T) (T, error) {
+func sc[T fc.Float](op int, s fc.Section[T], steps uint32, a ...T) (T, error) {
 	p := C.bridge_input{kind: C.int32_t(s.Kind), steps: C.uint32_t(steps)}
 	p.dimensions = [4]C.double{C.double(s.Width), C.double(s.BottomWidth), C.double(s.SideSlope), C.double(s.Diameter)}
 	return invoke(op, p, a)
 }
 
-func culvertCall[T fc.Float](op int, c fc.Culvert[T], a ...T) (T, error) {
+func cc[T fc.Float](op int, c fc.Culvert[T], a ...T) (T, error) {
 	p := C.bridge_input{barrel: C.int32_t(c.Barrel.Kind)}
 	p.barrel_dimensions = [6]C.double{C.double(c.Barrel.Diameter), C.double(c.Barrel.Span), C.double(c.Barrel.Rise), C.double(c.Length), C.double(c.N), C.double(c.EntranceLoss)}
 	return invoke(op, p, a)
 }
 
-func scalarCall[T fc.Float](op int, a ...T) (T, error) { return invoke(op, C.bridge_input{}, a) }
+func wc[T fc.Float](op int, a ...T) (T, error) { return invoke(op, C.bridge_input{}, a) }
 
 // These typed call adapters forward to Rust. Unsuffixed calls use float64; F32 calls use float32.
 var (
-	ManningDischarge                 = section4[float64](0)
-	ManningDischargeF32              = section4[float32](0)
-	ChezyDischarge                   = section3[float64](4)
-	ChezyDischargeF32                = section3[float32](4)
-	CriticalSlope                    = section4[float64](1)
-	CriticalSlopeF32                 = section4[float32](1)
-	NormalDepth                      = section4[float64](2)
-	NormalDepthF32                   = section4[float32](2)
-	ChezyNormalDepth                 = section3[float64](5)
-	ChezyNormalDepthF32              = section3[float32](5)
-	FrictionSlope                    = section4[float64](3)
-	FrictionSlopeF32                 = section4[float32](3)
-	GvfSlope                         = section6[float64](12)
-	GvfSlopeF32                      = section6[float32](12)
-	StandardStepDepth                = section7[float64](13)
-	StandardStepDepthF32             = section7[float32](13)
-	DirectStepLength                 = directStep[float64](14)
-	DirectStepLengthF32              = directStep[float32](14)
-	CulvertFullFlowLoss              = culvert3[float64](15)
-	CulvertFullFlowLossF32           = culvert3[float32](15)
-	CulvertOutletControlHeadwater    = culvert5[float64](16)
-	CulvertOutletControlHeadwaterF32 = culvert5[float32](16)
-	FlowArea                         = section1[float64](17)
-	FlowAreaF32                      = section1[float32](17)
-	WettedPerimeter                  = section1[float64](18)
-	WettedPerimeterF32               = section1[float32](18)
-	TopWidth                         = section1[float64](19)
-	TopWidthF32                      = section1[float32](19)
-	HydraulicRadius                  = section1[float64](20)
-	HydraulicRadiusF32               = section1[float32](20)
-	CentroidDepth                    = section1[float64](21)
-	CentroidDepthF32                 = section1[float32](21)
-	FroudeNumber                     = section3[float64](6)
-	FroudeNumberF32                  = section3[float32](6)
-	CriticalDepth                    = section2[float64](22)
-	CriticalDepthF32                 = section2[float32](22)
-	SpecificEnergy                   = section3[float64](7)
-	SpecificEnergyF32                = section3[float32](7)
-	AlternateDepth                   = section3[float64](8)
-	AlternateDepthF32                = section3[float32](8)
-	SpecificForce                    = section3[float64](9)
-	SpecificForceF32                 = section3[float32](9)
-	SequentDepth                     = section3[float64](10)
-	SequentDepthF32                  = section3[float32](10)
-	JumpHeadLoss                     = section3[float64](11)
-	JumpHeadLossF32                  = section3[float32](11)
-	RectangularWeirDischarge         = scalar4[float64](23)
-	RectangularWeirDischargeF32      = scalar4[float32](23)
-	VNotchWeirDischarge              = scalar4[float64](24)
-	VNotchWeirDischargeF32           = scalar4[float32](24)
-	BroadCrestedWeirDischarge        = scalar4[float64](25)
-	BroadCrestedWeirDischargeF32     = scalar4[float32](25)
-	RectangularWeirHead              = scalar4[float64](26)
-	RectangularWeirHeadF32           = scalar4[float32](26)
+	ManningDischarge                 = operation[float64](0).section4
+	ManningDischargeF32              = operation[float32](0).section4
+	ChezyDischarge                   = operation[float64](4).section3
+	ChezyDischargeF32                = operation[float32](4).section3
+	CriticalSlope                    = operation[float64](1).section4
+	CriticalSlopeF32                 = operation[float32](1).section4
+	NormalDepth                      = operation[float64](2).section4
+	NormalDepthF32                   = operation[float32](2).section4
+	ChezyNormalDepth                 = operation[float64](5).section3
+	ChezyNormalDepthF32              = operation[float32](5).section3
+	FrictionSlope                    = operation[float64](3).section4
+	FrictionSlopeF32                 = operation[float32](3).section4
+	GvfSlope                         = operation[float64](12).section6
+	GvfSlopeF32                      = operation[float32](12).section6
+	StandardStepDepth                = operation[float64](13).section7
+	StandardStepDepthF32             = operation[float32](13).section7
+	DirectStepLength                 = operation[float64](14).directStep
+	DirectStepLengthF32              = operation[float32](14).directStep
+	CulvertFullFlowLoss              = operation[float64](15).culvert3
+	CulvertFullFlowLossF32           = operation[float32](15).culvert3
+	CulvertOutletControlHeadwater    = operation[float64](16).culvert5
+	CulvertOutletControlHeadwaterF32 = operation[float32](16).culvert5
+	FlowArea                         = operation[float64](17).section1
+	FlowAreaF32                      = operation[float32](17).section1
+	WettedPerimeter                  = operation[float64](18).section1
+	WettedPerimeterF32               = operation[float32](18).section1
+	TopWidth                         = operation[float64](19).section1
+	TopWidthF32                      = operation[float32](19).section1
+	HydraulicRadius                  = operation[float64](20).section1
+	HydraulicRadiusF32               = operation[float32](20).section1
+	CentroidDepth                    = operation[float64](21).section1
+	CentroidDepthF32                 = operation[float32](21).section1
+	FroudeNumber                     = operation[float64](6).section3
+	FroudeNumberF32                  = operation[float32](6).section3
+	CriticalDepth                    = operation[float64](22).section2
+	CriticalDepthF32                 = operation[float32](22).section2
+	SpecificEnergy                   = operation[float64](7).section3
+	SpecificEnergyF32                = operation[float32](7).section3
+	AlternateDepth                   = operation[float64](8).section3
+	AlternateDepthF32                = operation[float32](8).section3
+	SpecificForce                    = operation[float64](9).section3
+	SpecificForceF32                 = operation[float32](9).section3
+	SequentDepth                     = operation[float64](10).section3
+	SequentDepthF32                  = operation[float32](10).section3
+	JumpHeadLoss                     = operation[float64](11).section3
+	JumpHeadLossF32                  = operation[float32](11).section3
+	RectangularWeirDischarge         = operation[float64](23).scalar4
+	RectangularWeirDischargeF32      = operation[float32](23).scalar4
+	VNotchWeirDischarge              = operation[float64](24).scalar4
+	VNotchWeirDischargeF32           = operation[float32](24).scalar4
+	BroadCrestedWeirDischarge        = operation[float64](25).scalar4
+	BroadCrestedWeirDischargeF32     = operation[float32](25).scalar4
+	RectangularWeirHead              = operation[float64](26).scalar4
+	RectangularWeirHeadF32           = operation[float32](26).scalar4
 )
 
-func section4[T fc.Float](op int) func(s fc.Section[T], a1, a2, a3, a4 T) (T, error) {
-	return func(s fc.Section[T], a1, a2, a3, a4 T) (T, error) { return sectionCall(op, s, 0, a1, a2, a3, a4) }
+type (
+	operation[T fc.Float] int
+	section[T fc.Float]   = fc.Section[T]
+	culvert[T fc.Float]   = fc.Culvert[T]
+)
+
+func (o operation[T]) section4(s section[T], b, c, d, e T) (T, error) {
+	return sc(int(o), s, 0, b, c, d, e)
 }
 
-func section3[T fc.Float](op int) func(s fc.Section[T], a1, a2, a3 T) (T, error) {
-	return func(s fc.Section[T], a1, a2, a3 T) (T, error) { return sectionCall(op, s, 0, a1, a2, a3) }
+func (o operation[T]) section3(s section[T], b, c, d T) (T, error) { return sc(int(o), s, 0, b, c, d) }
+
+func (o operation[T]) section6(s section[T], b, c, d, e, f, g T) (T, error) {
+	return sc(int(o), s, 0, b, c, d, e, f, g)
 }
 
-func section6[T fc.Float](op int) func(s fc.Section[T], a1, a2, a3, a4, a5, a6 T) (T, error) {
-	return func(s fc.Section[T], a1, a2, a3, a4, a5, a6 T) (T, error) {
-		return sectionCall(op, s, 0, a1, a2, a3, a4, a5, a6)
-	}
+func (o operation[T]) section7(s section[T], b, c, d, e, f, g, h T) (T, error) {
+	return sc(int(o), s, 0, b, c, d, e, f, g, h)
 }
 
-func section7[T fc.Float](op int) func(s fc.Section[T], a1, a2, a3, a4, a5, a6, a7 T) (T, error) {
-	return func(s fc.Section[T], a1, a2, a3, a4, a5, a6, a7 T) (T, error) {
-		return sectionCall(op, s, 0, a1, a2, a3, a4, a5, a6, a7)
-	}
+func (o operation[T]) directStep(s section[T], b, c, d, e, f T, g [2]T, h uint32) (T, error) {
+	return sc(int(o), s, h, b, c, d, e, f, g[0], g[1])
 }
-
-func directStep[T fc.Float](op int) func(s fc.Section[T], a1, a2, a3, a4, a5 T, a6 [2]T, a7 uint32) (T, error) {
-	return func(s fc.Section[T], a1, a2, a3, a4, a5 T, a6 [2]T, a7 uint32) (T, error) {
-		return sectionCall(op, s, a7, a1, a2, a3, a4, a5, a6[0], a6[1])
-	}
+func (o operation[T]) culvert3(c culvert[T], b, c, d T) (T, error) { return cc(int(o), c, b, c, d) }
+func (o operation[T]) culvert5(c culvert[T], b, c, d, e, f T) (T, error) {
+	return cc(int(o), c, b, c, d, e, f)
 }
-
-func culvert3[T fc.Float](op int) func(c fc.Culvert[T], a1, a2, a3 T) (T, error) {
-	return func(c fc.Culvert[T], a1, a2, a3 T) (T, error) { return culvertCall(op, c, a1, a2, a3) }
-}
-
-func culvert5[T fc.Float](op int) func(c fc.Culvert[T], a1, a2, a3, a4, a5 T) (T, error) {
-	return func(c fc.Culvert[T], a1, a2, a3, a4, a5 T) (T, error) { return culvertCall(op, c, a1, a2, a3, a4, a5) }
-}
-
-func section1[T fc.Float](op int) func(s fc.Section[T], a1 T) (T, error) {
-	return func(s fc.Section[T], a1 T) (T, error) { return sectionCall(op, s, 0, a1) }
-}
-
-func section2[T fc.Float](op int) func(s fc.Section[T], a1, a2 T) (T, error) {
-	return func(s fc.Section[T], a1, a2 T) (T, error) { return sectionCall(op, s, 0, a1, a2) }
-}
-
-func scalar4[T fc.Float](op int) func(a0, a1, a2, a3 T) (T, error) {
-	return func(a0, a1, a2, a3 T) (T, error) { return scalarCall(op, a0, a1, a2, a3) }
-}
+func (o operation[T]) section1(s section[T], b T) (T, error)    { return sc(int(o), s, 0, b) }
+func (o operation[T]) section2(s section[T], b, c T) (T, error) { return sc(int(o), s, 0, b, c) }
+func (o operation[T]) scalar4(a, b, c, d T) (T, error)          { return wc(int(o), a, b, c, d) }

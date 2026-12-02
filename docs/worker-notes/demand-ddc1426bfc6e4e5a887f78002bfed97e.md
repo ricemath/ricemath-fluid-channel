@@ -7,3 +7,4 @@ Consolidating typed call adapters by argument shape; all existing fixture and co
 Typed adapters now share ten argument shapes; fixture argument conversion also serves benchmark setup. Focused lint and race checks are running.
 - 2026-12-02T22:41:04Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ddc1426bfc6e4e5a887f78002bfed97e.md, go/cgo/doc.go, go/cgo/fluidchannelcgo.go, go/cgo/fluidchannelcgo_test.go.
 - 2026-12-02T22:42:34Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ddc1426bfc6e4e5a887f78002bfed97e.md, go/cgo/doc.go, go/cgo/fluidchannelcgo.go, go/cgo/fluidchannelcgo_test.go.
+Full Go race checks and focused lint pass with all 4,684 rows. Replacing closure factories with shared typed operation methods to finish the line reduction.
