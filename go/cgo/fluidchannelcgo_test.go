@@ -4,7 +4,6 @@ package fluidchannelcgo
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -53,55 +52,48 @@ func ports() []port {
 	}
 }
 
-func number(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
+func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func table(file string) *fixture.Table {
+	return must(fixture.Read("../../tests/fixtures/values" + file + ".tsv"))
+}
 
-// fixtureCall adapts the public signatures; fixture dimensions are rounded to T before use.
-func fixtureCall[T fc.Float](f any, variant string, a []T) (T, error) {
+func rowArgs[T fc.Float](tab *fixture.Table, row []string) []T {
+	a := make([]T, 0, 8)
+	for _, col := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
+		if v := row[tab.Col(col)]; v != "-" {
+			a = append(a, T(number(v)))
+		}
+	}
+	return a
+}
+
+// fixtureArgs converts fixture dimensions before adapting the public signatures.
+func fixtureArgs[T fc.Float](f any, variant string, a []T) []reflect.Value {
 	parts := strings.Split(strings.SplitN(variant, "@", 2)[0], "/")
-	var dims [2]T
+	var d [2]T
 	for i, p := range parts[1:] {
-		dims[i] = T(number(p))
+		d[i] = T(number(p))
 	}
-	s := fc.Section[T]{}
-	switch parts[0] {
-	case "rect":
-		s = fc.NewSectionRectangular(dims[0])
-	case "trap":
-		s = fc.NewSectionTrapezoidal(dims[0], dims[1])
-	case "tri":
-		s = fc.NewSectionTriangular(dims[0])
-	case "circ":
-		s = fc.NewSectionCircular(dims[0])
-	}
-	fn := reflect.ValueOf(f)
-	args := make([]reflect.Value, 0, fn.Type().NumIn())
-	if fn.Type().In(0) == reflect.TypeOf(s) {
-		args = append(args, reflect.ValueOf(s))
-	}
-	if fn.Type().In(0) == reflect.TypeOf(fc.Culvert[T]{}) {
-		b := fc.NewBarrelCircular(dims[0])
+	sections := map[string]fc.Section[T]{"rect": fc.NewSectionRectangular(d[0]), "trap": fc.NewSectionTrapezoidal(d[0], d[1]), "tri": fc.NewSectionTriangular(d[0]), "circ": fc.NewSectionCircular(d[0])}
+	signature := reflect.TypeOf(f)
+	args := make([]reflect.Value, 0, signature.NumIn())
+	switch signature.In(0) {
+	case reflect.TypeOf(fc.Section[T]{}):
+		args = append(args, reflect.ValueOf(sections[parts[0]]))
+	case reflect.TypeOf(fc.Culvert[T]{}):
+		b := fc.NewBarrelCircular(d[0])
 		if parts[0] == "box" {
-			b = fc.NewBarrelBox(dims[0], dims[1])
+			b = fc.NewBarrelBox(d[0], d[1])
 		}
 		args = append(args, reflect.ValueOf(fc.Culvert[T]{Barrel: b, Length: a[1], N: a[2], EntranceLoss: a[3]}))
 		a = append([]T{a[0]}, a[4:]...)
 	}
-	args = scalarArgs(fn.Type(), args, variant, a)
-	out := fn.Call(args)
-	var err error
-	if !out[1].IsNil() {
-		err = out[1].Interface().(error)
-	}
-	return out[0].Interface().(T), err
-}
-
-func scalarArgs[T fc.Float](signature reflect.Type, args []reflect.Value, variant string, a []T) []reflect.Value {
 	for i := 0; len(args) < signature.NumIn(); i++ {
 		switch signature.In(len(args)) {
 		case reflect.TypeOf([2]T{}):
@@ -109,11 +101,7 @@ func scalarArgs[T fc.Float](signature reflect.Type, args []reflect.Value, varian
 			i++
 		case reflect.TypeOf(uint32(0)):
 			_, steps, _ := strings.Cut(variant, "@")
-			v, err := strconv.ParseUint(steps, 10, 32)
-			if err != nil {
-				panic(err)
-			}
-			args = append(args, reflect.ValueOf(uint32(v&math.MaxUint32)))
+			args = append(args, reflect.ValueOf(uint32(must(strconv.ParseUint(steps, 10, 32))&math.MaxUint32)))
 		default:
 			args = append(args, reflect.ValueOf(a[i]))
 		}
@@ -121,13 +109,21 @@ func scalarArgs[T fc.Float](signature reflect.Type, args []reflect.Value, varian
 	return args
 }
 
-func errorID(err error) string {
-	if err == nil {
-		return "-"
+func call[T fc.Float](f any, args []reflect.Value) (T, error) {
+	out := reflect.ValueOf(f).Call(args)
+	var err error
+	if !out[1].IsNil() {
+		err = out[1].Interface().(error)
 	}
+	return out[0].Interface().(T), err
+}
+
+func errorID(err error) string {
 	var invalid *fc.InvalidInputError
 	var bounds *fc.OutOfRangeError
 	switch {
+	case err == nil:
+		return "-"
 	case errors.As(err, &invalid):
 		return "InvalidInput:" + invalid.Name
 	case errors.As(err, &bounds):
@@ -141,73 +137,56 @@ func errorID(err error) string {
 	}
 }
 
-func table(t testing.TB, file string) *fixture.Table {
-	t.Helper()
-	v, err := fixture.Read("../../tests/" + file + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
-}
-
-// Given every fixture row, when both implementations run, then values meet O and agreement bounds and errors expose the same type and field.
+// Given all wrapped fixture rows, when both implementations run, then oracle bounds, agreement and error types and fields match.
 func TestAgreement(t *testing.T) {
 	agreement[float64](t, "", math.Nextafter(1, 2)-1)
 	agreement[float32](t, "_f32", float64(math.Nextafter32(1, 2)-1))
 }
 
 func agreement[T fc.Float](t *testing.T, suffix string, eps float64) {
+	tab := table(suffix)
 	for _, p := range ports() {
-		t.Run(p.name+suffix, func(t *testing.T) {
-			file := "fixtures/values"
-			tab := table(t, file+suffix)
-			goFn, cFn := p.go64, p.cgo64
-			if suffix != "" {
-				goFn, cFn = p.go32, p.cgo32
+		goFn, cFn := p.go64, p.cgo64
+		if suffix != "" {
+			goFn, cFn = p.go32, p.cgo32
+		}
+		rows, equal := 0, 0
+		for _, row := range tab.Rows {
+			field := func(key string) string { return row[tab.Col(key)] }
+			if field("function") != p.name {
+				continue
 			}
-			rows, equal := 0, 0
-			for _, row := range tab.Rows {
-				field := func(key string) string { return row[tab.Col(key)] }
-				if field("function") != p.name {
-					continue
-				}
-				rows++
-				var a []T
-				for i := 1; i <= 8; i++ {
-					if v := field(fmt.Sprintf("a%d", i)); v != "-" {
-						a = append(a, T(number(v)))
-					}
-				}
-				y, ge := fixtureCall(goFn, field("variant"), a)
-				z, ce := fixtureCall(cFn, field("variant"), a)
-				if errorID(ge) != field("error") || errorID(ce) != field("error") {
-					t.Errorf("row %d %s %v: go=%v cgo=%v want=%s", rows, field("variant"), a, ge, ce, field("error"))
-					continue
-				}
-				if ge != nil {
-					if ge.Error() != ce.Error() {
-						t.Errorf("row %d: error details differ: go=%v cgo=%v", rows, ge, ce)
-					}
-					continue
-				}
-				yf, zf, oracle := float64(y), float64(z), number(field("o"))
-				bound := number(field("k")) * eps * number(field("scale"))
-				if !(math.Abs(yf-oracle) <= bound && math.Abs(zf-oracle) <= bound && math.Abs(yf-zf) <= 2*bound) {
-					t.Errorf("row %d: go=%g cgo=%g oracle=%g bound=%g", rows, yf, zf, oracle, bound)
-				}
-				if math.Float64bits(yf) == math.Float64bits(zf) {
-					equal++
-				}
+			rows++
+			args := fixtureArgs(goFn, field("variant"), rowArgs[T](tab, row))
+			y, ge := call[T](goFn, args)
+			z, ce := call[T](cFn, args)
+			if errorID(ge) != field("error") || errorID(ce) != field("error") {
+				t.Errorf("%s%s row %d: go=%v cgo=%v want=%s", p.name, suffix, rows, ge, ce, field("error"))
+				continue
 			}
-			if rows == 0 {
-				t.Fatal("no fixture rows")
+			if ge != nil {
+				if ge.Error() != ce.Error() {
+					t.Errorf("%s: go=%v cgo=%v", p.name, ge, ce)
+				}
+				continue
 			}
-			t.Logf("equal bits: %d; rows: %d", equal, rows)
-		})
+			yf, zf, o := float64(y), float64(z), number(field("o"))
+			bound := number(field("k")) * eps * number(field("scale"))
+			if !(math.Abs(yf-o) <= bound && math.Abs(zf-o) <= bound && math.Abs(yf-zf) <= 2*bound) {
+				t.Errorf("%s%s row %d: go=%g cgo=%g oracle=%g bound=%g", p.name, suffix, rows, yf, zf, o, bound)
+			}
+			if math.Float64bits(yf) == math.Float64bits(zf) {
+				equal++
+			}
+		}
+		if rows == 0 {
+			t.Fatal("no fixture rows", p.name)
+		}
+		t.Logf("%s%s equal bits: %d; rows: %d", p.name, suffix, equal, rows)
 	}
 }
 
-// Given eight concurrent callers, when valid and invalid calls interleave, then each retains its own output and error details.
+// Given eight callers, when valid and invalid inputs interleave, then every call retains its own result and error field.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for id := range 8 {
@@ -225,7 +204,7 @@ func TestConcurrentCalls(t *testing.T) {
 				want, we := fc.FlowArea(s, depth)
 				got, ge := FlowArea(s, depth)
 				if got != want || errorID(ge) != errorID(we) {
-					t.Errorf("caller %d: %g %v, want %g %v", id, got, ge, want, we)
+					t.Errorf("caller %d: %g %v want %g %v", id, got, ge, want, we)
 				}
 				got32, ge32 := FlowAreaF32(fc.NewSectionRectangular(float32(width)), float32(depth))
 				if float64(got32) != want || errorID(ge32) != errorID(we) {
@@ -238,20 +217,23 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, f any) {
-	tab := table(b, "fixtures/values")
+	tab := table("")
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] != name || row[tab.Col("error")] != "-" {
 			continue
 		}
-		var a []float64
-		for i := 1; i <= 8; i++ {
-			if s := row[tab.Col(fmt.Sprintf("a%d", i))]; s != "-" {
-				a = append(a, number(s))
-			}
+		args := fixtureArgs(f, row[tab.Col("variant")], rowArgs[float64](tab, row))
+		var run func() (float64, error)
+		switch f := f.(type) {
+		case func(fc.Culvert[float64], float64, float64, float64) (float64, error):
+			c, q, k, g := args[0].Interface().(fc.Culvert[float64]), args[1].Float(), args[2].Float(), args[3].Float()
+			run = func() (float64, error) { return f(c, q, k, g) }
+		case func(fc.Section[float64], float64, float64, float64, float64) (float64, error):
+			s, y, n, slope, k := args[0].Interface().(fc.Section[float64]), args[1].Float(), args[2].Float(), args[3].Float(), args[4].Float()
+			run = func() (float64, error) { return f(s, y, n, slope, k) }
+		default:
+			b.Fatal("unsupported benchmark")
 		}
-		variant := row[tab.Col("variant")]
-		// Prepare typed closures outside timing: reflection and fixture parsing are not measured.
-		run := benchmarkCall(f, variant, a)
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			if _, err := run(); err != nil {
@@ -261,20 +243,6 @@ func benchmark(b *testing.B, name string, f any) {
 		return
 	}
 	b.Fatal("no good fixture row")
-}
-
-func benchmarkCall(f any, variant string, a []float64) func() (float64, error) {
-	d := number(strings.Split(variant, "/")[1])
-	switch f := f.(type) {
-	case func(fc.Culvert[float64], float64, float64, float64) (float64, error):
-		c := fc.Culvert[float64]{Barrel: fc.NewBarrelCircular(d), Length: a[1], N: a[2], EntranceLoss: a[3]}
-		return func() (float64, error) { return f(c, a[0], a[4], a[5]) }
-	case func(fc.Section[float64], float64, float64, float64, float64) (float64, error):
-		s := fc.NewSectionRectangular(d)
-		return func() (float64, error) { return f(s, a[0], a[1], a[2], a[3]) }
-	default:
-		panic("unsupported benchmark")
-	}
 }
 
 func BenchmarkCulvertFullFlowLossGo(b *testing.B) {
@@ -288,5 +256,4 @@ func BenchmarkCulvertFullFlowLossCgo(b *testing.B) {
 func BenchmarkManningDischargeGo(b *testing.B) {
 	benchmark(b, "manning_discharge", fc.ManningDischarge[float64])
 }
-
 func BenchmarkManningDischargeCgo(b *testing.B) { benchmark(b, "manning_discharge", ManningDischarge) }
