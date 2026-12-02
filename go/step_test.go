@@ -147,7 +147,7 @@ func TestStandardStepProfileEarlierDepthsKeptOnError(t *testing.T) {
 	ds := []float64{7, 7}
 	e := StandardStepProfile(s, r, 0.85, []float64{-10, -20}, ds)
 	require(t, isError("OutOfRange:dx", e) && ds[0] == 7 && ds[1] == 7, "first error", e, ds)
-	r.Slope = 0.001
+	r.Slope = 0.05
 	first := must(StandardStepDepth(s, r.Discharge, r.N, r.Slope, r.K, r.G, 1, 10))
 	e = StandardStepProfile(s, r, 1, []float64{10, 1e6}, ds)
 	require(t, isError("NoValue", e) && ds[0] == first && ds[1] == 7, "later error", e, ds)
