@@ -5,3 +5,4 @@ I will run the focused race tests, a deliberate replay perturbation, and the pro
 Wrote forward and inverse replay tests and property ports first; now implementing validation and replay with unchanged oracle bounds.
 Base tests failed with missing culvert symbols as required. Implementation and replay now written; running focused race tests and checking formatting/line budget.
 All 300 fixture rows pass focused race tests; forward and inverse properties pass. Checking strict Go lint before reducing the initial draft to the requested line budget.
+Strict lint found unused future math wrappers and NaN self-comparison; added wrapper checks and used math.IsNaN. Full gate started with a writable temporary lint cache.
