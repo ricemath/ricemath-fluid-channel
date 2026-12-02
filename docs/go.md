@@ -159,33 +159,13 @@ argument depth: must be at most the diameter of a circular section
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo`
-(package name `fluidchannelcgo`) returns the Rust results through the C library.
-Build the static library from the repository root before building or testing Go:
+Import `github.com/ricemath/ricemath-fluid-channel-rust/go/cgo` as `fluidchannelcgo` for Rust results through the C library.
+Build first: `cargo build --release -p ricemath-fluid-channel-capi`; then `cd go && CGO_ENABLED=1 go test -race ./cgo/`.
+The 27 C functions have float64 calls and `F32` calls, accepting pure Go types and returning its error types.
+Each call owns its error record. With cgo disabled, only package documentation builds. See package docs for the 13 pure Go only functions.
+The typed call adapters are function values. Use them as calls; do not reassign them.
 
-```sh
-cargo build --release -p ricemath-fluid-channel-capi
-cd go
-CGO_ENABLED=1 go test -race ./cgo/
-```
-
-It requires cgo and a C compiler. It links the static library at
-`target/release/libricemath_fluid_channel_capi.a` with `dl`, `pthread` and `m`.
-The 27 functions declared by the C header are exposed as float64 functions with
-pure Go names and signatures, plus float32 functions with the suffix `F32`.
-Inputs use `fluidchannel.Section` and `fluidchannel.Culvert`; errors use the same
-four error types and sentinels as pure Go. Each call owns its error record, so
-concurrent calls do not share error state. The package comment lists the 13
-functions available only in pure Go. With `CGO_ENABLED=0`, the package builds
-as documentation only; its wrappers and tests are excluded.
-
-One benchmark run, on Intel(R) Xeon(R) CPU @ 2.80GHz, using the first successful
-fixture row of each function:
-
-```sh
-cd go
-go test -run '^$' -bench . -count=1 ./cgo/
-```
+One run on Intel(R) Xeon(R) CPU @ 2.80GHz, `GOMAXPROCS=2`, first good fixture rows, parsing and setup excluded:
 
 | Benchmark | ns/op |
 |---|---:|
@@ -194,8 +174,6 @@ go test -run '^$' -bench . -count=1 ./cgo/
 | BenchmarkManningDischargeGo | 181.0 |
 | BenchmarkManningDischargeCgo | 487.6 |
 
-These are measurements from one run with `GOMAXPROCS=2`; timing varies with
-inputs and CPU load. Fixture parsing and adapter setup are outside the timed loop.
-Use pure Go by default: it covers all 40 functions, needs no Rust or C toolchain,
-and was faster in these calls. Choose cgo when the exact Rust result bits matter
-and the static library build and C linkage fit the deployment.
+Reproduce: `cd go && go test -run '^$' -bench . ./cgo/`. Timing varies with CPU load and inputs.
+Choose pure Go by default for all 40 functions, no Rust/C build, and lower call overhead here.
+Choose cgo for exact Rust result bits when static C linkage fits deployment (`dl`, `pthread`, `m` on Linux).
