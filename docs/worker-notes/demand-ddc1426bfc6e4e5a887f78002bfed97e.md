@@ -10,3 +10,4 @@ Typed adapters now share ten argument shapes; fixture argument conversion also s
 Full Go race checks and focused lint pass with all 4,684 rows. Replacing closure factories with shared typed operation methods to finish the line reduction.
 Shared typed operation methods replace duplicate closures; C returns a caller-owned result record for both precisions. Checking line count, benchmarks and the full gate next.
 Lint and race tests pass; 4,684 rows, equal bits 1,497 f64 and 1,612 f32. Updated four benchmark measurements; running the full gate.
+Gate reached Go lint after Rust/C checks, but staticcheck cache is read-only. Rerunning with XDG_CACHE_HOME under /tmp; no gate changes.
