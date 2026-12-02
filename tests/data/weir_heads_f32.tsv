@@ -1,4 +1,4 @@
-# gen_weir_heads.py version 1.0; date 2026-12-01; precision 100 digits
+# gen_weir_heads.py v1.0; 2026-12-01; 100 digits
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: abs(y-o) <= k eps scale; X: abs(y-x) <= k eps scale + abs(x-o).
 # k: power of two >= 4 * maximum mirror error/(eps scale), floor 16; solver 64.
