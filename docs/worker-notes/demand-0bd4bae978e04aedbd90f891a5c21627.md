@@ -12,3 +12,4 @@ Re-ran both documented Node scripts after adding persistent memory-growth and fr
 Full workspace Rust/C/Wasm tests and documentation tests passed; validation-report comparison passed. Gate is now checking the no_std build and tests, followed by C and Go checks. All requested implementation files are complete.
 Gate no_std tests, rustdoc, microcontroller builds, C symbol checks, 254-check C smoke test, and both C examples passed. Remaining gate steps are Go validation and cross builds; no source changes are needed.
 First gate stopped in Go staticcheck because its default cache is on a read-only filesystem. Re-running the unchanged gate with XDG_CACHE_HOME set to the checkout's target/gate-cache; this is a command environment override, with no configuration edits.
+Rerun passed the Rust, C, JavaScript, no_std, and document checks again; Go static analysis is now running with a writable cache. The cache override resolved the initial filesystem issue so far.
