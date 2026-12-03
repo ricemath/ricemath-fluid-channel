@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn mutation_illinois_probes_both_directions() {
         use core::cell::Cell;
-        // A parabola and its reflection require opposite endpoint weights.
+        // Constant residuals give rational secant intersections and repeated end moves.
         for reflected in [false, true] {
             let calls = Cell::new(0);
             let result = solve_monotone(
@@ -284,24 +284,25 @@ mod tests {
                             }
                         }
                         2 => 4.0,
-                        3 => 2.0,
-                        _ => 2.0 / 7.0,
+                        3 => 1.0,
+                        4 => 1.0 / 7.0,
+                        _ => 1.0 / 91.0,
                     };
                     assert!(
                         Float::abs(y - expected) <= 16.0 * f64::EPSILON,
                         "probe {n}: {y} versus {expected}"
                     );
-                    if n == 4 {
+                    if n == 5 {
                         return Err(Error::NoConvergence {
                             reason: "probe stop",
                         });
                     }
-                    Ok(y * y)
+                    Ok(if y < 0.001 { -1.0 } else { 3.0 })
                 },
                 0.0,
                 8.0,
                 Grow::No,
-                1.0,
+                0.0,
             );
             assert_eq!(
                 result,
@@ -309,7 +310,7 @@ mod tests {
                     reason: "probe stop"
                 })
             );
-            assert_eq!(calls.get(), 5);
+            assert_eq!(calls.get(), 6);
         }
     }
 
