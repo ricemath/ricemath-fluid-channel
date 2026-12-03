@@ -7,3 +7,5 @@ Confirmed 27 C calls plus 13 module-only additions; no pre-existing wasm impleme
 - 2026-12-03T10:23:45Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-800d1cc7dc2d4a40a2e8ca6cf5c3921d.md, docs/worker-notes/demand-95d75336793e47e9bdd2261734cd8cdc.md, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, wasm/Cargo.toml, wasm/src/lib.rs.
 Dispatch, direct-core bit tests for both precisions, per-module error checks, ABI exports and documentation are written.
 The first focused test run failed before implementation as required; now compiling the complete boundary.
+Native tests pass for all 40 functions in f64 and f32. The release wasm target builds successfully.
+Clippy found boundary/test formatting issues; fixing these and reducing repeated error-test code before the gate.
