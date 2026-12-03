@@ -18,3 +18,4 @@ The temporary cache resolves staticcheck: Go lint reports zero issues. Gate is c
 Final module: 394304 bytes, WebAssembly.Module.imports=[]; Node executed all 40 function numbers in both precisions (80 valid calls) plus ABI rejection and string checks.
 The temporary-cache gate reached GATE GREEN; a final gate run now covers the last count-validation refinement.
 Commit evidence for the launcher: preserve 27 C export numbers and append 13 module-only functions; no named function was omitted or changed.
+Final checks cover 4 native tests (all 40 functions in both precisions), 80 Node calls, malformed integers/counts, oversized allocation, status strings and version.
