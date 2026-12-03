@@ -66,7 +66,6 @@ fn critical_and_step_boundaries<T: Float>() {
         standard_step_depth(s, T::ONE, T::ONE, T::ZERO, T::ONE, T::ONE, T::ONE, T::ONE),
         Err(Error::OutOfRange { name: "dx", .. })
     ));
-    // A width-one, depth-one section has R = 1/3. k = 3 makes Sf = cbrt(1/3)^-4 / 9.
     // Tiny roughness makes its square underflow: the energy balance is exactly unchanged.
     let tiny = T::MIN_POSITIVE;
     assert_eq!(
