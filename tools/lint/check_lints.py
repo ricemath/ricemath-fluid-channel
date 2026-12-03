@@ -242,12 +242,15 @@ def rule3_and_counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
 def rule4(root: pathlib.Path, counts: dict[str, int]) -> list[str]:
     """R4: the counted exceptions equal tools/lint/baseline.txt."""
     base: dict[str, int] = {}
+    faults = []
     path = root / "tools" / "lint" / "baseline.txt"
     for line in meaningful(path.read_text(encoding="utf-8") if path.is_file() else ""):
         rel, _, n = line.rpartition(" ")
+        if rel in base:
+            faults.append(f"{rel}: duplicate baseline entry in tools/lint/baseline.txt")
         base[rel] = int(n) if n.isdigit() else -1
-    faults = [f"{rel}: {n} lint exceptions, tools/lint/baseline.txt says {base.get(rel, 0)}"
-              for rel, n in sorted(counts.items()) if base.get(rel) != n]
+    faults += [f"{rel}: {n} lint exceptions, tools/lint/baseline.txt says {base.get(rel, 0)}"
+               for rel, n in sorted(counts.items()) if base.get(rel) != n]
     faults += [f"{rel}: tools/lint/baseline.txt says {n}, the file has none"
                for rel, n in sorted(base.items()) if rel not in counts]
     return faults
