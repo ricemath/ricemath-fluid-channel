@@ -317,28 +317,29 @@ mod tests {
     #[test]
     fn mutation_rounding_selects_nearest_residual_and_breaks_ties_low() {
         use core::cell::Cell;
-        let lo = 1.0_f64;
-        for ulps in [1_u64, 2] {
-            let hi = f64::from_bits(lo.to_bits() + ulps);
-            for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
-                let calls = Cell::new(0);
-                let result = solve_monotone(
-                    |x| {
-                        calls.set(calls.get() + 1);
-                        if x.to_bits() == lo.to_bits() {
-                            Ok(a)
-                        } else {
-                            Ok(b)
-                        }
-                    },
-                    lo,
-                    hi,
-                    Grow::No,
-                    0.0,
-                )
-                .unwrap();
-                assert_eq!(result.to_bits(), expected.to_bits());
-                assert_eq!(calls.get(), 2);
+        for lo in [1.0_f64, f64::from_bits(1.0_f64.to_bits() + 1)] {
+            for ulps in [1_u64, 2] {
+                let hi = f64::from_bits(lo.to_bits() + ulps);
+                for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
+                    let calls = Cell::new(0);
+                    let result = solve_monotone(
+                        |x| {
+                            calls.set(calls.get() + 1);
+                            if x.to_bits() == lo.to_bits() {
+                                Ok(a)
+                            } else {
+                                Ok(b)
+                            }
+                        },
+                        lo,
+                        hi,
+                        Grow::No,
+                        0.0,
+                    )
+                    .unwrap();
+                    assert_eq!(result.to_bits(), expected.to_bits());
+                    assert_eq!(calls.get(), 2);
+                }
             }
         }
     }
