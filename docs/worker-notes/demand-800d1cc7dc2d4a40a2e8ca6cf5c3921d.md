@@ -9,3 +9,5 @@ Dispatch, direct-core bit tests for both precisions, per-module error checks, AB
 The first focused test run failed before implementation as required; now compiling the complete boundary.
 Native tests pass for all 40 functions in f64 and f32. The release wasm target builds successfully.
 Clippy found boundary/test formatting issues; fixing these and reducing repeated error-test code before the gate.
+Release WebAssembly inspection reports imports=[] (initial build 409291 bytes); final size will be checked after fixes.
+Started the complete project gate; no core, fixture, tool or C boundary source was changed.
