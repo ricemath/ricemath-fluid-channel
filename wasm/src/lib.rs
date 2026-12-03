@@ -181,14 +181,6 @@ macro_rules! calls {
         /// Returns `BadCall` for malformed lists, otherwise the C fault of the core error.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             out.clear();
-            #[cfg(target_arch = "wasm32")]
-            let swapped = {
-                let mut values = args.to_vec();
-                if function == 23 && values.len() == 4 { values.swap(0, 1); }
-                values
-            };
-            #[cfg(target_arch = "wasm32")]
-            let args = swapped.as_slice();
             if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
             let mut input = Input(args);
             let values = match function { $($i => {
