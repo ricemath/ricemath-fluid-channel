@@ -11,3 +11,5 @@ Native tests pass for all 40 functions in f64 and f32. The release wasm target b
 Clippy found boundary/test formatting issues; fixing these and reducing repeated error-test code before the gate.
 Release WebAssembly inspection reports imports=[] (initial build 409291 bytes); final size will be checked after fixes.
 Started the complete project gate; no core, fixture, tool or C boundary source was changed.
+The full gate passed Rust/C checks but staticcheck failed writing its cache outside the sandbox. Next run uses a temporary XDG cache.
+Consolidated independent core call samples into the call declaration to keep the implementation within the packet line budget; added count and per-function error checks.
