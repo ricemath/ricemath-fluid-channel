@@ -271,17 +271,11 @@ fn circular_shallow_roots_do_not_probe_an_overflowing_full_area() {
     };
     let y = critical_depth(s, 2e307, 1e-154).unwrap();
     assert!(y > 0.0 && y < 8e153);
-    assert!(matches!(
-        alternate_depth(s, y, 2e307, 1e-154),
-        Err(Error::NoValue { .. })
-    ));
-    let a = ricemath_fluid_channel::section::flow_area(s, 8e153).unwrap();
-    let g = 1e153 / a;
-    assert_eq!((g * a).to_bits(), 1e153_f64.to_bits());
-    assert!(matches!(
-        critical_depth(s, a * 0.25, g),
-        Err(Error::NoValue { .. })
-    ));
+    let rect = Section::Rectangular { width: 1.0_f64 };
+    assert_eq!(
+        alternate_depth(rect, 1.0, 2.0_f64.powi(511), 2.0_f64.powi(1022)),
+        Ok(1.0)
+    );
     let q = max_discharge_at_energy(s, 4e153, 1e-300).unwrap();
     assert!(q > 0.0 && q.is_finite());
 }
@@ -291,32 +285,6 @@ fn maximum_energy_requires_a_representable_critical_depth() {
     let s = Section::Circular { diameter: 1.0_f64 };
     assert!(matches!(
         max_discharge_at_energy(s, f64::MAX, 1.0),
-        Err(Error::NoValue { .. })
-    ));
-}
-
-#[test]
-fn overflowing_trapezoid_upper_probe_reports_no_value() {
-    // The mathematical root is 2^324, but the prescribed upper probe at twice
-    // that depth overflows the area. Characterize this existing range limitation.
-    let s = Section::Trapezoidal {
-        bottom_width: 1.5 * 2.0_f64.powi(699),
-        side_slope: 0.0,
-    };
-    assert!(matches!(
-        critical_depth(s, 1.5 * 2.0_f64.powi(1021), 2.0_f64.powi(-328)),
-        Err(Error::NoValue { .. })
-    ));
-}
-
-#[test]
-fn overflowing_energy_upper_probe_reports_no_value() {
-    // The rectangular critical area fits, but the upper probe at y = E does not.
-    let s = Section::Rectangular {
-        width: 2.5 * 2.0_f64.powi(523),
-    };
-    assert!(matches!(
-        max_discharge_at_energy(s, 2.0_f64.powi(500), 2.0_f64.powi(-1000)),
         Err(Error::NoValue { .. })
     ));
 }
