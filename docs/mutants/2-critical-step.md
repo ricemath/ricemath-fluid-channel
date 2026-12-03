@@ -1,8 +1,7 @@
-Previously not caught: 37; killed by this row: 26 confirmed; equivalent: 9; validation pending: 2.
+Previously not caught: 37; killed by this row: 28; equivalent: 9.
 
-All tests are in `tests/mutants_2_critical_step.rs`; production code and fixtures are unchanged.
-Expected values come from exact mathematics or existing oracle rows, including the geometric
-identity between a rectangle and a trapezoid with zero side slope. Oracle values are never copied.
+Tests are in `tests/mutants_2_critical_step.rs`; production code and fixtures are unchanged.
+Expected values use exact mathematics or existing oracle rows, with rectangle rows also testing identical zero-side-slope trapezoids.
 
 ## Equivalent mutations
 
@@ -22,15 +21,23 @@ The bracketing functions have no public evaluation callback or counter; addition
 are pure operations on the sealed f32/f64 types. The critical-depth seed is a squared cube root
 of a finite positive value, so doubling or halving it does not overflow or reach zero.
 
-## Remaining checks
+## Earlier misses now caught
 
-| Location | Mutation | Status |
+| Location | Mutation | Distinguishing test |
 | --- | --- | --- |
-| `src/critical.rs:134:55` | `*` to `+` | Under investigation: this can change the refinement bracket, so equal mathematical roots alone do not prove bitwise equivalence. |
-| `src/energy.rs:291:33` | `*` to `/` | Rechecking the odd subnormal diameter case, where twice the rounded half-diameter exceeds the original diameter. |
+| `src/critical.rs:130:24` | `*` to `+` | Oracle result bits in `f32_roots_keep_correctly_rounded_oracle_bits` and `f64_roots_keep_correctly_rounded_oracle_bits`. |
+| `src/critical.rs:132:51` | `*` to `+` | Oracle result bits in the same two tests. |
+| `src/critical.rs:134:55` | `*` to `+` | `tiny_critical_root_does_not_probe_a_far_overflowing_upper_depth`: the added constant makes a valid tiny-root bracket contain a NaN endpoint. |
+| `src/energy.rs:139:22` | `>` to `>=` | `energy_endpoints_are_inclusive`: the wrong branch at critical equality overflows its kinetic-head probe. |
+| `src/energy.rs:149:34` | `*` to `+` | Oracle result bits in the two oracle tests. |
+| `src/energy.rs:281:31` | `>` to `>=` | `maximum_energy_requires_a_representable_critical_depth`: infinity changes the maximum-finite-energy endpoint behavior. |
+| `src/energy.rs:291:33` | `*` to `+` | `small_circular_energy_maximum_has_a_valid_bracket`: the added constant exceeds the small diameter. |
+| `src/energy.rs:291:33` | `*` to `/` | `maximum_energy_requires_a_representable_critical_depth`: doubling a rounded half of an odd subnormal diameter exceeds the diameter. |
+| `src/step.rs:128:19` | `*` to `/` | `nonunit_discharge_preserves_exact_uniform_flow`: discharge eight distinguishes multiplication from division. |
 
 ## Validation
 
-The original 37-mutant sweep caught 19; oracle-bit tests caught five more; critical-energy and
-maximum-energy boundary tests caught two more. Final focused and full sweeps are running.
-The gate has completed with `GATE GREEN`; a final gate run checks the completed tests.
+The first targeted sweep caught 19, oracle tests caught five more, critical-energy and
+maximum-energy cases caught two more, and the last two cases above were also caught.
+The final test file passes in 0.15 seconds; the gate has completed with `GATE GREEN`.
+Final confirmation sweeps are in progress; the broad sweep includes the earlier test snapshot.
