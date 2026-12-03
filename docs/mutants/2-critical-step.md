@@ -25,5 +25,5 @@ Tests are in `tests/mutants_2_critical_step.rs`; production code and fixtures ar
 
 Extra solver evaluations have no public callback or counter and are pure operations on sealed f32/f64 types; squared-cube-root seeds reaching these branches remain positive and finite when doubled or halved.
 
-Validation: the initial 37-mutant run caught 19; follow-ups caught five, two, and two more. The completed test file passes in 0.15 seconds and the gate has completed with `GATE GREEN`.
-The final gate passed, including no_std tests; both last-case mutations were caught again. The broad sweep uses the earlier test snapshot and is still in progress.
+Validation: the full 266-mutant sweep used the earlier test snapshot: 218 caught, 18 missed, 30 unviable, zero timeouts; every miss is listed above.
+Final follow-ups confirm 28 of the original 37 caught and nine equivalent: 27 caught in the confirmation run, then one more caught and nine equivalent misses in the final-head replay. All 18 tests pass; the final gate ends with `GATE GREEN`, including no_std checks.
