@@ -30,7 +30,9 @@ fn repository(name: &str) -> PathBuf {
 /// Return the checker status and all diagnostics.
 fn check(root: &Path, self_test: bool) -> (bool, String) {
     let mut command = Command::new("python3");
-    command.arg("-I").arg(root.join("tools/lint/check_lints.py"));
+    command
+        .arg("-I")
+        .arg(root.join("tools/lint/check_lints.py"));
     if self_test {
         command.arg("--self-test");
     }
@@ -58,7 +60,10 @@ fn standard_configuration_and_mutation_self_test_pass() {
 fn conditional_allow_and_expect_without_reason_fail() {
     let root = repository("lint-standard-attributes");
     for (attribute, diagnostic) in [
-        ("#[cfg_attr(test, allow(dead_code))]", "has an allow lint attribute"),
+        (
+            "#[cfg_attr(test, allow(dead_code))]",
+            "has an allow lint attribute",
+        ),
         ("#[expect(dead_code)]", "an expect attribute has no reason"),
     ] {
         std::fs::write(root.join("src/extra.rs"), attribute).unwrap();
@@ -107,5 +112,8 @@ fn duplicate_baseline_entries_fail() {
     )
     .unwrap();
     let (ok, output) = check(&root, false);
-    assert!(!ok && output.contains("duplicate baseline entry"), "{output}");
+    assert!(
+        !ok && output.contains("duplicate baseline entry"),
+        "{output}"
+    );
 }
