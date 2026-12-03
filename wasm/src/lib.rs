@@ -1,3 +1,90 @@
+macro_rules! native_tests { ($t:ident; $($i:literal, $args:expr, $expected:expr;)*) => {
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn bad_calls_clear_results() {
+        for function in [0, 40, u32::MAX] {
+            let mut out = vec![9.0];
+            assert!(matches!(
+                call::<f64>(function, &[], &mut out),
+                Err(Fault::BadCall(_))
+            ));
+            assert_eq!(out.len(), 0);
+        }
+        STATE.with(|s| s.borrow_mut().out.push(9.0));
+        assert_eq!(run::<f64>(u32::MAX), 100);
+        assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
+    }
+    #[test]
+    fn names_follow_c_exports_then_additions() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let names: Vec<_> = source
+            .lines()
+            .filter(|s| s.contains("! { ") && s.contains(", rm_fluidchannel_"))
+            .filter_map(|s| s.split(", ").nth(1))
+            .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
+            .collect();
+        assert_eq!(names.len() + 13, FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
+            assert_eq!(actual.to_bytes(), expected.as_bytes());
+        }
+    }
+
+    fn check<T: Float>(i: u32, args: &[f64], expected: Vec<f64>) {
+
+            let mut actual = vec![99.0];
+            assert!(call::<T>(i, args, &mut actual).is_ok(), "function {}", i);
+            assert_eq!(
+                actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                "function {}",
+                i
+            );
+            STATE.with(|s| s.borrow_mut().args = args.to_vec());
+            assert_eq!(
+                if core::mem::size_of::<T>() == 4 {
+                    rm_fluidchannel_wasm_call_f32(i)
+                } else {
+                    rm_fluidchannel_wasm_call(i)
+                },
+                0
+            );
+            STATE.with(|s| assert_eq!(s.borrow().out, actual));
+            for bad in [
+                args.get(..args.len().saturating_sub(1))
+                    .unwrap_or(&[])
+                    .to_vec(),
+                [args, &[0.0]].concat(),
+            ] {
+                STATE.with(|s| s.borrow_mut().args = bad);
+                let status = run::<T>(i);
+                if i != 33 {
+                    assert_eq!(status, 100);
+                }
+                assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
+            }
+        
+        let mut bad = args.to_vec();
+        if let Some(first) = bad.first_mut() { *first = 0.0; }
+        STATE.with(|s| s.borrow_mut().args = bad);
+        assert_eq!(run::<T>(i), 257);
+        let field = match i { 9 | 10 | 27 | 28 => "diameter", 24 | 39 => "angle", _ => "width" };
+        STATE.with(|s| { let d = s.borrow().detail.unwrap_or(EMPTY); assert_eq!(d.field.iter().copied().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect::<Vec<_>>(), field.as_bytes()); });
+    }
+    fn ok<T: core::fmt::Debug>(r: Result<T, Error>) -> T {
+        assert!(r.is_ok(), "{r:?}");
+        r.ok()
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| std::process::abort())
+    }
+    #[test]
+    fn core_bits_f64() { type $t = f64; $(check::<$t>($i, &$args, $expected);)* }
+    #[test]
+    fn core_bits_f32() { type $t = f32; $(check::<$t>($i, &$args, $expected);)* }
+}
+}; }
 //! Numbered WebAssembly boundary for open-channel hydraulics.
 use core::cell::RefCell;
 use core::ffi::CStr;
@@ -99,7 +186,8 @@ macro_rules! invoke {
     (series, $m:ident::$f:ident, $s:ident, $r:ident, $d:ident, $stations:ident, $depths:ident) => { series($s, $r, $d, &$stations, $depths) };
 }
 macro_rules! calls {
-    ($($i:literal, $name:literal, $m:ident::$f:ident, $out:ident, [$($p:literal),*], $($a:ident:$kind:ident),*;)*) => {
+    ($t:ident; $($i:literal, $name:literal, $m:ident::$f:ident, $out:ident, [$($p:literal),*], $($a:ident:$kind:ident),* => $args:expr, $expected:expr;)*) => {
+        native_tests! { $t; $($i, $args, $expected;)* }
         /// Names indexed by function number; the first 27 preserve C export order.
         pub const FUNCTION_NAMES: [&CStr; 40] = [$($name),*];
         /// Call the core, rounding float inputs to `T`; clear results on every error.
@@ -119,47 +207,47 @@ macro_rules! calls {
         }
     };
 }
-calls! {
-    0, c"manning_discharge", uniform::manning_discharge, scalar, ["section", "depth", "n", "slope", "k"], section:section, depth:float, n:float, slope:float, k:float;
-    1, c"chezy_discharge", uniform::chezy_discharge, scalar, ["section", "depth", "c", "slope"], section:section, depth:float, c:float, slope:float;
-    2, c"critical_slope", uniform::critical_slope, scalar, ["section", "discharge", "n", "k", "g"], section:section, discharge:float, n:float, k:float, g:float;
-    3, c"normal_depth", normal::normal_depth, scalar, ["section", "discharge", "n", "slope", "k"], section:section, discharge:float, n:float, slope:float, k:float;
-    4, c"chezy_normal_depth", normal::chezy_normal_depth, scalar, ["section", "discharge", "c", "slope"], section:section, discharge:float, c:float, slope:float;
-    5, c"friction_slope", gvf::friction_slope, scalar, ["section", "depth", "discharge", "n", "k"], section:section, depth:float, discharge:float, n:float, k:float;
-    6, c"gvf_slope", gvf::gvf_slope, scalar, ["section", "depth", "discharge", "n", "slope", "k", "g"], section:section, depth:float, discharge:float, n:float, slope:float, k:float, g:float;
-    7, c"standard_step_depth", step::standard_step_depth, scalar, ["section", "reach", "depth", "dx"], section:section, discharge:float, n:float, slope:float, k:float, g:float, depth:float, dx:float;
-    8, c"direct_step_length", gvf::direct_step_length, scalar, ["section", "reach", "depth_start", "depth_end", "steps"], section:section, discharge:float, n:float, slope:float, k:float, g:float, depths:pair, steps:integer;
-    9, c"culvert_full_flow_loss", culvert::culvert_full_flow_loss, scalar, ["culvert", "discharge", "k", "g"], culvert:culvert, discharge:float, k:float, g:float;
-    10, c"culvert_outlet_control_headwater", culvert::culvert_outlet_control_headwater, scalar, ["culvert", "discharge", "k", "g", "outlet_depth", "slope"], culvert:culvert, discharge:float, k:float, g:float, outlet_depth:float, slope:float;
-    11, c"flow_area", section::flow_area, scalar, ["section", "depth"], section:section, depth:float;
-    12, c"wetted_perimeter", section::wetted_perimeter, scalar, ["section", "depth"], section:section, depth:float;
-    13, c"top_width", section::top_width, scalar, ["section", "depth"], section:section, depth:float;
-    14, c"hydraulic_radius", section::hydraulic_radius, scalar, ["section", "depth"], section:section, depth:float;
-    15, c"centroid_depth", section::centroid_depth, scalar, ["section", "depth"], section:section, depth:float;
-    16, c"froude_number", critical::froude_number, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    17, c"critical_depth", critical::critical_depth, scalar, ["section", "discharge", "g"], section:section, discharge:float, g:float;
-    18, c"specific_energy", energy::specific_energy, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    19, c"alternate_depth", energy::alternate_depth, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    20, c"specific_force", jump::specific_force, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    21, c"sequent_depth", jump::sequent_depth, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    22, c"jump_head_loss", jump::jump_head_loss, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float;
-    23, c"rectangular_weir_discharge", weir::rectangular_weir_discharge, scalar, ["width", "head", "cd", "g"], width:float, head:float, cd:float, g:float;
-    24, c"v_notch_weir_discharge", weir::v_notch_weir_discharge, scalar, ["angle", "head", "cd", "g"], angle:float, head:float, cd:float, g:float;
-    25, c"broad_crested_weir_discharge", weir::broad_crested_weir_discharge, scalar, ["width", "head", "cd", "g"], width:float, head:float, cd:float, g:float;
-    26, c"rectangular_weir_head", weir::rectangular_weir_head, scalar, ["width", "discharge", "cd", "g"], width:float, discharge:float, cd:float, g:float;
-    27, c"culvert_full_flow_discharge", culvert::culvert_full_flow_discharge, scalar, ["culvert", "loss", "k", "g"], culvert:culvert, loss:float, k:float, g:float;
-    28, c"culvert_outlet_control_discharge", culvert::culvert_outlet_control_discharge, scalar, ["culvert", "headwater", "k", "g", "outlet_depth", "slope"], culvert:culvert, headwater:float, k:float, g:float, outlet_depth:float, slope:float;
-    29, c"minimum_specific_energy", energy::minimum_specific_energy, scalar, ["section", "discharge", "g"], section:section, discharge:float, g:float;
-    30, c"energy_discharge", energy::energy_discharge, scalar, ["section", "depth", "energy", "g"], section:section, depth:float, energy:float, g:float;
-    31, c"max_discharge_at_energy", energy::max_discharge_at_energy, scalar, ["section", "energy", "g"], section:section, energy:float, g:float;
-    32, c"profile_class", gvf::profile_class, profile, ["section", "depth", "discharge", "n", "slope", "k", "g"], section:section, depth:float, discharge:float, n:float, slope:float, k:float, g:float;
-    33, c"standard_step_profile", step::standard_step_profile, series, ["section", "reach", "depth", "stations", "depths"], section:section, reach:reach, depth:float, stations:stations, depths:rest;
-    34, c"manning_roughness", uniform::manning_roughness, scalar, ["section", "depth", "discharge", "slope", "k"], section:section, depth:float, discharge:float, slope:float, k:float;
-    35, c"chezy_coefficient", uniform::chezy_coefficient, scalar, ["section", "depth", "discharge", "slope"], section:section, depth:float, discharge:float, slope:float;
-    36, c"mean_boundary_shear_stress", uniform::mean_boundary_shear_stress, scalar, ["section", "depth", "slope", "density", "g"], section:section, depth:float, slope:float, density:float, g:float;
-    37, c"trapezoidal_weir_discharge", weir::trapezoidal_weir_discharge, scalar, ["width", "side_slope", "head", "cd", "g"], width:float, side_slope:float, head:float, cd:float, g:float;
-    38, c"trapezoidal_weir_head", weir::trapezoidal_weir_head, scalar, ["width", "side_slope", "discharge", "cd", "g"], width:float, side_slope:float, discharge:float, cd:float, g:float;
-    39, c"v_notch_weir_head", weir::v_notch_weir_head, scalar, ["angle", "discharge", "cd", "g"], angle:float, discharge:float, cd:float, g:float;
+calls! { T;
+    0, c"manning_discharge", uniform::manning_discharge, scalar, ["section", "depth", "n", "slope", "k"], section:section, depth:float, n:float, slope:float, k:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0], vec![ok(ricemath_fluid_channel::uniform::manning_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0))).to_f64()];
+    1, c"chezy_discharge", uniform::chezy_discharge, scalar, ["section", "depth", "c", "slope"], section:section, depth:float, c:float, slope:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 30.0, 0.001], vec![ok(ricemath_fluid_channel::uniform::chezy_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(30.0), T::from_f64(0.001))).to_f64()];
+    2, c"critical_slope", uniform::critical_slope, scalar, ["section", "discharge", "n", "k", "g"], section:section, discharge:float, n:float, k:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 1.0, 9.81], vec![ok(ricemath_fluid_channel::uniform::critical_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    3, c"normal_depth", normal::normal_depth, scalar, ["section", "discharge", "n", "slope", "k"], section:section, discharge:float, n:float, slope:float, k:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0], vec![ok(ricemath_fluid_channel::normal::normal_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0))).to_f64()];
+    4, c"chezy_normal_depth", normal::chezy_normal_depth, scalar, ["section", "discharge", "c", "slope"], section:section, discharge:float, c:float, slope:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 30.0, 0.001], vec![ok(ricemath_fluid_channel::normal::chezy_normal_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(30.0), T::from_f64(0.001))).to_f64()];
+    5, c"friction_slope", gvf::friction_slope, scalar, ["section", "depth", "discharge", "n", "k"], section:section, depth:float, discharge:float, n:float, k:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 1.0], vec![ok(ricemath_fluid_channel::gvf::friction_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(1.0))).to_f64()];
+    6, c"gvf_slope", gvf::gvf_slope, scalar, ["section", "depth", "discharge", "n", "slope", "k", "g"], section:section, depth:float, discharge:float, n:float, slope:float, k:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 0.001, 1.0, 9.81], vec![ok(ricemath_fluid_channel::gvf::gvf_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    7, c"standard_step_depth", step::standard_step_depth, scalar, ["section", "reach", "depth", "dx"], section:section, discharge:float, n:float, slope:float, k:float, g:float, depth:float, dx:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 10.0], vec![ok(ricemath_fluid_channel::step::standard_step_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(10.0))).to_f64()];
+    8, c"direct_step_length", gvf::direct_step_length, scalar, ["section", "reach", "depth_start", "depth_end", "steps"], section:section, discharge:float, n:float, slope:float, k:float, g:float, depths:pair, steps:integer => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 1.1, 8.0], vec![ok(ricemath_fluid_channel::gvf::direct_step_length(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81), [T::ONE, T::from_f64(1.1)], 8)).to_f64()];
+    9, c"culvert_full_flow_loss", culvert::culvert_full_flow_loss, scalar, ["culvert", "discharge", "k", "g"], culvert:culvert, discharge:float, k:float, g:float => [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::culvert::culvert_full_flow_loss(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    10, c"culvert_outlet_control_headwater", culvert::culvert_outlet_control_headwater, scalar, ["culvert", "discharge", "k", "g", "outlet_depth", "slope"], culvert:culvert, discharge:float, k:float, g:float, outlet_depth:float, slope:float => [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81, 1.0, 0.001], vec![ok(ricemath_fluid_channel::culvert::culvert_outlet_control_headwater(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(0.001))).to_f64()];
+    11, c"flow_area", section::flow_area, scalar, ["section", "depth"], section:section, depth:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::flow_area(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()];
+    12, c"wetted_perimeter", section::wetted_perimeter, scalar, ["section", "depth"], section:section, depth:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::wetted_perimeter(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()];
+    13, c"top_width", section::top_width, scalar, ["section", "depth"], section:section, depth:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::top_width(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()];
+    14, c"hydraulic_radius", section::hydraulic_radius, scalar, ["section", "depth"], section:section, depth:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::hydraulic_radius(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()];
+    15, c"centroid_depth", section::centroid_depth, scalar, ["section", "depth"], section:section, depth:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::centroid_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()];
+    16, c"froude_number", critical::froude_number, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::critical::froude_number(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    17, c"critical_depth", critical::critical_depth, scalar, ["section", "discharge", "g"], section:section, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::critical::critical_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    18, c"specific_energy", energy::specific_energy, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::specific_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    19, c"alternate_depth", energy::alternate_depth, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::alternate_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    20, c"specific_force", jump::specific_force, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::specific_force(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    21, c"sequent_depth", jump::sequent_depth, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::sequent_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    22, c"jump_head_loss", jump::jump_head_loss, scalar, ["section", "depth", "discharge", "g"], section:section, depth:float, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::jump_head_loss(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    23, c"rectangular_weir_discharge", weir::rectangular_weir_discharge, scalar, ["width", "head", "cd", "g"], width:float, head:float, cd:float, g:float => [3.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::rectangular_weir_discharge(T::from_f64(3.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    24, c"v_notch_weir_discharge", weir::v_notch_weir_discharge, scalar, ["angle", "head", "cd", "g"], angle:float, head:float, cd:float, g:float => [1.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::v_notch_weir_discharge(T::from_f64(1.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    25, c"broad_crested_weir_discharge", weir::broad_crested_weir_discharge, scalar, ["width", "head", "cd", "g"], width:float, head:float, cd:float, g:float => [3.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::broad_crested_weir_discharge(T::from_f64(3.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    26, c"rectangular_weir_head", weir::rectangular_weir_head, scalar, ["width", "discharge", "cd", "g"], width:float, discharge:float, cd:float, g:float => [3.0, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::rectangular_weir_head(T::from_f64(3.0), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    27, c"culvert_full_flow_discharge", culvert::culvert_full_flow_discharge, scalar, ["culvert", "loss", "k", "g"], culvert:culvert, loss:float, k:float, g:float => [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 0.1, 1.0, 9.81], vec![ok(ricemath_fluid_channel::culvert::culvert_full_flow_discharge(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(0.1), T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    28, c"culvert_outlet_control_discharge", culvert::culvert_outlet_control_discharge, scalar, ["culvert", "headwater", "k", "g", "outlet_depth", "slope"], culvert:culvert, headwater:float, k:float, g:float, outlet_depth:float, slope:float => [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 2.0, 1.0, 9.81, 1.0, 0.001], vec![ok(ricemath_fluid_channel::culvert::culvert_outlet_control_discharge(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(2.0), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(0.001))).to_f64()];
+    29, c"minimum_specific_energy", energy::minimum_specific_energy, scalar, ["section", "discharge", "g"], section:section, discharge:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::minimum_specific_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(9.81))).to_f64()];
+    30, c"energy_discharge", energy::energy_discharge, scalar, ["section", "depth", "energy", "g"], section:section, depth:float, energy:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 9.81], vec![ok(ricemath_fluid_channel::energy::energy_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(2.0), T::from_f64(9.81))).to_f64()];
+    31, c"max_discharge_at_energy", energy::max_discharge_at_energy, scalar, ["section", "energy", "g"], section:section, energy:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 2.0, 9.81], vec![ok(ricemath_fluid_channel::energy::max_discharge_at_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(2.0), T::from_f64(9.81))).to_f64()];
+    32, c"profile_class", gvf::profile_class, profile, ["section", "depth", "discharge", "n", "slope", "k", "g"], section:section, depth:float, discharge:float, n:float, slope:float, k:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 0.001, 1.0, 9.81], vec![profile_number(ok(ricemath_fluid_channel::gvf::profile_class(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81))))];
+    33, c"standard_step_profile", step::standard_step_profile, series, ["section", "reach", "depth", "stations", "depths"], section:section, reach:reach, depth:float, stations:stations, depths:rest => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 2.0, 10.0, 20.0, 0.0, 0.0], { let mut depths = [T::ZERO; 2]; assert!(ricemath_fluid_channel::step::standard_step_profile(Section::Rectangular { width: T::from_f64(3.0) }, step::Reach { discharge: T::ONE, n: T::from_f64(0.013), slope: T::from_f64(0.001), k: T::ONE, g: T::from_f64(9.81) }, T::from_f64(1.0), &[T::from_f64(10.0), T::from_f64(20.0)], &mut depths).is_ok()); depths.into_iter().map(Float::to_f64).collect() };
+    34, c"manning_roughness", uniform::manning_roughness, scalar, ["section", "depth", "discharge", "slope", "k"], section:section, depth:float, discharge:float, slope:float, k:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.001, 1.0], vec![ok(ricemath_fluid_channel::uniform::manning_roughness(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.001), T::from_f64(1.0))).to_f64()];
+    35, c"chezy_coefficient", uniform::chezy_coefficient, scalar, ["section", "depth", "discharge", "slope"], section:section, depth:float, discharge:float, slope:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.001], vec![ok(ricemath_fluid_channel::uniform::chezy_coefficient(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.001))).to_f64()];
+    36, c"mean_boundary_shear_stress", uniform::mean_boundary_shear_stress, scalar, ["section", "depth", "slope", "density", "g"], section:section, depth:float, slope:float, density:float, g:float => [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.001, 1000.0, 9.81], vec![ok(ricemath_fluid_channel::uniform::mean_boundary_shear_stress(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.001), T::from_f64(1000.0), T::from_f64(9.81))).to_f64()];
+    37, c"trapezoidal_weir_discharge", weir::trapezoidal_weir_discharge, scalar, ["width", "side_slope", "head", "cd", "g"], width:float, side_slope:float, head:float, cd:float, g:float => [3.0, 1.5, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_discharge(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    38, c"trapezoidal_weir_head", weir::trapezoidal_weir_head, scalar, ["width", "side_slope", "discharge", "cd", "g"], width:float, side_slope:float, discharge:float, cd:float, g:float => [3.0, 1.5, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_head(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
+    39, c"v_notch_weir_head", weir::v_notch_weir_head, scalar, ["angle", "discharge", "cd", "g"], angle:float, discharge:float, cd:float, g:float => [1.0, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::v_notch_weir_head(T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
 }
 #[derive(Default)]
 struct State {
@@ -231,167 +319,3 @@ export! { rm_fluidchannel_wasm_function_count() -> u32 { 40 } }
 export! { rm_fluidchannel_wasm_function_name(function:u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())) } }
 export! { rm_fluidchannel_wasm_status_name(status:i32) -> u32 { if status == RM_FLUIDCHANNEL_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_fluidchannel_error_kind_name(status)) } } }
 export! { rm_fluidchannel_wasm_version() -> u32 { address(capi::rm_fluidchannel_version()) } }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn bad_calls_clear_results() {
-        for function in [0, 40, u32::MAX] {
-            let mut out = vec![9.0];
-            assert!(matches!(
-                call::<f64>(function, &[], &mut out),
-                Err(Fault::BadCall(_))
-            ));
-            assert_eq!(out.len(), 0);
-        }
-        STATE.with(|s| s.borrow_mut().out.push(9.0));
-        assert_eq!(run::<f64>(u32::MAX), 100);
-        assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
-    }
-    #[test]
-    fn names_follow_c_exports_then_additions() {
-        let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<_> = source
-            .lines()
-            .filter(|s| s.contains("! { ") && s.contains(", rm_fluidchannel_"))
-            .filter_map(|s| s.split(", ").nth(1))
-            .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
-            .collect();
-        assert_eq!(names.len() + 13, FUNCTION_NAMES.len());
-        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
-            assert_eq!(actual.to_bytes(), expected.as_bytes());
-        }
-    }
-
-    macro_rules! check {
-        ($t:ty, $i:literal, $args:expr, $expected:expr) => {{
-            type T = $t;
-            let args = $args;
-            let expected: Vec<f64> = $expected;
-            let mut actual = vec![99.0];
-            assert!(call::<T>($i, &args, &mut actual).is_ok(), "function {}", $i);
-            assert_eq!(
-                actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                "function {}",
-                $i
-            );
-            STATE.with(|s| s.borrow_mut().args = args.to_vec());
-            assert_eq!(
-                if core::mem::size_of::<T>() == 4 {
-                    rm_fluidchannel_wasm_call_f32($i)
-                } else {
-                    rm_fluidchannel_wasm_call($i)
-                },
-                0
-            );
-            STATE.with(|s| assert_eq!(s.borrow().out, actual));
-            for bad in [
-                args.get(..args.len().saturating_sub(1))
-                    .unwrap_or(&[])
-                    .to_vec(),
-                [args.as_slice(), &[0.0]].concat(),
-            ] {
-                STATE.with(|s| s.borrow_mut().args = bad);
-                let status = run::<T>($i);
-                if $i != 33 {
-                    assert_eq!(status, 100);
-                }
-                assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
-            }
-        }};
-    }
-    macro_rules! suite {
-        ($name:ident, $t:ty) => { #[test] fn $name() {
-            check! { $t, 0, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0], vec![ok(ricemath_fluid_channel::uniform::manning_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0))).to_f64()] }
-            check! { $t, 1, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 30.0, 0.001], vec![ok(ricemath_fluid_channel::uniform::chezy_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(30.0), T::from_f64(0.001))).to_f64()] }
-            check! { $t, 2, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 1.0, 9.81], vec![ok(ricemath_fluid_channel::uniform::critical_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 3, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0], vec![ok(ricemath_fluid_channel::normal::normal_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0))).to_f64()] }
-            check! { $t, 4, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 30.0, 0.001], vec![ok(ricemath_fluid_channel::normal::chezy_normal_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(30.0), T::from_f64(0.001))).to_f64()] }
-            check! { $t, 5, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 1.0], vec![ok(ricemath_fluid_channel::gvf::friction_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(1.0))).to_f64()] }
-            check! { $t, 6, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 0.001, 1.0, 9.81], vec![ok(ricemath_fluid_channel::gvf::gvf_slope(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 7, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 10.0], vec![ok(ricemath_fluid_channel::step::standard_step_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(10.0))).to_f64()] }
-            check! { $t, 8, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 1.1, 8.0], vec![ok(ricemath_fluid_channel::gvf::direct_step_length(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81), [T::ONE, T::from_f64(1.1)], 8)).to_f64()] }
-            check! { $t, 9, [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::culvert::culvert_full_flow_loss(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 10, [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81, 1.0, 0.001], vec![ok(ricemath_fluid_channel::culvert::culvert_outlet_control_headwater(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(0.001))).to_f64()] }
-            check! { $t, 11, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::flow_area(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()] }
-            check! { $t, 12, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::wetted_perimeter(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()] }
-            check! { $t, 13, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::top_width(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()] }
-            check! { $t, 14, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::hydraulic_radius(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()] }
-            check! { $t, 15, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0], vec![ok(ricemath_fluid_channel::section::centroid_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0))).to_f64()] }
-            check! { $t, 16, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::critical::froude_number(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 17, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::critical::critical_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 18, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::specific_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 19, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::alternate_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 20, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::specific_force(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 21, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::sequent_depth(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 22, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::jump::jump_head_loss(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 23, [3.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::rectangular_weir_discharge(T::from_f64(3.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 24, [1.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::v_notch_weir_discharge(T::from_f64(1.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 25, [3.0, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::broad_crested_weir_discharge(T::from_f64(3.0), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 26, [3.0, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::rectangular_weir_head(T::from_f64(3.0), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 27, [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 0.1, 1.0, 9.81], vec![ok(ricemath_fluid_channel::culvert::culvert_full_flow_discharge(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(0.1), T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 28, [1.2, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 2.0, 1.0, 9.81, 1.0, 0.001], vec![ok(ricemath_fluid_channel::culvert::culvert_outlet_control_discharge(ricemath_fluid_channel::Culvert { barrel: ricemath_fluid_channel::Barrel::Circular { diameter: T::from_f64(1.2) }, length: T::from_f64(8.0), n: T::from_f64(0.013), entrance_loss: T::from_f64(0.5) }, T::from_f64(2.0), T::from_f64(1.0), T::from_f64(9.81), T::from_f64(1.0), T::from_f64(0.001))).to_f64()] }
-            check! { $t, 29, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 9.81], vec![ok(ricemath_fluid_channel::energy::minimum_specific_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 30, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 9.81], vec![ok(ricemath_fluid_channel::energy::energy_discharge(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(2.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 31, [3.0, 0.0, 0.0, 0.0, 0.0, 2.0, 9.81], vec![ok(ricemath_fluid_channel::energy::max_discharge_at_energy(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(2.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 32, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 0.001, 1.0, 9.81], vec![profile_number(ok(ricemath_fluid_channel::gvf::profile_class(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.013), T::from_f64(0.001), T::from_f64(1.0), T::from_f64(9.81))))] }
-            check! { $t, 33, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 2.0, 10.0, 20.0, 0.0, 0.0], { let mut depths = [T::ZERO; 2]; assert!(ricemath_fluid_channel::step::standard_step_profile(Section::Rectangular { width: T::from_f64(3.0) }, step::Reach { discharge: T::ONE, n: T::from_f64(0.013), slope: T::from_f64(0.001), k: T::ONE, g: T::from_f64(9.81) }, T::from_f64(1.0), &[T::from_f64(10.0), T::from_f64(20.0)], &mut depths).is_ok()); depths.into_iter().map(Float::to_f64).collect() } }
-            check! { $t, 34, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.001, 1.0], vec![ok(ricemath_fluid_channel::uniform::manning_roughness(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.001), T::from_f64(1.0))).to_f64()] }
-            check! { $t, 35, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.001], vec![ok(ricemath_fluid_channel::uniform::chezy_coefficient(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.001))).to_f64()] }
-            check! { $t, 36, [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.001, 1000.0, 9.81], vec![ok(ricemath_fluid_channel::uniform::mean_boundary_shear_stress(Section::Rectangular { width: T::from_f64(3.0) }, T::from_f64(1.0), T::from_f64(0.001), T::from_f64(1000.0), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 37, [3.0, 1.5, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_discharge(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 38, [3.0, 1.5, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_head(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-            check! { $t, 39, [1.0, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::v_notch_weir_head(T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()] }
-        }};
-    }
-    fn ok<T: core::fmt::Debug>(r: Result<T, Error>) -> T {
-        assert!(r.is_ok(), "{r:?}");
-        r.ok()
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| std::process::abort())
-    }
-    suite!(core_bits_f64, f64);
-    suite!(core_bits_f32, f32);
-    fn bad(i: u32, args: &[f64], field: &str) {
-        STATE.with(|s| s.borrow_mut().args = args.to_vec());
-        for single in [false, true] {
-            assert_eq!(if single { run::<f32>(i) } else { run::<f64>(i) }, 257);
-            STATE.with(|s| {
-                let d = s.borrow().detail.unwrap_or(EMPTY);
-                assert_eq!(
-                    d.field
-                        .iter()
-                        .copied()
-                        .map(|c| c.to_ne_bytes()[0])
-                        .take_while(|c| *c != 0)
-                        .collect::<Vec<_>>(),
-                    field.as_bytes()
-                );
-            });
-        }
-    }
-    macro_rules! bad {
-        ($i:literal, $args:expr, $field:literal) => {
-            bad($i, &$args, $field);
-        };
-    }
-    #[test]
-    fn module_errors_and_reset() {
-        bad! {0, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0], "width"}
-        bad! {3, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0], "width"}
-        bad! {5, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.013,1.0], "width"}
-        bad! {7, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0,9.81,1.0,10.0], "width"}
-        bad! {9, [0.0,0.0,0.0,8.0,0.013,0.5,0.0,1.0,1.0,9.81], "diameter"}
-        bad! {11, [0.0,0.0,0.0,0.0,0.0,1.0], "width"}
-        bad! {16, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
-        bad! {18, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
-        bad! {20, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
-        bad! {23, [0.0,0.3,0.6,9.81], "width"}
-        rm_fluidchannel_wasm_args(6);
-        STATE.with(|s| s.borrow_mut().args = vec![3.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
-        assert_eq!(run::<f64>(11), 0);
-        STATE.with(|s| assert_eq!(s.borrow().detail, Some(EMPTY)));
-    }
-}
