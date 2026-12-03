@@ -189,7 +189,17 @@ fn fixture_result<T: Float>(table: &common::Table, row: &[String]) -> Option<T> 
     let a = common::args::<T>(table, row);
     let s = common::section::<T>(&row[table.col("variant")]);
     match row[table.col("function")].as_str() {
-        "critical_depth" => critical_depth(s, a[0], a[1]).ok(),
+        "critical_depth" => {
+            let s = if let Section::Rectangular { width } = s {
+                Section::Trapezoidal {
+                    bottom_width: width,
+                    side_slope: T::ZERO,
+                }
+            } else {
+                s
+            };
+            critical_depth(s, a[0], a[1]).ok()
+        }
         "alternate_depth" => alternate_depth(s, a[0], a[1], a[2]).ok(),
         "standard_step_depth" => {
             standard_step_depth(s, a[0], a[1], a[2], a[3], a[4], a[5], a[6]).ok()
