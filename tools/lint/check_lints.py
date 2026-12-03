@@ -284,9 +284,9 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults
-    done = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                           "json", "--exit-zero", *py], cwd=root, capture_output=True,
-                          text=True, check=False)
+    done = subprocess.run(["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
+                           "json", "--exit-zero", "tools", "tests"], cwd=root,
+                          capture_output=True, text=True, check=False)
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
                   f["code"]) for f in json.loads(done.stdout or "[]")}
