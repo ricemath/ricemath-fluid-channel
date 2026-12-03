@@ -284,3 +284,25 @@ fn nonunit_discharge_preserves_exact_uniform_flow() {
         Ok(2.0)
     );
 }
+
+#[test]
+fn circular_shallow_roots_do_not_probe_an_overflowing_full_area() {
+    // Half the full area fits in f64; the full area does not. These shallow
+    // roots and their discharges are finite, so a full-depth probe is unnecessary.
+    let s = Section::Circular {
+        diameter: 1.6e154_f64,
+    };
+    let y = critical_depth(s, 2e307, 1e-154).unwrap();
+    assert!(y > 0.0 && y < 8e153);
+    let q = max_discharge_at_energy(s, 4e153, 1e-300).unwrap();
+    assert!(q > 0.0 && q.is_finite());
+}
+
+#[test]
+fn maximum_energy_requires_a_representable_critical_depth() {
+    let s = Section::Circular { diameter: 1.0_f64 };
+    assert!(matches!(
+        max_discharge_at_energy(s, f64::MAX, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+}
