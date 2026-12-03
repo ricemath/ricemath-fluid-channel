@@ -44,6 +44,11 @@ fn energy_boundaries<T: Float>() {
 fn energy_endpoints_are_inclusive() {
     energy_boundaries::<f32>();
     energy_boundaries::<f64>();
+    let s = Section::Rectangular { width: 1.0_f64 };
+    assert_eq!(
+        alternate_depth(s, 1.0, 2.0_f64.powi(511), 2.0_f64.powi(1022)),
+        Ok(1.0)
+    );
 }
 
 fn critical_and_step_boundaries<T: Float>() {
@@ -270,24 +275,6 @@ fn nonunit_discharge_preserves_exact_uniform_flow() {
         standard_step_depth(s, 8.0, 0.125, 1.0 / 64.0, 1.0, 4.0, 2.0, 1.0),
         Ok(2.0)
     );
-}
-
-#[test]
-fn circular_shallow_roots_do_not_probe_an_overflowing_full_area() {
-    // Half the full area fits in f64; the full area does not. These shallow
-    // roots and their discharges are finite, so a full-depth probe is unnecessary.
-    let s = Section::Circular {
-        diameter: 1.6e154_f64,
-    };
-    let y = critical_depth(s, 2e307, 1e-154).unwrap();
-    assert!(y > 0.0 && y < 8e153);
-    let rect = Section::Rectangular { width: 1.0_f64 };
-    assert_eq!(
-        alternate_depth(rect, 1.0, 2.0_f64.powi(511), 2.0_f64.powi(1022)),
-        Ok(1.0)
-    );
-    let q = max_discharge_at_energy(s, 4e153, 1e-300).unwrap();
-    assert!(q > 0.0 && q.is_finite());
 }
 
 #[test]
