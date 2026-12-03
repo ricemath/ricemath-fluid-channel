@@ -3,3 +3,4 @@ Read PLAN.md, provenance, repository rules, and the ABI before changing the four
 Verify wrapper behavior and declaration parity with Node, then run the declared project gate.
 Keep progress and validation outcomes here; the launcher handles commits.
 - 2026-12-03T10:41:51Z launcher: no commit for 61 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-0bd4bae978e04aedbd90f891a5c21627.md.
+Read the ABI and C detail layout; initial Node import failed as expected. Implemented the wrapper table, record packing, name lookup, fresh memory views, and stateless errors; declarations and focused checks follow.
