@@ -182,3 +182,25 @@ fn stationary_steps_keep_exact_initial_upper_endpoints() {
         assert_eq!(y.to_bits(), depth.to_bits(), "c = {c}");
     }
 }
+
+#[test]
+fn alternate_depth_keeps_exact_integer_energy_partners() {
+    let s = Section::Rectangular { width: 1.0_f64 };
+    // With Q = ab and g = (a+b)/2, E(a) = E(b) = (a^2+ab+b^2)/(a+b).
+    // These pairs give binary-exact energies and integer depths.
+    for (a, b) in [(1.0, 3.0), (1.0, 7.0), (3.0, 5.0), (1.0, 15.0), (7.0, 9.0)] {
+        let q = a * b;
+        let g = (a + b) / 2.0;
+        assert_eq!(alternate_depth(s, a, q, g), Ok(b), "{a}, {b}");
+        assert_eq!(alternate_depth(s, b, q, g), Ok(a), "{b}, {a}");
+    }
+}
+
+#[test]
+fn small_circular_energy_maximum_has_a_valid_bracket() {
+    let s = Section::Circular {
+        diameter: 0.125_f64,
+    };
+    let q = max_discharge_at_energy(s, 0.01, 1.0).unwrap();
+    assert!(q.is_finite() && q > 0.0);
+}
