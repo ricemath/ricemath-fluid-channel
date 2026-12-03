@@ -1,0 +1,15 @@
+[package]
+name = "ricemath-fluid-channel-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Numbered WebAssembly calls for open-channel hydraulics. Not published."
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ricemath-fluid-channel = { path = "..", default-features = false }
+ricemath-fluid-channel-capi = { path = "../capi" }
+[lints]
+workspace = true
