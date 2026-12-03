@@ -6,3 +6,4 @@ Added growth, Illinois probe, and ulp-boundary tests; focused solver tests are r
 Boundary tests pass. Replaced the initial probe expectations with exact rational step-function intersections to test repeated Illinois weight changes.
 Focused tests pass in 0.01 seconds. Added subnormal stagnation and overflowed-secant safeguards; baseline mutation run still active.
 All eleven solver tests pass, including overflow and subnormal boundaries. Running a focused post-change mutation sweep and checking the project gate.
+Gate found four strict float comparisons in new tests. Replaced them with bit comparisons; no lint exceptions needed.
