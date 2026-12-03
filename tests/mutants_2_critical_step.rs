@@ -271,6 +271,17 @@ fn circular_shallow_roots_do_not_probe_an_overflowing_full_area() {
     };
     let y = critical_depth(s, 2e307, 1e-154).unwrap();
     assert!(y > 0.0 && y < 8e153);
+    assert!(matches!(
+        alternate_depth(s, y, 2e307, 1e-154),
+        Err(Error::NoValue { .. })
+    ));
+    let a = ricemath_fluid_channel::section::flow_area(s, 8e153).unwrap();
+    let g = 1e153 / a;
+    assert_eq!((g * a).to_bits(), 1e153_f64.to_bits());
+    assert!(matches!(
+        critical_depth(s, a * 0.25, g),
+        Err(Error::NoValue { .. })
+    ));
     let q = max_discharge_at_energy(s, 4e153, 1e-300).unwrap();
     assert!(q > 0.0 && q.is_finite());
 }
