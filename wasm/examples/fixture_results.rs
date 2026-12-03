@@ -1,7 +1,7 @@
 //! Native reference stream for language binding fixture replays.
+use core::error::Error;
 use ricemath_fluid_channel::Float;
 use ricemath_fluid_channel_wasm::{FUNCTION_NAMES, Fault, call};
-use core::error::Error;
 use std::io::{self, Write};
 
 macro_rules! fixtures {
