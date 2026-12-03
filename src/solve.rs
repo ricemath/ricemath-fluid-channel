@@ -325,7 +325,11 @@ mod tests {
                 let result = solve_monotone(
                     |x| {
                         calls.set(calls.get() + 1);
-                        if x == lo { Ok(a) } else { Ok(b) }
+                        if x.to_bits() == lo.to_bits() {
+                            Ok(a)
+                        } else {
+                            Ok(b)
+                        }
                     },
                     lo,
                     hi,
@@ -349,7 +353,11 @@ mod tests {
             let result = solve_monotone(
                 |x| {
                     calls.set(calls.get() + 1);
-                    if x == lo { Ok(a) } else { Ok(b) }
+                    if x.to_bits() == lo.to_bits() {
+                        Ok(a)
+                    } else {
+                        Ok(b)
+                    }
                 },
                 lo,
                 hi,
@@ -359,7 +367,11 @@ mod tests {
             .unwrap();
             // Bisection leaves a two-ulp bracket; its nearer end wins.
             let middle = f32::from_bits(lo.to_bits() + 2);
-            let expected = if expected == hi { middle } else { lo };
+            let expected = if expected.to_bits() == hi.to_bits() {
+                middle
+            } else {
+                lo
+            };
             assert_eq!(result.to_bits(), expected.to_bits());
             assert_eq!(calls.get(), 3);
         }
@@ -375,7 +387,11 @@ mod tests {
             let result = solve_monotone(
                 |x| {
                     calls.set(calls.get() + 1);
-                    if x == lo { Ok(a) } else { Ok(b) }
+                    if x.to_bits() == lo.to_bits() {
+                        Ok(a)
+                    } else {
+                        Ok(b)
+                    }
                 },
                 lo,
                 hi,
