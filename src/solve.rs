@@ -238,4 +238,129 @@ mod tests {
         let x = solve_monotone(f, 0.0, 1.0, Grow::No, 0.5).unwrap();
         assert!(close(x, 1.0 / 3.0, 4.0 * f64::EPSILON), "{x}");
     }
+
+    #[test]
+    fn mutation_growth_stops_without_evaluating_an_outside_point() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(x)
+            },
+            1.0,
+            2.0,
+            Grow::No,
+            3.0,
+        );
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+        assert_eq!(calls.get(), 2);
+    }
+
+    #[test]
+    fn mutation_illinois_probes_both_directions() {
+        use core::cell::Cell;
+        // A parabola and its reflection require opposite endpoint weights.
+        for reflected in [false, true] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x: f64| {
+                    let n = calls.get();
+                    calls.set(n + 1);
+                    let y = if reflected { 8.0 - x } else { x };
+                    let expected = match n {
+                        0 => {
+                            if reflected {
+                                8.0
+                            } else {
+                                0.0
+                            }
+                        }
+                        1 => {
+                            if reflected {
+                                0.0
+                            } else {
+                                8.0
+                            }
+                        }
+                        2 => 4.0,
+                        3 => 2.0,
+                        _ => 2.0 / 7.0,
+                    };
+                    assert!(
+                        Float::abs(y - expected) <= 16.0 * f64::EPSILON,
+                        "probe {n}: {y} versus {expected}"
+                    );
+                    if n == 4 {
+                        return Err(Error::NoConvergence {
+                            reason: "probe stop",
+                        });
+                    }
+                    Ok(y * y)
+                },
+                0.0,
+                8.0,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "probe stop"
+                })
+            );
+            assert_eq!(calls.get(), 5);
+        }
+    }
+
+    #[test]
+    fn mutation_rounding_selects_nearest_residual_and_breaks_ties_low() {
+        use core::cell::Cell;
+        let lo = 1.0_f64;
+        for ulps in [1_u64, 2] {
+            let hi = f64::from_bits(lo.to_bits() + ulps);
+            for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x| {
+                        calls.set(calls.get() + 1);
+                        if x == lo { Ok(a) } else { Ok(b) }
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    0.0,
+                )
+                .unwrap();
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_at_exact_width_tolerance() {
+        use core::cell::Cell;
+        let lo = 1.0_f32;
+        let hi = f32::from_bits(lo.to_bits() + 4);
+        for (a, b, expected) in [(-1.0_f32, 2.0_f32, lo), (-2.0, 1.0, hi)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x| {
+                    calls.set(calls.get() + 1);
+                    if x == lo { Ok(a) } else { Ok(b) }
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            // Bisection leaves a two-ulp bracket; its nearer end wins.
+            let middle = f32::from_bits(lo.to_bits() + 2);
+            let expected = if expected == hi { middle } else { lo };
+            assert_eq!(result.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 3);
+        }
+    }
 }
