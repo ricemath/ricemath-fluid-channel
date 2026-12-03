@@ -1,34 +1,36 @@
-Previously not caught: 37; killed by this row: pending validation; equivalent: 3.
+Previously not caught: 37; killed by this row: 26 confirmed; equivalent: 9; validation pending: 2.
 
-The tests are in `tests/mutants_2_critical_step.rs`. No production code is changed.
-Reference values use exact mathematics; the existing generated fixtures are unchanged.
+All tests are in `tests/mutants_2_critical_step.rs`; production code and fixtures are unchanged.
+Expected values come from exact mathematics or existing oracle rows, including the geometric
+identity between a rectangle and a trapezoid with zero side slope. Oracle values are never copied.
 
 ## Equivalent mutations
 
 | Location | Mutation | Code fact establishing equivalence |
 | --- | --- | --- |
-| `src/step.rs:118:19` | `dx > 0` to `dx >= 0` | The preceding finite-input and zero-distance checks reject NaN and both signed zeros before this comparison. |
-| `src/step.rs:245:19` | `x > 0` to `x >= 0` | The short-circuit condition requires finite `x != 0` before evaluating its sign. |
-| `src/step.rs:245:40` | `first > 0` to `first >= 0` | The first loop iteration rejects a nonfinite or zero first station before either sign comparison, so every evaluated first-station comparison has a nonzero finite operand. |
+| `src/critical.rs:131:36` | `<` to `<=` | Only equality changes the branch, and both brackets contain the exact target endpoint `y0`, which the solver returns without refinement. |
+| `src/critical.rs:132:51` | `*` to `/` | The reversed lower bracket starts at `2*y0` and two downward growth steps restore exactly the original `[y0/2,y0]` bracket before refinement. |
+| `src/critical.rs:134:55` | `*` to `/` | An exact target still returns `y0`, otherwise two upward growth steps restore the original `[y0,2*y0]` bracket before refinement. |
+| `src/critical.rs:139:38` | `<` to `<=` | Only `f(half) == 1` changes the branch and both valid brackets return the same exact half-diameter endpoint. |
+| `src/critical.rs:140:53` | `*` to `/` | Starting at the full diameter adds two downward growth steps that restore the original quarter-to-half bracket before refinement. |
+| `src/energy.rs:299:19` | `>` to `>=` | On equality the direct path and the solver both return `lo`, and the extra evaluation at finite positive open-section depth `energy` cannot displace that exact endpoint. |
+| `src/step.rs:118:19` | `>` to `>=` | Finite-input and zero-distance checks reject NaN and both signed zeros before the sign comparison. |
+| `src/step.rs:245:19` | `>` to `>=` | Short-circuit evaluation requires finite `x != 0` before comparing its sign. |
+| `src/step.rs:245:40` | `>` to `>=` | The first iteration rejects a zero or nonfinite first station before either sign comparison, so every evaluated first-station comparison has a nonzero finite operand. |
 
-## Observable cases
+The bracketing functions have no public evaluation callback or counter; additional evaluations
+are pure operations on the sealed f32/f64 types. The critical-depth seed is a squared cube root
+of a finite positive value, so doubling or halving it does not overflow or reach zero.
 
-| Given | When | Then / test |
+## Remaining checks
+
+| Location | Mutation | Status |
 | --- | --- | --- |
-| Equal signed zeros in either order | Float min and max run in both precisions | The second operand supplies the result bits: `float_equal_arguments_keep_the_second_zero_sign`. |
-| Finite numbers and infinities | Float NaN classification runs | All are false: `nan_classification_rejects_finite_values_and_infinities`. |
-| Exact critical and energy endpoints | Alternate depth, energy discharge, and maximum discharge run | Equality is accepted: `energy_endpoints_are_inclusive`. |
-| Exact critical depth and negligible friction | A standard step runs on each direction | Positive distance is rejected and negative distance preserves the root: `critical_step_accepts_an_exact_root_on_its_branch`. |
-| Underflow at critical depth | The critical-depth result becomes zero | It returns `NoValue`: `underflowed_critical_depth_is_not_zero_success`. |
-| Vertical-sided trapezoids at extreme scales | Critical depth runs | Exact mathematical roots remain representable: `vertical_trapezoid_has_the_rectangular_critical_depth_at_extreme_scales` and `exact_square_critical_depths_do_not_depend_on_bracket_growth`. |
-| Equal half-full and full-circle energies | Alternate depth runs from the lower branch | The full diameter is accepted: `circular_alternate_depth_can_end_at_the_diameter`. |
-| A stationary full circle | Standard step runs | The diameter is accepted: `circular_standard_step_accepts_the_full_depth_endpoint`. |
-| Exact initial upper endpoints | Stationary standard steps run | The endpoint bits are preserved: `stationary_steps_keep_exact_initial_upper_endpoints`. |
-| Integer depths one and three at equal energy | Alternate depth runs in both directions | Each returns its exact partner: `alternate_depth_keeps_exact_integer_energy_partners`. |
-| A circle of diameter one eighth | Maximum discharge runs below half-full energy | A positive finite discharge is found: `small_circular_energy_maximum_has_a_valid_bracket`. |
+| `src/critical.rs:134:55` | `*` to `+` | Under investigation: this can change the refinement bracket, so equal mathematical roots alone do not prove bitwise equivalence. |
+| `src/energy.rs:291:33` | `*` to `/` | Rechecking the odd subnormal diameter case, where twice the rounded half-diameter exceeds the original diameter. |
 
 ## Validation
 
-Mutation sweeps are in progress. Surviving bracket mutations require either a distinguishing
-case or a proof that includes floating-point results and propagated errors; mathematical
-root equality alone does not establish equivalence.
+The original 37-mutant sweep caught 19; oracle-bit tests caught five more; critical-energy and
+maximum-energy boundary tests caught two more. Final focused and full sweeps are running.
+The gate has completed with `GATE GREEN`; a final gate run checks the completed tests.
