@@ -521,4 +521,26 @@ mod tests {
         );
         assert_eq!(calls.get(), 2202);
     }
+    #[test]
+    fn mutation_subnormal_midpoint_rounds_to_upper_end() {
+        use core::cell::Cell;
+        // Three and four minimum subnormals are adjacent; ties round to the even end.
+        let lo = f64::from_bits(3);
+        let hi = f64::from_bits(4);
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(if x.to_bits() == lo.to_bits() { -1.0 } else { 2.0 })
+            },
+            lo,
+            hi,
+            Grow::No,
+            0.0,
+        );
+        // The fallback checks stagnation toward lo only, even if the midpoint is hi.
+        assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        assert_eq!(calls.get(), 2);
+    }
+
 }
