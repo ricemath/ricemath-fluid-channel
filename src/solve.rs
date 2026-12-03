@@ -491,4 +491,34 @@ mod tests {
         );
         assert_eq!(calls.get(), 4);
     }
+
+    #[test]
+    fn mutation_stagnant_growth_obeys_exact_step_limit() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get() + 1;
+                calls.set(n);
+                // Bound the test even if a mutated counter never advances.
+                if n > 2202 {
+                    return Err(Error::NoConvergence {
+                        reason: "growth overrun",
+                    });
+                }
+                Ok(x)
+            },
+            -1.0,
+            0.0,
+            Grow::Up,
+            1.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "no value of the branch gives the target",
+            })
+        );
+        assert_eq!(calls.get(), 2202);
+    }
 }
