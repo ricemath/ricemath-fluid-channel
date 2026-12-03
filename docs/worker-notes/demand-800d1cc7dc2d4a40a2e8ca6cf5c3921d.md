@@ -15,3 +15,6 @@ The full gate passed Rust/C checks but staticcheck failed writing its cache outs
 Consolidated independent core call samples into the call declaration to keep the implementation within the packet line budget; added count and per-function error checks.
 All native bit, count, error-code and detail-field checks pass; the 40 independent core call samples now also test both exported precision paths.
 The temporary cache resolves staticcheck: Go lint reports zero issues. Gate is completing Go tests and cross builds.
+Final module: 394304 bytes, WebAssembly.Module.imports=[]; Node executed all 40 function numbers in both precisions (80 valid calls) plus ABI rejection and string checks.
+The temporary-cache gate reached GATE GREEN; a final gate run now covers the last count-validation refinement.
+Commit evidence for the launcher: preserve 27 C export numbers and append 13 module-only functions; no named function was omitted or changed.
