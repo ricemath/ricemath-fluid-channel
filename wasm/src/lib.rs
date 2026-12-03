@@ -286,6 +286,19 @@ mod tests {
                 0
             );
             STATE.with(|s| assert_eq!(s.borrow().out, actual));
+            for bad in [
+                args.get(..args.len().saturating_sub(1))
+                    .unwrap_or(&[])
+                    .to_vec(),
+                [args.as_slice(), &[0.0]].concat(),
+            ] {
+                STATE.with(|s| s.borrow_mut().args = bad);
+                let status = run::<T>($i);
+                if $i != 33 {
+                    assert_eq!(status, 100);
+                }
+                assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
+            }
         }};
     }
     macro_rules! suite {
