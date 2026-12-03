@@ -150,3 +150,35 @@ fn circular_standard_step_accepts_the_full_depth_endpoint() {
         Ok(1.0)
     );
 }
+
+#[test]
+fn exact_square_critical_depths_do_not_depend_on_bracket_growth() {
+    for c in [1.0_f64, 3.0, 5.0, 7.0, 9.0, 11.0, 16.0, 32.0] {
+        let s = Section::Trapezoidal {
+            bottom_width: 1.0,
+            side_slope: 0.0,
+        };
+        // Q = c^3, g = width = 1 gives yc = c^2 exactly.
+        let y = critical_depth(s, c * c * c, 1.0).unwrap();
+        assert_eq!(y.to_bits(), (c * c).to_bits(), "c = {c}");
+    }
+    let s = Section::Trapezoidal {
+        bottom_width: 1.0_f64,
+        side_slope: 0.0,
+    };
+    assert_eq!(
+        critical_depth(s, 2.0_f64.powi(530), 2.0_f64.powi(1000)),
+        Ok(2.0_f64.powi(20))
+    );
+}
+
+#[test]
+fn stationary_steps_keep_exact_initial_upper_endpoints() {
+    for c in [1.0_f64, 3.0, 5.0, 7.0, 9.0, 11.0, 16.0, 32.0] {
+        let s = Section::Rectangular { width: 1.0 };
+        let depth = 2.0 * c * c;
+        let y = standard_step_depth(s, c * c * c, f64::MIN_POSITIVE, 0.0, 1.0, 1.0, depth, 1.0)
+            .unwrap();
+        assert_eq!(y.to_bits(), depth.to_bits(), "c = {c}");
+    }
+}
