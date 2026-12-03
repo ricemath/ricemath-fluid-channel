@@ -34,3 +34,5 @@ above rather than counted as killed.
 
 Final full sweep: 115 tested, 109 caught, 2 equivalent survivors, 4 unbuildable,
 and no timeouts.
+
+The final `tools/gate.sh` run exited 0 and ended with `GATE GREEN`.
