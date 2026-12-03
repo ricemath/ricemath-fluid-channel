@@ -222,28 +222,65 @@ fn fixture_result<T: Float>(table: &common::Table, row: &[String]) -> Option<T> 
     }
 }
 
-fn probe_oracle_bits<T: Float>(file: &str) {
+fn assert_oracle_bits<T: Float>(file: &str, indices: &[usize]) {
     let table = common::Table::read_file(file);
-    let mut indices = Vec::new();
-    for (index, row) in table.rows.iter().enumerate() {
-        if row[table.col("error")] != "-" {
-            continue;
-        }
-        let Some(got) = fixture_result::<T>(&table, row) else {
-            continue;
-        };
+    for &index in indices {
+        let row = &table.rows[index];
+        let got = fixture_result::<T>(&table, row).unwrap();
         let want = T::from_f64(common::num(&row[table.col("o")]));
-        if got.to_f64().to_bits() == want.to_f64().to_bits() {
-            indices.push(index);
-        }
+        assert_eq!(
+            got.to_f64().to_bits(),
+            want.to_f64().to_bits(),
+            "{file} data row {index}"
+        );
     }
-    println!("{file}: {indices:?}");
 }
 
 #[test]
-fn probe_fixture_bits() {
-    probe_oracle_bits::<f64>("values.tsv");
-    probe_oracle_bits::<f32>("values_f32.tsv");
-    probe_oracle_bits::<f64>("../data/energy_curve.tsv");
-    probe_oracle_bits::<f32>("../data/energy_curve_f32.tsv");
+fn f64_roots_keep_correctly_rounded_oracle_bits() {
+    // Data-row indices select existing oracle values; no reference value is duplicated.
+    assert_oracle_bits::<f64>(
+        "values.tsv",
+        &[
+            420, 422, 423, 426, 427, 428, 429, 431, 432, 457, 460, 462, 463, 465, 468, 469, 470,
+            497, 498, 504, 506, 507, 561, 562, 564, 565, 566, 570, 571, 572, 573, 574, 1133, 1145,
+            1148, 1151, 1154, 1157, 1163, 1169, 1172, 1181, 1241, 1244, 1259, 1265, 1274, 1277,
+            1280, 1337, 1340, 1355, 1358, 1370, 1373, 1475, 1478, 1670, 1674, 1675, 1680, 1696,
+            1702, 1703, 1762, 1780, 1782, 1786, 1787, 1838, 1839, 1842, 1844, 1846, 1847, 1867,
+            1868, 1870, 1871, 1965, 1974,
+        ],
+    );
+    assert_oracle_bits::<f64>("../data/energy_curve.tsv", &[4, 10, 17]);
+}
+
+#[test]
+fn f32_roots_keep_correctly_rounded_oracle_bits() {
+    assert_oracle_bits::<f32>(
+        "values_f32.tsv",
+        &[
+            419, 424, 425, 426, 428, 429, 430, 457, 462, 463, 465, 468, 469, 470, 497, 499, 500,
+            503, 504, 507, 508, 561, 564, 565, 566, 567, 568, 571, 573, 574, 1133, 1154, 1157,
+            1163, 1166, 1175, 1181, 1232, 1235, 1241, 1247, 1262, 1277, 1280, 1331, 1334, 1337,
+            1340, 1349, 1352, 1370, 1373, 1469, 1493, 1670, 1672, 1680, 1695, 1696, 1699, 1702,
+            1754, 1755, 1758, 1759, 1760, 1763, 1764, 1778, 1779, 1783, 1844, 1846, 1862, 1863,
+            1867, 1868, 1965, 1968, 1970, 1974,
+        ],
+    );
+    assert_oracle_bits::<f32>("../data/energy_curve_f32.tsv", &[5, 17, 23]);
+}
+
+#[test]
+fn nonunit_discharge_preserves_exact_uniform_flow() {
+    // At width 4 and depth 2, A = P = 8 and R = 1. Q = 8, n = 1/8
+    // give Sf = 1/64. With g = 4, yc = 1 and depth 2 is the initial upper endpoint.
+    let s = Section::Rectangular { width: 4.0_f64 };
+    assert_eq!(
+        standard_step_depth(s, 8.0, 0.125, 1.0 / 64.0, 1.0, 4.0, 2.0, 1.0),
+        Ok(2.0)
+    );
+    let s = Section::Rectangular { width: 4.0_f32 };
+    assert_eq!(
+        standard_step_depth(s, 8.0, 0.125, 1.0 / 64.0, 1.0, 4.0, 2.0, 1.0),
+        Ok(2.0)
+    );
 }
