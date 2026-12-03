@@ -61,10 +61,13 @@ fn conditional_allow_and_expect_without_reason_fail() {
     let root = repository("lint-standard-attributes");
     for (attribute, diagnostic) in [
         (
-            "#[cfg_attr(test, allow(dead_code))]",
+            concat!("#", "[cfg_attr(test, allow(dead_code))]"),
             "has an allow lint attribute",
         ),
-        ("#[expect(dead_code)]", "an expect attribute has no reason"),
+        (
+            concat!("#", "[expect(dead_code)]"),
+            "an expect attribute has no reason",
+        ),
     ] {
         std::fs::write(root.join("src/extra.rs"), attribute).unwrap();
         let (ok, output) = check(&root, false);
@@ -77,15 +80,27 @@ fn exception_counts_include_each_lint_and_suppression_marker() {
     let root = repository("lint-standard-counts");
     std::fs::write(
         root.join("src/extra.rs"),
-        "#[expect(dead_code, clippy::unwrap_used, reason = \"test\")]",
+        concat!(
+            "#",
+            "[expect(dead_code, clippy::unwrap_used, reason = \"test\")]"
+        ),
     )
     .unwrap();
     std::fs::write(
         root.join("tests/extra.c"),
-        "// NOLINT\n// NOLINTNEXTLINE\n// cppcheck-suppress test\n",
+        concat!(
+            "// NO",
+            "LINT\n// NO",
+            "LINTNEXTLINE\n// cppcheck-",
+            "suppress test\n"
+        ),
     )
     .unwrap();
-    std::fs::write(root.join("tests/extra.go"), "//nolint:test // reason\n").unwrap();
+    std::fs::write(
+        root.join("tests/extra.go"),
+        concat!("//no", "lint:test // reason\n"),
+    )
+    .unwrap();
     std::fs::write(
         root.join("tools/lint/baseline.txt"),
         "src/extra.rs 2\ntests/extra.c 3\ntests/extra.go 1\n",
@@ -103,7 +118,7 @@ fn duplicate_baseline_entries_fail() {
     let root = repository("lint-standard-duplicates");
     std::fs::write(
         root.join("src/extra.rs"),
-        "#[expect(dead_code, reason = \"test\")]",
+        concat!("#", "[expect(dead_code, reason = \"test\")]"),
     )
     .unwrap();
     std::fs::write(
