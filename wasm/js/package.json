@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/fluid-channel",
+  "private": true,
+  "type": "module",
+  "main": "./fluid-channel.js",
+  "types": "./fluid-channel.d.ts",
+  "exports": {".": {"types": "./fluid-channel.d.ts", "import": "./fluid-channel.js"}},
+  "license": "MIT OR Apache-2.0"
+}
