@@ -238,4 +238,315 @@ mod tests {
         let x = solve_monotone(f, 0.0, 1.0, Grow::No, 0.5).unwrap();
         assert!(close(x, 1.0 / 3.0, 4.0 * f64::EPSILON), "{x}");
     }
+
+    #[test]
+    fn mutation_growth_stops_without_evaluating_an_outside_point() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(x)
+            },
+            1.0,
+            2.0,
+            Grow::No,
+            3.0,
+        );
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+        assert_eq!(calls.get(), 2);
+    }
+
+    #[test]
+    fn mutation_illinois_probes_both_directions() {
+        use core::cell::Cell;
+        // Constant residuals give rational secant intersections and repeated end moves.
+        for (reflected, offset, target) in [
+            (false, 0.0, 0.0),
+            (true, 0.0, 0.0),
+            (false, -8.0, 2.0),
+            (true, -8.0, 2.0),
+        ] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x: f64| {
+                    let n = calls.get();
+                    calls.set(n + 1);
+                    let y = if reflected {
+                        offset + 8.0 - x
+                    } else {
+                        x - offset
+                    };
+                    let expected = match n {
+                        0 => {
+                            if reflected {
+                                8.0
+                            } else {
+                                0.0
+                            }
+                        }
+                        1 => {
+                            if reflected {
+                                0.0
+                            } else {
+                                8.0
+                            }
+                        }
+                        2 => 4.0,
+                        3 => 1.0,
+                        4 => 1.0 / 7.0,
+                        _ => 1.0 / 91.0,
+                    };
+                    assert!(
+                        Float::abs(y - expected) <= 16.0 * f64::EPSILON,
+                        "probe {n}: {y} versus {expected}"
+                    );
+                    if n == 5 {
+                        return Err(Error::NoConvergence {
+                            reason: "probe stop",
+                        });
+                    }
+                    Ok(target + if y < 0.001 { -1.0 } else { 3.0 })
+                },
+                offset,
+                offset + 8.0,
+                Grow::No,
+                target,
+            );
+            assert_eq!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "probe stop"
+                })
+            );
+            assert_eq!(calls.get(), 6);
+        }
+    }
+
+    #[test]
+    fn mutation_rounding_selects_nearest_residual_and_breaks_ties_low() {
+        use core::cell::Cell;
+        for lo in [1.0_f64, f64::from_bits(1.0_f64.to_bits() + 1)] {
+            for ulps in [1_u64, 2] {
+                let hi = f64::from_bits(lo.to_bits() + ulps);
+                for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
+                    let calls = Cell::new(0);
+                    let result = solve_monotone(
+                        |x| {
+                            calls.set(calls.get() + 1);
+                            if x.to_bits() == lo.to_bits() {
+                                Ok(a)
+                            } else {
+                                Ok(b)
+                            }
+                        },
+                        lo,
+                        hi,
+                        Grow::No,
+                        0.0,
+                    )
+                    .unwrap();
+                    assert_eq!(result.to_bits(), expected.to_bits());
+                    assert_eq!(calls.get(), 2);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_at_exact_width_tolerance() {
+        use core::cell::Cell;
+        let lo = 1.0_f32;
+        let hi = f32::from_bits(lo.to_bits() + 4);
+        for (a, b, expected) in [(-1.0_f32, 2.0_f32, lo), (-2.0, 1.0, hi)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x| {
+                    calls.set(calls.get() + 1);
+                    if x.to_bits() == lo.to_bits() {
+                        Ok(a)
+                    } else {
+                        Ok(b)
+                    }
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            // Bisection leaves a two-ulp bracket; its nearer end wins.
+            let middle = f32::from_bits(lo.to_bits() + 2);
+            let expected = if expected.to_bits() == hi.to_bits() {
+                middle
+            } else {
+                lo
+            };
+            assert_eq!(result.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 3);
+        }
+    }
+
+    #[test]
+    fn mutation_subnormal_midpoint_stagnation_chooses_nearest_end() {
+        use core::cell::Cell;
+        let lo = f64::from_bits(2);
+        let hi = f64::from_bits(3);
+        for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x| {
+                    calls.set(calls.get() + 1);
+                    if x.to_bits() == lo.to_bits() {
+                        Ok(a)
+                    } else {
+                        Ok(b)
+                    }
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(result.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 2);
+        }
+    }
+
+    #[test]
+    fn mutation_safeguard_rejects_nonfinite_secant() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get();
+                calls.set(n + 1);
+                if n == 2 {
+                    assert_eq!(x.to_bits(), 4.0_f64.to_bits());
+                }
+                if n == 3 {
+                    // Opposite huge residuals overflow the secant denominator.
+                    assert_eq!(x.to_bits(), 2.0_f64.to_bits());
+                    return Err(Error::NoValue {
+                        reason: "probe stop",
+                    });
+                }
+                Ok(if x < 1.0 { -f64::MAX } else { f64::MAX })
+            },
+            0.0,
+            8.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "probe stop"
+            })
+        );
+        assert_eq!(calls.get(), 4);
+    }
+
+    #[test]
+    fn mutation_step_limit_is_an_error_not_a_nearby_root() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(if x < f64::MIN_POSITIVE { -1.0 } else { 1e100 })
+            },
+            0.0,
+            1.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "the bracketing solver reached its step limit",
+            })
+        );
+        assert_eq!(calls.get(), 202);
+    }
+
+    #[test]
+    fn mutation_safeguard_rejects_secant_rounded_to_lower_end() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get();
+                calls.set(n + 1);
+                if n == 3 {
+                    assert_eq!(x.to_bits(), 2.0_f64.to_bits());
+                    return Err(Error::NoValue {
+                        reason: "probe stop",
+                    });
+                }
+                Ok(if x < 1.0 { -1.0 } else { 1e100 })
+            },
+            0.0,
+            8.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "probe stop"
+            })
+        );
+        assert_eq!(calls.get(), 4);
+    }
+
+    #[test]
+    fn mutation_stagnant_growth_obeys_exact_step_limit() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get() + 1;
+                calls.set(n);
+                // Bound the test even if a mutated counter never advances.
+                if n > 2202 {
+                    return Err(Error::NoConvergence {
+                        reason: "growth overrun",
+                    });
+                }
+                Ok(x)
+            },
+            -1.0,
+            0.0,
+            Grow::Up,
+            1.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "no value of the branch gives the target",
+            })
+        );
+        assert_eq!(calls.get(), 2202);
+    }
+    #[test]
+    fn mutation_downward_growth_stops_before_evaluating_zero() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                assert!(x > 0.0);
+                calls.set(calls.get() + 1);
+                Ok(x)
+            },
+            f64::from_bits(2),
+            f64::from_bits(4),
+            Grow::Down,
+            0.0,
+        );
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+        // The initial endpoints and the smallest subnormal are the only probes.
+        assert_eq!(calls.get(), 3);
+    }
 }
