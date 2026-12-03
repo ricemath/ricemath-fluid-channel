@@ -19,10 +19,24 @@ fn float_equal_arguments_keep_the_second_zero_sign() {
 
 #[test]
 fn nan_classification_rejects_finite_values_and_infinities() {
-    for x in [0.0_f64, -0.0, 1.0, f64::MIN_POSITIVE, f64::INFINITY, f64::NEG_INFINITY] {
+    for x in [
+        0.0_f64,
+        -0.0,
+        1.0,
+        f64::MIN_POSITIVE,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
         assert!(!Float::is_nan(x));
     }
-    for x in [0.0_f32, -0.0, 1.0, f32::MIN_POSITIVE, f32::INFINITY, f32::NEG_INFINITY] {
+    for x in [
+        0.0_f32,
+        -0.0,
+        1.0,
+        f32::MIN_POSITIVE,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+    ] {
         assert!(!Float::is_nan(x));
     }
 }
@@ -69,9 +83,17 @@ fn critical_step_accepts_an_exact_root_on_its_branch() {
 
 #[test]
 fn underflowed_critical_depth_is_not_zero_success() {
-    let result = critical_depth(Section::Rectangular { width: 1.0_f64 }, f64::from_bits(1), f64::MAX);
+    let result = critical_depth(
+        Section::Rectangular { width: 1.0_f64 },
+        f64::from_bits(1),
+        f64::MAX,
+    );
     assert!(matches!(result, Err(Error::NoValue { .. })));
-    let result = critical_depth(Section::Rectangular { width: 1.0_f32 }, f32::from_bits(1), f32::MAX);
+    let result = critical_depth(
+        Section::Rectangular { width: 1.0_f32 },
+        f32::from_bits(1),
+        f32::MAX,
+    );
     assert!(matches!(result, Err(Error::NoValue { .. })));
 }
 
@@ -84,17 +106,47 @@ fn vertical_trapezoid_has_the_rectangular_critical_depth_at_extreme_scales() {
         (1.0, 2.0_f64.powi(1000), 2.0_f64.powi(500)),
         (1.0, 2.0_f64.powi(-1000), 2.0_f64.powi(-500)),
     ] {
-        let section = Section::Trapezoidal { bottom_width: width, side_slope: 0.0 };
+        let section = Section::Trapezoidal {
+            bottom_width: width,
+            side_slope: 0.0,
+        };
         let got = critical_depth(section, q, g).unwrap();
-        assert!((got - 1.0).abs() <= 4.0 * f64::EPSILON, "{width:e} {g:e}: {got}");
+        assert!(
+            (got - 1.0).abs() <= 4.0 * f64::EPSILON,
+            "{width:e} {g:e}: {got}"
+        );
     }
 }
 
 #[test]
 fn circular_alternate_depth_can_end_at_the_diameter() {
-    // Tiny Q rounds all kinetic heads to zero, so E(y) = y exactly.
-    // The critical root is still positive, and E(D) is strictly above E(yc).
+    // A half-full circle has half the full area. Equality of the two energies
+    // requires V_half^2 = 4/3 for D = g = 1.
     let s = Section::Circular { diameter: 1.0_f64 };
-    let y = alternate_depth(s, 1.0, 1e-80, 1.0).unwrap();
-    assert!(y > 0.0 && y < 1.0);
+    let q = core::f64::consts::PI / 8.0 * (4.0_f64 / 3.0).sqrt();
+    let mut found = false;
+    for bits in q.to_bits() - 8..=q.to_bits() + 8 {
+        let discharge = f64::from_bits(bits);
+        let half = ricemath_fluid_channel::specific_energy(s, 0.5, discharge, 1.0).unwrap();
+        let full = ricemath_fluid_channel::specific_energy(s, 1.0, discharge, 1.0).unwrap();
+        if half.to_bits() == full.to_bits() {
+            found = true;
+            assert_eq!(alternate_depth(s, 0.5, discharge, 1.0), Ok(1.0));
+        }
+    }
+    assert!(found, "the equal-energy endpoint must be exercised");
+}
+
+#[test]
+fn circular_standard_step_accepts_the_full_depth_endpoint() {
+    let s = Section::Circular { diameter: 1.0_f64 };
+    assert_eq!(
+        standard_step_depth(s, 0.01, f64::MIN_POSITIVE, 0.0, 1.0, 1.0, 1.0, 1.0),
+        Ok(1.0)
+    );
+    let s = Section::Circular { diameter: 1.0_f32 };
+    assert_eq!(
+        standard_step_depth(s, 0.01, f32::MIN_POSITIVE, 0.0, 1.0, 1.0, 1.0, 1.0),
+        Ok(1.0)
+    );
 }
