@@ -142,7 +142,7 @@ export async function load(source) {
             if (!Array.isArray(value)) badCall(`expected ${argument} array`);
             const list = /** @type {number[]} */ (value);
             if (argument === 'stations') flat.push(list.length);
-            flat.push(...list);
+            for (const item of list) flat.push(item);
           } else {
             flat.push(/** @type {number} */ (value));
           }
