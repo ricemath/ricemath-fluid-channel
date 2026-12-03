@@ -437,4 +437,27 @@ mod tests {
         );
         assert_eq!(calls.get(), 4);
     }
+
+    #[test]
+    fn mutation_step_limit_is_an_error_not_a_nearby_root() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(if x < f64::MIN_POSITIVE { -1.0 } else { 1.0 })
+            },
+            0.0,
+            1.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "the bracketing solver reached its step limit",
+            })
+        );
+        assert_eq!(calls.get(), 202);
+    }
 }
