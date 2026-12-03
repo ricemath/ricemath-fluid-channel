@@ -7,12 +7,12 @@ mod tests {
     fn bad_calls_clear_results() {
         for function in [0, 40, u32::MAX] {
             let mut out = vec![9.0];
-            assert!(matches!(
-                call::<f64>(function, &[], &mut out),
-                Err(Fault::BadCall(_))
-            ));
+            assert!(matches!(call::<f64>(function, &[], &mut out), Err(Fault::BadCall(_))));
             assert_eq!(out.len(), 0);
         }
+        assert_eq!(rm_fluidchannel_wasm_args(16_777_217), 0);
+        assert_eq!(run::<f64>(11), 100);
+        rm_fluidchannel_wasm_args(0);
         STATE.with(|s| s.borrow_mut().out.push(9.0));
         assert_eq!(run::<f64>(u32::MAX), 100);
         assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
@@ -33,52 +33,38 @@ mod tests {
     }
 
     fn check<T: Float>(i: u32, args: &[f64], expected: Vec<f64>) {
-
-            let mut actual = vec![99.0];
-            assert!(call::<T>(i, args, &mut actual).is_ok(), "function {}", i);
-            assert_eq!(
-                actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                "function {}",
-                i
-            );
-            STATE.with(|s| s.borrow_mut().args = args.to_vec());
-            assert_eq!(
-                if core::mem::size_of::<T>() == 4 {
-                    rm_fluidchannel_wasm_call_f32(i)
-                } else {
-                    rm_fluidchannel_wasm_call(i)
-                },
-                0
-            );
-            STATE.with(|s| assert_eq!(s.borrow().out, actual));
-            for bad in [
-                args.get(..args.len().saturating_sub(1))
-                    .unwrap_or(&[])
-                    .to_vec(),
-                [args, &[0.0]].concat(),
-            ] {
-                STATE.with(|s| s.borrow_mut().args = bad);
-                let status = run::<T>(i);
-                if i != 33 {
-                    assert_eq!(status, 100);
-                }
-                assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
-            }
-
+        let bits = |xs: &[f64]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        let mut actual = vec![99.0];
+        assert!(call::<T>(i, args, &mut actual).is_ok(), "function {i}");
+        assert_eq!(bits(&actual), bits(&expected), "function {i}");
+        STATE.with(|s| s.borrow_mut().args = args.to_vec());
+        let status = if core::mem::size_of::<T>() == 4 {
+            rm_fluidchannel_wasm_call_f32(i)
+        } else { rm_fluidchannel_wasm_call(i) };
+        assert_eq!(status, 0);
+        STATE.with(|s| assert_eq!(bits(&s.borrow().out), bits(&actual)));
+        STATE.with(|s| assert_eq!(s.borrow().detail, Some(EMPTY)));
+        for bad in [args.get(..args.len().saturating_sub(1)).unwrap_or(&[]).to_vec(),
+                    [args, &[0.0]].concat()] {
+            STATE.with(|s| s.borrow_mut().args = bad);
+            let status = run::<T>(i);
+            if i != 33 { assert_eq!(status, 100); }
+            assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
+        }
         let mut bad = args.to_vec();
         if let Some(first) = bad.first_mut() { *first = 0.0; }
         STATE.with(|s| s.borrow_mut().args = bad);
         assert_eq!(run::<T>(i), 257);
         let field = match i { 9 | 10 | 27 | 28 => "diameter", 24 | 39 => "angle", _ => "width" };
-        STATE.with(|s| { let d = s.borrow().detail.unwrap_or(EMPTY); assert_eq!(d.field.iter().copied().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect::<Vec<_>>(), field.as_bytes()); });
+        STATE.with(|s| {
+            let d = s.borrow().detail.unwrap_or(EMPTY);
+            let text: Vec<_> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
+            assert_eq!(text, field.as_bytes());
+        });
     }
     fn ok<T: core::fmt::Debug>(r: Result<T, Error>) -> T {
         assert!(r.is_ok(), "{r:?}");
-        r.ok()
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| std::process::abort())
+        r.ok().into_iter().next().unwrap_or_else(|| std::process::abort())
     }
     #[test]
     fn core_bits_f64() { type $t = f64; $(check::<$t>($i, &$args, $expected);)* }
