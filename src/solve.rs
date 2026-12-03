@@ -261,13 +261,22 @@ mod tests {
     fn mutation_illinois_probes_both_directions() {
         use core::cell::Cell;
         // Constant residuals give rational secant intersections and repeated end moves.
-        for reflected in [false, true] {
+        for (reflected, offset, target) in [
+            (false, 0.0, 0.0),
+            (true, 0.0, 0.0),
+            (false, -8.0, 2.0),
+            (true, -8.0, 2.0),
+        ] {
             let calls = Cell::new(0);
             let result = solve_monotone(
                 |x: f64| {
                     let n = calls.get();
                     calls.set(n + 1);
-                    let y = if reflected { 8.0 - x } else { x };
+                    let y = if reflected {
+                        offset + 8.0 - x
+                    } else {
+                        x - offset
+                    };
                     let expected = match n {
                         0 => {
                             if reflected {
@@ -297,12 +306,12 @@ mod tests {
                             reason: "probe stop",
                         });
                     }
-                    Ok(if y < 0.001 { -1.0 } else { 3.0 })
+                    Ok(target + if y < 0.001 { -1.0 } else { 3.0 })
                 },
-                0.0,
-                8.0,
+                offset,
+                offset + 8.0,
                 Grow::No,
-                0.0,
+                target,
             );
             assert_eq!(
                 result,
