@@ -10,3 +10,4 @@ Gate found four strict float comparisons in new tests. Replaced them with bit co
 Baseline confirms the four original growth survivors. Post-change sweep is building; preparing code-based equivalence reasons for the unreachable growth counter boundary.
 Added explicit 200-step exhaustion and secant rounded to the lower endpoint; both distinguish incorrect successful exits from solver errors.
 Corrected the exhaustion test to force repeated rounded secants rather than Illinois acceleration. Stopped the outdated focused mutation snapshot; final sweep will include all tests.
+Concurrent runs caused build-lock contention and a baseline timeout. Stopped the older runs; retain one final mutation sweep, then run the gate sequentially.
