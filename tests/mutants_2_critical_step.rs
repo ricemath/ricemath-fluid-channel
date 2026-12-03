@@ -288,3 +288,16 @@ fn maximum_energy_requires_a_representable_critical_depth() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn exact_vertical_trapezoid_squares() {
+    let s = Section::Trapezoidal {
+        bottom_width: 1.0_f64,
+        side_slope: 0.0,
+    };
+    for n in 1..=128 {
+        let c = f64::from(n);
+        let got = critical_depth(s, c * c * c, 1.0).unwrap();
+        assert_eq!(got.to_bits(), (c * c).to_bits(), "c = {c}");
+    }
+}
