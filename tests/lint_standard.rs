@@ -1,0 +1,134 @@
+//! Regression tests for the lint standard checker, run through its isolated Python entry point.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// Make a minimal repository with the standard's configuration and no exceptions.
+fn repository(name: &str) -> PathBuf {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    for directory in ["src", "tests", "tools/lint", ".cargo"] {
+        std::fs::create_dir_all(root.join(directory)).unwrap();
+    }
+    for file in [
+        "Cargo.toml",
+        ".cargo/config.toml",
+        "tools/lint/check_lints.py",
+        "tools/lint/clippy.toml",
+        "tools/lint/ruff.toml",
+        "tools/lint/ruff-baseline.toml",
+        "tools/lint/clang-tidy.yaml",
+        "tools/lint/tsconfig.lint.json",
+    ] {
+        std::fs::copy(source.join(file), root.join(file)).unwrap();
+    }
+    std::fs::write(root.join("src/lib.rs"), "#![forbid(unsafe_code)]\n").unwrap();
+    std::fs::write(root.join("tools/lint/baseline.txt"), "").unwrap();
+    root
+}
+
+/// Return the checker status and all diagnostics.
+fn check(root: &Path, self_test: bool) -> (bool, String) {
+    let mut command = Command::new("python3");
+    command
+        .arg("-I")
+        .arg(root.join("tools/lint/check_lints.py"));
+    if self_test {
+        command.arg("--self-test");
+    }
+    let output = command.output().unwrap();
+    (
+        output.status.success(),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        ),
+    )
+}
+
+#[test]
+fn standard_configuration_and_mutation_self_test_pass() {
+    let root = repository("lint-standard-valid");
+    let (ok, output) = check(&root, false);
+    assert!(ok && output.contains("0 baseline exceptions"), "{output}");
+    let (ok, output) = check(&root, true);
+    assert!(ok && output.contains("3 mutations rejected"), "{output}");
+}
+
+#[test]
+fn conditional_allow_and_expect_without_reason_fail() {
+    let root = repository("lint-standard-attributes");
+    for (attribute, diagnostic) in [
+        (
+            concat!("#", "[cfg_attr(test, allow(dead_code))]"),
+            "has an allow lint attribute",
+        ),
+        (
+            concat!("#", "[expect(dead_code)]"),
+            "an expect attribute has no reason",
+        ),
+    ] {
+        std::fs::write(root.join("src/extra.rs"), attribute).unwrap();
+        let (ok, output) = check(&root, false);
+        assert!(!ok && output.contains(diagnostic), "{output}");
+    }
+}
+
+#[test]
+fn exception_counts_include_each_lint_and_suppression_marker() {
+    let root = repository("lint-standard-counts");
+    std::fs::write(
+        root.join("src/extra.rs"),
+        concat!(
+            "#",
+            "[expect(dead_code, clippy::unwrap_used, reason = \"test\")]"
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("tests/extra.c"),
+        concat!(
+            "// NO",
+            "LINT\n// NO",
+            "LINTNEXTLINE\n// cppcheck-",
+            "suppress test\n"
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("tests/extra.go"),
+        concat!("//no", "lint:test // reason\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("tools/lint/baseline.txt"),
+        "src/extra.rs 2\ntests/extra.c 3\ntests/extra.go 1\n",
+    )
+    .unwrap();
+    let (ok, output) = check(&root, false);
+    assert!(ok && output.contains("6 baseline exceptions"), "{output}");
+    std::fs::write(root.join("tools/lint/baseline.txt"), "src/extra.rs 1\n").unwrap();
+    let (ok, output) = check(&root, false);
+    assert!(!ok && output.contains("2 lint exceptions"), "{output}");
+}
+
+#[test]
+fn duplicate_baseline_entries_fail() {
+    let root = repository("lint-standard-duplicates");
+    std::fs::write(
+        root.join("src/extra.rs"),
+        concat!("#", "[expect(dead_code, reason = \"test\")]"),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("tools/lint/baseline.txt"),
+        "src/extra.rs 2\nsrc/extra.rs 1\n",
+    )
+    .unwrap();
+    let (ok, output) = check(&root, false);
+    assert!(
+        !ok && output.contains("duplicate baseline entry"),
+        "{output}"
+    );
+}
