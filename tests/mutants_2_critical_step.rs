@@ -1,5 +1,7 @@
 //! Exact and boundary regression tests for critical flow, energy, steps, and Float.
 
+mod common;
+
 use ricemath_fluid_channel::energy::{energy_discharge, max_discharge_at_energy};
 use ricemath_fluid_channel::{
     Error, Float, Section, alternate_depth, critical_depth, standard_step_depth,
@@ -198,4 +200,44 @@ fn small_circular_energy_maximum_has_a_valid_bracket() {
     };
     let q = max_discharge_at_energy(s, 0.01, 1.0).unwrap();
     assert!(q.is_finite() && q > 0.0);
+}
+
+fn fixture_result<T: Float>(table: &common::Table, row: &[String]) -> Option<T> {
+    let a = common::args::<T>(table, row);
+    let s = common::section::<T>(&row[table.col("variant")]);
+    match row[table.col("function")].as_str() {
+        "critical_depth" => critical_depth(s, a[0], a[1]).ok(),
+        "alternate_depth" => alternate_depth(s, a[0], a[1], a[2]).ok(),
+        "standard_step_depth" => {
+            standard_step_depth(s, a[0], a[1], a[2], a[3], a[4], a[5], a[6]).ok()
+        }
+        "max_discharge_at_energy" => max_discharge_at_energy(s, a[0], a[1]).ok(),
+        _ => None,
+    }
+}
+
+fn probe_oracle_bits<T: Float>(file: &str) {
+    let table = common::Table::read_file(file);
+    let mut indices = Vec::new();
+    for (index, row) in table.rows.iter().enumerate() {
+        if row[table.col("error")] != "-" {
+            continue;
+        }
+        let Some(got) = fixture_result::<T>(&table, row) else {
+            continue;
+        };
+        let want = T::from_f64(common::num(&row[table.col("o")]));
+        if got.to_f64().to_bits() == want.to_f64().to_bits() {
+            indices.push(index);
+        }
+    }
+    println!("{file}: {indices:?}");
+}
+
+#[test]
+fn probe_fixture_bits() {
+    probe_oracle_bits::<f64>("values.tsv");
+    probe_oracle_bits::<f32>("values_f32.tsv");
+    probe_oracle_bits::<f64>("../data/energy_curve.tsv");
+    probe_oracle_bits::<f32>("../data/energy_curve_f32.tsv");
 }
