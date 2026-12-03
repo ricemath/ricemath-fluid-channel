@@ -4,3 +4,4 @@ Run native module tests, wasm build/import check and project gate; record eviden
 CodeGraph status confirms this checkout, but its index contains zero files; direct reads supply the missing source.
 Confirmed 27 C calls plus 13 module-only additions; no pre-existing wasm implementation was merged.
 - 2026-12-03T10:21:44Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-800d1cc7dc2d4a40a2e8ca6cf5c3921d.md, docs/worker-notes/demand-95d75336793e47e9bdd2261734cd8cdc.md, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, wasm/Cargo.toml, wasm/src/lib.rs.
+- 2026-12-03T10:23:45Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-800d1cc7dc2d4a40a2e8ca6cf5c3921d.md, docs/worker-notes/demand-95d75336793e47e9bdd2261734cd8cdc.md, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, wasm/Cargo.toml, wasm/src/lib.rs.
