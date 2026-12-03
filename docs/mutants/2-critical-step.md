@@ -23,7 +23,7 @@ Tests are in `tests/mutants_2_critical_step.rs`; production code and fixtures ar
 | `src/energy.rs:291:33` | `*` to `/` | Killed: `maximum_energy_requires_a_representable_critical_depth`: doubling a rounded half of an odd subnormal diameter exceeds the diameter. |
 | `src/step.rs:128:19` | `*` to `/` | Killed: `nonunit_discharge_preserves_exact_uniform_flow`: discharge eight distinguishes multiplication from division. |
 
-Extra solver evaluations have no public callback or counter and are pure operations on sealed f32/f64 types; the finite squared-cube-root seed remains positive and finite when doubled or halved.
+Extra solver evaluations have no public callback or counter and are pure operations on sealed f32/f64 types; squared-cube-root seeds reaching these branches remain positive and finite when doubled or halved.
 
 Validation: the initial 37-mutant run caught 19; follow-ups caught five, two, and two more. The completed test file passes in 0.15 seconds and the gate has completed with `GATE GREEN`.
-Final confirmation sweeps are in progress; the broad sweep includes the earlier test snapshot.
+The final gate passed, including no_std tests; both last-case mutations were caught again. The broad sweep uses the earlier test snapshot and is still in progress.
