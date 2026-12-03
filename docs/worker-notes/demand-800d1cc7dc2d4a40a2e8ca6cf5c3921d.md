@@ -13,3 +13,5 @@ Release WebAssembly inspection reports imports=[] (initial build 409291 bytes); 
 Started the complete project gate; no core, fixture, tool or C boundary source was changed.
 The full gate passed Rust/C checks but staticcheck failed writing its cache outside the sandbox. Next run uses a temporary XDG cache.
 Consolidated independent core call samples into the call declaration to keep the implementation within the packet line budget; added count and per-function error checks.
+All native bit, count, error-code and detail-field checks pass; the 40 independent core call samples now also test both exported precision paths.
+The temporary cache resolves staticcheck: Go lint reports zero issues. Gate is completing Go tests and cross builds.

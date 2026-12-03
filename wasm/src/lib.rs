@@ -184,6 +184,8 @@ macro_rules! calls {
             if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
             let mut input = Input(args);
             let values = match function { $($i => {
+                let fixed: usize = [$(match stringify!($kind) { "section" => 5, "culvert" => 7, "reach" => 5, "pair" => 2, _ => 1 }),*].into_iter().sum();
+                if (stringify!($out) != "series" && args.len() != fixed) || (stringify!($out) == "series" && args.len() < 12) { return Err(Fault::BadCall("wrong count")); }
                 $(let $a = read!($kind, input)?;)*
                 if !input.0.is_empty() { return Err(Fault::BadCall("wrong count")); }
                 invoke!($out, $m::$f, $($a),*).map_err(|e| Fault::Core(capi::fault_of(&e, &[$($p),*])))?
