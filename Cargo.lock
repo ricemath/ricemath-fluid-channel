@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-fluid-channel",
 ]
+
+[[package]]
+name = "ricemath-fluid-channel-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-fluid-channel",
+ "ricemath-fluid-channel-capi",
+]
