@@ -445,7 +445,7 @@ mod tests {
         let result = solve_monotone(
             |x: f64| {
                 calls.set(calls.get() + 1);
-                Ok(if x < f64::MIN_POSITIVE { -1.0 } else { 1.0 })
+                Ok(if x < f64::MIN_POSITIVE { -1.0 } else { 1e100 })
             },
             0.0,
             1.0,
@@ -459,5 +459,35 @@ mod tests {
             })
         );
         assert_eq!(calls.get(), 202);
+    }
+
+    #[test]
+    fn mutation_safeguard_rejects_secant_rounded_to_lower_end() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get();
+                calls.set(n + 1);
+                if n == 3 {
+                    assert_eq!(x.to_bits(), 2.0_f64.to_bits());
+                    return Err(Error::NoValue {
+                        reason: "probe stop",
+                    });
+                }
+                Ok(if x < 1.0 { -1.0 } else { 1e100 })
+            },
+            0.0,
+            8.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "probe stop"
+            })
+        );
+        assert_eq!(calls.get(), 4);
     }
 }
