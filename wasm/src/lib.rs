@@ -54,37 +54,18 @@ macro_rules! read {
     (pair, $a:ident) => {
         Ok::<_, Fault>([read!(float, $a)?, read!(float, $a)?])
     };
+    (record $name:ident { $($field:ident),* }, $tag:ident, $a:ident) => {
+        capi::$name { $($field: read!(float, $a)?,)* $tag: i32::try_from($a.integer()?).map_err(|_| Fault::BadCall("tag"))? }
+    };
     (section, $a:ident) => {{
-        let s = capi::RmFluidchannelSection {
-            width: read!(float, $a)?,
-            bottom_width: read!(float, $a)?,
-            side_slope: read!(float, $a)?,
-            diameter: read!(float, $a)?,
-            kind: i32::try_from($a.integer()?).map_err(|_| Fault::BadCall("kind"))?,
-        };
+        let s = read!(record RmFluidchannelSection { width, bottom_width, side_slope, diameter }, kind, $a);
         capi::section_of(&s).map_err(|e| Fault::Core(capi::fault_of(&e, &["section"])))
     }};
     (culvert, $a:ident) => {{
-        let c = capi::RmFluidchannelCulvert {
-            diameter: read!(float, $a)?,
-            span: read!(float, $a)?,
-            rise: read!(float, $a)?,
-            length: read!(float, $a)?,
-            n: read!(float, $a)?,
-            entrance_loss: read!(float, $a)?,
-            barrel: i32::try_from($a.integer()?).map_err(|_| Fault::BadCall("barrel"))?,
-        };
+        let c = read!(record RmFluidchannelCulvert { diameter, span, rise, length, n, entrance_loss }, barrel, $a);
         capi::culvert_of(&c).map_err(|e| Fault::Core(capi::fault_of(&e, &["culvert"])))
     }};
-    (reach, $a:ident) => {
-        Ok::<_, Fault>(step::Reach {
-            discharge: read!(float, $a)?,
-            n: read!(float, $a)?,
-            slope: read!(float, $a)?,
-            k: read!(float, $a)?,
-            g: read!(float, $a)?,
-        })
-    };
+    (reach, $a:ident) => { Ok::<_, Fault>(step::Reach { discharge: read!(float, $a)?, n: read!(float, $a)?, slope: read!(float, $a)?, k: read!(float, $a)?, g: read!(float, $a)? }) };
     (stations, $a:ident) => {{
         let n = usize::try_from($a.integer()?).map_err(|_| Fault::BadCall("length"))?;
         $a.values::<T>(n)
@@ -95,22 +76,13 @@ macro_rules! read {
 }
 fn profile_number(p: gvf::Profile) -> f64 {
     use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
-    match p {
-        M1 => 0.0,
-        M2 => 1.0,
-        M3 => 2.0,
-        S1 => 3.0,
-        S2 => 4.0,
-        S3 => 5.0,
-        C1 => 6.0,
-        C3 => 7.0,
-        H2 => 8.0,
-        H3 => 9.0,
-        A2 => 10.0,
-        A3 => 11.0,
-        _ => -1.0,
-    }
+    [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
+        .into_iter()
+        .zip(0_u32..)
+        .find(|(v, _)| *v == p)
+        .map_or(-1.0, |(_, n)| f64::from(n))
 }
+
 fn series<T: Float>(
     section: Section<T>,
     reach: step::Reach<T>,
@@ -281,15 +253,9 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<_> = source
             .lines()
-            .filter(|s| {
-                s.starts_with("section! {")
-                    || s.starts_with("numbers! {")
-                    || s.starts_with("reach! {")
-                    || s.starts_with("reach_steps! {")
-                    || s.starts_with("culvert! {")
-            })
+            .filter(|s| s.contains("! { ") && s.contains(", rm_fluidchannel_"))
             .filter_map(|s| s.split(", ").nth(1))
-            .map(|s| s.trim_start_matches("rm_fluidchannel_"))
+            .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
             .collect();
         assert_eq!(names.len() + 13, FUNCTION_NAMES.len());
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
@@ -375,94 +341,41 @@ mod tests {
     }
     suite!(core_bits_f64, f64);
     suite!(core_bits_f32, f32);
+    fn bad(i: u32, args: &[f64], field: &str) {
+        STATE.with(|s| s.borrow_mut().args = args.to_vec());
+        for single in [false, true] {
+            assert_eq!(if single { run::<f32>(i) } else { run::<f64>(i) }, 257);
+            STATE.with(|s| {
+                let d = s.borrow().detail.unwrap_or(EMPTY);
+                assert_eq!(
+                    d.field
+                        .iter()
+                        .copied()
+                        .map(|c| c.to_ne_bytes()[0])
+                        .take_while(|c| *c != 0)
+                        .collect::<Vec<_>>(),
+                    field.as_bytes()
+                );
+            });
+        }
+    }
+    macro_rules! bad {
+        ($i:literal, $args:expr, $field:literal) => {
+            bad($i, &$args, $field);
+        };
+    }
     #[test]
     fn module_errors_and_reset() {
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0]);
-        assert_eq!(run::<f64>(0), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0]);
-        assert_eq!(run::<f64>(3), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 1.0]);
-        assert_eq!(run::<f64>(5), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| {
-            s.borrow_mut().args = vec![
-                0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 10.0,
-            ]
-        });
-        assert_eq!(run::<f64>(7), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| {
-            s.borrow_mut().args = vec![0.0, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81]
-        });
-        assert_eq!(run::<f64>(9), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..8),
-                Some(&[100, 105, 97, 109, 101, 116, 101, 114][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
-        assert_eq!(run::<f64>(11), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
-        assert_eq!(run::<f64>(16), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
-        assert_eq!(run::<f64>(18), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
-        assert_eq!(run::<f64>(20), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
-        STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.3, 0.6, 9.81]);
-        assert_eq!(run::<f64>(23), 257);
-        STATE.with(|s| {
-            assert_eq!(
-                s.borrow().detail.unwrap_or(EMPTY).field.get(..5),
-                Some(&[119, 105, 100, 116, 104][..])
-            )
-        });
+        bad! {0, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0], "width"}
+        bad! {3, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0], "width"}
+        bad! {5, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.013,1.0], "width"}
+        bad! {7, [0.0,0.0,0.0,0.0,0.0,1.0,0.013,0.001,1.0,9.81,1.0,10.0], "width"}
+        bad! {9, [0.0,0.0,0.0,8.0,0.013,0.5,0.0,1.0,1.0,9.81], "diameter"}
+        bad! {11, [0.0,0.0,0.0,0.0,0.0,1.0], "width"}
+        bad! {16, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
+        bad! {18, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
+        bad! {20, [0.0,0.0,0.0,0.0,0.0,1.0,1.0,9.81], "width"}
+        bad! {23, [0.0,0.3,0.6,9.81], "width"}
         rm_fluidchannel_wasm_args(6);
         STATE.with(|s| s.borrow_mut().args = vec![3.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
         assert_eq!(run::<f64>(11), 0);
