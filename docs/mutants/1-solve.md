@@ -1,4 +1,4 @@
-52 previously uncaught; final killed and equivalent counts pending the mutation sweep.
+52 previously uncaught; 50 killed by this row; 2 equivalent.
 
 The solver is private, so all new tests live in `src/solve.rs` under
 `#[cfg(test)]`. Production code is unchanged. Reference probes use exact dyadic
@@ -31,3 +31,6 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-channel -f src/solve.rs -
 The four unbuildable mutations in the full sweep are outside the original 52.
 The mutation runner exits 2 when equivalent survivors remain; they are listed
 above rather than counted as killed.
+
+Final full sweep: 115 tested, 109 caught, 2 equivalent survivors, 4 unbuildable,
+and no timeouts.
