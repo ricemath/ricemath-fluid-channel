@@ -164,6 +164,12 @@ const declarations = readFileSync('wasm/js/fluid-channel.d.ts', 'utf8')
 assert.deepEqual([...declarations.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f64), Object.keys(m.f32));
 assert.equal(Object.keys(m.f64).length, 41);
+m.exports.memory.grow(1);
+assert.equal(m.f64.flowArea(section, 1), 3);
+const reach = { discharge: 1, n: 0.013, slope: 0.001, k: 1, g: 9.81 };
+const profile = m.f64.standardStepProfile(section, reach, 1, [1, 2], [0, 0]);
+assert.equal(profile.length, 2);
+assert.ok(Object.isFrozen(profile));
 console.log('PASS: values, errors, unknown name, declaration parity');
 ```
 
