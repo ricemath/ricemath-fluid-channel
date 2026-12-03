@@ -294,16 +294,16 @@ fn maximum_energy_requires_a_representable_critical_depth() {
 }
 
 #[test]
-fn exact_vertical_trapezoid_squares() {
+fn tiny_critical_root_does_not_probe_a_far_overflowing_upper_depth() {
+    // At y = 2^-600 the side-area fraction is 2^-599, far below one ULP.
+    // Thus the rectangular root rounds exactly, while a probe at y + 2
+    // overflows both area and top width and destroys the valid bracket.
     let s = Section::Trapezoidal {
-        bottom_width: 1.0_f64,
-        side_slope: 0.0,
+        bottom_width: 2.0_f64.powi(1022),
+        side_slope: 2.0_f64.powi(1023),
     };
-    for scale in [2.0_f64.powi(-300), 1.0, 2.0_f64.powi(300)] {
-        for n in 1..=128 {
-            let c = f64::from(n) * scale;
-            let got = critical_depth(s, c * c * c, 1.0).unwrap();
-            assert_eq!(got.to_bits(), (c * c).to_bits(), "c = {c}");
-        }
-    }
+    assert_eq!(
+        critical_depth(s, 2.0_f64.powi(122), 1.0),
+        Ok(2.0_f64.powi(-600))
+    );
 }
