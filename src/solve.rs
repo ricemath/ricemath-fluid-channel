@@ -364,4 +364,61 @@ mod tests {
             assert_eq!(calls.get(), 3);
         }
     }
+
+    #[test]
+    fn mutation_subnormal_midpoint_stagnation_chooses_nearest_end() {
+        use core::cell::Cell;
+        let lo = f64::from_bits(2);
+        let hi = f64::from_bits(3);
+        for (a, b, expected) in [(-1.0, 2.0, lo), (-2.0, 1.0, hi), (-1.0, 1.0, lo)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x| {
+                    calls.set(calls.get() + 1);
+                    if x == lo { Ok(a) } else { Ok(b) }
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(result.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 2);
+        }
+    }
+
+    #[test]
+    fn mutation_safeguard_rejects_nonfinite_secant() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                let n = calls.get();
+                calls.set(n + 1);
+                if n == 2 {
+                    assert_eq!(x.to_bits(), 4.0_f64.to_bits());
+                }
+                if n == 3 {
+                    // Opposite huge residuals overflow the secant denominator.
+                    assert_eq!(x.to_bits(), 2.0_f64.to_bits());
+                    return Err(Error::NoValue {
+                        reason: "probe stop",
+                    });
+                }
+                Ok(if x < 1.0 { -f64::MAX } else { f64::MAX })
+            },
+            0.0,
+            8.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "probe stop"
+            })
+        );
+        assert_eq!(calls.get(), 4);
+    }
 }
