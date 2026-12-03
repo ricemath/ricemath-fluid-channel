@@ -126,6 +126,66 @@ calls! {
     38, c"trapezoidal_weir_head", weir::trapezoidal_weir_head, scalar, ["width", "side_slope", "discharge", "cd", "g"], width:float, side_slope:float, discharge:float, cd:float, g:float;
     39, c"v_notch_weir_head", weir::v_notch_weir_head, scalar, ["angle", "discharge", "cd", "g"], angle:float, discharge:float, cd:float, g:float;
 }
+#[derive(Default)]
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: Option<capi::RmFluidchannelErrorDetail>,
+    invalid: bool,
+}
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let mut state = s.borrow_mut();
+        let State { args, out, invalid, .. } = &mut *state;
+        out.clear();
+        let result = if *invalid { Err(Fault::BadCall("invalid allocation")) } else { call::<T>(function, args, out) };
+        let detail = match result {
+            Ok(()) => EMPTY,
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => {
+                let mut d = EMPTY;
+                d.code = RM_FLUIDCHANNEL_WASM_BAD_CALL;
+                for (slot, byte) in d.reason.iter_mut().zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
+                d
+            }
+        };
+        let code = detail.code;
+        state.detail = Some(detail);
+        code
+    })
+}
+fn address<T>(p: *const T) -> u32 { u32::try_from(p as usize).unwrap_or(0) }
+macro_rules! export {
+    ($name:ident($($a:ident:$t:ty),*) -> $r:ty $body:block) => {
+        #[doc = concat!("WebAssembly ABI: `", stringify!($name), "`; see docs/wasm.md.")]
+        // SAFETY: this unique ABI symbol accepts only values, never host pointers.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($a:$t),*) -> $r $body
+    };
+}
+export! { rm_fluidchannel_wasm_args(count:u32) -> u32 {
+    STATE.with(|s| {
+        let mut state = s.borrow_mut();
+        state.out.clear();
+        state.args.clear();
+        state.detail = Some(EMPTY);
+        let count = usize::try_from(count).unwrap_or(usize::MAX);
+        state.invalid = count > LIMIT || state.args.try_reserve(count).is_err();
+        if state.invalid { return 0; }
+        state.args.resize(count, 0.0);
+        address(state.args.as_ptr())
+    })
+} }
+export! { rm_fluidchannel_wasm_call(function:u32) -> i32 { run::<f64>(function) } }
+export! { rm_fluidchannel_wasm_call_f32(function:u32) -> i32 { run::<f32>(function) } }
+export! { rm_fluidchannel_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) } }
+export! { rm_fluidchannel_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) } }
+export! { rm_fluidchannel_wasm_error_ptr() -> u32 { STATE.with(|s| { let mut s = s.borrow_mut(); address(core::ptr::from_ref(s.detail.get_or_insert(EMPTY))) }) } }
+export! { rm_fluidchannel_wasm_function_count() -> u32 { 40 } }
+export! { rm_fluidchannel_wasm_function_name(function:u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())) } }
+export! { rm_fluidchannel_wasm_status_name(status:i32) -> u32 { if status == RM_FLUIDCHANNEL_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_fluidchannel_error_kind_name(status)) } } }
+export! { rm_fluidchannel_wasm_version() -> u32 { address(capi::rm_fluidchannel_version()) } }
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,37 +274,37 @@ mod tests {
     fn module_errors_and_reset() {
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0]);
         assert_eq!(run::<f64>(0), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0]);
         assert_eq!(run::<f64>(3), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.013, 1.0]);
         assert_eq!(run::<f64>(5), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 10.0]);
         assert_eq!(run::<f64>(7), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 8.0, 0.013, 0.5, 0.0, 1.0, 1.0, 9.81]);
         assert_eq!(run::<f64>(9), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..8), Some(&[100, 105, 97, 109, 101, 116, 101, 114][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..8), Some(&[100, 105, 97, 109, 101, 116, 101, 114][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
         assert_eq!(run::<f64>(11), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
         assert_eq!(run::<f64>(16), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
         assert_eq!(run::<f64>(18), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 9.81]);
         assert_eq!(run::<f64>(20), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         STATE.with(|s| s.borrow_mut().args = vec![0.0, 0.3, 0.6, 9.81]);
         assert_eq!(run::<f64>(23), 257);
-        STATE.with(|s| assert_eq!(s.borrow().detail.field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
+        STATE.with(|s| assert_eq!(s.borrow().detail.unwrap_or(EMPTY).field.get(..5), Some(&[119, 105, 100, 116, 104][..])));
         rm_fluidchannel_wasm_args(6);
         STATE.with(|s| s.borrow_mut().args = vec![3.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
         assert_eq!(run::<f64>(11), 0);
-        STATE.with(|s| assert_eq!(s.borrow().detail, EMPTY));
+        STATE.with(|s| assert_eq!(s.borrow().detail, Some(EMPTY)));
     }
 }
