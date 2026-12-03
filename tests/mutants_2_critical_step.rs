@@ -203,6 +203,12 @@ fn small_circular_energy_maximum_has_a_valid_bracket() {
 }
 
 fn fixture_result<T: Float>(table: &common::Table, row: &[String]) -> Option<T> {
+    if !matches!(
+        row[table.col("function")].as_str(),
+        "critical_depth" | "alternate_depth" | "standard_step_depth" | "max_discharge_at_energy"
+    ) {
+        return None;
+    }
     let a = common::args::<T>(table, row);
     let s = common::section::<T>(&row[table.col("variant")]);
     match row[table.col("function")].as_str() {
