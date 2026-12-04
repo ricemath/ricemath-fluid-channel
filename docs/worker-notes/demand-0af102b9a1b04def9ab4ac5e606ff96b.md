@@ -15,3 +15,6 @@ Strengthened replay error assertions to check the exact subclass for every C kin
 Normal replay without Test2 has no shutdown warnings. Testing Platypus load order to eliminate the Test2-only teardown issue; full gate has reached C/no_std checks.
 Final checks: direct Rust bit comparisons and exact error details pass, Perl source lint and POD are being checked, and the complete project gate remains active.
 Perl lint and all POD checks pass. Full gate passed the ARM no_std build and entered the Go checks; final Perl run verifies cleanup before global destruction.
+The first gate hit a sandbox cache permission error in staticcheck, unrelated to source. Rerunning with Go/linter caches directed to writable temporary directories; no gate configuration change.
+The cache-adjusted gate is running. The binding uses one function table, per-call detail records, fixed C layouts, and typed errors with optional-number validity handling.
+Verified the manifest has only the distribution files. Reviewing loader paths and exported call signatures while the complete gate rerun proceeds.
