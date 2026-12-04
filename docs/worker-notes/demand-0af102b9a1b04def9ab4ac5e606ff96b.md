@@ -5,3 +5,4 @@ Use only the authorized row paths and the explicit C-export/gate exceptions wher
 All required C exports and the POD gate fix already exist; use the gate's native Rust reference stream for bit comparisons without typed fixture values.
 The new tests failed on the base as required. First implementation passes scalar bit checks; fixed C fixed-string NUL trimming and now checking lint and formatting.
 Focused tests now exercise all 42 functions against Rust output plus C error status/field cases. Running the full gate and resolving strict Perl lint and size constraints.
+All focused Perl assertions pass. Tightened error handling and table/record layout to satisfy lint and the row line budget; full gate continues in parallel.

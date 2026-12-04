@@ -23,7 +23,9 @@ my %counts;
 # then two valid inputs per function and precision have exactly the Rust bits (f32 via pack f).
 my $results = $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $stream, '<', $results or croak "Cannot read $results: $OS_ERROR";
-while ( my $line = <$stream> ) {
+my @rows = <$stream>;
+close $stream or croak "Cannot close results: $OS_ERROR";
+for my $line (@rows) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
     next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
@@ -54,7 +56,7 @@ close $stream or croak "Cannot close results: $OS_ERROR";
 
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;
-my $pod = do { local $INPUT_RECORD_SEPARATOR; <$module> };
+my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module> };
 close $module or croak $OS_ERROR;
 my @expected;
 for my $base ( grep { $_ ne '-' } @names ) {
@@ -89,7 +91,8 @@ for my $case (
     )
 {
     my ( $name, $args, $field, $position ) = @{$case};
-    eval { Math::RiceMath::FluidChannel->can($name)->( @{$args} ) };
+    my $success = eval { Math::RiceMath::FluidChannel->can($name)->( @{$args} ); 1 };
+    ok( !$success, "$name fails" );
     my $error = $EVAL_ERROR;
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::InvalidInput'], "$name class" );
     is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->status ],
@@ -102,7 +105,8 @@ for my $case (
 # Given an explicit missing library, when resolved, then a typed error names both places.
 {
     local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = "$Bin/does-not-exist";
-    eval { Math::RiceMath::FluidChannel::FFI::library_path() };
+    my $success = eval { Math::RiceMath::FluidChannel::FFI::library_path(); 1 };
+    ok( !$success, "library resolution fails" );
     my $error = $EVAL_ERROR;
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::LibraryNotFound'], 'missing library' );
     like( "$error", qr/does-not-exist.*target\/release/xms, 'both paths' );

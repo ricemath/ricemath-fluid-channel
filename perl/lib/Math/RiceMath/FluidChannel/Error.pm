@@ -2,6 +2,7 @@ package Math::RiceMath::FluidChannel::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 my @classes
     = qw(UnknownError InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError);
@@ -10,7 +11,7 @@ my @kinds
 
 sub throw {
     my ( $class, %values ) = @_;
-    die bless \%values, $class;
+    croak bless \%values, $class;
 }
 
 sub from_detail {
