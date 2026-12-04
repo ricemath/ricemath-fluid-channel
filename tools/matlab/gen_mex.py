@@ -48,7 +48,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "% Output: real array, input broadcast shape; single inputs select f32.\n"
             "% Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.\n"
             + COPYRIGHT
-            + f"    [varargout{{1:max(1, nargout)}}] = ricemath_fluidchannel_call('{name}', {args});\nend\n"
+            + "    [varargout{1:max(1, nargout)}] = "
+            + f"ricemath_fluidchannel_call('{name}', {args});\nend\n"
         )
         for suffix, real in (("", "double"), ("_f32", "float")):
             table.append(
