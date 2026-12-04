@@ -118,7 +118,11 @@ def macro_shape(block: str, line: int) -> str:
     steps = "$steps: u32," if shape == "reach_steps" else ""
     expected = prefix + args + steps + "out: *mut $t,detail: *mut RmFluidchannelErrorDetail"
     if shape == "profile":
-        expected = prefix + "depth: $t,stations: *const $t,stations_len: u32,depths: *mut $t,depths_len: u32,detail: *mut RmFluidchannelErrorDetail"
+        expected = (
+            prefix
+            + "depth: $t,stations: *const $t,stations_len: u32,depths: *mut $t,"
+            "depths_len: u32,detail: *mut RmFluidchannelErrorDetail"
+        )
     if signature is None or re.sub(r"\s", "", signature[1]).rstrip(",") != re.sub(
         r"\s", "", expected
     ):
@@ -154,7 +158,14 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
             f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}" for a in args
         ]
         if shape == "profile":
-            params = [*params[:2], f"{scalar} depth", f"const {scalar} *stations", "uint32_t stations_len", f"{scalar} *depths", "uint32_t depths_len"]
+            params = [
+                *params[:2],
+                f"{scalar} depth",
+                f"const {scalar} *stations",
+                "uint32_t stations_len",
+                f"{scalar} *depths",
+                "uint32_t depths_len",
+            ]
         else:
             params.append(f"{scalar} *out")
         params.append("rm_fluidchannel_error_detail *detail")
