@@ -49,7 +49,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             + COPYRIGHT
             + f"    result = ricemath_fluidchannel_call('{name}', {args});\nend\n"
         )
-        for suffix, real in [("", "double"), ("_f32", "float")]:
+        for suffix, real in (("", "double"), ("_f32", "float")):
             table.append(
                 f"static int32_t call_{name}{suffix}(const mxArray **a, mwIndex i, "
                 "const mxArray *out, rm_fluidchannel_error_detail *detail) {\n"
@@ -94,7 +94,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
 def main() -> None:
     """Write outputs or compare all generated files, including stale files."""
     parser = argparse.ArgumentParser(description=__doc__)
-    for flag in ["check", "list", "list-skipped"]:
+    for flag in ("check", "list", "list-skipped"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
     files, names, skipped = generate()
