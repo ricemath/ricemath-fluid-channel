@@ -2,3 +2,4 @@ I will address the reported 433-line budget overrun by trimming the existing Per
 I will retain the public API, error behavior, documentation coverage, and test coverage.
 I will inspect the existing implementation and run focused Perl tests, then the project gate.
 Reused a caught-error test helper and trimmed code spacing. Initial focused run lacked the gate's PERL5LIB; rerunning with the declared dependency path before measuring the final reduction.
+The first reduced tests passed all 2,957 assertions. Replaced duplicate exception capture with Test2 dies and compacted POD signatures; correcting explicit callback syntax because Test2 is imported at runtime.
