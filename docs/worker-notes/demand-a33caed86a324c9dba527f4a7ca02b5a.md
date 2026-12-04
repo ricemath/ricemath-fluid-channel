@@ -3,3 +3,4 @@ Read repository rules and inspect each conflict before editing.
 Regenerate generated bindings from the resolved definitions where required.
 Run focused checks and the declared project gate; leave git metadata to the launcher.
 Resolved duplicate C exports using the base array-size checks; kept Python calls and tests, and aligned C documentation parameter names. Regenerating outputs next.
+C API focused tests passed (25 unit tests and 2 replay/thread tests); both generators pass their consistency checks and all conflict markers are gone. Started the full project gate.
