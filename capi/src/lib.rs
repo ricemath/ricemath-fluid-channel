@@ -924,4 +924,80 @@ mod tests {
         copy_text(&s, &mut d);
         assert_eq!(text(&d), s);
     } }
+                macro_rules! scalar {
+                    ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
+                        let expected: F = $core.unwrap();
+                        assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
+                        let mut out = F::from_f64(77.0);
+                        let mut detail = junk();
+                        // SAFETY: all arguments refer to disjoint live storage.
+                        let code = unsafe { $error(&raw mut out, &raw mut detail) };
+                        assert_eq!((code, detail.code, text(&detail.field), out.to_bits()),
+                            (257, 257, $field.into(), F::from_f64(77.0).to_bits()));
+                        // SAFETY: null output is rejected before use.
+                        assert_eq!(unsafe { $f($($a,)+ core::ptr::null_mut(), &raw mut detail) }, $null);
+                    }};
+                }
+    macro_rules! added_suite {
+        ($name:ident, $t:ty, $class:ident, $profile:ident, $man:ident, $chezy:ident, $shear:ident, $trap:ident, $head:ident, $notch:ident) => {
+            mod $name {
+                use super::*;
+                type F = $t;
+                #[test]
+                fn added_scalar_bits_errors_and_nulls() {
+                    let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                    let bad = RmFluidchannelSection { width: 0.0, ..s };
+                    let core = section_of(&s).unwrap();
+                    scalar!($man, uniform::manning_roughness(core, 1.0, 1.0, 0.001, 1.0), 1541,
+                        |o, d| $man(&bad, 1.0, 1.0, 0.001, 1.0, o, d), "width"; &s, 1.0, 1.0, 0.001, 1.0);
+                    scalar!($chezy, uniform::chezy_coefficient(core, 1.0, 1.0, 0.001), 1285,
+                        |o, d| $chezy(&bad, 1.0, 1.0, 0.001, o, d), "width"; &s, 1.0, 1.0, 0.001);
+                    scalar!($shear, uniform::mean_boundary_shear_stress(core, 1.0, 0.001, 1000.0, 9.80665), 1541,
+                        |o, d| $shear(&bad, 1.0, 0.001, 1000.0, 9.80665, o, d), "width"; &s, 1.0, 0.001, 1000.0, 9.80665);
+                    scalar!($trap, weir::trapezoidal_weir_discharge(2.0, 0.25, 0.3, 0.62, 9.80665), 1541,
+                        |o, d| $trap(0.0, 0.25, 0.3, 0.62, 9.80665, o, d), "width"; 2.0, 0.25, 0.3, 0.62, 9.80665);
+                    scalar!($head, weir::trapezoidal_weir_head(2.0, 0.25, 0.3, 0.62, 9.80665), 1541,
+                        |o, d| $head(0.0, 0.25, 0.3, 0.62, 9.80665, o, d), "width"; 2.0, 0.25, 0.3, 0.62, 9.80665);
+                    scalar!($notch, weir::v_notch_weir_head(1.5, 0.3, 0.62, 9.80665), 1285,
+                        |o, d| $notch(0.0, 0.3, 0.62, 9.80665, o, d), "angle"; 1.5, 0.3, 0.62, 9.80665);
+                }
+                #[test]
+                fn added_profiles_bits_errors_and_nulls() {
+                    let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                    let r = RmFluidchannelReach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.80665 };
+                    let mut detail = junk();
+                    let mut class = 77;
+                    for (depth, expected) in [(1.0, gvf::Profile::H2), (0.1, gvf::Profile::H3)] {
+                        assert_eq!(gvf::profile_class(section_of(&s).unwrap(), depth, r.discharge, r.n, 0.0, r.k, r.g).unwrap(), expected);
+                        // SAFETY: disjoint live locals.
+                        assert_eq!(unsafe { $class(&s, depth, r.discharge, r.n, 0.0, r.k, r.g, &raw mut class, &raw mut detail) }, 0);
+                        assert_eq!(class, if expected == gvf::Profile::H2 { 9 } else { 10 });
+                    }
+                    class = 77;
+                    // SAFETY: disjoint live locals; bad depth is validated by core.
+                    assert_eq!(unsafe { $class(&s, 0.0, r.discharge, r.n, r.slope, r.k, r.g, &raw mut class, &raw mut detail) }, 513);
+                    assert_eq!((class, detail.code, text(&detail.field)), (77, 513, "depth".into()));
+                    // SAFETY: null output is rejected before use.
+                    assert_eq!(unsafe { $class(&s, 1.0, r.discharge, r.n, r.slope, r.k, r.g, core::ptr::null_mut(), &raw mut detail) }, 2053);
+                    let stations: [F; 2] = [10.0, 20.0];
+                    let mut depths = [77.0; 2];
+                    let mut expected = depths;
+                    let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
+                    step::standard_step_profile(section_of(&s).unwrap(), reach, 1.0, &stations, &mut expected).unwrap();
+                    // SAFETY: disjoint live buffers of the stated lengths.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 2, 2, depths.as_mut_ptr(), &raw mut detail) }, 0);
+                    assert_eq!(depths.map(F::to_bits), expected.map(F::to_bits));
+                    depths = [77.0; 2];
+                    // SAFETY: live buffers; an empty input is rejected by core.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 0, 2, depths.as_mut_ptr(), &raw mut detail) }, 1025);
+                    assert_eq!((depths, detail.code, text(&detail.field)), ([77.0; 2], 1025, "stations".into()));
+                    // SAFETY: null output is rejected before use.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 2, 2, core::ptr::null_mut(), &raw mut detail) }, 1797);
+                }
+            }
+        };
+    }
+    added_suite! { added_double, f64, rm_fluidchannel_profile_class, rm_fluidchannel_standard_step_profile, rm_fluidchannel_manning_roughness, rm_fluidchannel_chezy_coefficient, rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_v_notch_weir_head }
+    added_suite! { added_single, f32, rm_fluidchannel_profile_class_f32, rm_fluidchannel_standard_step_profile_f32, rm_fluidchannel_manning_roughness_f32, rm_fluidchannel_chezy_coefficient_f32, rm_fluidchannel_mean_boundary_shear_stress_f32, rm_fluidchannel_trapezoidal_weir_discharge_f32, rm_fluidchannel_trapezoidal_weir_head_f32, rm_fluidchannel_v_notch_weir_head_f32 }
+
 }
