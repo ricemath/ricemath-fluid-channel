@@ -33,12 +33,10 @@ my @functions = (
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.
     for my $row (@functions) {
         my ( $base, @args ) = @{$row};
-        my $cname = "rm_fluidchannel_$base";
         for my $suffix ( q{}, '_f32' ) {
-            my $name = $base . $suffix;
-            push @EXPORT_OK, $name;
+            push @EXPORT_OK, my $name = $base . $suffix;
             *{ __PACKAGE__ . "::$name" }
-                = Math::RiceMath::FluidChannel::FFI::make_function( $cname . $suffix,
+                = Math::RiceMath::FluidChannel::FFI::make_function( "rm_fluidchannel_$base$suffix",
                 \@args, $suffix );
         }
     }

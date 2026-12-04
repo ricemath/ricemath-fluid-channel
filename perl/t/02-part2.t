@@ -40,11 +40,8 @@ for my $line (@rows) {
     my $error = $EVAL_ERROR;
 
     if ($status) {
-        isa_ok(
-            $error,
-            ["Math::RiceMath::FluidChannel::Error::$classes[$status & 255]"],
-            "$name $label error"
-        );
+        my $class = "Math::RiceMath::FluidChannel::Error::$classes[$status & 255]";
+        isa_ok( $error, [$class], "$name $label error" );
         is( $error->status, $status,                      'C status' );
         is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
         next;
