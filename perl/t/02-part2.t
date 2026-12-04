@@ -109,9 +109,13 @@ for my $case (
 }
 
 # Given malformed calls, when invoked, then argument checks stop before the C boundary.
-for my $args ( [], [ undef, 1 ], [ {}, 1, 2 ] ) {
-    my $success = eval { Math::RiceMath::FluidChannel->can('flow_area')->( @{$args} ); 1 };
-    ok( !$success, 'invalid argument list rejected' );
+sub check_malformed_calls {
+    for my $args ( [], [ undef, 1 ], [ {}, 1, 2 ] ) {
+        my $success = eval { Math::RiceMath::FluidChannel->can('flow_area')->( @{$args} ); 1 };
+        ok( !$success, 'invalid argument list rejected' );
+    }
+    return;
 }
+check_malformed_calls();
 done_testing();
 1;
