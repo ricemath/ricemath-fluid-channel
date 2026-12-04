@@ -51,16 +51,6 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         coerce_failure = 1; answer = call(&input, 1); check(answer->xltype == xltypeErr && answer->val.err == xlerrValue, "coerce failure"); coerce_failure = 0; \
     } \
 } while (0)
-#define TEST_CULVERT(fn, shape, ...) do { \
-    XLOPER12 *(*call)(XLOPER12 *, double, double, double shape) = NULL; FARPROC address = GetProcAddress(module, "xll_" #fn); \
-    memcpy(&call, &address, sizeof(call)); check(call != NULL, "export " #fn); \
-    if (call != NULL) { \
-        check(rm_fluidchannel_##fn(&culvert, 2, 1, 9.81, __VA_ARGS__ &expected, NULL) == 0, "C success"); \
-        XLOPER12 *answer = call(&input, 2, 1, 9.81 __VA_ARGS__); \
-        check(answer->xltype == xltypeNum && memcmp(&answer->val.num, &expected, sizeof(expected)) == 0, "bits " #fn); \
-        answer = call(&input, 2, 1, -1 __VA_ARGS__); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "invalid " #fn); \
-    } \
-} while (0)
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     HMODULE module = LoadLibraryA(argv[1]); check(module != NULL, "LoadLibrary");
