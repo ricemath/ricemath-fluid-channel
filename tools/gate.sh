@@ -271,12 +271,14 @@ fi
 
 step "Perl: tests under prove"
 perl_deps=1
-for module in FFI::Platypus=2.00 Test2::V0; do
-  if ! perl -M"$module" -e1 2>/dev/null; then
-    echo "SKIPPED: $module is not installed; Perl tests"
-    perl_deps=0
-  fi
-done
+if ! perl -MFFI::Platypus -e 'FFI::Platypus->VERSION("2.00")' 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+  perl_deps=0
+fi
+if ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+  perl_deps=0
+fi
 if [ "$perl_deps" -eq 1 ]; then
   cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
   mkdir -p target/perl
