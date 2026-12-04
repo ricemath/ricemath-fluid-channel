@@ -1,22 +1,46 @@
-from ._functions import (
-    Barrel as Barrel,
-)
-from ._functions import (
-    Culvert as Culvert,
-)
-from ._functions import (
-    Reach as Reach,
-)
-from ._functions import (
-    Section as Section,
-)
-from ._functions import (
-    SectionKind as SectionKind,
-)
+from dataclasses import dataclass
+from enum import IntEnum
+
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
+__all__ = ["__version__"]
+
+@dataclass(frozen=True)
+class Section:
+    width: float = 0.0
+    bottom_width: float = 0.0
+    side_slope: float = 0.0
+    diameter: float = 0.0
+    kind: int = 0
+
+@dataclass(frozen=True)
+class Reach:
+    discharge: float = 0.0
+    n: float = 0.0
+    slope: float = 0.0
+    k: float = 0.0
+    g: float = 0.0
+
+@dataclass(frozen=True)
+class Culvert:
+    diameter: float = 0.0
+    span: float = 0.0
+    rise: float = 0.0
+    length: float = 0.0
+    n: float = 0.0
+    entrance_loss: float = 0.0
+    barrel: int = 0
+
+class SectionKind(IntEnum):
+    RECTANGULAR = 0
+    TRAPEZOIDAL = 1
+    TRIANGULAR = 2
+    CIRCULAR = 3
+
+class Barrel(IntEnum):
+    CIRCULAR = 0
+    BOX = 1
 
 def normal_depth(section: Section, discharge: float, n: float, slope: float, k: float) -> float: ...
 def chezy_normal_depth(section: Section, discharge: float, c: float, slope: float) -> float: ...

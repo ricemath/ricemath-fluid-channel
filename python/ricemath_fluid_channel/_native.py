@@ -48,14 +48,17 @@ STRUCTS = {
 class Detail(ct.Structure):
     """Caller-owned error detail, with the exact C header layout."""
 
-    _fields_ = [
-        (ct.c_int32, "code"),
-        (ct.c_uint32, "set"),
-        (ct.c_uint64, "expected found index"),
-        (ct.c_double, "expected_value found_value"),
-        (ct.c_char * 32, "field"),
-        (ct.c_char * 128, "reason"),
-    ]
+    _fields_ = structure(
+        "Fields",
+        [
+            (ct.c_int32, "code"),
+            (ct.c_uint32, "set"),
+            (ct.c_uint64, "expected found index"),
+            (ct.c_double, "expected_value found_value"),
+            (ct.c_char * 32, "field"),
+            (ct.c_char * 128, "reason"),
+        ],
+    )._fields_
 
 
 EXPORTS = {

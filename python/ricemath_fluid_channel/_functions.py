@@ -2,7 +2,7 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
@@ -10,76 +10,35 @@ from ._errors import check
 from ._native import EXPORTS, LAYOUTS, LIB, STRUCTS, Detail
 
 
-@dataclass(frozen=True)
-class Section:
-    width: float = 0.0
-    bottom_width: float = 0.0
-    side_slope: float = 0.0
-    diameter: float = 0.0
-    kind: int = 0
-
-
-@dataclass(frozen=True)
-class Reach:
-    discharge: float = 0.0
-    n: float = 0.0
-    slope: float = 0.0
-    k: float = 0.0
-    g: float = 0.0
-
-
-@dataclass(frozen=True)
-class Culvert:
-    diameter: float = 0.0
-    span: float = 0.0
-    rise: float = 0.0
-    length: float = 0.0
-    n: float = 0.0
-    entrance_loss: float = 0.0
-    barrel: int = 0
-
-
-class SectionKind(IntEnum):
-    RECTANGULAR = 0
-    TRAPEZOIDAL = 1
-    TRIANGULAR = 2
-    CIRCULAR = 3
-
-
-class Barrel(IntEnum):
-    CIRCULAR = 0
-    BOX = 1
-
-
+SectionKind = IntEnum("SectionKind", "RECTANGULAR TRAPEZOIDAL TRIANGULAR CIRCULAR", start=0)
+Barrel = IntEnum("Barrel", "CIRCULAR BOX", start=0)
+Section, Reach, Culvert = (
+    make_dataclass(
+        name.title(),
+        [(field, float, 0.0) for field in floats.split()]
+        + [(field, int, 0) for field in integers.split()],
+        frozen=True,
+    )
+    for name, (floats, integers) in LAYOUTS.items()
+)
+# The public subset contains geometry, critical flow, energy, jump, normal and culvert.
 FUNCTIONS = {
     name: args
     for name, args in EXPORTS.items()
-    if name
-    not in [
-        "manning_discharge",
-        "chezy_discharge",
-        "critical_slope",
-        "friction_slope",
-        "gvf_slope",
-        "standard_step_depth",
-        "direct_step_length",
-        "rectangular_weir_discharge",
-        "v_notch_weir_discharge",
-        "broad_crested_weir_discharge",
-        "rectangular_weir_head",
-    ]
+    if args.split()[0] in LAYOUTS
+    and not any(
+        word in name
+        for word in ("manning_", "chezy_discharge", "critical_slope", "friction_", "gvf_", "step_")
+    )
 }
 
 
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     """Bind Python arguments before making one call with fresh local outputs."""
+    types = {"section": Section, "culvert": Culvert}
     signature = Signature(
         [
-            Parameter(
-                arg,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Section if arg == "section" else Culvert if arg == "culvert" else float,
-            )
+            Parameter(arg, Parameter.POSITIONAL_OR_KEYWORD, annotation=types.get(arg, float))
             for arg in parameters.split()
         ],
         return_annotation=float,
