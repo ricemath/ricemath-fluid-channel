@@ -1,7 +1,7 @@
 # C library
 
 `capi/` is a thin layer over the Rust crate, with no formula of its own.
-It exposes the 32 functions below in f64 and f32; each successful result has the
+It exposes the 40 functions below in f64 and f32; each successful result has the
 bits of the corresponding Rust result. The library is not published.
 
 ## Build and link
@@ -249,3 +249,21 @@ culvert_full_flow_loss: 0.318029201959759
 flow_area_f32: 3.5
 standard_step_depth error: code=1026 kind=2 out_of_range position=3 field=dx
 ```
+
+## Additional profile, uniform and weir calls
+
+`profile_class(section, depth, discharge, n, slope, k, g, out, detail)` writes
+one scalar code: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3 are 0 through 11.
+`standard_step_profile(section, reach, depth, stations, stations_len, depths,
+depths_len, detail)` uses caller arrays and uint32 lengths. Both pointers must be
+nonnull even for empty arrays, aligned, disjoint and valid for their lengths;
+lengths must also fit the platform slice size limit. Depths may contain a completed
+prefix on error; detail is written once, as for scalar calls.
+
+The remaining new calls use scalar outputs and the usual `out, detail` suffix:
+`manning_roughness(section, depth, discharge, slope, k)`,
+`chezy_coefficient(section, depth, discharge, slope)`,
+`mean_boundary_shear_stress(section, depth, slope, density, g)`,
+`trapezoidal_weir_discharge(width, side_slope, head, cd, g)`,
+`trapezoidal_weir_head(width, side_slope, discharge, cd, g)`, and
+`v_notch_weir_head(angle, discharge, cd, g)`. All have `_f32` twins.
