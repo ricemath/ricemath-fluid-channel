@@ -107,5 +107,6 @@ for my $case (
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::LibraryNotFound'], 'missing library' );
     like( "$error", qr/does-not-exist.*target\/release/xms, 'both paths' );
 }
+$EVAL_ERROR = q{};
 done_testing();
 1;

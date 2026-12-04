@@ -9,6 +9,7 @@ use FFI::Platypus::Record               ();
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
+END { undef $ffi; }
 
 sub library_path {
     my $root = __FILE__;
