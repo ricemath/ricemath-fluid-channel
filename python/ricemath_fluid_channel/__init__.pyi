@@ -4,6 +4,7 @@ from enum import IntEnum
 
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
+__all__: list[str]
 __version__: str
 
 @dataclass(frozen=True)
