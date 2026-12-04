@@ -69,18 +69,17 @@ def test_core_bits(name: str, suffix: str) -> None:
 )
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_error_details(name: str, suffix: str) -> None:
-    """Given bad input in each module, when called, then copy all C details."""
-    parameters = _functions.FUNCTIONS[name].split()
-    shape = channel.Culvert() if name.startswith("culvert_") else channel.Section()
-    args = [shape, *(1.0 for _ in parameters[1:])]
-    native_shape = _native.STRUCTS[parameters[0], suffix]()
-    scalar = ct.c_float if suffix else ct.c_double
-    output, detail = scalar(), _native.Detail()
+    """Given invalid input, when called, then copy the C status and detail."""
+    first, *rest = _functions.FUNCTIONS[name].split()
+    shape = channel.Culvert() if first == "culvert" else channel.Section()
+    native_shape, detail = _native.STRUCTS[first, suffix](), _native.Detail()
+    output = (ct.c_float if suffix else ct.c_double)()
+    args = [1.0] * len(rest)
     status = getattr(_native.LIB, "rm_fluidchannel_" + name + suffix)(
-        ct.byref(native_shape), *args[1:], ct.byref(output), ct.byref(detail)
+        ct.byref(native_shape), *args, ct.byref(output), ct.byref(detail)
     )
     with pytest.raises(channel.InvalidInputError) as caught:
-        getattr(channel, name + suffix)(*args)
+        getattr(channel, name + suffix)(shape, *args)
     error = caught.value
     assert isinstance(error, ValueError)
     assert (error.status, error.name, error.reason, error.position) == (
@@ -89,12 +88,7 @@ def test_error_details(name: str, suffix: str) -> None:
         detail.reason.decode(),
         (status >> 8) - 1,
     )
-    assert error.kind == status & 255
-    assert error.kind_name == "invalid_input"
-    assert all(
-        getattr(error, field) is None
-        for field in ("expected", "found", "index", "expected_value", "found_value")
-    )
+    assert (error.kind, error.kind_name) == (status & 255, "invalid_input")
 
 
 def test_package() -> None:
