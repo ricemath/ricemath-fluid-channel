@@ -38,9 +38,11 @@ static int unpack(XLOPER12 *input, double *fields, int32_t length, int32_t max_k
 #define CALL_HEAD(fn) rm_fluidchannel_##fn(&culvert, discharge, k, g, outlet_depth, slope, &value, NULL)
 #define RECORD_SECTION \
     double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3); \
+    if (code != 0) { return finish(code, 0); } \
     rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]};
 #define RECORD_LOSS \
     double fields[7] = {0}; int32_t code = unpack(input, fields, 7, 1); \
+    if (code != 0) { return finish(code, 0); } \
     rm_fluidchannel_culvert culvert = {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], (int32_t)fields[6]};
 #define RECORD_HEAD RECORD_LOSS
 #define UDF(fn, id, shape, help) \
@@ -61,7 +63,7 @@ static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
 }
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     const char *strings[] = {function, type, name, "", "1", "ricemath fluidchannel", "", "", help};
-    XLOPER12 values[9] = {{0}}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
+    XLOPER12 values[9] = {0}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
     values[4].xltype = xltypeNum; values[4].val.num = 1;
     XLOPER12 registered = {0};

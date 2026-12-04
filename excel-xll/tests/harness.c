@@ -41,8 +41,8 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     return 1;
 }
 #define TEST_SECTION(fn) do { \
-    XLOPER12 *(*call)(XLOPER12 *, double) = NULL; FARPROC address = GetProcAddress(module, "xll_" #fn); \
-    memcpy(&call, &address, sizeof(call)); check(call != NULL, "export " #fn); \
+    XLOPER12 *(*call)(XLOPER12 *, double) = NULL; FARPROC udf_address = GetProcAddress(module, "xll_" #fn); \
+    memcpy(&call, &udf_address, sizeof(call)); check(call != NULL, "export " #fn); \
     if (call != NULL) { \
         check(rm_fluidchannel_##fn(&section, 1, &expected, NULL) == 0, "C success"); \
         XLOPER12 *answer = call(&input, 1); check(answer->xltype == xltypeNum && memcmp(&answer->val.num, &expected, sizeof(expected)) == 0, "bits " #fn); \
@@ -53,14 +53,16 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
 } while (0)
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]); check(module != NULL, "LoadLibrary");
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path); check(module != NULL, "LoadLibrary");
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy(&open_addin, &address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1, "registered once"); }
     rm_fluidchannel_section section = {.width = 3, .kind = 0};
     rm_fluidchannel_culvert culvert = {.diameter = 2, .length = 20, .n = .013, .entrance_loss = .5, .barrel = 0};
-    XLOPER12 cells[7] = {{0}}; XLOPER12 input = {.xltype = xltypeMulti};
+    XLOPER12 cells[7] = {0}; XLOPER12 input = {.xltype = xltypeMulti};
     input.val.array.lparray = cells; input.val.array.rows = 1; input.val.array.columns = 5;
     for (size_t i = 0; i < 7; ++i) { cells[i].xltype = xltypeNum; }
     cells[0].val.num = 3; double expected = 0;
