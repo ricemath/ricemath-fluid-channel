@@ -74,10 +74,20 @@ static const Entry *find_entry(const char *command) {
     }
     return NULL;
 }
+static mxArray *error_detail(int32_t code, const rm_fluidchannel_error_detail *detail) {
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *fault = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(fault, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(fault, 0, "kind_name", mxCreateString(rm_fluidchannel_error_kind_name(code)));
+    mxSetField(fault, 0, "field", mxCreateString(detail->field));
+    mxSetField(fault, 0, "reason", mxCreateString(detail->reason));
+    return fault;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid("Expected command name"); }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (strcmp(command, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_fluidchannel_version()); return;
     }
@@ -100,9 +110,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         rm_fluidchannel_error_detail detail = {0};
         const int32_t code = call(prhs + 1, i, plhs[0], &detail);
         if (code != 0) {
-            char identifier[128];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidchannel:%s", rm_fluidchannel_error_kind_name(code));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            mxDestroyArray(plhs[0]);
+            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            if (nlhs > 1) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = error_detail(code, &detail);
+            }
+            return;
         }
     }
 }
