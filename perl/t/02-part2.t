@@ -107,5 +107,11 @@ for my $case (
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::LibraryNotFound'], 'missing library' );
     like( "$error", qr/does-not-exist.*target\/release/xms, 'both paths' );
 }
+
+# Given malformed calls, when invoked, then argument checks stop before the C boundary.
+for my $args ( [], [ undef, 1 ], [ {}, 1, 2 ] ) {
+    my $success = eval { Math::RiceMath::FluidChannel->can('flow_area')->( @{$args} ); 1 };
+    ok( !$success, 'invalid argument list rejected' );
+}
 done_testing();
 1;
