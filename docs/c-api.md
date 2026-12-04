@@ -1,7 +1,7 @@
 # C library
 
 `capi/` is a thin layer over the Rust crate, with no formula of its own.
-It exposes the 32 functions below in f64 and f32; each successful result has the
+It exposes the 40 functions below in f64 and f32; each successful result has the
 bits of the corresponding Rust result. The library is not published.
 
 ## Build and link
@@ -97,6 +97,13 @@ The culvert functions assume a full barrel and outlet control.
 at maximum uniform discharge in a circular section. The normal-depth functions
 return the smaller root when a circular section has two roots.
 
+Profile class returns a scalar integer value 0..11 in this order:
+M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3.
+Standard-step profile takes nonnull stations and depths pointers and their separate
+`uint32_t` counts. Arrays must be aligned, valid for their counts and nonoverlapping;
+counts must fit a Rust slice. Empty stations and unequal counts are core errors.
+On a step error the depths already computed remain written; the rest are unchanged.
+
 ## Functions
 
 Each row gives the suffix after `rm_fluidchannel_` and the C arguments in order.
@@ -108,6 +115,14 @@ Every function below returns an `int32_t` result code.
 
 | Rust module | Function suffix | C arguments | Successful `*out` |
 |---|---|---|---|
+| `gvf` | `profile_class` | `section, depth, discharge, n, slope, k, g, out, detail` | Profile class 0..11 |
+| `step` | `standard_step_profile` | `section, reach, depth, stations, station_count, depths, depth_count, detail` | Writes depths array |
+| `uniform` | `manning_roughness` | `section, depth, discharge, slope, k, out, detail` | Manning roughness |
+| `uniform` | `chezy_coefficient` | `section, depth, discharge, slope, out, detail` | Chezy coefficient |
+| `uniform` | `mean_boundary_shear_stress` | `section, depth, slope, density, g, out, detail` | Mean boundary shear stress |
+| `weir` | `trapezoidal_weir_discharge` | `width, side_slope, head, cd, g, out, detail` | Discharge |
+| `weir` | `trapezoidal_weir_head` | `width, side_slope, discharge, cd, g, out, detail` | Head |
+| `weir` | `v_notch_weir_head` | `angle, discharge, cd, g, out, detail` | Head |
 | `section` | `flow_area` | `section, depth, out, detail` | Wetted area (length squared) |
 | `section` | `wetted_perimeter` | `section, depth, out, detail` | Wetted perimeter (length) |
 | `section` | `top_width` | `section, depth, out, detail` | Free-surface width (length) |
