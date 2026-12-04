@@ -1,6 +1,6 @@
 function varargout = top_width(section, depth)
 % TOP_WIDTH Top width in length units.
-% Usage: [result, err] = ricemath.fluidchannel.top_width(section, depth)
+% Usage: result = ricemath.fluidchannel.top_width(section, depth)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
 % Inputs: section, depth; section/reach/culvert are structs with C field names.
 % Output: real array, input broadcast shape; single inputs select f32.

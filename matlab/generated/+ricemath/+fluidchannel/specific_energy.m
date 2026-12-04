@@ -1,6 +1,6 @@
 function varargout = specific_energy(section, depth, discharge, g)
 % SPECIFIC_ENERGY Specific energy in length units.
-% Usage: [result, err] = ricemath.fluidchannel.specific_energy(section, depth, discharge, g)
+% Usage: result = ricemath.fluidchannel.specific_energy(section, depth, discharge, g)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
 % Inputs: section, depth, discharge, g; section/reach/culvert are structs with C field names.
 % Output: real array, input broadcast shape; single inputs select f32.

@@ -42,7 +42,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         args = ", ".join(n for _, n in inputs)
         files[f"+ricemath/+fluidchannel/{name}.m"] = (
             f"function varargout = {name}({args})\n% {name.upper()} {help_text}\n"
-            f"% Usage: [result, err] = ricemath.fluidchannel.{name}({args})\n"
+            f"% Usage: result = ricemath.fluidchannel.{name}({args})\n"
             "% Inputs use consistent length/time units; angles are radians; k is the unit factor.\n"
             f"% Inputs: {args}; section/reach/culvert are structs with C field names.\n"
             "% Output: real array, input broadcast shape; single inputs select f32.\n"
