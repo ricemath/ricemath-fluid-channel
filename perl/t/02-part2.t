@@ -123,11 +123,12 @@ check_malformed_calls();
 
 # Given a caught error, when a later call succeeds, then its detail remains unchanged.
 my $saved;
-eval { Math::RiceMath::FluidChannel::flow_area( { width => -1 }, 1 ) };
+my $success = eval { Math::RiceMath::FluidChannel::flow_area( { width => -1 }, 1 ); 1 };
+ok( !$success, 'invalid width fails' );
 $saved = $EVAL_ERROR;
 Math::RiceMath::FluidChannel::flow_area( { width => 3 }, 1 );
-is( [ $saved->field, $saved->reason,           $saved->position ],
-    [ 'width',       'must be greater than 0', 0 ],
+is( [ $saved->field, $saved->reason,       $saved->position ],
+    [ 'width',       'must be at least 0', 0 ],
     'earlier detail survives success'
 );
 
@@ -143,7 +144,8 @@ my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new(
     field          => 'test',
     reason         => 'detail'
 );
-eval { Math::RiceMath::FluidChannel::Error->from_detail($detail) };
+$success = eval { Math::RiceMath::FluidChannel::Error->from_detail($detail); 1 };
+ok( !$success, 'nonzero detail throws' );
 my $number_error = $EVAL_ERROR;
 isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
 is( [ map { $number_error->$_ } qw(expected found index expected_value found_value position) ],
