@@ -79,18 +79,18 @@ def test_package(tmp_path: Path) -> None:
     stub = (ROOT / "python/ricemath_fluid_channel/__init__.pyi").read_text()
     tree = ast.parse(stub)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            for target in node.targets:
+                definitions[target.id] = definitions[node.value.id]
     for name in vars(channel)["__all__"]:
         assert name in stub
-        definition = definitions.get(name.removesuffix("_f32"))
+        definition = definitions.get(name)
         if definition:
             assert list(inspect.signature(getattr(channel, name)).parameters) == [
                 arg.arg for arg in definition.args.args
             ]
-    assert channel.__version__ == next(
-        line.split('"')[1]
-        for line in (ROOT / "Cargo.toml").read_text().splitlines()
-        if line.startswith("version =")
-    )
+    assert f'version = "{channel.__version__}"' in (ROOT / "Cargo.toml").read_text()
     assert ct.sizeof(_native.Detail) == 208
 
     missing = str(tmp_path / "missing.so")
@@ -102,6 +102,5 @@ def test_package(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert "target/release" in result.stderr
+    for message in ("LibraryNotFoundError", missing, "target/release"):
+        assert message in result.stderr

@@ -8,8 +8,7 @@ class FluidChannelError(Exception):
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy every detail before returning control to the caller."""
-        self.status = status
-        self.kind = LIB.rm_fluidchannel_error_kind(status)
+        self.status, self.kind = status, LIB.rm_fluidchannel_error_kind(status)
         self.kind_name = LIB.rm_fluidchannel_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
