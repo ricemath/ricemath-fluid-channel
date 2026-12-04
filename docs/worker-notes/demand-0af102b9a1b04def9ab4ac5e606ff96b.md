@@ -12,3 +12,5 @@ Kept the implementation within the row size budget by reducing duplicate layout 
 The full gate has passed the ordinary Rust tests and is now checking no_std mode. Continuing final binding validation while that CPU-limited build completes.
 Fixed a test syntax typo introduced while compacting the module error cases, removed the formatter diagnostic file, and reran the focused tests and lint.
 Strengthened replay error assertions to check the exact subclass for every C kind, and module cases now check exact C reason strings.
+Normal replay without Test2 has no shutdown warnings. Testing Platypus load order to eliminate the Test2-only teardown issue; full gate has reached C/no_std checks.
+Final checks: direct Rust bit comparisons and exact error details pass, Perl source lint and POD are being checked, and the complete project gate remains active.

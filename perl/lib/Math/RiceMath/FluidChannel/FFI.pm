@@ -4,6 +4,8 @@ use strict;
 use warnings;
 use Carp                                qw(croak);
 use File::Basename                      qw(dirname);
+use FFI::Platypus                       ();
+use FFI::Platypus::Record               ();
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
@@ -25,8 +27,6 @@ sub library_path {
 sub instance {
     return $ffi if $ffi;
     my $path = library_path();
-    require FFI::Platypus;
-    require FFI::Platypus::Record;
     for my $class (qw(Section64 Section32 Culvert64 Culvert32 Detail)) {
         ( __PACKAGE__ . "::$class" )->_layout();
     }
