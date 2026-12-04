@@ -6,6 +6,12 @@ from ._native import LIB, Detail
 class FluidChannelError(Exception):
     """Expose the full status, argument position and caller-owned detail."""
 
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy every detail before returning control to the caller."""
         self.status, self.kind = status, LIB.rm_fluidchannel_error_kind(status)
