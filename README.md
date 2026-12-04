@@ -131,6 +131,11 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `fluidchannel`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The module `wasm/` and its JavaScript wrapper `wasm/js/` call the same functions from JavaScript with the bits of the Rust result.
+It is not published. Build, use and rules are in [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these citations; [PROVENANCE.md](PROVENANCE.md) records their permitted use:

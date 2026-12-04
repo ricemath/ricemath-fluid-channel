@@ -238,5 +238,11 @@ The gate runs the example and compares its output with this block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version 0.1.0
+flowArea 3
+manningDischarge 5.1913311860268045
+criticalDepth 0.46713635126797376
+rectangularWeirDischarge 0.24563270140598137
+froudeNumber (f32) 0.3192754089832306
+error 257 invalid_input width must be greater than 0
 ```
