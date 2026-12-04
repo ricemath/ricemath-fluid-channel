@@ -54,7 +54,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         for suffix, real in [("", "double"), ("_f32", "float")]:
             table.append(
                 f"static int32_t call_{name}{suffix}(const mxArray **a, mwIndex i, "
-                "mxArray *out, rm_fluidchannel_error_detail *detail) {\n"
+                "const mxArray *out, rm_fluidchannel_error_detail *detail) {\n"
             )
             call = []
             for index, (ctype, arg) in enumerate(inputs):
