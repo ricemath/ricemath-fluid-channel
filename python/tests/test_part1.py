@@ -98,9 +98,10 @@ def test_package() -> None:
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in channel.__all__:
         assert name in stub
-        if name in definitions:
+        definition = definitions.get(name.removesuffix("_f32"))
+        if definition:
             assert list(inspect.signature(getattr(channel, name)).parameters) == [
-                arg.arg for arg in definitions[name].args.args
+                arg.arg for arg in definition.args.args
             ]
     assert channel.__version__ == next(
         line.split('"')[1]
