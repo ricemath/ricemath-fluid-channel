@@ -9,6 +9,7 @@ use FFI::Platypus::Record               ();
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
+END { undef $ffi; }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
