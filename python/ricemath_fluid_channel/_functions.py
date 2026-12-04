@@ -11,15 +11,16 @@ from ._native import EXPORTS, LAYOUTS, LIB, STRUCTS, Detail
 
 SectionKind = IntEnum("SectionKind", "RECTANGULAR TRAPEZOIDAL TRIANGULAR CIRCULAR", start=0)
 Barrel = IntEnum("Barrel", "CIRCULAR BOX", start=0)
-Section, Reach, Culvert = (
-    make_dataclass(
+TYPES = {
+    name: make_dataclass(
         name.title(),
-        [(field, float, 0.0) for field in floats.split()]
-        + [(field, int, 0) for field in integers.split()],
+        [(field, float if kind is ct.c_double else int, 0) for field, kind in structure._fields_],
         frozen=True,
     )
-    for name, (floats, integers) in LAYOUTS.items()
-)
+    for (name, suffix), structure in STRUCTS.items()
+    if not suffix
+}
+Section, Reach, Culvert = (TYPES[name] for name in ("section", "reach", "culvert"))
 # The public subset contains geometry, critical flow, energy, jump, normal and culvert.
 FUNCTIONS = {
     name: args
@@ -34,10 +35,9 @@ FUNCTIONS = {
 
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     """Bind Python arguments before making one call with fresh local outputs."""
-    types = {"section": Section, "culvert": Culvert}
     signature = Signature(
         [
-            Parameter(arg, Parameter.POSITIONAL_OR_KEYWORD, annotation=types.get(arg, float))
+            Parameter(arg, Parameter.POSITIONAL_OR_KEYWORD, annotation=TYPES.get(arg, float))
             for arg in parameters.split()
         ],
         return_annotation=float,
@@ -51,12 +51,8 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
             for arg, value in bound.arguments.items()
         ]
         output, detail = scalar(), Detail()
-        check(
-            getattr(LIB, "rm_fluidchannel_" + name + suffix)(
-                *inputs, ct.byref(output), ct.byref(detail)
-            ),
-            detail,
-        )
+        native = getattr(LIB, "rm_fluidchannel_" + name + suffix)
+        check(native(*inputs, ct.byref(output), ct.byref(detail)), detail)
         return output.value
 
     for attribute, value in (

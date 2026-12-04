@@ -82,7 +82,9 @@ def test_package(tmp_path: Path) -> None:
     for node in tree.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
             for target in node.targets:
-                definitions[target.id] = definitions[node.value.id]
+                definitions[target.id] = (
+                    definitions[node.value.id] if node.value.id in definitions else None
+                )
     for name in vars(channel)["__all__"]:
         assert name in stub
         definition = definitions.get(name)
