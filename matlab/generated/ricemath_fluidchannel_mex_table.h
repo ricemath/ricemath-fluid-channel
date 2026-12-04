@@ -5,7 +5,7 @@ static int32_t call_manning_discharge(const mxArray **a, mwIndex i, mxArray *out
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double n = number(a[2], i);
@@ -19,7 +19,7 @@ static int32_t call_manning_discharge_f32(const mxArray **a, mwIndex i, mxArray 
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float n = (float)number(a[2], i);
@@ -33,7 +33,7 @@ static int32_t call_chezy_discharge(const mxArray **a, mwIndex i, mxArray *out, 
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double c = number(a[2], i);
@@ -46,7 +46,7 @@ static int32_t call_chezy_discharge_f32(const mxArray **a, mwIndex i, mxArray *o
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float c = (float)number(a[2], i);
@@ -59,7 +59,7 @@ static int32_t call_critical_slope(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double n = number(a[2], i);
@@ -73,7 +73,7 @@ static int32_t call_critical_slope_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float n = (float)number(a[2], i);
@@ -87,7 +87,7 @@ static int32_t call_normal_depth(const mxArray **a, mwIndex i, mxArray *out, rm_
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double n = number(a[2], i);
@@ -101,7 +101,7 @@ static int32_t call_normal_depth_f32(const mxArray **a, mwIndex i, mxArray *out,
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float n = (float)number(a[2], i);
@@ -115,7 +115,7 @@ static int32_t call_chezy_normal_depth(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double c = number(a[2], i);
@@ -128,7 +128,7 @@ static int32_t call_chezy_normal_depth_f32(const mxArray **a, mwIndex i, mxArray
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float c = (float)number(a[2], i);
@@ -141,7 +141,7 @@ static int32_t call_friction_slope(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -155,7 +155,7 @@ static int32_t call_friction_slope_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -169,7 +169,7 @@ static int32_t call_gvf_slope(const mxArray **a, mwIndex i, mxArray *out, rm_flu
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -185,7 +185,7 @@ static int32_t call_gvf_slope_f32(const mxArray **a, mwIndex i, mxArray *out, rm
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -201,7 +201,7 @@ static int32_t call_standard_step_depth(const mxArray **a, mwIndex i, mxArray *o
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const rm_fluidchannel_reach reach = {
         .discharge = field_value(a[1], "discharge", i),
@@ -220,7 +220,7 @@ static int32_t call_standard_step_depth_f32(const mxArray **a, mwIndex i, mxArra
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const rm_fluidchannel_reach_f32 reach = {
         .discharge = (float)field_value(a[1], "discharge", i),
@@ -239,7 +239,7 @@ static int32_t call_direct_step_length(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const rm_fluidchannel_reach reach = {
         .discharge = field_value(a[1], "discharge", i),
@@ -250,7 +250,7 @@ static int32_t call_direct_step_length(const mxArray **a, mwIndex i, mxArray *ou
     };
     const double depth_start = number(a[2], i);
     const double depth_end = number(a[3], i);
-    const uint32_t steps = (uint32_t)number(a[4], i);
+    const uint32_t steps = (uint32_t)integer(number(a[4], i), 0, UINT32_MAX);
     return rm_fluidchannel_direct_step_length(&section, &reach, depth_start, depth_end, steps, &((double *)mxGetData(out))[i], detail);
 }
 static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
@@ -259,7 +259,7 @@ static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, mxArray
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const rm_fluidchannel_reach_f32 reach = {
         .discharge = (float)field_value(a[1], "discharge", i),
@@ -270,7 +270,7 @@ static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, mxArray
     };
     const float depth_start = (float)number(a[2], i);
     const float depth_end = (float)number(a[3], i);
-    const uint32_t steps = (uint32_t)number(a[4], i);
+    const uint32_t steps = (uint32_t)integer(number(a[4], i), 0, UINT32_MAX);
     return rm_fluidchannel_direct_step_length_f32(&section, &reach, depth_start, depth_end, steps, &((float *)mxGetData(out))[i], detail);
 }
 static int32_t call_culvert_full_flow_loss(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
@@ -281,7 +281,7 @@ static int32_t call_culvert_full_flow_loss(const mxArray **a, mwIndex i, mxArray
         .length = field_value(a[0], "length", i),
         .n = field_value(a[0], "n", i),
         .entrance_loss = field_value(a[0], "entrance_loss", i),
-        .barrel = (int32_t)field_value(a[0], "barrel", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double k = number(a[2], i);
@@ -296,7 +296,7 @@ static int32_t call_culvert_full_flow_loss_f32(const mxArray **a, mwIndex i, mxA
         .length = (float)field_value(a[0], "length", i),
         .n = (float)field_value(a[0], "n", i),
         .entrance_loss = (float)field_value(a[0], "entrance_loss", i),
-        .barrel = (int32_t)field_value(a[0], "barrel", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float k = (float)number(a[2], i);
@@ -311,7 +311,7 @@ static int32_t call_culvert_outlet_control_headwater(const mxArray **a, mwIndex 
         .length = field_value(a[0], "length", i),
         .n = field_value(a[0], "n", i),
         .entrance_loss = field_value(a[0], "entrance_loss", i),
-        .barrel = (int32_t)field_value(a[0], "barrel", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double k = number(a[2], i);
@@ -328,7 +328,7 @@ static int32_t call_culvert_outlet_control_headwater_f32(const mxArray **a, mwIn
         .length = (float)field_value(a[0], "length", i),
         .n = (float)field_value(a[0], "n", i),
         .entrance_loss = (float)field_value(a[0], "entrance_loss", i),
-        .barrel = (int32_t)field_value(a[0], "barrel", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float k = (float)number(a[2], i);
@@ -343,7 +343,7 @@ static int32_t call_flow_area(const mxArray **a, mwIndex i, mxArray *out, rm_flu
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     return rm_fluidchannel_flow_area(&section, depth, &((double *)mxGetData(out))[i], detail);
@@ -354,7 +354,7 @@ static int32_t call_flow_area_f32(const mxArray **a, mwIndex i, mxArray *out, rm
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_flow_area_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
@@ -365,7 +365,7 @@ static int32_t call_wetted_perimeter(const mxArray **a, mwIndex i, mxArray *out,
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     return rm_fluidchannel_wetted_perimeter(&section, depth, &((double *)mxGetData(out))[i], detail);
@@ -376,7 +376,7 @@ static int32_t call_wetted_perimeter_f32(const mxArray **a, mwIndex i, mxArray *
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_wetted_perimeter_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
@@ -387,7 +387,7 @@ static int32_t call_top_width(const mxArray **a, mwIndex i, mxArray *out, rm_flu
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     return rm_fluidchannel_top_width(&section, depth, &((double *)mxGetData(out))[i], detail);
@@ -398,7 +398,7 @@ static int32_t call_top_width_f32(const mxArray **a, mwIndex i, mxArray *out, rm
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_top_width_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
@@ -409,7 +409,7 @@ static int32_t call_hydraulic_radius(const mxArray **a, mwIndex i, mxArray *out,
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     return rm_fluidchannel_hydraulic_radius(&section, depth, &((double *)mxGetData(out))[i], detail);
@@ -420,7 +420,7 @@ static int32_t call_hydraulic_radius_f32(const mxArray **a, mwIndex i, mxArray *
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_hydraulic_radius_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
@@ -431,7 +431,7 @@ static int32_t call_centroid_depth(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     return rm_fluidchannel_centroid_depth(&section, depth, &((double *)mxGetData(out))[i], detail);
@@ -442,7 +442,7 @@ static int32_t call_centroid_depth_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_centroid_depth_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
@@ -453,7 +453,7 @@ static int32_t call_froude_number(const mxArray **a, mwIndex i, mxArray *out, rm
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -466,7 +466,7 @@ static int32_t call_froude_number_f32(const mxArray **a, mwIndex i, mxArray *out
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -479,7 +479,7 @@ static int32_t call_critical_depth(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double discharge = number(a[1], i);
     const double g = number(a[2], i);
@@ -491,7 +491,7 @@ static int32_t call_critical_depth_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float discharge = (float)number(a[1], i);
     const float g = (float)number(a[2], i);
@@ -503,7 +503,7 @@ static int32_t call_specific_energy(const mxArray **a, mwIndex i, mxArray *out, 
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -516,7 +516,7 @@ static int32_t call_specific_energy_f32(const mxArray **a, mwIndex i, mxArray *o
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -529,7 +529,7 @@ static int32_t call_alternate_depth(const mxArray **a, mwIndex i, mxArray *out, 
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -542,7 +542,7 @@ static int32_t call_alternate_depth_f32(const mxArray **a, mwIndex i, mxArray *o
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -555,7 +555,7 @@ static int32_t call_specific_force(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -568,7 +568,7 @@ static int32_t call_specific_force_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -581,7 +581,7 @@ static int32_t call_sequent_depth(const mxArray **a, mwIndex i, mxArray *out, rm
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -594,7 +594,7 @@ static int32_t call_sequent_depth_f32(const mxArray **a, mwIndex i, mxArray *out
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);
@@ -607,7 +607,7 @@ static int32_t call_jump_head_loss(const mxArray **a, mwIndex i, mxArray *out, r
         .bottom_width = field_value(a[0], "bottom_width", i),
         .side_slope = field_value(a[0], "side_slope", i),
         .diameter = field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const double depth = number(a[1], i);
     const double discharge = number(a[2], i);
@@ -620,7 +620,7 @@ static int32_t call_jump_head_loss_f32(const mxArray **a, mwIndex i, mxArray *ou
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
         .side_slope = (float)field_value(a[0], "side_slope", i),
         .diameter = (float)field_value(a[0], "diameter", i),
-        .kind = (int32_t)field_value(a[0], "kind", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
     };
     const float depth = (float)number(a[1], i);
     const float discharge = (float)number(a[2], i);

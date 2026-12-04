@@ -7,7 +7,10 @@ end
 %! section = struct('kind', 0, 'width', 3);
 %! assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6]);
 %! assert(ricemath.fluidchannel.flow_area(section, [1; 2]), [3; 6]);
-%! assert(ricemath.fluidchannel.flow_area(section, [1; 2]) + [1, 2], [4, 5; 7, 8]);
+%! section.width = [3; 4];
+%! assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6; 4, 8]);
+%! section.width = 3;
+%! assert(isempty(ricemath.fluidchannel.flow_area(section, zeros(0, 2))));
 %! assert(ricemath.fluidchannel.flow_area(section, single(2)), single(6));
 %! caught = false;
 %! try
@@ -60,3 +63,8 @@ end
 %!         assert(typecast(double(value), 'uint64'), expected);
 %!     end
 %! end
+
+%!error <Integer input> ricemath.fluidchannel.flow_area(struct('kind', NaN), 1)
+%!error <Incompatible broadcast> ricemath.fluidchannel.flow_area(struct('width', [1, 2]), [1, 2, 3])
+%!error <Expected an input struct> ricemath.fluidchannel.flow_area(1, 1)
+%!error <full real> ricemath.fluidchannel.flow_area(struct('kind', 0, 'width', 3), 1i)
