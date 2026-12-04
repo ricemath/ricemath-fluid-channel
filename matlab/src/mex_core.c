@@ -75,12 +75,23 @@ static const Entry *find_entry(const char *command) {
     return NULL;
 }
 static mxArray *error_detail(int32_t code, const rm_fluidchannel_error_detail *detail) {
-    const char *fields[] = {"status", "kind_name", "field", "reason"};
-    mxArray *fault = mxCreateStructMatrix(1, 1, 4, fields);
+    const char *fields[] = {"status", "kind_name", "field", "reason", "set", "expected",
+                            "found", "index", "expected_value", "found_value"};
+    mxArray *fault = mxCreateStructMatrix(1, 1, 10, fields);
     mxSetField(fault, 0, "status", mxCreateDoubleScalar((double)code));
     mxSetField(fault, 0, "kind_name", mxCreateString(rm_fluidchannel_error_kind_name(code)));
     mxSetField(fault, 0, "field", mxCreateString(detail->field));
     mxSetField(fault, 0, "reason", mxCreateString(detail->reason));
+    mxSetField(fault, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    const char *integers[] = {"expected", "found", "index"};
+    const uint64_t values[] = {detail->expected, detail->found, detail->index};
+    for (int j = 0; j < 3; ++j) {
+        mxArray *value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+        memcpy(mxGetData(value), &values[j], sizeof(values[j]));
+        mxSetField(fault, 0, integers[j], value);
+    }
+    mxSetField(fault, 0, "expected_value", mxCreateDoubleScalar(detail->expected_value));
+    mxSetField(fault, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
     return fault;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {

@@ -16,6 +16,7 @@ function test_replay(errors_only)
     kinds = false(2, 4);
     count = 0;
     replayed = 0;
+    unbound_count = 0;
     differences = 0;
     ending = [];
     for line = 1:numel(rows)
@@ -30,6 +31,7 @@ function test_replay(errors_only)
         seen(precision, id) = true;
         count = count + 1;
         if ~ismember(name, bound)
+            unbound_count = unbound_count + 1;
             continue
         end
         kind = mod(status, 256);
@@ -61,7 +63,7 @@ function test_replay(errors_only)
         assert(all(all(kinds(:, 1:3))) && ~any(kinds(:, 4)), 'Fixture error kinds changed');
     end
     fprintf('MATLAB replay: %d R lines, %d replayed, %d unbound, %d differences; %.3f s\n', ...
-            count, replayed, sum(sum(seen(:, ~ismember(names, bound)))), differences, toc(started));
+            count, replayed, unbound_count, differences, toc(started));
     assert(differences == 0, 'Native fixture replay differs');
 end
 

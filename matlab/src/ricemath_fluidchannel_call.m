@@ -5,6 +5,13 @@ function [result, err] = ricemath_fluidchannel_call(name, varargin)
     if isempty(err)
         return
     end
+    numbers = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+    for index = 1:numel(numbers)
+        if bitand(uint32(err.set), bitshift(uint32(1), index - 1)) == 0
+            err = rmfield(err, numbers{index});
+        end
+    end
+    err = rmfield(err, 'set');
     switch err.kind_name
         case 'invalid_input'
             message = ['invalid input ', err.field, ': ', err.reason];
