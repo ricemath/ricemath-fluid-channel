@@ -3,3 +3,4 @@ Follow the owner clarification: standard_step_profile remains explicitly deferre
 Write the skipped-list regression first, then make only the necessary generator and generated-output changes.
 Run focused checks and the project gate; record results and any host limitations.
 Confirmed the C header has no profile export; wrote test_shapes.m first and observed its expected failure because --list-skipped is empty. Next record the deferred function in the generator and rerun.
+The focused Octave regression now passes; --list-skipped names only standard_step_profile and --check passes. Regeneration produced no wrapper changes, as expected with no new C export. The full gate is running.
