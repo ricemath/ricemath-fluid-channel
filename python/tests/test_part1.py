@@ -16,15 +16,10 @@ from ricemath_fluid_channel import _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 # The native Rust fixture_results run writes hexadecimal f64 bits; f32 results
 # are widened exactly by Rust. No expected numerical value is handwritten here.
-ROWS = [
-    line.split("\t")
-    for line in Path(
-        os.environ.get("RICEMATH_FLUID_CHANNEL_RESULTS", ROOT / "target/python/fixture_results.tsv")
-    )
-    .read_text()
-    .splitlines()
-    if line.startswith("R\t")
-]
+RESULTS = Path(
+    os.environ.get("RICEMATH_FLUID_CHANNEL_RESULTS", ROOT / "target/python/fixture_results.tsv")
+)
+ROWS = [line.split("\t") for line in RESULTS.read_text().splitlines() if line.startswith("R\t")]
 NAMES = list(_native.EXPORTS)
 
 
@@ -58,21 +53,6 @@ def test_core_bits(name: str, suffix: str) -> None:
         count += 1
     assert count >= 2
 
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        "culvert_full_flow_loss",
-        "flow_area",
-        "critical_depth",
-        "specific_energy",
-        "specific_force",
-        "normal_depth",
-    ],
-)
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_error_details(name: str, suffix: str) -> None:
-    """Given invalid input, when called, then copy the C status and detail."""
     first, *rest = _functions.FUNCTIONS[name].split()
     shape = channel.Culvert() if first == "culvert" else channel.Section()
     native_shape, detail = _native.STRUCTS[first, suffix](), _native.Detail()
@@ -84,22 +64,22 @@ def test_error_details(name: str, suffix: str) -> None:
     with pytest.raises(channel.InvalidInputError) as caught:
         getattr(channel, name + suffix)(shape, *args)
     error = caught.value
-    assert isinstance(error, ValueError)
     assert (error.status, error.name, error.reason, error.position) == (
         status,
         detail.field.decode(),
         detail.reason.decode(),
         (status >> 8) - 1,
     )
+    assert isinstance(error, ValueError)
     assert (error.kind, error.kind_name) == (status & 255, "invalid_input")
 
 
-def test_package() -> None:
+def test_package(tmp_path: Path) -> None:
     """Given the package, when inspected, then names, signatures and version agree."""
     stub = (ROOT / "python/ricemath_fluid_channel/__init__.pyi").read_text()
     tree = ast.parse(stub)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
-    for name in channel.__all__:
+    for name in vars(channel)["__all__"]:
         assert name in stub
         definition = definitions.get(name.removesuffix("_f32"))
         if definition:
@@ -113,9 +93,6 @@ def test_package() -> None:
     )
     assert ct.sizeof(_native.Detail) == 208
 
-
-def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, when imported, then identify both library paths."""
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_fluid_channel"],
