@@ -1,5 +1,5 @@
 /* Generated; do not edit. */
-static int32_t call_manning_discharge(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_manning_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -13,7 +13,7 @@ static int32_t call_manning_discharge(const mxArray **a, mwIndex i, mxArray *out
     const double k = number(a[4], i);
     return rm_fluidchannel_manning_discharge(&section, depth, n, slope, k, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_manning_discharge_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_manning_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -27,7 +27,7 @@ static int32_t call_manning_discharge_f32(const mxArray **a, mwIndex i, mxArray 
     const float k = (float)number(a[4], i);
     return rm_fluidchannel_manning_discharge_f32(&section, depth, n, slope, k, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_chezy_discharge(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_chezy_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -40,7 +40,7 @@ static int32_t call_chezy_discharge(const mxArray **a, mwIndex i, mxArray *out, 
     const double slope = number(a[3], i);
     return rm_fluidchannel_chezy_discharge(&section, depth, c, slope, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_chezy_discharge_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_chezy_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -53,7 +53,7 @@ static int32_t call_chezy_discharge_f32(const mxArray **a, mwIndex i, mxArray *o
     const float slope = (float)number(a[3], i);
     return rm_fluidchannel_chezy_discharge_f32(&section, depth, c, slope, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_critical_slope(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_critical_slope(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -67,7 +67,7 @@ static int32_t call_critical_slope(const mxArray **a, mwIndex i, mxArray *out, r
     const double g = number(a[4], i);
     return rm_fluidchannel_critical_slope(&section, discharge, n, k, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_critical_slope_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_critical_slope_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -81,7 +81,7 @@ static int32_t call_critical_slope_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float g = (float)number(a[4], i);
     return rm_fluidchannel_critical_slope_f32(&section, discharge, n, k, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_normal_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_normal_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -95,7 +95,7 @@ static int32_t call_normal_depth(const mxArray **a, mwIndex i, mxArray *out, rm_
     const double k = number(a[4], i);
     return rm_fluidchannel_normal_depth(&section, discharge, n, slope, k, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_normal_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_normal_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -109,7 +109,7 @@ static int32_t call_normal_depth_f32(const mxArray **a, mwIndex i, mxArray *out,
     const float k = (float)number(a[4], i);
     return rm_fluidchannel_normal_depth_f32(&section, discharge, n, slope, k, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_chezy_normal_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_chezy_normal_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -122,7 +122,7 @@ static int32_t call_chezy_normal_depth(const mxArray **a, mwIndex i, mxArray *ou
     const double slope = number(a[3], i);
     return rm_fluidchannel_chezy_normal_depth(&section, discharge, c, slope, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_chezy_normal_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_chezy_normal_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -135,7 +135,7 @@ static int32_t call_chezy_normal_depth_f32(const mxArray **a, mwIndex i, mxArray
     const float slope = (float)number(a[3], i);
     return rm_fluidchannel_chezy_normal_depth_f32(&section, discharge, c, slope, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_friction_slope(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_friction_slope(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -149,7 +149,7 @@ static int32_t call_friction_slope(const mxArray **a, mwIndex i, mxArray *out, r
     const double k = number(a[4], i);
     return rm_fluidchannel_friction_slope(&section, depth, discharge, n, k, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_friction_slope_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_friction_slope_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -163,7 +163,7 @@ static int32_t call_friction_slope_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float k = (float)number(a[4], i);
     return rm_fluidchannel_friction_slope_f32(&section, depth, discharge, n, k, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_gvf_slope(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_gvf_slope(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -179,7 +179,7 @@ static int32_t call_gvf_slope(const mxArray **a, mwIndex i, mxArray *out, rm_flu
     const double g = number(a[6], i);
     return rm_fluidchannel_gvf_slope(&section, depth, discharge, n, slope, k, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_gvf_slope_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_gvf_slope_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -195,7 +195,7 @@ static int32_t call_gvf_slope_f32(const mxArray **a, mwIndex i, mxArray *out, rm
     const float g = (float)number(a[6], i);
     return rm_fluidchannel_gvf_slope_f32(&section, depth, discharge, n, slope, k, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_standard_step_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_standard_step_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -214,7 +214,7 @@ static int32_t call_standard_step_depth(const mxArray **a, mwIndex i, mxArray *o
     const double dx = number(a[3], i);
     return rm_fluidchannel_standard_step_depth(&section, &reach, depth, dx, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_standard_step_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_standard_step_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -233,7 +233,7 @@ static int32_t call_standard_step_depth_f32(const mxArray **a, mwIndex i, mxArra
     const float dx = (float)number(a[3], i);
     return rm_fluidchannel_standard_step_depth_f32(&section, &reach, depth, dx, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_direct_step_length(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_direct_step_length(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -253,7 +253,7 @@ static int32_t call_direct_step_length(const mxArray **a, mwIndex i, mxArray *ou
     const uint32_t steps = (uint32_t)integer(number(a[4], i), 0, UINT32_MAX);
     return rm_fluidchannel_direct_step_length(&section, &reach, depth_start, depth_end, steps, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -273,7 +273,7 @@ static int32_t call_direct_step_length_f32(const mxArray **a, mwIndex i, mxArray
     const uint32_t steps = (uint32_t)integer(number(a[4], i), 0, UINT32_MAX);
     return rm_fluidchannel_direct_step_length_f32(&section, &reach, depth_start, depth_end, steps, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_culvert_full_flow_loss(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_culvert_full_flow_loss(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_culvert culvert = {
         .diameter = field_value(a[0], "diameter", i),
         .span = field_value(a[0], "span", i),
@@ -288,7 +288,7 @@ static int32_t call_culvert_full_flow_loss(const mxArray **a, mwIndex i, mxArray
     const double g = number(a[3], i);
     return rm_fluidchannel_culvert_full_flow_loss(&culvert, discharge, k, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_culvert_full_flow_loss_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_culvert_full_flow_loss_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_culvert_f32 culvert = {
         .diameter = (float)field_value(a[0], "diameter", i),
         .span = (float)field_value(a[0], "span", i),
@@ -303,7 +303,7 @@ static int32_t call_culvert_full_flow_loss_f32(const mxArray **a, mwIndex i, mxA
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_culvert_full_flow_loss_f32(&culvert, discharge, k, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_culvert_outlet_control_headwater(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_culvert_outlet_control_headwater(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_culvert culvert = {
         .diameter = field_value(a[0], "diameter", i),
         .span = field_value(a[0], "span", i),
@@ -320,7 +320,7 @@ static int32_t call_culvert_outlet_control_headwater(const mxArray **a, mwIndex 
     const double slope = number(a[5], i);
     return rm_fluidchannel_culvert_outlet_control_headwater(&culvert, discharge, k, g, outlet_depth, slope, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_culvert_outlet_control_headwater_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_culvert_outlet_control_headwater_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_culvert_f32 culvert = {
         .diameter = (float)field_value(a[0], "diameter", i),
         .span = (float)field_value(a[0], "span", i),
@@ -337,7 +337,7 @@ static int32_t call_culvert_outlet_control_headwater_f32(const mxArray **a, mwIn
     const float slope = (float)number(a[5], i);
     return rm_fluidchannel_culvert_outlet_control_headwater_f32(&culvert, discharge, k, g, outlet_depth, slope, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_flow_area(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_flow_area(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -348,7 +348,7 @@ static int32_t call_flow_area(const mxArray **a, mwIndex i, mxArray *out, rm_flu
     const double depth = number(a[1], i);
     return rm_fluidchannel_flow_area(&section, depth, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_flow_area_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_flow_area_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -359,7 +359,7 @@ static int32_t call_flow_area_f32(const mxArray **a, mwIndex i, mxArray *out, rm
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_flow_area_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_wetted_perimeter(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_wetted_perimeter(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -370,7 +370,7 @@ static int32_t call_wetted_perimeter(const mxArray **a, mwIndex i, mxArray *out,
     const double depth = number(a[1], i);
     return rm_fluidchannel_wetted_perimeter(&section, depth, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_wetted_perimeter_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_wetted_perimeter_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -381,7 +381,7 @@ static int32_t call_wetted_perimeter_f32(const mxArray **a, mwIndex i, mxArray *
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_wetted_perimeter_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_top_width(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_top_width(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -392,7 +392,7 @@ static int32_t call_top_width(const mxArray **a, mwIndex i, mxArray *out, rm_flu
     const double depth = number(a[1], i);
     return rm_fluidchannel_top_width(&section, depth, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_top_width_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_top_width_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -403,7 +403,7 @@ static int32_t call_top_width_f32(const mxArray **a, mwIndex i, mxArray *out, rm
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_top_width_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_hydraulic_radius(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_hydraulic_radius(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -414,7 +414,7 @@ static int32_t call_hydraulic_radius(const mxArray **a, mwIndex i, mxArray *out,
     const double depth = number(a[1], i);
     return rm_fluidchannel_hydraulic_radius(&section, depth, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_hydraulic_radius_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_hydraulic_radius_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -425,7 +425,7 @@ static int32_t call_hydraulic_radius_f32(const mxArray **a, mwIndex i, mxArray *
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_hydraulic_radius_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_centroid_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_centroid_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -436,7 +436,7 @@ static int32_t call_centroid_depth(const mxArray **a, mwIndex i, mxArray *out, r
     const double depth = number(a[1], i);
     return rm_fluidchannel_centroid_depth(&section, depth, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_centroid_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_centroid_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -447,7 +447,7 @@ static int32_t call_centroid_depth_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float depth = (float)number(a[1], i);
     return rm_fluidchannel_centroid_depth_f32(&section, depth, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_froude_number(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_froude_number(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -460,7 +460,7 @@ static int32_t call_froude_number(const mxArray **a, mwIndex i, mxArray *out, rm
     const double g = number(a[3], i);
     return rm_fluidchannel_froude_number(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_froude_number_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_froude_number_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -473,7 +473,7 @@ static int32_t call_froude_number_f32(const mxArray **a, mwIndex i, mxArray *out
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_froude_number_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_critical_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_critical_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -485,7 +485,7 @@ static int32_t call_critical_depth(const mxArray **a, mwIndex i, mxArray *out, r
     const double g = number(a[2], i);
     return rm_fluidchannel_critical_depth(&section, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_critical_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_critical_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -497,7 +497,7 @@ static int32_t call_critical_depth_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float g = (float)number(a[2], i);
     return rm_fluidchannel_critical_depth_f32(&section, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_specific_energy(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_specific_energy(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -510,7 +510,7 @@ static int32_t call_specific_energy(const mxArray **a, mwIndex i, mxArray *out, 
     const double g = number(a[3], i);
     return rm_fluidchannel_specific_energy(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_specific_energy_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_specific_energy_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -523,7 +523,7 @@ static int32_t call_specific_energy_f32(const mxArray **a, mwIndex i, mxArray *o
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_specific_energy_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_alternate_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_alternate_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -536,7 +536,7 @@ static int32_t call_alternate_depth(const mxArray **a, mwIndex i, mxArray *out, 
     const double g = number(a[3], i);
     return rm_fluidchannel_alternate_depth(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_alternate_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_alternate_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -549,7 +549,7 @@ static int32_t call_alternate_depth_f32(const mxArray **a, mwIndex i, mxArray *o
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_alternate_depth_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_specific_force(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_specific_force(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -562,7 +562,7 @@ static int32_t call_specific_force(const mxArray **a, mwIndex i, mxArray *out, r
     const double g = number(a[3], i);
     return rm_fluidchannel_specific_force(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_specific_force_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_specific_force_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -575,7 +575,7 @@ static int32_t call_specific_force_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_specific_force_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_sequent_depth(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_sequent_depth(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -588,7 +588,7 @@ static int32_t call_sequent_depth(const mxArray **a, mwIndex i, mxArray *out, rm
     const double g = number(a[3], i);
     return rm_fluidchannel_sequent_depth(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_sequent_depth_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_sequent_depth_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -601,7 +601,7 @@ static int32_t call_sequent_depth_f32(const mxArray **a, mwIndex i, mxArray *out
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_sequent_depth_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_jump_head_loss(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_jump_head_loss(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
         .bottom_width = field_value(a[0], "bottom_width", i),
@@ -614,7 +614,7 @@ static int32_t call_jump_head_loss(const mxArray **a, mwIndex i, mxArray *out, r
     const double g = number(a[3], i);
     return rm_fluidchannel_jump_head_loss(&section, depth, discharge, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_jump_head_loss_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_jump_head_loss_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section_f32 section = {
         .width = (float)field_value(a[0], "width", i),
         .bottom_width = (float)field_value(a[0], "bottom_width", i),
@@ -627,56 +627,56 @@ static int32_t call_jump_head_loss_f32(const mxArray **a, mwIndex i, mxArray *ou
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_jump_head_loss_f32(&section, depth, discharge, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_rectangular_weir_discharge(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_rectangular_weir_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const double width = number(a[0], i);
     const double head = number(a[1], i);
     const double cd = number(a[2], i);
     const double g = number(a[3], i);
     return rm_fluidchannel_rectangular_weir_discharge(width, head, cd, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_rectangular_weir_discharge_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_rectangular_weir_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const float width = (float)number(a[0], i);
     const float head = (float)number(a[1], i);
     const float cd = (float)number(a[2], i);
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_rectangular_weir_discharge_f32(width, head, cd, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_v_notch_weir_discharge(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_v_notch_weir_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const double angle = number(a[0], i);
     const double head = number(a[1], i);
     const double cd = number(a[2], i);
     const double g = number(a[3], i);
     return rm_fluidchannel_v_notch_weir_discharge(angle, head, cd, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_v_notch_weir_discharge_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_v_notch_weir_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const float angle = (float)number(a[0], i);
     const float head = (float)number(a[1], i);
     const float cd = (float)number(a[2], i);
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_v_notch_weir_discharge_f32(angle, head, cd, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_broad_crested_weir_discharge(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_broad_crested_weir_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const double width = number(a[0], i);
     const double head = number(a[1], i);
     const double cd = number(a[2], i);
     const double g = number(a[3], i);
     return rm_fluidchannel_broad_crested_weir_discharge(width, head, cd, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_broad_crested_weir_discharge_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_broad_crested_weir_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const float width = (float)number(a[0], i);
     const float head = (float)number(a[1], i);
     const float cd = (float)number(a[2], i);
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_broad_crested_weir_discharge_f32(width, head, cd, g, &((float *)mxGetData(out))[i], detail);
 }
-static int32_t call_rectangular_weir_head(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_rectangular_weir_head(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const double width = number(a[0], i);
     const double discharge = number(a[1], i);
     const double cd = number(a[2], i);
     const double g = number(a[3], i);
     return rm_fluidchannel_rectangular_weir_head(width, discharge, cd, g, &((double *)mxGetData(out))[i], detail);
 }
-static int32_t call_rectangular_weir_head_f32(const mxArray **a, mwIndex i, mxArray *out, rm_fluidchannel_error_detail *detail) {
+static int32_t call_rectangular_weir_head_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const float width = (float)number(a[0], i);
     const float discharge = (float)number(a[1], i);
     const float cd = (float)number(a[2], i);
