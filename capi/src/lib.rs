@@ -489,6 +489,94 @@ macro_rules! reach_steps {
         }
     };
 }
+mod profile_code {
+    use super::*;
+    pub(super) fn profile_class<T: Float>(
+        section: Section<T>,
+        depth: T,
+        discharge: T,
+        n: T,
+        slope: T,
+        k: T,
+        g: T,
+    ) -> Result<T, Error> {
+        use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
+        let profile = gvf::profile_class(section, depth, discharge, n, slope, k, g)?;
+        let code = [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
+            .into_iter()
+            .zip(0_u32..)
+            .find(|(p, _)| *p == profile)
+            .map_or(-1.0, |(_, code)| f64::from(code));
+        Ok(T::from_f64(code))
+    }
+}
+macro_rules! profile {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
+        profile! { @one $doc, $f, f64, $module::$core }
+        profile! { @one $doc, $f32, f32, $module::$core }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Pointers must be aligned and valid for their lengths, including zero lengths.
+        /// Inputs, writable depths and optional writable detail must not overlap or be concurrently mutated.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(
+            section: *const RmFluidchannelSection<$t>,
+            reach: *const RmFluidchannelReach<$t>,
+            depth: $t,
+            stations: *const $t,
+            stations_len: u32,
+            depths: *mut $t,
+            depths_len: u32,
+            detail: *mut RmFluidchannelErrorDetail,
+        ) -> i32 {
+            finish(
+                run(
+                    &[
+                        "section",
+                        "reach",
+                        "depth",
+                        "stations",
+                        "stations_len",
+                        "depths",
+                        "depths_len",
+                    ],
+                    || {
+                        not_null("section", section)?;
+                        not_null("reach", reach)?;
+                        not_null("stations", stations)?;
+                        not_null("depths", depths)?;
+                        // SAFETY: caller guarantees readable aligned records; null was checked.
+                        let (s, r) = unsafe { (&*section, &*reach) };
+                        // SAFETY: caller guarantees disjoint aligned arrays valid for the supplied lengths.
+                        let (stations, depths) = unsafe {
+                            (
+                                core::slice::from_raw_parts(stations, stations_len as usize),
+                                core::slice::from_raw_parts_mut(depths, depths_len as usize),
+                            )
+                        };
+                        $module::$core(
+                            section_of(s)?,
+                            step::Reach {
+                                discharge: r.discharge,
+                                n: r.n,
+                                slope: r.slope,
+                                k: r.k,
+                                g: r.g,
+                            },
+                            depth,
+                            stations,
+                            depths,
+                        )?;
+                        Ok(())
+                    },
+                ),
+                detail,
+            )
+        }
+    };
+}
 section! { "Manning discharge in volume/time units.", rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, uniform::manning_discharge, depth, n, slope, k }
 section! { "Chezy discharge in volume/time units.", rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, uniform::chezy_discharge, depth, c, slope }
 section! { "Dimensionless critical bed slope.", rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, uniform::critical_slope, discharge, n, k, g }
@@ -521,6 +609,14 @@ culvert! { "Outlet-control discharge in volume/time units.", rm_fluidchannel_cul
 section! { "Minimum specific energy in length units.", rm_fluidchannel_minimum_specific_energy, rm_fluidchannel_minimum_specific_energy_f32, energy::minimum_specific_energy, discharge, g }
 section! { "Discharge at a given depth and energy.", rm_fluidchannel_energy_discharge, rm_fluidchannel_energy_discharge_f32, energy::energy_discharge, depth, energy, g }
 section! { "Maximum discharge at a given energy.", rm_fluidchannel_max_discharge_at_energy, rm_fluidchannel_max_discharge_at_energy_f32, energy::max_discharge_at_energy, energy, g }
+section! { "Profile class code: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3 are 0 through 11.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, profile_code::profile_class, depth, discharge, n, slope, k, g }
+profile! { "Standard-step profile; depths may contain a completed prefix on error.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth, stations, stations_len, depths, depths_len }
+section! { "Manning roughness from discharge.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
+section! { "Chezy coefficient from discharge.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
+section! { "Mean boundary shear stress.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
+numbers! { "Trapezoidal weir discharge.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
+numbers! { "Trapezoidal weir head.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
+numbers! { "V-notch weir head.", rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, weir::v_notch_weir_head, angle, discharge, cd, g }
 /// Return the low-byte error kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]

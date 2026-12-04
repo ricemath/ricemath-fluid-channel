@@ -2,3 +2,4 @@ I will extend the existing Python factory to cover the requested GVF, step, unif
 I will inspect the C exports and add missing exports using the repository generator when needed.
 I will start with failing binding tests, capture Rust reference bits, and verify errors and both precisions.
 I will run the Python checks and the project gate, keeping generated fixtures unchanged.
+Added eight C exports and the generated profile array ABI; the first binding test run is in progress.
