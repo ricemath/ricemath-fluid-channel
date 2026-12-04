@@ -32,6 +32,8 @@ sub from_detail {
         $values{$field} = $detail->set & $bit ? $detail->$field : undef;
         $bit *= 2;
     }
+    undef $detail;
+    @_ = ();
     $values{message} = "$values{kind_name}: $values{field}: $values{reason}";
     return ( __PACKAGE__ . '::' . ( $classes[$kind] // 'UnknownError' ) )->throw(%values);
 }

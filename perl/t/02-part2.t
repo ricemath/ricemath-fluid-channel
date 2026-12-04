@@ -18,6 +18,7 @@ my @names = qw(- - - normal_depth chezy_normal_depth - - - -
 my @section = qw(width bottom_width side_slope diameter kind);
 my @culvert = qw(diameter span rise length n entrance_loss barrel);
 my %counts;
+my @classes = qw(Ok InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError);
 
 # Given native Rust results from one run of fixture_results, when called through Perl,
 # then two valid inputs per function and precision have exactly the Rust bits (f32 via pack f).
@@ -39,7 +40,11 @@ for my $line (@rows) {
     my $error = $EVAL_ERROR;
 
     if ($status) {
-        isa_ok( $error, ['Math::RiceMath::FluidChannel::Error'], "$name $label error" );
+        isa_ok(
+            $error,
+            ["Math::RiceMath::FluidChannel::Error::$classes[$status & 255]"],
+            "$name $label error"
+        );
         is( $error->status, $status,                      'C status' );
         is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
         next;
@@ -85,7 +90,10 @@ for my $case (
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::InvalidInput'], "$name class" );
     is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->status ],
         [ 1, 'invalid_input', $field, $position, 1 + 256 * ( $position + 1 ) ], 'detail' );
-    like( $error->reason, qr/must\sbe/xms, 'reason preserved' );
+    is( $error->reason,
+        $name eq 'flow_area' ? 'must be at least 0' : 'must be greater than 0',
+        'reason preserved'
+    );
     is( $error->expected, undef, 'unset number is absent' );
     like( "$error", qr/\Q$field\E/xms, 'message has field' );
 }
