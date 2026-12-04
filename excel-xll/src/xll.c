@@ -67,8 +67,9 @@ static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     const char *strings[] = {function, type, name, "", "1", "ricemath fluidchannel", "", "", help};
     XLOPER12 values[9] = {0}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
-    for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
+    for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]);
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+        args[i + 1] = &values[i]; }
     XLOPER12 registered = {0};
     return excel(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
@@ -88,8 +89,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
     if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.w == 1))) {
         text(&result, buffer, "ricemath fluidchannel"); return &result;

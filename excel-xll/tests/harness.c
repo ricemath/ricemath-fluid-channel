@@ -40,6 +40,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         ++index;
 #include "udf_list.h"
 #undef UDF
+        check(index == 4, "row count");
         result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
     }
     return 1;
@@ -54,7 +55,7 @@ static int same_bits(const XLOPER12 *answer, double expected) {
     memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); check(call != NULL, "export " #fn); \
     if (call != NULL) { \
         check(rm_fluidchannel_##fn(&section, 1, &expected, NULL) == 0, "C success"); \
-        XLOPER12 *answer = call(&input, 1); check(same_bits(answer, expected), "bits " #fn); \
+        const XLOPER12 *answer = call(&input, 1); check(same_bits(answer, expected), "bits " #fn); \
         answer = call(&input, -1); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "invalid " #fn); \
         input.val.array.columns = 4; answer = call(&input, 1); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "short struct"); input.val.array.columns = 5; \
         coerce_failure = 1; answer = call(&input, 1); check(answer->xltype == xltypeErr && answer->val.err == xlerrValue, "coerce failure"); coerce_failure = 0; \
@@ -73,7 +74,7 @@ static void test_culverts(HMODULE module) {
     XLOPER12 cells[7] = {0}; XLOPER12 input = {.xltype = xltypeMulti};
     input.val.array.lparray = cells; input.val.array.rows = 1; input.val.array.columns = 7;
     for (size_t i = 0; i < 7; ++i) { cells[i].xltype = xltypeNum; }
-    double expected = 0; FARPROC address = NULL; double fields[] = {2, 0, 0, 20, .013, .5, 0};
+    double expected = 0; FARPROC address = NULL; const double fields[] = {2, 0, 0, 20, .013, .5, 0};
     for (size_t i = 0; i < 7; ++i) { cells[i].val.num = fields[i]; }
     /* The two signatures are exercised explicitly to preserve their scalar ABI. */
     XLOPER12 *(*loss)(XLOPER12 *, double, double, double) = NULL;
@@ -83,7 +84,7 @@ static void test_culverts(HMODULE module) {
     check(loss != NULL && head != NULL, "culvert exports");
     if (loss != NULL && head != NULL) {
         check(rm_fluidchannel_culvert_full_flow_loss(&culvert, 2, 1, 9.81, &expected, NULL) == 0, "C loss");
-        XLOPER12 *answer = loss(&input, 2, 1, 9.81); check(same_bits(answer, expected), "loss bits");
+        const XLOPER12 *answer = loss(&input, 2, 1, 9.81); check(same_bits(answer, expected), "loss bits");
         answer = loss(&input, 2, 1, -1); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "loss invalid");
         check(rm_fluidchannel_culvert_outlet_control_headwater(&culvert, 2, 1, 9.81, 1, .01, &expected, NULL) == 0, "C headwater");
         answer = head(&input, 2, 1, 9.81, 1, .01); check(same_bits(answer, expected), "headwater bits");
