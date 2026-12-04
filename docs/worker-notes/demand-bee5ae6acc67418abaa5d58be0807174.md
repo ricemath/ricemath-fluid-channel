@@ -8,3 +8,4 @@ Gate progress: fixture/spec/doc checks, rustfmt, Clippy, lint self-tests, C chec
 Rust workspace and no_std test suites passed so far; the gate continues through documentation and binding checks. Changes remain the generator, the new Octave regression, and this required worker note.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or configuration change is needed. The optional thumb microcontroller target is absent.
 - 2026-12-04T06:46:49Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-bee5ae6acc67418abaa5d58be0807174.md, matlab/tests/test_shapes.m, tools/matlab/gen_mex.py.
+The cache override resolved staticcheck; Go lint reports zero issues. The repeated Rust, C, documentation and fixture checks passed, and the gate is running the remaining language bindings.
