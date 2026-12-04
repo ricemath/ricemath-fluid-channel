@@ -73,6 +73,9 @@ def test_core_bits(name: str, suffix: str) -> None:
         result = getattr(channel, name + suffix)(*values)
         fmt = "<f" if suffix else "<d"
         assert struct.pack(fmt, result) == struct.pack(fmt, numbers(expected)[0])
+        if count == 0:
+            keywords = dict(zip(_functions.FUNCTIONS[name].split(), values, strict=True))
+            assert getattr(channel, name + suffix)(**keywords) == result
         count += 1
     assert count >= 2
 
@@ -109,8 +112,16 @@ def test_package(tmp_path: Path) -> None:
             for target in node.targets:
                 assert isinstance(target, ast.Name)
                 definitions[target.id] = definitions[node.value.id]
+    declared = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
+    declared.update(definitions)
+    declared.update(
+        alias.asname or alias.name
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    )
     for name in vars(channel)["__all__"]:
-        assert name in stub
+        assert name in declared
         definition = definitions.get(name)
         if definition:
             assert list(inspect.signature(getattr(channel, name)).parameters) == [
