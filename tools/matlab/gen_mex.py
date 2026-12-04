@@ -63,22 +63,17 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                     table.append(f"    const {struct} {arg} = {{\n")
                     for typ, field in structs[struct]:
                         cast = "" if typ == "double" else f"({typ})"
-                        table.append(
-                            f'        .{field} = {cast}field_value(a[{index}], "{field}", i),\n'
-                        )
+                        line = f'        .{field} = {cast}field_value(a[{index}], "{field}", i),\n'
+                        table.append(line)
                     table.append("    };\n")
                     call.append(f"&{arg}")
                 else:
                     typ = real if ctype == "double" else ctype
                     cast = "" if typ == "double" else f"({typ})"
-                    table.append(
-                        f"    const {typ} {arg} = {cast}number(a[{index}], i);\n"
-                    )
+                    table.append(f"    const {typ} {arg} = {cast}number(a[{index}], i);\n")
                     call.append(arg)
             call.extend([f"&(({real} *)mxGetData(out))[i]", "detail"])
-            table.append(
-                f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n"
-            )
+            table.append(f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n")
     table.append("static const Entry entries[] = {\n")
     for name in entries:
         wrapper = files[f"+ricemath/+fluidchannel/{name}.m"]
@@ -89,9 +84,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                   r"(int32_t)integer(\1, INT32_MIN, INT32_MAX)", code)
     code = re.sub(r"\(uint32_t\)(number\([^;]+?\))",
                   r"(uint32_t)integer(\1, 0, UINT32_MAX)", code)
-    files["ricemath_fluidchannel_mex_table.h"] = (
-        "/* Generated; do not edit. */\n" + code + "};\n"
-    )
+    files["ricemath_fluidchannel_mex_table.h"] = "/* Generated; do not edit. */\n" + code + "};\n"
     files["+ricemath/+fluidchannel/version.m"] = (
         "function result = version()\n% VERSION C library version.\n"
         + COPYRIGHT
