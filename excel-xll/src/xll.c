@@ -1,6 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
 #include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -14,6 +16,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 static int unpack(XLOPER12 *input, double *fields, int32_t length, int32_t max_kind) {
+    if (input == NULL) { return RM_FLUIDCHANNEL_INVALID_INPUT; }
     XLOPER12 value = {0}; XLOPER12 type = {.xltype = xltypeInt};
     type.val.w = xltypeMulti; XLOPER12 *args[] = {input, &type};
     if (excel == NULL || excel(xlCoerce, 2, args, &value) != xlretSuccess) { return RM_FLUIDCHANNEL_UNKNOWN_ERROR; }
@@ -35,25 +38,36 @@ static int unpack(XLOPER12 *input, double *fields, int32_t length, int32_t max_k
 #define ARGS_SECTION XLOPER12 *input, double depth
 #define ARGS_LOSS XLOPER12 *input, double discharge, double k, double g
 #define ARGS_HEAD ARGS_LOSS, double outlet_depth, double slope
-#define CALL_SECTION(fn) rm_fluidchannel_##fn(&section, depth, &value, NULL)
-#define CALL_LOSS(fn) rm_fluidchannel_##fn(&culvert, discharge, k, g, &value, NULL)
-#define CALL_HEAD(fn) rm_fluidchannel_##fn(&culvert, discharge, k, g, outlet_depth, slope, &value, NULL)
-#define RECORD_SECTION \
-    double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3); \
-    if (code != 0) { return finish(code, 0); } \
+typedef int32_t (*SectionFn)(const rm_fluidchannel_section *, double, double *, rm_fluidchannel_error_detail *);
+typedef int32_t (*LossFn)(const rm_fluidchannel_culvert *, double, double, double, double *, rm_fluidchannel_error_detail *);
+typedef int32_t (*HeadFn)(const rm_fluidchannel_culvert *, double, double, double, double, double, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *section_result(SectionFn call, ARGS_SECTION) {
+    double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3);
+    if (code != 0) { return finish(code, 0); }
     rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]};
-#define RECORD_LOSS \
-    double fields[7] = {0}; int32_t code = unpack(input, fields, 7, 1); \
-    if (code != 0) { return finish(code, 0); } \
+    double value = 0; code = call(&section, depth, &value, NULL); return finish(code, value);
+}
+static XLOPER12 *loss_result(LossFn call, ARGS_LOSS) {
+    double fields[7] = {0}; int32_t code = unpack(input, fields, 7, 1);
+    if (code != 0) { return finish(code, 0); }
     rm_fluidchannel_culvert culvert = {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], (int32_t)fields[6]};
-#define RECORD_HEAD RECORD_LOSS
+    double value = 0; code = call(&culvert, discharge, k, g, &value, NULL); return finish(code, value);
+}
+static XLOPER12 *head_result(HeadFn call, ARGS_HEAD) {
+    double fields[7] = {0}; int32_t code = unpack(input, fields, 7, 1);
+    if (code != 0) { return finish(code, 0); }
+    rm_fluidchannel_culvert culvert = {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], (int32_t)fields[6]};
+    double value = 0; code = call(&culvert, discharge, k, g, outlet_depth, slope, &value, NULL); return finish(code, value);
+}
+#define HELPER_SECTION section_result
+#define HELPER_LOSS loss_result
+#define HELPER_HEAD head_result
+#define PASS_SECTION input, depth
+#define PASS_LOSS input, discharge, k, g
+#define PASS_HEAD PASS_LOSS, outlet_depth, slope
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_##shape); \
-    XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { \
-        RECORD_##shape double value = 0; \
-        if (code == 0) { code = CALL_##shape(fn); } \
-        return finish(code, value); \
-    }
+    XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return HELPER_##shape(rm_fluidchannel_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {

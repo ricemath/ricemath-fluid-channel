@@ -2,6 +2,11 @@
 #include "ricemath_fluidchannel.h"
 #include <stdio.h>
 #include <string.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include <stddef.h>
 #include <stdint.h>
 
