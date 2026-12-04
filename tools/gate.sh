@@ -225,4 +225,102 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r f; do
+  perl -Iperl/lib -c "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+while IFS= read -r f; do
+  if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)'; then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+done < <(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce named, explained exceptions even when perlcritic is unavailable.
+perl -MFile::Find -e '
+  my $bad = 0;
+  find({ no_chdir => 1, wanted => sub {
+    return unless -f $_;
+    open my $fh, "<", $_ or die "$_: $!";
+    while (my $line = <$fh>) {
+      next unless $line =~ /##\s*no\s+critic\b/;
+      next if $line =~ /## no critic \([A-Za-z]\w*(?:::\w+)+(?:,\s*[A-Za-z]\w*(?:::\w+)+)*\) -- \S/;
+      print STDERR "$File::Find::name:$.: unnamed or unexplained no critic\n";
+      $bad = 1;
+    }
+    close $fh or die "$_: $!";
+  }}, "perl");
+  exit $bad;
+'
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc perl; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+fi
+
+step "Perl: tests under prove"
+perl_deps=1
+if ! perl -MFFI::Platypus -e 'FFI::Platypus->VERSION("2.00")' 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+  perl_deps=0
+fi
+if ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+  perl_deps=0
+fi
+if [ "$perl_deps" -eq 1 ]; then
+  cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'PYMATLAB'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style\s+--\s+\S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"\s][^"]*"\)', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PYMATLAB
+if have mh_style; then mh_style matlab/; fi
+if have mh_lint; then mh_lint matlab/; fi
+if have mh_metric; then mh_metric --ci matlab/; fi
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  if have gcc; then
+    gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null
+  fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_channel_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidchannel_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'
