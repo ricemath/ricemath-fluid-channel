@@ -6,7 +6,7 @@
 |---|---|
 | 1: module and numbered core calls | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: types check and fixture replay gate | Planned |
+| 3: types check and fixture replay gate | Implemented |
 | 4: wrapper guide and example | Planned |
 
 ## Module ABI
@@ -175,3 +175,30 @@ console.log('PASS: values, errors, unknown name, declaration parity');
 
 Run `nice -n 10 tools/gate.sh` for the project checks; successful completion ends
 with `GATE GREEN`. Part 3 will integrate wrapper fixture replay into that gate.
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. When Node and `wasm32-unknown-unknown` are installed,
+the WebAssembly step builds the release module in `target/wasm/`, checks its empty
+import list, checks JavaScript value exports and declaration members, and replays
+all 14 fixture files through both precisions. Missing Node or the target produces
+`SKIPPED:`; the rest of the gate still runs.
+
+`wasm/examples/fixture_results.rs` includes the generated fixture files directly.
+It validates each native call against the fixture's error kind and optional field,
+rejects malformed calls, and emits one tab-separated `R` record per row:
+`R`, precision, function number, file and zero-based case, argument bits, result
+bits, full status, detail field (`-` when empty). Lists are comma-separated
+16-digit hexadecimal f64 transport bits; an empty list is `-`. f32 results are
+exactly widened to f64, as in the ABI. The final line is `END <count>`.
+This stream is also available to other language replays.
+
+`wasm/tests/replay.mjs` loads the module through the wrapper and checks every
+status, result bit (including NaN payloads), and detail field against this native
+stream. It requires the END count and every function in both precisions, prints
+at most 20 differences, and fails on any difference. It also checks flowArea,
+rectangularWeirDischarge, and standardStepProfile against flat calls.
+`wasm/tests/check-types.mjs` checks exports in both directions, all Functions
+members, and a private package with no dependencies. Both scripts use only Node's
+standard library; this is a name check, not a TypeScript compiler substitute.
+The independent oracle accuracy checks remain in the Rust fixture tests.
