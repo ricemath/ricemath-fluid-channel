@@ -32,19 +32,23 @@ for my $line (@rows) {
     next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
     my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
     next if !$status && ( $counts{$name} // 0 ) >= 2;
-    my @args   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
     my @call = @args;
-    if ($id < 23 || ($id >= 32 && $id <= 36)) {
+    if ( $id < 23 || ( $id >= 32 && $id <= 36 ) ) {
         my %shape;
         @shape{@section} = splice @call, 0, scalar @section;
         unshift @call, \%shape;
     }
-    if ($id == 8) { my $steps = pop @call; my @pair = splice @call, -2; push @call, \@pair, $steps }
+    if ( $id == 8 ) {
+        my $steps = pop @call;
+        my @pair  = splice @call, -2;
+        push @call, \@pair, $steps;
+    }
     my @depths;
-    if ($id == 33) {
+    if ( $id == 33 ) {
         my %reach;
         @reach{qw(discharge n slope k g)} = splice @call, 1, 5;
-        my $count = splice @call, 2, 1;
+        my $count    = splice @call, 2, 1;
         my @stations = splice @call, 2, $count;
         @depths = splice @call, 2;
         splice @call, 1, 0, \%reach;
@@ -63,9 +67,11 @@ for my $line (@rows) {
     ok( !$error, "$name $label succeeds" );
     my $format   = $precision eq 'f32' ? 'f' : 'd';
     my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
-    my @actual = $id == 33 ? @depths : ($value);
+    my @actual   = $id == 33 ? @depths : ($value);
     is( [ map { unpack 'H*', pack $format, $_ } @actual ],
-        [ map { unpack 'H*', pack $format, $_ } @expected ], 'Rust bits' );
+        [ map { unpack 'H*', pack $format, $_ } @expected ],
+        'Rust bits'
+    );
     $counts{$name}++;
 }
 
@@ -89,10 +95,10 @@ for my $name (@Math::RiceMath::FluidChannel::EXPORT_OK) {
 
 # Given each module, when gravity/depth is invalid, then its typed detail is preserved.
 for my $case (
-    [ 'friction_slope', [ { width => 3 }, 1, 1, 0.013, 0 ], 'k', 4 ],
-    [ 'standard_step_depth', [ { width => 3 }, 1, 0.013, 0.001, 1, 0, 1, 10 ], 'g', 1 ],
-    [ 'manning_discharge', [ { width => 3 }, 1, 0.013, 0.001, 0 ], 'k', 4 ],
-    [ 'rectangular_weir_discharge', [ 3, 1, 0.6, 0 ], 'g', 3 ],
+    [ 'friction_slope',             [ { width => 3 }, 1, 1, 0.013, 0 ],               'k', 4 ],
+    [ 'standard_step_depth',        [ { width => 3 }, 1, 0.013, 0.001, 1, 0, 1, 10 ], 'g', 1 ],
+    [ 'manning_discharge',          [ { width => 3 }, 1, 0.013, 0.001, 0 ],           'k', 4 ],
+    [ 'rectangular_weir_discharge', [ 3, 1, 0.6, 0 ],                                 'g', 3 ],
     )
 {
     my ( $name, $args, $field, $position ) = @{$case};
