@@ -428,8 +428,7 @@ macro_rules! profile {
                         let r = unsafe { &*reach };
                         let section = section_of(s)?;
                         // SAFETY: caller guarantees a valid input buffer; null and byte length were checked.
-                        let stations =
-                            unsafe { core::slice::from_raw_parts(stations, stations_len) };
+                        let xs = unsafe { core::slice::from_raw_parts(stations, stations_len) };
                         // SAFETY: caller guarantees a disjoint writable buffer; null and byte length were checked.
                         let depths = unsafe { core::slice::from_raw_parts_mut(out, depths_len) };
                         let reach = step::Reach {
@@ -439,7 +438,7 @@ macro_rules! profile {
                             k: r.k,
                             g: r.g,
                         };
-                        $module::$core(section, reach, $depth, stations, depths)?;
+                        $module::$core(section, reach, $depth, xs, depths)?;
                         Ok(())
                     },
                 ),
@@ -606,14 +605,14 @@ macro_rules! reach_steps {
         }
     };
 }
-section! { "C export of manning_roughness.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
-section! { "C export of chezy_coefficient.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
-section! { "C export of mean_boundary_shear_stress.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
-numbers! { "C export of trapezoidal_weir_discharge.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
-numbers! { "C export of trapezoidal_weir_head.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
-numbers! { "C export of v_notch_weir_head.", rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, weir::v_notch_weir_head, angle, discharge, cd, g }
-classification! { "C export of profile_class.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, gvf::profile_class, depth, discharge, n, slope, k, g }
-profile! { "C export of standard_step_profile.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
+section! { "C export of `manning_roughness`.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
+section! { "C export of `chezy_coefficient`.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
+section! { "C export of `mean_boundary_shear_stress`.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
+numbers! { "C export of `trapezoidal_weir_discharge`.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
+numbers! { "C export of `trapezoidal_weir_head`.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
+numbers! { "C export of `v_notch_weir_head`.", rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, weir::v_notch_weir_head, angle, discharge, cd, g }
+classification! { "C export of `profile_class`.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, gvf::profile_class, depth, discharge, n, slope, k, g }
+profile! { "C export of `standard_step_profile`.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
 section! { "Manning discharge in volume/time units.", rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, uniform::manning_discharge, depth, n, slope, k }
 section! { "Chezy discharge in volume/time units.", rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, uniform::chezy_discharge, depth, c, slope }
 section! { "Dimensionless critical bed slope.", rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, uniform::critical_slope, discharge, n, k, g }
