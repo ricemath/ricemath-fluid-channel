@@ -8,12 +8,10 @@ my @classes
     = qw(UnknownError InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError);
 my @kinds
     = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);
-
 sub throw {
     my ( $class, %values ) = @_;
     croak bless \%values, $class;
 }
-
 sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
