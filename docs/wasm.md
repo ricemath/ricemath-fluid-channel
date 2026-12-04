@@ -4,10 +4,10 @@
 
 | Part | Status |
 |---|---|
-| 1: module and numbered core calls | Implemented |
+| 1: module and numbered core calls | done |
 | 2: JavaScript wrapper | done |
-| 3: types check and fixture replay gate | Implemented |
-| 4: wrapper guide and example | Planned |
+| 3: types check and fixture replay gate | done |
+| 4: wrapper guide and example | done |
 
 ## Module ABI
 
@@ -174,7 +174,7 @@ console.log('PASS: values, errors, unknown name, declaration parity');
 ```
 
 Run `nice -n 10 tools/gate.sh` for the project checks; successful completion ends
-with `GATE GREEN`. Part 3 will integrate wrapper fixture replay into that gate.
+with `GATE GREEN`. The gate includes the fixture replay and the example below.
 
 ## Tests and proof of equal bits
 
@@ -202,3 +202,47 @@ rectangularWeirDischarge, and standardStepProfile against flat calls.
 members, and a private package with no dependencies. Both scripts use only Node's
 standard library; this is a name check, not a TypeScript compiler substitute.
 The independent oracle accuracy checks remain in the Rust fixture tests.
+
+## Build
+
+Installing the Rust target is an owner step: `rustup target add wasm32-unknown-unknown`.
+Then build the module from the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-fluid-channel-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_fluid_channel_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Import `load` from `wasm/js/fluid-channel.js`, read the `.wasm` file,
+and call `await load(bytes)`. Call members of `m.f64` or `m.f32`, for example
+`m.f64.flowArea(section, 1)`. A failed call throws `FluidChannelError` with `status`,
+`code`, `input` and `reason`. The script `wasm/js/example.mjs` takes the path of the
+`.wasm` file as its first argument.
+
+## Rules
+
+- Use one module instance per thread. An instance holds one block of memory and is not safe for shared use.
+- The module has no imports. Instantiate it with an empty import object, or let `load` do it.
+- The f32 members round the inputs and results to 32-bit floating point; f64 members give the bits of the native build.
+- A list (stations or depths) may hold at most 16777216 values; a longer list is a `bad_call` error.
+- A panic in the module is a `WebAssembly.RuntimeError`. It is not a `FluidChannelError`.
+- The package `@ricemath/fluid-channel` is private. Nothing is published.
+
+## Example
+
+Run `node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_fluid_channel_wasm.wasm`.
+The gate runs the example and compares its output with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+flowArea 3
+manningDischarge 5.1913311860268045
+criticalDepth 0.46713635126797376
+rectangularWeirDischarge 0.24563270140598137
+froudeNumber (f32) 0.3192754089832306
+error 257 invalid_input width must be greater than 0
+```
