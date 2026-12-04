@@ -10,3 +10,4 @@ The changed Perl test passes formatting and strict lint. The gate rerun uses a w
 Focused tests pass 2,957 assertions in about one second; perltidy, perlcritic, POD, and diff whitespace checks pass. The full gate is now in the Go static-analysis steps with the cache redirected into the workspace.
 Go staticcheck reports zero issues. The gate continues through Go race tests and cross-language checks; the working diff contains only the extra Perl error tests and this required record.
 Go race tests and benchmarks pass. The gate is cross-building the Go bindings before WebAssembly, Python, Perl and MATLAB checks; no changes to task scope or mathematical implementations were needed.
+The full gate remains in Go cross-compilation with no new errors; syntax, whitespace, formatting, POD, and focused Perl checks are green. Waiting for the remaining configured language checks.
