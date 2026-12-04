@@ -30,31 +30,29 @@ LAYOUTS = {
     "reach": ("discharge n slope k g", ""),
     "culvert": ("diameter span rise length n entrance_loss", "barrel"),
 }
+
+
+def structure(name: str, groups: list[tuple[type, str]]) -> type[ct.Structure]:
+    """Build a C structure from ordered groups of fields of the same type."""
+    fields = [(field, kind) for kind, names in groups for field in names.split()]
+    return type(name, (ct.Structure,), {"_fields_": fields})
+
+
 STRUCTS = {
-    (name, suffix): type(
-        name.title() + suffix,
-        (ct.Structure,),
-        {
-            "_fields_": [(field, scalar) for field in floats.split()]
-            + [(field, ct.c_int32) for field in integers.split()]
-        },
-    )
+    (name, suffix): structure(name.title() + suffix, [(scalar, floats), (ct.c_int32, integers)])
     for name, (floats, integers) in LAYOUTS.items()
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
-Detail = type(
+Detail = structure(
     "Detail",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            *((field, ct.c_uint64) for field in ("expected", "found", "index")),
-            *((field, ct.c_double) for field in ("expected_value", "found_value")),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
-    },
+    [
+        (ct.c_int32, "code"),
+        (ct.c_uint32, "set"),
+        (ct.c_uint64, "expected found index"),
+        (ct.c_double, "expected_value found_value"),
+        (ct.c_char * 32, "field"),
+        (ct.c_char * 128, "reason"),
+    ],
 )
 EXPORTS = {
     "manning_discharge": "section depth n slope k",
@@ -90,32 +88,21 @@ EXPORTS = {
     "energy_discharge": "section depth energy g",
     "max_discharge_at_energy": "section energy g",
 }
-PROTOTYPES = {
-    "rm_fluidchannel_" + name + suffix: (
-        [
-            *(
-                ct.POINTER(STRUCTS[arg, suffix])
-                if arg in LAYOUTS
-                else ct.c_uint32
-                if arg == "steps"
-                else scalar
-                for arg in args.split()
-            ),
-            ct.POINTER(scalar),
-            ct.POINTER(Detail),
-        ],
-        ct.c_int32,
-    )
-    for name, args in EXPORTS.items()
-    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
-}
-PROTOTYPES.update(
-    {
-        "rm_fluidchannel_error_kind": ([ct.c_int32], ct.c_int32),
-        "rm_fluidchannel_error_kind_name": ([ct.c_int32], ct.c_char_p),
-        "rm_fluidchannel_version": ([], ct.c_char_p),
-    }
-)
+PROTOTYPES = {}
+for _name, _parameters in EXPORTS.items():
+    for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        _kinds = {
+            key: ct.POINTER(value) for (key, suffix), value in STRUCTS.items() if suffix == _suffix
+        }
+        _kinds["steps"] = ct.c_uint32
+        _args = [_kinds.get(arg, _scalar) for arg in _parameters.split()]
+        PROTOTYPES["rm_fluidchannel_" + _name + _suffix] = (
+            _args + [ct.POINTER(_scalar), ct.POINTER(Detail)],
+            ct.c_int32,
+        )
+PROTOTYPES["rm_fluidchannel_error_kind"] = ([ct.c_int32], ct.c_int32)
+PROTOTYPES["rm_fluidchannel_error_kind_name"] = ([ct.c_int32], ct.c_char_p)
+PROTOTYPES["rm_fluidchannel_version"] = ([], ct.c_char_p)
 LIB = load()
 for _name, (_args, _result) in PROTOTYPES.items():
     _function = getattr(LIB, _name)
