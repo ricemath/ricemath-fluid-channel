@@ -11,6 +11,7 @@ HEADER = ROOT / "capi/include/ricemath_fluidchannel.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"}
 SHAPES = {
     "numbers": (),
+    "profile": ("section", "reach"),
     "section": ("section",),
     "culvert": ("culvert",),
     "reach": ("section", "reach"),
@@ -116,6 +117,8 @@ def macro_shape(block: str, line: int) -> str:
     args = "$a: $t,$b: $t," if shape.startswith("reach") else "$($arg: $t,)+"
     steps = "$steps: u32," if shape == "reach_steps" else ""
     expected = prefix + args + steps + "out: *mut $t,detail: *mut RmFluidchannelErrorDetail"
+    if shape == "profile":
+        expected = prefix + "depth: $t,stations: *const $t,stations_len: u32,depths: *mut $t,depths_len: u32,detail: *mut RmFluidchannelErrorDetail"
     if signature is None or re.sub(r"\s", "", signature[1]).rstrip(",") != re.sub(
         r"\s", "", expected
     ):
@@ -150,7 +153,11 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
         params += [
             f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}" for a in args
         ]
-        params += [f"{scalar} *out", "rm_fluidchannel_error_detail *detail"]
+        if shape == "profile":
+            params = [*params[:2], f"{scalar} depth", f"const {scalar} *stations", "uint32_t stations_len", f"{scalar} *depths", "uint32_t depths_len"]
+        else:
+            params.append(f"{scalar} *out")
+        params.append("rm_fluidchannel_error_detail *detail")
         result.append(f"int32_t {name}({', '.join(params)});")
     return result
 
