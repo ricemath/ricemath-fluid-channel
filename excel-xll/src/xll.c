@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static Excel12v excel;
 static _Thread_local XLOPER12 result;

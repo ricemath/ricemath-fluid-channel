@@ -4,7 +4,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static const struct { const char *symbol; const char *name; const char *help; } rows[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help},
