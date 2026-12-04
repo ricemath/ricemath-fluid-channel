@@ -8,3 +8,4 @@ Reverted record lifetime experiments after they did not eliminate dependency cle
 The gate stopped because staticcheck tried to write its cache outside the permitted workspace. I will rerun with XDG_CACHE_HOME inside target/. Restored the exact initial loader from the fixed merge commit, avoiding the launcher's moving snapshot HEAD.
 The changed Perl test passes formatting and strict lint. The gate rerun uses a workspace-local cache; all changes relative to the initial merge remain in perl/t/02-part2.t and the required worker notes.
 Focused tests pass 2,957 assertions in about one second; perltidy, perlcritic, POD, and diff whitespace checks pass. The full gate is now in the Go static-analysis steps with the cache redirected into the workspace.
+Go staticcheck reports zero issues. The gate continues through Go race tests and cross-language checks; the working diff contains only the extra Perl error tests and this required record.
