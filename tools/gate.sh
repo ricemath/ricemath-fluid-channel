@@ -40,16 +40,23 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
-python3 -I - <<'PYPINS'
-import pathlib
-import re
+node --input-type=module <<'JSPINS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-pattern = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40} # \S.*$")
-for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if re.match(r"^\s*(?:-\s*)?uses:", line) and not pattern.fullmatch(line):
-            raise SystemExit(f"{path}:{number}: workflow action must use a full commit hash and # TAG")
-PYPINS
+const directory = '.github/workflows';
+const pattern = /^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40} # \S.*$/;
+if (existsSync(directory)) {
+  for (const name of readdirSync(directory).filter(name => name.endsWith('.yml')).sort()) {
+    const path = `${directory}/${name}`;
+    for (const [index, line] of readFileSync(path, 'utf8').split('\n').entries()) {
+      if (/^\s*(?:-\s*)?uses:/.test(line) && !pattern.test(line)) {
+        console.error(`${path}:${index + 1}: workflow action must use a full commit hash and # TAG`);
+        process.exit(1);
+      }
+    }
+  }
+}
+JSPINS
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
