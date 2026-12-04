@@ -88,7 +88,7 @@ function values = from_bits(text)
     words = char(strsplit(text, ','));
     bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
                  uint64(hex2dec(words(:, 9:16))));
-    values = typecast(bits, 'double');
+    values = reshape(typecast(bits, 'double'), 1, []);
 end
 
 function inputs = wrapper_inputs(id, args)
