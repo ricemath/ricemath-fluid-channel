@@ -94,7 +94,10 @@ for my $case (
         $name eq 'flow_area' ? 'must be at least 0' : 'must be greater than 0',
         'reason preserved'
     );
-    is( $error->expected, undef, 'unset number is absent' );
+    is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
+        [ (undef) x 5 ],
+        'unset numbers are absent'
+    );
     like( "$error", qr/\Q$field\E/xms, 'message has field' );
 }
 
@@ -117,5 +120,35 @@ sub check_malformed_calls {
     return;
 }
 check_malformed_calls();
+
+# Given a caught error, when a later call succeeds, then its detail remains unchanged.
+my $saved;
+eval { Math::RiceMath::FluidChannel::flow_area( { width => -1 }, 1 ) };
+$saved = $EVAL_ERROR;
+Math::RiceMath::FluidChannel::flow_area( { width => 3 }, 1 );
+is( [ $saved->field, $saved->reason,           $saved->position ],
+    [ 'width',       'must be greater than 0', 0 ],
+    'earlier detail survives success'
+);
+
+# Given C number validity bits, when decoded, then only marked fields are exposed.
+my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new(
+    code           => 7,
+    set            => 21,
+    expected       => 11,
+    found          => 12,
+    index          => 13,
+    expected_value => 14,
+    found_value    => 15,
+    field          => 'test',
+    reason         => 'detail'
+);
+eval { Math::RiceMath::FluidChannel::Error->from_detail($detail) };
+my $number_error = $EVAL_ERROR;
+isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
+is( [ map { $number_error->$_ } qw(expected found index expected_value found_value position) ],
+    [ 11, undef, 13, undef, 15, undef ],
+    'set mask and absent position'
+);
 done_testing();
 1;

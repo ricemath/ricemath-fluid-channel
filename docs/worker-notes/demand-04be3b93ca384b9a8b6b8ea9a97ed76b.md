@@ -3,3 +3,4 @@ I will add or repair the named bindings and tests, preserving the existing mathe
 I will run focused Perl checks and the declared tools/gate.sh, and record any remaining blockers.
 The merged tree already contains the loader, errors, all 42 bindings, and C additions; the gate is running. I am checking native replay and error-detail edge cases before making targeted changes.
 Focused prove passes 2,952 assertions, but emits two global-destruction cleanup errors. I will reproduce and test clean interpreter shutdown, then repair record lifetime handling if confirmed.
+Added checks for all unset numeric fields, error-detail isolation, and synthetic set-bit decoding. The isolation check exposed my incorrect expected width wording; corrected it to the actual C detail. Testing eager record layout initialization against the shutdown warnings.
