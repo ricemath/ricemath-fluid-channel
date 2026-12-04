@@ -4,11 +4,14 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use English qw(-no_match_vars);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
 use File::Find qw(find);
-use FindBin qw($Bin);
-use Test2::V0;
+use FindBin    qw($Bin);
+
+# Load at run time so perl -c works when this optional test dependency is absent.
+require Test2::V0;
+Test2::V0->import;
 
 my $dist = "$Bin/..";
 chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
@@ -27,8 +30,7 @@ while ( my $line = <$manifest> ) {
 close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
@@ -54,9 +56,9 @@ while ( my $line = <$cargo> ) {
 }
 close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
 ok( defined $version, 'Cargo version found' );
-is( $Math::RiceMath::FluidChannel::VERSION, $version, 'version matches Cargo.toml' );
-is( \@Math::RiceMath::FluidChannel::EXPORT_OK, [], 'no function exports yet' );
+is( $Math::RiceMath::FluidChannel::VERSION,    $version, 'version matches Cargo.toml' );
+is( \@Math::RiceMath::FluidChannel::EXPORT_OK, [],       'no function exports yet' );
 
-done_testing;
+done_testing();
 
 1;
