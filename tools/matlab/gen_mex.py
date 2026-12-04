@@ -21,7 +21,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         for fields, name in re.findall(r"typedef struct \{ ([^}]+) \} (\w+);", header)
     }
     files = {"miss_hit.cfg": "enable: false\n"}
-    table, entries, skipped = [], [], []
+    # standard_step_profile has no C export yet; keep its deferred binding visible.
+    table, entries, skipped = [], [], ["standard_step_profile"]
     for help_text, name, signature in re.findall(
         r"/\* ([^*]+) \*/\nint32_t rm_fluidchannel_(\w+)\(([^;]+)\);", header
     ):
