@@ -1050,10 +1050,8 @@ mod tests {
     } }
     macro_rules! scalar {
         ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
-            let expected: F = $core.unwrap();
-            assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
-            let mut out = F::from_f64(77.0);
-            let mut detail = junk();
+            let expected: F = $core.unwrap(); assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
+            let mut out = F::from_f64(77.0); let mut detail = junk();
             // SAFETY: all arguments refer to disjoint live storage.
             let code = unsafe { $error(&raw mut out, &raw mut detail) };
             assert_eq!((code, detail.code, text(&detail.field), out.to_bits()),
