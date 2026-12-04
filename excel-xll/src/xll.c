@@ -1,0 +1,93 @@
+#include "xll_abi.h"
+#include "ricemath_fluidchannel.h"
+#include <string.h>
+
+static Excel12v excel;
+static _Thread_local XLOPER12 result;
+static XLOPER12 *finish(int32_t code, double value) {
+    int32_t kind = rm_fluidchannel_error_kind(code);
+    result.xltype = code == 0 ? xltypeNum : xltypeErr;
+    if (code == 0) { result.val.num = value; }
+    else { result.val.err = kind == RM_FLUIDCHANNEL_INVALID_INPUT || kind == RM_FLUIDCHANNEL_NO_VALUE ? xlerrNum : xlerrValue; }
+    return &result;
+}
+static int unpack(XLOPER12 *input, double *fields, int32_t length, int32_t max_kind) {
+    XLOPER12 value = {0}; XLOPER12 type = {.xltype = xltypeInt};
+    type.val.w = xltypeMulti; XLOPER12 *args[] = {input, &type};
+    if (excel == NULL || excel(xlCoerce, 2, args, &value) != xlretSuccess) { return RM_FLUIDCHANNEL_UNKNOWN_ERROR; }
+    int32_t code = RM_FLUIDCHANNEL_INVALID_INPUT;
+    if (value.xltype == xltypeMulti && value.val.array.lparray != NULL && value.val.array.rows > 0 && value.val.array.columns > 0 &&
+        (int64_t)value.val.array.rows * value.val.array.columns == length) {
+        code = 0;
+        for (int32_t i = 0; i < length; ++i) {
+            if (value.val.array.lparray[i].xltype != xltypeNum) { code = RM_FLUIDCHANNEL_INVALID_INPUT; break; }
+            fields[i] = value.val.array.lparray[i].val.num;
+        }
+        if (code == 0) {
+            double kind = fields[length - 1];
+            if (!(kind >= 0 && kind <= max_kind) || kind != (int32_t)kind) { code = RM_FLUIDCHANNEL_INVALID_INPUT; }
+        }
+    }
+    XLOPER12 *release[] = {&value}; (void)excel(xlFree, 1, release, NULL); return code;
+}
+#define ARGS_SECTION XLOPER12 *input, double depth
+#define ARGS_LOSS XLOPER12 *input, double discharge, double k, double g
+#define ARGS_HEAD ARGS_LOSS, double outlet_depth, double slope
+#define CALL_SECTION(fn) rm_fluidchannel_##fn(&section, depth, &value, NULL)
+#define CALL_LOSS(fn) rm_fluidchannel_##fn(&culvert, discharge, k, g, &value, NULL)
+#define CALL_HEAD(fn) rm_fluidchannel_##fn(&culvert, discharge, k, g, outlet_depth, slope, &value, NULL)
+#define RECORD_SECTION \
+    double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3); \
+    rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]};
+#define RECORD_LOSS \
+    double fields[7] = {0}; int32_t code = unpack(input, fields, 7, 1); \
+    rm_fluidchannel_culvert culvert = {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], (int32_t)fields[6]};
+#define RECORD_HEAD RECORD_LOSS
+#define UDF(fn, id, shape, help) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_##shape); \
+    XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { \
+        RECORD_##shape double value = 0; \
+        if (code == 0) { code = CALL_##shape(fn); } \
+        return finish(code, value); \
+    }
+#include "udf_list.h"
+#undef UDF
+static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
+    size_t length = strlen(source);
+    if (length > 255) { length = 255; }
+    buffer[0] = (XCHAR)length;
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
+    value->xltype = xltypeStr; value->val.str = buffer;
+}
+static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
+    const char *strings[] = {function, type, name, "", "1", "ricemath fluidchannel", "", "", help};
+    XLOPER12 values[9] = {{0}}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
+    for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
+    values[4].xltype = xltypeNum; values[4].val.num = 1;
+    XLOPER12 registered = {0};
+    return excel(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+}
+__declspec(dllexport) int WINAPI xlAutoOpen(void);
+int WINAPI xlAutoOpen(void) {
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    _Static_assert(sizeof(address) == sizeof(excel), "callback pointer size");
+    memcpy(&excel, &address, sizeof(excel));
+    if (excel == NULL) { return 0; }
+    XLOPER12 module = {0};
+    if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    int ok = 1;
+#define UDF(fn, id, shape, help) if (register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help) == 0) { ok = 0; }
+#include "udf_list.h"
+#undef UDF
+    XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
+}
+__declspec(dllexport) int WINAPI xlAutoClose(void);
+int WINAPI xlAutoClose(void) { return 1; }
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+    static _Thread_local XCHAR buffer[256];
+    if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.w == 1))) {
+        text(&result, buffer, "ricemath fluidchannel"); return &result;
+    }
+    return finish(RM_FLUIDCHANNEL_UNKNOWN_ERROR, 0);
+}
