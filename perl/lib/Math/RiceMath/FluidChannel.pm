@@ -64,51 +64,27 @@ Set RICEMATH_FLUID_CHANNEL_LIB to override the repository release library.
 
 =head1 FUNCTIONS
 
-=over
-
-=item normal_depth / normal_depth_f32 (section, discharge, n, slope, k)
-
-=item chezy_normal_depth / chezy_normal_depth_f32 (section, discharge, c, slope)
-
-=item culvert_full_flow_loss / culvert_full_flow_loss_f32 (culvert, discharge, k, g)
-
-=item culvert_outlet_control_headwater / culvert_outlet_control_headwater_f32 (culvert, discharge, k, g, outlet_depth, slope)
-
-=item flow_area / flow_area_f32 (section, depth)
-
-=item wetted_perimeter / wetted_perimeter_f32 (section, depth)
-
-=item top_width / top_width_f32 (section, depth)
-
-=item hydraulic_radius / hydraulic_radius_f32 (section, depth)
-
-=item centroid_depth / centroid_depth_f32 (section, depth)
-
-=item froude_number / froude_number_f32 (section, depth, discharge, g)
-
-=item critical_depth / critical_depth_f32 (section, discharge, g)
-
-=item specific_energy / specific_energy_f32 (section, depth, discharge, g)
-
-=item alternate_depth / alternate_depth_f32 (section, depth, discharge, g)
-
-=item specific_force / specific_force_f32 (section, depth, discharge, g)
-
-=item sequent_depth / sequent_depth_f32 (section, depth, discharge, g)
-
-=item jump_head_loss / jump_head_loss_f32 (section, depth, discharge, g)
-
-=item culvert_full_flow_discharge / culvert_full_flow_discharge_f32 (culvert, loss, k, g)
-
-=item culvert_outlet_control_discharge / culvert_outlet_control_discharge_f32 (culvert, headwater, k, g, outlet_depth, slope)
-
-=item minimum_specific_energy / minimum_specific_energy_f32 (section, discharge, g)
-
-=item energy_discharge / energy_discharge_f32 (section, depth, energy, g)
-
-=item max_discharge_at_energy / max_discharge_at_energy_f32 (section, energy, g)
-
-=back
+    normal_depth / normal_depth_f32 (section, discharge, n, slope, k)
+    chezy_normal_depth / chezy_normal_depth_f32 (section, discharge, c, slope)
+    culvert_full_flow_loss / culvert_full_flow_loss_f32 (culvert, discharge, k, g)
+    culvert_outlet_control_headwater / culvert_outlet_control_headwater_f32 (culvert, discharge, k, g, outlet_depth, slope)
+    flow_area / flow_area_f32 (section, depth)
+    wetted_perimeter / wetted_perimeter_f32 (section, depth)
+    top_width / top_width_f32 (section, depth)
+    hydraulic_radius / hydraulic_radius_f32 (section, depth)
+    centroid_depth / centroid_depth_f32 (section, depth)
+    froude_number / froude_number_f32 (section, depth, discharge, g)
+    critical_depth / critical_depth_f32 (section, discharge, g)
+    specific_energy / specific_energy_f32 (section, depth, discharge, g)
+    alternate_depth / alternate_depth_f32 (section, depth, discharge, g)
+    specific_force / specific_force_f32 (section, depth, discharge, g)
+    sequent_depth / sequent_depth_f32 (section, depth, discharge, g)
+    jump_head_loss / jump_head_loss_f32 (section, depth, discharge, g)
+    culvert_full_flow_discharge / culvert_full_flow_discharge_f32 (culvert, loss, k, g)
+    culvert_outlet_control_discharge / culvert_outlet_control_discharge_f32 (culvert, headwater, k, g, outlet_depth, slope)
+    minimum_specific_energy / minimum_specific_energy_f32 (section, discharge, g)
+    energy_discharge / energy_discharge_f32 (section, depth, energy, g)
+    max_discharge_at_energy / max_discharge_at_energy_f32 (section, energy, g)
 
 =head1 ERRORS
 
