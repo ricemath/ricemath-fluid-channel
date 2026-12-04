@@ -269,8 +269,8 @@ standard_step_depth error: code=1026 kind=2 out_of_range position=3 field=dx
 
 `profile_class(section, depth, discharge, n, slope, k, g, out, detail)` writes
 one scalar code: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3 are 0 through 11.
-`standard_step_profile(section, reach, depth, stations, stations_len, depths,
-depths_len, detail)` uses caller arrays and uint32 lengths. Both pointers must be
+`standard_step_profile(section, reach, depth, stations, station_count, depths,
+depth_count, detail)` uses caller arrays and uint32 lengths. Both pointers must be
 nonnull even for empty arrays, aligned, disjoint and valid for their lengths;
 lengths must also fit the platform slice size limit. Depths may contain a completed
 prefix on error; detail is written once, as for scalar calls.

@@ -2,3 +2,4 @@ Resolve the merge conflicts against dev-001 while preserving the Python binding 
 Read repository rules and inspect each conflict before editing.
 Regenerate generated bindings from the resolved definitions where required.
 Run focused checks and the declared project gate; leave git metadata to the launcher.
+Resolved duplicate C exports using the base array-size checks; kept Python calls and tests, and aligned C documentation parameter names. Regenerating outputs next.
