@@ -2,6 +2,7 @@ package Math::RiceMath::FluidChannel::FFI;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use File::Basename                      qw(dirname);
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
@@ -40,6 +41,8 @@ sub make_function {
     my ( $cname, $names, $suffix ) = @_;
     return sub {
         my @args   = @_;
+        croak "$cname expects " . scalar @{$names} . " arguments" if @args != @{$names};
+        croak "$cname expects an input hash reference" if ref $args[0] ne "HASH";
         my $api    = instance();
         my $single = $suffix eq '_f32';
         my $scalar = $single                  ? 'float'   : 'double';

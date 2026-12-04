@@ -52,7 +52,6 @@ for my $line (@rows) {
         'Rust bits' );
     $counts{$name}++;
 }
-close $stream or croak "Cannot close results: $OS_ERROR";
 
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;
