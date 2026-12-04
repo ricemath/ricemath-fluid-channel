@@ -35,9 +35,8 @@ for my $line (@rows) {
     my @fields = $name =~ /\Aculvert_/xms ? @culvert : @section;
     my %shape;
     @shape{@fields} = splice @args, 0, scalar @fields;
-    my $error;
     my $value = eval { Math::RiceMath::FluidChannel->can($name)->( \%shape, @args ) };
-    $error = $EVAL_ERROR;
+    my $error = $EVAL_ERROR;
 
     if ($status) {
         isa_ok( $error, ['Math::RiceMath::FluidChannel::Error'], "$name $label error" );
@@ -55,7 +54,8 @@ for my $line (@rows) {
 
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;
-my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module> };
+my $source = do { local $INPUT_RECORD_SEPARATOR = undef; <$module> };
+my ($pod) = $source =~ /__END__(.*)/xms;
 close $module or croak $OS_ERROR;
 my @expected;
 for my $base ( grep { $_ ne '-' } @names ) {
@@ -75,17 +75,7 @@ for my $case (
     [ 'specific_energy', [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
     [ 'specific_force',  [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
     [ 'normal_depth',    [ { kind => 0, width => 3 }, 1, 0.013, 0.001, 0 ], 'k',     4 ],
-    [   'culvert_full_flow_loss',
-        [   {   barrel        => 1,
-                span          => 2,
-                rise          => 1,
-                length        => 3,
-                n             => 0.013,
-                entrance_loss => 0.5
-            },
-            1, 1, 0
-        ],
-        'g', 3
+    [ 'culvert_full_flow_loss', [ { barrel => 0, diameter => 1, length => 1, n => 0.01 }, 1, 1, 0 ], 'g', 3 ],        'g', 3
     ],
     )
 {

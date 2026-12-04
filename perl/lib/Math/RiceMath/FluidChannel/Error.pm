@@ -53,13 +53,4 @@ __END__
 
 Math::RiceMath::FluidChannel::Error - Stateless typed C error details
 
-=head1 DESCRIPTION
-
-Errors stringify to their message. Accessors: status, kind, kind_name, field,
-reason, position (zero-based, undef without a parameter), expected, found, index,
-expected_value and found_value (undef unless the C detail set bit is present).
-throw accepts named fields and throws an object. Subclasses are InvalidInput,
-OutOfRange, NoValue, NoConvergence, NullPointer, Panic, UnknownError and
-LibraryNotFound under Math::RiceMath::FluidChannel::Error.
-
 =cut
