@@ -1049,19 +1049,19 @@ mod tests {
         assert_eq!(text(&d), s);
     } }
     macro_rules! scalar {
-                    ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
-                        let expected: F = $core.unwrap();
-                        assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
-                        let mut out = F::from_f64(77.0);
-                        let mut detail = junk();
-                        // SAFETY: all arguments refer to disjoint live storage.
-                        let code = unsafe { $error(&raw mut out, &raw mut detail) };
-                        assert_eq!((code, detail.code, text(&detail.field), out.to_bits()),
-                            (257, 257, $field.into(), F::from_f64(77.0).to_bits()));
-                        // SAFETY: null output is rejected before use.
-                        assert_eq!(unsafe { $f($($a,)+ core::ptr::null_mut(), &raw mut detail) }, $null);
-                    }};
-                }
+        ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
+            let expected: F = $core.unwrap();
+            assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
+            let mut out = F::from_f64(77.0);
+            let mut detail = junk();
+            // SAFETY: all arguments refer to disjoint live storage.
+            let code = unsafe { $error(&raw mut out, &raw mut detail) };
+            assert_eq!((code, detail.code, text(&detail.field), out.to_bits()),
+                (257, 257, $field.into(), F::from_f64(77.0).to_bits()));
+            // SAFETY: null output is rejected before use.
+            assert_eq!(unsafe { $f($($a,)+ core::ptr::null_mut(), &raw mut detail) }, $null);
+        }};
+    }
     macro_rules! added_suite {
         ($name:ident, $t:ty, $class:ident, $profile:ident, $man:ident, $chezy:ident, $shear:ident, $trap:ident, $head:ident, $notch:ident) => {
             mod $name {
@@ -1089,8 +1089,7 @@ mod tests {
                 fn added_profiles_bits_errors_and_nulls() {
                     let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
                     let r = RmFluidchannelReach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.80665 };
-                    let mut detail = junk();
-                    let mut class = 77;
+                    let mut detail = junk(); let mut class = 77;
                     for (depth, expected) in [(1.0, gvf::Profile::H2), (0.1, gvf::Profile::H3)] {
                         assert_eq!(gvf::profile_class(section_of(&s).unwrap(), depth, r.discharge, r.n, 0.0, r.k, r.g).unwrap(), expected);
                         // SAFETY: disjoint live locals.
@@ -1104,8 +1103,7 @@ mod tests {
                     // SAFETY: null output is rejected before use.
                     assert_eq!(unsafe { $class(&s, 1.0, r.discharge, r.n, r.slope, r.k, r.g, core::ptr::null_mut(), &raw mut detail) }, 2053);
                     let stations: [F; 2] = [10.0, 20.0];
-                    let mut depths = [77.0; 2];
-                    let mut expected = depths;
+                    let mut depths = [77.0; 2]; let mut expected = depths;
                     let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
                     step::standard_step_profile(section_of(&s).unwrap(), reach, 1.0, &stations, &mut expected).unwrap();
                     // SAFETY: disjoint live buffers of the stated lengths.
