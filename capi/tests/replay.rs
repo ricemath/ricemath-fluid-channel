@@ -192,7 +192,7 @@ mod tests {
 
     // Independent (function, error field, zero-based C parameter) table.
     macro_rules! positions {
-        ($($functions:pat => {$($names:pat => $position:literal),*}),* $(,)?) => {
+        ($($functions:pat => {$($names:pat => $position:expr),*}),* $(,)?) => {
             fn position(function: &str, name: &str) -> i32 {
                 if !function.contains("weir") && !function.starts_with("culvert_")
                     && ["width", "bottom_width", "side_slope", "diameter"].contains(&name) {
@@ -206,6 +206,14 @@ mod tests {
         };
     }
     positions! {
+        "manning_roughness" => {"depth" => 1, "discharge" => 2, "slope" => 3, "k" => 4},
+        "chezy_coefficient" => {"depth" => 1, "discharge" => 2, "slope" => 3},
+        "mean_boundary_shear_stress" => {"depth" => 1, "slope" => 2, "density" => 3, "g" => 4},
+        "trapezoidal_weir_discharge" => {"width" => 0, "side_slope" => 1, "head" => 2, "cd" => 3, "g" => 4},
+        "trapezoidal_weir_head" => {"width" => 0, "side_slope" => 1, "discharge" => 2, "cd" => 3, "g" => 4},
+        "v_notch_weir_head" => {"angle" => 0, "discharge" => 1, "cd" => 2, "g" => 3},
+        "profile_class" => {"depth" => 1, "discharge" => 2, "n" => 3, "slope" => 4, "k" => 5, "g" => 6},
+        "standard_step_profile" => {"depth" => 2, "stations" => 3, "discharge" => 1, "n" => 1, "slope" => 1, "k" => 1, "g" => 1, "dx" => -1, "depths" => 5},
         "flow_area" | "wetted_perimeter" | "top_width" | "hydraulic_radius" | "centroid_depth" => {"depth" => 1},
         "froude_number" | "specific_energy" | "alternate_depth" | "specific_force" | "sequent_depth" | "jump_head_loss" => {"depth" => 1, "discharge" => 2, "g" => 3},
         "critical_depth" => {"discharge" => 1, "g" => 2},
@@ -265,6 +273,34 @@ mod tests {
             }
             (expected, Outcome { code, bits: $out.bits(), detail })
         }};
+        (classification, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
+            let (section, c) = $r.section();
+            let expected = $run.then(|| $core(section, $($r.a[$i]),*).map(|p| {
+                use gvf::Profile::{M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3};
+                let (_, n) = [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3].iter().zip(1..).find(|(v, _)| **v == p).unwrap();
+                Float::from_f64(f64::from(n))
+            }));
+            let mut value = -9876;
+            let mut detail = used_detail();
+            // SAFETY: disjoint live locals.
+            let code = unsafe { $c(&c, $($r.a[$i],)* &raw mut value, &raw mut detail) };
+            if code == 0 { $out = Float::from_f64(f64::from(value)); }
+            (expected, Outcome { code, bits: $out.bits(), detail })
+        }};
+        (profile, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
+            let (section, c) = $r.section(); let r = $r.reach();
+            let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
+            let mut xs = Vec::new(); let mut i = Float::from_f64(0.0);
+            while i < $r.a[7] { i = i + Float::from_f64(1.0); xs.push(i * $r.a[6]); }
+            let mut depths = vec![$out; xs.len()]; let mut expected_depths = depths.clone();
+            let expected = $run.then(|| $core(section, reach, $r.a[5], &xs, &mut expected_depths).map(|()| expected_depths.last().copied().unwrap_or($out)));
+            let mut detail = used_detail();
+            // SAFETY: disjoint live buffers of the stated lengths.
+            let code = unsafe { $c(&c, &r, $r.a[5], xs.as_ptr(), xs.len(), depths.len(), depths.as_mut_ptr(), &raw mut detail) };
+            if code == 0 { $out = *depths.last().unwrap(); }
+            assert_eq!(depths.iter().map(|v| v.bits()).collect::<Vec<_>>(), expected_depths.iter().map(|v| v.bits()).collect::<Vec<_>>());
+            (expected, Outcome { code, bits: $out.bits(), detail })
+        }};
         (section, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
             let (s, c) = $r.section();
             invoke!(@run $core, $c, $out, $run; [s, $($r.a[$i]),*]; [&raw const c, $($r.a[$i]),*])
@@ -287,6 +323,14 @@ mod tests {
     }
     macro_rules! table {
         ($emit:ident, $($prefix:tt)*) => { $emit! { $($prefix)*;
+            (uniform::manning_roughness, rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, section, [0, 1, 2, 3], ["section", "depth", "discharge", "slope", "k", "out"], 37, 29),
+            (uniform::chezy_coefficient, rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, section, [0, 1, 2], ["section", "depth", "discharge", "slope", "out"], 33, 25),
+            (uniform::mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, section, [0, 1, 2, 3], ["section", "depth", "slope", "density", "g", "out"], 37, 28),
+            (weir::trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, numbers, [0, 1, 2, 3, 4], ["width", "side_slope", "head", "cd", "g", "out"], 11, 3),
+            (weir::trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, numbers, [0, 1, 2, 3, 4], ["width", "side_slope", "discharge", "cd", "g", "out"], 11, 3),
+            (weir::v_notch_weir_head, rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, numbers, [0, 1, 2, 3], ["angle", "discharge", "cd", "g", "out"], 11, 3),
+            (gvf::profile_class, rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, classification, [0, 1, 2, 3, 4, 5], ["section", "depth", "discharge", "n", "slope", "k", "g", "out"], 86, 6),
+            (step::standard_step_profile, rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, profile, [], ["section", "reach", "depth", "stations", "stations_len", "depths_len", "out"], 28, 4),
             (section::flow_area, rm_fluidchannel_flow_area, rm_fluidchannel_flow_area_f32, section, [0], ["section", "depth", "out"], 79, 17),
             (section::wetted_perimeter, rm_fluidchannel_wetted_perimeter, rm_fluidchannel_wetted_perimeter_f32, section, [0], ["section", "depth", "out"], 79, 17),
             (section::top_width, rm_fluidchannel_top_width, rm_fluidchannel_top_width_f32, section, [0], ["section", "depth", "out"], 79, 17),
@@ -388,15 +432,17 @@ mod tests {
         }
         for &(name, n, e) in COUNTS {
             let extra = usize::from(T::MANTISSA_DIGITS == 24 && name == "specific_energy");
-            assert_eq!(counts.get(name), Some(&(n, e + extra)), "{file} {name}");
+            if text.contains(&format!("\n{name}\t")) { assert_eq!(counts.get(name), Some(&(n, e + extra)), "{file} {name}"); }
         }
         let errors: usize = counts.values().map(|c| c.1).sum();
+        if file.starts_with("values") {
         assert_eq!(
             (rows.len(), errors),
             (2342, 665 + usize::from(T::MANTISSA_DIGITS == 24))
         );
         assert_eq!(dx, 21);
         assert!(direct_n > 0);
+        }
         println!("{file}: {} rows ({errors} error rows)", rows.len());
         let differences = failures.len();
         failures.truncate(20);
@@ -410,6 +456,17 @@ mod tests {
     fn replay() {
         replay_file("values.tsv", F64, call64);
         replay_file("values_f32.tsv", F32, call32);
+    }
+    #[test]
+    fn supplemental_replay() {
+        replay_file::<f64>("profile_class", include_str!("../../tests/data/profile_class.tsv"), call64);
+        replay_file::<f32>("profile_class_f32", include_str!("../../tests/data/profile_class_f32.tsv"), call32);
+        replay_file::<f64>("step_profile", include_str!("../../tests/data/step_profile.tsv"), call64);
+        replay_file::<f32>("step_profile_f32", include_str!("../../tests/data/step_profile_f32.tsv"), call32);
+        replay_file::<f64>("uniform_inverse", include_str!("../../tests/data/uniform_inverse.tsv"), call64);
+        replay_file::<f32>("uniform_inverse_f32", include_str!("../../tests/data/uniform_inverse_f32.tsv"), call32);
+        replay_file::<f64>("weir_heads", include_str!("../../tests/data/weir_heads.tsv"), call64);
+        replay_file::<f32>("weir_heads_f32", include_str!("../../tests/data/weir_heads_f32.tsv"), call32);
     }
     #[test]
     fn threads() {
