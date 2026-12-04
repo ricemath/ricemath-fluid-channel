@@ -70,13 +70,16 @@ end
 function [fields, precision, id, status] = read_row(row, count)
     % Validate the native stream schema before dispatching any wrapper.
     fields = strsplit(row, '\t');
-    assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Invalid R columns');
+    if numel(fields) ~= 8 || ~strcmp(fields{1}, 'R')
+        error('Invalid R columns');
+    end
     precision = find(strcmp(fields{2}, {'f64', 'f32'}));
-    assert(isscalar(precision), 'Invalid precision');
     id = str2double(fields{3}) + 1;
-    assert(id >= 1 && id <= count && id == fix(id), 'Invalid function id');
     status = str2double(fields{7});
-    assert(isfinite(status) && status >= 0 && status == fix(status), 'Invalid status');
+    if ~isscalar(precision) || id < 1 || id > count || id ~= fix(id) ...
+            || ~isfinite(status) || status < 0 || status ~= fix(status)
+        error('Invalid precision, function id or status');
+    end
 end
 
 function values = from_bits(text)
@@ -85,8 +88,9 @@ function values = from_bits(text)
         values = [];
         return
     end
-    assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')), ...
-           'Invalid hexadecimal bits');
+    if isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once'))
+        error('Invalid hexadecimal bits');
+    end
     halves = uint64(sscanf(strrep(text, ',', ''), '%8x'));
     bits = bitor(bitshift(halves(1:2:end), 32), halves(2:2:end));
     values = reshape(typecast(bits, 'double'), 1, []);
@@ -121,13 +125,15 @@ function check_result(value, err, fields)
         if ~isempty(err.field)
             field = err.field;
         end
-        assert(isempty(value));
-        assert(ischar(err.reason) && ~isempty(err.reason));
+        if ~isempty(value) || ~ischar(err.reason) || isempty(err.reason)
+            error('Invalid error result or reason');
+        end
     end
-    assert(status, str2double(fields{7}));
-    assert(field, fields{8});
     expected = from_bits(fields{6});
-    assert(typecast(double(value(:)), 'uint64'), typecast(expected(:), 'uint64'));
+    if status ~= str2double(fields{7}) || ~strcmp(field, fields{8}) ...
+            || ~isequal(typecast(double(value(:)), 'uint64'), typecast(expected(:), 'uint64'))
+        error('Status, result bits or detail field differs');
+    end
 end
 
 function check_throw(name, inputs, err)
