@@ -82,12 +82,29 @@ normal_depth_f32 = normal_depth
 chezy_normal_depth_f32 = chezy_normal_depth
 culvert_full_flow_loss_f32 = culvert_full_flow_loss
 culvert_outlet_control_headwater_f32 = culvert_outlet_control_headwater
-wetted_perimeter = top_width = hydraulic_radius = centroid_depth = flow_area_f32 = flow_area
-wetted_perimeter_f32 = top_width_f32 = hydraulic_radius_f32 = centroid_depth_f32 = flow_area
-specific_energy = alternate_depth = specific_force = sequent_depth = jump_head_loss = froude_number
-froude_number_f32 = specific_energy_f32 = alternate_depth_f32 = specific_force_f32 = froude_number
-sequent_depth_f32 = jump_head_loss_f32 = froude_number
-minimum_specific_energy = critical_depth_f32 = minimum_specific_energy_f32 = critical_depth
+wetted_perimeter = flow_area
+top_width = flow_area
+hydraulic_radius = flow_area
+centroid_depth = flow_area
+flow_area_f32 = flow_area
+wetted_perimeter_f32 = flow_area
+top_width_f32 = flow_area
+hydraulic_radius_f32 = flow_area
+centroid_depth_f32 = flow_area
+specific_energy = froude_number
+alternate_depth = froude_number
+specific_force = froude_number
+sequent_depth = froude_number
+jump_head_loss = froude_number
+froude_number_f32 = froude_number
+specific_energy_f32 = froude_number
+alternate_depth_f32 = froude_number
+specific_force_f32 = froude_number
+sequent_depth_f32 = froude_number
+jump_head_loss_f32 = froude_number
+minimum_specific_energy = critical_depth
+critical_depth_f32 = critical_depth
+minimum_specific_energy_f32 = critical_depth
 culvert_full_flow_discharge_f32 = culvert_full_flow_discharge
 culvert_outlet_control_discharge_f32 = culvert_outlet_control_discharge
 energy_discharge_f32 = energy_discharge
