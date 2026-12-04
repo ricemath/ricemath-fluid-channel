@@ -84,8 +84,13 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         wrapper = files[f"+ricemath/+fluidchannel/{name}.m"]
         count = wrapper.splitlines()[0].count(",") + 1
         table.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32}},\n')
+    code = "".join(table)
+    code = re.sub(r'\(int32_t\)(field_value\([^;]+?\))',
+                  r'(int32_t)integer(\1, INT32_MIN, INT32_MAX)', code)
+    code = re.sub(r'\(uint32_t\)(number\([^;]+?\))',
+                  r'(uint32_t)integer(\1, 0, UINT32_MAX)', code)
     files["ricemath_fluidchannel_mex_table.h"] = (
-        "/* Generated; do not edit. */\n" + "".join(table) + "};\n"
+        "/* Generated; do not edit. */\n" + code + "};\n"
     )
     files["+ricemath/+fluidchannel/version.m"] = (
         "function result = version()\n% VERSION C library version.\n"

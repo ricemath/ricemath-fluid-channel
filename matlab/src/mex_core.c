@@ -29,6 +29,12 @@ static double number(const mxArray *a, mwIndex index) {
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[offset]
                          : ((const double *)mxGetData(a))[offset];
 }
+static double integer(double value, double lower, double upper) {
+    if (!isfinite(value) || value < lower || value > upper || trunc(value) != value) {
+        invalid("Integer input is outside its C type range or is fractional");
+    }
+    return value;
+}
 static double field_value(const mxArray *a, const char *name, mwIndex index) {
     if (!mxIsStruct(a)) { invalid("Expected an input struct"); }
     const mxArray *field = mxGetField(a, 0, name);
