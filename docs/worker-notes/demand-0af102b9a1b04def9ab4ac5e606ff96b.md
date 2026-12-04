@@ -21,3 +21,4 @@ Verified the manifest has only the distribution files. Reviewing loader paths an
 Final scope review: only the named Perl distribution files, the authorized export assertion in the existing distribution test, and the mandatory worker notes changed.
 Resolved the fallback library root at module load so later chdir calls cannot change it. Added malformed-call checks proving argument validation precedes the C boundary.
 Focused tests and lint rerun after the path fix. Waiting for the cache-adjusted full gate; all implementation work is on disk.
+The cache-adjusted gate passed Go static analysis with zero issues. Moved malformed-call tests into a helper to keep the test's top-level complexity within lint limits.
