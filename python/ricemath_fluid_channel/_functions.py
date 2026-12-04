@@ -21,30 +21,22 @@ Section, Reach, Culvert = (
     for name, (floats, integers) in LAYOUTS.items()
 )
 FUNCTIONS = {
-    name: EXPORTS[name]
-    for name in [
-        "normal_depth",
-        "chezy_normal_depth",
-        "culvert_full_flow_loss",
-        "culvert_outlet_control_headwater",
-        "flow_area",
-        "wetted_perimeter",
-        "top_width",
-        "hydraulic_radius",
-        "centroid_depth",
-        "froude_number",
-        "critical_depth",
-        "specific_energy",
-        "alternate_depth",
-        "specific_force",
-        "sequent_depth",
-        "jump_head_loss",
-        "culvert_full_flow_discharge",
-        "culvert_outlet_control_discharge",
-        "minimum_specific_energy",
-        "energy_discharge",
-        "max_discharge_at_energy",
-    ]
+    name: args
+    for name, args in EXPORTS.items()
+    if name
+    not in {
+        "manning_discharge",
+        "chezy_discharge",
+        "critical_slope",
+        "friction_slope",
+        "gvf_slope",
+        "standard_step_depth",
+        "direct_step_length",
+        "rectangular_weir_discharge",
+        "v_notch_weir_discharge",
+        "broad_crested_weir_discharge",
+        "rectangular_weir_head",
+    }
 }
 
 
@@ -85,9 +77,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
         return output.value
 
     function.__name__ = name + suffix
-    function.__doc__ = (
-        f"Compute {name.replace('_', ' ')}; inputs in C order, caller supplies consistent units."
-    )
+    function.__doc__ = f"Compute {name.replace('_', ' ')} in caller-supplied consistent units."
     function.__signature__ = signature
     return function
 

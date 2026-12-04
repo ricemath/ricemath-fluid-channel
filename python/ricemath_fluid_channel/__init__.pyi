@@ -12,7 +12,6 @@ from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__ = []
 
 @dataclass(frozen=True)
 class Section:
