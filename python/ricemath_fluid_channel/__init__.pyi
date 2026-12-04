@@ -48,28 +48,12 @@ def culvert_outlet_control_headwater(
     culvert: Culvert, discharge: float, k: float, g: float, outlet_depth: float, slope: float
 ) -> float: ...
 def flow_area(section: Section, depth: float) -> float: ...
-
-wetted_perimeter = flow_area
-top_width = flow_area
-hydraulic_radius = flow_area
-centroid_depth = flow_area
-
 def froude_number(section: Section, depth: float, discharge: float, g: float) -> float: ...
 def critical_depth(section: Section, discharge: float, g: float) -> float: ...
-
-specific_energy = froude_number
-alternate_depth = froude_number
-specific_force = froude_number
-sequent_depth = froude_number
-jump_head_loss = froude_number
-
 def culvert_full_flow_discharge(culvert: Culvert, loss: float, k: float, g: float) -> float: ...
 def culvert_outlet_control_discharge(
     culvert: Culvert, headwater: float, k: float, g: float, outlet_depth: float, slope: float
 ) -> float: ...
-
-minimum_specific_energy = critical_depth
-
 def energy_discharge(section: Section, depth: float, energy: float, g: float) -> float: ...
 def max_discharge_at_energy(section: Section, energy: float, g: float) -> float: ...
 
@@ -98,20 +82,13 @@ normal_depth_f32 = normal_depth
 chezy_normal_depth_f32 = chezy_normal_depth
 culvert_full_flow_loss_f32 = culvert_full_flow_loss
 culvert_outlet_control_headwater_f32 = culvert_outlet_control_headwater
-flow_area_f32 = flow_area
-wetted_perimeter_f32 = wetted_perimeter
-top_width_f32 = top_width
-hydraulic_radius_f32 = hydraulic_radius
-centroid_depth_f32 = centroid_depth
-froude_number_f32 = froude_number
-critical_depth_f32 = critical_depth
-specific_energy_f32 = specific_energy
-alternate_depth_f32 = alternate_depth
-specific_force_f32 = specific_force
-sequent_depth_f32 = sequent_depth
-jump_head_loss_f32 = jump_head_loss
+wetted_perimeter = top_width = hydraulic_radius = centroid_depth = flow_area_f32 = flow_area
+wetted_perimeter_f32 = top_width_f32 = hydraulic_radius_f32 = centroid_depth_f32 = flow_area
+specific_energy = alternate_depth = specific_force = sequent_depth = jump_head_loss = froude_number
+froude_number_f32 = specific_energy_f32 = alternate_depth_f32 = specific_force_f32 = froude_number
+sequent_depth_f32 = jump_head_loss_f32 = froude_number
+minimum_specific_energy = critical_depth_f32 = minimum_specific_energy_f32 = critical_depth
 culvert_full_flow_discharge_f32 = culvert_full_flow_discharge
 culvert_outlet_control_discharge_f32 = culvert_outlet_control_discharge
-minimum_specific_energy_f32 = minimum_specific_energy
 energy_discharge_f32 = energy_discharge
 max_discharge_at_energy_f32 = max_discharge_at_energy
