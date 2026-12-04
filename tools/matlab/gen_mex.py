@@ -29,7 +29,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         params = [p.rsplit(" ", 1) for p in signature.split(", ")]
         if any(
-            "[" in p or "callback" in p or "size_t" in p for p in signature.split(", ")
+            "[" in p or "callback" in p or "size_t" in p
+            or ("*" in p and not p.startswith("const rm_fluidchannel_")
+                and p not in {"double *out", "rm_fluidchannel_error_detail *detail"})
+            for p in signature.split(", ")
         ):
             skipped.append(name)
             continue
