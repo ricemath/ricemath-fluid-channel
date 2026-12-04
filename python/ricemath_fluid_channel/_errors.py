@@ -20,15 +20,11 @@ class FluidChannelError(Exception):
 
 
 ERRORS = [FluidChannelError]
-for _name, _base in (
-    ("InvalidInputError", ValueError),
-    ("OutOfRangeError", ValueError),
-    ("NoValueError", ArithmeticError),
-    ("NoConvergenceError", ArithmeticError),
-    ("NullPointerError", ValueError),
-    ("PanicError", ArithmeticError),
-    ("UnknownError", Exception),
-):
+for _kind in range(1, 8):
+    _name = LIB.rm_fluidchannel_error_kind_name(_kind).decode().title().replace("_", "") + "Error"
+    _base = (
+        ValueError if _kind in (1, 2, 5) else ArithmeticError if _kind in (3, 4, 6) else Exception
+    )
     _class = type(_name, (FluidChannelError, _base), {"__doc__": f"C {_name} failure."})
     globals()[_name] = _class
     ERRORS.append(_class)

@@ -12,10 +12,12 @@ class LibraryNotFoundError(OSError):
 
 def load() -> ct.CDLL:
     """Load an explicit override, or the platform library under target/release."""
-    filename = {
-        "darwin": "libricemath_fluid_channel_capi.dylib",
-        "win32": "ricemath_fluid_channel_capi.dll",
-    }.get(sys.platform, "libricemath_fluid_channel_capi.so")
+    extension = "dylib" if sys.platform == "darwin" else "so"
+    filename = (
+        "ricemath_fluid_channel_capi.dll"
+        if sys.platform == "win32"
+        else (f"libricemath_fluid_channel_capi.{extension}")
+    )
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     selected = os.environ.get("RICEMATH_FLUID_CHANNEL_LIB", str(default))
     try:
