@@ -1,7 +1,7 @@
 # C library
 
 `capi/` is a thin layer over the Rust crate, with no formula of its own.
-It exposes the 27 functions below in f64 and f32; each successful result has the
+It exposes the 32 functions below in f64 and f32; each successful result has the
 bits of the corresponding Rust result. The library is not published.
 
 ## Build and link
@@ -135,6 +135,11 @@ Every function below returns an `int32_t` result code.
 | `step` | `standard_step_depth` | `section, reach, depth, dx, out, detail` | Next station depth (length) |
 | `culvert` | `culvert_full_flow_loss` | `culvert, discharge, k, g, out, detail` | Full-barrel head loss (length) |
 | `culvert` | `culvert_outlet_control_headwater` | `culvert, discharge, k, g, outlet_depth, slope, out, detail` | Headwater above inlet invert (length) |
+| `culvert` | `culvert_full_flow_discharge` | `culvert, loss, k, g, out, detail` | Full-barrel discharge in volume/time units. |
+| `culvert` | `culvert_outlet_control_discharge` | `culvert, headwater, k, g, outlet_depth, slope, out, detail` | Outlet-control discharge in volume/time units. |
+| `energy` | `minimum_specific_energy` | `section, discharge, g, out, detail` | Minimum specific energy in length units. |
+| `energy` | `energy_discharge` | `section, depth, energy, g, out, detail` | Discharge at a given depth and energy. |
+| `energy` | `max_discharge_at_energy` | `section, energy, g, out, detail` | Maximum discharge at a given energy. |
 
 For `standard_step_depth`, `dx` is positive upstream for subcritical flow and
 negative downstream for supercritical flow. `direct_step_length` uses the

@@ -145,6 +145,21 @@ int32_t rm_fluidchannel_broad_crested_weir_discharge_f32(float width, float head
 /* Rectangular weir head in length units. */
 int32_t rm_fluidchannel_rectangular_weir_head(double width, double discharge, double cd, double g, double *out, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_rectangular_weir_head_f32(float width, float discharge, float cd, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Full-barrel discharge in volume/time units. */
+int32_t rm_fluidchannel_culvert_full_flow_discharge(const rm_fluidchannel_culvert *culvert, double loss, double k, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_full_flow_discharge_f32(const rm_fluidchannel_culvert_f32 *culvert, float loss, float k, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Outlet-control discharge in volume/time units. */
+int32_t rm_fluidchannel_culvert_outlet_control_discharge(const rm_fluidchannel_culvert *culvert, double headwater, double k, double g, double outlet_depth, double slope, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_outlet_control_discharge_f32(const rm_fluidchannel_culvert_f32 *culvert, float headwater, float k, float g, float outlet_depth, float slope, float *out, rm_fluidchannel_error_detail *detail);
+/* Minimum specific energy in length units. */
+int32_t rm_fluidchannel_minimum_specific_energy(const rm_fluidchannel_section *section, double discharge, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_minimum_specific_energy_f32(const rm_fluidchannel_section_f32 *section, float discharge, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Discharge at a given depth and energy. */
+int32_t rm_fluidchannel_energy_discharge(const rm_fluidchannel_section *section, double depth, double energy, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_energy_discharge_f32(const rm_fluidchannel_section_f32 *section, float depth, float energy, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Maximum discharge at a given energy. */
+int32_t rm_fluidchannel_max_discharge_at_energy(const rm_fluidchannel_section *section, double energy, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_max_discharge_at_energy_f32(const rm_fluidchannel_section_f32 *section, float energy, float g, float *out, rm_fluidchannel_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
