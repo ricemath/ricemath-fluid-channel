@@ -21,6 +21,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         for fields, name in re.findall(r"typedef struct \{ ([^}]+) \} (\w+);", header)
     }
     files = {"miss_hit.cfg": "enable: false\n"}
+    # Derive deferred slice/buffer bindings from the C signatures.
     table, entries, skipped = [], [], []
     for help_text, name, signature in re.findall(
         r"/\* ([^*]+) \*/\nint32_t rm_fluidchannel_(\w+)\(([^;]+)\);", header

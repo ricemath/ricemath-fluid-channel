@@ -56,8 +56,8 @@ while ( my $line = <$cargo> ) {
 }
 close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
 ok( defined $version, 'Cargo version found' );
-is( $Math::RiceMath::FluidChannel::VERSION,    $version, 'version matches Cargo.toml' );
-is( \@Math::RiceMath::FluidChannel::EXPORT_OK, [],       'no function exports yet' );
+is( $Math::RiceMath::FluidChannel::VERSION,          $version, 'version matches Cargo.toml' );
+is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80,       'part 3 function exports' );
 
 done_testing();
 

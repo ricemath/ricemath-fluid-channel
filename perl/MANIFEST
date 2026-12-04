@@ -4,3 +4,7 @@ MANIFEST
 Makefile.PL
 lib/Math/RiceMath/FluidChannel.pm
 t/00-dist.t
+lib/Math/RiceMath/FluidChannel/FFI.pm
+lib/Math/RiceMath/FluidChannel/Error.pm
+t/02-part2.t
+t/03-part3.t
