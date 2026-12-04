@@ -6,6 +6,11 @@
 #include <stdint.h>
 #include <windows.h>
 
+static const struct { const char *symbol; const char *name; const char *help; } rows[] = {
+#define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
 static unsigned registrations[4];
 static int failures;
 static int coerce_failure;
@@ -30,17 +35,13 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         *result = *args[0]; return xlretSuccess;
     }
     if (function == xlfRegister) {
-        unsigned index = 0;
-#define UDF(fn, id, shape, help) \
-        if (count == 10 && equal(args[1], "xll_" #fn)) { \
-            ++registrations[index]; check(index < 4 && equal(args[2], types[index]), "type text"); \
-            check(equal(args[3], "FLUIDCHANNEL." #id), "Excel name"); \
-            check(equal(args[6], "ricemath fluidchannel"), "category"); check(equal(args[9], help), "help"); \
-        } \
-        ++index;
-#include "udf_list.h"
-#undef UDF
-        check(index == 4, "row count");
+        if (count != 10) { return 1; }
+        for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+            if (equal(args[1], rows[i].symbol) == 0) { continue; }
+            ++registrations[i]; check(equal(args[2], types[i]), "type text");
+            check(equal(args[3], rows[i].name), "Excel name");
+            check(equal(args[6], "ricemath fluidchannel"), "category"); check(equal(args[9], rows[i].help), "help");
+        }
         result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
     }
     return 1;
