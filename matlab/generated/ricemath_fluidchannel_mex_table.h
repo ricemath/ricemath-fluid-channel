@@ -683,6 +683,166 @@ static int32_t call_rectangular_weir_head_f32(const mxArray **a, mwIndex i, cons
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_rectangular_weir_head_f32(width, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
 }
+static int32_t call_profile_class(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double depth = number(a[1], i);
+    const double discharge = number(a[2], i);
+    const double n = number(a[3], i);
+    const double slope = number(a[4], i);
+    const double k = number(a[5], i);
+    const double g = number(a[6], i);
+    return rm_fluidchannel_profile_class(&section, depth, discharge, n, slope, k, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_profile_class_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float depth = (float)number(a[1], i);
+    const float discharge = (float)number(a[2], i);
+    const float n = (float)number(a[3], i);
+    const float slope = (float)number(a[4], i);
+    const float k = (float)number(a[5], i);
+    const float g = (float)number(a[6], i);
+    return rm_fluidchannel_profile_class_f32(&section, depth, discharge, n, slope, k, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_manning_roughness(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double depth = number(a[1], i);
+    const double discharge = number(a[2], i);
+    const double slope = number(a[3], i);
+    const double k = number(a[4], i);
+    return rm_fluidchannel_manning_roughness(&section, depth, discharge, slope, k, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_manning_roughness_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float depth = (float)number(a[1], i);
+    const float discharge = (float)number(a[2], i);
+    const float slope = (float)number(a[3], i);
+    const float k = (float)number(a[4], i);
+    return rm_fluidchannel_manning_roughness_f32(&section, depth, discharge, slope, k, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_chezy_coefficient(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double depth = number(a[1], i);
+    const double discharge = number(a[2], i);
+    const double slope = number(a[3], i);
+    return rm_fluidchannel_chezy_coefficient(&section, depth, discharge, slope, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_chezy_coefficient_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float depth = (float)number(a[1], i);
+    const float discharge = (float)number(a[2], i);
+    const float slope = (float)number(a[3], i);
+    return rm_fluidchannel_chezy_coefficient_f32(&section, depth, discharge, slope, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_mean_boundary_shear_stress(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double depth = number(a[1], i);
+    const double slope = number(a[2], i);
+    const double density = number(a[3], i);
+    const double g = number(a[4], i);
+    return rm_fluidchannel_mean_boundary_shear_stress(&section, depth, slope, density, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_mean_boundary_shear_stress_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float depth = (float)number(a[1], i);
+    const float slope = (float)number(a[2], i);
+    const float density = (float)number(a[3], i);
+    const float g = (float)number(a[4], i);
+    return rm_fluidchannel_mean_boundary_shear_stress_f32(&section, depth, slope, density, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_trapezoidal_weir_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double head = number(a[2], i);
+    const double cd = number(a[3], i);
+    const double g = number(a[4], i);
+    return rm_fluidchannel_trapezoidal_weir_discharge(width, side_slope, head, cd, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_trapezoidal_weir_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float head = (float)number(a[2], i);
+    const float cd = (float)number(a[3], i);
+    const float g = (float)number(a[4], i);
+    return rm_fluidchannel_trapezoidal_weir_discharge_f32(width, side_slope, head, cd, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_trapezoidal_weir_head(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double discharge = number(a[2], i);
+    const double cd = number(a[3], i);
+    const double g = number(a[4], i);
+    return rm_fluidchannel_trapezoidal_weir_head(width, side_slope, discharge, cd, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_trapezoidal_weir_head_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float discharge = (float)number(a[2], i);
+    const float cd = (float)number(a[3], i);
+    const float g = (float)number(a[4], i);
+    return rm_fluidchannel_trapezoidal_weir_head_f32(width, side_slope, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_v_notch_weir_head(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double angle = number(a[0], i);
+    const double discharge = number(a[1], i);
+    const double cd = number(a[2], i);
+    const double g = number(a[3], i);
+    return rm_fluidchannel_v_notch_weir_head(angle, discharge, cd, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_v_notch_weir_head_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float angle = (float)number(a[0], i);
+    const float discharge = (float)number(a[1], i);
+    const float cd = (float)number(a[2], i);
+    const float g = (float)number(a[3], i);
+    return rm_fluidchannel_v_notch_weir_head_f32(angle, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
+}
 static const Entry entries[] = {
     {"manning_discharge", 5, call_manning_discharge, call_manning_discharge_f32},
     {"chezy_discharge", 4, call_chezy_discharge, call_chezy_discharge_f32},
@@ -711,4 +871,11 @@ static const Entry entries[] = {
     {"v_notch_weir_discharge", 4, call_v_notch_weir_discharge, call_v_notch_weir_discharge_f32},
     {"broad_crested_weir_discharge", 4, call_broad_crested_weir_discharge, call_broad_crested_weir_discharge_f32},
     {"rectangular_weir_head", 4, call_rectangular_weir_head, call_rectangular_weir_head_f32},
+    {"profile_class", 7, call_profile_class, call_profile_class_f32},
+    {"manning_roughness", 5, call_manning_roughness, call_manning_roughness_f32},
+    {"chezy_coefficient", 4, call_chezy_coefficient, call_chezy_coefficient_f32},
+    {"mean_boundary_shear_stress", 5, call_mean_boundary_shear_stress, call_mean_boundary_shear_stress_f32},
+    {"trapezoidal_weir_discharge", 5, call_trapezoidal_weir_discharge, call_trapezoidal_weir_discharge_f32},
+    {"trapezoidal_weir_head", 5, call_trapezoidal_weir_head, call_trapezoidal_weir_head_f32},
+    {"v_notch_weir_head", 4, call_v_notch_weir_head, call_v_notch_weir_head_f32},
 };
