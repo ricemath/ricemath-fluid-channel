@@ -133,24 +133,26 @@ is( [ $saved->field, $saved->reason,       $saved->position ],
 );
 
 # Given C number validity bits, when decoded, then only marked fields are exposed.
-my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new(
-    code           => 7,
-    set            => 21,
-    expected       => 11,
-    found          => 12,
-    index          => 13,
-    expected_value => 14,
-    found_value    => 15,
-    field          => 'test',
-    reason         => 'detail'
-);
-$success = eval { Math::RiceMath::FluidChannel::Error->from_detail($detail); 1 };
-ok( !$success, 'nonzero detail throws' );
-my $number_error = $EVAL_ERROR;
-isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
-is( [ map { $number_error->$_ } qw(expected found index expected_value found_value position) ],
-    [ 11, undef, 13, undef, 15, undef ],
-    'set mask and absent position'
-);
+{
+    my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new(
+        code           => 7,
+        set            => 21,
+        expected       => 11,
+        found          => 12,
+        index          => 13,
+        expected_value => 14,
+        found_value    => 15,
+        field          => 'test',
+        reason         => 'detail'
+    );
+    $success = eval { Math::RiceMath::FluidChannel::Error->from_detail($detail); 1 };
+    ok( !$success, 'nonzero detail throws' );
+    my $number_error = $EVAL_ERROR;
+    isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
+    is( [ map { $number_error->$_ } qw(expected found index expected_value found_value position) ],
+        [ 11, undef, 13, undef, 15, undef ],
+        'set mask and absent position'
+    );
+}
 done_testing();
 1;

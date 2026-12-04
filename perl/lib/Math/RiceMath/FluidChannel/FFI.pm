@@ -26,7 +26,10 @@ sub library_path {
 
 sub instance {
     return $ffi if $ffi;
-    my $path   = library_path();
+    my $path = library_path();
+    for my $class (qw(Section64 Section32 Culvert64 Culvert32 Detail)) {
+        ( __PACKAGE__ . "::$class" )->_layout();
+    }
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;
@@ -68,31 +71,41 @@ sub make_function {
 
 package Math::RiceMath::FluidChannel::FFI::Section64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
-FFI::Platypus::Record::record_layout_1(
-    qw(double width double bottom_width double side_slope double diameter sint32 kind));
+sub _layout {
+    return FFI::Platypus::Record::record_layout_1(
+        qw(double width double bottom_width double side_slope double diameter sint32 kind));
+}
 
 package Math::RiceMath::FluidChannel::FFI::Section32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
-FFI::Platypus::Record::record_layout_1(
-    qw(float width float bottom_width float side_slope float diameter sint32 kind));
+sub _layout {
+    return FFI::Platypus::Record::record_layout_1(
+        qw(float width float bottom_width float side_slope float diameter sint32 kind));
+}
 
 package Math::RiceMath::FluidChannel::FFI::Culvert64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
-FFI::Platypus::Record::record_layout_1(
-    qw(double diameter double span double rise double length double n double entrance_loss sint32 barrel)
-);
+sub _layout {
+    return FFI::Platypus::Record::record_layout_1(
+        qw(double diameter double span double rise double length double n double entrance_loss sint32 barrel)
+    );
+}
 
 package Math::RiceMath::FluidChannel::FFI::Culvert32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
-FFI::Platypus::Record::record_layout_1(
-    qw(float diameter float span float rise float length float n float entrance_loss sint32 barrel)
-);
+sub _layout {
+    return FFI::Platypus::Record::record_layout_1(
+        qw(float diameter float span float rise float length float n float entrance_loss sint32 barrel)
+    );
+}
 
 package Math::RiceMath::FluidChannel::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep the detail layout with its loader.
 
-FFI::Platypus::Record::record_layout_1(
-    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
-);
+sub _layout {
+    return FFI::Platypus::Record::record_layout_1(
+        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
+    );
+}
 1;
 __END__
 =head1 NAME
