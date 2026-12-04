@@ -11,6 +11,7 @@ use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
+
 sub library_path {
     my $ext      = $^O eq 'darwin' ? 'dylib' : 'so';
     my $default  = File::Spec->rel2abs("$root/target/release/libricemath_fluid_channel_capi.$ext");
@@ -22,6 +23,7 @@ sub library_path {
             . ( $override // '(unset)' )
             . "; default=$default" );
 }
+
 sub instance {
     return $ffi if $ffi;
     my $path = library_path();
@@ -33,6 +35,7 @@ sub instance {
     $ffi = $loaded;
     return $ffi;
 }
+
 sub make_function {
     my ( $cname, $names, $suffix ) = @_;
     return sub {
@@ -65,29 +68,39 @@ sub make_function {
         return $out;
     };
 }
+
 package Math::RiceMath::FluidChannel::FFI::Section64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
+
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(double width double bottom_width double side_slope double diameter sint32 kind));
 }
+
 package Math::RiceMath::FluidChannel::FFI::Section32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
+
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(float width float bottom_width float side_slope float diameter sint32 kind));
 }
+
 package Math::RiceMath::FluidChannel::FFI::Culvert64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
+
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(double diameter double span double rise double length double n double entrance_loss sint32 barrel)
     );
 }
+
 package Math::RiceMath::FluidChannel::FFI::Culvert32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
+
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(float diameter float span float rise float length float n float entrance_loss sint32 barrel)
     );
 }
+
 package Math::RiceMath::FluidChannel::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep the detail layout with its loader.
+
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)

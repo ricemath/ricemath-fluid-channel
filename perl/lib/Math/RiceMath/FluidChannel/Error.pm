@@ -8,10 +8,12 @@ my @classes
     = qw(UnknownError InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError);
 my @kinds
     = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);
+
 sub throw {
     my ( $class, %values ) = @_;
     croak bless \%values, $class;
 }
+
 sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
@@ -53,9 +55,8 @@ Math::RiceMath::FluidChannel::Error - Stateless typed C error details
 
 =head1 DESCRIPTION
 
-Accessors: status, kind, kind_name, field, reason, position (zero-based, undef
-without a parameter), expected, found, index, expected_value and found_value
-(undef when their C set bit is absent). throw takes named fields. Errors
-stringify to their message.
+Accessors: status, kind, kind_name, field, reason, position (zero-based; undef without a parameter),
+expected, found, index, expected_value and found_value (undef when their C set bit is absent).
+throw takes named fields. Errors stringify to their message.
 
 =cut
