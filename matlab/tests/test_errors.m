@@ -27,3 +27,19 @@ end
 %! [result, err] = ricemath.fluidchannel.flow_area(section, [1, -1]);
 %! assert(isempty(result));
 %! assert(err.status, 513);
+
+%!test
+%! % Given fixture errors of each kind, when called in both forms, then details agree.
+%! test_replay(true);
+
+%!test
+%! % Given successful empty/single/version calls, when two outputs are used, then err is empty.
+%! section = struct('kind', 0, 'width', 3);
+%! [value, err] = ricemath.fluidchannel.flow_area(section, zeros(0, 2));
+%! assert(size(value), [0, 2]);
+%! assert(isempty(err));
+%! [value, err] = ricemath.fluidchannel.flow_area(section, single(2));
+%! assert(value, single(6));
+%! assert(isempty(err));
+%! [value, err] = ricemath.fluidchannel.version();
+%! assert(ischar(value) && isempty(err));
