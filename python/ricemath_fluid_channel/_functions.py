@@ -58,13 +58,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     def function(*args: object, **kwargs: object) -> float:
         bound = signature.bind(*args, **kwargs)
         inputs = [
-            ct.byref(
-                STRUCTS[arg, suffix](
-                    *(getattr(value, field) for field, _ in STRUCTS[arg, suffix]._fields_)
-                )
-            )
-            if arg in LAYOUTS
-            else value
+            ct.byref(STRUCTS[arg, suffix](**vars(value))) if arg in LAYOUTS else value
             for arg, value in bound.arguments.items()
         ]
         output, detail = scalar(), Detail()
