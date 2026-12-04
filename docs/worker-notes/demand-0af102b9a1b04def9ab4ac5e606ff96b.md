@@ -7,3 +7,4 @@ The new tests failed on the base as required. First implementation passes scalar
 Focused tests now exercise all 42 functions against Rust output plus C error status/field cases. Running the full gate and resolving strict Perl lint and size constraints.
 All focused Perl assertions pass. Tightened error handling and table/record layout to satisfy lint and the row line budget; full gate continues in parallel.
 Perl lint is clean. Added arity and input-hash checks to protect the C pointer boundary; investigating shutdown warnings seen only in the full Test2 replay.
+The focused replay passes 2,935 assertions in about one second. The first full gate is still compiling Rust tests with the required two-job limit; no gate failure yet.
