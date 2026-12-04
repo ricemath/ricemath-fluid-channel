@@ -48,7 +48,7 @@ def test_core_bits(name: str, suffix: str) -> None:
         flat = numbers(args)
         shape = channel.Culvert if name.startswith("culvert_") else channel.Section
         width = 7 if shape is channel.Culvert else 5
-        values = [shape(*flat[:width]), *flat[width:]]
+        values = [shape(*flat[: width - 1], int(flat[width - 1])), *flat[width:]]
         result = getattr(channel, name + suffix)(*values)
         fmt = "<f" if suffix else "<d"
         assert struct.pack(fmt, result) == struct.pack(fmt, numbers(expected)[0])
