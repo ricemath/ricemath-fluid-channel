@@ -7,6 +7,7 @@ import os
 import struct
 import subprocess
 import sys
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
@@ -48,7 +49,10 @@ def test_core_bits(name: str, suffix: str) -> None:
         flat = numbers(args)
         shape = channel.Culvert if name.startswith("culvert_") else channel.Section
         width = 7 if shape is channel.Culvert else 5
-        values = [shape(*flat[: width - 1], int(flat[width - 1])), *flat[width:]]
+        values = [
+            shape(**dict(zip([field.name for field in fields(shape)], flat[:width], strict=True))),
+            *flat[width:],
+        ]
         result = getattr(channel, name + suffix)(*values)
         fmt = "<f" if suffix else "<d"
         assert struct.pack(fmt, result) == struct.pack(fmt, numbers(expected)[0])
@@ -116,7 +120,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_fluid_channel"],
-        env={**os.environ, "RICEMATH_FLUID_CHANNEL_LIB": missing},
+        env=os.environ | {"RICEMATH_FLUID_CHANNEL_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
