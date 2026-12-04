@@ -60,6 +60,12 @@ static void shape(const mxArray *a, int *single) {
     }
 }
 #include "ricemath_fluidchannel_mex_table.h"
+static const Entry *find_entry(const char *command) {
+    for (mwIndex j = 0; j < (mwIndex)(sizeof(entries) / sizeof(entries[0])); ++j) {
+        if (strcmp(command, entries[j].name) == 0) { return &entries[j]; }
+    }
+    return NULL;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[128];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -73,19 +79,18 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         for (mwIndex j = 0; j < count; ++j) { mxSetCell(plhs[0], j, mxCreateString(entries[j].name)); }
         return;
     }
-    const Entry *entry = NULL;
-    for (mwIndex j = 0; j < count; ++j) {
-        if (strcmp(command, entries[j].name) == 0) { entry = &entries[j]; break; }
-    }
+    const Entry *entry = find_entry(command);
     if (entry == NULL || nrhs - 1 != entry->count) { invalid("Unknown function or wrong input count"); }
     int single = 0;
     output_rank = 2;
     for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
     for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single); }
-    plhs[0] = mxCreateNumericArray(output_rank, output_dims, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    const Call call = single ? entry->narrow : entry->wide;
+    plhs[0] = mxCreateNumericArray(output_rank, output_dims, precision, mxREAL);
     for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(plhs[0]); ++i) {
         rm_fluidchannel_error_detail detail = {0};
-        const int32_t code = (single ? entry->narrow : entry->wide)(prhs + 1, i, plhs[0], &detail);
+        const int32_t code = call(prhs + 1, i, plhs[0], &detail);
         if (code != 0) {
             char identifier[128];
             (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidchannel:%s", rm_fluidchannel_error_kind_name(code));
