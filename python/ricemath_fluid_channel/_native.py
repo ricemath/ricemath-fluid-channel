@@ -97,7 +97,7 @@ for _name, _parameters in EXPORTS.items():
         _kinds["steps"] = ct.c_uint32
         _args = [_kinds.get(arg, _scalar) for arg in _parameters.split()]
         PROTOTYPES["rm_fluidchannel_" + _name + _suffix] = (
-            _args + [ct.POINTER(_scalar), ct.POINTER(Detail)],
+            [*_args, ct.POINTER(_scalar), ct.POINTER(Detail)],
             ct.c_int32,
         )
 PROTOTYPES["rm_fluidchannel_error_kind"] = ([ct.c_int32], ct.c_int32)
