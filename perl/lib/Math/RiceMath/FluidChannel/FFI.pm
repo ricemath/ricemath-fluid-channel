@@ -7,8 +7,6 @@ use File::Basename                      qw(dirname);
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
-my %native;
-END { %native = (); undef $ffi; }
 
 sub library_path {
     my $root = __FILE__;
@@ -49,7 +47,7 @@ sub make_function {
         my $scalar = $single                  ? 'float'   : 'double';
         my $shape  = $names->[0] eq 'culvert' ? 'Culvert' : 'Section';
         my $class  = __PACKAGE__ . '::' . $shape . ( $single ? '32' : '64' );
-        $native{$cname} //= $api->function(
+        my $native = $api->function(
             $cname,
             [   "record($class)*", ( ($scalar) x ( @{$names} - 1 ) ),
                 "$scalar*", 'record(Math::RiceMath::FluidChannel::FFI::Detail)*'
@@ -65,7 +63,7 @@ sub make_function {
         for my $field (@fields) { $input->$field( $hash->{$field} // 0 ) }
         my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new;
         my $out    = 0;
-        my $status = $native{$cname}->call( $input, @args, \$out, $detail );
+        my $status = $native->call( $input, @args, \$out, $detail );
         Math::RiceMath::FluidChannel::Error->from_detail($detail) if $status;
         return $out;
     };
@@ -113,11 +111,5 @@ __END__
 =head1 NAME
 
 Math::RiceMath::FluidChannel::FFI - Internal Platypus loader and C records
-
-=head1 DESCRIPTION
-
-Loads RICEMATH_FLUID_CHANNEL_LIB when set, otherwise the repository release
-library (.so or .dylib). Input hashes use the fields and numeric selectors in
-the C header; omitted inactive fields are zero. Each call owns its records.
 
 =cut

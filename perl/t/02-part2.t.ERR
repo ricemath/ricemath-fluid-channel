@@ -1,0 +1,8 @@
+Perltidy version is 20260826
+
+perl/t/02-part2.t: Begin Error Output Stream
+
+There is no previous '[' to match a ']' on line 79
+79: ],
+    ^
+104: To save a full .LOG file rerun with -g
