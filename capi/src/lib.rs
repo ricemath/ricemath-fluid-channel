@@ -490,7 +490,7 @@ macro_rules! reach_steps {
     };
 }
 mod profile_code {
-    use super::*;
+    use super::{Error, Float, Section, gvf};
     pub(super) fn profile_class<T: Float>(
         section: Section<T>,
         depth: T,
