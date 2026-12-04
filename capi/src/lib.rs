@@ -489,6 +489,7 @@ macro_rules! reach_steps {
         }
     };
 }
+<<<<<<< HEAD
 mod profile_code {
     use super::{Error, Float, Section, gvf};
     pub(super) fn profile_class<T: Float>(
@@ -520,15 +521,35 @@ macro_rules! profile {
         /// # Safety
         /// Pointers must be aligned and valid for their lengths, including zero lengths.
         /// Inputs, writable depths and optional writable detail must not overlap or be concurrently mutated.
+=======
+macro_rules! reach_profile {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $depth:ident) => {
+        reach_profile! { @one $doc, $f, f64, $module::$core, $depth }
+        reach_profile! { @one $doc, $f32, f32, $module::$core, $depth }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $depth:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// All pointers are aligned and valid for their lengths; outputs are exclusive.
+        /// Storage must not overlap or be concurrently mutated. Detail may be null.
+>>>>>>> origin/dev-001
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(
             section: *const RmFluidchannelSection<$t>,
             reach: *const RmFluidchannelReach<$t>,
+<<<<<<< HEAD
             depth: $t,
             stations: *const $t,
             stations_len: u32,
             depths: *mut $t,
             depths_len: u32,
+=======
+            $depth: $t,
+            stations: *const $t,
+            station_count: u32,
+            depths: *mut $t,
+            depth_count: u32,
+>>>>>>> origin/dev-001
             detail: *mut RmFluidchannelErrorDetail,
         ) -> i32 {
             finish(
@@ -536,17 +557,26 @@ macro_rules! profile {
                     &[
                         "section",
                         "reach",
+<<<<<<< HEAD
                         "depth",
                         "stations",
                         "stations_len",
                         "depths",
                         "depths_len",
+=======
+                        stringify!($depth),
+                        "stations",
+                        "station_count",
+                        "depths",
+                        "depth_count",
+>>>>>>> origin/dev-001
                     ],
                     || {
                         not_null("section", section)?;
                         not_null("reach", reach)?;
                         not_null("stations", stations)?;
                         not_null("depths", depths)?;
+<<<<<<< HEAD
                         // SAFETY: caller guarantees readable aligned records; null was checked.
                         let (s, r) = unsafe { (&*section, &*reach) };
                         // SAFETY: caller guarantees disjoint aligned arrays valid for the supplied lengths.
@@ -556,6 +586,28 @@ macro_rules! profile {
                                 core::slice::from_raw_parts_mut(depths, depths_len as usize),
                             )
                         };
+=======
+                        let count = |n, name| {
+                            let n = usize::try_from(n).unwrap_or(usize::MAX);
+                            if n > (isize::MAX as usize) / core::mem::size_of::<$t>() {
+                                return Err(Error::InvalidInput {
+                                    name,
+                                    reason: "array is too long",
+                                });
+                            }
+                            Ok(n)
+                        };
+                        let ns = count(station_count, "stations")?;
+                        let nd = count(depth_count, "depths")?;
+                        // SAFETY: caller supplies valid aligned storage; nulls and slice sizes were checked.
+                        let s = unsafe { &*section };
+                        // SAFETY: caller supplies valid aligned storage; null was checked.
+                        let r = unsafe { &*reach };
+                        // SAFETY: caller supplies readable nonoverlapping storage for ns values.
+                        let stations = unsafe { core::slice::from_raw_parts(stations, ns) };
+                        // SAFETY: caller supplies exclusive writable storage for nd values.
+                        let depths = unsafe { core::slice::from_raw_parts_mut(depths, nd) };
+>>>>>>> origin/dev-001
                         $module::$core(
                             section_of(s)?,
                             step::Reach {
@@ -565,7 +617,11 @@ macro_rules! profile {
                                 k: r.k,
                                 g: r.g,
                             },
+<<<<<<< HEAD
                             depth,
+=======
+                            $depth,
+>>>>>>> origin/dev-001
                             stations,
                             depths,
                         )?;
@@ -577,6 +633,32 @@ macro_rules! profile {
         }
     };
 }
+<<<<<<< HEAD
+=======
+mod profile {
+    use super::{Error, Float, Section, gvf};
+    pub(super) fn profile_class<T: Float>(
+        section: Section<T>,
+        depth: T,
+        discharge: T,
+        n: T,
+        slope: T,
+        k: T,
+        g: T,
+    ) -> Result<T, Error> {
+        use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
+        let p = gvf::profile_class(section, depth, discharge, n, slope, k, g)?;
+        [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
+            .into_iter()
+            .zip(0_u32..)
+            .find(|(v, _)| *v == p)
+            .map(|(_, i)| T::from_f64(f64::from(i)))
+            .ok_or(Error::NoValue {
+                reason: "unknown profile class",
+            })
+    }
+}
+>>>>>>> origin/dev-001
 section! { "Manning discharge in volume/time units.", rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, uniform::manning_discharge, depth, n, slope, k }
 section! { "Chezy discharge in volume/time units.", rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, uniform::chezy_discharge, depth, c, slope }
 section! { "Dimensionless critical bed slope.", rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, uniform::critical_slope, discharge, n, k, g }
@@ -609,10 +691,17 @@ culvert! { "Outlet-control discharge in volume/time units.", rm_fluidchannel_cul
 section! { "Minimum specific energy in length units.", rm_fluidchannel_minimum_specific_energy, rm_fluidchannel_minimum_specific_energy_f32, energy::minimum_specific_energy, discharge, g }
 section! { "Discharge at a given depth and energy.", rm_fluidchannel_energy_discharge, rm_fluidchannel_energy_discharge_f32, energy::energy_discharge, depth, energy, g }
 section! { "Maximum discharge at a given energy.", rm_fluidchannel_max_discharge_at_energy, rm_fluidchannel_max_discharge_at_energy_f32, energy::max_discharge_at_energy, energy, g }
+<<<<<<< HEAD
 section! { "Profile class code: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3 are 0 through 11.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, profile_code::profile_class, depth, discharge, n, slope, k, g }
 profile! { "Standard-step profile; depths may contain a completed prefix on error.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth, stations, stations_len, depths, depths_len }
 section! { "Manning roughness from discharge.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
 section! { "Chezy coefficient from discharge.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
+=======
+section! { "Profile class numbered 0 through 11: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, profile::profile_class, depth, discharge, n, slope, k, g }
+reach_profile! { "Depths at caller stations; partial outputs remain on a step error.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
+section! { "Manning roughness.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
+section! { "Chezy coefficient.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
+>>>>>>> origin/dev-001
 section! { "Mean boundary shear stress.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
 numbers! { "Trapezoidal weir discharge.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
 numbers! { "Trapezoidal weir head.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
