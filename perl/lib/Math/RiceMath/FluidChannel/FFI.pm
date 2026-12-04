@@ -9,10 +9,10 @@ use FFI::Platypus::Record               ();
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 6;
 
 sub library_path {
-    my $root = __FILE__;
-    $root = dirname($root) for 1 .. 6;
     my $ext      = $^O eq 'darwin' ? 'dylib' : 'so';
     my $default  = File::Spec->rel2abs("$root/target/release/libricemath_fluid_channel_capi.$ext");
     my $override = $ENV{RICEMATH_FLUID_CHANNEL_LIB};
