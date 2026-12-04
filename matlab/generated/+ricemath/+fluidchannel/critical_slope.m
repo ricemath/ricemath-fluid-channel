@@ -1,6 +1,6 @@
 function varargout = critical_slope(section, discharge, n, k, g)
 % CRITICAL_SLOPE Dimensionless critical bed slope.
-% Usage: [result, err] = ricemath.fluidchannel.critical_slope(section, discharge, n, k, g)
+% Usage: result = ricemath.fluidchannel.critical_slope(section, discharge, n, k, g)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
 % Inputs: section, discharge, n, k, g; section/reach/culvert are structs with C field names.
 % Output: real array, input broadcast shape; single inputs select f32.

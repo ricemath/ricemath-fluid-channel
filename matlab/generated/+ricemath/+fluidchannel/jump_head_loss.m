@@ -1,6 +1,6 @@
 function varargout = jump_head_loss(section, depth, discharge, g)
 % JUMP_HEAD_LOSS Jump head loss in length units.
-% Usage: [result, err] = ricemath.fluidchannel.jump_head_loss(section, depth, discharge, g)
+% Usage: result = ricemath.fluidchannel.jump_head_loss(section, depth, discharge, g)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
 % Inputs: section, depth, discharge, g; section/reach/culvert are structs with C field names.
 % Output: real array, input broadcast shape; single inputs select f32.
