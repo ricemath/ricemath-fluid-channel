@@ -89,7 +89,7 @@ static void geometry##suffix(void) \
     VALUE(suffix, T, sequent_depth, &rectangle, 1, 1, (T)9.81); \
     VALUE(suffix, T, jump_head_loss, &rectangle, 1, 1, (T)9.81); \
 } \
-static void flow##suffix(void) \
+static void added##suffix(void) \
 { \
     const API(section, suffix) rectangle = {3, 0, 0, 0, 0}; \
     API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
@@ -121,6 +121,12 @@ static void flow##suffix(void) \
     VALUE(suffix, T, v_notch_weir_head, 1, 0, (T)0.62, reach.g); \
     CHECK(out == (T)0); \
     ERROR(suffix, T, 257, v_notch_weir_head, 0, 0, (T)0.62, reach.g); \
+} \
+static void flow##suffix(void) \
+{ \
+    const API(section, suffix) rectangle = {3, 0, 0, 0, 0}; \
+    API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
+    T out; \
     VALUE(suffix, T, standard_step_depth, &rectangle, &reach, 1, 10); \
     CHECK(out > (T)0.98 && out < (T)1); \
     reach.g = (T)9.81; \
@@ -248,6 +254,8 @@ int main(void)
     layout_f32();
     geometry();
     geometry_f32();
+    added();
+    added_f32();
     flow();
     flow_f32();
     structures();
