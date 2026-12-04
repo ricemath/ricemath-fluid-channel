@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_fluid_channel as channel
-from ricemath_fluid_channel import _functions, _native
+from ricemath_fluid_channel import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 # The native Rust fixture_results run writes hexadecimal f64 bits; f32 results
@@ -21,6 +21,29 @@ RESULTS = Path(
 )
 ROWS = [line.split("\t") for line in RESULTS.read_text().splitlines() if line.startswith("R\t")]
 NAMES = list(_native.EXPORTS)
+PUBLIC = [
+    "culvert_full_flow_loss",
+    "culvert_outlet_control_headwater",
+    "culvert_full_flow_discharge",
+    "culvert_outlet_control_discharge",
+    "flow_area",
+    "wetted_perimeter",
+    "top_width",
+    "hydraulic_radius",
+    "centroid_depth",
+    "froude_number",
+    "critical_depth",
+    "specific_energy",
+    "alternate_depth",
+    "minimum_specific_energy",
+    "energy_discharge",
+    "max_discharge_at_energy",
+    "specific_force",
+    "sequent_depth",
+    "jump_head_loss",
+    "normal_depth",
+    "chezy_normal_depth",
+]
 
 
 def numbers(text: str) -> list[float]:
@@ -70,6 +93,8 @@ def test_core_bits(name: str, suffix: str) -> None:
         detail.reason.decode(),
         (status >> 8) - 1,
     )
+    assert (error.expected, error.found, error.index) == (None, None, None)
+    assert (error.expected_value, error.found_value) == (None, None)
     assert isinstance(error, ValueError)
     assert (error.kind, error.kind_name) == (status & 255, "invalid_input")
 
@@ -105,3 +130,28 @@ def test_package(tmp_path: Path) -> None:
     assert result.returncode != 0
     for message in ("LibraryNotFoundError", missing, "target/release"):
         assert message in result.stderr
+
+
+def test_public_functions() -> None:
+    """Given this row, when exporting functions, then expose exactly its 21 pairs."""
+    assert set(_functions.FUNCTIONS) == set(PUBLIC)
+    for name in PUBLIC:
+        function = getattr(channel, name)
+        assert function.__name__ == name
+        assert function.__doc__
+        assert getattr(channel, name + "_f32").__name__ == name + "_f32"
+
+
+@pytest.mark.parametrize("kind", range(1, 8))
+def test_error_kinds(kind: int) -> None:
+    """Given every C kind and set bit, when checked, then copy the local detail."""
+    detail = _native.Detail(
+        set=31, expected=2, found=3, index=4, expected_value=5.0, found_value=6.0
+    )
+    with pytest.raises(_errors.ERRORS[kind]) as caught:
+        _errors.check(kind, detail)
+    error = caught.value
+    assert (error.status, error.kind, error.position) == (kind, kind, None)
+    assert error.kind_name == _native.LIB.rm_fluidchannel_error_kind_name(kind).decode()
+    assert (error.expected, error.found, error.index) == (2, 3, 4)
+    assert (error.expected_value, error.found_value) == (5.0, 6.0)

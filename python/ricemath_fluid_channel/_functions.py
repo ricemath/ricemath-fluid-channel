@@ -21,14 +21,31 @@ TYPES = {
     if not suffix
 }
 Section, Reach, Culvert = (TYPES[name] for name in ("section", "reach", "culvert"))
-# The public subset contains geometry, critical flow, energy, jump, normal and culvert.
+# Keep the public set fixed when later rows append C exports.
 FUNCTIONS = {
-    name: args
-    for name, args in EXPORTS.items()
-    if args.split()[0] in LAYOUTS
-    and not any(
-        word in name
-        for word in ("manning_", "chezy_discharge", "critical_slope", "friction_", "gvf_", "step_")
+    name: EXPORTS[name]
+    for name in (
+        "culvert_full_flow_loss",
+        "culvert_outlet_control_headwater",
+        "culvert_full_flow_discharge",
+        "culvert_outlet_control_discharge",
+        "flow_area",
+        "wetted_perimeter",
+        "top_width",
+        "hydraulic_radius",
+        "centroid_depth",
+        "froude_number",
+        "critical_depth",
+        "specific_energy",
+        "alternate_depth",
+        "minimum_specific_energy",
+        "energy_discharge",
+        "max_discharge_at_energy",
+        "specific_force",
+        "sequent_depth",
+        "jump_head_loss",
+        "normal_depth",
+        "chezy_normal_depth",
     )
 }
 
