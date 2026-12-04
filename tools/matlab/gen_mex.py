@@ -89,7 +89,8 @@ def main() -> None:
         new = files.get(name, "")
         if args.check:
             if old != new or name not in files:
-                print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+                print("".join(difflib.unified_diff(
+                    old.splitlines(keepends=True), new.splitlines(keepends=True),
                                                  fromfile=name, tofile=name + " (generated)")))
                 print(f"generated mismatch: {name}")
                 bad = True

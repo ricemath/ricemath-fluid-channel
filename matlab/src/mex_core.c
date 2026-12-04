@@ -83,7 +83,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
     for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single); }
     plhs[0] = mxCreateNumericArray(output_rank, output_dims, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    for (mwIndex i = 0; i < mxGetNumberOfElements(plhs[0]); ++i) {
+    for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(plhs[0]); ++i) {
         rm_fluidchannel_error_detail detail = {0};
         const int32_t code = (single ? entry->narrow : entry->wide)(prhs + 1, i, plhs[0], &detail);
         if (code != 0) {
