@@ -43,17 +43,21 @@ STRUCTS = {
     for name, (floats, integers) in LAYOUTS.items()
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
-Detail = structure(
-    "Detail",
-    [
+
+
+class Detail(ct.Structure):
+    """Caller-owned error detail, with the exact C header layout."""
+
+    _fields_ = [
         (ct.c_int32, "code"),
         (ct.c_uint32, "set"),
         (ct.c_uint64, "expected found index"),
         (ct.c_double, "expected_value found_value"),
         (ct.c_char * 32, "field"),
         (ct.c_char * 128, "reason"),
-    ],
-)
+    ]
+
+
 EXPORTS = {
     "manning_discharge": "section depth n slope k",
     "chezy_discharge": "section depth c slope",
@@ -91,7 +95,7 @@ EXPORTS = {
 PROTOTYPES = {}
 for _name, _parameters in EXPORTS.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        _kinds = {
+        _kinds: dict[str, type] = {
             key: ct.POINTER(value) for (key, suffix), value in STRUCTS.items() if suffix == _suffix
         }
         _kinds["steps"] = ct.c_uint32
@@ -106,4 +110,5 @@ PROTOTYPES["rm_fluidchannel_version"] = ([], ct.c_char_p)
 LIB = load()
 for _name, (_args, _result) in PROTOTYPES.items():
     _function = getattr(LIB, _name)
-    _function.argtypes, _function.restype = _args, _result
+    for _attribute, _value in (("argtypes", _args), ("restype", _result)):
+        setattr(_function, _attribute, _value)
