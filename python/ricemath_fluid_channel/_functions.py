@@ -14,7 +14,7 @@ Barrel = IntEnum("Barrel", "CIRCULAR BOX", start=0)
 TYPES = {
     name: make_dataclass(
         name.title(),
-        [(field, float if kind is ct.c_double else int, 0) for field, kind in structure._fields_],
+        [(field[0], float if field[1] is ct.c_double else int, 0) for field in structure._fields_],
         frozen=True,
     )
     for (name, suffix), structure in STRUCTS.items()
