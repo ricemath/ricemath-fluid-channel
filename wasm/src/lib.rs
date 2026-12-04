@@ -18,18 +18,18 @@ mod tests {
         assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
     }
     #[test]
-    fn names_follow_c_exports_then_additions() {
+    fn names_match_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<_> = source
+        let mut names: Vec<_> = source
             .lines()
             .filter(|s| s.contains("! { ") && s.contains(", rm_fluidchannel_"))
             .filter_map(|s| s.split(", ").nth(1))
             .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
             .collect();
-        assert_eq!(names.len() + 8, FUNCTION_NAMES.len());
-        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
-            assert_eq!(actual.to_bytes(), expected.as_bytes());
-        }
+        let mut actual: Vec<_> = FUNCTION_NAMES.iter().map(|name| name.to_bytes()).collect();
+        names.sort_unstable();
+        actual.sort_unstable();
+        assert_eq!(actual, names.iter().map(|name| name.as_bytes()).collect::<Vec<_>>());
     }
 
     fn check<T: Float>(i: u32, args: &[f64], expected: Vec<f64>) {
