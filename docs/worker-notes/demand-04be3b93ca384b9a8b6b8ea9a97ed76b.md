@@ -1,3 +1,4 @@
 I will inspect the merged Perl part 2 implementation against the work packet and repository rules.
 I will add or repair the named bindings and tests, preserving the existing mathematical core.
 I will run focused Perl checks and the declared tools/gate.sh, and record any remaining blockers.
+The merged tree already contains the loader, errors, all 42 bindings, and C additions; the gate is running. I am checking native replay and error-detail edge cases before making targeted changes.
