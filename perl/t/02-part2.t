@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 require Test2::V0;
@@ -18,6 +18,7 @@ my @names = qw(- - - normal_depth chezy_normal_depth - - - -
 my @section = qw(width bottom_width side_slope diameter kind);
 my @culvert = qw(diameter span rise length n entrance_loss barrel);
 my %counts;
+
 # Given native Rust results from one run of fixture_results, when called through Perl,
 # then two valid inputs per function and precision have exactly the Rust bits (f32 via pack f).
 my $results = $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
@@ -28,26 +29,29 @@ while ( my $line = <$stream> ) {
     next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
     my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
     next if !$status && ( $counts{$name} // 0 ) >= 2;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+    my @args   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
     my @fields = $name =~ /\Aculvert_/xms ? @culvert : @section;
     my %shape;
     @shape{@fields} = splice @args, 0, scalar @fields;
     my $error;
     my $value = eval { Math::RiceMath::FluidChannel->can($name)->( \%shape, @args ) };
     $error = $EVAL_ERROR;
+
     if ($status) {
         isa_ok( $error, ['Math::RiceMath::FluidChannel::Error'], "$name $label error" );
-        is( $error->status, $status, 'C status' );
-        is( $error->field, $field eq '-' ? q{} : $field, 'core field' );
+        is( $error->status, $status,                      'C status' );
+        is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
         next;
     }
     ok( !$error, "$name $label succeeds" );
-    my $format = $precision eq 'f32' ? 'f' : 'd';
+    my $format   = $precision eq 'f32' ? 'f' : 'd';
     my $expected = unpack 'd>', pack 'H*', $bits;
-    is( unpack( 'H*', pack $format, $value ), unpack( 'H*', pack $format, $expected ), 'Rust bits' );
+    is( unpack( 'H*', pack $format, $value ), unpack( 'H*', pack $format, $expected ),
+        'Rust bits' );
     $counts{$name}++;
 }
 close $stream or croak "Cannot close results: $OS_ERROR";
+
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;
 my $pod = do { local $INPUT_RECORD_SEPARATOR; <$module> };
@@ -62,26 +66,39 @@ for my $base ( grep { $_ ne '-' } @names ) {
     }
 }
 is( [ sort @Math::RiceMath::FluidChannel::EXPORT_OK ], [ sort @expected ], 'all 42 exports' );
+
 # Given each module, when gravity/depth is invalid, then its typed detail is preserved.
 for my $case (
-    [ 'flow_area', [ { kind => 0, width => 3 }, -1 ], 'depth', 1 ],
-    [ 'critical_depth', [ { kind => 0, width => 3 }, 1, 0 ], 'g', 2 ],
-    [ 'specific_energy', [ { kind => 0, width => 3 }, 1, 1, 0 ], 'g', 3 ],
-    [ 'specific_force', [ { kind => 0, width => 3 }, 1, 1, 0 ], 'g', 3 ],
-    [ 'normal_depth', [ { kind => 0, width => 3 }, 1, 0.013, 0.001, 0 ], 'k', 4 ],
-    [ 'culvert_full_flow_loss', [ { barrel => 1, span => 2, rise => 1, length => 3,
-        n => 0.013, entrance_loss => 0.5 }, 1, 1, 0 ], 'g', 3 ],
-) {
+    [ 'flow_area',       [ { kind => 0, width => 3 }, -1 ],                 'depth', 1 ],
+    [ 'critical_depth',  [ { kind => 0, width => 3 }, 1, 0 ],               'g',     2 ],
+    [ 'specific_energy', [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
+    [ 'specific_force',  [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
+    [ 'normal_depth',    [ { kind => 0, width => 3 }, 1, 0.013, 0.001, 0 ], 'k',     4 ],
+    [   'culvert_full_flow_loss',
+        [   {   barrel        => 1,
+                span          => 2,
+                rise          => 1,
+                length        => 3,
+                n             => 0.013,
+                entrance_loss => 0.5
+            },
+            1, 1, 0
+        ],
+        'g', 3
+    ],
+    )
+{
     my ( $name, $args, $field, $position ) = @{$case};
     eval { Math::RiceMath::FluidChannel->can($name)->( @{$args} ) };
     my $error = $EVAL_ERROR;
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::InvalidInput'], "$name class" );
     is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->status ],
         [ 1, 'invalid_input', $field, $position, 1 + 256 * ( $position + 1 ) ], 'detail' );
-    like( $error->reason, qr/must be/xms, 'reason preserved' );
+    like( $error->reason, qr/must\sbe/xms, 'reason preserved' );
     is( $error->expected, undef, 'unset number is absent' );
     like( "$error", qr/\Q$field\E/xms, 'message has field' );
 }
+
 # Given an explicit missing library, when resolved, then a typed error names both places.
 {
     local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = "$Bin/does-not-exist";
