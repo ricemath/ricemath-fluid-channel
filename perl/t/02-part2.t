@@ -15,13 +15,6 @@ my @names = qw(- - - normal_depth chezy_normal_depth - - - -
     culvert_full_flow_discharge culvert_outlet_control_discharge minimum_specific_energy
     energy_discharge max_discharge_at_energy);
 
-sub caught_error {
-    my ($call)  = @_;
-    my $success = eval { $call->(); 1 };
-    my $error   = $EVAL_ERROR;
-    ok( !$success, 'call fails' );
-    return $error;
-}
 my @section = qw(width bottom_width side_slope diameter kind);
 my @culvert = qw(diameter span rise length n entrance_loss barrel);
 my %counts;
@@ -91,7 +84,7 @@ for my $case (
     )
 {
     my ( $name, $args, $field, $position ) = @{$case};
-    my $error = caught_error( sub { Math::RiceMath::FluidChannel->can($name)->( @{$args} ) } );
+    my $error = dies( sub { Math::RiceMath::FluidChannel->can($name)->( @{$args} ) } );
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::InvalidInput'], "$name class" );
     is( [ $error->kind, $error->kind_name, $error->field, $error->position, $error->status ],
         [ 1, 'invalid_input', $field, $position, 1 + 256 * ( $position + 1 ) ], 'detail' );
@@ -109,18 +102,23 @@ for my $case (
 # Given an explicit missing library, when resolved, then a typed error names both places.
 {
     local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = "$Bin/does-not-exist";
-    my $error = caught_error( sub { Math::RiceMath::FluidChannel::FFI::library_path() } );
+    my $error = dies( sub { Math::RiceMath::FluidChannel::FFI::library_path() } );
     isa_ok( $error, ['Math::RiceMath::FluidChannel::Error::LibraryNotFound'], 'missing library' );
     like( "$error", qr/does-not-exist.*target\/release/xms, 'both paths' );
 }
 
 # Given malformed calls, when invoked, then argument checks stop before the C boundary.
-for my $args ( [], [ undef, 1 ], [ {}, 1, 2 ] ) {
-    caught_error( sub { Math::RiceMath::FluidChannel->can('flow_area')->( @{$args} ) } );
+sub check_malformed_calls {
+    for my $args ( [], [ undef, 1 ], [ {}, 1, 2 ] ) {
+        ok( dies( sub { Math::RiceMath::FluidChannel->can('flow_area')->( @{$args} ) } ),
+            'bad arguments' );
+    }
+    return;
 }
+check_malformed_calls();
 
 # Given a caught error, when a later call succeeds, then its detail remains unchanged.
-my $saved = caught_error( sub { Math::RiceMath::FluidChannel::flow_area( { width => -1 }, 1 ) } );
+my $saved = dies( sub { Math::RiceMath::FluidChannel::flow_area( { width => -1 }, 1 ) } );
 Math::RiceMath::FluidChannel::flow_area( { width => 3 }, 1 );
 is( [ $saved->field, $saved->reason,       $saved->position ],
     [ 'width',       'must be at least 0', 0 ],
@@ -129,19 +127,12 @@ is( [ $saved->field, $saved->reason,       $saved->position ],
 
 # Given C number validity bits, when decoded, then only marked fields are exposed.
 {
-    my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new(
-        code           => 7,
-        set            => 21,
-        expected       => 11,
-        found          => 12,
-        index          => 13,
-        expected_value => 14,
-        found_value    => 15,
-        field          => 'test',
-        reason         => 'detail'
-    );
-    my $number_error
-        = caught_error( sub { Math::RiceMath::FluidChannel::Error->from_detail($detail) } );
+    my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new( code => 7, set => 21 );
+    my $number = 11;
+    for my $field (qw(expected found index expected_value found_value)) {
+        $detail->$field($number++);
+    }
+    my $number_error = dies( sub { Math::RiceMath::FluidChannel::Error->from_detail($detail) } );
     isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
     is( [ map { $number_error->$_ } qw(expected found index expected_value found_value position) ],
         [ 11, undef, 13, undef, 15, undef ],
