@@ -25,19 +25,10 @@ function test_replay(errors_only)
             ending = str2double(rows{line}(5:end));
             continue
         end
-        fields = strsplit(rows{line}, '\t');
-        assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Invalid R columns');
-        precision = find(strcmp(fields{2}, {'f64', 'f32'}));
-        assert(isscalar(precision), 'Invalid precision');
-        id = str2double(fields{3}) + 1;
-        assert(id >= 1 && id <= numel(names) && id == fix(id), 'Invalid function id');
+        [fields, precision, id, args, status] = read_row(rows{line}, numel(names));
         name = names{id};
         seen(precision, id) = true;
         count = count + 1;
-        args = from_bits(fields{5});
-        from_bits(fields{6}); % A dash is an absent result, including on errors.
-        status = str2double(fields{7});
-        assert(isfinite(status) && status >= 0 && status == fix(status), 'Invalid status');
         if ~ismember(name, bound)
             continue
         end
@@ -74,6 +65,20 @@ function test_replay(errors_only)
     assert(differences == 0, 'Native fixture replay differs');
 end
 
+function [fields, precision, id, args, status] = read_row(row, count)
+    % Validate the native stream schema before dispatching any wrapper.
+    fields = strsplit(row, '\t');
+    assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Invalid R columns');
+    precision = find(strcmp(fields{2}, {'f64', 'f32'}));
+    assert(isscalar(precision), 'Invalid precision');
+    id = str2double(fields{3}) + 1;
+    assert(id >= 1 && id <= count && id == fix(id), 'Invalid function id');
+    args = from_bits(fields{5});
+    from_bits(fields{6}); % A dash is an absent result, including on errors.
+    status = str2double(fields{7});
+    assert(isfinite(status) && status >= 0 && status == fix(status), 'Invalid status');
+end
+
 function values = from_bits(text)
     % Decode each u64 in two exact halves, retaining NaN payloads.
     if strcmp(text, '-')
@@ -84,7 +89,7 @@ function values = from_bits(text)
     assert(all(cellfun(@(word) ~isempty(regexp(word, '^[0-9a-f]{16}$', 'once')), words)), ...
            'Invalid hexadecimal bits');
     bits = cellfun(@(word) bitor(bitshift(uint64(hex2dec(word(1:8))), 32), ...
-                               uint64(hex2dec(word(9:16)))), words);
+                                 uint64(hex2dec(word(9:16)))), words);
     values = typecast(bits, 'double');
 end
 
@@ -122,8 +127,8 @@ function check_result(value, err, fields)
     end
     assert(status, str2double(fields{7}));
     assert(field, fields{8});
-    assert(typecast(double(value(:).'), 'uint64'), ...
-           typecast(from_bits(fields{6}), 'uint64'));
+    expected = from_bits(fields{6});
+    assert(typecast(double(value(:)), 'uint64'), typecast(expected(:), 'uint64'));
 end
 
 function check_throw(name, inputs, err)
