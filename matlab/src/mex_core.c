@@ -3,12 +3,14 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "ricemath_fluidchannel.h"
 typedef int32_t (*Call)(const mxArray **, mwIndex, mxArray *, rm_fluidchannel_error_detail *);
 typedef struct { const char *name; int count; Call wide; Call narrow; } Entry;
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:fluidchannel:invalid_input", "%s", reason);
+    abort();
 }
 static mwSize output_dims[32];
 static mwSize output_rank;
