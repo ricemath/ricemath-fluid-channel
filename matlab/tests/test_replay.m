@@ -25,7 +25,7 @@ function test_replay(errors_only)
             ending = str2double(rows{line}(5:end));
             continue
         end
-        [fields, precision, id, args, status] = read_row(rows{line}, numel(names));
+        [fields, precision, id, status] = read_row(rows{line}, numel(names));
         name = names{id};
         seen(precision, id) = true;
         count = count + 1;
@@ -36,9 +36,9 @@ function test_replay(errors_only)
         if errors_only && (kind == 0 || kinds(precision, kind))
             continue
         end
-        if precision == 2
-            args = single(args);
-        end
+        args = from_bits(fields{5});
+        casts = {@double, @single};
+        args = casts{precision}(args);
         inputs = wrapper_inputs(id, args);
         try
             [value, err] = feval(['ricemath.fluidchannel.', name], inputs{:});
@@ -65,7 +65,7 @@ function test_replay(errors_only)
     assert(differences == 0, 'Native fixture replay differs');
 end
 
-function [fields, precision, id, args, status] = read_row(row, count)
+function [fields, precision, id, status] = read_row(row, count)
     % Validate the native stream schema before dispatching any wrapper.
     fields = strsplit(row, '\t');
     assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Invalid R columns');
@@ -73,8 +73,6 @@ function [fields, precision, id, args, status] = read_row(row, count)
     assert(isscalar(precision), 'Invalid precision');
     id = str2double(fields{3}) + 1;
     assert(id >= 1 && id <= count && id == fix(id), 'Invalid function id');
-    args = from_bits(fields{5});
-    from_bits(fields{6}); % A dash is an absent result, including on errors.
     status = str2double(fields{7});
     assert(isfinite(status) && status >= 0 && status == fix(status), 'Invalid status');
 end
@@ -85,11 +83,11 @@ function values = from_bits(text)
         values = [];
         return
     end
-    words = strsplit(text, ',');
-    assert(all(cellfun(@(word) ~isempty(regexp(word, '^[0-9a-f]{16}$', 'once')), words)), ...
+    assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')), ...
            'Invalid hexadecimal bits');
-    bits = cellfun(@(word) bitor(bitshift(uint64(hex2dec(word(1:8))), 32), ...
-                                 uint64(hex2dec(word(9:16)))), words);
+    words = char(strsplit(text, ','));
+    bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
+                 uint64(hex2dec(words(:, 9:16))));
     values = typecast(bits, 'double');
 end
 
