@@ -7,7 +7,6 @@ import os
 import struct
 import subprocess
 import sys
-from dataclasses import fields
 from pathlib import Path
 
 import pytest
@@ -50,7 +49,7 @@ def test_core_bits(name: str, suffix: str) -> None:
         shape = channel.Culvert if name.startswith("culvert_") else channel.Section
         width = 7 if shape is channel.Culvert else 5
         values = [
-            shape(**dict(zip([field.name for field in fields(shape)], flat[:width], strict=True))),
+            getattr(channel, shape.__name__)(*flat[: width - 1], int(flat[width - 1])),
             *flat[width:],
         ]
         result = getattr(channel, name + suffix)(*values)
