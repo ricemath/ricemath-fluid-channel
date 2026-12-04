@@ -225,4 +225,65 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r f; do
+  perl -Iperl/lib -c "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+while IFS= read -r f; do
+  if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)'; then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+done < <(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce named, explained exceptions even when perlcritic is unavailable.
+perl -MFile::Find -e '
+  my $bad = 0;
+  find({ no_chdir => 1, wanted => sub {
+    return unless -f $_;
+    open my $fh, "<", $_ or die "$_: $!";
+    while (my $line = <$fh>) {
+      next unless $line =~ /##\s*no\s+critic\b/;
+      next if $line =~ /## no critic \([A-Za-z]\w*(?:::\w+)+(?:,\s*[A-Za-z]\w*(?:::\w+)+)*\) -- \S/;
+      print STDERR "$File::Find::name:$.: unnamed or unexplained no critic\n";
+      $bad = 1;
+    }
+    close $fh or die "$_: $!";
+  }}, "perl");
+  exit $bad;
+'
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc perl; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+fi
+
+step "Perl: tests under prove"
+perl_deps=1
+if ! perl -MFFI::Platypus -e 'FFI::Platypus->VERSION("2.00")' 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+  perl_deps=0
+fi
+if ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+  perl_deps=0
+fi
+if [ "$perl_deps" -eq 1 ]; then
+  cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
