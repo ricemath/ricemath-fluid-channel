@@ -516,6 +516,11 @@ numbers! { "Rectangular weir discharge in cubed length units per time.", rm_flui
 numbers! { "V-notch weir discharge in cubed length units per time; angle in radians.", rm_fluidchannel_v_notch_weir_discharge, rm_fluidchannel_v_notch_weir_discharge_f32, weir::v_notch_weir_discharge, angle, head, cd, g }
 numbers! { "Broad-crested weir discharge in cubed length units per time.", rm_fluidchannel_broad_crested_weir_discharge, rm_fluidchannel_broad_crested_weir_discharge_f32, weir::broad_crested_weir_discharge, width, head, cd, g }
 numbers! { "Rectangular weir head in length units.", rm_fluidchannel_rectangular_weir_head, rm_fluidchannel_rectangular_weir_head_f32, weir::rectangular_weir_head, width, discharge, cd, g }
+culvert! { "Full-barrel discharge in volume/time units.", rm_fluidchannel_culvert_full_flow_discharge, rm_fluidchannel_culvert_full_flow_discharge_f32, culvert::culvert_full_flow_discharge, loss, k, g }
+culvert! { "Outlet-control discharge in volume/time units.", rm_fluidchannel_culvert_outlet_control_discharge, rm_fluidchannel_culvert_outlet_control_discharge_f32, culvert::culvert_outlet_control_discharge, headwater, k, g, outlet_depth, slope }
+section! { "Minimum specific energy in length units.", rm_fluidchannel_minimum_specific_energy, rm_fluidchannel_minimum_specific_energy_f32, energy::minimum_specific_energy, discharge, g }
+section! { "Discharge at a given depth and energy.", rm_fluidchannel_energy_discharge, rm_fluidchannel_energy_discharge_f32, energy::energy_discharge, depth, energy, g }
+section! { "Maximum discharge at a given energy.", rm_fluidchannel_max_discharge_at_energy, rm_fluidchannel_max_discharge_at_energy_f32, energy::max_discharge_at_energy, energy, g }
 /// Return the low-byte error kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]

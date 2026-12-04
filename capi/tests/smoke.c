@@ -81,6 +81,9 @@ static void geometry##suffix(void) \
     VALUE(suffix, T, centroid_depth, &rectangle, 1); \
     VALUE(suffix, T, froude_number, &rectangle, 1, 1, (T)9.81); \
     VALUE(suffix, T, specific_energy, &rectangle, 1, 1, (T)9.81); \
+    VALUE(suffix, T, minimum_specific_energy, &rectangle, 1, (T)9.81); \
+    VALUE(suffix, T, energy_discharge, &rectangle, 1, 2, (T)9.81); \
+    VALUE(suffix, T, max_discharge_at_energy, &rectangle, 2, (T)9.81); \
     VALUE(suffix, T, alternate_depth, &rectangle, 1, 1, (T)9.81); \
     VALUE(suffix, T, specific_force, &rectangle, 1, 1, (T)9.81); \
     VALUE(suffix, T, sequent_depth, &rectangle, 1, 1, (T)9.81); \
@@ -114,6 +117,8 @@ static void structures##suffix(void) \
     VALUE(suffix, T, rectangular_weir_head, 2, (T)0.5, (T)0.6, (T)9.81); \
     VALUE(suffix, T, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
     VALUE(suffix, T, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
+    VALUE(suffix, T, culvert_full_flow_discharge, &culvert, 2, 1, (T)9.81); \
+    VALUE(suffix, T, culvert_outlet_control_discharge, &culvert, 3, 1, (T)9.81, 1, (T)0.01); \
     culvert.barrel = 1; \
     VALUE(suffix, T, culvert_full_flow_loss, &culvert, 2, 1, (T)9.81); \
     VALUE(suffix, T, culvert_outlet_control_headwater, &culvert, 2, 1, (T)9.81, 1, (T)0.01); \
