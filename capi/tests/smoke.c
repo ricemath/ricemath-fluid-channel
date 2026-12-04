@@ -94,6 +94,7 @@ static void flow##suffix(void) \
     const API(section, suffix) rectangle = {3, 0, 0, 0, 0}; \
     API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
     T out; \
+    const API(section, suffix) unit_radius = {4, 0, 0, 0, 0}; \
     int32_t profile_class = 77; \
     const T stations[] = {10, 20}; \
     T depths[] = {77, 77}; \
@@ -102,9 +103,11 @@ static void flow##suffix(void) \
     CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, 2, depths, NULL) == 0); \
     CHECK(API(standard_step_depth, suffix)(&rectangle, &reach, 1, 10, &out, NULL) == 0 && out == depths[0]); \
     CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 0, 2, depths, NULL) == 1025); \
-    VALUE(suffix, T, manning_roughness, &rectangle, 1, 1, 1, 1); \
+    VALUE(suffix, T, manning_roughness, &unit_radius, 2, 8, 1, 1); \
+    CHECK(out == (T)1); \
     ERROR(suffix, T, 1025, manning_roughness, &rectangle, 1, 1, 0, 1); \
-    VALUE(suffix, T, chezy_coefficient, &rectangle, 1, 1, 1); \
+    VALUE(suffix, T, chezy_coefficient, &unit_radius, 2, 8, 1); \
+    CHECK(out == (T)1); \
     ERROR(suffix, T, 1025, chezy_coefficient, &rectangle, 1, 1, 0); \
     VALUE(suffix, T, mean_boundary_shear_stress, &rectangle, 1, 0, 1000, reach.g); \
     CHECK(out == (T)0); \
