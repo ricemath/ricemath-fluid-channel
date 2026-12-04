@@ -19,3 +19,5 @@ The first gate hit a sandbox cache permission error in staticcheck, unrelated to
 The cache-adjusted gate is running. The binding uses one function table, per-call detail records, fixed C layouts, and typed errors with optional-number validity handling.
 Verified the manifest has only the distribution files. Reviewing loader paths and exported call signatures while the complete gate rerun proceeds.
 Final scope review: only the named Perl distribution files, the authorized export assertion in the existing distribution test, and the mandatory worker notes changed.
+Resolved the fallback library root at module load so later chdir calls cannot change it. Added malformed-call checks proving argument validation precedes the C boundary.
+Focused tests and lint rerun after the path fix. Waiting for the cache-adjusted full gate; all implementation work is on disk.
