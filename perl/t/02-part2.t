@@ -126,11 +126,11 @@ is( [ $saved->field, $saved->reason,       $saved->position ],
 );
 
 # Given C number validity bits, when decoded, then only marked fields are exposed.
-{
+sub check_number_bits {
     my $detail = Math::RiceMath::FluidChannel::FFI::Detail->new( code => 7, set => 21 );
     my $number = 11;
     for my $field (qw(expected found index expected_value found_value)) {
-        $detail->$field($number++);
+        $detail->$field( $number++ );
     }
     my $number_error = dies( sub { Math::RiceMath::FluidChannel::Error->from_detail($detail) } );
     isa_ok( $number_error, ['Math::RiceMath::FluidChannel::Error::UnknownError'], 'kind class' );
@@ -138,6 +138,8 @@ is( [ $saved->field, $saved->reason,       $saved->position ],
         [ 11, undef, 13, undef, 15, undef ],
         'set mask and absent position'
     );
+    return;
 }
+check_number_bits();
 done_testing();
 1;
