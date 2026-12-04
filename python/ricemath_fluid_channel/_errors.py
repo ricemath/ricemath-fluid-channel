@@ -20,44 +20,19 @@ class FluidChannelError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(FluidChannelError, ValueError):
-    """An input violates its domain."""
-
-
-class OutOfRangeError(FluidChannelError, ValueError):
-    """An input is outside the method's range."""
-
-
-class NoValueError(FluidChannelError, ArithmeticError):
-    """No finite solution exists."""
-
-
-class NoConvergenceError(FluidChannelError, ArithmeticError):
-    """The solver did not converge."""
-
-
-class NullPointerError(FluidChannelError, ValueError):
-    """A required C pointer was null."""
-
-
-class PanicError(FluidChannelError, ArithmeticError):
-    """The C boundary caught a panic."""
-
-
-class UnknownError(FluidChannelError):
-    """The C boundary returned an unknown kind."""
-
-
-ERRORS = (
-    FluidChannelError,
-    InvalidInputError,
-    OutOfRangeError,
-    NoValueError,
-    NoConvergenceError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+ERRORS = [FluidChannelError]
+for _name, _base in (
+    ("InvalidInputError", ValueError),
+    ("OutOfRangeError", ValueError),
+    ("NoValueError", ArithmeticError),
+    ("NoConvergenceError", ArithmeticError),
+    ("NullPointerError", ValueError),
+    ("PanicError", ArithmeticError),
+    ("UnknownError", Exception),
+):
+    _class = type(_name, (FluidChannelError, _base), {"__doc__": f"C {_name} failure."})
+    globals()[_name] = _class
+    ERRORS.append(_class)
 
 
 def check(code: int, detail: Detail) -> None:
