@@ -8,13 +8,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 # These exports postdate the row's 760bc75aca1b scope.
-LATER = {
-    "culvert_full_flow_discharge",
-    "culvert_outlet_control_discharge",
-    "minimum_specific_energy",
-    "energy_discharge",
-    "max_discharge_at_energy",
-}
+LATER = {"culvert_full_flow_discharge", "culvert_outlet_control_discharge",
+         "minimum_specific_energy", "energy_discharge", "max_discharge_at_energy"}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
@@ -104,25 +99,17 @@ def main() -> None:
         print("\n".join(skipped if args.list_skipped else names))
         return
     bad = False
-    paths = set(files) | {
-        str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()
-    }
+    paths = set(files) | {str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()}
     for name in sorted(paths):
         path = OUT / name
         old = path.read_text() if path.exists() else ""
         new = files.get(name, "")
         if args.check:
             if old != new or name not in files:
-                print(
-                    "".join(
-                        difflib.unified_diff(
-                            old.splitlines(keepends=True),
-                            new.splitlines(keepends=True),
-                            fromfile=name,
-                            tofile=name + " (generated)",
-                        )
-                    )
-                )
+                diff = difflib.unified_diff(
+                    old.splitlines(keepends=True), new.splitlines(keepends=True),
+                    fromfile=name, tofile=name + " (generated)")
+                print("".join(diff))
                 print(f"generated mismatch: {name}")
                 bad = True
         elif name in files:
