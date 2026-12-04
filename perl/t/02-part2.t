@@ -70,13 +70,12 @@ is( [ sort @Math::RiceMath::FluidChannel::EXPORT_OK ], [ sort @expected ], 'all 
 
 # Given each module, when gravity/depth is invalid, then its typed detail is preserved.
 for my $case (
-    [ 'flow_area',       [ { kind => 0, width => 3 }, -1 ],                 'depth', 1 ],
-    [ 'critical_depth',  [ { kind => 0, width => 3 }, 1, 0 ],               'g',     2 ],
-    [ 'specific_energy', [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
-    [ 'specific_force',  [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',     3 ],
-    [ 'normal_depth',    [ { kind => 0, width => 3 }, 1, 0.013, 0.001, 0 ], 'k',     4 ],
-    [ 'culvert_full_flow_loss', [ { barrel => 0, diameter => 1, length => 1, n => 0.01 }, 1, 1, 0 ], 'g', 3 ],        'g', 3
-    ],
+    [ 'flow_area',              [ { kind => 0, width => 3 }, -1 ],                 'depth',  1 ],
+    [ 'critical_depth',         [ { kind => 0, width => 3 }, 1, 0 ],               'g',      2 ],
+    [ 'specific_energy',        [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',      3 ],
+    [ 'specific_force',         [ { kind => 0, width => 3 }, 1, 1, 0 ],            'g',      3 ],
+    [ 'normal_depth',           [ { kind => 0, width => 3 }, 1, 0.013, 0.001, 0 ], 'k',      4 ],
+    [ 'culvert_full_flow_loss', [ { diameter => 1, length => 1, n => 0.01 }, 1, 1, 0 ], 'g', 3 ],
     )
 {
     my ( $name, $args, $field, $position ) = @{$case};
