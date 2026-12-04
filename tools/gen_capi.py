@@ -12,6 +12,8 @@ TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"
 SHAPES = {
     "numbers": (),
     "section": ("section",),
+    "classification": ("section",),
+    "profile": ("section", "reach"),
     "culvert": ("culvert",),
     "reach": ("section", "reach"),
     "reach_steps": ("section", "reach"),
@@ -115,7 +117,10 @@ def macro_shape(block: str, line: int) -> str:
     prefix = "".join(f"{p}: *const RmFluidchannel{p.title()}<$t>," for p in SHAPES[shape])
     args = "$a: $t,$b: $t," if shape.startswith("reach") else "$($arg: $t,)+"
     steps = "$steps: u32," if shape == "reach_steps" else ""
-    expected = prefix + args + steps + "out: *mut $t,detail: *mut RmFluidchannelErrorDetail"
+    output = "i32" if shape == "classification" else "$t"
+    if shape == "profile":
+        args = "$depth: $t,stations: *const $t,stations_len: usize,depths_len: usize,"
+    expected = prefix + args + steps + f"out: *mut {output},detail: *mut RmFluidchannelErrorDetail"
     if signature is None or re.sub(r"\s", "", signature[1]).rstrip(",") != re.sub(
         r"\s", "", expected
     ):
@@ -150,7 +155,10 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
         params += [
             f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}" for a in args
         ]
-        params += [f"{scalar} *out", "rm_fluidchannel_error_detail *detail"]
+        if shape == "profile":
+            params += [f"const {scalar} *stations", "size_t stations_len", "size_t depths_len"]
+        output = "int32_t" if shape == "classification" else scalar
+        params += [f"{output} *out", "rm_fluidchannel_error_detail *detail"]
         result.append(f"int32_t {name}({', '.join(params)});")
     return result
 

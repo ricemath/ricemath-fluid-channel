@@ -146,6 +146,7 @@ pub fn section_of<T: Float>(s: &RmFluidchannelSection<T>) -> Result<Section<T>, 
 fn fields(parameter: &str) -> &'static [&'static str] {
     match parameter {
         "section" => &["width", "bottom_width", "side_slope", "diameter", "kind"],
+        "depths_len" => &["depths"],
         "reach" => &["discharge", "n", "slope", "k", "g"],
         "culvert" => &[
             "diameter",
@@ -331,6 +332,83 @@ macro_rules! section {
         }
     };
 }
+macro_rules! classification {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
+        classification! { @one $doc, $f, f64, $module::$core, $($arg),+ }
+        classification! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for one value, with writable `out`.
+        /// Input and output storage must not be concurrently mutated during this call.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(section: *const RmFluidchannelSection<$t>, $($arg: $t,)+ out: *mut i32, detail: *mut RmFluidchannelErrorDetail) -> i32 {
+            finish(run(&["section", $(stringify!($arg),)+ "out"], || {
+                not_null("section", section)?;
+                not_null("out", out)?;
+                // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                let s = unsafe { &*section };
+                let value = $module::$core(section_of(s)?, $($arg),+)?;
+                // SAFETY: caller guarantees writable aligned storage; null was checked first.
+                unsafe { out.write(profile_code(value)?) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+// Stable C profile codes; zero is never returned on success.
+fn profile_code(profile: gvf::Profile) -> Result<i32, Error> {
+    use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
+    [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
+        .into_iter().zip(1..).find(|(p, _)| *p == profile).map(|(_, code)| code)
+        .ok_or(Error::NoValue { reason: "profile class has no C code" })
+}
+macro_rules! profile {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $depth:ident) => {
+        profile! { @one $doc, $f, f64, $module::$core, $depth }
+        profile! { @one $doc, $f32, f32, $module::$core, $depth }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $depth:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Struct pointers are aligned and readable for one value; stations and out are
+        /// aligned, disjoint buffers valid for their lengths, with exclusive writable out.
+        /// All pointers are required even for zero lengths. Inputs cannot be mutated during the call.
+        /// detail is null or valid for one disjoint write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(
+            section: *const RmFluidchannelSection<$t>, reach: *const RmFluidchannelReach<$t>,
+            $depth: $t, stations: *const $t, stations_len: usize, depths_len: usize,
+            out: *mut $t, detail: *mut RmFluidchannelErrorDetail,
+        ) -> i32 {
+            finish(run(&["section", "reach", stringify!($depth), "stations", "stations_len", "depths_len", "out"], || {
+                not_null("section", section)?;
+                not_null("reach", reach)?;
+                not_null("stations", stations)?;
+                not_null("out", out)?;
+                for (name, len) in [("stations_len", stations_len), ("depths_len", depths_len)] {
+                    if isize::try_from(len.saturating_mul(core::mem::size_of::<$t>())).is_err() {
+                        return Err(Error::InvalidInput { name, reason: "slice byte length exceeds isize::MAX" }.into());
+                    }
+                }
+                // SAFETY: caller supplies readable aligned storage; null was checked.
+                let s = unsafe { &*section };
+                // SAFETY: caller supplies readable aligned storage; null was checked.
+                let r = unsafe { &*reach };
+                let section = section_of(s)?;
+                // SAFETY: caller guarantees a valid input buffer; null and byte length were checked.
+                let stations = unsafe { core::slice::from_raw_parts(stations, stations_len) };
+                // SAFETY: caller guarantees a disjoint writable buffer; null and byte length were checked.
+                let depths = unsafe { core::slice::from_raw_parts_mut(out, depths_len) };
+                let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
+                $module::$core(section, reach, $depth, stations, depths)?;
+                Ok(())
+            }), detail)
+        }
+    };
+}
 macro_rules! numbers {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
         numbers! { @one $doc, $f, f64, $module::$core, $($arg),+ }
@@ -489,6 +567,14 @@ macro_rules! reach_steps {
         }
     };
 }
+section! { "C export of manning_roughness.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
+section! { "C export of chezy_coefficient.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
+section! { "C export of mean_boundary_shear_stress.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
+numbers! { "C export of trapezoidal_weir_discharge.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
+numbers! { "C export of trapezoidal_weir_head.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
+numbers! { "C export of v_notch_weir_head.", rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, weir::v_notch_weir_head, angle, discharge, cd, g }
+classification! { "C export of profile_class.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, gvf::profile_class, depth, discharge, n, slope, k, g }
+profile! { "C export of standard_step_profile.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
 section! { "Manning discharge in volume/time units.", rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, uniform::manning_discharge, depth, n, slope, k }
 section! { "Chezy discharge in volume/time units.", rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, uniform::chezy_discharge, depth, c, slope }
 section! { "Dimensionless critical bed slope.", rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, uniform::critical_slope, discharge, n, k, g }
