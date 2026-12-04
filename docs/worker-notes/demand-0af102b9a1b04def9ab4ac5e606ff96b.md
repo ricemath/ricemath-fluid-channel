@@ -18,3 +18,4 @@ Perl lint and all POD checks pass. Full gate passed the ARM no_std build and ent
 The first gate hit a sandbox cache permission error in staticcheck, unrelated to source. Rerunning with Go/linter caches directed to writable temporary directories; no gate configuration change.
 The cache-adjusted gate is running. The binding uses one function table, per-call detail records, fixed C layouts, and typed errors with optional-number validity handling.
 Verified the manifest has only the distribution files. Reviewing loader paths and exported call signatures while the complete gate rerun proceeds.
+Final scope review: only the named Perl distribution files, the authorized export assertion in the existing distribution test, and the mandatory worker notes changed.
