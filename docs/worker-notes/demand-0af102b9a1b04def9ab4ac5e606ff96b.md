@@ -11,3 +11,4 @@ The focused replay passes 2,935 assertions in about one second. The first full g
 Kept the implementation within the row size budget by reducing duplicate layout and documentation text. POD coverage now reads only the POD portion, rather than matching implementation names.
 The full gate has passed the ordinary Rust tests and is now checking no_std mode. Continuing final binding validation while that CPU-limited build completes.
 Fixed a test syntax typo introduced while compacting the module error cases, removed the formatter diagnostic file, and reran the focused tests and lint.
+Strengthened replay error assertions to check the exact subclass for every C kind, and module cases now check exact C reason strings.
