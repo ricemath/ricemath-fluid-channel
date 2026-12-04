@@ -362,8 +362,13 @@ macro_rules! classification {
 fn profile_code(profile: gvf::Profile) -> Result<i32, Error> {
     use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
     [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
-        .into_iter().zip(1..).find(|(p, _)| *p == profile).map(|(_, code)| code)
-        .ok_or(Error::NoValue { reason: "profile class has no C code" })
+        .into_iter()
+        .zip(1..)
+        .find(|(p, _)| *p == profile)
+        .map(|(_, code)| code)
+        .ok_or(Error::NoValue {
+            reason: "profile class has no C code",
+        })
 }
 macro_rules! profile {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $depth:ident) => {
@@ -379,33 +384,67 @@ macro_rules! profile {
         /// detail is null or valid for one disjoint write.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(
-            section: *const RmFluidchannelSection<$t>, reach: *const RmFluidchannelReach<$t>,
-            $depth: $t, stations: *const $t, stations_len: usize, depths_len: usize,
-            out: *mut $t, detail: *mut RmFluidchannelErrorDetail,
+            section: *const RmFluidchannelSection<$t>,
+            reach: *const RmFluidchannelReach<$t>,
+            $depth: $t,
+            stations: *const $t,
+            stations_len: usize,
+            depths_len: usize,
+            out: *mut $t,
+            detail: *mut RmFluidchannelErrorDetail,
         ) -> i32 {
-            finish(run(&["section", "reach", stringify!($depth), "stations", "stations_len", "depths_len", "out"], || {
-                not_null("section", section)?;
-                not_null("reach", reach)?;
-                not_null("stations", stations)?;
-                not_null("out", out)?;
-                for (name, len) in [("stations_len", stations_len), ("depths_len", depths_len)] {
-                    if isize::try_from(len.saturating_mul(core::mem::size_of::<$t>())).is_err() {
-                        return Err(Error::InvalidInput { name, reason: "slice byte length exceeds isize::MAX" }.into());
-                    }
-                }
-                // SAFETY: caller supplies readable aligned storage; null was checked.
-                let s = unsafe { &*section };
-                // SAFETY: caller supplies readable aligned storage; null was checked.
-                let r = unsafe { &*reach };
-                let section = section_of(s)?;
-                // SAFETY: caller guarantees a valid input buffer; null and byte length were checked.
-                let stations = unsafe { core::slice::from_raw_parts(stations, stations_len) };
-                // SAFETY: caller guarantees a disjoint writable buffer; null and byte length were checked.
-                let depths = unsafe { core::slice::from_raw_parts_mut(out, depths_len) };
-                let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
-                $module::$core(section, reach, $depth, stations, depths)?;
-                Ok(())
-            }), detail)
+            finish(
+                run(
+                    &[
+                        "section",
+                        "reach",
+                        stringify!($depth),
+                        "stations",
+                        "stations_len",
+                        "depths_len",
+                        "out",
+                    ],
+                    || {
+                        not_null("section", section)?;
+                        not_null("reach", reach)?;
+                        not_null("stations", stations)?;
+                        not_null("out", out)?;
+                        for (name, len) in
+                            [("stations_len", stations_len), ("depths_len", depths_len)]
+                        {
+                            if isize::try_from(len.saturating_mul(core::mem::size_of::<$t>()))
+                                .is_err()
+                            {
+                                return Err(Error::InvalidInput {
+                                    name,
+                                    reason: "slice byte length exceeds isize::MAX",
+                                }
+                                .into());
+                            }
+                        }
+                        // SAFETY: caller supplies readable aligned storage; null was checked.
+                        let s = unsafe { &*section };
+                        // SAFETY: caller supplies readable aligned storage; null was checked.
+                        let r = unsafe { &*reach };
+                        let section = section_of(s)?;
+                        // SAFETY: caller guarantees a valid input buffer; null and byte length were checked.
+                        let stations =
+                            unsafe { core::slice::from_raw_parts(stations, stations_len) };
+                        // SAFETY: caller guarantees a disjoint writable buffer; null and byte length were checked.
+                        let depths = unsafe { core::slice::from_raw_parts_mut(out, depths_len) };
+                        let reach = step::Reach {
+                            discharge: r.discharge,
+                            n: r.n,
+                            slope: r.slope,
+                            k: r.k,
+                            g: r.g,
+                        };
+                        $module::$core(section, reach, $depth, stations, depths)?;
+                        Ok(())
+                    },
+                ),
+                detail,
+            )
         }
     };
 }
@@ -1010,7 +1049,7 @@ mod tests {
         copy_text(&s, &mut d);
         assert_eq!(text(&d), s);
     } }
-                macro_rules! scalar {
+    macro_rules! scalar {
                     ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
                         let expected: F = $core.unwrap();
                         assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
@@ -1085,5 +1124,4 @@ mod tests {
     }
     added_suite! { added_double, f64, rm_fluidchannel_profile_class, rm_fluidchannel_standard_step_profile, rm_fluidchannel_manning_roughness, rm_fluidchannel_chezy_coefficient, rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_v_notch_weir_head }
     added_suite! { added_single, f32, rm_fluidchannel_profile_class_f32, rm_fluidchannel_standard_step_profile_f32, rm_fluidchannel_manning_roughness_f32, rm_fluidchannel_chezy_coefficient_f32, rm_fluidchannel_mean_boundary_shear_stress_f32, rm_fluidchannel_trapezoidal_weir_discharge_f32, rm_fluidchannel_trapezoidal_weir_head_f32, rm_fluidchannel_v_notch_weir_head_f32 }
-
 }
