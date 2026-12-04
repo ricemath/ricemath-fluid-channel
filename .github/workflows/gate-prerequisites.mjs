@@ -82,12 +82,21 @@ for (const component of ['fmt', 'clippy']) {
   });
 }
 
+test('all prerequisites allow the gate to reach cargo', t => {
+  const result = prerequisiteRun(t);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
+
 const pinStep = 'step "workflow actions are pinned by full commit hash"';
 for (const [label, line, status] of [
   ['unpinned', '      - uses: actions/checkout@v4', 1],
   ['pinned', `      - uses: actions/checkout@${'a'.repeat(40)} # v4`, 0],
   ['local action', '      - uses: ./local-action', 1],
   ['missing tag', `      - uses: actions/checkout@${'a'.repeat(40)}`, 1],
+  ['short hash', `      - uses: actions/checkout@${'a'.repeat(39)} # v4`, 1],
   ['no workflows', null, 0],
 ]) {
   test(`workflow pin check: ${label}`, t => {
