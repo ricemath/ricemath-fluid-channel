@@ -87,9 +87,8 @@ function values = from_bits(text)
     end
     assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')), ...
            'Invalid hexadecimal bits');
-    words = char(strsplit(text, ','));
-    bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
-                 uint64(hex2dec(words(:, 9:16))));
+    halves = uint64(sscanf(strrep(text, ',', ''), '%8x'));
+    bits = bitor(bitshift(halves(1:2:end), 32), halves(2:2:end));
     values = reshape(typecast(bits, 'double'), 1, []);
 end
 

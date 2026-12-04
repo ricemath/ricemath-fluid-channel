@@ -94,22 +94,8 @@ static mxArray *error_detail(int32_t code, const rm_fluidchannel_error_detail *d
     mxSetField(fault, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
     return fault;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    char command[128];
-    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
-        mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid("Expected command name"); }
-    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
-    if (strcmp(command, "version") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateString(rm_fluidchannel_version()); return;
-    }
-    const mwSize count = sizeof(entries) / sizeof(entries[0]);
-    if (strcmp(command, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, count);
-        for (mwIndex j = 0; j < count; ++j) { mxSetCell(plhs[0], j, mxCreateString(entries[j].name)); }
-        return;
-    }
-    const Entry *entry = find_entry(command);
-    if (entry == NULL || nrhs - 1 != entry->count) { invalid("Unknown function or wrong input count"); }
+static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
+                     const mxArray *prhs[]) {
     int single = 0;
     output_rank = 2;
     for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
@@ -130,4 +116,23 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             return;
         }
     }
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char command[128];
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+        mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid("Expected command name"); }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if (strcmp(command, "version") == 0 && nrhs == 1) {
+        plhs[0] = mxCreateString(rm_fluidchannel_version()); return;
+    }
+    const mwSize count = sizeof(entries) / sizeof(entries[0]);
+    if (strcmp(command, "functions") == 0 && nrhs == 1) {
+        plhs[0] = mxCreateCellMatrix(1, count);
+        for (mwIndex j = 0; j < count; ++j) { mxSetCell(plhs[0], j, mxCreateString(entries[j].name)); }
+        return;
+    }
+    const Entry *entry = find_entry(command);
+    if (entry == NULL || nrhs - 1 != entry->count) { invalid("Unknown function or wrong input count"); }
+    evaluate(entry, nlhs, plhs, nrhs, prhs);
 }
