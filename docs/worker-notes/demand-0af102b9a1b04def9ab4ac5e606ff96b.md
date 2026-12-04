@@ -8,3 +8,6 @@ Focused tests now exercise all 42 functions against Rust output plus C error sta
 All focused Perl assertions pass. Tightened error handling and table/record layout to satisfy lint and the row line budget; full gate continues in parallel.
 Perl lint is clean. Added arity and input-hash checks to protect the C pointer boundary; investigating shutdown warnings seen only in the full Test2 replay.
 The focused replay passes 2,935 assertions in about one second. The first full gate is still compiling Rust tests with the required two-job limit; no gate failure yet.
+Kept the implementation within the row size budget by reducing duplicate layout and documentation text. POD coverage now reads only the POD portion, rather than matching implementation names.
+The full gate has passed the ordinary Rust tests and is now checking no_std mode. Continuing final binding validation while that CPU-limited build completes.
+Fixed a test syntax typo introduced while compacting the module error cases, removed the formatter diagnostic file, and reran the focused tests and lint.
