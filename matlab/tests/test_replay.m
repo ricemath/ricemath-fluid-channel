@@ -76,8 +76,8 @@ function [fields, precision, id, status] = read_row(row, count)
     precision = find(strcmp(fields{2}, {'f64', 'f32'}));
     id = str2double(fields{3}) + 1;
     status = str2double(fields{7});
-    if ~isscalar(precision) || id < 1 || id > count || id ~= fix(id) ...
-            || ~isfinite(status) || status < 0 || status ~= fix(status)
+    if ~isscalar(precision) || id < 1 || id > count || id ~= fix(id) || ...
+            ~isfinite(status) || status < 0 || status ~= fix(status)
         error('Invalid precision, function id or status');
     end
 end
@@ -130,8 +130,8 @@ function check_result(value, err, fields)
         end
     end
     expected = from_bits(fields{6});
-    if status ~= str2double(fields{7}) || ~strcmp(field, fields{8}) ...
-            || ~isequal(typecast(double(value(:)), 'uint64'), typecast(expected(:), 'uint64'))
+    if status ~= str2double(fields{7}) || ~strcmp(field, fields{8}) || ...
+            ~isequal(typecast(double(value(:)), 'uint64'), typecast(expected(:), 'uint64'))
         error('Status, result bits or detail field differs');
     end
 end
