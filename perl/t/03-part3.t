@@ -26,54 +26,60 @@ my $results = $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} // "$Bin/../../target/perl/fi
 open my $stream, '<', $results or croak "Cannot read $results: $OS_ERROR";
 my @rows = <$stream>;
 close $stream or croak "Cannot close results: $OS_ERROR";
-for my $line (@rows) {
-    chomp $line;
-    my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
-    next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
-    my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
-    next if !$status && ( $counts{$name} // 0 ) >= 2;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
-    my @call = @args;
-    if ( $id < 23 || ( $id >= 32 && $id <= 36 ) ) {
-        my %shape;
-        @shape{@section} = splice @call, 0, scalar @section;
-        unshift @call, \%shape;
-    }
-    if ( $id == 8 ) {
-        my $steps = pop @call;
-        my @pair  = splice @call, -2;
-        push @call, \@pair, $steps;
-    }
-    my @depths;
-    if ( $id == 33 ) {
-        my %reach;
-        @reach{qw(discharge n slope k g)} = splice @call, 1, 5;
-        my $count    = splice @call, 2, 1;
-        my @stations = splice @call, 2, $count;
-        @depths = splice @call, 2;
-        splice @call, 1, 0, \%reach;
-        push @call, \@stations, \@depths;
-    }
-    my $value = eval { Math::RiceMath::FluidChannel->can($name)->(@call) };
-    my $error = $EVAL_ERROR;
 
-    if ($status) {
-        my $class = "Math::RiceMath::FluidChannel::Error::$classes[$status & 255]";
-        isa_ok( $error, [$class], "$name $label error" );
-        is( $error->status, $status,                      'C status' );
-        is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
-        next;
+sub replay_rows {
+    for my $line (@rows) {
+        chomp $line;
+        my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
+        next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
+        my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
+        next if !$status && ( $counts{$name} // 0 ) >= 2;
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+        my @call = @args;
+        if ( $id < 23 || ( $id >= 32 && $id <= 36 ) ) {
+            my %shape;
+            @shape{@section} = splice @call, 0, scalar @section;
+            unshift @call, \%shape;
+        }
+        if ( $id == 8 ) {
+            my $steps = pop @call;
+            my @pair  = splice @call, -2;
+            push @call, \@pair, $steps;
+        }
+        my @depths;
+        if ( $id == 33 ) {
+            my %reach;
+            @reach{qw(discharge n slope k g)} = splice @call, 1, 5;
+            my $count    = splice @call, 2, 1;
+            my @stations = splice @call, 2, $count;
+            @depths = splice @call, 2;
+            splice @call, 1, 0, \%reach;
+            push @call, \@stations, \@depths;
+        }
+        my $value = eval { Math::RiceMath::FluidChannel->can($name)->(@call) };
+        my $error = $EVAL_ERROR;
+
+        if ($status) {
+            my $class = "Math::RiceMath::FluidChannel::Error::$classes[$status & 255]";
+            isa_ok( $error, [$class], "$name $label error" );
+            is( $error->status, $status,                      'C status' );
+            is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
+            next;
+        }
+        ok( !$error, "$name $label succeeds" );
+        my $format   = $precision eq 'f32' ? 'f' : 'd';
+        my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
+        my @actual   = $id == 33 ? @depths : ($value);
+        is( [ map { unpack 'H*', pack $format, $_ } @actual ],
+            [ map { unpack 'H*', pack $format, $_ } @expected ],
+            'Rust bits'
+        );
+        $counts{$name}++;
     }
-    ok( !$error, "$name $label succeeds" );
-    my $format   = $precision eq 'f32' ? 'f' : 'd';
-    my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
-    my @actual   = $id == 33 ? @depths : ($value);
-    is( [ map { unpack 'H*', pack $format, $_ } @actual ],
-        [ map { unpack 'H*', pack $format, $_ } @expected ],
-        'Rust bits'
-    );
-    $counts{$name}++;
+
+    return;
 }
+replay_rows();
 
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;

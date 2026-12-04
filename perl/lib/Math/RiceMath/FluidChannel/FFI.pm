@@ -9,6 +9,7 @@ use FFI::Platypus::Record               ();
 use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
+END { undef $ffi }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
@@ -44,10 +45,10 @@ sub record_arg {
         Culvert => [qw(diameter span rise length n entrance_loss barrel)],
         Reach   => [qw(discharge n slope k g)],
     );
-    my $class  = __PACKAGE__ . "::$shape" . ( $single ? '32' : '64' );
-    my $record = $class->new;
-    for my $field ( @{ $fields{$shape} } ) { $record->$field( $hash->{$field} // 0 ) }
-    return ( "record($class)*", $record );
+    my $class = __PACKAGE__ . "::$shape" . ( $single ? '32' : '64' );
+    my $input = $class->new;
+    for my $field ( @{ $fields{$shape} } ) { $input->$field( $hash->{$field} // 0 ) }
+    return ( "record($class)*", $input );
 }
 
 sub call_args {
@@ -57,9 +58,9 @@ sub call_args {
     for my $name ( @{$names} ) {
         my $value = shift @{$args};
         if ( $name eq 'section' || $name eq 'culvert' || $name eq 'reach' ) {
-            my ( $type, $record ) = record_arg( ucfirst($name), $single, $value );
+            my ( $type, $input ) = record_arg( ucfirst($name), $single, $value );
             push @types,  $type;
-            push @values, $record;
+            push @values, $input;
         }
         elsif ( $name eq 'steps' ) {
             croak 'steps must be an unsigned 32-bit integer'
