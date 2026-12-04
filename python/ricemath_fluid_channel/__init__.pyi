@@ -1,14 +1,6 @@
 from dataclasses import dataclass
 from enum import IntEnum
 
-from ._errors import FluidChannelError as FluidChannelError
-from ._errors import InvalidInputError as InvalidInputError
-from ._errors import NoConvergenceError as NoConvergenceError
-from ._errors import NoValueError as NoValueError
-from ._errors import NullPointerError as NullPointerError
-from ._errors import OutOfRangeError as OutOfRangeError
-from ._errors import PanicError as PanicError
-from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
@@ -101,3 +93,24 @@ def energy_discharge(section: Section, depth: float, energy: float, g: float) ->
 def energy_discharge_f32(section: Section, depth: float, energy: float, g: float) -> float: ...
 def max_discharge_at_energy(section: Section, energy: float, g: float) -> float: ...
 def max_discharge_at_energy_f32(section: Section, energy: float, g: float) -> float: ...
+
+class FluidChannelError(Exception):
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
+class InvalidInputError(FluidChannelError, ValueError): ...
+class OutOfRangeError(FluidChannelError, ValueError): ...
+class NoValueError(FluidChannelError, ArithmeticError): ...
+class NoConvergenceError(FluidChannelError, ArithmeticError): ...
+class NullPointerError(FluidChannelError, ValueError): ...
+class PanicError(FluidChannelError, ArithmeticError): ...
+class UnknownError(FluidChannelError): ...

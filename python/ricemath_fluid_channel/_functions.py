@@ -24,7 +24,7 @@ FUNCTIONS = {
     name: args
     for name, args in EXPORTS.items()
     if name
-    not in {
+    not in [
         "manning_discharge",
         "chezy_discharge",
         "critical_slope",
@@ -36,7 +36,7 @@ FUNCTIONS = {
         "v_notch_weir_discharge",
         "broad_crested_weir_discharge",
         "rectangular_weir_head",
-    }
+    ]
 }
 
 
