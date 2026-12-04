@@ -37,10 +37,13 @@ end
 %! wanted = {'flow_area', 'manning_discharge', 'rectangular_weir_discharge'};
 %! for precision = {'f64', 'f32'}
 %!     for index = 1:numel(wanted)
-%!         pattern = ['\t', precision{1}, '\t', wanted{index}, '\t'];
+%!         pattern = sprintf('R\t%s\t%d\t', precision{1}, [11, 0, 23](index));
 %!         row = rows{find(~cellfun('isempty', strfind(rows, pattern)), 1)};
 %!         fields = strsplit(row, '\t');
-%!         args = cellfun(@str2double, strsplit(fields{5}, ','));
+%!         hex = strsplit(fields{5}, ',');
+%!         bits = cellfun(@(h) uint64(hex2dec(h(1:8))) * uint64(2^32) ...
+%!                        + uint64(hex2dec(h(9:16))), hex);
+%!         args = typecast(bits, 'double');
 %!         if strcmp(precision{1}, 'f32')
 %!             args = single(args);
 %!         end
@@ -52,8 +55,8 @@ end
 %!             inputs = num2cell(args);
 %!         end
 %!         value = feval(['ricemath.fluidchannel.', wanted{index}], inputs{:});
-%!         expected = uint64(sscanf(fields{7}(1:8), '%x')) * uint64(2^32) ...
-%!                    + uint64(sscanf(fields{7}(9:16), '%x'));
+%!         expected = uint64(sscanf(fields{6}(1:8), '%x')) * uint64(2^32) ...
+%!                    + uint64(sscanf(fields{6}(9:16), '%x'));
 %!         assert(typecast(double(value), 'uint64'), expected);
 %!     end
 %! end
