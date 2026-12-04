@@ -1,9 +1,5 @@
 function result = chezy_coefficient(section, depth, discharge, slope)
-<<<<<<< HEAD
-% CHEZY_COEFFICIENT Chezy coefficient from discharge.
-=======
 % CHEZY_COEFFICIENT Chezy coefficient.
->>>>>>> origin/dev-001
 % Usage: result = ricemath.fluidchannel.chezy_coefficient(section, depth, discharge, slope)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
 % Inputs: section, depth, discharge, slope; section/reach/culvert are structs with C field names.
