@@ -2,3 +2,4 @@ I will inspect the merged Perl part 2 implementation against the work packet and
 I will add or repair the named bindings and tests, preserving the existing mathematical core.
 I will run focused Perl checks and the declared tools/gate.sh, and record any remaining blockers.
 The merged tree already contains the loader, errors, all 42 bindings, and C additions; the gate is running. I am checking native replay and error-detail edge cases before making targeted changes.
+Focused prove passes 2,952 assertions, but emits two global-destruction cleanup errors. I will reproduce and test clean interpreter shutdown, then repair record lifetime handling if confirmed.
