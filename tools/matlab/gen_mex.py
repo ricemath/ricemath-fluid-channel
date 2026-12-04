@@ -62,8 +62,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                     struct = ctype[6:] + suffix
                     table.append(f"    const {struct} {arg} = {{\n")
                     for typ, field in structs[struct]:
+                        cast = "" if typ == "double" else f"({typ})"
                         table.append(
-                            f'        .{field} = {"" if typ == "double" else "(" + typ + ")"}field_value(a[{index}], "{field}", i),\n'
+                            f'        .{field} = {cast}field_value(a[{index}], "{field}", i),\n'
                         )
                     table.append("    };\n")
                     call.append(f"&{arg}")
