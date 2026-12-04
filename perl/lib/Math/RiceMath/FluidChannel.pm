@@ -7,50 +7,39 @@ use Math::RiceMath::FluidChannel::FFI ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    [ 'normal_depth',       'rm_fluidchannel_normal_depth', [qw(section discharge n slope k)] ],
-    [ 'chezy_normal_depth', 'rm_fluidchannel_chezy_normal_depth', [qw(section discharge c slope)] ],
-    [   'culvert_full_flow_loss', 'rm_fluidchannel_culvert_full_flow_loss',
-        [qw(culvert discharge k g)]
-    ],
-    [   'culvert_outlet_control_headwater',
-        'rm_fluidchannel_culvert_outlet_control_headwater',
-        [qw(culvert discharge k g outlet_depth slope)]
-    ],
-    [ 'flow_area',        'rm_fluidchannel_flow_area',        [qw(section depth)] ],
-    [ 'wetted_perimeter', 'rm_fluidchannel_wetted_perimeter', [qw(section depth)] ],
-    [ 'top_width',        'rm_fluidchannel_top_width',        [qw(section depth)] ],
-    [ 'hydraulic_radius', 'rm_fluidchannel_hydraulic_radius', [qw(section depth)] ],
-    [ 'centroid_depth',   'rm_fluidchannel_centroid_depth',   [qw(section depth)] ],
-    [ 'froude_number',    'rm_fluidchannel_froude_number',    [qw(section depth discharge g)] ],
-    [ 'critical_depth',   'rm_fluidchannel_critical_depth',   [qw(section discharge g)] ],
-    [ 'specific_energy',  'rm_fluidchannel_specific_energy',  [qw(section depth discharge g)] ],
-    [ 'alternate_depth',  'rm_fluidchannel_alternate_depth',  [qw(section depth discharge g)] ],
-    [ 'specific_force',   'rm_fluidchannel_specific_force',   [qw(section depth discharge g)] ],
-    [ 'sequent_depth',    'rm_fluidchannel_sequent_depth',    [qw(section depth discharge g)] ],
-    [ 'jump_head_loss',   'rm_fluidchannel_jump_head_loss',   [qw(section depth discharge g)] ],
-    [   'culvert_full_flow_discharge', 'rm_fluidchannel_culvert_full_flow_discharge',
-        [qw(culvert loss k g)]
-    ],
-    [   'culvert_outlet_control_discharge',
-        'rm_fluidchannel_culvert_outlet_control_discharge',
-        [qw(culvert headwater k g outlet_depth slope)]
-    ],
-    [   'minimum_specific_energy', 'rm_fluidchannel_minimum_specific_energy',
-        [qw(section discharge g)]
-    ],
-    [ 'energy_discharge', 'rm_fluidchannel_energy_discharge', [qw(section depth energy g)] ],
-    [   'max_discharge_at_energy', 'rm_fluidchannel_max_discharge_at_energy', [qw(section energy g)]
-    ],
+    [qw(normal_depth section discharge n slope k)],
+    [qw(chezy_normal_depth section discharge c slope)],
+    [qw(culvert_full_flow_loss culvert discharge k g)],
+    [qw(culvert_outlet_control_headwater culvert discharge k g outlet_depth slope)],
+    [qw(flow_area section depth)],
+    [qw(wetted_perimeter section depth)],
+    [qw(top_width section depth)],
+    [qw(hydraulic_radius section depth)],
+    [qw(centroid_depth section depth)],
+    [qw(froude_number section depth discharge g)],
+    [qw(critical_depth section discharge g)],
+    [qw(specific_energy section depth discharge g)],
+    [qw(alternate_depth section depth discharge g)],
+    [qw(specific_force section depth discharge g)],
+    [qw(sequent_depth section depth discharge g)],
+    [qw(jump_head_loss section depth discharge g)],
+    [qw(culvert_full_flow_discharge culvert loss k g)],
+    [qw(culvert_outlet_control_discharge culvert headwater k g outlet_depth slope)],
+    [qw(minimum_specific_energy section discharge g)],
+    [qw(energy_discharge section depth energy g)],
+    [qw(max_discharge_at_energy section energy g)],
 );
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.
     for my $row (@functions) {
-        my ( $base, $cname, $args ) = @{$row};
+        my ( $base, @args ) = @{$row};
+        my $cname = "rm_fluidchannel_$base";
         for my $suffix ( q{}, '_f32' ) {
             my $name = $base . $suffix;
             push @EXPORT_OK, $name;
             *{ __PACKAGE__ . "::$name" }
-                = Math::RiceMath::FluidChannel::FFI::bind( $cname . $suffix, $args, $suffix );
+                = Math::RiceMath::FluidChannel::FFI::make_function( $cname . $suffix,
+                \@args, $suffix );
         }
     }
 }
@@ -77,89 +66,47 @@ Set RICEMATH_FLUID_CHANNEL_LIB to override the repository release library.
 
 =over
 
-=item normal_depth(section, discharge, n, slope, k)
+=item normal_depth / normal_depth_f32 (section, discharge, n, slope, k)
 
-normal_depth_f32 takes the same arguments in single precision.
+=item chezy_normal_depth / chezy_normal_depth_f32 (section, discharge, c, slope)
 
-=item chezy_normal_depth(section, discharge, c, slope)
+=item culvert_full_flow_loss / culvert_full_flow_loss_f32 (culvert, discharge, k, g)
 
-chezy_normal_depth_f32 takes the same arguments in single precision.
+=item culvert_outlet_control_headwater / culvert_outlet_control_headwater_f32 (culvert, discharge, k, g, outlet_depth, slope)
 
-=item culvert_full_flow_loss(culvert, discharge, k, g)
+=item flow_area / flow_area_f32 (section, depth)
 
-culvert_full_flow_loss_f32 takes the same arguments in single precision.
+=item wetted_perimeter / wetted_perimeter_f32 (section, depth)
 
-=item culvert_outlet_control_headwater(culvert, discharge, k, g, outlet_depth, slope)
+=item top_width / top_width_f32 (section, depth)
 
-culvert_outlet_control_headwater_f32 takes the same arguments in single precision.
+=item hydraulic_radius / hydraulic_radius_f32 (section, depth)
 
-=item flow_area(section, depth)
+=item centroid_depth / centroid_depth_f32 (section, depth)
 
-flow_area_f32 takes the same arguments in single precision.
+=item froude_number / froude_number_f32 (section, depth, discharge, g)
 
-=item wetted_perimeter(section, depth)
+=item critical_depth / critical_depth_f32 (section, discharge, g)
 
-wetted_perimeter_f32 takes the same arguments in single precision.
+=item specific_energy / specific_energy_f32 (section, depth, discharge, g)
 
-=item top_width(section, depth)
+=item alternate_depth / alternate_depth_f32 (section, depth, discharge, g)
 
-top_width_f32 takes the same arguments in single precision.
+=item specific_force / specific_force_f32 (section, depth, discharge, g)
 
-=item hydraulic_radius(section, depth)
+=item sequent_depth / sequent_depth_f32 (section, depth, discharge, g)
 
-hydraulic_radius_f32 takes the same arguments in single precision.
+=item jump_head_loss / jump_head_loss_f32 (section, depth, discharge, g)
 
-=item centroid_depth(section, depth)
+=item culvert_full_flow_discharge / culvert_full_flow_discharge_f32 (culvert, loss, k, g)
 
-centroid_depth_f32 takes the same arguments in single precision.
+=item culvert_outlet_control_discharge / culvert_outlet_control_discharge_f32 (culvert, headwater, k, g, outlet_depth, slope)
 
-=item froude_number(section, depth, discharge, g)
+=item minimum_specific_energy / minimum_specific_energy_f32 (section, discharge, g)
 
-froude_number_f32 takes the same arguments in single precision.
+=item energy_discharge / energy_discharge_f32 (section, depth, energy, g)
 
-=item critical_depth(section, discharge, g)
-
-critical_depth_f32 takes the same arguments in single precision.
-
-=item specific_energy(section, depth, discharge, g)
-
-specific_energy_f32 takes the same arguments in single precision.
-
-=item alternate_depth(section, depth, discharge, g)
-
-alternate_depth_f32 takes the same arguments in single precision.
-
-=item specific_force(section, depth, discharge, g)
-
-specific_force_f32 takes the same arguments in single precision.
-
-=item sequent_depth(section, depth, discharge, g)
-
-sequent_depth_f32 takes the same arguments in single precision.
-
-=item jump_head_loss(section, depth, discharge, g)
-
-jump_head_loss_f32 takes the same arguments in single precision.
-
-=item culvert_full_flow_discharge(culvert, loss, k, g)
-
-culvert_full_flow_discharge_f32 takes the same arguments in single precision.
-
-=item culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope)
-
-culvert_outlet_control_discharge_f32 takes the same arguments in single precision.
-
-=item minimum_specific_energy(section, discharge, g)
-
-minimum_specific_energy_f32 takes the same arguments in single precision.
-
-=item energy_discharge(section, depth, energy, g)
-
-energy_discharge_f32 takes the same arguments in single precision.
-
-=item max_discharge_at_energy(section, energy, g)
-
-max_discharge_at_energy_f32 takes the same arguments in single precision.
+=item max_discharge_at_energy / max_discharge_at_energy_f32 (section, energy, g)
 
 =back
 

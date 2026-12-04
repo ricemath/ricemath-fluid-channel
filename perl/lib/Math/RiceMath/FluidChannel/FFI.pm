@@ -7,7 +7,6 @@ use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
 my %native;
-END { %native = (); undef $ffi; }
 
 sub library_path {
     my $root = __FILE__;
@@ -17,7 +16,7 @@ sub library_path {
     my $override = $ENV{RICEMATH_FLUID_CHANNEL_LIB};
     my $path     = $override // $default;
     return $path if -f $path;
-    Math::RiceMath::FluidChannel::Error::LibraryNotFound->throw(
+    return Math::RiceMath::FluidChannel::Error::LibraryNotFound->throw(
               message => 'Library not found: RICEMATH_FLUID_CHANNEL_LIB='
             . ( $override // '(unset)' )
             . "; default=$default" );
@@ -37,7 +36,7 @@ sub instance {
     return $ffi;
 }
 
-sub bind {
+sub make_function {
     my ( $cname, $names, $suffix ) = @_;
     return sub {
         my @args   = @_;
@@ -68,77 +67,42 @@ sub bind {
     };
 }
 
-package Math::RiceMath::FluidChannel::FFI::Section64;
+package Math::RiceMath::FluidChannel::FFI::Section64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
 sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        double => 'width',
-        double => 'bottom_width',
-        double => 'side_slope',
-        double => 'diameter',
-        sint32 => 'kind'
-    );
-    return;
+    return FFI::Platypus::Record::record_layout_1(
+        qw(double width double bottom_width double side_slope double diameter sint32 kind));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Section32;
+package Math::RiceMath::FluidChannel::FFI::Section32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
 sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        float  => 'width',
-        float  => 'bottom_width',
-        float  => 'side_slope',
-        float  => 'diameter',
-        sint32 => 'kind'
-    );
-    return;
+    return FFI::Platypus::Record::record_layout_1(
+        qw(float width float bottom_width float side_slope float diameter sint32 kind));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Culvert64;
+package Math::RiceMath::FluidChannel::FFI::Culvert64;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
 sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        double => 'diameter',
-        double => 'span',
-        double => 'rise',
-        double => 'length',
-        double => 'n',
-        double => 'entrance_loss',
-        sint32 => 'barrel'
+    return FFI::Platypus::Record::record_layout_1(
+        qw(double diameter double span double rise double length double n double entrance_loss sint32 barrel)
     );
-    return;
 }
 
-package Math::RiceMath::FluidChannel::FFI::Culvert32;
+package Math::RiceMath::FluidChannel::FFI::Culvert32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep C records with their loader.
 
 sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        float  => 'diameter',
-        float  => 'span',
-        float  => 'rise',
-        float  => 'length',
-        float  => 'n',
-        float  => 'entrance_loss',
-        sint32 => 'barrel'
+    return FFI::Platypus::Record::record_layout_1(
+        qw(float diameter float span float rise float length float n float entrance_loss sint32 barrel)
     );
-    return;
 }
 
-package Math::RiceMath::FluidChannel::FFI::Detail;
+package Math::RiceMath::FluidChannel::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep the detail layout with its loader.
 
 sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        sint32        => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason'
+    return FFI::Platypus::Record::record_layout_1(
+        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
     );
-    return;
 }
 1;
 __END__
