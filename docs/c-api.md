@@ -135,7 +135,6 @@ Every function below returns an `int32_t` result code.
 | `step` | `standard_step_depth` | `section, reach, depth, dx, out, detail` | Next station depth (length) |
 | `culvert` | `culvert_full_flow_loss` | `culvert, discharge, k, g, out, detail` | Full-barrel head loss (length) |
 | `culvert` | `culvert_outlet_control_headwater` | `culvert, discharge, k, g, outlet_depth, slope, out, detail` | Headwater above inlet invert (length) |
-
 | `culvert` | `culvert_full_flow_discharge` | `culvert, loss, k, g, out, detail` | Full-barrel discharge in volume/time units. |
 | `culvert` | `culvert_outlet_control_discharge` | `culvert, headwater, k, g, outlet_depth, slope, out, detail` | Outlet-control discharge in volume/time units. |
 | `energy` | `minimum_specific_energy` | `section, discharge, g, out, detail` | Minimum specific energy in length units. |
