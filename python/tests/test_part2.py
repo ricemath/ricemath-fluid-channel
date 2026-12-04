@@ -91,3 +91,37 @@ def test_error_details(name: str, args: list[object], suffix: str) -> None:
         detail.reason.decode(),
         (status >> 8) - 1,
     )
+
+
+def test_public_functions() -> None:
+    """Given part 2, when inspected, then expose all 19 named pairs independently of the table."""
+    expected = {
+        "friction_slope",
+        "gvf_slope",
+        "direct_step_length",
+        "profile_class",
+        "standard_step_depth",
+        "standard_step_profile",
+        "manning_discharge",
+        "chezy_discharge",
+        "critical_slope",
+        "manning_roughness",
+        "chezy_coefficient",
+        "mean_boundary_shear_stress",
+        "rectangular_weir_discharge",
+        "v_notch_weir_discharge",
+        "broad_crested_weir_discharge",
+        "rectangular_weir_head",
+        "trapezoidal_weir_discharge",
+        "trapezoidal_weir_head",
+        "v_notch_weir_head",
+    }
+    assert set(_functions.PART2_FUNCTIONS) == expected
+    for name in expected:
+        for suffix in ("", "_f32"):
+            exported = name + suffix
+            assert exported in channel.__all__
+            function = getattr(channel, exported)
+            assert callable(function)
+            assert function.__name__ == exported
+            assert function.__doc__
