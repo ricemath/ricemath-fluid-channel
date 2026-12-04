@@ -1,0 +1,108 @@
+/* Copyright (c) 2026 Kevin J. Rice */
+#include <mex.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ricemath_fluidchannel.h"
+typedef int32_t (*Call)(const mxArray **, mwIndex, const mxArray *, rm_fluidchannel_error_detail *);
+typedef struct { const char *name; int count; Call wide; Call narrow; } Entry;
+static void invalid(const char *reason) {
+    mexErrMsgIdAndTxt("ricemath:fluidchannel:invalid_input", "%s", reason);
+    abort();
+}
+static mwSize output_dims[32];
+static mwSize output_rank;
+static double number(const mxArray *a, mwIndex index) {
+    mwIndex offset = 0;
+    mwSize stride = 1;
+    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+        invalid("Inputs must be full real single or double arrays");
+    }
+    /* Decode the output index using dimensions attached to the output shape. */
+    const mwSize *dims = mxGetDimensions(a);
+    for (mwSize d = 0; d < output_rank; ++d) {
+        const mwSize size = d < mxGetNumberOfDimensions(a) ? dims[d] : 1;
+        if (size != 1) { offset += (index % output_dims[d]) * stride; }
+        index /= output_dims[d];
+        stride *= size;
+    }
+    return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[offset]
+                         : ((const double *)mxGetData(a))[offset];
+}
+static double integer(double value, double lower, double upper) {
+    if (!isfinite(value) || value < lower || value > upper || trunc(value) != value) {
+        invalid("Integer input is outside its C type range or is fractional");
+    }
+    return value;
+}
+static double field_value(const mxArray *a, const char *name, mwIndex index) {
+    if (!mxIsStruct(a)) { invalid("Expected an input struct"); }
+    const mxArray *field = mxGetField(a, 0, name);
+    return field == NULL ? 0.0 : number(field, index);
+}
+static void shape(const mxArray *a, int *single) {
+    if (mxIsStruct(a)) {
+        if (mxGetNumberOfElements(a) != 1) { invalid("Use a scalar struct with array fields"); }
+        for (int f = 0; f < mxGetNumberOfFields(a); ++f) {
+            const mxArray *field = mxGetFieldByNumber(a, 0, f);
+            if (field == NULL || mxIsStruct(field)) { invalid("Invalid struct field"); }
+            shape(field, single);
+        }
+        return;
+    }
+    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+        invalid("Inputs must be full real single or double arrays");
+    }
+    *single |= mxIsSingle(a);
+    const mwSize rank = mxGetNumberOfDimensions(a);
+    if (rank > 32) { invalid("At most 32 dimensions are supported"); }
+    if (rank > output_rank) { output_rank = rank; }
+    for (mwSize d = 0; d < rank; ++d) {
+        const mwSize size = mxGetDimensions(a)[d];
+        if (output_dims[d] != 1 && size != 1 && size != output_dims[d]) {
+            invalid("Incompatible broadcast dimensions");
+        }
+        if (size != 1) { output_dims[d] = size; }
+    }
+}
+#include "ricemath_fluidchannel_mex_table.h"
+static const Entry *find_entry(const char *command) {
+    for (mwIndex j = 0; j < (mwIndex)(sizeof(entries) / sizeof(entries[0])); ++j) {
+        if (strcmp(command, entries[j].name) == 0) { return &entries[j]; }
+    }
+    return NULL;
+}
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char command[128];
+    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+        mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid("Expected command name"); }
+    if (strcmp(command, "version") == 0 && nrhs == 1) {
+        plhs[0] = mxCreateString(rm_fluidchannel_version()); return;
+    }
+    const mwSize count = sizeof(entries) / sizeof(entries[0]);
+    if (strcmp(command, "functions") == 0 && nrhs == 1) {
+        plhs[0] = mxCreateCellMatrix(1, count);
+        for (mwIndex j = 0; j < count; ++j) { mxSetCell(plhs[0], j, mxCreateString(entries[j].name)); }
+        return;
+    }
+    const Entry *entry = find_entry(command);
+    if (entry == NULL || nrhs - 1 != entry->count) { invalid("Unknown function or wrong input count"); }
+    int single = 0;
+    output_rank = 2;
+    for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
+    for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single); }
+    const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    const Call call = single ? entry->narrow : entry->wide;
+    plhs[0] = mxCreateNumericArray(output_rank, output_dims, precision, mxREAL);
+    for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(plhs[0]); ++i) {
+        rm_fluidchannel_error_detail detail = {0};
+        const int32_t code = call(prhs + 1, i, plhs[0], &detail);
+        if (code != 0) {
+            char identifier[128];
+            (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidchannel:%s", rm_fluidchannel_error_kind_name(code));
+            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+        }
+    }
+}
