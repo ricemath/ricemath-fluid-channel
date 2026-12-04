@@ -94,6 +94,30 @@ static void flow##suffix(void) \
     const API(section, suffix) rectangle = {3, 0, 0, 0, 0}; \
     API(reach, suffix) reach = {1, (T)0.013, (T)0.001, 1, (T)9.80665}; \
     T out; \
+    int32_t profile_class = 77; \
+    const T stations[] = {10, 20}; \
+    T depths[] = {77, 77}; \
+    CHECK(API(profile_class, suffix)(&rectangle, 1, 1, reach.n, 0, 1, reach.g, &profile_class, NULL) == 0 && profile_class == 9); \
+    CHECK(API(profile_class, suffix)(&rectangle, 0, 1, reach.n, 0, 1, reach.g, &profile_class, NULL) == 513); \
+    CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, 2, depths, NULL) == 0); \
+    CHECK(API(standard_step_depth, suffix)(&rectangle, &reach, 1, 10, &out, NULL) == 0 && out == depths[0]); \
+    CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 0, 2, depths, NULL) == 1025); \
+    VALUE(suffix, T, manning_roughness, &rectangle, 1, 1, 1, 1); \
+    ERROR(suffix, T, 1025, manning_roughness, &rectangle, 1, 1, 0, 1); \
+    VALUE(suffix, T, chezy_coefficient, &rectangle, 1, 1, 1); \
+    ERROR(suffix, T, 1025, chezy_coefficient, &rectangle, 1, 1, 0); \
+    VALUE(suffix, T, mean_boundary_shear_stress, &rectangle, 1, 0, 1000, reach.g); \
+    CHECK(out == (T)0); \
+    ERROR(suffix, T, 1025, mean_boundary_shear_stress, &rectangle, 1, 0, 0, reach.g); \
+    VALUE(suffix, T, trapezoidal_weir_discharge, 2, 1, 0, (T)0.62, reach.g); \
+    CHECK(out == (T)0); \
+    ERROR(suffix, T, 257, trapezoidal_weir_discharge, 0, 1, 0, (T)0.62, reach.g); \
+    VALUE(suffix, T, trapezoidal_weir_head, 2, 1, 0, (T)0.62, reach.g); \
+    CHECK(out == (T)0); \
+    ERROR(suffix, T, 257, trapezoidal_weir_head, 0, 1, 0, (T)0.62, reach.g); \
+    VALUE(suffix, T, v_notch_weir_head, 1, 0, (T)0.62, reach.g); \
+    CHECK(out == (T)0); \
+    ERROR(suffix, T, 257, v_notch_weir_head, 0, 0, (T)0.62, reach.g); \
     VALUE(suffix, T, standard_step_depth, &rectangle, &reach, 1, 10); \
     CHECK(out > (T)0.98 && out < (T)1); \
     reach.g = (T)9.81; \

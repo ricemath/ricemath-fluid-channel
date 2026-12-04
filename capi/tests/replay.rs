@@ -76,6 +76,9 @@ mod tests {
         T::from_f64(s.parse::<f64>().unwrap())
     }
 
+    fn from_like<T: Float>(_: T, n: f64) -> T {
+        T::from_f64(n)
+    }
     fn read<T: Float>(text: &str) -> Vec<Row<'_, T>> {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         assert_eq!(
@@ -290,8 +293,8 @@ mod tests {
         (profile, $core:path, $c:expr, $r:ident, $out:ident, $run:ident, [$($i:literal),*]) => {{
             let (section, c) = $r.section(); let r = $r.reach();
             let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
-            let mut xs = Vec::new(); let mut i = Float::from_f64(0.0);
-            while i < $r.a[7] { i = i + Float::from_f64(1.0); xs.push(i * $r.a[6]); }
+            let mut xs = Vec::new(); let mut i = 0;
+            while f64::from(i) < $r.a[7].to_f64() { i += 1; xs.push(from_like($out, f64::from(i)) * $r.a[6]); }
             let mut depths = vec![$out; xs.len()]; let mut expected_depths = depths.clone();
             let expected = $run.then(|| $core(section, reach, $r.a[5], &xs, &mut expected_depths).map(|()| expected_depths.last().copied().unwrap_or($out)));
             let mut detail = used_detail();
@@ -432,16 +435,18 @@ mod tests {
         }
         for &(name, n, e) in COUNTS {
             let extra = usize::from(T::MANTISSA_DIGITS == 24 && name == "specific_energy");
-            if text.contains(&format!("\n{name}\t")) { assert_eq!(counts.get(name), Some(&(n, e + extra)), "{file} {name}"); }
+            if text.contains(&format!("\n{name}\t")) {
+                assert_eq!(counts.get(name), Some(&(n, e + extra)), "{file} {name}");
+            }
         }
         let errors: usize = counts.values().map(|c| c.1).sum();
         if file.starts_with("values") {
-        assert_eq!(
-            (rows.len(), errors),
-            (2342, 665 + usize::from(T::MANTISSA_DIGITS == 24))
-        );
-        assert_eq!(dx, 21);
-        assert!(direct_n > 0);
+            assert_eq!(
+                (rows.len(), errors),
+                (2342, 665 + usize::from(T::MANTISSA_DIGITS == 24))
+            );
+            assert_eq!(dx, 21);
+            assert!(direct_n > 0);
         }
         println!("{file}: {} rows ({errors} error rows)", rows.len());
         let differences = failures.len();
@@ -459,14 +464,46 @@ mod tests {
     }
     #[test]
     fn supplemental_replay() {
-        replay_file::<f64>("profile_class", include_str!("../../tests/data/profile_class.tsv"), call64);
-        replay_file::<f32>("profile_class_f32", include_str!("../../tests/data/profile_class_f32.tsv"), call32);
-        replay_file::<f64>("step_profile", include_str!("../../tests/data/step_profile.tsv"), call64);
-        replay_file::<f32>("step_profile_f32", include_str!("../../tests/data/step_profile_f32.tsv"), call32);
-        replay_file::<f64>("uniform_inverse", include_str!("../../tests/data/uniform_inverse.tsv"), call64);
-        replay_file::<f32>("uniform_inverse_f32", include_str!("../../tests/data/uniform_inverse_f32.tsv"), call32);
-        replay_file::<f64>("weir_heads", include_str!("../../tests/data/weir_heads.tsv"), call64);
-        replay_file::<f32>("weir_heads_f32", include_str!("../../tests/data/weir_heads_f32.tsv"), call32);
+        replay_file::<f64>(
+            "profile_class",
+            include_str!("../../tests/data/profile_class.tsv"),
+            call64,
+        );
+        replay_file::<f32>(
+            "profile_class_f32",
+            include_str!("../../tests/data/profile_class_f32.tsv"),
+            call32,
+        );
+        replay_file::<f64>(
+            "step_profile",
+            include_str!("../../tests/data/step_profile.tsv"),
+            call64,
+        );
+        replay_file::<f32>(
+            "step_profile_f32",
+            include_str!("../../tests/data/step_profile_f32.tsv"),
+            call32,
+        );
+        replay_file::<f64>(
+            "uniform_inverse",
+            include_str!("../../tests/data/uniform_inverse.tsv"),
+            call64,
+        );
+        replay_file::<f32>(
+            "uniform_inverse_f32",
+            include_str!("../../tests/data/uniform_inverse_f32.tsv"),
+            call32,
+        );
+        replay_file::<f64>(
+            "weir_heads",
+            include_str!("../../tests/data/weir_heads.tsv"),
+            call64,
+        );
+        replay_file::<f32>(
+            "weir_heads_f32",
+            include_str!("../../tests/data/weir_heads_f32.tsv"),
+            call32,
+        );
     }
     #[test]
     fn threads() {
