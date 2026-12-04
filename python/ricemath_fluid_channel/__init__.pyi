@@ -4,7 +4,6 @@ from enum import IntEnum
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__ = ["__version__"]
 
 @dataclass(frozen=True)
 class Section:

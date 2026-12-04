@@ -9,7 +9,6 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import EXPORTS, LAYOUTS, LIB, STRUCTS, Detail
 
-
 SectionKind = IntEnum("SectionKind", "RECTANGULAR TRAPEZOIDAL TRIANGULAR CIRCULAR", start=0)
 Barrel = IntEnum("Barrel", "CIRCULAR BOX", start=0)
 Section, Reach, Culvert = (
