@@ -115,14 +115,6 @@ Every function below returns an `int32_t` result code.
 
 | Rust module | Function suffix | C arguments | Successful `*out` |
 |---|---|---|---|
-| `gvf` | `profile_class` | `section, depth, discharge, n, slope, k, g, out, detail` | Profile class 0..11 |
-| `step` | `standard_step_profile` | `section, reach, depth, stations, station_count, depths, depth_count, detail` | Writes depths array |
-| `uniform` | `manning_roughness` | `section, depth, discharge, slope, k, out, detail` | Manning roughness |
-| `uniform` | `chezy_coefficient` | `section, depth, discharge, slope, out, detail` | Chezy coefficient |
-| `uniform` | `mean_boundary_shear_stress` | `section, depth, slope, density, g, out, detail` | Mean boundary shear stress |
-| `weir` | `trapezoidal_weir_discharge` | `width, side_slope, head, cd, g, out, detail` | Discharge |
-| `weir` | `trapezoidal_weir_head` | `width, side_slope, discharge, cd, g, out, detail` | Head |
-| `weir` | `v_notch_weir_head` | `angle, discharge, cd, g, out, detail` | Head |
 | `section` | `flow_area` | `section, depth, out, detail` | Wetted area (length squared) |
 | `section` | `wetted_perimeter` | `section, depth, out, detail` | Wetted perimeter (length) |
 | `section` | `top_width` | `section, depth, out, detail` | Free-surface width (length) |
@@ -155,6 +147,24 @@ Every function below returns an `int32_t` result code.
 | `energy` | `minimum_specific_energy` | `section, discharge, g, out, detail` | Minimum specific energy in length units. |
 | `energy` | `energy_discharge` | `section, depth, energy, g, out, detail` | Discharge at a given depth and energy. |
 | `energy` | `max_discharge_at_energy` | `section, energy, g, out, detail` | Maximum discharge at a given energy. |
+
+| `gvf` | `profile_class` | `section, depth, discharge, n, slope, k, g, out, detail` | Profile code (`int32_t`) |
+| `step` | `standard_step_profile` | `section, reach, depth, stations, stations_len, depths_len, out, detail` | Station depths in caller buffer |
+| `uniform` | `manning_roughness` | `section, depth, discharge, slope, k, out, detail` | Manning roughness |
+| `uniform` | `chezy_coefficient` | `section, depth, discharge, slope, out, detail` | Chezy coefficient |
+| `uniform` | `mean_boundary_shear_stress` | `section, depth, slope, density, g, out, detail` | Mean boundary shear stress |
+| `weir` | `trapezoidal_weir_discharge` | `width, side_slope, head, cd, g, out, detail` | Trapezoidal weir discharge |
+| `weir` | `trapezoidal_weir_head` | `width, side_slope, discharge, cd, g, out, detail` | Trapezoidal weir head |
+| `weir` | `v_notch_weir_head` | `angle, discharge, cd, g, out, detail` | V-notch head |
+
+`profile_class` writes an `int32_t` code: M1=1, M2=2, M3=3, S1=4, S2=5,
+S3=6, C1=7, C3=8, H2=9, H3=10, A2=11, A3=12, for both precisions.
+`standard_step_profile` takes cumulative stations and two `size_t` lengths.
+All four required pointers must be nonnull, including for empty buffers; lengths
+must fit `isize::MAX` bytes. The lengths must agree; an error naming `depths`
+identifies `depths_len`. Stations are nonzero, finite, of one sign and grow in size.
+Each completed step writes its depth. If a later step fails, earlier depths remain,
+matching the core function. Other errors leave outputs unchanged.
 
 For `standard_step_depth`, `dx` is positive upstream for subcritical flow and
 negative downstream for supercritical flow. `direct_step_length` uses the
@@ -196,7 +206,7 @@ before every other check. `detail` is optional: NULL never changes the code.
 Non-NULL pointers must be aligned and valid for one value. Outputs and detail
 must be writable and must not overlap another argument. Inputs must not be
 concurrently mutated during a call. On success the function writes `*out`;
-on error it leaves `*out` unchanged. With `std`, a caught Rust panic gives kind
+on error it leaves `*out` unchanged (except completed steps of `standard_step_profile`, as described above). With `std`, a caught Rust panic gives kind
 6 (`panic`); without `std` there is no unwinding.
 
 ## Caller-owned error details

@@ -160,12 +160,12 @@ int32_t rm_fluidchannel_energy_discharge_f32(const rm_fluidchannel_section_f32 *
 /* Maximum discharge at a given energy. */
 int32_t rm_fluidchannel_max_discharge_at_energy(const rm_fluidchannel_section *section, double energy, double g, double *out, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_max_discharge_at_energy_f32(const rm_fluidchannel_section_f32 *section, float energy, float g, float *out, rm_fluidchannel_error_detail *detail);
-/* Profile class numbered 0 through 11: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3. */
-int32_t rm_fluidchannel_profile_class(const rm_fluidchannel_section *section, double depth, double discharge, double n, double slope, double k, double g, double *out, rm_fluidchannel_error_detail *detail);
-int32_t rm_fluidchannel_profile_class_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float n, float slope, float k, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Profile codes 1 through 12: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3. */
+int32_t rm_fluidchannel_profile_class(const rm_fluidchannel_section *section, double depth, double discharge, double n, double slope, double k, double g, int32_t *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_profile_class_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float n, float slope, float k, float g, int32_t *out, rm_fluidchannel_error_detail *detail);
 /* Depths at caller stations; partial outputs remain on a step error. */
-int32_t rm_fluidchannel_standard_step_profile(const rm_fluidchannel_section *section, const rm_fluidchannel_reach *reach, double depth, const double *stations, uint32_t station_count, double *depths, uint32_t depth_count, rm_fluidchannel_error_detail *detail);
-int32_t rm_fluidchannel_standard_step_profile_f32(const rm_fluidchannel_section_f32 *section, const rm_fluidchannel_reach_f32 *reach, float depth, const float *stations, uint32_t station_count, float *depths, uint32_t depth_count, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_standard_step_profile(const rm_fluidchannel_section *section, const rm_fluidchannel_reach *reach, double depth, const double *stations, size_t stations_len, size_t depths_len, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_standard_step_profile_f32(const rm_fluidchannel_section_f32 *section, const rm_fluidchannel_reach_f32 *reach, float depth, const float *stations, size_t stations_len, size_t depths_len, float *out, rm_fluidchannel_error_detail *detail);
 /* Manning roughness. */
 int32_t rm_fluidchannel_manning_roughness(const rm_fluidchannel_section *section, double depth, double discharge, double slope, double k, double *out, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_manning_roughness_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float slope, float k, float *out, rm_fluidchannel_error_detail *detail);

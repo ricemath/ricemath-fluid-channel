@@ -18,7 +18,7 @@ mod tests {
         assert_eq!(rm_fluidchannel_wasm_result_len(), 0);
     }
     #[test]
-    fn names_follow_c_exports_then_additions() {
+    fn names_match_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<_> = source
             .lines()
