@@ -98,7 +98,7 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *value, int32_t *status) {
-    ReplayInput ctx = {0}; prepare(&ctx, a, strncmp(name, "culvert_", 8) == 0 ? 7 : 5);
+    static ReplayInput ctx; prepare(&ctx, a, strncmp(name, "culvert_", 8) == 0 ? 7 : 5);
     static const struct { const char *name; XLOPER12 (*call)(HMODULE, ReplayInput *, double *, double *, int32_t *); } calls[] = {
 #define UDF(fn, id, shape, help) {#fn, invoke_##fn},
 #include "udf_list.h"
