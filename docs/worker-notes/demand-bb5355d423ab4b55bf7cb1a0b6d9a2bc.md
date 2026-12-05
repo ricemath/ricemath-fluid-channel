@@ -5,3 +5,4 @@ Run focused XLL checks and the declared project gate; record any environment lim
 The graph index has no XLL sources; direct reads show that replay.c must be included by harness.c because the fixed gate compiles one harness translation unit.
 Added independent required-export coverage first, then all 23 wrappers and f64 replay with C-value comparisons. Initial Wine execution hit a read-only runtime directory; retry uses a checkout-local XDG_RUNTIME_DIR. The full gate and strict focused compilation are running.
 Strict mingw compilation passes. Static analysis found macro-expanded registration/dispatch complexity and replay lifetime warnings; restructuring those paths before rerunning. Wine still selects a protected socket directory despite runtime overrides.
+Registration now uses the shared type rows without macro-expanded branches; replay uses per-UDF adapters and copies returned values to keep input lifetimes explicit. Full gate continues through the existing suite.
