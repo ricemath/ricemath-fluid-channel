@@ -130,7 +130,6 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 The C library is not published.
 
 A pure Go port of every function is in `go/` (package `fluidchannel`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
