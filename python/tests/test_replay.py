@@ -147,7 +147,7 @@ def arguments(row: Row) -> Sequence[object]:
 def compare_call(row: Row) -> str | None:
     """Execute one independent public call; return a diagnostic only on mismatch."""
     # The table and adapter pair each heterogeneous signature with its arguments.
-    function = cast("Callable[..., float | None]", FUNCTIONS[row.name][0])
+    function = FUNCTIONS[row.name][0]
     if row.precision == "f32":
         function = getattr(channel, row.name + "_f32")
     values = arguments(row)
