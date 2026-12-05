@@ -101,7 +101,7 @@ sub call_row {
     my $value = eval { $function->(@args) };
     my $error = $EVAL_ERROR;
     if ($error) {
-        die $error if !blessed($error) || !$error->isa('Math::RiceMath::FluidChannel::Error');
+        croak $error if !blessed($error) || !$error->isa('Math::RiceMath::FluidChannel::Error');
         return ( $error->status, '-', $error->field || '-' );
     }
     my @out = $name eq 'standard_step_profile' ? @depths : ($value);
@@ -119,8 +119,10 @@ sub replay {
     my ($path) = @_;
     require Math::RiceMath::FluidChannel;
     open my $stream, '<', $path or croak "Cannot read $path: $OS_ERROR";
+    my @lines = <$stream>;
+    close $stream or croak "Cannot close $path: $OS_ERROR";
     my $report = { count => 0, differences => 0, messages => [], seen => {} };
-    while ( my $line = <$stream> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Row after END' if defined $report->{end};
         if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
@@ -148,7 +150,6 @@ sub replay {
         $report->{seen}{"$precision:$name"}++;
         $report->{count}++;
     }
-    close $stream or croak "Cannot close $path: $OS_ERROR";
     croak 'Missing END' if !defined $report->{end};
     return $report;
 }

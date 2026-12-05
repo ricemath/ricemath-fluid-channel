@@ -12,7 +12,7 @@ Test2::V0->import;
 
 # Given an unset override, when replay starts, then the failure names the variable.
 {
-    local $ENV{RICEMATH_FLUID_CHANNEL_RESULTS};
+    local $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} = undef;
     like(
         dies( sub { Replay::results_path() } ),
         qr/RICEMATH_FLUID_CHANNEL_RESULTS/xms,
