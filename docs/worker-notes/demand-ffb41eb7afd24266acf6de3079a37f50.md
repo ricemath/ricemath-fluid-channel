@@ -8,3 +8,4 @@ Documented every generated wrapper and deferred C bindings; captured expected ou
 Focused documentation/package tests pass; added an in-memory output mutation test that requires a line-numbered failure. Started the full repository gate after the MATLAB lint correction.
 README comparison now adds exactly one line. Strengthened package checks for archive contents, license copies, INDEX coverage and removed staging; resolved output symlinks to preserve the outside-tree guarantee.
 Archive inspection exposed Octave untar changing directory and dropping relative load paths; normalized test paths temporarily and restored them with onCleanup. Rechecking package isolation while the full gate proceeds.
+Package test passes in 2.602 seconds, including installed-path isolation and archive contents. README differs from dependency head by exactly the requested bullet; the gate has passed the main Rust test suite.
