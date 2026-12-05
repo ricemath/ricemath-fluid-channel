@@ -134,5 +134,5 @@ int main(int argc, char **argv) {
     test_sections(module); test_culverts(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
-    (void)printf("XLL: %zu registrations, %d failures\n", sizeof(rows) / sizeof(rows[0]), failures); return failures == 0 ? 0 : 1;
+    (void)printf("XLL: %u registrations, %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures); return failures == 0 ? 0 : 1;
 }
