@@ -13,8 +13,11 @@ Test2::V0->import;
 # Given an unset override, when replay starts, then the failure names the variable.
 {
     local $ENV{RICEMATH_FLUID_CHANNEL_RESULTS};
-    like( dies( sub { Replay::results_path() } ),
-        qr/RICEMATH_FLUID_CHANNEL_RESULTS/xms, 'missing results variable is diagnosed' );
+    like(
+        dies( sub { Replay::results_path() } ),
+        qr/RICEMATH_FLUID_CHANNEL_RESULTS/xms,
+        'missing results variable is diagnosed'
+    );
 }
 
 # Given the Rust stream, when every row uses the public Perl API, then all bits and errors match.
