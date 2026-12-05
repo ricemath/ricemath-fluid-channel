@@ -26,7 +26,10 @@ def test_example_matches_python_and_c_docs() -> None:
     expected = output_block(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     assert expected == output_block(c_document, "capi/examples/example.c")
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"), PYTHONDONTWRITEBYTECODE="1")
+    environment = os.environ | {
+        "PYTHONPATH": str(ROOT / "python"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
     result = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,

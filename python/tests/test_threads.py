@@ -3,10 +3,7 @@
 import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
-from typing import TYPE_CHECKING, cast
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
+from typing import cast
 
 import ricemath_fluid_channel as channel
 from test_replay import FUNCTIONS, Row, arguments, read_replay
@@ -15,7 +12,7 @@ from test_replay import FUNCTIONS, Row, arguments, read_replay
 def outcome(row: Row) -> tuple[object, ...]:
     """Capture scalar/profile bits or the exception class, status and field name."""
     # The replay adapter pairs each function's signature with its decoded arguments.
-    function = cast("Callable[..., float | None]", FUNCTIONS[row.name][0])
+    function = FUNCTIONS[row.name][0]
     if row.precision == "f32":
         function = getattr(channel, row.name + "_f32")
     values = arguments(row)
