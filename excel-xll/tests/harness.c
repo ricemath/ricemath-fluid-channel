@@ -1,4 +1,6 @@
+#include "replay.h"
 #include <stddef.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
 #include <stdio.h>
@@ -11,12 +13,12 @@
 #include <winnls.h>
 #include <stdint.h>
 
-static const struct { const char *symbol; const char *name; const char *help; } rows[] = {
-#define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help},
+static const struct { const char *symbol; const char *name; const char *help; const char *type; } rows[] = {
+#define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help, TYPE_##shape},
 #include "udf_list.h"
 #undef UDF
 };
-static unsigned registrations[4];
+static unsigned registrations[sizeof(rows) / sizeof(rows[0])];
 static int failures;
 static int coerce_failure;
 static unsigned frees;
@@ -31,7 +33,6 @@ static int equal(const XLOPER12 *value, const char *text) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
-    static const char *const types[] = {"QQBBB$", "QQBBBBB$", "QQB$", "QQB$"};
     static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
     if (function == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (function == xlFree) { ++frees; return xlretSuccess; }
@@ -43,7 +44,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         if (count != 10) { return 1; }
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
             if (equal(args[1], rows[i].symbol) == 0) { continue; }
-            ++registrations[i]; check(equal(args[2], types[i]), "type text");
+            ++registrations[i]; check(equal(args[2], rows[i].type), "type text");
             check(equal(args[3], rows[i].name), "Excel name");
             check(equal(args[6], "ricemath fluidchannel"), "category"); check(equal(args[9], rows[i].help), "help");
         }
@@ -97,6 +98,28 @@ static void test_culverts(HMODULE module) {
         answer = head(&input, 2, 1, -1, 1, .01); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "headwater invalid");
     }
 }
+static void test_direct_inputs(HMODULE module) {
+    XLOPER12 *(WINAPI *call)(ARGS_DIRECT) = NULL; FARPROC address = GetProcAddress(module, "xll_direct_step_length");
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL, "direct step export");
+    if (call == NULL) { return; }
+    static XLOPER12 cells[5]; XLOPER12 input = {.xltype = xltypeMulti};
+    static XLOPER12 depths[2]; XLOPER12 pair = {.xltype = xltypeMulti};
+    input.val.array.lparray = cells; input.val.array.rows = 5; input.val.array.columns = 1;
+    pair.val.array.lparray = depths; pair.val.array.rows = 1; pair.val.array.columns = 2;
+    for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; } cells[0].val.num = 3;
+    depths[0].xltype = xltypeNum; depths[0].val.num = 1; depths[1].xltype = xltypeNum; depths[1].val.num = 1.1;
+    const double invalid[] = {-1, .5, 4294967296.0};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, &pair, invalid[i]);
+        check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "checked step integer");
+    }
+    pair.val.array.columns = 1;
+    const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "two depths required");
+    pair.val.array.columns = 2; depths[1].xltype = xltypeStr;
+    answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "numeric depths required");
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -107,8 +130,9 @@ int main(int argc, char **argv) {
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
-    for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module);
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
+    test_sections(module); test_culverts(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
+    check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
-    (void)printf("XLL: 4 registrations, 4 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
+    (void)printf("XLL: %u registrations, %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures); return failures == 0 ? 0 : 1;
 }
