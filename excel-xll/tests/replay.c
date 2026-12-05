@@ -1,7 +1,15 @@
-/* Included by harness.c so the fixed gate also compiles and lints replay. */
+#include "replay.h"
+#include "xll_abi.h"
+#include "ricemath_fluidchannel.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stdlib.h>
 #include <errno.h>
-#include <limits.h>
+
 static const char *const required_exports[] = {
     "manning_discharge",
     "chezy_discharge",
@@ -31,15 +39,27 @@ static const char *const required_exports[] = {
     "broad_crested_weir_discharge",
     "rectangular_weir_head",
 };
-static void test_coverage(HMODULE module) {
+int xll_replay_coverage(HMODULE module) {
+    int failures = 0;
+    static const char *const symbols[] = {
+#define UDF(fn, id, shape, help) "xll_" #fn,
+#include "udf_list.h"
+#undef UDF
+    };
     for (size_t i = 0; i < sizeof(required_exports) / sizeof(required_exports[0]); ++i) {
         char symbol[128]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", required_exports[i]);
         int found = 0;
-        for (size_t j = 0; j < sizeof(rows) / sizeof(rows[0]); ++j) { if (strcmp(rows[j].symbol, symbol) == 0) { found = 1; } }
+        for (size_t j = 0; j < sizeof(symbols) / sizeof(symbols[0]); ++j) { if (strcmp(symbols[j], symbol) == 0) { found = 1; } }
         if (found == 0 || GetProcAddress(module, symbol) == NULL) {
             (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_%s\n", required_exports[i]); ++failures;
         }
     }
+    return failures;
+}
+static int same_bits(const XLOPER12 *answer, double expected) {
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &answer->val.num, sizeof(actual_bits)); memcpy(&expected_bits, &expected, sizeof(expected_bits));
+    return answer->xltype == xltypeNum && actual_bits == expected_bits;
 }
 static int parse_bits(char *text, double *values, size_t capacity) {
     if (strcmp(text, "-") == 0) { return 0; }
@@ -137,7 +157,7 @@ static int replay_line(HMODULE module, char *line, unsigned *success) {
     if (strcmp(fields[1], "f64") != 0) { return 1; }
     return replay_row(module, fields, success);
 }
-static int replay(HMODULE module, const char *path) {
+int xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
     char line[16384]; unsigned success[27] = {0}; unsigned count = 0; unsigned tested = 0;
