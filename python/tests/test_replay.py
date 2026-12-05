@@ -4,11 +4,17 @@ The independent table preserves the numbered Rust stream order. Only pytest and
 standard-library helpers are used; no expected numerical values are handwritten.
 """
 
+from __future__ import annotations
+
 import os
 import re
 import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 import pytest
 import ricemath_fluid_channel as channel
@@ -115,7 +121,7 @@ def read_replay() -> tuple[list[Row], int]:
     return rows, end
 
 
-def arguments(row: Row) -> list[object]:
+def arguments(row: Row) -> Sequence[object]:
     """Adapt flat stream values to public records, pairs and mutable profile output."""
     _, integers = FUNCTIONS[row.name]
     flat = list(row.arguments)
@@ -125,10 +131,10 @@ def arguments(row: Row) -> list[object]:
         assert 0 <= value <= 0xFFFF_FFFF, "integer out of range"
         flat[index] = int(value)
     if row.name.startswith("culvert_"):
-        return [channel.Culvert(*flat[:7]), *flat[7:]]
+        return [channel.Culvert(*flat[:6], barrel=int(flat[6])), *flat[7:]]
     if "_weir_" in row.name:
         return flat
-    section, rest = channel.Section(*flat[:5]), flat[5:]
+    section, rest = channel.Section(*flat[:4], kind=int(flat[4])), flat[5:]
     if row.name == "direct_step_length":
         return [section, *rest[:5], tuple(rest[5:7]), rest[7]]
     if row.name == "standard_step_profile":
@@ -140,14 +146,19 @@ def arguments(row: Row) -> list[object]:
 
 def compare_call(row: Row) -> str | None:
     """Execute one independent public call; return a diagnostic only on mismatch."""
-    function = FUNCTIONS[row.name][0]
+    # The table and adapter pair each heterogeneous signature with its arguments.
+    function = cast("Callable[..., float | None]", FUNCTIONS[row.name][0])
     if row.precision == "f32":
         function = getattr(channel, row.name + "_f32")
     values = arguments(row)
     status, field, actual = 0, "-", "-"
     try:
         result = function(*values)
-        results = values[-1] if row.name == "standard_step_profile" else [result]
+        if row.name == "standard_step_profile":
+            results = cast("list[float]", values[-1])
+        else:
+            assert result is not None, "scalar function returned no result"
+            results = [result]
         actual = ",".join(struct.pack(">d", value).hex() for value in results) or "-"
     except channel.FluidChannelError as error:
         status, field = error.status, error.name or "-"
