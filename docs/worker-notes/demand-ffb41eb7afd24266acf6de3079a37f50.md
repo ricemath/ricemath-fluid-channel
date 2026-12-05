@@ -12,3 +12,4 @@ Package test passes in 2.602 seconds, including installed-path isolation and arc
 Final MATLAB lint and metric checks pass without exceptions. Full gate has passed no_std host tests and documentation checks and is building the embedded target; no implementation work remains pending.
 The gate passed the embedded no_std builds and C documentation example; it is now checking the Go and remaining bindings. All task files are complete and only gate completion remains.
 Gate stopped at staticcheck because its default cache is on a read-only filesystem. Rerunning unchanged gate with XDG_CACHE_HOME in a task-specific /tmp directory; no repository gate or configuration change is needed.
+The rerun reached staticcheck with the writable temporary cache; all earlier gate steps passed again. Waiting for remaining binding validation, without changing checked files.
