@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include <libloaderapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
-#include <stddef.h>
 #include <stdint.h>
 
 static const struct { const char *symbol; const char *name; const char *help; } rows[] = {
