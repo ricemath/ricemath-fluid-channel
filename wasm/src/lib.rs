@@ -20,16 +20,16 @@ mod tests {
     #[test]
     fn names_match_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let mut names: Vec<_> = source
+        let names: Vec<_> = source
             .lines()
             .filter(|s| s.contains("! { ") && s.contains(", rm_fluidchannel_"))
             .filter_map(|s| s.split(", ").nth(1))
             .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
             .collect();
-        let mut actual: Vec<_> = FUNCTION_NAMES.iter().map(|name| name.to_bytes()).collect();
-        names.sort_unstable();
-        actual.sort_unstable();
-        assert_eq!(actual, names.iter().map(|name| name.as_bytes()).collect::<Vec<_>>());
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
+            assert_eq!(actual.to_bytes(), expected.as_bytes());
+        }
     }
 
     fn check<T: Float>(i: u32, args: &[f64], expected: Vec<f64>) {
