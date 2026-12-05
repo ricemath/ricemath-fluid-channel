@@ -6,3 +6,4 @@ Resolved duplicate C exports using the base array-size checks; kept Python calls
 C API focused tests passed (25 unit tests and 2 replay/thread tests); both generators pass their consistency checks and all conflict markers are gone. Started the full project gate.
 The full gate passed C static analysis and Python/JavaScript/shell lint, and is compiling the workspace tests. The resolved C implementation and generators now match the base API; Python additions remain intact.
 Workspace tests, no_std tests, and validation-report comparison passed. The gate is checking documentation and the C and language-binding checks next; no failures so far.
+The gate passed all C checks (342 smoke checks), then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/cache to use writable build storage.
