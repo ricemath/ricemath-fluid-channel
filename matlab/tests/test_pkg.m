@@ -11,6 +11,9 @@ function test_pkg(folder, archive)
     cleanup = onCleanup(@() rmdir(folder, 's'));
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
+    paths = strsplit(saved_path, pathsep);
+    paths = cellfun(@make_absolute_filename, paths, 'UniformOutput', false);
+    path(strjoin(paths, pathsep));
     addpath(fullfile(root, 'matlab/pkg'));
     archive = build_pkg(fullfile(folder, 'build'), which('ricemath_fluidchannel_mex'));
     assert(exist(archive, 'file'), 2);
