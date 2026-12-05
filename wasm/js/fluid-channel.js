@@ -79,7 +79,9 @@ function badCall(reason) { throw new FluidChannelError(STATUS.BAD_CALL, 'bad_cal
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source);
+    /** @type {BufferSource} */ (ArrayBuffer.isView(source)
+      ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength)
+      : source));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
