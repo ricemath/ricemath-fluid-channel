@@ -97,6 +97,7 @@ static void test_culverts(HMODULE module) {
         answer = head(&input, 2, 1, -1, 1, .01); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "headwater invalid");
     }
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -108,7 +109,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module);
+    test_sections(module); test_culverts(module); test_coverage(module);
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
     (void)printf("XLL: 4 registrations, 4 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
 }
