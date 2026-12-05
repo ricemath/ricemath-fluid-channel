@@ -119,7 +119,7 @@ static XLOPER12 *direct_result(DirectFn call, ARGS_DIRECT) {
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
-    uint64_t length = strlen(source);
+    size_t length = strlen(source); // NOLINT(misc-include-cleaner): stddef.h is directly included.
     if (length > 255) { length = 255; }
     buffer[0] = (XCHAR)length;
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }

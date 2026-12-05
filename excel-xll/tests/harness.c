@@ -25,7 +25,7 @@ static void check(int ok, const char *message) {
     if (ok == 0) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
 static int equal(const XLOPER12 *value, const char *text) {
-    uint64_t length = strlen(text);
+    size_t length = strlen(text); // NOLINT(misc-include-cleaner): stddef.h is directly included.
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
     for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
@@ -101,8 +101,8 @@ static void test_direct_inputs(HMODULE module) {
     XLOPER12 *(WINAPI *call)(ARGS_DIRECT) = NULL; FARPROC address = GetProcAddress(module, "xll_direct_step_length");
     memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL, "direct step export");
     if (call == NULL) { return; }
-    XLOPER12 cells[5] = {0}; XLOPER12 input = {.xltype = xltypeMulti};
-    XLOPER12 depths[2] = {0}; XLOPER12 pair = {.xltype = xltypeMulti};
+    static XLOPER12 cells[5]; XLOPER12 input = {.xltype = xltypeMulti};
+    static XLOPER12 depths[2]; XLOPER12 pair = {.xltype = xltypeMulti};
     input.val.array.lparray = cells; input.val.array.rows = 5; input.val.array.columns = 1;
     pair.val.array.lparray = depths; pair.val.array.rows = 1; pair.val.array.columns = 2;
     for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; } cells[0].val.num = 3;
@@ -119,8 +119,7 @@ static void test_direct_inputs(HMODULE module) {
     answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
     check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "numeric depths required");
 }
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
