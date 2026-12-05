@@ -146,6 +146,7 @@ pub fn section_of<T: Float>(s: &RmFluidchannelSection<T>) -> Result<Section<T>, 
 fn fields(parameter: &str) -> &'static [&'static str] {
     match parameter {
         "section" => &["width", "bottom_width", "side_slope", "diameter", "kind"],
+        "depths_len" => &["depths"],
         "reach" => &["discharge", "n", "slope", "k", "g"],
         "culvert" => &[
             "diameter",
@@ -331,6 +332,121 @@ macro_rules! section {
         }
     };
 }
+macro_rules! classification {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
+        classification! { @one $doc, $f, f64, $module::$core, $($arg),+ }
+        classification! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for one value, with writable `out`.
+        /// Input and output storage must not be concurrently mutated during this call.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(section: *const RmFluidchannelSection<$t>, $($arg: $t,)+ out: *mut i32, detail: *mut RmFluidchannelErrorDetail) -> i32 {
+            finish(run(&["section", $(stringify!($arg),)+ "out"], || {
+                not_null("section", section)?;
+                not_null("out", out)?;
+                // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                let s = unsafe { &*section };
+                let value = $module::$core(section_of(s)?, $($arg),+)?;
+                // SAFETY: caller guarantees writable aligned storage; null was checked first.
+                unsafe { out.write(profile_code(value)?) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+// Stable C profile codes; zero is never returned on success.
+fn profile_code(profile: gvf::Profile) -> Result<i32, Error> {
+    use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
+    [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
+        .into_iter()
+        .zip(1..)
+        .find(|(p, _)| *p == profile)
+        .map(|(_, code)| code)
+        .ok_or(Error::NoValue {
+            reason: "profile class has no C code",
+        })
+}
+macro_rules! profile {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $depth:ident) => {
+        profile! { @one $doc, $f, f64, $module::$core, $depth }
+        profile! { @one $doc, $f32, f32, $module::$core, $depth }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $depth:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Struct pointers are aligned and readable for one value; stations and out are
+        /// aligned, disjoint buffers valid for their lengths, with exclusive writable out.
+        /// All pointers are required even for zero lengths. Inputs cannot be mutated during the call.
+        /// detail is null or valid for one disjoint write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(
+            section: *const RmFluidchannelSection<$t>,
+            reach: *const RmFluidchannelReach<$t>,
+            $depth: $t,
+            stations: *const $t,
+            stations_len: usize,
+            depths_len: usize,
+            out: *mut $t,
+            detail: *mut RmFluidchannelErrorDetail,
+        ) -> i32 {
+            finish(
+                run(
+                    &[
+                        "section",
+                        "reach",
+                        stringify!($depth),
+                        "stations",
+                        "stations_len",
+                        "depths_len",
+                        "out",
+                    ],
+                    || {
+                        not_null("section", section)?;
+                        not_null("reach", reach)?;
+                        not_null("stations", stations)?;
+                        not_null("out", out)?;
+                        for (name, len) in
+                            [("stations_len", stations_len), ("depths_len", depths_len)]
+                        {
+                            if isize::try_from(len.saturating_mul(core::mem::size_of::<$t>()))
+                                .is_err()
+                            {
+                                return Err(Error::InvalidInput {
+                                    name,
+                                    reason: "slice byte length exceeds isize::MAX",
+                                }
+                                .into());
+                            }
+                        }
+                        // SAFETY: caller supplies readable aligned storage; null was checked.
+                        let s = unsafe { &*section };
+                        // SAFETY: caller supplies readable aligned storage; null was checked.
+                        let r = unsafe { &*reach };
+                        let section = section_of(s)?;
+                        // SAFETY: caller guarantees a valid input buffer; null and byte length were checked.
+                        let xs = unsafe { core::slice::from_raw_parts(stations, stations_len) };
+                        // SAFETY: caller guarantees a disjoint writable buffer; null and byte length were checked.
+                        let depths = unsafe { core::slice::from_raw_parts_mut(out, depths_len) };
+                        let reach = step::Reach {
+                            discharge: r.discharge,
+                            n: r.n,
+                            slope: r.slope,
+                            k: r.k,
+                            g: r.g,
+                        };
+                        $module::$core(section, reach, $depth, xs, depths)?;
+                        Ok(())
+                    },
+                ),
+                detail,
+            )
+        }
+    };
+}
 macro_rules! numbers {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
         numbers! { @one $doc, $f, f64, $module::$core, $($arg),+ }
@@ -489,107 +605,6 @@ macro_rules! reach_steps {
         }
     };
 }
-macro_rules! reach_profile {
-    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $depth:ident) => {
-        reach_profile! { @one $doc, $f, f64, $module::$core, $depth }
-        reach_profile! { @one $doc, $f32, f32, $module::$core, $depth }
-    };
-    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $depth:ident) => {
-        #[doc = $doc]
-        /// # Safety
-        /// All pointers are aligned and valid for their lengths; outputs are exclusive.
-        /// Storage must not overlap or be concurrently mutated. Detail may be null.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f(
-            section: *const RmFluidchannelSection<$t>,
-            reach: *const RmFluidchannelReach<$t>,
-            $depth: $t,
-            stations: *const $t,
-            station_count: u32,
-            depths: *mut $t,
-            depth_count: u32,
-            detail: *mut RmFluidchannelErrorDetail,
-        ) -> i32 {
-            finish(
-                run(
-                    &[
-                        "section",
-                        "reach",
-                        stringify!($depth),
-                        "stations",
-                        "station_count",
-                        "depths",
-                        "depth_count",
-                    ],
-                    || {
-                        not_null("section", section)?;
-                        not_null("reach", reach)?;
-                        not_null("stations", stations)?;
-                        not_null("depths", depths)?;
-                        let count = |n, name| {
-                            let n = usize::try_from(n).unwrap_or(usize::MAX);
-                            if n > (isize::MAX as usize) / core::mem::size_of::<$t>() {
-                                return Err(Error::InvalidInput {
-                                    name,
-                                    reason: "array is too long",
-                                });
-                            }
-                            Ok(n)
-                        };
-                        let ns = count(station_count, "stations")?;
-                        let nd = count(depth_count, "depths")?;
-                        // SAFETY: caller supplies valid aligned storage; nulls and slice sizes were checked.
-                        let s = unsafe { &*section };
-                        // SAFETY: caller supplies valid aligned storage; null was checked.
-                        let r = unsafe { &*reach };
-                        // SAFETY: caller supplies readable nonoverlapping storage for ns values.
-                        let stations = unsafe { core::slice::from_raw_parts(stations, ns) };
-                        // SAFETY: caller supplies exclusive writable storage for nd values.
-                        let depths = unsafe { core::slice::from_raw_parts_mut(depths, nd) };
-                        $module::$core(
-                            section_of(s)?,
-                            step::Reach {
-                                discharge: r.discharge,
-                                n: r.n,
-                                slope: r.slope,
-                                k: r.k,
-                                g: r.g,
-                            },
-                            $depth,
-                            stations,
-                            depths,
-                        )?;
-                        Ok(())
-                    },
-                ),
-                detail,
-            )
-        }
-    };
-}
-mod profile {
-    use super::{Error, Float, Section, gvf};
-    pub(super) fn profile_class<T: Float>(
-        section: Section<T>,
-        depth: T,
-        discharge: T,
-        n: T,
-        slope: T,
-        k: T,
-        g: T,
-    ) -> Result<T, Error> {
-        use gvf::Profile::{A2, A3, C1, C3, H2, H3, M1, M2, M3, S1, S2, S3};
-        let p = gvf::profile_class(section, depth, discharge, n, slope, k, g)?;
-        [M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2, A3]
-            .into_iter()
-            .zip(0_u32..)
-            .find(|(v, _)| *v == p)
-            .map(|(_, i)| T::from_f64(f64::from(i)))
-            .ok_or(Error::NoValue {
-                reason: "unknown profile class",
-            })
-    }
-}
 section! { "Manning discharge in volume/time units.", rm_fluidchannel_manning_discharge, rm_fluidchannel_manning_discharge_f32, uniform::manning_discharge, depth, n, slope, k }
 section! { "Chezy discharge in volume/time units.", rm_fluidchannel_chezy_discharge, rm_fluidchannel_chezy_discharge_f32, uniform::chezy_discharge, depth, c, slope }
 section! { "Dimensionless critical bed slope.", rm_fluidchannel_critical_slope, rm_fluidchannel_critical_slope_f32, uniform::critical_slope, discharge, n, k, g }
@@ -622,8 +637,8 @@ culvert! { "Outlet-control discharge in volume/time units.", rm_fluidchannel_cul
 section! { "Minimum specific energy in length units.", rm_fluidchannel_minimum_specific_energy, rm_fluidchannel_minimum_specific_energy_f32, energy::minimum_specific_energy, discharge, g }
 section! { "Discharge at a given depth and energy.", rm_fluidchannel_energy_discharge, rm_fluidchannel_energy_discharge_f32, energy::energy_discharge, depth, energy, g }
 section! { "Maximum discharge at a given energy.", rm_fluidchannel_max_discharge_at_energy, rm_fluidchannel_max_discharge_at_energy_f32, energy::max_discharge_at_energy, energy, g }
-section! { "Profile class numbered 0 through 11: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, profile::profile_class, depth, discharge, n, slope, k, g }
-reach_profile! { "Depths at caller stations; partial outputs remain on a step error.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
+classification! { "Profile codes 1 through 12: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3.", rm_fluidchannel_profile_class, rm_fluidchannel_profile_class_f32, gvf::profile_class, depth, discharge, n, slope, k, g }
+profile! { "Depths at caller stations; partial outputs remain on a step error.", rm_fluidchannel_standard_step_profile, rm_fluidchannel_standard_step_profile_f32, step::standard_step_profile, depth }
 section! { "Manning roughness.", rm_fluidchannel_manning_roughness, rm_fluidchannel_manning_roughness_f32, uniform::manning_roughness, depth, discharge, slope, k }
 section! { "Chezy coefficient.", rm_fluidchannel_chezy_coefficient, rm_fluidchannel_chezy_coefficient_f32, uniform::chezy_coefficient, depth, discharge, slope }
 section! { "Mean boundary shear stress.", rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_mean_boundary_shear_stress_f32, uniform::mean_boundary_shear_stress, depth, slope, density, g }
@@ -1033,4 +1048,75 @@ mod tests {
         copy_text(&s, &mut d);
         assert_eq!(text(&d), s);
     } }
+    macro_rules! scalar {
+        ($f:ident, $core:expr, $null:expr, $error:expr, $field:literal; $($a:expr),+) => {{
+            let expected: F = $core.unwrap(); assert_eq!(call!($f, $($a),+), (0, expected.to_bits()));
+            let mut out = F::from_f64(77.0); let mut detail = junk();
+            // SAFETY: all arguments refer to disjoint live storage.
+            let code = unsafe { $error(&raw mut out, &raw mut detail) };
+            assert_eq!((code, detail.code, text(&detail.field), out.to_bits()),
+                (257, 257, $field.into(), F::from_f64(77.0).to_bits()));
+            // SAFETY: null output is rejected before use.
+            assert_eq!(unsafe { $f($($a,)+ core::ptr::null_mut(), &raw mut detail) }, $null);
+        }};
+    }
+    macro_rules! added_suite {
+        ($name:ident, $t:ty, $class:ident, $profile:ident, $man:ident, $chezy:ident, $shear:ident, $trap:ident, $head:ident, $notch:ident) => {
+            mod $name {
+                use super::*;
+                type F = $t;
+                #[test]
+                fn added_scalar_bits_errors_and_nulls() {
+                    let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                    let bad = RmFluidchannelSection { width: 0.0, ..s };
+                    let core = section_of(&s).unwrap();
+                    scalar!($man, uniform::manning_roughness(core, 1.0, 1.0, 0.001, 1.0), 1541,
+                        |o, d| $man(&bad, 1.0, 1.0, 0.001, 1.0, o, d), "width"; &s, 1.0, 1.0, 0.001, 1.0);
+                    scalar!($chezy, uniform::chezy_coefficient(core, 1.0, 1.0, 0.001), 1285,
+                        |o, d| $chezy(&bad, 1.0, 1.0, 0.001, o, d), "width"; &s, 1.0, 1.0, 0.001);
+                    scalar!($shear, uniform::mean_boundary_shear_stress(core, 1.0, 0.001, 1000.0, 9.80665), 1541,
+                        |o, d| $shear(&bad, 1.0, 0.001, 1000.0, 9.80665, o, d), "width"; &s, 1.0, 0.001, 1000.0, 9.80665);
+                    scalar!($trap, weir::trapezoidal_weir_discharge(2.0, 0.25, 0.3, 0.62, 9.80665), 1541,
+                        |o, d| $trap(0.0, 0.25, 0.3, 0.62, 9.80665, o, d), "width"; 2.0, 0.25, 0.3, 0.62, 9.80665);
+                    scalar!($head, weir::trapezoidal_weir_head(2.0, 0.25, 0.3, 0.62, 9.80665), 1541,
+                        |o, d| $head(0.0, 0.25, 0.3, 0.62, 9.80665, o, d), "width"; 2.0, 0.25, 0.3, 0.62, 9.80665);
+                    scalar!($notch, weir::v_notch_weir_head(1.5, 0.3, 0.62, 9.80665), 1285,
+                        |o, d| $notch(0.0, 0.3, 0.62, 9.80665, o, d), "angle"; 1.5, 0.3, 0.62, 9.80665);
+                }
+                #[test]
+                fn added_profiles_bits_errors_and_nulls() {
+                    let s = RmFluidchannelSection { width: 3.0, bottom_width: 0.0, side_slope: 0.0, diameter: 0.0, kind: 0 };
+                    let r = RmFluidchannelReach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.80665 };
+                    let mut detail = junk(); let mut class = 77;
+                    for (depth, expected) in [(1.0, gvf::Profile::H2), (0.1, gvf::Profile::H3)] {
+                        assert_eq!(gvf::profile_class(section_of(&s).unwrap(), depth, r.discharge, r.n, 0.0, r.k, r.g).unwrap(), expected);
+                        // SAFETY: disjoint live locals.
+                        assert_eq!(unsafe { $class(&s, depth, r.discharge, r.n, 0.0, r.k, r.g, &raw mut class, &raw mut detail) }, 0);
+                        assert_eq!(class, if expected == gvf::Profile::H2 { 9 } else { 10 });
+                    }
+                    class = 77;
+                    // SAFETY: disjoint live locals; bad depth is validated by core.
+                    assert_eq!(unsafe { $class(&s, 0.0, r.discharge, r.n, r.slope, r.k, r.g, &raw mut class, &raw mut detail) }, 513);
+                    assert_eq!((class, detail.code, text(&detail.field)), (77, 513, "depth".into()));
+                    // SAFETY: null output is rejected before use.
+                    assert_eq!(unsafe { $class(&s, 1.0, r.discharge, r.n, r.slope, r.k, r.g, core::ptr::null_mut(), &raw mut detail) }, 2053);
+                    let stations: [F; 2] = [10.0, 20.0];
+                    let mut depths = [77.0; 2]; let mut expected = depths;
+                    let reach = step::Reach { discharge: r.discharge, n: r.n, slope: r.slope, k: r.k, g: r.g };
+                    step::standard_step_profile(section_of(&s).unwrap(), reach, 1.0, &stations, &mut expected).unwrap();
+                    // SAFETY: disjoint live buffers of the stated lengths.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 2, 2, depths.as_mut_ptr(), &raw mut detail) }, 0);
+                    assert_eq!(depths.map(F::to_bits), expected.map(F::to_bits));
+                    depths = [77.0; 2];
+                    // SAFETY: live buffers; an empty input is rejected by core.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 0, 2, depths.as_mut_ptr(), &raw mut detail) }, 1025);
+                    assert_eq!((depths, detail.code, text(&detail.field)), ([77.0; 2], 1025, "stations".into()));
+                    // SAFETY: null output is rejected before use.
+                    assert_eq!(unsafe { $profile(&s, &r, 1.0, stations.as_ptr(), 2, 2, core::ptr::null_mut(), &raw mut detail) }, 1797);
+                }
+            }
+        };
+    }
+    added_suite! { added_double, f64, rm_fluidchannel_profile_class, rm_fluidchannel_standard_step_profile, rm_fluidchannel_manning_roughness, rm_fluidchannel_chezy_coefficient, rm_fluidchannel_mean_boundary_shear_stress, rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_v_notch_weir_head }
+    added_suite! { added_single, f32, rm_fluidchannel_profile_class_f32, rm_fluidchannel_standard_step_profile_f32, rm_fluidchannel_manning_roughness_f32, rm_fluidchannel_chezy_coefficient_f32, rm_fluidchannel_mean_boundary_shear_stress_f32, rm_fluidchannel_trapezoidal_weir_discharge_f32, rm_fluidchannel_trapezoidal_weir_head_f32, rm_fluidchannel_v_notch_weir_head_f32 }
 }

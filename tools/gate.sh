@@ -25,11 +25,12 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -57,6 +58,98 @@ if (existsSync(directory)) {
   }
 }
 JSPINS
+
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def unquote(value):
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def top_level(text, key):
+    prefix = f"{key}:"
+    for raw in text.splitlines():
+        line = raw.rstrip("\r")
+        if line.startswith(prefix):
+            return line[len(prefix):].strip()
+    return None
+
+
+citation_path = Path("CITATION.cff")
+zenodo_path = Path(".zenodo.json")
+if not citation_path.is_file():
+    fail("CITATION.cff is missing")
+if not zenodo_path.is_file():
+    fail(".zenodo.json is missing")
+
+citation = citation_path.read_text(encoding="utf-8")
+version = top_level(citation, "cff-version")
+if version is None or unquote(version) != "1.2.0":
+    fail(f"CITATION.cff cff-version must be 1.2.0, found {version!r}")
+raw_title = top_level(citation, "title")
+if raw_title is None or unquote(raw_title) == "":
+    fail("CITATION.cff title is missing")
+title = unquote(raw_title)
+raw_license = top_level(citation, "license")
+if raw_license is None or unquote(raw_license) != "MIT OR Apache-2.0":
+    found = None if raw_license is None else unquote(raw_license)
+    fail(f"CITATION.cff license must be MIT OR Apache-2.0, found {found!r}")
+
+owner_keys = {"orcid", "doi", "date-released"}
+for raw in citation.splitlines():
+    line = raw.rstrip("\r")
+    match = re.match(r"^\s*(?:-\s*)?([A-Za-z0-9_-]+)\s*:\s*(.*?)\s*$", line)
+    if match is None:
+        continue
+    key, value = match.group(1), match.group(2)
+    if key in owner_keys and value not in {'""', "''"}:
+        fail(f"CITATION.cff {key} must be absent or empty, found {value!r}")
+
+try:
+    zenodo = json.loads(zenodo_path.read_text(encoding="utf-8"))
+except json.JSONDecodeError as error:
+    fail(f".zenodo.json is not JSON: {error}")
+if not isinstance(zenodo, dict):
+    fail(".zenodo.json must be a JSON object")
+if zenodo.get("title") != title:
+    fail(
+        ".zenodo.json title must equal the CITATION.cff title "
+        f"{title!r}, found {zenodo.get('title')!r}"
+    )
+if zenodo.get("license") != "MIT OR Apache-2.0":
+    fail(
+        ".zenodo.json license must be MIT OR Apache-2.0, "
+        f"found {zenodo.get('license')!r}"
+    )
+
+
+def require_empty(value, label):
+    if value != "":
+        fail(f"{label} must be empty, found {value!r}")
+
+
+require_empty(zenodo.get("doi"), ".zenodo.json doi")
+require_empty(zenodo.get("publication_date"), ".zenodo.json publication_date")
+creators = zenodo.get("creators")
+if not isinstance(creators, list):
+    fail(".zenodo.json creators must be a list")
+for index, creator in enumerate(creators):
+    if not isinstance(creator, dict):
+        fail(f".zenodo.json creators[{index}] must be an object")
+    require_empty(creator.get("orcid"), f".zenodo.json creators[{index}] orcid")
+PYRELEASE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -285,5 +378,30 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_channel_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidchannel_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+XLL_LINK_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || {
+  printf '%s\n' "$XLL_LINK_OUTPUT" >&2
+  fail "cannot build the XLL static library"
+}
+NATIVE=$(printf '%s\n' "$XLL_LINK_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+test -n "$NATIVE" || fail "Rust did not report native static libraries for the XLL"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_channel_capi.a"
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidchannel.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+XLL_INCLUDE=$($XLL_CC -print-sysroot)/include
+if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE="/usr/$($XLL_CC -dumpmachine)/include"; fi
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidchannel.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
