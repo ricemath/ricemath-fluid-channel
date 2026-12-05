@@ -1,4 +1,4 @@
-function result = standard_step_depth(section, reach, depth, dx)
+function varargout = standard_step_depth(section, reach, depth, dx)
 % STANDARD_STEP_DEPTH Standard-step depth in length units.
 % Usage: result = ricemath.fluidchannel.standard_step_depth(section, reach, depth, dx)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
@@ -6,5 +6,5 @@ function result = standard_step_depth(section, reach, depth, dx)
 % Output: real array, input broadcast shape; single inputs select f32.
 % Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_fluidchannel_call('standard_step_depth', section, reach, depth, dx);
+    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call('standard_step_depth', section, reach, depth, dx);
 end
