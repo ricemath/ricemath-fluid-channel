@@ -115,14 +115,6 @@ Every function below returns an `int32_t` result code.
 
 | Rust module | Function suffix | C arguments | Successful `*out` |
 |---|---|---|---|
-| `gvf` | `profile_class` | `section, depth, discharge, n, slope, k, g, out, detail` | Profile class 0..11 |
-| `step` | `standard_step_profile` | `section, reach, depth, stations, station_count, depths, depth_count, detail` | Writes depths array |
-| `uniform` | `manning_roughness` | `section, depth, discharge, slope, k, out, detail` | Manning roughness |
-| `uniform` | `chezy_coefficient` | `section, depth, discharge, slope, out, detail` | Chezy coefficient |
-| `uniform` | `mean_boundary_shear_stress` | `section, depth, slope, density, g, out, detail` | Mean boundary shear stress |
-| `weir` | `trapezoidal_weir_discharge` | `width, side_slope, head, cd, g, out, detail` | Discharge |
-| `weir` | `trapezoidal_weir_head` | `width, side_slope, discharge, cd, g, out, detail` | Head |
-| `weir` | `v_notch_weir_head` | `angle, discharge, cd, g, out, detail` | Head |
 | `section` | `flow_area` | `section, depth, out, detail` | Wetted area (length squared) |
 | `section` | `wetted_perimeter` | `section, depth, out, detail` | Wetted perimeter (length) |
 | `section` | `top_width` | `section, depth, out, detail` | Free-surface width (length) |

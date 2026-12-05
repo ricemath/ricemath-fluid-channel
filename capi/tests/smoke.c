@@ -133,16 +133,20 @@ static void flow##suffix(void) \
     VALUE(suffix, T, direct_step_length, &rectangle, &reach, 1, 1, 8); \
     CHECK(fabs((double)out) < (double)(epsilon)); \
     VALUE(suffix, T, manning_discharge, &rectangle, 1, reach.n, reach.slope, 1); \
-    VALUE(suffix, T, profile_class, &rectangle, 1, 1, reach.n, reach.slope, 1, reach.g); \
+    { \
+        int32_t classification = 0; \
+        CHECK(API(profile_class, suffix)(&rectangle, 1, 1, reach.n, reach.slope, 1, reach.g, &classification, NULL) == 0); \
+        CHECK(classification >= 1 && classification <= 12); \
+    } \
     VALUE(suffix, T, manning_roughness, &rectangle, 1, 1, reach.slope, 1); \
     VALUE(suffix, T, chezy_coefficient, &rectangle, 1, 1, reach.slope); \
     VALUE(suffix, T, mean_boundary_shear_stress, &rectangle, 1, reach.slope, 1000, reach.g); \
     { \
         const T stations[2] = {10, 20}; T depths[2] = {0, 0}; \
-        CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, depths, 2, NULL) == 0); \
+        CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, 2, depths, NULL) == 0); \
         CHECK(depths[1] < depths[0] && depths[0] < 1); \
-        CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, depths, 1, NULL) == 1537); \
-        CHECK(API(standard_step_profile, suffix)(NULL, NULL, 1, NULL, 0, NULL, 0, NULL) == 261); \
+        CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, 1, depths, NULL) == 1537); \
+        CHECK(API(standard_step_profile, suffix)(NULL, NULL, 1, NULL, 0, 0, NULL, NULL) == 261); \
     } \
     VALUE(suffix, T, chezy_discharge, &rectangle, 1, 50, reach.slope); \
     VALUE(suffix, T, critical_slope, &rectangle, 1, reach.n, 1, reach.g); \
