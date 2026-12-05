@@ -2,7 +2,7 @@ function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package entirely below out_dir.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    out_dir = make_absolute_filename(out_dir);
+    out_dir = output_path(out_dir);
     mex_file = canonicalize_file_name(mex_file);
     assert(exist(mex_file, 'file') == 3, 'A compiled MEX file is required');
     assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
@@ -29,7 +29,10 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-MIT'), package);
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
-    command = ['python3 -I "', fullfile(root, 'tools/matlab/gen_mex.py'), '" --list'];
+    quote = char(39);
+    generator = fullfile(root, 'tools/matlab/gen_mex.py');
+    quoted = [quote, strrep(generator, quote, [quote, '"', quote, '"', quote]), quote];
+    command = ['python3 -I ', quoted, ' --list'];
     [status, names] = system(command);
     assert(status == 0, 'Cannot list generated functions');
     stream = fopen(fullfile(package, 'INDEX'), 'w');
@@ -42,4 +45,17 @@ function archive = build_pkg(out_dir, mex_file)
     clear close_index;
     archive = fullfile(out_dir, [name, '.tar.gz']);
     tar(archive, {name}, staging);
+end
+
+function resolved = output_path(folder)
+    % Resolve existing ancestors so a symlink cannot stage inside the checkout.
+    resolved = make_absolute_filename(folder);
+    suffix = '';
+    while ~exist(resolved, 'dir')
+        [parent, name, extension] = fileparts(resolved);
+        assert(~strcmp(parent, resolved), 'No existing output ancestor');
+        suffix = fullfile([name, extension], suffix);
+        resolved = parent;
+    end
+    resolved = fullfile(canonicalize_file_name(resolved), suffix);
 end
