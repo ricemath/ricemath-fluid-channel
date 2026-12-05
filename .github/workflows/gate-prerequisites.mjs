@@ -10,8 +10,8 @@ const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -261,8 +261,8 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
 test('gate-setup installs prerequisite tools and fetches locked crates', () => {
   const text = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const needles = [
-    'sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy',
-    'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
+    'sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine',
+    'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'python3 -m pip install --user --break-system-packages miss_hit==0.9.44',
