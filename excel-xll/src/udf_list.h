@@ -1,4 +1,7 @@
 #ifndef TYPE_S2
+#define ARGS_SECTION XLOPER12 *input, double depth
+#define ARGS_LOSS XLOPER12 *input, double discharge, double k, double g
+#define ARGS_HEAD ARGS_LOSS, double outlet_depth, double slope
 #define ARGS_S2 XLOPER12 *input, double a, double b
 #define PASS_S2 input, a, b
 #define TYPE_S2 "QQBB$"
