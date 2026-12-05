@@ -1,4 +1,4 @@
-function result = flow_area(section, depth)
+function varargout = flow_area(section, depth)
 % FLOW_AREA Flow area in squared length units.
 % Usage: result = ricemath.fluidchannel.flow_area(section, depth)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
@@ -6,5 +6,5 @@ function result = flow_area(section, depth)
 % Output: real array, input broadcast shape; single inputs select f32.
 % Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_fluidchannel_call('flow_area', section, depth);
+    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call('flow_area', section, depth);
 end
