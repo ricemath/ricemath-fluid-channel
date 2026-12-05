@@ -158,7 +158,7 @@ function check_coverage(names, bound, seen)
     % Freeze the producer/binding gaps by name so additions require an explicit update.
     unbound = {'culvert_full_flow_discharge', 'culvert_outlet_control_discharge', ...
                'energy_discharge', 'max_discharge_at_energy', ...
-               'minimum_specific_energy', 'standard_step_profile'};
+               'minimum_specific_energy', 'profile_class', 'standard_step_profile'};
     assert(setdiff(names, bound), unbound);
     assert(isempty(setdiff(bound, names)), 'Bound function absent from producer');
     assert(all(seen(:)), 'Function or precision has no native rows');
