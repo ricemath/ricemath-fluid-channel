@@ -9,7 +9,11 @@ __version__ = _native.LIB.rm_fluidchannel_version().decode()
 _exports = (
     [name for name in vars(_errors) if name.endswith("Error")]
     + ["Section", "Reach", "Culvert", "SectionKind", "Barrel", "LibraryNotFoundError"]
-    + [name + suffix for name in _functions.FUNCTIONS for suffix in ("", "_f32")]
+    + [
+        name + suffix
+        for name in (_functions.FUNCTIONS | _functions.PART2_FUNCTIONS)
+        for suffix in ("", "_f32")
+    ]
 )
 globals()["__all__"] = _exports
 for _module in (_errors, _functions, _native):

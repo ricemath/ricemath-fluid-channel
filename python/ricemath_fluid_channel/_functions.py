@@ -7,7 +7,7 @@ from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import EXPORTS, LAYOUTS, LIB, STRUCTS, Detail
+from ._native import EXPORTS, LAYOUTS, LIB, PROTOTYPES, STRUCTS, Detail
 
 SectionKind = IntEnum("SectionKind", "RECTANGULAR TRAPEZOIDAL TRIANGULAR CIRCULAR", start=0)
 Barrel = IntEnum("Barrel", "CIRCULAR BOX", start=0)
@@ -49,26 +49,102 @@ FUNCTIONS = {
     )
 }
 
+PART2_FUNCTIONS = {
+    "friction_slope": "section depth discharge n k",
+    "gvf_slope": "section depth discharge n slope k g",
+    "direct_step_length": "section discharge n slope k g depths steps",
+    "profile_class": "section depth discharge n slope k g",
+    "standard_step_depth": "section discharge n slope k g depth dx",
+    "standard_step_profile": "section reach depth stations depths",
+    "manning_discharge": "section depth n slope k",
+    "chezy_discharge": "section depth c slope",
+    "critical_slope": "section discharge n k g",
+    "manning_roughness": "section depth discharge slope k",
+    "chezy_coefficient": "section depth discharge slope",
+    "mean_boundary_shear_stress": "section depth slope density g",
+    "rectangular_weir_discharge": "width head cd g",
+    "v_notch_weir_discharge": "angle head cd g",
+    "broad_crested_weir_discharge": "width head cd g",
+    "rectangular_weir_head": "width discharge cd g",
+    "trapezoidal_weir_discharge": "width side_slope head cd g",
+    "trapezoidal_weir_head": "width side_slope discharge cd g",
+    "v_notch_weir_head": "angle discharge cd g",
+}
+# C exports added by this row, in the same append order as capi/src/lib.rs.
+ADDITIONS = {
+    name: PART2_FUNCTIONS[name]
+    for name in (
+        "profile_class",
+        "standard_step_profile",
+        "manning_roughness",
+        "chezy_coefficient",
+        "mean_boundary_shear_stress",
+        "trapezoidal_weir_discharge",
+        "trapezoidal_weir_head",
+        "v_notch_weir_head",
+    )
+}
+for _name, _parameters in ADDITIONS.items():
+    for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        _args = [
+            ct.POINTER(STRUCTS[arg, _suffix]) if arg in LAYOUTS else _scalar
+            for arg in _parameters.split()
+        ]
+        if _name == "standard_step_profile":
+            _args = [*_args[:3], ct.POINTER(_scalar), ct.c_uint32, ct.POINTER(_scalar), ct.c_uint32]
+        else:
+            _args.append(ct.POINTER(_scalar))
+        _args.append(ct.POINTER(Detail))
+        _symbol = "rm_fluidchannel_" + _name + _suffix
+        PROTOTYPES[_symbol] = (_args, ct.c_int32)
+        getattr(LIB, _symbol).argtypes = _args
+        getattr(LIB, _symbol).restype = ct.c_int32
 
-def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
+
+def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | None]:
     """Bind Python arguments before making one call with fresh local outputs."""
     signature = Signature(
         [
             Parameter(arg, Parameter.POSITIONAL_OR_KEYWORD, annotation=TYPES.get(arg, float))
             for arg in parameters.split()
         ],
-        return_annotation=float,
+        return_annotation=None if name == "standard_step_profile" else float,
     )
     scalar = ct.c_float if suffix else ct.c_double
 
-    def function(*args: object, **kwargs: object) -> float:
+    def function(*args: object, **kwargs: object) -> float | None:
         bound = signature.bind(*args, **kwargs)
+        values = dict(bound.arguments)
+        if name in {"standard_step_depth", "direct_step_length"}:
+            values["reach"] = Reach(
+                *(values.pop(arg) for arg in ["discharge", "n", "slope", "k", "g"])
+            )
+            if name == "direct_step_length":
+                values["depth_start"], values["depth_end"] = values.pop("depths")
+            values = {arg: values[arg] for arg in EXPORTS[name].split()}
+        if name == "standard_step_profile":
+            stations, depths = values["stations"], values["depths"]
+            stations_array = (scalar * len(stations))(*stations)
+            depths_array = (scalar * len(depths))(*depths)
+            values = {
+                "section": values["section"],
+                "reach": values["reach"],
+                "depth": values["depth"],
+                "stations": stations_array,
+                "stations_len": len(stations),
+                "depths": depths_array,
+                "depths_len": len(depths),
+            }
         inputs = [
             ct.byref(STRUCTS[arg, suffix](**vars(value))) if arg in LAYOUTS else value
-            for arg, value in bound.arguments.items()
+            for arg, value in values.items()
         ]
         output, detail = scalar(), Detail()
         native = getattr(LIB, "rm_fluidchannel_" + name + suffix)
+        if name == "standard_step_profile":
+            check(native(*inputs, ct.byref(detail)), detail)
+            depths[:] = depths_array
+            return None
         check(native(*inputs, ct.byref(output), ct.byref(detail)), detail)
         return output.value
 
@@ -81,6 +157,6 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     return function
 
 
-for _name, _parameters in FUNCTIONS.items():
+for _name, _parameters in (FUNCTIONS | PART2_FUNCTIONS).items():
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = factory(_name, _parameters, _suffix)
