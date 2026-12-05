@@ -4,6 +4,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdint.h>
 
 static Excel12v excel;
@@ -28,7 +29,7 @@ static int unpack(XLOPER12 *input, double *fields, int32_t length, int32_t max_k
             if (value.val.array.lparray[i].xltype != xltypeNum) { code = RM_FLUIDCHANNEL_INVALID_INPUT; break; }
             fields[i] = value.val.array.lparray[i].val.num;
         }
-        if (code == 0) {
+        if (code == 0 && max_kind >= 0) {
             double kind = fields[length - 1];
             if (!(kind >= 0 && kind <= max_kind) || kind != (int32_t)kind) { code = RM_FLUIDCHANNEL_INVALID_INPUT; }
         }
@@ -65,6 +66,53 @@ static XLOPER12 *head_result(HeadFn call, ARGS_HEAD) {
 #define PASS_SECTION input, depth
 #define PASS_LOSS input, discharge, k, g
 #define PASS_HEAD PASS_LOSS, outlet_depth, slope
+#define SECTION_VALUE double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3); \
+    if (code != 0) { return finish(code, 0); } \
+    rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]}; double value = 0
+/* Load shared shape declarations without emitting any UDF rows. */
+#define UDF(fn, id, shape, help)
+#include "udf_list.h"
+#undef UDF
+#define DEFINE_SECTION(shape, params, pass) \
+    typedef int32_t (*Fn_##shape)(const rm_fluidchannel_section *, params, double *, rm_fluidchannel_error_detail *); \
+    static XLOPER12 *result_##shape(Fn_##shape call, ARGS_##shape) { \
+        SECTION_VALUE; code = call(&section, pass, &value, NULL); return finish(code, value); }
+#define PARAMS_2 double, double
+#define VALUES_2 a, b
+DEFINE_SECTION(S2, PARAMS_2, VALUES_2)
+#define HELPER_S2 result_S2
+#define PARAMS_3 double, double, double
+#define VALUES_3 a, b, c
+DEFINE_SECTION(S3, PARAMS_3, VALUES_3)
+#define HELPER_S3 result_S3
+#define PARAMS_4 double, double, double, double
+#define VALUES_4 a, b, c, d
+DEFINE_SECTION(S4, PARAMS_4, VALUES_4)
+#define HELPER_S4 result_S4
+#define PARAMS_6 double, double, double, double, double, double
+#define VALUES_6 a, b, c, d, e, f
+DEFINE_SECTION(S6, PARAMS_6, VALUES_6)
+#define HELPER_S6 result_S6
+typedef int32_t (*WeirFn)(double, double, double, double, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *weir_result(WeirFn call, ARGS_WEIR) {
+    double value = 0; int32_t code = call(a, b, c, d, &value, NULL); return finish(code, value);
+}
+#define HELPER_WEIR weir_result
+#define REACH_VALUE rm_fluidchannel_reach reach = {a, b, c, d, e}
+typedef int32_t (*StepFn)(const rm_fluidchannel_section *, const rm_fluidchannel_reach *, double, double, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *step_result(StepFn call, ARGS_STEP) {
+    SECTION_VALUE; REACH_VALUE; code = call(&section, &reach, f, h, &value, NULL); return finish(code, value);
+}
+#define HELPER_STEP step_result
+typedef int32_t (*DirectFn)(const rm_fluidchannel_section *, const rm_fluidchannel_reach *, double, double, uint32_t, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *direct_result(DirectFn call, ARGS_DIRECT) {
+    SECTION_VALUE; REACH_VALUE; double pair[2] = {0};
+    code = unpack(depths, pair, 2, -1);
+    if (code != 0) { return finish(code, 0); }
+    if (!(steps >= 0 && steps <= UINT32_MAX) || steps != (uint32_t)steps) { return finish(RM_FLUIDCHANNEL_INVALID_INPUT, 0); }
+    code = call(&section, &reach, pair[0], pair[1], (uint32_t)steps, &value, NULL); return finish(code, value);
+}
+#define HELPER_DIRECT direct_result
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_##shape); \
     XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return HELPER_##shape(rm_fluidchannel_##fn, PASS_##shape); }
@@ -95,7 +143,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(fn, id, shape, help) if (register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help) == 0) { ok = 0; }
+#define UDF(fn, id, shape, help) ok &= register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
