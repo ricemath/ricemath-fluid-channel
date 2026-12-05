@@ -51,7 +51,7 @@ static int xll_docs(HMODULE module) {
     int failed = docs_example(module, expected);
     FILE *document = fopen("docs/excel-xll.md", "r");
     if (document == NULL) { (void)fprintf(stderr, "document check: cannot open docs/excel-xll.md\n"); return 1; }
-    char line[2048]; size_t number = 0; size_t example_line = 0;
+    char line[2048]; unsigned number = 0; unsigned example_line = 0;
     int state = 0; int difference = 0;
     while (fgets(line, sizeof(line), document) != NULL) {
         ++number; line[strcspn(line, "\r\n")] = '\0';
@@ -67,7 +67,7 @@ static int xll_docs(HMODULE module) {
         } else if (state == 2) {
             if (strcmp(line, "```") == 0) { state = 3; continue; }
             if (difference == 0 && (example_line >= 4 || strcmp(line, expected[example_line]) != 0)) {
-                (void)fprintf(stderr, "docs/excel-xll.md:%zu: first differing example line\nexpected: %s\nactual:   %s\n",
+                (void)fprintf(stderr, "docs/excel-xll.md:%u: first differing example line\nexpected: %s\nactual:   %s\n",
                               number, example_line < 4 ? expected[example_line] : "<end of example>", line);
                 difference = 1;
             }
@@ -80,7 +80,7 @@ static int xll_docs(HMODULE module) {
         if (found[i] != 1) { (void)fprintf(stderr, "document function table: %s occurs %u times\n", names[i], found[i]); failed = 1; }
     }
     if (state != 3 || example_line != 4) {
-        (void)fprintf(stderr, "document example: missing or incomplete text block (read %zu lines)\n", example_line); failed = 1;
+        (void)fprintf(stderr, "document example: missing or incomplete text block (read %u lines)\n", example_line); failed = 1;
     }
     return failed | difference;
 }
