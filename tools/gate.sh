@@ -25,11 +25,12 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -380,42 +381,27 @@ RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave -
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_ready() {
-  have "$XLL_CC" || return 1
-  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || {
-    echo "SKIPPED: rust target $XLL_TARGET is not installed; XLL"; return 1;
-  }
-}
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi
-fi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi
 step "XLL: cross build with -Werror"
-if xll_ready; then
-  mkdir -p target/xll
-  cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi --lib --crate-type staticlib -- --print native-static-libs 2> target/xll/native-libs.txt
-  NATIVE=$(sed -n 's/.*native-static-libs: //p' target/xll/native-libs.txt | tail -n 1)
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_channel_capi.a"
-  $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidchannel.xll
-  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+mkdir -p target/xll
+XLL_LINK_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-channel-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || {
+  printf '%s\n' "$XLL_LINK_OUTPUT" >&2
+  fail "cannot build the XLL static library"
+}
+NATIVE=$(printf '%s\n' "$XLL_LINK_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+test -n "$NATIVE" || fail "Rust did not report native static libraries for the XLL"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_channel_capi.a"
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidchannel.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
-if have "$XLL_CC"; then
-  if have clang-tidy; then
-    XLL_INCLUDE=$($XLL_CC -print-sysroot)/include
-    if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE="/usr/$($XLL_CC -dumpmachine)/include"; fi
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  fi
-  if have cppcheck; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  fi
-fi
+XLL_INCLUDE=$($XLL_CC -print-sysroot)/include
+if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE="/usr/$($XLL_CC -dumpmachine)/include"; fi
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-if have wine && xll_ready; then
-  cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidchannel.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidchannel.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
