@@ -9,3 +9,4 @@ Focused documentation/package tests pass; added an in-memory output mutation tes
 README comparison now adds exactly one line. Strengthened package checks for archive contents, license copies, INDEX coverage and removed staging; resolved output symlinks to preserve the outside-tree guarantee.
 Archive inspection exposed Octave untar changing directory and dropping relative load paths; normalized test paths temporarily and restored them with onCleanup. Rechecking package isolation while the full gate proceeds.
 Package test passes in 2.602 seconds, including installed-path isolation and archive contents. README differs from dependency head by exactly the requested bullet; the gate has passed the main Rust test suite.
+Final MATLAB lint and metric checks pass without exceptions. Full gate has passed no_std host tests and documentation checks and is building the embedded target; no implementation work remains pending.
