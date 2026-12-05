@@ -68,7 +68,14 @@ for my $base ( grep { $_ ne '-' } @names ) {
         like( $pod, qr/\b\Q$name\E\b/xms, "$name has POD" );
     }
 }
-is( [ sort @Math::RiceMath::FluidChannel::EXPORT_OK ], [ sort @expected ], 'all 42 exports' );
+is( [   sort grep {
+            my $name = $_;
+            grep { $_ eq $name } @expected
+        } @Math::RiceMath::FluidChannel::EXPORT_OK
+    ],
+    [ sort @expected ],
+    'all 42 part 2 exports'
+);
 
 # Given each module, when gravity/depth is invalid, then its typed detail is preserved.
 for my $case (

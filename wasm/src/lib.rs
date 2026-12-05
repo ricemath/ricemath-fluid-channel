@@ -26,10 +26,17 @@ mod tests {
             .filter_map(|s| s.split(", ").nth(1))
             .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
             .collect();
+<<<<<<< HEAD
         let mut actual: Vec<_> = FUNCTION_NAMES.iter().map(|name| name.to_bytes()).collect();
         names.sort_unstable();
         actual.sort_unstable();
         assert_eq!(actual, names.iter().map(|name| name.as_bytes()).collect::<Vec<_>>());
+=======
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
+            assert_eq!(actual.to_bytes(), expected.as_bytes());
+        }
+>>>>>>> origin/dev-001
     }
 
     fn check<T: Float>(i: u32, args: &[f64], expected: Vec<f64>) {
