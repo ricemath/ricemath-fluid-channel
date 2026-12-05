@@ -97,6 +97,28 @@ static void test_culverts(HMODULE module) {
         answer = head(&input, 2, 1, -1, 1, .01); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "headwater invalid");
     }
 }
+static void test_direct_inputs(HMODULE module) {
+    XLOPER12 *(WINAPI *call)(ARGS_DIRECT) = NULL; FARPROC address = GetProcAddress(module, "xll_direct_step_length");
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL, "direct step export");
+    if (call == NULL) { return; }
+    XLOPER12 cells[5] = {0}; XLOPER12 input = {.xltype = xltypeMulti};
+    XLOPER12 depths[2] = {0}; XLOPER12 pair = {.xltype = xltypeMulti};
+    input.val.array.lparray = cells; input.val.array.rows = 5; input.val.array.columns = 1;
+    pair.val.array.lparray = depths; pair.val.array.rows = 1; pair.val.array.columns = 2;
+    for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; } cells[0].val.num = 3;
+    depths[0].xltype = xltypeNum; depths[0].val.num = 1; depths[1].xltype = xltypeNum; depths[1].val.num = 1.1;
+    const double invalid[] = {-1, .5, 4294967296.0};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, &pair, invalid[i]);
+        check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "checked step integer");
+    }
+    pair.val.array.columns = 1;
+    const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "two depths required");
+    pair.val.array.columns = 2; depths[1].xltype = xltypeStr;
+    answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "numeric depths required");
+}
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
@@ -109,7 +131,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module); test_coverage(module);
+    test_sections(module); test_culverts(module); test_coverage(module); test_direct_inputs(module);
     check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
     (void)printf("XLL: %zu registrations, %d failures\n", sizeof(rows) / sizeof(rows[0]), failures); return failures == 0 ? 0 : 1;
