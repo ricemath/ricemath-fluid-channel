@@ -1,4 +1,4 @@
-function result = v_notch_weir_discharge(angle, head, cd, g)
+function varargout = v_notch_weir_discharge(angle, head, cd, g)
 % V_NOTCH_WEIR_DISCHARGE V-notch weir discharge in cubed length units per time; angle in radians.
 % Usage: result = ricemath.fluidchannel.v_notch_weir_discharge(angle, head, cd, g)
 % Inputs use consistent length/time units; angles are radians; k is the unit factor.
@@ -6,5 +6,5 @@ function result = v_notch_weir_discharge(angle, head, cd, g)
 % Output: real array, input broadcast shape; single inputs select f32.
 % Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_fluidchannel_call('v_notch_weir_discharge', angle, head, cd, g);
+    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call('v_notch_weir_discharge', angle, head, cd, g);
 end
