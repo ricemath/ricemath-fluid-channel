@@ -74,6 +74,46 @@ Unused or omitted hash fields are zero-initialized; supply every relevant field.
 
 | Functions (double / single precision) | Arguments in order | Result |
 |---|---|---|
+| `normal_depth` / `normal_depth_f32` | `section, discharge, n, slope, k` | Manning normal depth (length) |
+| `chezy_normal_depth` / `chezy_normal_depth_f32` | `section, discharge, c, slope` | Chezy normal depth (length) |
+| `culvert_full_flow_loss` / `culvert_full_flow_loss_f32` | `culvert, discharge, k, g` | Full-barrel head loss (length) |
+| `culvert_outlet_control_headwater` / `culvert_outlet_control_headwater_f32` | `culvert, discharge, k, g, outlet_depth, slope` | Headwater above inlet invert (length) |
+| `flow_area` / `flow_area_f32` | `section, depth` | Wetted area (length squared) |
+| `wetted_perimeter` / `wetted_perimeter_f32` | `section, depth` | Wetted perimeter (length) |
+| `top_width` / `top_width_f32` | `section, depth` | Free-surface width (length) |
+| `hydraulic_radius` / `hydraulic_radius_f32` | `section, depth` | Area/perimeter (length) |
+| `centroid_depth` / `centroid_depth_f32` | `section, depth` | Centroid below free surface (length) |
+| `froude_number` / `froude_number_f32` | `section, depth, discharge, g` | Dimensionless Froude number |
+| `critical_depth` / `critical_depth_f32` | `section, discharge, g` | Critical depth (length) |
+| `specific_energy` / `specific_energy_f32` | `section, depth, discharge, g` | Energy head above invert (length) |
+| `alternate_depth` / `alternate_depth_f32` | `section, depth, discharge, g` | Other depth at equal energy (length) |
+| `specific_force` / `specific_force_f32` | `section, depth, discharge, g` | Momentum function (length cubed) |
+| `sequent_depth` / `sequent_depth_f32` | `section, depth, discharge, g` | Conjugate depth (length) |
+| `jump_head_loss` / `jump_head_loss_f32` | `section, depth, discharge, g` | Jump energy loss (length) |
+| `culvert_full_flow_discharge` / `culvert_full_flow_discharge_f32` | `culvert, loss, k, g` | Full-barrel discharge in volume/time units. |
+| `culvert_outlet_control_discharge` / `culvert_outlet_control_discharge_f32` | `culvert, headwater, k, g, outlet_depth, slope` | Outlet-control discharge in volume/time units. |
+| `minimum_specific_energy` / `minimum_specific_energy_f32` | `section, discharge, g` | Minimum specific energy in length units. |
+| `energy_discharge` / `energy_discharge_f32` | `section, depth, energy, g` | Discharge at a given depth and energy. |
+| `max_discharge_at_energy` / `max_discharge_at_energy_f32` | `section, energy, g` | Maximum discharge at a given energy. |
+| `friction_slope` / `friction_slope_f32` | `section, depth, discharge, n, k` | Dimensionless friction slope |
+| `gvf_slope` / `gvf_slope_f32` | `section, depth, discharge, n, slope, k, g` | Depth gradient along flow |
+| `direct_step_length` / `direct_step_length_f32` | `section, discharge, n, slope, k, g, depths, steps` | Signed profile length, positive downstream |
+| `profile_class` / `profile_class_f32` | `section, depth, discharge, n, slope, k, g` | Profile class 0..11 |
+| `standard_step_depth` / `standard_step_depth_f32` | `section, discharge, n, slope, k, g, depth, dx` | Next station depth (length) |
+| `standard_step_profile` / `standard_step_profile_f32` | `section, reach, depth, stations, depths` | 1; writes depths array in place |
+| `manning_discharge` / `manning_discharge_f32` | `section, depth, n, slope, k` | Manning discharge (volume/time) |
+| `chezy_discharge` / `chezy_discharge_f32` | `section, depth, c, slope` | Chezy discharge (volume/time) |
+| `critical_slope` / `critical_slope_f32` | `section, discharge, n, k, g` | Dimensionless critical bed slope |
+| `manning_roughness` / `manning_roughness_f32` | `section, depth, discharge, slope, k` | Manning roughness |
+| `chezy_coefficient` / `chezy_coefficient_f32` | `section, depth, discharge, slope` | Chezy coefficient |
+| `mean_boundary_shear_stress` / `mean_boundary_shear_stress_f32` | `section, depth, slope, density, g` | Mean boundary shear stress |
+| `rectangular_weir_discharge` / `rectangular_weir_discharge_f32` | `width, head, cd, g` | Sharp-crested discharge (volume/time) |
+| `v_notch_weir_discharge` / `v_notch_weir_discharge_f32` | `angle, head, cd, g` | V-notch discharge (volume/time) |
+| `broad_crested_weir_discharge` / `broad_crested_weir_discharge_f32` | `width, head, cd, g` | Broad-crested discharge (volume/time) |
+| `rectangular_weir_head` / `rectangular_weir_head_f32` | `width, discharge, cd, g` | Head above crest (length) |
+| `trapezoidal_weir_discharge` / `trapezoidal_weir_discharge_f32` | `width, side_slope, head, cd, g` | Discharge |
+| `trapezoidal_weir_head` / `trapezoidal_weir_head_f32` | `width, side_slope, discharge, cd, g` | Head |
+| `v_notch_weir_head` / `v_notch_weir_head_f32` | `angle, discharge, cd, g` | Head |
 
 For `direct_step_length`, `depths` is a two-element array reference
 `[depth_start, depth_end]`; `steps` is an unsigned 32-bit integer and must be

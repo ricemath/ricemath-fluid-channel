@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Carp    qw(croak);
+use Cwd     qw(abs_path);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Math::RiceMath::FluidChannel ();
@@ -21,7 +22,8 @@ sub read_text {
 my $document = read_text("$Bin/../../docs/perl.md");
 my ($expected) = $document =~ m{\Q<!-- expected output of perl/examples/example.pl -->\E\s*```text\n(.*?)```}xms;
 ok( defined $expected, 'expected output block exists' );
-open my $example, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", "$Bin/../examples/example.pl"
+my $library = abs_path("$Bin/../lib");
+open my $example, '-|', $EXECUTABLE_NAME, "-I$library", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $OS_ERROR";
 my $output = do { local $INPUT_RECORD_SEPARATOR; <$example> };
 my $success = close $example;
@@ -39,7 +41,7 @@ is( $source, read_text("$Bin/../examples/example.pl"), 'Perl block equals exampl
 
 # Given the exports, when checked, then the API table names every precision explicitly.
 for my $name (@Math::RiceMath::FluidChannel::EXPORT_OK) {
-    like( $document, qr/`\Q$name\E`/xms, "$name is documented" );
+    ok( $document =~ qr/`\Q$name\E`/xms, "$name is documented" );
 }
 
 done_testing();
