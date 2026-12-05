@@ -210,3 +210,11 @@ all lengths are metres, Q is m³/s and g is m/s². The final call has invalid de
 
 The harness prints the same calls through the exported UDFs with 12 significant
 digits (`%.12g`); Excel's displayed precision depends on the cell format.
+
+<!-- expected output of the XLL harness example -->
+```text
+FLUIDCHANNEL.FLOW_AREA = 3
+FLUIDCHANNEL.SPECIFIC_ENERGY = 1.02265262204
+FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
+FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
+```
