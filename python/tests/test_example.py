@@ -28,7 +28,7 @@ def test_example_matches_python_and_c_docs() -> None:
     assert expected == output_block(c_document, "capi/examples/example.c")
     environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"), PYTHONDONTWRITEBYTECODE="1")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         env=environment,
         capture_output=True,
