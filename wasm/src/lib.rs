@@ -26,7 +26,7 @@ mod tests {
             .filter_map(|s| s.split(", ").nth(1))
             .filter_map(|s| s.strip_prefix("rm_fluidchannel_"))
             .collect();
-        assert_eq!(names.len() + 8, FUNCTION_NAMES.len());
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
             assert_eq!(actual.to_bytes(), expected.as_bytes());
         }

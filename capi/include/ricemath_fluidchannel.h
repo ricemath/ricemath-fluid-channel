@@ -160,6 +160,30 @@ int32_t rm_fluidchannel_energy_discharge_f32(const rm_fluidchannel_section_f32 *
 /* Maximum discharge at a given energy. */
 int32_t rm_fluidchannel_max_discharge_at_energy(const rm_fluidchannel_section *section, double energy, double g, double *out, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_max_discharge_at_energy_f32(const rm_fluidchannel_section_f32 *section, float energy, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Profile class numbered 0 through 11: M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3. */
+int32_t rm_fluidchannel_profile_class(const rm_fluidchannel_section *section, double depth, double discharge, double n, double slope, double k, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_profile_class_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float n, float slope, float k, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Depths at caller stations; partial outputs remain on a step error. */
+int32_t rm_fluidchannel_standard_step_profile(const rm_fluidchannel_section *section, const rm_fluidchannel_reach *reach, double depth, const double *stations, uint32_t station_count, double *depths, uint32_t depth_count, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_standard_step_profile_f32(const rm_fluidchannel_section_f32 *section, const rm_fluidchannel_reach_f32 *reach, float depth, const float *stations, uint32_t station_count, float *depths, uint32_t depth_count, rm_fluidchannel_error_detail *detail);
+/* Manning roughness. */
+int32_t rm_fluidchannel_manning_roughness(const rm_fluidchannel_section *section, double depth, double discharge, double slope, double k, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_manning_roughness_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float slope, float k, float *out, rm_fluidchannel_error_detail *detail);
+/* Chezy coefficient. */
+int32_t rm_fluidchannel_chezy_coefficient(const rm_fluidchannel_section *section, double depth, double discharge, double slope, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_coefficient_f32(const rm_fluidchannel_section_f32 *section, float depth, float discharge, float slope, float *out, rm_fluidchannel_error_detail *detail);
+/* Mean boundary shear stress. */
+int32_t rm_fluidchannel_mean_boundary_shear_stress(const rm_fluidchannel_section *section, double depth, double slope, double density, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_mean_boundary_shear_stress_f32(const rm_fluidchannel_section_f32 *section, float depth, float slope, float density, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Trapezoidal weir discharge. */
+int32_t rm_fluidchannel_trapezoidal_weir_discharge(double width, double side_slope, double head, double cd, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_discharge_f32(float width, float side_slope, float head, float cd, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Trapezoidal weir head. */
+int32_t rm_fluidchannel_trapezoidal_weir_head(double width, double side_slope, double discharge, double cd, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_head_f32(float width, float side_slope, float discharge, float cd, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* V-notch weir head. */
+int32_t rm_fluidchannel_v_notch_weir_head(double angle, double discharge, double cd, double g, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_v_notch_weir_head_f32(float angle, float discharge, float cd, float g, float *out, rm_fluidchannel_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
