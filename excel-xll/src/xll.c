@@ -4,6 +4,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdint.h>
 
 static Excel12v excel;
@@ -142,7 +143,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(fn, id, shape, help) if (register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help) == 0) { ok = 0; }
+#define UDF(fn, id, shape, help) ok &= register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
