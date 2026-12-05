@@ -91,9 +91,9 @@ for _name, _parameters in ADDITIONS.items():
             for arg in _parameters.split()
         ]
         if _name == "standard_step_profile":
-            _args = [*_args[:3], ct.POINTER(_scalar), ct.c_uint32, ct.POINTER(_scalar), ct.c_uint32]
+            _args = [*_args[:3], ct.POINTER(_scalar), ct.c_size_t, ct.c_size_t, ct.POINTER(_scalar)]
         else:
-            _args.append(ct.POINTER(_scalar))
+            _args.append(ct.POINTER(ct.c_int32 if _name == "profile_class" else _scalar))
         _args.append(ct.POINTER(Detail))
         _symbol = "rm_fluidchannel_" + _name + _suffix
         PROTOTYPES[_symbol] = (_args, ct.c_int32)
@@ -132,20 +132,23 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | No
                 "depth": values["depth"],
                 "stations": stations_array,
                 "stations_len": len(stations),
-                "depths": depths_array,
                 "depths_len": len(depths),
+                "depths": depths_array,
             }
         inputs = [
             ct.byref(STRUCTS[arg, suffix](**vars(value))) if arg in LAYOUTS else value
             for arg, value in values.items()
         ]
-        output, detail = scalar(), Detail()
+        output, detail = (ct.c_int32() if name == "profile_class" else scalar()), Detail()
         native = getattr(LIB, "rm_fluidchannel_" + name + suffix)
         if name == "standard_step_profile":
             check(native(*inputs, ct.byref(detail)), detail)
             depths[:] = depths_array
             return None
         check(native(*inputs, ct.byref(output), ct.byref(detail)), detail)
+        if name == "profile_class":
+            # C codes start at one; the Python API follows the Rust profile index.
+            return float(output.value - 1)
         return output.value
 
     for attribute, value in (
