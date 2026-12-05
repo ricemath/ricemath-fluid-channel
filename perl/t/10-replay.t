@@ -42,7 +42,7 @@ is( [ sort @exports ],
 # Given malformed bit text, when decoded, then replay rejects it instead of rounding it.
 like(
     dies( sub { Replay::from_bits('invalid') } ),
-    qr/Invalid f64 bits/xms,
+    qr/Invalid[ ]f64[ ]bits/xms,
     'malformed bit pattern is diagnosed'
 );
 done_testing();
