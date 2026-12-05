@@ -92,7 +92,9 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
         XLOPER12 *(WINAPI *call)(ARGS_##shape) = NULL; FARPROC address = GetProcAddress(module, "xll_" #fn); \
         memcpy((void *)&call, (const void *)&address, sizeof(call)); \
         if (call == NULL) { return (XLOPER12){.xltype = 0}; } \
-        *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); return *call(REPLAY_##shape); }
+        (void)ctx; *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); \
+        const XLOPER12 *raw = call(REPLAY_##shape); XLOPER12 copy = {.xltype = raw->xltype}; \
+        if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy; }
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *value, int32_t *status) {
@@ -140,8 +142,8 @@ static int replay(HMODULE module, const char *path) {
     char line[16384]; unsigned success[27] = {0}; unsigned count = 0; unsigned tested = 0;
     unsigned skipped = 0; unsigned differences = 0; unsigned expected = 0; int ended = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { char *end = NULL; unsigned long total = strtoul(line + 4, &end, 10);
-            expected = (unsigned)total; ended = total <= UINT_MAX && strspn(end, "\r\n") == strlen(end); break; }
+        if (strncmp(line, "END ", 4) == 0) { char *end = NULL; errno = 0; unsigned long total = strtoul(line + 4, &end, 10);
+            expected = (unsigned)total; ended = errno == 0 && end != line + 4 && strspn(end, "\r\n") == strlen(end); break; }
         ++count; int outcome = replay_line(module, line, success);
         if (outcome == 3) { continue; }
         if (outcome == 2) { ++skipped; continue; }
