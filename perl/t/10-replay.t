@@ -33,5 +33,17 @@ for my $name ( Replay::function_names() ) {
         ok( $report->{seen}{"$precision:$name"}, "$precision $name has a row" );
     }
 }
+my @exports = map { ( $_, "${_}_f32" ) } Replay::function_names();
+is( [ sort @exports ],
+    [ sort @Math::RiceMath::FluidChannel::EXPORT_OK ],
+    'replay table covers every public function'
+);
+
+# Given malformed bit text, when decoded, then replay rejects it instead of rounding it.
+like(
+    dies( sub { Replay::from_bits('invalid') } ),
+    qr/Invalid f64 bits/xms,
+    'malformed bit pattern is diagnosed'
+);
 done_testing();
 1;
