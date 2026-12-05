@@ -73,8 +73,14 @@ sub call_args {
         }
         elsif ( $name eq 'depths' || $name eq 'stations' ) {
             croak "$name expects an array reference" if ref $value ne 'ARRAY';
-            push @types,  "$scalar\[\]", 'uint32';
-            push @values, $value,        scalar @{$value};
+            if ( $name eq 'stations' ) {
+                push @types,  "$scalar\[\]", 'size_t';
+                push @values, $value,        scalar @{$value};
+            }
+            else {
+                push @types,  'size_t',         "$scalar\[\]";
+                push @values, scalar @{$value}, $value;
+            }
         }
         else { push @types, $scalar; push @values, $value }
     }
@@ -105,15 +111,18 @@ sub make_function {
         my $detail  = Math::RiceMath::FluidChannel::FFI::Detail->new;
         my $out     = 0;
         my $profile = $cname =~ /_standard_step_profile(?:_f32)?\z/xms;
+        my $class   = $cname =~ /_profile_class(?:_f32)?\z/xms;
         if ( !$profile ) {
-            push @{$types}, ( $single ? 'float*' : 'double*' );
+            push @{$types}, ( $class ? 'sint32*' : $single ? 'float*' : 'double*' );
             push @{$values}, \$out;
         }
         push @{$types}, 'record(Math::RiceMath::FluidChannel::FFI::Detail)*';
         my $native = $api->function( $cname, $types, 'sint32' );
         my $status = $native->call( @{$values}, $detail );
         Math::RiceMath::FluidChannel::Error->from_detail($detail) if $status;
-        return $profile ? 1 : $out;
+
+        # Keep Perl's zero-based profile numbers while C uses codes 1 through 12.
+        return $profile ? 1 : $class ? $out - 1 : $out;
     };
 }
 
