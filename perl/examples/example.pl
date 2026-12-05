@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp                         qw(croak);
 use English                      qw(-no_match_vars);
 use Math::RiceMath::FluidChannel qw(
     flow_area manning_discharge froude_number specific_energy rectangular_weir_discharge
@@ -21,7 +22,8 @@ printf "Rectangular weir discharge: %.6f m^3/s\n", rectangular_weir_discharge( 2
 my $success = eval { flow_area( $section, -1 ); 1 };
 my $error   = $EVAL_ERROR;
 if ( !$success ) {
-    die $error if !ref $error || !$error->isa('Math::RiceMath::FluidChannel::Error::InvalidInput');
+    croak $error
+        if !ref $error || !$error->isa('Math::RiceMath::FluidChannel::Error::InvalidInput');
     printf "Caught %s for %s\n", $error->kind_name, $error->field;
 }
 
