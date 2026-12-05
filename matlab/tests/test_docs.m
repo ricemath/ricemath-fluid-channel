@@ -7,8 +7,8 @@ function test_docs()
     assert(~isempty(example), 'Missing documented example');
     compare_lines(example{1}, script, 'Example script');
     expected = regexp(document, ...
-        '<!-- expected output of matlab/examples/example.m -->\s+```text\n(.*?)```', ...
-        'tokens', 'once');
+                      '<!-- expected output of matlab/examples/example.m -->\s+```text\n(.*?)```', ...
+                      'tokens', 'once');
     assert(~isempty(expected), 'Missing expected output marker and text block');
     actual = evalc(script);
     compare_lines(expected{1}, actual, 'Example output');

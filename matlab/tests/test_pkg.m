@@ -1,42 +1,42 @@
-function test_pkg()
+function test_pkg(folder, archive)
     % TEST_PKG Install and exercise only the temporary packaged bindings.
     % Copyright (c) 2026 Kevin J. Rice
+    if nargin == 2
+        check_install(folder, archive);
+        return
+    end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    saved_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
     folder = tempname();
     mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, saved_path, prefix, archprefix, list));
-    pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
-    pkg('local_list', fullfile(folder, 'packages'));
+    cleanup = onCleanup(@() rmdir(folder, 's'));
+    saved_path = path();
+    restore_path = onCleanup(@() path(saved_path));
     addpath(fullfile(root, 'matlab/pkg'));
     archive = build_pkg(fullfile(folder, 'build'), which('ricemath_fluidchannel_mex'));
     assert(exist(archive, 'file'), 2);
+    % A separate interpreter isolates package settings and cached checkout functions.
+    program = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+                      fullfile(root, 'matlab/tests'), folder, archive);
+    quote = char(39);
+    quoted = [quote, strrep(program, quote, [quote, '"', quote, '"', quote]), quote];
+    [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ', ...
+                               quoted]);
+    assert(status == 0, output);
+end
+
+function check_install(folder, archive)
+    pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
+    pkg('local_list', fullfile(folder, 'packages'));
+    cleanup = onCleanup(@() pkg('uninstall', '-local', 'ricemath-fluidchannel'));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
-            fileparts(which('ricemath_fluidchannel_mex')));
-    clear ricemath_fluidchannel_mex ricemath_fluidchannel_call;
     pkg('load', 'ricemath-fluidchannel');
     gateway = which('ricemath_fluidchannel_mex');
     assert(strncmp(gateway, folder, numel(folder)), 'MEX must come from installed package');
     wrapper = which('ricemath.fluidchannel.flow_area');
     assert(strncmp(wrapper, folder, numel(folder)), 'Wrapper must come from installed package');
     assert(ricemath.fluidchannel.flow_area(struct('kind', 0, 'width', 3), 2), 6);
-    pkg('uninstall', '-local', 'ricemath-fluidchannel');
+    clear cleanup;
     assert(isempty(pkg('list', 'ricemath-fluidchannel')));
-end
-
-function restore_package(folder, saved_path, prefix, archprefix, list)
-    packages = pkg('list', 'ricemath-fluidchannel');
-    if ~isempty(packages) && strncmp(packages{1}.dir, folder, numel(folder))
-        pkg('uninstall', '-local', 'ricemath-fluidchannel');
-    end
-    clear ricemath_fluidchannel_mex ricemath_fluidchannel_call;
-    path(saved_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    rmdir(folder, 's');
 end
 
 %!test
