@@ -40,6 +40,33 @@ static int docs_example(HMODULE module, char lines[4][128]) {
     (void)snprintf(lines[3], sizeof(lines[3]), "FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!");
     (void)puts(lines[3]); return failed;
 }
+typedef struct {
+    char expected[4][128];
+    unsigned number;
+    unsigned example_line;
+    int state;
+    int difference;
+} DocsBlock;
+static void docs_line(DocsBlock *block, const char *line) {
+    if (block->state == 0) {
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { block->state = 1; }
+        return;
+    }
+    if (block->state == 1) {
+        if (strcmp(line, "```text") == 0) { block->state = 2; }
+        else if (line[0] != '\0') { block->state = -1; }
+        return;
+    }
+    if (block->state != 2) { return; }
+    if (strcmp(line, "```") == 0) { block->state = 3; return; }
+    const char *expected = block->example_line < 4 ? block->expected[block->example_line] : "<end of example>";
+    if (block->difference == 0 && strcmp(line, expected) != 0) {
+        (void)fprintf(stderr, "docs/excel-xll.md:%u: first differing example line\nexpected: %s\nactual:   %s\n",
+                      block->number, expected, line);
+        block->difference = 1;
+    }
+    ++block->example_line;
+}
 static int xll_docs(HMODULE module) {
     static const char *const names[] = {
 #define UDF(fn, id, shape, help) "`FLUIDCHANNEL." #id "`",
@@ -47,40 +74,25 @@ static int xll_docs(HMODULE module) {
 #undef UDF
     };
     unsigned found[sizeof(names) / sizeof(names[0])] = {0};
-    char expected[4][128] = {{0}};
-    int failed = docs_example(module, expected);
+    DocsBlock block = {0};
+    int failed = docs_example(module, block.expected);
     FILE *document = fopen("docs/excel-xll.md", "r");
     if (document == NULL) { (void)fprintf(stderr, "document check: cannot open docs/excel-xll.md\n"); return 1; }
-    char line[2048]; unsigned number = 0; unsigned example_line = 0;
-    int state = 0; int difference = 0;
+    char line[2048];
     while (fgets(line, sizeof(line), document) != NULL) {
-        ++number; line[strcspn(line, "\r\n")] = '\0';
-        if (strncmp(line, "| `FLUIDCHANNEL.", 15) == 0) {
-            for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-                if (strstr(line, names[i]) != NULL) { ++found[i]; }
-            }
+        ++block.number; line[strcspn(line, "\r\n")] = '\0';
+        for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+            if (strncmp(line, "| `FLUIDCHANNEL.", 15) == 0 && strstr(line, names[i]) != NULL) { ++found[i]; }
         }
-        if (state == 0 && strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { state = 1; }
-        else if (state == 1) {
-            if (strcmp(line, "```text") == 0) { state = 2; }
-            else if (line[0] != '\0') { break; }
-        } else if (state == 2) {
-            if (strcmp(line, "```") == 0) { state = 3; continue; }
-            if (difference == 0 && (example_line >= 4 || strcmp(line, expected[example_line]) != 0)) {
-                (void)fprintf(stderr, "docs/excel-xll.md:%u: first differing example line\nexpected: %s\nactual:   %s\n",
-                              number, example_line < 4 ? expected[example_line] : "<end of example>", line);
-                difference = 1;
-            }
-            ++example_line;
-        }
+        docs_line(&block, line);
     }
     if (ferror(document) != 0) { failed = 1; }
     (void)fclose(document);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (found[i] != 1) { (void)fprintf(stderr, "document function table: %s occurs %u times\n", names[i], found[i]); failed = 1; }
     }
-    if (state != 3 || example_line != 4) {
-        (void)fprintf(stderr, "document example: missing or incomplete text block (read %u lines)\n", example_line); failed = 1;
+    if (block.state != 3 || block.example_line != 4) {
+        (void)fprintf(stderr, "document example: missing or incomplete text block (read %u lines)\n", block.example_line); failed = 1;
     }
-    return failed | difference;
+    return failed | block.difference;
 }
