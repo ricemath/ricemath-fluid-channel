@@ -138,6 +138,11 @@ A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl
 The module `wasm/` and its JavaScript wrapper `wasm/js/` call the same functions from JavaScript with the bits of the Rust result.
 It is not published. Build, use and rules are in [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The package `ricemath_fluid_channel` in `python/` calls the C library through ctypes.
+It is not published; setup, API and a checked example are in [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these citations; [PROVENANCE.md](PROVENANCE.md) records their permitted use:
