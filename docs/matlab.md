@@ -84,7 +84,7 @@ Input structs use the C field names; omitted fields default to zero:
 | `reach` | `discharge, n, slope, k, g` |
 | `culvert` | `barrel=0`: `diameter`; `barrel=1`: `span, rise`; both use `length, n, entrance_loss` |
 
-Each table row gives the f64 C export; append `_f32` for single precision.
+Each table row gives the f64 C export; append `_f32` for single precision, except for `version` (no precision variant).
 The MATLAB call column includes the arguments in order. Successful numeric
 results are arrays of the broadcast shape, with the quantity shown under result;
 there are no result struct fields. `version` returns a character string.
@@ -221,4 +221,10 @@ fprintf('Error: %s, field=%s, status=%.12g\n', err.kind_name, err.field, err.sta
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+Area: 3 m^2
+Manning discharge: 2.24957684728 m^3/s
+Froude number: 0.239411537216
+Specific energy: 1.02865894208 m
+Weir discharge: 1.2945980071 m^3/s
+Error: invalid_input, field=depth, status=513
 ```

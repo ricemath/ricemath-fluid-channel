@@ -4,3 +4,4 @@ I will first check the repository plan and binding conventions, then run focused
 The launcher handles commits; I will leave the completed files on disk.
 Added documentation and isolated package tests first; checking they fail before adding their implementation.
 Both new tests failed on the missing implementation. Added the package builder, metadata, and five-call example; compiling the MEX for focused tests next.
+Documented every generated wrapper and deferred C bindings; captured expected output from the compiled example. Isolated package installation in a child Octave process to avoid persistent package settings.
