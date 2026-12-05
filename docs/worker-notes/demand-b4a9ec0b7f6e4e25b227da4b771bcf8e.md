@@ -6,3 +6,4 @@ Focused C API and WebAssembly Rust tests passed (36 tests). Reconciled base C sm
 Gate passed Rust suites, no_std builds, generated C/header checks, and 380 C smoke checks. C declaration order now follows the numbered WASM API, retaining the base order-sensitive test.
 Gate stopped at Go staticcheck because its default cache is read-only. Retrying with tool caches under /tmp; no repository gate settings changed.
 The Go cache permission failure is environmental; the full gate is rerunning with temporary caches. Running the inherited Perl replay independently to check ABI adaptation before the gate reaches it.
+Perl supplemental replay passed all 2698 checks after the ABI adaptation; Perl lint and remaining gate checks are in progress. Both generated-file consistency checks pass.
