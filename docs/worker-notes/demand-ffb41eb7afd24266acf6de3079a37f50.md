@@ -15,3 +15,4 @@ Gate stopped at staticcheck because its default cache is on a read-only filesyst
 The rerun reached staticcheck with the writable temporary cache; all earlier gate steps passed again. Waiting for remaining binding validation, without changing checked files.
 Temporary cache resolved the environmental blocker: Go staticcheck and golangci-lint report zero issues. Gate continues with Go race tests and downstream language checks.
 Go race tests and benchmark smoke runs passed. Gate is completing cross-platform Go builds before the WebAssembly, Perl and MATLAB steps.
+No new failures; cross-platform Go builds are still running with fresh temporary caches. Preserving the completed task files while waiting for the full gate result.
