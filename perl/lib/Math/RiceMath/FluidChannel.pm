@@ -28,6 +28,25 @@ my @functions = (
     [qw(minimum_specific_energy section discharge g)],
     [qw(energy_discharge section depth energy g)],
     [qw(max_discharge_at_energy section energy g)],
+    [qw(friction_slope section depth discharge n k)],
+    [qw(gvf_slope section depth discharge n slope k g)],
+    [qw(direct_step_length section discharge n slope k g depths steps)],
+    [qw(profile_class section depth discharge n slope k g)],
+    [qw(standard_step_depth section discharge n slope k g depth dx)],
+    [qw(standard_step_profile section reach depth stations depths)],
+    [qw(manning_discharge section depth n slope k)],
+    [qw(chezy_discharge section depth c slope)],
+    [qw(critical_slope section discharge n k g)],
+    [qw(manning_roughness section depth discharge slope k)],
+    [qw(chezy_coefficient section depth discharge slope)],
+    [qw(mean_boundary_shear_stress section depth slope density g)],
+    [qw(rectangular_weir_discharge width head cd g)],
+    [qw(v_notch_weir_discharge angle head cd g)],
+    [qw(broad_crested_weir_discharge width head cd g)],
+    [qw(rectangular_weir_head width discharge cd g)],
+    [qw(trapezoidal_weir_discharge width side_slope head cd g)],
+    [qw(trapezoidal_weir_head width side_slope discharge cd g)],
+    [qw(v_notch_weir_head angle discharge cd g)],
 );
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.
@@ -54,8 +73,8 @@ Math::RiceMath::FluidChannel - Open-channel hydraulics through the RiceMath C li
 
 =head1 DESCRIPTION
 
-Functions take positional arguments and return a scalar. The first argument is
-a hash reference with C section or culvert fields. Section kind: 0 rectangle,
+Functions take positional arguments. Section and culvert arguments are hash
+references with C fields. Scalar functions return a scalar. Section kind: 0 rectangle,
 1 trapezoid, 2 triangle, 3 circle. Culvert barrel: 0 circle, 1 box. Use consistent
 units; g and k are caller inputs. Each _f32 twin uses single precision.
 Set RICEMATH_FLUID_CHANNEL_LIB to override the repository release library.
@@ -83,6 +102,33 @@ Set RICEMATH_FLUID_CHANNEL_LIB to override the repository release library.
     minimum_specific_energy / minimum_specific_energy_f32 (section, discharge, g)
     energy_discharge / energy_discharge_f32 (section, depth, energy, g)
     max_discharge_at_energy / max_discharge_at_energy_f32 (section, energy, g)
+
+    friction_slope / friction_slope_f32 (section, depth, discharge, n, k)
+    gvf_slope / gvf_slope_f32 (section, depth, discharge, n, slope, k, g)
+    direct_step_length / direct_step_length_f32 (section, discharge, n, slope, k, g, depths, steps)
+    profile_class / profile_class_f32 (section, depth, discharge, n, slope, k, g)
+    standard_step_depth / standard_step_depth_f32 (section, discharge, n, slope, k, g, depth, dx)
+    standard_step_profile / standard_step_profile_f32 (section, reach, depth, stations, depths)
+    manning_discharge / manning_discharge_f32 (section, depth, n, slope, k)
+    chezy_discharge / chezy_discharge_f32 (section, depth, c, slope)
+    critical_slope / critical_slope_f32 (section, discharge, n, k, g)
+    manning_roughness / manning_roughness_f32 (section, depth, discharge, slope, k)
+    chezy_coefficient / chezy_coefficient_f32 (section, depth, discharge, slope)
+    mean_boundary_shear_stress / mean_boundary_shear_stress_f32 (section, depth, slope, density, g)
+    rectangular_weir_discharge / rectangular_weir_discharge_f32 (width, head, cd, g)
+    v_notch_weir_discharge / v_notch_weir_discharge_f32 (angle, head, cd, g)
+    broad_crested_weir_discharge / broad_crested_weir_discharge_f32 (width, head, cd, g)
+    rectangular_weir_head / rectangular_weir_head_f32 (width, discharge, cd, g)
+    trapezoidal_weir_discharge / trapezoidal_weir_discharge_f32 (width, side_slope, head, cd, g)
+    trapezoidal_weir_head / trapezoidal_weir_head_f32 (width, side_slope, discharge, cd, g)
+    v_notch_weir_head / v_notch_weir_head_f32 (angle, discharge, cd, g)
+
+Direct-step depths is a two-element array reference; steps is an unsigned 32-bit integer.
+Standard-step depth takes the scalar Rust arguments and packs the C reach internally.
+Standard-step profile takes a reach hash (discharge, n, slope, k, g), a start depth,
+a stations array reference and a mutable depths array reference of the same length.
+It writes depths in place and returns 1; on an error earlier depths remain written.
+Profile class returns 0..11 for M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3 respectively.
 
 =head1 ERRORS
 
