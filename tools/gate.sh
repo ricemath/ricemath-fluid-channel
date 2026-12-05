@@ -58,6 +58,98 @@ if (existsSync(directory)) {
 }
 JSPINS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def unquote(value):
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def top_level(text, key):
+    prefix = f"{key}:"
+    for raw in text.splitlines():
+        line = raw.rstrip("\r")
+        if line.startswith(prefix):
+            return line[len(prefix):].strip()
+    return None
+
+
+citation_path = Path("CITATION.cff")
+zenodo_path = Path(".zenodo.json")
+if not citation_path.is_file():
+    fail("CITATION.cff is missing")
+if not zenodo_path.is_file():
+    fail(".zenodo.json is missing")
+
+citation = citation_path.read_text(encoding="utf-8")
+version = top_level(citation, "cff-version")
+if version is None or unquote(version) != "1.2.0":
+    fail(f"CITATION.cff cff-version must be 1.2.0, found {version!r}")
+raw_title = top_level(citation, "title")
+if raw_title is None or unquote(raw_title) == "":
+    fail("CITATION.cff title is missing")
+title = unquote(raw_title)
+raw_license = top_level(citation, "license")
+if raw_license is None or unquote(raw_license) != "MIT OR Apache-2.0":
+    found = None if raw_license is None else unquote(raw_license)
+    fail(f"CITATION.cff license must be MIT OR Apache-2.0, found {found!r}")
+
+owner_keys = {"orcid", "doi", "date-released"}
+for raw in citation.splitlines():
+    line = raw.rstrip("\r")
+    match = re.match(r"^\s*(?:-\s*)?([A-Za-z0-9_-]+)\s*:\s*(.*?)\s*$", line)
+    if match is None:
+        continue
+    key, value = match.group(1), match.group(2)
+    if key in owner_keys and value not in {'""', "''"}:
+        fail(f"CITATION.cff {key} must be absent or empty, found {value!r}")
+
+try:
+    zenodo = json.loads(zenodo_path.read_text(encoding="utf-8"))
+except json.JSONDecodeError as error:
+    fail(f".zenodo.json is not JSON: {error}")
+if not isinstance(zenodo, dict):
+    fail(".zenodo.json must be a JSON object")
+if zenodo.get("title") != title:
+    fail(
+        ".zenodo.json title must equal the CITATION.cff title "
+        f"{title!r}, found {zenodo.get('title')!r}"
+    )
+if zenodo.get("license") != "MIT OR Apache-2.0":
+    fail(
+        ".zenodo.json license must be MIT OR Apache-2.0, "
+        f"found {zenodo.get('license')!r}"
+    )
+
+
+def require_empty(value, label):
+    if value != "":
+        fail(f"{label} must be empty, found {value!r}")
+
+
+require_empty(zenodo.get("doi"), ".zenodo.json doi")
+require_empty(zenodo.get("publication_date"), ".zenodo.json publication_date")
+creators = zenodo.get("creators")
+if not isinstance(creators, list):
+    fail(".zenodo.json creators must be a list")
+for index, creator in enumerate(creators):
+    if not isinstance(creator, dict):
+        fail(f".zenodo.json creators[{index}] must be an object")
+    require_empty(creator.get("orcid"), f".zenodo.json creators[{index}] orcid")
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
