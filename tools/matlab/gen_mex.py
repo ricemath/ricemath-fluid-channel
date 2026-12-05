@@ -21,6 +21,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         for fields, name in re.findall(r"typedef struct \{ ([^}]+) \} (\w+);", header)
     }
     files = {"miss_hit.cfg": "enable: false\n"}
+<<<<<<< HEAD
+=======
+    # Derive deferred slice/buffer bindings from the C signatures.
+>>>>>>> origin/dev-001
     table, entries, skipped = [], [], []
     for help_text, name, signature in re.findall(
         r"/\* ([^*]+) \*/\nint32_t rm_fluidchannel_(\w+)\(([^;]+)\);", header
@@ -40,14 +44,15 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         entries.append(name)
         args = ", ".join(n for _, n in inputs)
         files[f"+ricemath/+fluidchannel/{name}.m"] = (
-            f"function result = {name}({args})\n% {name.upper()} {help_text}\n"
+            f"function varargout = {name}({args})\n% {name.upper()} {help_text}\n"
             f"% Usage: result = ricemath.fluidchannel.{name}({args})\n"
             "% Inputs use consistent length/time units; angles are radians; k is the unit factor.\n"
             f"% Inputs: {args}; section/reach/culvert are structs with C field names.\n"
             "% Output: real array, input broadcast shape; single inputs select f32.\n"
             "% Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.\n"
             + COPYRIGHT
-            + f"    result = ricemath_fluidchannel_call('{name}', {args});\nend\n"
+            + "    [varargout{1:max(1, nargout)}] = "
+            + f"ricemath_fluidchannel_call('{name}', {args});\nend\n"
         )
         for suffix, real in (("", "double"), ("_f32", "float")):
             table.append(
@@ -84,9 +89,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                   r"(uint32_t)integer(\1, 0, UINT32_MAX)", code)
     files["ricemath_fluidchannel_mex_table.h"] = "/* Generated; do not edit. */\n" + code + "};\n"
     files["+ricemath/+fluidchannel/version.m"] = (
-        "function result = version()\n% VERSION C library version.\n"
+        "function varargout = version()\n% VERSION C library version.\n"
         + COPYRIGHT
-        + "    result = ricemath_fluidchannel_call('version');\nend\n"
+        + "    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call('version');\nend\n"
     )
     return files, entries, skipped
 
