@@ -17,7 +17,6 @@ SHAPES = {
     "culvert": ("culvert",),
     "reach": ("section", "reach"),
     "reach_steps": ("section", "reach"),
-    "reach_profile": ("section", "reach"),
 }
 FIXED = {
     "rm_fluidchannel_error_kind": ("code: i32", "i32", "int32_t", "int32_t code"),
@@ -117,22 +116,11 @@ def macro_shape(block: str, line: int) -> str:
     signature = re.search(r'pub unsafe extern "C" fn \$f\((.*?)\) -> i32', block, re.DOTALL)
     prefix = "".join(f"{p}: *const RmFluidchannel{p.title()}<$t>," for p in SHAPES[shape])
     args = "$a: $t,$b: $t," if shape.startswith("reach") else "$($arg: $t,)+"
-    if shape == "reach_profile":
-        args = "$depth: $t,stations: *const $t,station_count: u32,depths: *mut $t,depth_count: u32,"
-        expected = prefix + args + "detail: *mut RmFluidchannelErrorDetail"
-    else:
-        expected = ""
     steps = "$steps: u32," if shape == "reach_steps" else ""
-<<<<<<< HEAD
     output = "i32" if shape == "classification" else "$t"
     if shape == "profile":
         args = "$depth: $t,stations: *const $t,stations_len: usize,depths_len: usize,"
     expected = prefix + args + steps + f"out: *mut {output},detail: *mut RmFluidchannelErrorDetail"
-=======
-    expected = (
-        expected or prefix + args + steps + "out: *mut $t,detail: *mut RmFluidchannelErrorDetail"
-    )
->>>>>>> origin/dev-001
     if signature is None or re.sub(r"\s", "", signature[1]).rstrip(",") != re.sub(
         r"\s", "", expected
     ):
@@ -167,23 +155,10 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
         params += [
             f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}" for a in args
         ]
-<<<<<<< HEAD
         if shape == "profile":
             params += [f"const {scalar} *stations", "size_t stations_len", "size_t depths_len"]
         output = "int32_t" if shape == "classification" else scalar
         params += [f"{output} *out", "rm_fluidchannel_error_detail *detail"]
-=======
-        if shape == "reach_profile":
-            params += [
-                f"const {scalar} *stations",
-                "uint32_t station_count",
-                f"{scalar} *depths",
-                "uint32_t depth_count",
-            ]
-        else:
-            params += [f"{scalar} *out"]
-        params += ["rm_fluidchannel_error_detail *detail"]
->>>>>>> origin/dev-001
         result.append(f"int32_t {name}({', '.join(params)});")
     return result
 
