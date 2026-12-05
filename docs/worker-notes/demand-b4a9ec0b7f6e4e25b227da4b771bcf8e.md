@@ -5,3 +5,4 @@ Resolved duplicate exports around the branch C ABI; retained base scalar exports
 Focused C API and WebAssembly Rust tests passed (36 tests). Reconciled base C smoke calls and Perl FFI with integer profile output and size_t buffer ABI; MATLAB replay now records the integer-output binding gap.
 Gate passed Rust suites, no_std builds, generated C/header checks, and 380 C smoke checks. C declaration order now follows the numbered WASM API, retaining the base order-sensitive test.
 Gate stopped at Go staticcheck because its default cache is read-only. Retrying with tool caches under /tmp; no repository gate settings changed.
+The Go cache permission failure is environmental; the full gate is rerunning with temporary caches. Running the inherited Perl replay independently to check ABI adaptation before the gate reaches it.
