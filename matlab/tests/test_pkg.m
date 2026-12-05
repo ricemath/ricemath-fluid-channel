@@ -8,11 +8,11 @@ function test_pkg()
     folder = tempname();
     mkdir(folder);
     cleanup = onCleanup(@() restore_package(folder, saved_path, prefix, archprefix, list));
+    pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
+    pkg('local_list', fullfile(folder, 'packages'));
     addpath(fullfile(root, 'matlab/pkg'));
     archive = build_pkg(fullfile(folder, 'build'), which('ricemath_fluidchannel_mex'));
     assert(exist(archive, 'file'), 2);
-    pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
-    pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
             fileparts(which('ricemath_fluidchannel_mex')));

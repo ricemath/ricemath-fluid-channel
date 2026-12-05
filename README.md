@@ -131,6 +131,8 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `fluidchannel`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+
 ## JavaScript and WebAssembly
 
 The module `wasm/` and its JavaScript wrapper `wasm/js/` call the same functions from JavaScript with the bits of the Rust result.
