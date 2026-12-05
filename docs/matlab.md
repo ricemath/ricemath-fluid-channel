@@ -2,15 +2,14 @@
 
 ## Status
 
-The `ricemath.fluidchannel` functions are not published. They call the Rust core
-through the C library and one MEX gateway; there are no hydraulic formulas in the
-binding. The binary Octave package is local to the platform and Octave ABI used to
-build it. It is not a portable source distribution.
+The `ricemath.fluidchannel` functions are not published. They call the Rust core through the C library and one MEX gateway; there are no
+hydraulic formulas in the binding. The binary Octave package is local to the platform and Octave ABI used to build it. It is not a portable
+source distribution.
 
 ## Build with Octave
 
-From the repository root, with Cargo, Python 3, Octave >= 8.0.0 and `mkoctfile`
-(the Octave development tools) installed, run the gate's build commands:
+From the repository root, with Cargo, Python 3, Octave >= 8.0.0 and `mkoctfile` (the Octave development tools) installed, run the gate's
+build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-channel-capi
@@ -31,21 +30,16 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-fluidchannel');
 ```
 
-To use the installed package alone, start a fresh Octave session and run
-`pkg load ricemath-fluidchannel`. `build_pkg(out_dir, mex_file)` returns the
-absolute tarball path, `ricemath-fluidchannel-0.1.0.tar.gz`. Choose an output
-folder outside the checkout. Staging is removed with `onCleanup`; the archive
-remains in that output folder. It includes the wrappers, dispatch helper, gateway
-source, prebuilt MEX, generated function INDEX, DESCRIPTION, and both licence
-files (MIT is also supplied as Octave's required COPYING file).
-No build or installation file is written into the source tree by the builder.
-Uninstall with `pkg uninstall -local ricemath-fluidchannel`.
+To use the installed package alone, start a fresh Octave session and run `pkg load ricemath-fluidchannel`. `build_pkg(out_dir, mex_file)`
+returns the absolute tarball path, `ricemath-fluidchannel-0.1.0.tar.gz`. Choose an output folder outside the checkout. Staging is removed
+with `onCleanup`; the archive remains in that output folder. It includes the wrappers, dispatch helper, gateway source, prebuilt MEX,
+generated function INDEX, DESCRIPTION, and both licence files (MIT is also supplied as Octave's required COPYING file). No build or
+installation file is written into the source tree by the builder. Uninstall with `pkg uninstall -local ricemath-fluidchannel`.
 
 ## Build with MATLAB
 
-MATLAB is not run by the gate, and this project supplies no MATLAB licence.
-With a configured C compiler, build the release C library as above, then on Linux
-run this from MATLAB at the repository root:
+MATLAB is not run by the gate, and this project supplies no MATLAB licence. With a configured C compiler, build the release C library as
+above, then on Linux run this from MATLAB at the repository root:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -57,24 +51,19 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 eval(fileread('matlab/examples/example.m'));
 ```
 
-Other operating systems need the matching C static library and system link flags.
-The owner runs MATLAB `checkcode` as a separate step (D54). The Octave package
-builder and `%!test` harness are Octave tools; use `addpath` for MATLAB.
+Other operating systems need the matching C static library and system link flags. The owner runs MATLAB `checkcode` as a separate step
+(D54). The Octave package builder and `%!test` harness are Octave tools; use `addpath` for MATLAB.
 
 ## API
 
-Use consistent units in each call: depth above the invert, side slope as
-horizontal/vertical, full notch angle in radians, caller-supplied gravity `g`,
-Manning factor `k` (1 in SI, 1.486 in US customary units), roughness and weir
-coefficient `cd`. No design-code factors or coefficient tables are supplied.
-See [the C API](c-api.md) for domains and [the Rust specs](../spec/) for methods.
+Use consistent units in each call: depth above the invert, side slope as horizontal/vertical, full notch angle in radians, caller-supplied
+gravity `g`, Manning factor `k` (1 in SI, 1.486 in US customary units), roughness and weir coefficient `cd`. No design-code factors or
+coefficient tables are supplied. See [the C API](c-api.md) for domains and [the Rust specs](../spec/) for methods.
 
-All numeric inputs are full, real `double` or `single` arrays, including integer
-selectors and step counts (integer classes such as `int32` are not accepted).
-Any `single` input, including a struct field, selects the C `_f32` form and a
-`single` result; otherwise the result is `double`. Inputs and scalar-struct
-fields broadcast by singleton dimensions, including empty dimensions; incompatible
-shapes, complex/sparse inputs and struct arrays throw `invalid_input`.
+All numeric inputs are full, real `double` or `single` arrays, including integer selectors and step counts (integer classes such as `int32`
+are not accepted). Any `single` input, including a struct field, selects the C `_f32` form and a `single` result; otherwise the result is
+`double`. Inputs and scalar-struct fields broadcast by singleton dimensions, including empty dimensions; incompatible shapes, complex/sparse
+inputs and struct arrays throw `invalid_input`.
 
 Input structs use the C field names; omitted fields default to zero:
 
@@ -84,9 +73,8 @@ Input structs use the C field names; omitted fields default to zero:
 | `reach` | `discharge, n, slope, k, g` |
 | `culvert` | `barrel=0`: `diameter`; `barrel=1`: `span, rise`; both use `length, n, entrance_loss` |
 
-Each table row gives the f64 C export; append `_f32` for single precision, except for `version` (no precision variant).
-The MATLAB call column includes the arguments in order. Successful numeric
-results are arrays of the broadcast shape, with the quantity shown under result;
+Each table row gives the f64 C export; append `_f32` for single precision, except for `version` (no precision variant). The MATLAB call
+column includes the arguments in order. Successful numeric results are arrays of the broadcast shape, with the quantity shown under result;
 there are no result struct fields. `version` returns a character string.
 
 | C export | MATLAB call and arguments | Result |
@@ -127,12 +115,10 @@ there are no result struct fields. `version` returns a character string.
 | `rm_fluidchannel_version` | `ricemath.fluidchannel.version()` | C library version. |
 | `rm_fluidchannel_wetted_perimeter` | `ricemath.fluidchannel.wetted_perimeter(section, depth)` | Wetted perimeter in length units. |
 
-The C functions `standard_step_profile` (slice/buffer binding),
-`culvert_full_flow_discharge`, `culvert_outlet_control_discharge`,
-`minimum_specific_energy`, `energy_discharge`, and `max_discharge_at_energy`
-are not exposed by the current generated MATLAB API. `error_kind` and
-`error_kind_name` are represented in returned errors rather than separate calls.
-The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`.
+The C functions `standard_step_profile` (slice/buffer binding), `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`,
+`minimum_specific_energy`, `energy_discharge`, and `max_discharge_at_energy` are not exposed by the current generated MATLAB API.
+`error_kind` and `error_kind_name` are represented in returned errors rather than separate calls. The generated list is authoritative:
+`python3 -I tools/matlab/gen_mex.py --list`.
 
 Both output forms are available for every wrapper:
 
@@ -141,11 +127,9 @@ value = ricemath.fluidchannel.flow_area(section, depth);
 [value, err] = ricemath.fluidchannel.flow_area(section, depth);
 ```
 
-The one-output form throws core errors with identifier
-`ricemath:fluidchannel:<kind_name>`; the two-output form returns `value=[]` and
-an error struct. Success returns `err=[]`. If an array element fails, the whole
-result is empty, with the first error in column-major order. Gateway validation
-errors (type, shape, command, argument count) throw in both forms.
+The one-output form throws core errors with identifier `ricemath:fluidchannel:<kind_name>`; the two-output form returns `value=[]` and an
+error struct. Success returns `err=[]`. If an array element fails, the whole result is empty, with the first error in column-major order.
+Gateway validation errors (type, shape, command, argument count) throw in both forms.
 
 | Error field | Meaning |
 |---|---|
@@ -155,33 +139,24 @@ errors (type, shape, command, argument count) throw in both forms.
 | `reason` | Core reason text |
 | `message` | Formatted message, also used by the throwing form |
 
-Optional `expected`, `found`, `index`, `expected_value`, and `found_value` fields
-appear only if their C detail validity bits are set; this core sets none of those
-bits. The identifiers use `invalid_input`, `out_of_range`, `no_value`,
-`no_convergence`, `null_pointer`, `panic`, or `unknown_error` as the suffix
-(see the [C error table](c-api.md#result-codes-and-pointers)).
+Optional `expected`, `found`, `index`, `expected_value`, and `found_value` fields appear only if their C detail validity bits are set; this
+core sets none of those bits. The identifiers use `invalid_input`, `out_of_range`, `no_value`, `no_convergence`, `null_pointer`, `panic`, or
+`unknown_error` as the suffix (see the [C error table](c-api.md#result-codes-and-pointers)).
 
 ## Bits
 
-Each array element calls the corresponding C function, preserving Rust result
-bits for the selected precision. Transcendental math is supplied by the Rust
-core through `libm`. Single inputs are evaluated in f32; converting a double
-result to single afterwards is a different calculation. Printed `%.12g` output
-is rounded display text, not a representation of every bit.
-The gate replays generated fixture rows against a separate native Rust result
-stream, including result bits, C codes and error detail fields in both precisions.
-These checks cover fixture inputs; they do not claim agreement with measurements
-or accuracy for all possible inputs.
+Each array element calls the corresponding C function, preserving Rust result bits for the selected precision. Transcendental math is
+supplied by the Rust core through `libm`. Single inputs are evaluated in f32; converting a double result to single afterwards is a different
+calculation. Printed `%.12g` output is rounded display text, not a representation of every bit. The gate replays generated fixture rows
+against a separate native Rust result stream, including result bits, C codes and error detail fields in both precisions. These checks cover
+fixture inputs; they do not claim agreement with measurements or accuracy for all possible inputs.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the root; success ends with `GATE GREEN`. It checks
-`tools/matlab/gen_mex.py --check`, MISS_HIT (`mh_style`, `mh_lint`,
-`mh_metric --ci` on `matlab/`), and the gateway with GCC warnings and analyzer,
-clang-tidy and cppcheck. Do not hand-edit `matlab/generated/`.
-The accepted exception syntax is `% mh:ignore_style -- <reason>` for style or
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` for metrics.
-The MATLAB owner step is `checkcode`; it is not part of the gate.
+Run `tools/gate.sh` from the root; success ends with `GATE GREEN`. It checks `tools/matlab/gen_mex.py --check`, MISS_HIT (`mh_style`,
+`mh_lint`, `mh_metric --ci` on `matlab/`), and the gateway with GCC warnings and analyzer, clang-tidy and cppcheck. Do not hand-edit
+`matlab/generated/`. The accepted exception syntax is `% mh:ignore_style -- <reason>` for style or `%| pragma Justify(mh_metric, "<metric>",
+"<reason>");` for metrics. The MATLAB owner step is `checkcode`; it is not part of the gate.
 
 The gate builds the MEX and a native fixture result stream, then runs:
 
@@ -190,14 +165,11 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-channel-w
 RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`matlab/tests/run_tests.m` runs the `%!test` blocks in every `test_*.m` file.
-`test_docs.m` checks the script below byte for byte, compares output by line
-(and names a differing line), and checks that the document names every generated
-function. `test_pkg.m` builds the archive outside the checkout and starts a
-separate Octave process with a temporary package prefix and local list file.
-It installs, loads, verifies that the wrapper and MEX resolve inside that prefix,
-calls `flow_area`, and uninstalls; `onCleanup` removes the temporary folders.
-The new tests take less than one minute.
+`matlab/tests/run_tests.m` runs the `%!test` blocks in every `test_*.m` file. `test_docs.m` checks the script below byte for byte, compares
+output by line (and names a differing line), and checks that the document names every generated function. `test_pkg.m` builds the archive
+outside the checkout and starts a separate Octave process with a temporary package prefix and local list file. It installs, loads, verifies
+that the wrapper and MEX resolve inside that prefix, calls `flow_area`, and uninstalls; `onCleanup` removes the temporary folders. The new
+tests take less than one minute.
 
 ## Example
 
