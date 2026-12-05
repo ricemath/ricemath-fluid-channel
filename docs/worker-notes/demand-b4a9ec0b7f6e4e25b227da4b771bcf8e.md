@@ -3,3 +3,5 @@ Inspect repository scope and conflict stages, then reconcile generators before g
 Run focused binding checks and the repository gate; leave Git writes to the launcher.
 Resolved duplicate exports around the branch C ABI; retained base scalar exports and MATLAB varargout wrappers. Next: focused Rust and C tests, then binding integration.
 Focused C API and WebAssembly Rust tests passed (36 tests). Reconciled base C smoke calls and Perl FFI with integer profile output and size_t buffer ABI; MATLAB replay now records the integer-output binding gap.
+Gate passed Rust suites, no_std builds, generated C/header checks, and 380 C smoke checks. C declaration order now follows the numbered WASM API, retaining the base order-sensitive test.
+Gate stopped at Go staticcheck because its default cache is read-only. Retrying with tool caches under /tmp; no repository gate settings changed.
