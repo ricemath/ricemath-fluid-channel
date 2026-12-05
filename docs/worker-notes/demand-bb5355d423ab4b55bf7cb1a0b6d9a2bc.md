@@ -3,3 +3,4 @@ Read repository rules and existing ABI/harness before editing; write replay chec
 Verify missing-export coverage, exact result bits, error mapping, and registration.
 Run focused XLL checks and the declared project gate; record any environment limits.
 The graph index has no XLL sources; direct reads show that replay.c must be included by harness.c because the fixed gate compiles one harness translation unit.
+Added independent required-export coverage first, then all 23 wrappers and f64 replay with C-value comparisons. Initial Wine execution hit a read-only runtime directory; retry uses a checkout-local XDG_RUNTIME_DIR. The full gate and strict focused compilation are running.
