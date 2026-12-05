@@ -19,7 +19,7 @@ sub read_text {
 
 # Given the document, when the example runs, then every output line matches.
 my $document = read_text("$Bin/../../docs/perl.md");
-my ($expected) = $document =~ m{<!-- expected output of perl/examples/example[.]pl -->\s*```text\n(.*?)```}xms;
+my ($expected) = $document =~ m{\Q<!-- expected output of perl/examples/example.pl -->\E\s*```text\n(.*?)```}xms;
 ok( defined $expected, 'expected output block exists' );
 open my $example, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $OS_ERROR";
