@@ -1,0 +1,11 @@
+Name: ricemath-fluidchannel
+Version: 0.1.0
+Date: 2026-12-04
+Title: Open-channel hydraulics through the RiceMath C library
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB-compatible functions for channel geometry, uniform flow,
+ critical flow, energy, hydraulic jumps, profiles, weirs, and culvert losses.
+ Uses a prebuilt MEX gateway linked to the RiceMath Rust core.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
