@@ -150,6 +150,14 @@ static void flow##suffix(void) \
     } \
     VALUE(suffix, T, chezy_discharge, &rectangle, 1, 50, reach.slope); \
     VALUE(suffix, T, critical_slope, &rectangle, 1, reach.n, 1, reach.g); \
+    VALUE(suffix, T, profile_class, &rectangle, 1, 1, reach.n, reach.slope, 1, reach.g); \
+    VALUE(suffix, T, manning_roughness, &rectangle, 1, 1, reach.slope, 1); \
+    VALUE(suffix, T, chezy_coefficient, &rectangle, 1, 1, reach.slope); \
+    VALUE(suffix, T, mean_boundary_shear_stress, &rectangle, 1, reach.slope, 1000, reach.g); \
+    const T stations[2] = {10, 20}; \
+    T depths[2] = {0, 0}; \
+    CHECK(API(standard_step_profile, suffix)(&rectangle, &reach, 1, stations, 2, depths, 2, NULL) == 0); \
+    CHECK(depths[0] > 0 && depths[1] > 0); \
     VALUE(suffix, T, normal_depth, &rectangle, 1, reach.n, reach.slope, 1); \
     VALUE(suffix, T, chezy_normal_depth, &rectangle, 1, 50, reach.slope); \
     VALUE(suffix, T, friction_slope, &rectangle, 1, 1, reach.n, 1); \
@@ -162,6 +170,9 @@ static void structures##suffix(void) \
     VALUE(suffix, T, rectangular_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
     VALUE(suffix, T, v_notch_weir_discharge, (T)1.5, (T)0.3, (T)0.6, (T)9.81); \
     VALUE(suffix, T, broad_crested_weir_discharge, 2, (T)0.3, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, trapezoidal_weir_discharge, 2, 1, (T)0.3, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, trapezoidal_weir_head, 2, 1, (T)0.5, (T)0.6, (T)9.81); \
+    VALUE(suffix, T, v_notch_weir_head, (T)1.5, (T)0.5, (T)0.6, (T)9.81); \
     VALUE(suffix, T, rectangular_weir_head, 2, (T)0.5, (T)0.6, (T)9.81); \
     VALUE(suffix, T, trapezoidal_weir_discharge, 2, 1, (T)0.3, (T)0.6, (T)9.81); \
     VALUE(suffix, T, trapezoidal_weir_head, 2, 1, (T)0.5, (T)0.6, (T)9.81); \
