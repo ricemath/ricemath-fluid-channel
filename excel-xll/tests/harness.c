@@ -13,6 +13,8 @@
 #include <winnls.h>
 #include <stdint.h>
 
+#include "docs.c" // NOLINT(bugprone-suspicious-include): fixed gate links this harness; include the document tests.
+
 static const struct { const char *symbol; const char *name; const char *help; const char *type; } rows[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help, TYPE_##shape},
 #include "udf_list.h"
@@ -133,6 +135,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
     test_sections(module); test_culverts(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
+    check(xll_docs(module) == 0, "document check");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
     (void)printf("XLL: %u registrations, %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures); return failures == 0 ? 0 : 1;
 }
