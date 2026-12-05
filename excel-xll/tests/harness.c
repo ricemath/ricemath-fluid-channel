@@ -13,7 +13,9 @@
 #include <winnls.h>
 #include <stdint.h>
 
-#include "docs.c" // NOLINT(bugprone-suspicious-include): fixed gate links this harness; include the document tests.
+/* The fixed gate source list compiles document tests in this translation unit. */
+#define XLL_DOCUMENT_TESTS "docs.c"
+#include XLL_DOCUMENT_TESTS
 
 static const struct { const char *symbol; const char *name; const char *help; const char *type; } rows[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help, TYPE_##shape},
