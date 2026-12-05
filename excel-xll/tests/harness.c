@@ -1,3 +1,4 @@
+#include "replay.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include "xll_abi.h"
@@ -119,7 +120,6 @@ static void test_direct_inputs(HMODULE module) {
     answer = call(&input, 1, .013, .001, 1, 9.81, &pair, 8);
     check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "numeric depths required");
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -131,8 +131,8 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module); test_coverage(module); test_direct_inputs(module);
-    check(argc >= 3 && replay(module, argv[2]) == 0, "fixture replay");
+    test_sections(module); test_culverts(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
+    check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
     (void)printf("XLL: %zu registrations, %d failures\n", sizeof(rows) / sizeof(rows[0]), failures); return failures == 0 ? 0 : 1;
 }
