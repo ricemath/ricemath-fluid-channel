@@ -6,6 +6,7 @@
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>
+#include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
 #include <stdint.h>
@@ -100,7 +101,9 @@ int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
-    HMODULE module = LoadLibraryW(path); check(module != NULL, "LoadLibrary");
+    HMODULE module = LoadLibraryW(path);
+    if (module == NULL) { (void)fprintf(stderr, "LoadLibraryW error: %lu\n", (unsigned long)GetLastError()); }
+    check(module != NULL, "LoadLibrary");
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
