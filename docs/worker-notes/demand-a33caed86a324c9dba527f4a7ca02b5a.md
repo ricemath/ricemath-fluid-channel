@@ -8,3 +8,4 @@ The full gate passed C static analysis and Python/JavaScript/shell lint, and is 
 Workspace tests, no_std tests, and validation-report comparison passed. The gate is checking documentation and the C and language-binding checks next; no failures so far.
 The gate passed all C checks (342 smoke checks), then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/cache to use writable build storage.
 The writable-cache rerun passed staticcheck and golangci-lint (0 issues). Go race tests and benchmarks are running; the remaining binding checks follow.
+Go race tests and benchmarks passed. The full gate continues through cross builds and the remaining language bindings without a code failure.
