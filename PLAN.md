@@ -117,7 +117,6 @@ exception (`src/float.rs`: the `f64` to `f32` cast of `from_f64`) and an empty r
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for 27 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | FCHAN-WASM-1 to -4 | WebAssembly `wasm/`: module, JavaScript wrapper `wasm/js/`, types check and fixture replay in the gate, docs/wasm.md with a checked example | C-LIBRARY-1 to -7 |
-
 | FCHAN-PYTHON-1 to -4 | Python `python/`: ctypes package, public types and errors, equal-bit fixture replay, thread test, docs/python.md with a checked example; not published, no wheel | FCHAN-WASM-1 to -4 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
