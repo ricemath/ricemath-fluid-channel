@@ -14,3 +14,4 @@ The gate passed the embedded no_std builds and C documentation example; it is no
 Gate stopped at staticcheck because its default cache is on a read-only filesystem. Rerunning unchanged gate with XDG_CACHE_HOME in a task-specific /tmp directory; no repository gate or configuration change is needed.
 The rerun reached staticcheck with the writable temporary cache; all earlier gate steps passed again. Waiting for remaining binding validation, without changing checked files.
 Temporary cache resolved the environmental blocker: Go staticcheck and golangci-lint report zero issues. Gate continues with Go race tests and downstream language checks.
+Go race tests and benchmark smoke runs passed. Gate is completing cross-platform Go builds before the WebAssembly, Perl and MATLAB steps.
