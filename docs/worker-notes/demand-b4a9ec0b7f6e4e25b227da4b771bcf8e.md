@@ -8,3 +8,5 @@ Gate stopped at Go staticcheck because its default cache is read-only. Retrying 
 The Go cache permission failure is environmental; the full gate is rerunning with temporary caches. Running the inherited Perl replay independently to check ABI adaptation before the gate reaches it.
 Perl supplemental replay passed all 2698 checks after the ABI adaptation; Perl lint and remaining gate checks are in progress. Both generated-file consistency checks pass.
 Go lint, race tests, benchmarks, and cross builds passed with temporary caches. Perl FFI lint passed; full gate is checking WebAssembly and remaining bindings.
+WASM replay passed 5410 rows with equal bits; Python passed 51 tests; all Perl tests passed 5647 checks. MATLAB lint and error replay passed; full MATLAB replay is running.
+Complete: all conflicts resolved, generators consistent, no conflict markers or whitespace errors. Full gate ended GATE GREEN using temporary Go tool caches; launcher owns the commit. MATLAB full replay had zero differences.
