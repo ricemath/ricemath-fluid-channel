@@ -5,3 +5,4 @@ The launcher handles commits; I will leave the completed files on disk.
 Added documentation and isolated package tests first; checking they fail before adding their implementation.
 Both new tests failed on the missing implementation. Added the package builder, metadata, and five-call example; compiling the MEX for focused tests next.
 Documented every generated wrapper and deferred C bindings; captured expected output from the compiled example. Isolated package installation in a child Octave process to avoid persistent package settings.
+Focused documentation/package tests pass; added an in-memory output mutation test that requires a line-numbered failure. Started the full repository gate after the MATLAB lint correction.
