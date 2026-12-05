@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package `ricemath_fluid_channel` through ctypes, fixture and thread replay, and a checked example in `docs/python.md`; not published, no wheel.
+
 - C library `capi/` (static and shared library, no_std static library, stateless error codes, optional caller-owned error details, generated header `capi/include/ricemath_fluidchannel.h`, 27 functions in f64 and f32, not published).
 
 - WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/`, a gate replay of every fixture row and a checked example in `docs/wasm.md`, not published.
