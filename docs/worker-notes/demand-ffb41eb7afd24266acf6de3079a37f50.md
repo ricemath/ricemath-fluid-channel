@@ -6,3 +6,4 @@ Added documentation and isolated package tests first; checking they fail before 
 Both new tests failed on the missing implementation. Added the package builder, metadata, and five-call example; compiling the MEX for focused tests next.
 Documented every generated wrapper and deferred C bindings; captured expected output from the compiled example. Isolated package installation in a child Octave process to avoid persistent package settings.
 Focused documentation/package tests pass; added an in-memory output mutation test that requires a line-numbered failure. Started the full repository gate after the MATLAB lint correction.
+README comparison now adds exactly one line. Strengthened package checks for archive contents, license copies, INDEX coverage and removed staging; resolved output symlinks to preserve the outside-tree guarantee.

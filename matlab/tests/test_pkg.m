@@ -14,6 +14,21 @@ function test_pkg(folder, archive)
     addpath(fullfile(root, 'matlab/pkg'));
     archive = build_pkg(fullfile(folder, 'build'), which('ricemath_fluidchannel_mex'));
     assert(exist(archive, 'file'), 2);
+    entries = dir(fullfile(folder, 'build'));
+    entries = entries(~ismember({entries.name}, {'.', '..'}));
+    assert({entries.name}, {'ricemath-fluidchannel-0.1.0.tar.gz'});
+    extracted = fullfile(folder, 'inspect');
+    untar(archive, extracted);
+    package = fullfile(extracted, 'ricemath-fluidchannel-0.1.0');
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
+    end
+    assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
+    index_text = fileread(fullfile(package, 'INDEX'));
+    for entry = ricemath_fluidchannel_mex('functions')
+        assert(~isempty(strfind(index_text, [' ricemath.fluidchannel.', entry{1}])));
+    end
+
     % A separate interpreter isolates package settings and cached checkout functions.
     program = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
                       fullfile(root, 'matlab/tests'), folder, archive);
