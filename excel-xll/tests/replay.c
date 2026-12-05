@@ -92,7 +92,7 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
         XLOPER12 *(WINAPI *call)(ARGS_##shape) = NULL; FARPROC address = GetProcAddress(module, "xll_" #fn); \
         memcpy((void *)&call, (const void *)&address, sizeof(call)); \
         if (call == NULL) { return (XLOPER12){.xltype = 0}; } \
-        (void)ctx; *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); \
+        (void)ctx; if (*status == 0) { *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); } \
         const XLOPER12 *raw = call(REPLAY_##shape); XLOPER12 copy = {.xltype = raw->xltype}; \
         if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy; }
 #include "udf_list.h"
@@ -116,8 +116,9 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     double args[32] = {0}; double expected[1] = {0};
     int count = parse_bits(f[4], args, 32); int outputs = parse_bits(f[5], expected, 1);
     long status = strtol(f[6], &end, 10);
-    if (*end != '\0' || count < 0 || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
-    double c_value = 0; int32_t c_status = 0;
+    static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
+    if (*end != '\0' || count != lengths[id] || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
+    double c_value = 0; int32_t c_status = (int32_t)status;
     XLOPER12 result_value = invoke(module, required_exports[id], args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;
     if (answer->xltype == 0) { return 1; }
