@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
 #include <stdio.h>
@@ -96,7 +97,7 @@ static void test_culverts(HMODULE module) {
         answer = head(&input, 2, 1, -1, 1, .01); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "headwater invalid");
     }
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
