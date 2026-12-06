@@ -180,25 +180,22 @@ fn rectangular_limit_brackets_nearby_discharges() {
 }
 
 #[test]
-fn circle_switch_quadrature_probe() {
-    for diameter in [0.5_f32, 1.0, 1.5, 2.0, 3.0, 5.0, 7.0, 9.0] {
-        let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
-        for bits in seed.to_bits() - 8..=seed.to_bits() + 8 {
-            let depth = f32::from_bits(bits);
-            let s = Section::Circular { diameter };
-            let phi = ricemath_fluid_channel::wetted_perimeter(s, depth).unwrap() / diameter;
-            if phi.to_bits() != 1.0_f32.to_bits() {
-                continue;
-            }
-            let got = ricemath_fluid_channel::flow_area(s, depth).unwrap();
-            let area = strip_area(f64::from(diameter), f64::from(depth));
-            println!(
-                "d={diameter} y={depth} got={} reference={} area={area}",
-                got.to_bits(),
-                <f32 as Float>::from_f64(area).to_bits()
-            );
+fn circle_series_boundary_matches_independent_strip_quadrature() {
+    let diameter = 7.0_f32;
+    let section = Section::Circular { diameter };
+    let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
+    for bits in seed.to_bits() - 8..=seed.to_bits() + 8 {
+        let depth = f32::from_bits(bits);
+        let phi = ricemath_fluid_channel::wetted_perimeter(section, depth).unwrap() / diameter;
+        if phi.to_bits() == 1.0_f32.to_bits() {
+            let got = ricemath_fluid_channel::flow_area(section, depth).unwrap();
+            let reference =
+                <f32 as Float>::from_f64(strip_area(f64::from(diameter), f64::from(depth)));
+            assert_eq!(got.to_bits(), reference.to_bits());
+            return;
         }
     }
+    panic!("the exact half-angle boundary must be exercised");
 }
 fn strip_area(diameter: f64, depth: f64) -> f64 {
     // Integrate horizontal strips after t=sqrt(y), using composite Simpson quadrature.
