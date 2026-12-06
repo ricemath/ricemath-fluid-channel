@@ -35,3 +35,12 @@ this report claims verification of the eight mutations listed in this task.
 All three new tests pass in standard and no_std host modes, each reported at
 0.00 seconds. The source diff adds only a test inside `src/solve.rs`'s
 `#[cfg(test)]` module.
+
+The gate passes Rust formatting, clippy, std/no_std tests, documentation,
+fixture integrity, C, Go, WebAssembly, Python, Perl and MATLAB checks, and
+XLL compilation/linting. Its final XLL Wine harness cannot start because
+wineserver tries to create its server directory under read-only
+`/run/user/1000/wine`; redirecting XDG runtime/cache paths and trying
+Wine-specific runtime overrides did not resolve that filesystem restriction.
+The gate therefore exits 1 without `GATE GREEN`. No gate or production file
+was changed to bypass this check.
