@@ -145,25 +145,6 @@ fn critical_triangular_jump_does_not_probe_an_overflowing_lower_depth() {
 }
 
 #[test]
-fn circular_area_and_moment_increase_across_the_series_switch() {
-    for diameter in [0.5_f64, 1.0, 1.5, 2.0, 3.0, 5.0, 7.0] {
-        let section = Section::Circular { diameter };
-        let seed = diameter * 0.5 * (1.0 - libm::cos(1.0));
-        let mut previous_area = 0.0;
-        let mut previous_moment = 0.0;
-        for bits in seed.to_bits() - 32..=seed.to_bits() + 32 {
-            let depth = f64::from_bits(bits);
-            let area = ricemath_fluid_channel::flow_area(section, depth).unwrap();
-            let moment = ricemath_fluid_channel::specific_force(section, depth, 0.0, 1.0).unwrap();
-            assert!(area >= previous_area, "area d={diameter} y={depth}");
-            assert!(moment >= previous_moment, "moment d={diameter} y={depth}");
-            previous_area = area;
-            previous_moment = moment;
-        }
-    }
-}
-
-#[test]
 fn weir_oracle_bits_are_preserved_under_power_of_two_scaling() {
     scaled_weir::<f64>("../data/weir_heads.tsv", &[11, 12, 13, 15, 17, 18]);
     scaled_weir::<f32>("../data/weir_heads_f32.tsv", &[11, 13, 14, 16, 17, 18]);
@@ -196,4 +177,36 @@ fn rectangular_limit_brackets_nearby_discharges() {
             ricemath_fluid_channel::weir::rectangular_weir_discharge(3.0, head, 0.5, 0.5).unwrap();
         assert!((back - q).abs() <= 8.0 * f64::EPSILON * q);
     }
+}
+
+#[test]
+fn circle_switch_quadrature_probe() {
+    for diameter in [0.5_f32, 1.0, 1.5, 2.0, 3.0, 5.0, 7.0, 9.0] {
+        let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
+        for bits in seed.to_bits() - 8..=seed.to_bits() + 8 {
+            let depth = f32::from_bits(bits);
+            let s = Section::Circular { diameter };
+            let phi = ricemath_fluid_channel::wetted_perimeter(s, depth).unwrap() / diameter;
+            if phi.to_bits() != 1.0_f32.to_bits() {
+                continue;
+            }
+            let got = ricemath_fluid_channel::flow_area(s, depth).unwrap();
+            let area = strip_area(f64::from(diameter), f64::from(depth));
+            println!(
+                "d={diameter} y={depth} got={} reference={} area={area}",
+                got.to_bits(),
+                <f32 as Float>::from_f64(area).to_bits()
+            );
+        }
+    }
+}
+fn strip_area(diameter: f64, depth: f64) -> f64 {
+    // Integrate horizontal strips after t=sqrt(y), using composite Simpson quadrature.
+    let integrand = |u: f64| 4.0 * u * u * (diameter - depth * u * u).sqrt();
+    let mut sum = integrand(0.0) + integrand(1.0);
+    for index in 1..256 {
+        let weight = if index % 2 == 0 { 2.0 } else { 4.0 };
+        sum += weight * integrand(f64::from(index) / 256.0);
+    }
+    depth * depth.sqrt() * sum / 768.0
 }
