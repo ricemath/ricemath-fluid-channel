@@ -1,5 +1,7 @@
 //! Exact roots and branch boundaries for the third mutation regression group.
 use ricemath_fluid_channel::weir::trapezoidal_weir_head;
+mod common;
+
 use ricemath_fluid_channel::{Error, Float, Section, critical_depth, sequent_depth};
 
 #[test]
@@ -56,8 +58,8 @@ fn circular_jump_rejects_a_partner_above_the_crown() {
 #[test]
 fn high_order_circle_coefficients_keep_their_negative_signs() {
     // Both series alternate signs at these terms, including terms below result precision.
-    assert!(ricemath_fluid_channel::section::G_SERIES[11] < 0.0);
-    assert!(ricemath_fluid_channel::section::F_SERIES[11] < 0.0);
+    assert!(ricemath_fluid_channel::section::G_SERIES[core::hint::black_box(11)] < 0.0);
+    assert!(ricemath_fluid_channel::section::F_SERIES[core::hint::black_box(11)] < 0.0);
 }
 
 #[test]
@@ -76,4 +78,38 @@ fn circular_jump_can_end_exactly_at_the_crown() {
         }
     }
     assert!(exercised);
+}
+
+#[test]
+fn discover_oracle_matches() {
+    discover::<f64>("values.tsv");
+    discover::<f32>("values_f32.tsv");
+    discover::<f64>("../data/weir_heads.tsv");
+    discover::<f32>("../data/weir_heads_f32.tsv");
+}
+fn discover<T: Float>(file: &str) {
+    let table = common::Table::read_file(file);
+    let mut indices = Vec::new();
+    for (index, row) in table.rows.iter().enumerate() {
+        if row[table.col("error")] != "-" {
+            continue;
+        }
+        let a = common::args::<T>(&table, row);
+        let got = match row[table.col("function")].as_str() {
+            "sequent_depth" => sequent_depth(
+                common::section::<T>(&row[table.col("variant")]),
+                a[0],
+                a[1],
+                a[2],
+            ),
+            "trapezoidal_weir_head" => trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4]),
+            _ => continue,
+        }
+        .unwrap();
+        let want = T::from_f64(common::num(&row[table.col("o")]));
+        if got.to_f64().to_bits() == want.to_f64().to_bits() {
+            indices.push(index);
+        }
+    }
+    println!("{file}: {indices:?}");
 }
