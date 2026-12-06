@@ -1,43 +1,29 @@
 # SVERIF report
-
 Base: 313d4b7 (inherited implementation before this repair); checked 2026-12-06. Grade D: F1 is an API export omission; no sampled wrong numerical result was found.
-
 Evidence: generated TSV has 240 independent O points (six per F40), 17 significant digits, with X where supported. Local Python 3.13, mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 were used; no package/source download was requested. These versions differ from the recorded oracle environment. Later inputs are perturbed fixture seeds, then recomputed by repository oracle modules; Rust is never called by the generator.
-
 | Statement | Result | Evidence / limit |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8 | yes | `fresh_points_f64` and `fresh_points_f32`: all 40 functions called; 240 rows per type pass. |
 | D1.9, D1.19, D1.20 | yes | `python3 -I tools/check_specs.py`: 16 specs, 40 functions, 40 implemented, all consistent; PROVENANCE.md has no upstream module. |
-| D1.10, D1.11, D3.1, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.17, D3.18, D3.19, D3.22, D3.23, D3.24, D3.26, D4.5, D4.6, D4.7, D4.8, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.19, D4.20, D4.21, D4.22, D4.23, D5.2, D5.3, D5.4, D5.5, D5.6, D5.8, D5.12, D5.13, D6.6, D6.7, D6.9, D6.13, D6.14, D7.4, D7.6, D7.7 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D1.10, D1.11, D3.1, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.17, D3.18, D3.19, D3.22, D3.23, D3.24, D3.26, D4.5, D4.6, D4.7, D4.8, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.19, D4.20, D4.21, D4.22, D4.23, D5.2, D5.3, D5.4, D5.5, D5.6, D5.8, D5.12, D5.13, D6.6, D6.7, D6.9, D6.13, D6.14, D7.4, D7.6, D7.7, D2.1, D2.3, D2.4, D2.13, D2.15, D2.17, D2.24, D4.1, D4.4, D5.11, D5.15, D7.9, D7.10 | SKIPPED | D1.10, D1.11, D3.1, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.17, D3.18, D3.19, D3.22, D3.23, D3.24, D3.26, D4.5, D4.6, D4.7, D4.8, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.19, D4.20, D4.21, D4.22, D4.23, D5.2, D5.3, D5.4, D5.5, D5.6, D5.8, D5.12, D5.13, D6.6, D6.7, D6.9, D6.13, D6.14, D7.4, D7.6, D7.7: F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed.; D2.1: F3: Six points per geometry function; requested 200 per section not generated.; D2.3: F3: Requested 100-point boundary sweep not generated.; D2.4: F3: Fresh O replay passes; registered critical callbacks do not supply X values.; D2.13: F3: Fresh replay passes; no additional fresh weak-jump point.; D2.15: F3: Fresh replay passes; the complete requested N set is not guaranteed by the sampler.; D2.17: F3: Fresh endpoint replay passes; intermediate station oracle outputs not retained.; D2.24: F3: Fresh f32 O replay passes; coefficient-specific bit-equality audit incomplete.; D4.1: F3: Requested 1000 sorted depths per section not run.; D4.4: F3: Unqualified strict depth monotonicity excludes the circular descending-discharge branch; scope needs clarification.; D5.11: F3: No 100-point-per-function cross-binding fresh replay harness exists in this row.; D5.15: F3: MATLAB gate reports seven unbound functions (the two culvert inverses, three energy-curve functions, profile_class, standard_step_profile); XLL textual inventory lacks the later 13. Extra surfaces are outside the five audited binding chains.; D7.9: F3: cargo mutants is installed; no fresh 20-mutant sample run.; D7.10: F3: the gate passes lint, Rust/no_std/doc tests and binding stages, then exits 1 at Wine: Read-only file system for its socket directory. Runtime overrides do not redirect this installed Wine, and user namespaces are unavailable. |
 | D1.12, D1.13, D1.14, D1.21 | yes | Source declarations in src/section.rs, error.rs, float.rs and Cargo.toml; gate checks clippy, no_std and dependencies. |
 | D1.15 | yes | tests/normal.rs::circle_ratios_are_the_peak passes for both exported constants; peak depth and adjacent values are compared. |
 | D1.16 | yes | src/lib.rs VERSION uses CARGO_PKG_VERSION; gate version and binding example tests pass. |
 | D1.17 | no | F1: 13 later functions absent from crate-root re-exports; ignored regression fails. |
 | D1.18 | yes | Stub/panic scan of src/, capi/src/ and wasm/src/: no todo!, unimplemented! or panic! calls. |
-| D2.1 | SKIPPED | F3: Six points per geometry function; requested 200 per section not generated. |
 | D2.2, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.14, D2.16, D2.18, D2.19, D2.20, D2.21, D2.22, D2.23 | yes | Fresh O/X replay passes for both types; six points per function, k=16/64 from shared tolerance helpers. Coverage is sampled, not a proof over the domain. |
-| D2.3 | SKIPPED | F3: Requested 100-point boundary sweep not generated. |
-| D2.4 | SKIPPED | F3: Fresh O replay passes; registered critical callbacks do not supply X values. |
-| D2.13 | SKIPPED | F3: Fresh replay passes; no additional fresh weak-jump point. |
-| D2.15 | SKIPPED | F3: Fresh replay passes; the complete requested N set is not guaranteed by the sampler. |
-| D2.17 | SKIPPED | F3: Fresh endpoint replay passes; intermediate station oracle outputs not retained. |
-| D2.24 | SKIPPED | F3: Fresh f32 O replay passes; coefficient-specific bit-equality audit incomplete. |
 | D2.25 | yes | Gate cargo test workspace and no-default-features: original and later fixture replays pass. |
 | D3.2 | yes | `nonfinite_inputs_have_typed_errors`: every float argument slot in the fresh set rejects both infinities as InvalidInput in f32/f64. |
 | D3.16 | yes | tests/energy_curve.rs::energy_below_depth_is_invalid passes in the gate. |
 | D3.20 | yes | tests/step_profile.rs::bad_stations_and_lengths_are_invalid and earlier_depths_are_kept_on_a_step_error pass. |
 | D3.21 | yes | tests/profile_class.rs::depth_order_and_boundaries and critical_bed_classes_and_horizontal_boundaries pass. |
 | D3.25 | yes | src/error.rs derives Clone/Debug/PartialEq/Eq, uses the default Error::source, and error::tests::errors_display passes all four display variants. |
-| D4.1 | SKIPPED | F3: Requested 1000 sorted depths per section not run. |
 | D4.2, D4.3 | yes | tests/section.rs::trapezoid_is_rectangle_plus_triangle and circle_halves_are_complements pass. |
-| D4.4 | SKIPPED | F3: Unqualified strict depth monotonicity excludes the circular descending-discharge branch; scope needs clarification. |
 | D4.9 | yes | tests/energy_curve.rs::minimum_energy_inverts_maximum_discharge and discharge_at_the_root_is_the_maximum_and_less_off_it pass. |
 | D4.17, D4.18 | yes | tests/weir_heads.rs::route_p passes, including zero-side-slope and weir inverse identities. |
 | D5.1 | yes | Header name inventory: all F40 names present; gate compares exported C symbols to the generated header. |
 | D5.7, D5.9, D5.14 | yes | Textual inventory of Go, cgo, wasm, ctypes and C: zero missing F40 names; open rows were not queried. This proves presence only; numerical replay is separate. |
 | D5.10 | yes | Gate: wasm replay 5410 fixture rows with equal bits; Python 107 tests pass; Go/cgo race tests and C workspace replay pass. Later replay coverage beyond original fixtures remains in F3. |
-| D5.11 | SKIPPED | F3: No 100-point-per-function cross-binding fresh replay harness exists in this row. |
-| D5.15 | SKIPPED | F3: MATLAB gate reports seven unbound functions (the two culvert inverses, three energy-curve functions, profile_class, standard_step_profile); XLL textual inventory lacks the later 13. Extra surfaces are outside the five audited binding chains. |
 | D6.1 | no | F2: standard_step_profile doc lacks per-item units, citation and f32 rule. |
 | D6.2 | no | F2: standard_step_profile doc has no caller-type/round-once statement. |
 | D6.3 | no | F2: 42 function/module doctests pass; VERSION and Float items do not each have an example. |
@@ -52,19 +38,11 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D7.3 | yes | Standard-library row count: 2342 rows per original fixture; check_specs reports 40 functions including later specs. |
 | D7.5 | yes | Oracle Python source scan found no Rust/ctypes/subprocess/cargo invocation; generator imports repository formulas and scientific packages only. |
 | D7.8 | yes | Gate tests/replay_guard.rs: 10 passed, including deliberately wrong forms rejected by shared helpers. |
-| D7.9 | SKIPPED | F3: cargo mutants is installed; no fresh 20-mutant sample run. |
 | D7.11 | yes | Gate cargo test --no-default-features: 29 unit tests pass; fixture and doc tests also pass. |
-| D7.10 | SKIPPED | F3: the gate passes lint, Rust/no_std/doc tests and binding stages, then exits 1 at Wine: Read-only file system for its socket directory. Runtime overrides do not redirect this installed Wine, and user namespaces are unavailable. |
 | D7.12 | yes | Standard-library inventory check: all 136 dod.md statement ids occur exactly in the evidence table; uncompleted checks retain SKIPPED. |
-
 F1 (D), D1.17: missing root imports: chezy_coefficient, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, manning_roughness, max_discharge_at_energy, mean_boundary_shear_stress, minimum_specific_energy, profile_class, standard_step_profile, trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head. Module functions exist. Proof: `cargo test --offline --test sverif -- --ignored` exits 101: `later_functions_are_reexported ... FAILED`; assertion `include_str!("../src/lib.rs").contains("minimum_specific_energy")` is false. Result: 0 passed; 1 failed; 0 ignored. No code fix in this row.
-
 F2 (B), D6.1/D6.2/D6.3/D6.4/D6.12: documentation completeness and stale scope statements. `python3 -I tools/lint/check_fn_docs.py` prints `ok, 40 public functions have their sections`; this structural check does not prove units/citations/f32 policy on every item. The original 11 specs also use a descriptive route-X locator with read: none instead of missing. Example read: src/step.rs standard_step_profile has usage/errors/examples/see-also but no explicit f32 policy or citation.
-
 F3 (B): all SKIPPED rows above are grouped here. Missing tools/sources: cargo-public-api absent (used source declarations); llvm-cov installed but llvm-tools-preview absent, so summary command fails before coverage; exact provenance package versions and upstream book texts unavailable; no upstream code module exists. Coverage is not correctness evidence. The final gate is blocked by Wine requiring a read-only runtime directory; process-local user namespace setup also returns Operation not permitted. No fresh mutation sample, exhaustive edge grid or cross-binding fresh harness was run. SKIPPED rows are unresolved, never passes.
-
 Binding replay audit: C capi/tests/replay.rs originally streams the 27-function fixtures; later surfaces require their separate tests. capi/tests/mutants_1_fields.rs covers depths/depths_len mapping, not all error variants. Python tests/test_replay.py enumerates all 40 functions. Go replay and cgo tests use typed errors; full NoConvergence reachability per binding was not established. No absent pyo3/SIMD surface is a finding. Extra XLL omissions are recorded under D5.15 without grading absent/open expansion work.
-
 Validation: focused sverif tests: 5 passed, 1 ignored, 0 failed (0.14 s); ignored run: 1 failed as expected. Full gate exits 1 only at the final XLL Wine harness; GATE GREEN could not be obtained in this restricted environment. Invocation: `TMPDIR="$(realpath target/sverif-tmp)" XDG_CACHE_HOME="$PWD/target/sverif-cache" XDG_RUNTIME_DIR="$PWD/target/sverif-runtime" nice -n 10 bash tools/gate.sh`. Canonical run-local temporary storage is required because MATLAB package staging must be outside the checkout; the originally prescribed interior TMPDIR fails that package guard. All protected paths are unchanged against the base.
-
 SVERIF: D 2026-12-06 313d4b7

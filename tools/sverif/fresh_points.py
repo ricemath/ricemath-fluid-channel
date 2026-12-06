@@ -2,6 +2,7 @@
 import importlib.util
 import pathlib
 import sys
+from collections import Counter
 from types import ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -20,9 +21,7 @@ RANGES = {"discharge": (0.05, 30), "n": (0.009, 0.08), "slope": (1e-4, 1e-2), "c
 class Draw:
     """Deterministic sampling for numerical experiments, without cryptographic use."""
 
-    def __init__(self) -> None:
-        """Start from the recorded seed."""
-        self.state = SEED
+    state = SEED
     def uniform(self, lo: float, hi: float) -> float:
         """Sample an interval with a fixed linear congruential sequence."""
         self.state = (1664525 * self.state + 1013904223) % (2**32)
@@ -49,16 +48,11 @@ def f32(v: float) -> float:
 
 def fixture_keys() -> set:
     """Return the (function, variant, args) of every fixture row, args rounded to f32."""
-    keys = set()
-    paths = [* (ROOT / "tests" / "fixtures").glob("*.tsv"),
-             * (ROOT / "tests" / "data").glob("*.tsv")]
-    for path in paths:
-        for line in path.read_text().splitlines():
-            if line.startswith(("#", "function\t")):
-                continue
-            f = line.split("\t")
-            keys.add((f[0], f[1], tuple(f32(float(x)) for x in f[2:10] if x != "-")))
-    return keys
+    paths = [*(ROOT / "tests" / "fixtures").glob("*.tsv"),
+             *(ROOT / "tests" / "data").glob("*.tsv")]
+    fields = (line.split("\t") for path in paths for line in path.read_text().splitlines()
+              if not line.startswith(("#", "function\t")))
+    return {(f[0], f[1], tuple(f32(float(x)) for x in f[2:10] if x != "-")) for f in fields}
 
 def pick_variant(rng: Draw, fname: str, idx: int) -> tuple:
     """Return the variant text and, for a circle, its diameter."""
@@ -81,17 +75,13 @@ def draw(rng: Draw, name: str, idx: int, diam: float | None) -> float:
             frac = rng.choice(FRACS[idx]) if idx in FRACS else rng.uniform(0.05, 0.9)
             return f32(frac * diam)
         return lg(1e-6, 0.02) if idx == 4 else lg(0.05, 4)
-    if name in ("g", "k", "angle"):
-        choices = {"g": [9.80665, 9.81, 32.174], "k": [1.0, 1.486],
-                   "angle": [0.3, 1.2, 2.8, 3.1]}
-        value = rng.choice(choices[name])
-    elif name == "dx":
-        value = lg(1, 50) * rng.choice([-1, 1])
-    elif name == "head" and idx == 4:
-        value = lg(1e-6, 1e-4)
-    else:
-        value = lg(*RANGES[name])
-    return f32(value)
+    choices = {"g": [9.80665, 9.81, 32.174], "k": [1.0, 1.486],
+               "angle": [0.3, 1.2, 2.8, 3.1]}
+    if name in choices:
+        return f32(rng.choice(choices[name]))
+    if name == "dx":
+        return f32(lg(1, 50) * rng.choice([-1, 1]))
+    return lg(1e-6, 1e-4) if name == "head" and idx == 4 else lg(*RANGES[name])
 
 def make_row(gf: ModuleType, rng: Draw, name: str, done: int, fixed: set) -> str | None:
     """Return one tsv row for function `name`, or None when the draw is not usable."""
@@ -189,10 +179,7 @@ def main() -> None:
                 done += 1
         assert done >= 3, f"only {done} points for {name}"
     lines.extend(extra_rows())
-    counts = {}
-    for line in lines:
-        name = line.split("\t")[0]
-        counts[name] = counts.get(name, 0) + 1
+    counts = Counter(line.split("\t")[0] for line in lines)
     assert len(counts) == 40
     assert all(3 <= n <= 6 for n in counts.values())
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
