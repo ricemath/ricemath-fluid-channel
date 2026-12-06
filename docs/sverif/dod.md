@@ -152,6 +152,7 @@ culvert_outlet_control_discharge.
 | D5.11 | For 100 fresh points per function, all 5 bindings and Rust agree bit for bit (f64 and f32) or within the stated binding tolerance. | task class D5 | script; list differences |
 | D5.12 | No binding adds a computation of its own (no second implementation) except Go pure, which is an independent port; each binding doc states which. | docs/*.md | read the docs; `grep` for formulas in wasm/js and python |
 | D5.13 | Binding versions equal the crate version; `rm_fluidchannel_version` returns it. | header; PLAN.md | print from each binding |
+| D5.15 | A MATLAB binding (matlab/, docs/matlab.md) and other binding docs (docs/perl.md, docs/excel-xll.md) are on the base but outside the five surfaces of this row; SVERIF-2 lists their exported functions against F40 and reports skipped ones (the gate log names profile_class and standard_step_profile as skipped in MATLAB). | docs/matlab.md, perl.md, excel-xll.md (names only) | `ls matlab`; the gate MATLAB step output |
 | D5.14 | Missing binding functions: any member of F40 with no binding entry is listed, and marked "open row" or "finding". | task D5 | the diffs of D5.1, D5.5, D5.7, D5.9 |
 | **D6** | **Docs** | | |
 | D6.1 | Each public item (functions, types, constants, `Float` methods) has a doc comment with units, valid range, a citation and the f32 rule. | task D6; AGENTS.md 4 | `RUSTDOCFLAGS='-D missing_docs' cargo doc`; grep each doc for "range" and "f32" words |
