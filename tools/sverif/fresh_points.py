@@ -8,11 +8,8 @@ from types import ModuleType
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 
-HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-DATE = "2026-12-06"
-SEED = 20261206
 FRACS = {4: [1e-6, 0.999, 0.9995], 5: [0.2288, 0.2308, 0.9375, 0.9385]}
 RANGES = {"discharge": (0.05, 30), "n": (0.009, 0.08), "slope": (1e-4, 1e-2), "c": (30, 90),
           "width": (0.5, 6), "head": (0.02, 1.5), "cd": (0.5, 0.7), "length": (5, 200),
@@ -21,7 +18,7 @@ RANGES = {"discharge": (0.05, 30), "n": (0.009, 0.08), "slope": (1e-4, 1e-2), "c
 class Draw:
     """Deterministic sampling for numerical experiments, without cryptographic use."""
 
-    state = SEED
+    state = 20261206
     def uniform(self, lo: float, hi: float) -> float:
         """Sample an interval with a fixed linear congruential sequence."""
         self.state = (1664525 * self.state + 1013904223) % (2**32)
@@ -32,8 +29,7 @@ class Draw:
 
 def load_oracle(name: str = "gen_fixtures") -> ModuleType:
     """Load tools/oracle/gen_fixtures.py (python -I does not add the folder)."""
-    path = ROOT / "tools" / "oracle" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -163,11 +159,9 @@ def extra_reference(m: ModuleType, group: str, name: str, v: str, a: list) -> tu
 
 def main() -> None:
     """Write the file."""
-    gf = load_oracle()
+    gf, rng, fixed = load_oracle(), Draw(), fixture_keys()
     if "--upstream-src" in sys.argv:
         sys.stderr.write("SKIPPED: no upstream code module exists (PROVENANCE.md)\n")
-    rng = Draw()
-    fixed = fixture_keys()
     lines: list[str] = []
     for name in gf.FUNCS:
         done, tries = 0, 0
@@ -182,7 +176,7 @@ def main() -> None:
     counts = Counter(line.split("\t")[0] for line in lines)
     assert len(counts) == 40
     assert all(3 <= n <= 6 for n in counts.values())
-    head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
+    head = f"# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath {mp.__version__} upstream none"
     cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
             "o", "scale", "k", "x", "upstream"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
