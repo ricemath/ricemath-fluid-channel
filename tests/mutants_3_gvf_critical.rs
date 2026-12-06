@@ -164,15 +164,25 @@ fn circular_area_and_moment_increase_across_the_series_switch() {
 }
 
 #[test]
-fn exact_weir_probe() {
-    for root in [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 16.0] {
-        let head = root * root;
-        for scale in [0.125_f64, 0.25, 0.5, 1.0, 2.0, 4.0] {
-            let q = scale * head * root;
-            let got = trapezoidal_weir_head(3.0 * scale, 0.0, q, 0.5, 0.5).unwrap();
-            if got.to_bits() == head.to_bits() {
-                println!("exact root={root} scale={scale}");
-            }
+fn weir_oracle_bits_are_preserved_under_power_of_two_scaling() {
+    scaled_weir::<f64>("../data/weir_heads.tsv", &[11, 12, 13, 15, 17, 18]);
+    scaled_weir::<f32>("../data/weir_heads_f32.tsv", &[11, 13, 14, 16, 17, 18]);
+}
+fn scaled_weir<T: Float>(file: &str, indices: &[usize]) {
+    let table = common::Table::read_file(file);
+    for &index in indices {
+        let row = &table.rows[index];
+        let a = common::args::<T>(&table, row);
+        let oracle = T::from_f64(common::num(&row[table.col("o")]));
+        for exponent in [-16, -8, 0, 8, 16] {
+            let length = T::from_f64(2.0_f64.powi(exponent));
+            let flow = T::from_f64(2.0_f64.powi(5 * exponent / 2));
+            let got = trapezoidal_weir_head(a[0] * length, a[1], a[2] * flow, a[3], a[4]).unwrap();
+            assert_eq!(
+                got.to_f64().to_bits(),
+                (oracle * length).to_f64().to_bits(),
+                "{file} row {index} exponent {exponent}"
+            );
         }
     }
 }
