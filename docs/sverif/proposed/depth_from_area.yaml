@@ -1,0 +1,26 @@
+name: depth_from_area
+module: section
+status: proposed
+row: PROPOSED-DEPTH-FROM-AREA
+functions: [depth_from_area]
+signatures: |
+  pub fn depth_from_area<T: Float>(section: Section<T>, area: T) -> Result<T, Error>
+summary: "Invert flow area for the four existing section shapes without allocation"
+fixture: ../data/depth_from_area.tsv depth_from_area
+formula: "Rectangle y=A/b; triangle y=sqrt(A/z); trapezoid y=2A/(b+sqrt(b^2+4zA)) with scaled intermediates; circle solves segment area on (0,D), using solve_monotone with no bracket growth and exact full-area endpoint D."
+range_note: "Validate section then finite positive area; zero area is InvalidInput area to match positive-depth geometry. For circles use the full-area value computed in T as endpoint: equal returns D, greater gives InvalidInput area. Unrepresentable positive depth gives NoValue; propagate solver failures."
+citations:
+  - source: "Algebra from repository spec/section.yaml; MIT OR Apache-2.0; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated areas in both types, when replay runs, then analytic or 100-digit circular roots match C8 bounds using depth plus area/top_width conditioning; full-circle endpoint uses absolute depth scale since top_width is zero. Include trapezoid slope zero, shallow circle and near-full areas."
+    test: tests/depth_from_area.rs
+  - route: X
+    what: "Given four shapes, when scipy brentq inverts independently integrated strip widths (numpy geometry), then generated roots agree without the Rust solver or method mirror."
+    test: tests/depth_from_area.rs
+  - route: P
+    what: "Given valid area, when flow_area evaluates returned depth, then area is recovered within conditioned bounds; depth increases with area, lengths scale by a when area scales by a^2, and invalid/nonfinite/above-full areas give named errors."
+    test: tests/depth_from_area.rs
+types: [f32, f64]
