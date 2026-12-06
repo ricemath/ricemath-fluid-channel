@@ -12,8 +12,9 @@ import importlib.util
 import pathlib
 import random
 import sys
+from typing import Any
 
-import mpmath as mp
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -27,10 +28,11 @@ RANGES = {"discharge": (0.05, 30), "n": (0.009, 0.08), "slope": (1e-4, 1e-2), "c
           "entrance_loss": (0.05, 1), "outlet_depth": (0.1, 3)}
 
 
-def load_oracle() -> object:
+def load_oracle() -> Any:
     """Load tools/oracle/gen_fixtures.py (python -I does not add the folder)."""
     path = ROOT / "tools" / "oracle" / "gen_fixtures.py"
     spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["gen_fixtures"] = module
     spec.loader.exec_module(module)
@@ -47,7 +49,7 @@ def fixture_keys() -> set:
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function\t"):
+            if line.startswith(("#", "function\t")):
                 continue
             f = line.split("\t")
             keys.add((f[0], f[1], tuple(f32(float(x)) for x in f[2:10] if x != "-")))
@@ -57,19 +59,19 @@ def fixture_keys() -> set:
 def pick_variant(rng: random.Random, fname: str, idx: int) -> tuple:
     """Return the variant text and, for a circle, its diameter."""
     kind = ["rect", "trap", "tri", "circ", "circ", "circ"][idx]
-    steps = "@" + str(rng.choice([1, 2, 7, 64])) if fname == "direct_step_length" else ""
+    steps = f"@{rng.choice([1, 2, 7, 64])}" if fname == "direct_step_length" else ""
     if fname.startswith("culvert"):
         kind = "circ" if idx % 2 else "box"
     if kind == "rect":
-        return "rect/%.9g" % f32(rng.uniform(0.8, 6)) + steps, None
+        return f"rect/{f32(rng.uniform(0.8, 6)):.9g}{steps}", None
     if kind == "trap":
-        return "trap/%.9g/%.9g" % (f32(rng.uniform(0.8, 5)), f32(rng.uniform(0.2, 3))) + steps, None
+        return f"trap/{f32(rng.uniform(0.8, 5)):.9g}/{f32(rng.uniform(0.2, 3)):.9g}{steps}", None
     if kind == "tri":
-        return "tri/%.9g" % f32(rng.uniform(0.3, 3)) + steps, None
+        return f"tri/{f32(rng.uniform(0.3, 3)):.9g}{steps}", None
     if kind == "box":
-        return "box/%.9g/%.9g" % (f32(rng.uniform(1, 3)), f32(rng.uniform(1, 3))), None
+        return f"box/{f32(rng.uniform(1, 3)):.9g}/{f32(rng.uniform(1, 3)):.9g}", None
     d = f32(rng.uniform(0.4, 3))
-    return "circ/%.9g" % d + steps, d
+    return f"circ/{d:.9g}{steps}", d
 
 
 def draw(rng: random.Random, name: str, idx: int, diam: float | None) -> float:
@@ -94,6 +96,32 @@ def draw(rng: random.Random, name: str, idx: int, diam: float | None) -> float:
     return lg(*RANGES[name])
 
 
+def make_row(gf: Any, rng: random.Random, name: str, fn: Any, done: int, fixed: set) -> str | None:
+    """Return one tsv row for function `name`, or None when the draw is not usable."""
+    skip = (gf.F.NoValueError, gf.F.NearBoundaryError, gf.F.OutOfRangeError,
+            gf.F.InvalidInputError, ValueError, ZeroDivisionError, mp.libmp.NoConvergence)
+    variant, diam = ("-", None)
+    if fn.sectioned:
+        variant, diam = pick_variant(rng, name, done)
+    if name.startswith("culvert") and "circ" in variant:
+        diam = float(variant.split("/")[1])
+    args = [draw(rng, a, done, diam) for a in fn.args]
+    if (name == "direct_step_length" and args[5] == args[6]) or (name, variant, tuple(args)) in fixed:
+        return None
+    try:
+        am = [mp.mpf(a) for a in args]
+        o = fn.o(variant, *am)
+        sc = fn.scale(variant, *am) if fn.scale else abs(o)
+        x = fn.x(variant, *args) if fn.x else None
+    except skip:
+        return None
+    if abs(o) > 3e38 or (o != 0 and abs(o) < 1e-30):
+        return None
+    xs = "-" if x is None else repr(float(x))
+    cols = [name, variant, *[repr(a) for a in args], *["-"] * (8 - len(args))]
+    return "\t".join([*cols, mp.nstr(o, 17), mp.nstr(sc, 17), "64" if fn.scale else "16", xs])
+
+
 def main() -> None:
     """Write the file."""
     gf = load_oracle()
@@ -101,44 +129,21 @@ def main() -> None:
         sys.stderr.write("SKIPPED: no upstream code module exists (PROVENANCE.md)\n")
     rng = random.Random(SEED)
     fixed = fixture_keys()
-    skip = (gf.F.NoValueError, gf.F.NearBoundaryError, gf.F.OutOfRangeError,
-            gf.F.InvalidInputError, ValueError, ZeroDivisionError, mp.libmp.NoConvergence)
-    lines = []
+    lines: list[str] = []
     for name, fn in gf.FUNCS.items():
         done, tries = 0, 0
         while done < 6 and tries < 300:
             tries += 1
-            variant, diam = ("-", None)
-            if fn.sectioned:
-                variant, diam = pick_variant(rng, name, done)
-            if name.startswith("culvert") and "circ" in variant:
-                diam = float(variant.split("/")[1])
-            args = [draw(rng, a, done, diam) for a in fn.args]
-            if name == "direct_step_length" and args[5] == args[6]:
-                continue
-            if (name, variant, tuple(args)) in fixed:
-                continue
-            try:
-                am = [mp.mpf(a) for a in args]
-                o = fn.o(variant, *am)
-                sc = fn.scale(variant, *am) if fn.scale else abs(o)
-                x = fn.x(variant, *args) if fn.x else None
-            except skip:
-                continue
-            if abs(o) > 3e38 or (o != 0 and abs(o) < 1e-30):
-                continue
-            xs = "-" if x is None else repr(float(x))
-            cols = [name, variant, *[repr(a) for a in args], *["-"] * (8 - len(args))]
-            lines.append("\t".join([*cols, mp.nstr(o, 17), mp.nstr(sc, 17),
-                                    "64" if fn.scale else "16", xs]))
-            done += 1
+            row = make_row(gf, rng, name, fn, done, fixed)
+            if row is not None:
+                lines.append(row)
+                done += 1
         if done < 3:
-            sys.stderr.write("only %d points for %s\n" % (done, name))
-    head = "# generator: tools/sverif/fresh_points.py %s mpmath %s upstream none" % (
-        DATE, mp.__version__)
-    cols = ["function", "variant", *["a%d" % i for i in range(1, 9)], "o", "scale", "k", "x"]
+            sys.stderr.write(f"only {done} points for {name}\n")
+    head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
+    cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)], "o", "scale", "k", "x"]
     OUT.write_text("\n".join([head, "\t".join(cols), *lines]) + "\n")
-    sys.stderr.write("%d rows\n" % len(lines))
+    sys.stderr.write(f"{len(lines)} rows\n")
 
 
 if __name__ == "__main__":
