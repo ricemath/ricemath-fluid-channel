@@ -18,11 +18,11 @@ fn full_barrel<T: Float>() {
     };
     assert_eq!(
         culvert_full_flow_loss(c, T::from_f64(1024.0), T::TWO, T::ONE),
-        Ok(T::from_f64(0.515625))
+        Ok(T::from_f64(0.515_625))
     );
     // Independent exact head, rather than a round trip through the forward function.
     assert_eq!(
-        culvert_full_flow_discharge(c, T::from_f64(0.515625), T::TWO, T::ONE),
+        culvert_full_flow_discharge(c, T::from_f64(0.515_625), T::TWO, T::ONE),
         Ok(T::from_f64(1024.0))
     );
 }
