@@ -1,0 +1,26 @@
+name: broad_crested_weir_head
+module: weir
+status: proposed
+row: PROPOSED-BROAD-CRESTED-WEIR-HEAD
+functions: [broad_crested_weir_head]
+signatures: |
+  pub fn broad_crested_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+summary: "Recover free-flow broad-crested weir head from discharge and caller coefficient"
+fixture: ../data/broad_crested_weir_head.tsv broad_crested_weir_head
+formula: "Invert spec/weir.yaml: H = (3/2) (Q / (cd b sqrt(g)))^(2/3); scale intermediates to avoid avoidable overflow."
+range_note: "Validate in signature order: width, cd and g finite positive; discharge finite nonnegative. Zero Q gives zero H. InvalidInput names the argument; unrepresentable positive result gives NoValue. Same head datum and free-flow assumptions as forward function; no submergence correction."
+citations:
+  - source: "Algebra from repository spec/weir.yaml; MIT OR Apache-2.0; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f32/f64 inputs, when replay runs, then inverse closed forms at 100 digits match conditioned C8 bounds, including zero, tiny/large Q and named errors."
+    test: tests/broad_crested_weir_head.rs
+  - route: X
+    what: "Given positive flow, when independent scipy brentq inverts the numpy forward equation, then the generated root agrees; neither route calls Rust or its method mirror."
+    test: tests/broad_crested_weir_head.rs
+  - route: P
+    what: "Given valid inputs, when head is passed to broad_crested_weir_discharge, then Q returns within conditioned bounds; head increases with Q, is zero at zero, and scales with Q^(2/3)."
+    test: tests/broad_crested_weir_head.rs
+types: [f32, f64]

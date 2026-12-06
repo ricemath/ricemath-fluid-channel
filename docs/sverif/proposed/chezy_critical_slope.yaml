@@ -1,0 +1,26 @@
+name: chezy_critical_slope
+module: uniform
+status: proposed
+row: PROPOSED-CHEZY-CRITICAL-SLOPE
+functions: [chezy_critical_slope]
+signatures: |
+  pub fn chezy_critical_slope<T: Float>(section: Section<T>, discharge: T, c: T, g: T) -> Result<T, Error>
+summary: "Critical bed slope for uniform Chezy flow at a specified discharge"
+fixture: ../data/chezy_critical_slope.tsv chezy_critical_slope
+formula: "Solve yc from Q^2 top_width = g A^3; evaluate Sc = (Q / (c A sqrt(R)))^2 at yc. Scale products to avoid intermediate overflow."
+range_note: "Validate section then discharge, c, g in signature order; scalars finite positive. Use the existing critical-depth branch and propagate solver errors. Invalid scalars give named InvalidInput; nonrepresentable positive Sc gives NoValue. No roughness or coefficient correlation."
+citations:
+  - source: "Algebra from repository spec/uniform.yaml and spec/critical.yaml; MIT OR Apache-2.0; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given four sections and f32/f64 inputs, when replay runs, then independent 100-digit critical roots and Chezy slope agree within conditioned C8 bounds; include shallow/circular cases, large Q and invalid scalars."
+    test: tests/chezy_critical_slope.rs
+  - route: X
+    what: "Given generated inputs, when scipy brentq solves criticality with independent numpy geometry, then the slope from the forward Chezy balance agrees without using Rust."
+    test: tests/chezy_critical_slope.rs
+  - route: P
+    what: "Given yc and returned Sc, when chezy_discharge is evaluated there, then Q is recovered; quadrupling c divides Sc by sixteen, and the rectangle limit is g y/(c^2 R)."
+    test: tests/chezy_critical_slope.rs
+types: [f32, f64]
