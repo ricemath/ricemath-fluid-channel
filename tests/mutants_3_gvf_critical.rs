@@ -62,9 +62,9 @@ fn high_order_circle_coefficients_keep_their_negative_signs() {
 
 #[test]
 fn circular_jump_can_end_exactly_at_the_crown() {
-    // At D=g=1, equal momenta at y=1/2 and y=1 require Q²=pi/24.
+    // At D=g=1, equal momenta at y=1/2 and y=1 require Q²=(pi/8 - 1/12) pi/4.
     let section = Section::Circular { diameter: 1.0_f64 };
-    let q = (core::f64::consts::PI / 24.0).sqrt();
+    let q = ((core::f64::consts::PI / 8.0 - 1.0 / 12.0) * core::f64::consts::PI / 4.0).sqrt();
     let mut exercised = false;
     for bits in q.to_bits() - 8..=q.to_bits() + 8 {
         let discharge = f64::from_bits(bits);
