@@ -207,3 +207,33 @@ fn strip_area(diameter: f64, depth: f64) -> f64 {
     }
     depth * depth.sqrt() * sum / 768.0
 }
+
+#[test]
+fn find_circle_boundary_reference() {
+    for integer in 1..256 {
+        let diameter = <f32 as Float>::from_f64(f64::from(integer));
+        let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
+        for bits in seed.to_bits() - 4..=seed.to_bits() + 4 {
+            let depth = f32::from_bits(bits);
+            let phi = 2.0 * libm::asinf(libm::sqrtf(depth / diameter));
+            if phi.to_bits() != 1.0_f32.to_bits() {
+                continue;
+            }
+            let got =
+                ricemath_fluid_channel::flow_area(Section::Circular { diameter }, depth).unwrap();
+            let reference =
+                <f32 as Float>::from_f64(strip_area(f64::from(diameter), f64::from(depth)));
+            let coefficient = ricemath_fluid_channel::section::G_SERIES
+                .iter()
+                .rev()
+                .fold(0.0_f32, |acc, &c| acc + <f32 as Float>::from_f64(c));
+            let alternate = (diameter * 0.5) * (diameter * 0.5) * coefficient;
+            if got.to_bits() == reference.to_bits() && got.to_bits() != alternate.to_bits() {
+                println!(
+                    "candidate d={diameter} delta={} ybits={bits}",
+                    i64::from(bits) - i64::from(seed.to_bits())
+                );
+            }
+        }
+    }
+}
