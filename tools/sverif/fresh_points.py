@@ -32,8 +32,7 @@ def load_oracle(name: str = "gen_fixtures") -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
+    sys.modules[name] = module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
@@ -84,9 +83,7 @@ def make_row(gf: ModuleType, rng: Draw, name: str, done: int, fixed: set) -> str
     fn = gf.FUNCS[name]
     skip = (gf.F.NoValueError, gf.F.NearBoundaryError, gf.F.OutOfRangeError,
             gf.F.InvalidInputError, ValueError, ZeroDivisionError, mp.libmp.NoConvergence)
-    variant, diam = ("-", None)
-    if fn.sectioned:
-        variant, diam = pick_variant(rng, name, done)
+    variant, diam = pick_variant(rng, name, done) if fn.sectioned else ("-", None)
     if name.startswith("culvert") and "circ" in variant:
         diam = float(variant.split("/")[1])
     args = [draw(rng, a, done, diam) for a in fn.args]
@@ -108,11 +105,11 @@ def make_row(gf: ModuleType, rng: Draw, name: str, done: int, fixed: set) -> str
 
 def extra_rows() -> list[str]:
     """Perturb existing input seeds and recompute later functions with repository oracles."""
-    modules = {n: load_oracle(f"gen_{n}") for n in
-               ("energy_curve", "uniform_inverse", "culvert_inverse", "weir_heads",
-                "step_profile", "profile_class")}
+    groups = ("energy_curve", "uniform_inverse", "culvert_inverse", "weir_heads",
+                "step_profile", "profile_class")
     rows, counts = [], {}
-    for group, module in modules.items():
+    for group in groups:
+        module = load_oracle(f"gen_{group}")
         path = ROOT / "tests" / "data" / f"{group}.tsv"
         for line in path.read_text().splitlines():
             if line.startswith(("#", "function")):
@@ -176,7 +173,8 @@ def main() -> None:
     counts = Counter(line.split("\t")[0] for line in lines)
     assert len(counts) == 40
     assert all(3 <= n <= 6 for n in counts.values())
-    head = f"# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath {mp.__version__} upstream none"
+    head = ("# generator: tools/sverif/fresh_points.py 2026-12-06 "
+            f"mpmath {mp.__version__} upstream none")
     cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
             "o", "scale", "k", "x", "upstream"]
     OUT.parent.mkdir(parents=True, exist_ok=True)

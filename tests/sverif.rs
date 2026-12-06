@@ -57,24 +57,25 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
         }
         "profile_class" => g::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
             .map(|p| T::from_f64(f64::from(p as u8 + 1))),
-        "standard_step_profile" => {
-            let (discharge, n, slope, k, g) = (a[0], a[1], a[2], a[3], a[4]);
-            let reach = t::Reach {
-                discharge,
-                n,
-                slope,
-                k,
-                g,
-            };
-            let xs: Vec<_> = std::iter::successors(Some(T::ONE), |i| Some(*i + T::ONE))
-                .take_while(|i| *i <= a[7])
-                .map(|i| a[6] * i)
-                .collect();
-            let mut ys = vec![T::ZERO; xs.len()];
-            t::standard_step_profile(s(), reach, a[5], &xs, &mut ys).map(|()| *ys.last().unwrap())
-        }
+        "standard_step_profile" => profile(s(), a),
         _ => return None,
     })
+}
+fn profile<T: Float>(s: ricemath_fluid_channel::Section<T>, a: &[T]) -> Result<T, Error> {
+    let (discharge, n, slope, k, g) = (a[0], a[1], a[2], a[3], a[4]);
+    let reach = t::Reach {
+        discharge,
+        n,
+        slope,
+        k,
+        g,
+    };
+    let xs: Vec<_> = core::iter::successors(Some(T::ONE), |i| Some(*i + T::ONE))
+        .take_while(|i| *i <= a[7])
+        .map(|i| a[6] * i)
+        .collect();
+    let mut ys = vec![T::ZERO; xs.len()];
+    t::standard_step_profile(s, reach, a[5], &xs, &mut ys).map(|()| *ys.last().unwrap())
 }
 /// Replay O and X using the shared conditioned bounds.
 fn replay_fresh<T: Float>() -> usize {
