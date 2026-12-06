@@ -44,14 +44,14 @@ class Draw:
         return values[int(self.uniform(0, len(values)))]
 
 
-def load_oracle() -> ModuleType:
+def load_oracle(name: str = "gen_fixtures") -> ModuleType:
     """Load tools/oracle/gen_fixtures.py (python -I does not add the folder)."""
-    path = ROOT / "tools" / "oracle" / "gen_fixtures.py"
-    spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+    path = ROOT / "tools" / "oracle" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules["gen_fixtures"] = module
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -64,8 +64,10 @@ def f32(v: float) -> float:
 def fixture_keys() -> set:
     """Return the (function, variant, args) of every fixture row, args rounded to f32."""
     keys = set()
-    for name in ("values.tsv", "values_f32.tsv"):
-        for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
+    paths = [* (ROOT / "tests" / "fixtures").glob("*.tsv"),
+             * (ROOT / "tests" / "data").glob("*.tsv")]
+    for path in paths:
+        for line in path.read_text().splitlines():
             if line.startswith(("#", "function\t")):
                 continue
             f = line.split("\t")
@@ -141,6 +143,54 @@ def make_row(gf: ModuleType, rng: Draw, name: str, done: int, fixed: set) -> str
     return "\t".join([*cols, mp.nstr(o, 17), mp.nstr(sc, 17), "64" if fn.scale else "16", xs])
 
 
+def extra_rows() -> list[str]:
+    """Perturb existing input seeds and recompute later functions with repository oracles."""
+    modules = {n: load_oracle(f"gen_{n}") for n in
+               ("energy_curve", "uniform_inverse", "culvert_inverse", "weir_heads",
+                "step_profile", "profile_class")}
+    rows, counts = [], {}
+    for group, module in modules.items():
+        path = ROOT / "tests" / "data" / f"{group}.tsv"
+        for line in path.read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            r = line.split("\t")
+            name, v = r[:2]
+            if r[10] != "-" or counts.get(name, 0) >= 6:
+                continue
+            a = [f32(float(x)) for x in r[2:10] if x != "-"]
+            a[0] = f32(a[0] * 1.03125 + 0.000123)
+            o, scale, x = extra_reference(module, group, name, v, a)
+            counts[name] = counts.get(name, 0) + 1
+            cols = [name, v, *map(repr, a), *["-"] * (8 - len(a))]
+            rows.append("\t".join([*cols, mp.nstr(o, 17), mp.nstr(scale, 17), "64",
+                                    "-" if x is None else repr(float(x))]))
+    return rows
+
+
+def extra_reference(m: ModuleType, group: str, name: str, v: str, a: list) -> tuple:
+    """Evaluate O, conditioned scale and X without calling Rust."""
+    am = list(map(mp.mpf, a))
+    if group == "energy_curve":
+        m.register()
+        fn = m.G.FUNCS[name]
+        o = fn.o(v, *am)
+        return o, fn.scale(v, *am) if fn.scale else abs(o), fn.x(v, *a)
+    if group == "uniform_inverse":
+        o = m.evaluate(name, "o", np.float64, v, *am)
+        return o, abs(o), m.evaluate(name, "x", np.float64, v, *a)
+    if group == "culvert_inverse":
+        o, x, _ = m.reference(m.NAMES.index(name), np.float64, v, a)
+        return o, abs(o), x
+    if group == "weir_heads":
+        return m.reference(m.NAMES.index(name), a)
+    if group == "step_profile":
+        o, scale = m.chain_o(v, am[:6], am[6], int(a[7]))
+        return o, scale, m.x_chain(v, a[:6], a[6], int(a[7]))
+    o = m.classify(am, *m.roots(v, am, oracle=True))
+    return o, abs(o), m.classify(a, *m.roots(v, a, oracle=False))
+
+
 def main() -> None:
     """Write the file."""
     gf = load_oracle()
@@ -159,6 +209,7 @@ def main() -> None:
                 done += 1
         if done < 3:
             sys.stderr.write(f"only {done} points for {name}\n")
+    lines.extend(extra_rows())
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
     cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)], "o", "scale", "k", "x"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
