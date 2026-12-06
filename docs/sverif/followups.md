@@ -14,7 +14,7 @@ TITLE: State the number-type policy and reconcile the release scope
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2 (D6.1, D6.2, D6.3, D6.12). Audit public-item units, range, citations, examples and the D45 f32 policy. Reconcile stale PLAN.md scope/count sentences with implemented specs. Allowed files: src/*.rs documentation comments, PLAN.md, tests/fn_docs.rs. Do not change numerical code, coefficients, dependencies, citations read status or any fixture. No ignored numerical test is activated by this documentation row.
+F2 (D6.1, D6.2, D6.3, D6.4, D6.12). Audit public-item units, range, citations, examples and the D45 f32 policy. Reconcile stale PLAN.md scope/count sentences with implemented specs. Allowed files: src/*.rs documentation comments, spec/*.yaml citation locators, PLAN.md, tests/fn_docs.rs. Do not change numerical code, coefficients, dependencies, citations read status or any fixture. No ignored numerical test is activated by this documentation row.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given every public item, when tests/fn_docs.rs checks the required documentation, then units, range, citation status and number-type policy are explicit.
