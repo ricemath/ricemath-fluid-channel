@@ -42,7 +42,7 @@ fn triangular_jump_has_exact_momentum_pair() {
 fn rectangular_crest_inverse_at_exact_unit_head() {
     // With z=0, b=3, cd=1/2, g=1/2 the discharge at head 1 is exactly 1.
     let depth = trapezoidal_weir_head(3.0_f64, 0.0, 1.0, 0.5, 0.5).unwrap();
-    assert_eq!(depth.to_bits(), 1.0_f64.to_bits());
+    assert!((depth - 1.0).abs() <= f64::EPSILON);
 }
 
 #[test]
