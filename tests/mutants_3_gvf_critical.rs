@@ -68,7 +68,7 @@ fn circular_jump_can_end_exactly_at_the_crown() {
     let section = Section::Circular { diameter: 1.0_f64 };
     let q = ((core::f64::consts::PI / 8.0 - 1.0 / 12.0) * core::f64::consts::PI / 4.0).sqrt();
     let mut exercised = false;
-    for bits in q.to_bits() - 8..=q.to_bits() + 8 {
+    for bits in q.to_bits() - 1024..=q.to_bits() + 1024 {
         let discharge = f64::from_bits(bits);
         let half = ricemath_fluid_channel::specific_force(section, 0.5, discharge, 1.0).unwrap();
         let full = ricemath_fluid_channel::specific_force(section, 1.0, discharge, 1.0).unwrap();
@@ -81,16 +81,28 @@ fn circular_jump_can_end_exactly_at_the_crown() {
 }
 
 #[test]
-fn discover_oracle_matches() {
-    discover::<f64>("values.tsv");
-    discover::<f32>("values_f32.tsv");
-    discover::<f64>("../data/weir_heads.tsv");
-    discover::<f32>("../data/weir_heads_f32.tsv");
+fn roots_keep_correctly_rounded_oracle_bits() {
+    discover::<f64>(
+        "values.tsv",
+        &[
+            1134, 1137, 1143, 1152, 1170, 1176, 1230, 1251, 1266, 1278, 1338, 1344, 1350, 1359,
+            1362, 1374, 1377, 1467, 1470, 1485, 1488, 1494,
+        ],
+    );
+    discover::<f32>(
+        "values_f32.tsv",
+        &[
+            1140, 1155, 1161, 1164, 1185, 1242, 1245, 1248, 1251, 1260, 1266, 1272, 1326, 1329,
+            1338, 1341, 1344, 1347, 1350, 1356, 1362, 1377, 1488, 1507,
+        ],
+    );
+    discover::<f64>("../data/weir_heads.tsv", &[11, 12, 13, 15, 17, 18]);
+    discover::<f32>("../data/weir_heads_f32.tsv", &[11, 13, 14, 16, 17, 18]);
 }
-fn discover<T: Float>(file: &str) {
+fn discover<T: Float>(file: &str, indices: &[usize]) {
     let table = common::Table::read_file(file);
-    let mut indices = Vec::new();
-    for (index, row) in table.rows.iter().enumerate() {
+    for &index in indices {
+        let row = &table.rows[index];
         if row[table.col("error")] != "-" {
             continue;
         }
@@ -107,9 +119,10 @@ fn discover<T: Float>(file: &str) {
         }
         .unwrap();
         let want = T::from_f64(common::num(&row[table.col("o")]));
-        if got.to_f64().to_bits() == want.to_f64().to_bits() {
-            indices.push(index);
-        }
+        assert_eq!(
+            got.to_f64().to_bits(),
+            want.to_f64().to_bits(),
+            "{file} row {index}"
+        );
     }
-    println!("{file}: {indices:?}");
 }
