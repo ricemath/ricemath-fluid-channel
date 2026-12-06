@@ -201,12 +201,12 @@ fn replay_fresh<T: Float>() -> usize {
 
 #[test]
 fn fresh_points_f64() {
-    assert!(replay_fresh::<f64>() >= 27 * 3);
+    assert!(replay_fresh::<f64>() >= 40 * 3);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert!(replay_fresh::<f32>() >= 27 * 3);
+    assert!(replay_fresh::<f32>() >= 40 * 3);
 }
 
 #[test]
@@ -237,4 +237,33 @@ fn generated_header_and_freshness() {
 #[ignore = "SVERIF F1: later functions lack crate-root re-exports"]
 fn later_functions_are_reexported() {
     assert!(include_str!("../src/lib.rs").contains("minimum_specific_energy"));
+}
+
+#[test]
+fn nonfinite_inputs_have_typed_errors() {
+    check_nonfinite::<f32>();
+    check_nonfinite::<f64>();
+}
+fn check_nonfinite<T: Float>() {
+    let t = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    for r in &t.rows {
+        let name = &r[t.col("function")];
+        let args = common::args::<T>(&t, r);
+        let slots = if name == "standard_step_profile" {
+            7
+        } else {
+            args.len()
+        };
+        for slot in 0..slots {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = args.clone();
+                a[slot] = T::from_f64(bad);
+                let result = call(name, &r[t.col("variant")], &a).unwrap();
+                assert!(
+                    matches!(result, Err(Error::InvalidInput { .. })),
+                    "{name} slot {slot}: {result:?}"
+                );
+            }
+        }
+    }
 }
