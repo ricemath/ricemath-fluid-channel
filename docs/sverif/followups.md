@@ -8,7 +8,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the 13 module functions, when a Rust consumer imports them at the crate root, then tests/sverif.rs::later_functions_are_reexported compiles and passes without ignore.
 2. Given existing clients, when the gate runs, then all existing function, binding and no_std tests still pass.
-
 KEY_TAIL: SVERIF-FIX-2-DOC-CONTRACTS
 TITLE: State the number-type policy and reconcile the release scope
 SIZE: m
@@ -20,7 +19,6 @@ CRITERIA:
 1. Given every public item, when tests/fn_docs.rs checks the required documentation, then units, range, citation status and number-type policy are explicit.
 2. Given the implemented spec inventory, when tests/fn_docs.rs checks scope statements, then the documented function count and included surfaces agree with the inventory.
 3. Given examples, when cargo test --doc runs, then every added example passes.
-
 KEY_TAIL: SVERIF-FIX-3-VERIFICATION-GAPS
 TITLE: Complete the skipped verification evidence
 SIZE: m
