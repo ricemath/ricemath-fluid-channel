@@ -183,14 +183,14 @@ func benchmark(b *testing.B, name string, run func([]reflect.Value) func() (floa
 
 func benchCulvert(b *testing.B, f func(fc.Culvert[float64], float64, float64, float64) (float64, error)) {
 	benchmark(b, "culvert_full_flow_loss", func(a []reflect.Value) func() (float64, error) {
-		c, q, k, g := a[0].Interface().(fc.Culvert[float64]), a[1].Float(), a[2].Float(), a[3].Float()
+		c, q, k, g := mustCulvert(a[0]), a[1].Float(), a[2].Float(), a[3].Float()
 		return func() (float64, error) { return f(c, q, k, g) }
 	}, f)
 }
 
 func benchManning(b *testing.B, f func(fc.Section[float64], float64, float64, float64, float64) (float64, error)) {
 	benchmark(b, "manning_discharge", func(a []reflect.Value) func() (float64, error) {
-		s, y, n, slope, k := a[0].Interface().(fc.Section[float64]), a[1].Float(), a[2].Float(), a[3].Float(), a[4].Float()
+		s, y, n, slope, k := mustSection(a[0]), a[1].Float(), a[2].Float(), a[3].Float(), a[4].Float()
 		return func() (float64, error) { return f(s, y, n, slope, k) }
 	}, f)
 }
@@ -199,3 +199,15 @@ func BenchmarkCulvertFullFlowLossGo(b *testing.B)  { benchCulvert(b, fc.CulvertF
 func BenchmarkCulvertFullFlowLossCgo(b *testing.B) { benchCulvert(b, CulvertFullFlowLoss) }
 func BenchmarkManningDischargeGo(b *testing.B)     { benchManning(b, fc.ManningDischarge[float64]) }
 func BenchmarkManningDischargeCgo(b *testing.B)    { benchManning(b, ManningDischarge) }
+
+func mustCulvert(v reflect.Value) fc.Culvert[float64] {
+ c, ok := v.Interface().(fc.Culvert[float64])
+ if !ok { panic("benchmark argument is not a culvert") }
+ return c
+}
+
+func mustSection(v reflect.Value) fc.Section[float64] {
+ s, ok := v.Interface().(fc.Section[float64])
+ if !ok { panic("benchmark argument is not a section") }
+ return s
+}
