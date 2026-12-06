@@ -1,0 +1,26 @@
+name: discharge_at_froude
+module: critical
+status: proposed
+row: PROPOSED-DISCHARGE-AT-FROUDE
+functions: [discharge_at_froude]
+signatures: |
+  pub fn discharge_at_froude<T: Float>(section: Section<T>, depth: T, froude: T, g: T) -> Result<T, Error>
+summary: "Discharge from a target Froude number at a known section and depth"
+fixture: ../data/discharge_at_froude.tsv discharge_at_froude
+formula: "Q = Fr A sqrt(g A / top_width); use scaled products and existing stable geometry, without squaring Q."
+range_note: "Section and positive depth follow section.yaml; validate section, depth, froude, g in order. Fr finite nonnegative and g finite positive. Zero top width (full circle) gives NoValue even at Fr zero; otherwise Fr zero gives zero. Invalid scalars give named InvalidInput; unrepresentable result gives NoValue."
+citations:
+  - source: "Algebra from repository spec/critical.yaml and spec/section.yaml; MIT OR Apache-2.0; no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated inputs for four sections and both types, when replay runs, then 100-digit target-Fr discharge matches C8 bounds; include full circle, near-full circle, shallow flow, zero Fr and invalid arguments."
+    test: tests/discharge_at_froude.rs
+  - route: X
+    what: "Given the same target-type inputs, when numpy uses independent polygon/strip geometry and the rearranged definition, then generated Q agrees without calling Rust."
+    test: tests/discharge_at_froude.rs
+  - route: P
+    what: "Given positive top width, when froude_number evaluates the returned Q, then target Fr is recovered; Q is linear in Fr and Fr=1 recovers the prescribed depth through critical_depth."
+    test: tests/discharge_at_froude.rs
+types: [f32, f64]
