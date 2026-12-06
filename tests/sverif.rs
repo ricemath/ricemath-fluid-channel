@@ -52,9 +52,9 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
     calls!(w, []; [0, 1, 2, 3, 4]; trapezoidal_weir_discharge, trapezoidal_weir_head);
     calls!(u, [b()]; [0, 4, 5]; culvert_full_flow_loss, culvert_full_flow_discharge);
     calls!(u, [b()]; [0, 4, 5, 6, 7]; culvert_outlet_control_headwater, culvert_outlet_control_discharge);
-    let depths = [a[5], a[6]];
     Some(match name {
         "direct_step_length" => {
+            let depths = [a[5], a[6]];
             g::direct_step_length(s(), a[0], a[1], a[2], a[3], a[4], depths, common::steps(v))
         }
         "profile_class" => g::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
