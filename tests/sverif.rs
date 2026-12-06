@@ -9,13 +9,10 @@ mod common;
 use std::fs;
 
 use common::{eps, num, opt, within};
+use ricemath_fluid_channel::{Barrel, Culvert, Error, Float};
 use ricemath_fluid_channel::{
-    Barrel, Culvert, Error, Float, alternate_depth, broad_crested_weir_discharge, centroid_depth,
-    chezy_discharge, chezy_normal_depth, critical_depth, critical_slope, culvert_full_flow_loss,
-    culvert_outlet_control_headwater, direct_step_length, flow_area, friction_slope, froude_number,
-    gvf_slope, hydraulic_radius, jump_head_loss, manning_discharge, normal_depth,
-    rectangular_weir_discharge, rectangular_weir_head, sequent_depth, specific_energy,
-    specific_force, standard_step_depth, top_width, v_notch_weir_discharge, wetted_perimeter,
+    critical as c, culvert as u, energy as e, gvf as g, jump as j, normal as n, section as z,
+    step as t, uniform as f, weir as w,
 };
 
 fn barrel<T: Float>(v: &str) -> Barrel<T> {
@@ -42,26 +39,26 @@ fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
 fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
     let s = || common::section::<T>(v.split('@').next().unwrap_or(v));
     Some(match name {
-        "flow_area" => flow_area(s(), a[0]),
-        "wetted_perimeter" => wetted_perimeter(s(), a[0]),
-        "top_width" => top_width(s(), a[0]),
-        "hydraulic_radius" => hydraulic_radius(s(), a[0]),
-        "centroid_depth" => centroid_depth(s(), a[0]),
-        "froude_number" => froude_number(s(), a[0], a[1], a[2]),
-        "critical_depth" => critical_depth(s(), a[0], a[1]),
-        "manning_discharge" => manning_discharge(s(), a[0], a[1], a[2], a[3]),
-        "chezy_discharge" => chezy_discharge(s(), a[0], a[1], a[2]),
-        "critical_slope" => critical_slope(s(), a[0], a[1], a[2], a[3]),
-        "normal_depth" => normal_depth(s(), a[0], a[1], a[2], a[3]),
-        "chezy_normal_depth" => chezy_normal_depth(s(), a[0], a[1], a[2]),
-        "specific_energy" => specific_energy(s(), a[0], a[1], a[2]),
-        "alternate_depth" => alternate_depth(s(), a[0], a[1], a[2]),
-        "specific_force" => specific_force(s(), a[0], a[1], a[2]),
-        "sequent_depth" => sequent_depth(s(), a[0], a[1], a[2]),
-        "jump_head_loss" => jump_head_loss(s(), a[0], a[1], a[2]),
-        "friction_slope" => friction_slope(s(), a[0], a[1], a[2], a[3]),
-        "gvf_slope" => gvf_slope(s(), a[0], a[1], a[2], a[3], a[4], a[5]),
-        "direct_step_length" => direct_step_length(
+        "flow_area" => z::flow_area(s(), a[0]),
+        "wetted_perimeter" => z::wetted_perimeter(s(), a[0]),
+        "top_width" => z::top_width(s(), a[0]),
+        "hydraulic_radius" => z::hydraulic_radius(s(), a[0]),
+        "centroid_depth" => z::centroid_depth(s(), a[0]),
+        "froude_number" => c::froude_number(s(), a[0], a[1], a[2]),
+        "critical_depth" => c::critical_depth(s(), a[0], a[1]),
+        "manning_discharge" => f::manning_discharge(s(), a[0], a[1], a[2], a[3]),
+        "chezy_discharge" => f::chezy_discharge(s(), a[0], a[1], a[2]),
+        "critical_slope" => f::critical_slope(s(), a[0], a[1], a[2], a[3]),
+        "normal_depth" => n::normal_depth(s(), a[0], a[1], a[2], a[3]),
+        "chezy_normal_depth" => n::chezy_normal_depth(s(), a[0], a[1], a[2]),
+        "specific_energy" => e::specific_energy(s(), a[0], a[1], a[2]),
+        "alternate_depth" => e::alternate_depth(s(), a[0], a[1], a[2]),
+        "specific_force" => j::specific_force(s(), a[0], a[1], a[2]),
+        "sequent_depth" => j::sequent_depth(s(), a[0], a[1], a[2]),
+        "jump_head_loss" => j::jump_head_loss(s(), a[0], a[1], a[2]),
+        "friction_slope" => g::friction_slope(s(), a[0], a[1], a[2], a[3]),
+        "gvf_slope" => g::gvf_slope(s(), a[0], a[1], a[2], a[3], a[4], a[5]),
+        "direct_step_length" => g::direct_step_length(
             s(),
             a[0],
             a[1],
@@ -71,14 +68,16 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
             [a[5], a[6]],
             common::steps(v),
         ),
-        "standard_step_depth" => standard_step_depth(s(), a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
-        "rectangular_weir_discharge" => rectangular_weir_discharge(a[0], a[1], a[2], a[3]),
-        "v_notch_weir_discharge" => v_notch_weir_discharge(a[0], a[1], a[2], a[3]),
-        "broad_crested_weir_discharge" => broad_crested_weir_discharge(a[0], a[1], a[2], a[3]),
-        "rectangular_weir_head" => rectangular_weir_head(a[0], a[1], a[2], a[3]),
-        "culvert_full_flow_loss" => culvert_full_flow_loss(culvert(v, a), a[0], a[4], a[5]),
+        "standard_step_depth" => {
+            t::standard_step_depth(s(), a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+        }
+        "rectangular_weir_discharge" => w::rectangular_weir_discharge(a[0], a[1], a[2], a[3]),
+        "v_notch_weir_discharge" => w::v_notch_weir_discharge(a[0], a[1], a[2], a[3]),
+        "broad_crested_weir_discharge" => w::broad_crested_weir_discharge(a[0], a[1], a[2], a[3]),
+        "rectangular_weir_head" => w::rectangular_weir_head(a[0], a[1], a[2], a[3]),
+        "culvert_full_flow_loss" => u::culvert_full_flow_loss(culvert(v, a), a[0], a[4], a[5]),
         "culvert_outlet_control_headwater" => {
-            culvert_outlet_control_headwater(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
+            u::culvert_outlet_control_headwater(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
         }
         _ => return later(name, v, a),
     })
@@ -87,57 +86,25 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
 fn later<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
     let s = || common::section::<T>(v);
     Some(match name {
-        "minimum_specific_energy" => {
-            ricemath_fluid_channel::energy::minimum_specific_energy(s(), a[0], a[1])
-        }
-        "energy_discharge" => {
-            ricemath_fluid_channel::energy::energy_discharge(s(), a[0], a[1], a[2])
-        }
-        "max_discharge_at_energy" => {
-            ricemath_fluid_channel::energy::max_discharge_at_energy(s(), a[0], a[1])
-        }
-        "manning_roughness" => {
-            ricemath_fluid_channel::uniform::manning_roughness(s(), a[0], a[1], a[2], a[3])
-        }
-        "chezy_coefficient" => {
-            ricemath_fluid_channel::uniform::chezy_coefficient(s(), a[0], a[1], a[2])
-        }
-        "mean_boundary_shear_stress" => {
-            ricemath_fluid_channel::uniform::mean_boundary_shear_stress(s(), a[0], a[1], a[2], a[3])
-        }
+        "minimum_specific_energy" => e::minimum_specific_energy(s(), a[0], a[1]),
+        "energy_discharge" => e::energy_discharge(s(), a[0], a[1], a[2]),
+        "max_discharge_at_energy" => e::max_discharge_at_energy(s(), a[0], a[1]),
+        "manning_roughness" => f::manning_roughness(s(), a[0], a[1], a[2], a[3]),
+        "chezy_coefficient" => f::chezy_coefficient(s(), a[0], a[1], a[2]),
+        "mean_boundary_shear_stress" => f::mean_boundary_shear_stress(s(), a[0], a[1], a[2], a[3]),
         "culvert_full_flow_discharge" => {
-            ricemath_fluid_channel::culvert::culvert_full_flow_discharge(
-                culvert(v, a),
-                a[0],
-                a[4],
-                a[5],
-            )
+            u::culvert_full_flow_discharge(culvert(v, a), a[0], a[4], a[5])
         }
         "culvert_outlet_control_discharge" => {
-            ricemath_fluid_channel::culvert::culvert_outlet_control_discharge(
-                culvert(v, a),
-                a[0],
-                a[4],
-                a[5],
-                a[6],
-                a[7],
-            )
+            u::culvert_outlet_control_discharge(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
         }
-        "trapezoidal_weir_discharge" => {
-            ricemath_fluid_channel::weir::trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4])
-        }
-        "trapezoidal_weir_head" => {
-            ricemath_fluid_channel::weir::trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4])
-        }
-        "v_notch_weir_head" => {
-            ricemath_fluid_channel::weir::v_notch_weir_head(a[0], a[1], a[2], a[3])
-        }
-        "profile_class" => {
-            ricemath_fluid_channel::gvf::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
-                .map(|p| T::from_f64(f64::from(p as u8 + 1)))
-        }
+        "trapezoidal_weir_discharge" => w::trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4]),
+        "trapezoidal_weir_head" => w::trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4]),
+        "v_notch_weir_head" => w::v_notch_weir_head(a[0], a[1], a[2], a[3]),
+        "profile_class" => g::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
+            .map(|p| T::from_f64(f64::from(p as u8 + 1))),
         "standard_step_profile" => {
-            let reach = ricemath_fluid_channel::step::Reach {
+            let reach = t::Reach {
                 discharge: a[0],
                 n: a[1],
                 slope: a[2],
@@ -151,8 +118,7 @@ fn later<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
                 i = i + T::ONE;
             }
             let mut ys = vec![T::ZERO; xs.len()];
-            ricemath_fluid_channel::step::standard_step_profile(s(), reach, a[5], &xs, &mut ys)
-                .map(|()| *ys.last().unwrap())
+            t::standard_step_profile(s(), reach, a[5], &xs, &mut ys).map(|()| *ys.last().unwrap())
         }
         _ => return None,
     })
