@@ -55,4 +55,5 @@ to limit build storage; production arithmetic and test assertions are unchanged.
 
 The complete gate reached Go Staticcheck after passing Rust, C, WebAssembly,
 and Python checks, then stopped on a read-only shared Staticcheck cache. A retry
-uses writable caches under `target/`; the final result is recorded in the worker notes.
+used writable caches under `target/` but was interrupted at the session limit;
+`GATE GREEN` was not obtained.
