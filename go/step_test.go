@@ -16,7 +16,7 @@ func propertyStep(s Section[float64], depth, dx float64) float64 {
 	return must(StandardStepDepth(s, 1, 0.013, 1e-3, 1, 9.80665, depth, dx))
 }
 
-func propertyEnergyFriction(s Section[float64], depth float64) (float64, float64) {
+func propertyEnergyFriction(s Section[float64], depth float64) (energy, friction float64) {
 	a := must(FlowArea(s, depth))
 	r := must(HydraulicRadius(s, depth))
 	v := 1 / a
