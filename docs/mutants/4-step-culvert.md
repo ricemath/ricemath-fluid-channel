@@ -1,15 +1,15 @@
 Previously not caught: 8; killed by this row: 2; equivalent: 6.
 
 The exact radius-eight square-barrel case in
-`tests/mutants_4_step_culvert.rs::nonunit_hydraulic_radius_has_exact_loss_and_discharge`
+`tests/mutants_4_step_culvert.rs::nonunit_manning_factor_has_exact_loss_and_discharge`
 checks loss and inverse discharge independently in f32 and f64.
-Its head is the exact sum of exit head 1/2 and friction head 1/16.
-Replacing the last multiplication in the fourth power by division changes that
-friction head to 1/4, which both assertions distinguish.
+Its head is the exact sum of exit head 1/2 and friction head 1/64, using a Manning unit factor of two.
+Replacing `k * k` by `k / k` changes that
+friction head to 1/16, which both assertions distinguish.
 
 | Location | Mutation | Classification and checkable code fact |
 | --- | --- | --- |
-| `src/culvert.rs:189:72` (`full_loss`) | `*` to `/` | Killed: the exact loss assertion distinguishes `c^4 = 16` from `c^2 = 4`. |
+| `src/culvert.rs:189:72` (`full_loss`) | `*` to `/` | Killed: the exact loss assertion distinguishes `k * k = 4` from `k / k = 1`. |
 | `src/culvert.rs:291:72` (`full_discharge`) | `*` to `/` | Killed: discharge at the independently specified exact head must be 1024. |
 | `src/energy.rs:299:19` (`max_discharge_at_energy`) | `>` to `>=` | Equivalent: equality returns `lo` either directly or through the solver's endpoint check, and the extra open-section geometry evaluation at positive finite `energy` cannot return an error. |
 | `src/solve.rs:107:33` (`solve_monotone`) | `<` to `<=` | Equivalent: `f_lo == target` already returned, and subtraction of unequal f32/f64 values cannot produce a zero residual. |

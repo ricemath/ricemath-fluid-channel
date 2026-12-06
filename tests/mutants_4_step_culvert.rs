@@ -6,7 +6,7 @@ use ricemath_fluid_channel::{Barrel, Culvert, Error, Float, Section, standard_st
 
 fn full_barrel<T: Float>() {
     // A square of side 32 has A = 1024, P = 128, R = 8 and cbrt(R) = 2.
-    // With unit n, L, k, g and V, friction head is 1/16 and exit head is 1/2.
+    // With unit n, L, g and V and k = 2, friction head is 1/64 and exit head is 1/2.
     let c = Culvert {
         barrel: Barrel::Box {
             span: T::from_f64(32.0),
@@ -17,18 +17,18 @@ fn full_barrel<T: Float>() {
         entrance_loss: T::ZERO,
     };
     assert_eq!(
-        culvert_full_flow_loss(c, T::from_f64(1024.0), T::ONE, T::ONE),
-        Ok(T::from_f64(0.5625))
+        culvert_full_flow_loss(c, T::from_f64(1024.0), T::TWO, T::ONE),
+        Ok(T::from_f64(0.515625))
     );
     // Independent exact head, rather than a round trip through the forward function.
     assert_eq!(
-        culvert_full_flow_discharge(c, T::from_f64(0.5625), T::ONE, T::ONE),
+        culvert_full_flow_discharge(c, T::from_f64(0.515625), T::TWO, T::ONE),
         Ok(T::from_f64(1024.0))
     );
 }
 
 #[test]
-fn nonunit_hydraulic_radius_has_exact_loss_and_discharge() {
+fn nonunit_manning_factor_has_exact_loss_and_discharge() {
     full_barrel::<f32>();
     full_barrel::<f64>();
 }
