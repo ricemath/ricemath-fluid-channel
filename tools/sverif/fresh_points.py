@@ -164,7 +164,7 @@ def extra_rows() -> list[str]:
             a[0] = f32(a[0] * 1.03125 + 0.000123)
             try:
                 o, scale, x = extra_reference(module, group, name, v, a)
-            except (ArithmeticError, ValueError):
+            except (ArithmeticError, ValueError, TypeError):
                 continue
             counts[name] = counts.get(name, 0) + 1
             cols = [name, v, *map(repr, a), *["-"] * (8 - len(a))]
