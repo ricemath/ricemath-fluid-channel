@@ -20,7 +20,7 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D1.12 | yes | Source declarations in src/section.rs, error.rs, float.rs and Cargo.toml; gate checks clippy, no_std and dependencies. |
 | D1.13 | yes | Source declarations in src/section.rs, error.rs, float.rs and Cargo.toml; gate checks clippy, no_std and dependencies. |
 | D1.14 | yes | Source declarations in src/section.rs, error.rs, float.rs and Cargo.toml; gate checks clippy, no_std and dependencies. |
-| D1.15 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D1.15 | yes | tests/normal.rs::circle_ratios_are_the_peak passes for both exported constants; peak depth and adjacent values are compared. |
 | D1.16 | yes | src/lib.rs VERSION uses CARGO_PKG_VERSION; gate version and binding example tests pass. |
 | D1.17 | no | F1: 13 later functions absent from crate-root re-exports; ignored regression fails. |
 | D1.18 | yes | Stub/panic scan of src/, capi/src/ and wasm/src/: no todo!, unimplemented! or panic! calls. |
@@ -76,7 +76,7 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D3.22 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D3.23 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D3.24 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
-| D3.25 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D3.25 | yes | src/error.rs derives Clone/Debug/PartialEq/Eq, uses the default Error::source, and error::tests::errors_display passes all four display variants. |
 | D3.26 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D4.1 | SKIPPED | F3: Requested 1000 sorted depths per section not run. |
 | D4.2 | yes | tests/section.rs::trapezoid_is_rectangle_plus_triangle and circle_halves_are_complements pass. |
@@ -110,7 +110,7 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D5.7 | yes | Textual inventory of Go, cgo, wasm, ctypes and C: zero missing F40 names; open rows were not queried. This proves presence only; numerical replay is separate. |
 | D5.8 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D5.9 | yes | Textual inventory of Go, cgo, wasm, ctypes and C: zero missing F40 names; open rows were not queried. This proves presence only; numerical replay is separate. |
-| D5.10 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D5.10 | yes | Gate: wasm replay 5410 fixture rows with equal bits; Python 107 tests pass; Go/cgo race tests and C workspace replay pass. Later replay coverage beyond original fixtures remains in F3. |
 | D5.11 | SKIPPED | F3: No 100-point-per-function cross-binding fresh replay harness exists in this row. |
 | D5.12 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D5.13 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
@@ -119,11 +119,11 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D6.1 | no | F2: standard_step_profile doc lacks per-item units, citation and f32 rule. |
 | D6.2 | no | F2: standard_step_profile doc has no caller-type/round-once statement. |
 | D6.3 | no | F2: 42 function/module doctests pass; VERSION and Float items do not each have an example. |
-| D6.4 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D6.4 | yes | All spec citation records retain read: none and locator: missing; no unread locator is asserted. |
 | D6.5 | yes | All 16 specs contain the 13 required top-level fields (standard-library scan). |
 | D6.6 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D6.7 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
-| D6.8 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D6.8 | yes | src/lib.rs crate docs specify consistent units, g and k, SI 1 and US 1.486; section/weir docs state dimensionless side slope and radians. |
 | D6.9 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D6.10 | yes | PROVENANCE.md read: mpmath/numpy/scipy and unread books recorded; source denylist remains excluded. |
 | D6.11 | yes | Gate compares generated validation-report.json and checks docs/examples; README and CHANGELOG exist. |
@@ -134,7 +134,7 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D7.2 | yes | Both original fixture headers name Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1, generator 1.0, date and 100-digit precision; these match PROVENANCE.md. |
 | D7.3 | yes | Standard-library row count: 2342 rows per original fixture; check_specs reports 40 functions including later specs. |
 | D7.4 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
-| D7.5 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
+| D7.5 | yes | Oracle Python source scan found no Rust/ctypes/subprocess/cargo invocation; generator imports repository formulas and scientific packages only. |
 | D7.6 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D7.7 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D7.8 | yes | Gate tests/replay_guard.rs: 10 passed, including deliberately wrong forms rejected by shared helpers. |
