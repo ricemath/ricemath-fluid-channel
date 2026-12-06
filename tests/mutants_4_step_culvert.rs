@@ -52,7 +52,10 @@ fn zero_distances<T: Float>() {
             let mut depths = [T::from_f64(7.0); 2];
             assert!(matches!(
                 standard_step_profile(s, reach, T::ONE, &stations, &mut depths),
-                Err(Error::InvalidInput { name: "stations", .. })
+                Err(Error::InvalidInput {
+                    name: "stations",
+                    ..
+                })
             ));
             assert_eq!(depths, [T::from_f64(7.0); 2]);
         }
