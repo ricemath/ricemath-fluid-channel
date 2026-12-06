@@ -1,4 +1,4 @@
-Previously not caught: 26; killed by this row: pending final replay; equivalent: 11 confirmed.
+Previously not caught: 26; killed by this row: 15; equivalent: 11.
 
 Tests are in `tests/mutants_3_gvf_critical.rs` and the test module of
 `src/normal.rs`. No production code, fixtures, dependencies, or specifications change.
@@ -18,7 +18,7 @@ and independent Simpson quadrature of horizontal circular strips.
 | `src/gvf.rs:360:18` | `>` to `>=` | Equivalent: the preceding `depth == yc` check rejects the only changed comparison case. |
 | `src/gvf.rs:362:25` | `>` to `>=` | Equivalent: the preceding `depth == yn` check rejects the only changed comparison case. |
 | `src/gvf.rs:367:21` | `>` to `>=` | Equivalent: the preceding `depth == yc` check rejects the only changed comparison case. |
-| `src/jump.rs:154:18` | `>` to `>=` | Replay pending: `critical_triangular_jump_does_not_probe_an_overflowing_lower_depth` distinguishes an overflowing lower probe at exact critical flow. |
+| `src/jump.rs:154:18` | `>` to `>=` | Killed: `critical_triangular_jump_does_not_probe_an_overflowing_lower_depth` distinguishes an overflowing lower probe at exact critical flow. |
 | `src/jump.rs:157:29` | `<` to `<=` | Killed: `circular_jump_can_end_exactly_at_the_crown` requires the full-diameter endpoint to remain admissible. |
 | `src/jump.rs:157:29` | `<` to `==` | Killed: `circular_jump_rejects_a_partner_above_the_crown` checks the specific error reason for an out-of-range partner. |
 | `src/jump.rs:164:38` | `*` to `+` | Killed: `roots_keep_correctly_rounded_oracle_bits` distinguishes the changed refinement bracket. |
@@ -27,12 +27,12 @@ and independent Simpson quadrature of horizontal circular strips.
 | `src/normal.rs:86:26` | `<` to `<=` | Killed: `mutation_unit_target_uses_the_lower_bracket` observes the half-depth evaluation at an exact unit target. |
 | `src/section.rs:94:5` | delete `-` | Killed: `high_order_circle_coefficients_keep_their_negative_signs` observes the public coefficient's negative sign. |
 | `src/section.rs:112:5` | delete `-` | Killed: the same sign test observes the second public coefficient's negative sign. |
-| `src/section.rs:148:25` | `<` to `<=` | Replay pending: `circle_series_boundary_matches_independent_strip_quadrature` checks the rounded area at the exact half-angle switch. |
-| `src/weir.rs:285:57` | `*` to `+` | Replay pending: `weir_oracle_bits_are_preserved_under_power_of_two_scaling` checks a scaled oracle root. |
+| `src/section.rs:148:25` | `<` to `<=` | Killed: `circle_series_boundary_matches_independent_strip_quadrature` checks the rounded area at the exact half-angle switch. |
+| `src/weir.rs:285:57` | `*` to `+` | Killed: `weir_oracle_bits_are_preserved_under_power_of_two_scaling` checks a scaled oracle root. |
 | `src/weir.rs:285:86` | `*` to `+` | Killed: `roots_keep_correctly_rounded_oracle_bits` distinguishes the changed upper bound. |
-| `src/weir.rs:285:86` | `*` to `/` | Replay pending: `rectangular_limit_brackets_nearby_discharges` exercises the outward rounding of the rectangular upper bound. |
-| `src/weir.rs:288:12` | `*` to `+` | Replay pending: the scaled oracle test distinguishes an absolute offset in the lower bracket. |
-| `src/weir.rs:288:12` | `*` to `/` | Replay pending: downward bracket growth can restore the original half-to-full upper-bound bracket. |
+| `src/weir.rs:285:86` | `*` to `/` | Final replay pending: `large_rectangular_limit_does_not_probe_twice_the_upper_bound` rejects an overflowing inflated upper bound. |
+| `src/weir.rs:288:12` | `*` to `+` | Killed: the scaled oracle test distinguishes an absolute offset in the lower bracket. |
+| `src/weir.rs:288:12` | `*` to `/` | Final replay pending: the large-head test distinguishes an overflowing initial probe before downward growth can restore the bracket. |
 
 The critical-depth equivalences also appear in the preceding mutation report;
 extra pure internal evaluations have no public callback or evaluation counter.
