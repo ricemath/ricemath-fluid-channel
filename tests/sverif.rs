@@ -6,11 +6,9 @@ use ricemath_fluid_channel::{
     critical as c, culvert as u, energy as e, gvf as g, jump as j, normal as n, section as z,
     step as t, uniform as f, weir as w,
 };
-use std::fs;
 fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
-    let mut parts = v.split('/');
-    let kind = parts.next().unwrap_or("");
-    let d: Vec<T> = parts.map(|p| T::from_f64(num(p))).collect();
+    let (kind, dims) = v.split_once('/').unwrap();
+    let d: Vec<T> = dims.split('/').map(|p| T::from_f64(num(p))).collect();
     let barrel = match (kind, d.as_slice()) {
         ("circ", &[diameter]) => Barrel::Circular { diameter },
         ("box", &[span, rise]) => Barrel::Box { span, rise },
@@ -68,12 +66,10 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
                 k,
                 g,
             };
-            let mut xs = Vec::new();
-            let mut i = T::ONE;
-            while i <= a[7] {
-                xs.push(a[6] * i);
-                i = i + T::ONE;
-            }
+            let xs: Vec<_> = std::iter::successors(Some(T::ONE), |i| Some(*i + T::ONE))
+                .take_while(|i| *i <= a[7])
+                .map(|i| a[6] * i)
+                .collect();
             let mut ys = vec![T::ZERO; xs.len()];
             t::standard_step_profile(s(), reach, a[5], &xs, &mut ys).map(|()| *ys.last().unwrap())
         }
@@ -112,7 +108,7 @@ fn fresh_points_f32() {
 }
 #[test]
 fn generated_header_and_freshness() {
-    let text = fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     for file in ["values.tsv", "values_f32.tsv"] {
@@ -144,8 +140,7 @@ fn check_nonfinite<T: Float>() {
     for r in &t.rows {
         let name = &r[t.col("function")];
         let args = common::args::<T>(&t, r);
-        let slots = args.len() - usize::from(name == "standard_step_profile");
-        for slot in 0..slots {
+        for slot in 0..args.len() - usize::from(name == "standard_step_profile") {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a = args.clone();
                 a[slot] = T::from_f64(bad);
