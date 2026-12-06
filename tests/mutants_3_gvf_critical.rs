@@ -150,3 +150,15 @@ fn circle_switch_probe() {
         }
     }
 }
+
+#[test]
+fn critical_triangular_jump_does_not_probe_an_overflowing_lower_depth() {
+    // Q=2^511, g=2^1023, z=1 give yc=1 exactly; halving y overflows Q²/A.
+    let section = Section::Triangular {
+        side_slope: 1.0_f64,
+    };
+    assert_eq!(
+        sequent_depth(section, 1.0, 2.0_f64.powi(511), 2.0_f64.powi(1023)),
+        Ok(1.0)
+    );
+}
