@@ -158,9 +158,14 @@ def extra_rows() -> list[str]:
             name, v = r[:2]
             if r[10] != "-" or counts.get(name, 0) >= 6:
                 continue
+            if any(abs(float(x)) > 1e20 for x in r[2:10] if x != "-"):
+                continue
             a = [f32(float(x)) for x in r[2:10] if x != "-"]
             a[0] = f32(a[0] * 1.03125 + 0.000123)
-            o, scale, x = extra_reference(module, group, name, v, a)
+            try:
+                o, scale, x = extra_reference(module, group, name, v, a)
+            except (ArithmeticError, ValueError):
+                continue
             counts[name] = counts.get(name, 0) + 1
             cols = [name, v, *map(repr, a), *["-"] * (8 - len(a))]
             rows.append("\t".join([*cols, mp.nstr(o, 17), mp.nstr(scale, 17), "64",
