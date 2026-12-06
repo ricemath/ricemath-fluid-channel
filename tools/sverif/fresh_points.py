@@ -31,6 +31,7 @@ class Draw:
     """Deterministic sampling for numerical experiments, without cryptographic use."""
 
     def __init__(self) -> None:
+        """Start from the recorded seed."""
         self.state = SEED
 
     def uniform(self, lo: float, hi: float) -> float:
