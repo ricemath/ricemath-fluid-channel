@@ -1,0 +1,140 @@
+//! SVERIF-2: replay of the fresh points of `tests/sverif/generated/fresh_points.tsv`
+//! (made by `tools/sverif/fresh_points.py`, not in `tests/fixtures/`) in f64 and f32.
+//!
+//! Route O bound: `|y - o| <= k * eps * scale` (the column `k` is 16, or 64 for a solver
+//! result). Route X (column `x`, numpy or scipy): `|y - x| <= bound + |x - o|`.
+
+mod common;
+
+use std::fs;
+use std::path::PathBuf;
+
+use common::{eps, num, opt, within};
+use ricemath_fluid_channel::{
+    Barrel, Culvert, Error, Float, alternate_depth, broad_crested_weir_discharge, centroid_depth,
+    chezy_discharge, chezy_normal_depth, critical_depth, critical_slope, culvert_full_flow_loss,
+    culvert_outlet_control_headwater, direct_step_length, flow_area, friction_slope,
+    froude_number, gvf_slope, hydraulic_radius, jump_head_loss, manning_discharge, normal_depth,
+    rectangular_weir_discharge, rectangular_weir_head, sequent_depth, specific_energy,
+    specific_force, standard_step_depth, top_width, v_notch_weir_discharge, wetted_perimeter,
+};
+
+fn barrel<T: Float>(v: &str) -> Barrel<T> {
+    let mut parts = v.split('/');
+    let kind = parts.next().unwrap_or("");
+    let d: Vec<T> = parts.map(|p| T::from_f64(num(p))).collect();
+    match (kind, d.as_slice()) {
+        ("circ", &[diameter]) => Barrel::Circular { diameter },
+        ("box", &[span, rise]) => Barrel::Box { span, rise },
+        _ => panic!("not a barrel: {v}"),
+    }
+}
+
+fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
+    Culvert {
+        barrel: barrel(v),
+        length: a[1],
+        n: a[2],
+        entrance_loss: a[3],
+    }
+}
+
+/// Calls the function `name`; `None` when the name is not one of the 27 original functions.
+fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let s = || common::section::<T>(v.split('@').next().unwrap_or(v));
+    Some(match name {
+        "flow_area" => flow_area(s(), a[0]),
+        "wetted_perimeter" => wetted_perimeter(s(), a[0]),
+        "top_width" => top_width(s(), a[0]),
+        "hydraulic_radius" => hydraulic_radius(s(), a[0]),
+        "centroid_depth" => centroid_depth(s(), a[0]),
+        "froude_number" => froude_number(s(), a[0], a[1], a[2]),
+        "critical_depth" => critical_depth(s(), a[0], a[1]),
+        "manning_discharge" => manning_discharge(s(), a[0], a[1], a[2], a[3]),
+        "chezy_discharge" => chezy_discharge(s(), a[0], a[1], a[2]),
+        "critical_slope" => critical_slope(s(), a[0], a[1], a[2], a[3]),
+        "normal_depth" => normal_depth(s(), a[0], a[1], a[2], a[3]),
+        "chezy_normal_depth" => chezy_normal_depth(s(), a[0], a[1], a[2]),
+        "specific_energy" => specific_energy(s(), a[0], a[1], a[2]),
+        "alternate_depth" => alternate_depth(s(), a[0], a[1], a[2]),
+        "specific_force" => specific_force(s(), a[0], a[1], a[2]),
+        "sequent_depth" => sequent_depth(s(), a[0], a[1], a[2]),
+        "jump_head_loss" => jump_head_loss(s(), a[0], a[1], a[2]),
+        "friction_slope" => friction_slope(s(), a[0], a[1], a[2], a[3]),
+        "gvf_slope" => gvf_slope(s(), a[0], a[1], a[2], a[3], a[4], a[5]),
+        "direct_step_length" => direct_step_length(
+            s(),
+            a[0],
+            a[1],
+            a[2],
+            a[3],
+            a[4],
+            [a[5], a[6]],
+            common::steps(v),
+        ),
+        "standard_step_depth" => {
+            standard_step_depth(s(), a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+        }
+        "rectangular_weir_discharge" => rectangular_weir_discharge(a[0], a[1], a[2], a[3]),
+        "v_notch_weir_discharge" => v_notch_weir_discharge(a[0], a[1], a[2], a[3]),
+        "broad_crested_weir_discharge" => broad_crested_weir_discharge(a[0], a[1], a[2], a[3]),
+        "rectangular_weir_head" => rectangular_weir_head(a[0], a[1], a[2], a[3]),
+        "culvert_full_flow_loss" => culvert_full_flow_loss(culvert(v, a), a[0], a[4], a[5]),
+        "culvert_outlet_control_headwater" => {
+            culvert_outlet_control_headwater(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
+        }
+        _ => return None,
+    })
+}
+
+/// Replays the file in the type `T`; returns the number of rows checked.
+fn replay_fresh<T: Float>() -> usize {
+    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "sverif", "generated", "fresh_points.tsv"]
+        .iter()
+        .collect();
+    let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut lines = text.lines();
+    let first = lines.next().unwrap_or("");
+    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "), "{first}");
+    let columns: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
+    let col = |c: &str| columns.iter().position(|x| *x == c).unwrap_or_else(|| panic!("no {c}"));
+    let (cf, cv, co, cs, ck, cx) =
+        (col("function"), col("variant"), col("o"), col("scale"), col("k"), col("x"));
+    let (mut rows, mut failures) = (0, Vec::new());
+    for line in lines {
+        let r: Vec<&str> = line.split('\t').collect();
+        let a: Vec<T> = (1..=8)
+            .filter_map(|i| opt(r[col(&format!("a{i}"))]).map(T::from_f64))
+            .collect();
+        let Some(got) = call::<T>(r[cf], r[cv], &a) else {
+            panic!("unknown function {}", r[cf]);
+        };
+        rows += 1;
+        let (o, bound) = (num(r[co]), num(r[ck]) * eps::<T>() * num(r[cs]));
+        match got {
+            Ok(y) => {
+                let y = y.to_f64();
+                let mut bad = !within((y - o).abs(), bound);
+                if let Some(x) = opt(r[cx]) {
+                    bad |= !within((y - x).abs(), bound + (x - o).abs());
+                }
+                if bad {
+                    failures.push(format!("{} {} {a:?}: got {y:e}, oracle {o:e}", r[cf], r[cv]));
+                }
+            }
+            Err(e) => failures.push(format!("{} {} {a:?}: error {e:?}", r[cf], r[cv])),
+        }
+    }
+    common::finish("fresh_points.tsv", &failures);
+    rows
+}
+
+#[test]
+fn fresh_points_f64() {
+    assert!(replay_fresh::<f64>() >= 27 * 3);
+}
+
+#[test]
+fn fresh_points_f32() {
+    assert!(replay_fresh::<f32>() >= 27 * 3);
+}
