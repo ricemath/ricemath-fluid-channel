@@ -168,6 +168,33 @@ mod tests {
     use crate::error::Error;
     use crate::float::Float;
 
+    #[test]
+    fn exact_targets_return_before_residual_sign_tests() {
+        use core::cell::Cell;
+        // Given an identity (or its reflection), endpoints take two evaluations;
+        // when the midpoint is the target, exactly one refinement probe is needed.
+        for reflected in [false, true] {
+            for (target, expected, evaluations) in
+                [(0.0_f64, 0.0_f64, 2), (2.0, 2.0, 2), (1.0, 1.0, 3)]
+            {
+                let calls = Cell::new(0);
+                let got = solve_monotone(
+                    |x| {
+                        calls.set(calls.get() + 1);
+                        Ok(if reflected { 2.0 - x } else { x })
+                    },
+                    0.0,
+                    2.0,
+                    Grow::No,
+                    if reflected { 2.0 - target } else { target },
+                )
+                .unwrap();
+                assert_eq!(got.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), evaluations);
+            }
+        }
+    }
+
     fn close(a: f64, b: f64, rel: f64) -> bool {
         Float::abs(a - b) <= rel * Float::abs(b)
     }
