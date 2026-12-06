@@ -114,12 +114,12 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D5.11 | SKIPPED | F3: No 100-point-per-function cross-binding fresh replay harness exists in this row. |
 | D5.12 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D5.13 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
-| D5.15 | SKIPPED | F3: MATLAB/Perl names cover F40; XLL lacks the later 13 names; extra surfaces are outside this row numerical replay scope. |
+| D5.15 | SKIPPED | F3: MATLAB gate reports seven unbound functions (the two culvert inverses, three energy-curve functions, profile_class, standard_step_profile); XLL textual inventory lacks the later 13. Extra surfaces are outside the five audited binding chains. |
 | D5.14 | yes | Textual inventory of Go, cgo, wasm, ctypes and C: zero missing F40 names; open rows were not queried. This proves presence only; numerical replay is separate. |
 | D6.1 | no | F2: standard_step_profile doc lacks per-item units, citation and f32 rule. |
 | D6.2 | no | F2: standard_step_profile doc has no caller-type/round-once statement. |
 | D6.3 | no | F2: 42 function/module doctests pass; VERSION and Float items do not each have an example. |
-| D6.4 | yes | All spec citation records retain read: none and locator: missing; no unread locator is asserted. |
+| D6.4 | no | F2: 11 original specs record read: none but their route-X citation locator contains a method description instead of missing; other book locators are missing. |
 | D6.5 | yes | All 16 specs contain the 13 required top-level fields (standard-library scan). |
 | D6.6 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D6.7 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
