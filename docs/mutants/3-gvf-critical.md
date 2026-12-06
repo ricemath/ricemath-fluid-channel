@@ -52,3 +52,7 @@ filled shared `/tmp` storage, and later full-suite rebuilds exceeded the availab
 session budget. Its interrupted results are not counted as kills. Subsequent
 runs use temporary storage under `target/`, two workers, and no debug information
 to limit build storage; production arithmetic and test assertions are unchanged.
+
+The complete gate reached Go Staticcheck after passing Rust, C, WebAssembly,
+and Python checks, then stopped on a read-only shared Staticcheck cache. A retry
+uses writable caches under `target/`; the final result is recorded in the worker notes.
