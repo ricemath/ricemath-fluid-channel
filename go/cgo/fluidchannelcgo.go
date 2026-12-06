@@ -57,28 +57,28 @@ func statusError(code C.int32_t, d *C.rm_fluidchannel_error_detail) error {
 	return fmt.Errorf("fluidchannel cgo: %s (status %d, argument %d)", C.GoString(C.rm_fluidchannel_error_kind_name(code)), int32(code), int32(code)/256-1)
 }
 
-func invoke[T fc.Float](op int, p C.bridge_input, a []T) (T, error) {
+func invoke[T fc.Float](op int, p *C.bridge_input, a []T) (T, error) {
 	for i, v := range a {
 		p.a[i] = C.double(v)
 	}
 	_, f32 := any(T(0)).(float32)
-	out := C.dispatch(C.int32_t(op), &p, C.bool(f32))
+	out := C.dispatch(C.int32_t(op), p, C.bool(f32))
 	return T(out.value), statusError(out.code, &out.detail)
 }
 
 func sc[T fc.Float](op int, s fc.Section[T], steps uint32, a ...T) (T, error) {
 	p := C.bridge_input{kind: C.int32_t(s.Kind), steps: C.uint32_t(steps)}
 	p.dimensions = [4]C.double{C.double(s.Width), C.double(s.BottomWidth), C.double(s.SideSlope), C.double(s.Diameter)}
-	return invoke(op, p, a)
+	return invoke(op, &p, a)
 }
 
 func cc[T fc.Float](op int, c fc.Culvert[T], a ...T) (T, error) {
 	p := C.bridge_input{barrel: C.int32_t(c.Barrel.Kind)}
 	p.barrel_dimensions = [6]C.double{C.double(c.Barrel.Diameter), C.double(c.Barrel.Span), C.double(c.Barrel.Rise), C.double(c.Length), C.double(c.N), C.double(c.EntranceLoss)}
-	return invoke(op, p, a)
+	return invoke(op, &p, a)
 }
 
-func wc[T fc.Float](op int, a ...T) (T, error) { return invoke(op, C.bridge_input{}, a) }
+func wc[T fc.Float](op int, a ...T) (T, error) { return invoke(op, &C.bridge_input{}, a) }
 
 // These typed call adapters forward to Rust. Unsuffixed calls use float64; F32 calls use float32.
 var (

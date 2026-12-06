@@ -17,7 +17,7 @@ func inside[T Float](a, b, target T) bool {
 
 func solveNoValue() error { return &NoValueError{"no value of the branch gives the target"} }
 
-func growBracket[T Float](f func(T) (T, error), lo, hi T, mode grow, target T) (T, T, T, T, error) {
+func growBracket[T Float](f func(T) (T, error), lo, hi T, mode grow, target T) (lower, upper, valueLower, valueUpper T, err error) {
 	flo, err := f(lo)
 	if err != nil {
 		return 0, 0, 0, 0, err

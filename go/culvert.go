@@ -38,7 +38,7 @@ func checkCulvert[T Float](c Culvert[T]) error {
 	return cmp.Or(e, checkNonNegative("length", c.Length), checkPositive("n", c.N), checkNonNegative("entrance_loss", c.EntranceLoss))
 }
 
-func barrelGeometry[T Float](b Barrel[T]) (T, T) {
+func barrelGeometry[T Float](b Barrel[T]) (area, perimeter T) {
 	if b.Kind == BarrelBox {
 		return b.Span * b.Rise, (b.Span + b.Rise) * 2
 	}

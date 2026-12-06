@@ -201,13 +201,17 @@ func BenchmarkManningDischargeGo(b *testing.B)     { benchManning(b, fc.ManningD
 func BenchmarkManningDischargeCgo(b *testing.B)    { benchManning(b, ManningDischarge) }
 
 func mustCulvert(v reflect.Value) fc.Culvert[float64] {
- c, ok := v.Interface().(fc.Culvert[float64])
- if !ok { panic("benchmark argument is not a culvert") }
- return c
+	c, ok := v.Interface().(fc.Culvert[float64])
+	if !ok {
+		panic("benchmark argument is not a culvert")
+	}
+	return c
 }
 
 func mustSection(v reflect.Value) fc.Section[float64] {
- s, ok := v.Interface().(fc.Section[float64])
- if !ok { panic("benchmark argument is not a section") }
- return s
+	s, ok := v.Interface().(fc.Section[float64])
+	if !ok {
+		panic("benchmark argument is not a section")
+	}
+	return s
 }
