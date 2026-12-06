@@ -131,7 +131,7 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D6.13 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D6.14 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST. |
-| D7.2 | SKIPPED | F3: Header versions differ from PROVENANCE.md; exact prescribed package versions unavailable locally. |
+| D7.2 | yes | Both original fixture headers name Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1, generator 1.0, date and 100-digit precision; these match PROVENANCE.md. |
 | D7.3 | yes | Standard-library row count: 2342 rows per original fixture; check_specs reports 40 functions including later specs. |
 | D7.4 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
 | D7.5 | SKIPPED | F3: Existing gate tests provide partial evidence; the full per-item, per-edge or source audit specified by this statement was not completed. |
