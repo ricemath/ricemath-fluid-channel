@@ -13,8 +13,8 @@ use common::{eps, num, opt, within};
 use ricemath_fluid_channel::{
     Barrel, Culvert, Error, Float, alternate_depth, broad_crested_weir_discharge, centroid_depth,
     chezy_discharge, chezy_normal_depth, critical_depth, critical_slope, culvert_full_flow_loss,
-    culvert_outlet_control_headwater, direct_step_length, flow_area, friction_slope,
-    froude_number, gvf_slope, hydraulic_radius, jump_head_loss, manning_discharge, normal_depth,
+    culvert_outlet_control_headwater, direct_step_length, flow_area, friction_slope, froude_number,
+    gvf_slope, hydraulic_radius, jump_head_loss, manning_discharge, normal_depth,
     rectangular_weir_discharge, rectangular_weir_head, sequent_depth, specific_energy,
     specific_force, standard_step_depth, top_width, v_notch_weir_discharge, wetted_perimeter,
 };
@@ -72,9 +72,7 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
             [a[5], a[6]],
             common::steps(v),
         ),
-        "standard_step_depth" => {
-            standard_step_depth(s(), a[0], a[1], a[2], a[3], a[4], a[5], a[6])
-        }
+        "standard_step_depth" => standard_step_depth(s(), a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
         "rectangular_weir_discharge" => rectangular_weir_discharge(a[0], a[1], a[2], a[3]),
         "v_notch_weir_discharge" => v_notch_weir_discharge(a[0], a[1], a[2], a[3]),
         "broad_crested_weir_discharge" => broad_crested_weir_discharge(a[0], a[1], a[2], a[3]),
@@ -89,17 +87,37 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
 
 /// Replays the file in the type `T`; returns the number of rows checked.
 fn replay_fresh<T: Float>() -> usize {
-    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "sverif", "generated", "fresh_points.tsv"]
-        .iter()
-        .collect();
+    let path: PathBuf = [
+        env!("CARGO_MANIFEST_DIR"),
+        "tests",
+        "sverif",
+        "generated",
+        "fresh_points.tsv",
+    ]
+    .iter()
+    .collect();
     let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut lines = text.lines();
     let first = lines.next().unwrap_or("");
-    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "), "{first}");
+    assert!(
+        first.starts_with("# generator: tools/sverif/fresh_points.py "),
+        "{first}"
+    );
     let columns: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
-    let col = |c: &str| columns.iter().position(|x| *x == c).unwrap_or_else(|| panic!("no {c}"));
-    let (cf, cv, co, cs, ck, cx) =
-        (col("function"), col("variant"), col("o"), col("scale"), col("k"), col("x"));
+    let col = |c: &str| {
+        columns
+            .iter()
+            .position(|x| *x == c)
+            .unwrap_or_else(|| panic!("no {c}"))
+    };
+    let (cf, cv, co, cs, ck, cx) = (
+        col("function"),
+        col("variant"),
+        col("o"),
+        col("scale"),
+        col("k"),
+        col("x"),
+    );
     let (mut rows, mut failures) = (0, Vec::new());
     for line in lines {
         let r: Vec<&str> = line.split('\t').collect();
@@ -119,7 +137,10 @@ fn replay_fresh<T: Float>() -> usize {
                     bad |= !within((y - x).abs(), bound + (x - o).abs());
                 }
                 if bad {
-                    failures.push(format!("{} {} {a:?}: got {y:e}, oracle {o:e}", r[cf], r[cv]));
+                    failures.push(format!(
+                        "{} {} {a:?}: got {y:e}, oracle {o:e}",
+                        r[cf], r[cv]
+                    ));
                 }
             }
             Err(e) => failures.push(format!("{} {} {a:?}: error {e:?}", r[cf], r[cv])),
