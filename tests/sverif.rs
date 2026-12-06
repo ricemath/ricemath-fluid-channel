@@ -1,8 +1,3 @@
-//! SVERIF-2: replay of the fresh points of `tests/sverif/generated/fresh_points.tsv`
-//! (made by `tools/sverif/fresh_points.py`, not in `tests/fixtures/`) in f64 and f32.
-//!
-//! Route O bound: `|y - o| <= k * eps * scale` (the column `k` is 16, or 64 for a solver
-//! result). Route X (column `x`, numpy or scipy): `|y - x| <= bound + |x - o|`.
 mod common;
 use common::{eps, num, opt, within};
 use ricemath_fluid_channel::{Barrel, Culvert, Error, Float};
@@ -32,33 +27,38 @@ fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
 /// Dispatch the generated function inventory without duplicating numerical formulas.
 fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
     macro_rules! section_calls {
-        ($m:ident; $($i:literal),+; $($f:ident),+) => {
-            $(if name == stringify!($f) {
+        ($m:ident; $ix:tt; $($f:ident),+) => {
+            $(section_calls!(@one $m, $f, $ix);)+
+        };
+        (@one $m:ident, $f:ident, [$($i:literal),+]) => {
+            if name == stringify!($f) {
                 return Some($m::$f(common::section::<T>(v), $(a[$i]),+));
-            })+
+            }
         };
     }
     macro_rules! scalar_calls {
-        ($($i:literal),+; $($f:ident),+) => {
-            $(if name == stringify!($f) { return Some(w::$f($(a[$i]),+)); })+
+        ($ix:tt; $($f:ident),+) => { $(scalar_calls!(@one $f, $ix);)+ };
+        (@one $f:ident, [$($i:literal),+]) => {
+            if name == stringify!($f) { return Some(w::$f($(a[$i]),+)); }
         };
     }
-    section_calls!(z; 0; flow_area, wetted_perimeter, top_width, hydraulic_radius, centroid_depth);
-    section_calls!(c; 0, 1, 2; froude_number);
-    section_calls!(c; 0, 1; critical_depth);
-    section_calls!(f; 0, 1, 2, 3; manning_discharge, critical_slope, manning_roughness, mean_boundary_shear_stress);
-    section_calls!(f; 0, 1, 2; chezy_discharge, chezy_coefficient);
-    section_calls!(n; 0, 1, 2, 3; normal_depth);
-    section_calls!(n; 0, 1, 2; chezy_normal_depth);
-    section_calls!(e; 0, 1, 2; specific_energy, alternate_depth, energy_discharge);
-    section_calls!(e; 0, 1; minimum_specific_energy, max_discharge_at_energy);
-    section_calls!(j; 0, 1, 2; specific_force, sequent_depth, jump_head_loss);
-    section_calls!(g; 0, 1, 2, 3; friction_slope);
-    section_calls!(g; 0, 1, 2, 3, 4, 5; gvf_slope);
-    section_calls!(t; 0, 1, 2, 3, 4, 5, 6; standard_step_depth);
-    scalar_calls!(0, 1, 2, 3; rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head, v_notch_weir_head);
-    scalar_calls!(0, 1, 2, 3, 4; trapezoidal_weir_discharge, trapezoidal_weir_head);
+    section_calls!(z; [0]; flow_area, wetted_perimeter, top_width, hydraulic_radius, centroid_depth);
+    section_calls!(c; [0, 1, 2]; froude_number);
+    section_calls!(c; [0, 1]; critical_depth);
+    section_calls!(f; [0, 1, 2, 3]; manning_discharge, critical_slope, manning_roughness, mean_boundary_shear_stress);
+    section_calls!(f; [0, 1, 2]; chezy_discharge, chezy_coefficient);
+    section_calls!(n; [0, 1, 2, 3]; normal_depth);
+    section_calls!(n; [0, 1, 2]; chezy_normal_depth);
+    section_calls!(e; [0, 1, 2]; specific_energy, alternate_depth, energy_discharge);
+    section_calls!(e; [0, 1]; minimum_specific_energy, max_discharge_at_energy);
+    section_calls!(j; [0, 1, 2]; specific_force, sequent_depth, jump_head_loss);
+    section_calls!(g; [0, 1, 2, 3]; friction_slope);
+    section_calls!(g; [0, 1, 2, 3, 4, 5]; gvf_slope);
+    section_calls!(t; [0, 1, 2, 3, 4, 5, 6]; standard_step_depth);
+    scalar_calls!([0, 1, 2, 3]; rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head, v_notch_weir_head);
+    scalar_calls!([0, 1, 2, 3, 4]; trapezoidal_weir_discharge, trapezoidal_weir_head);
     let s = || common::section::<T>(v);
+    let b = || culvert(v, a);
     Some(match name {
         "direct_step_length" => g::direct_step_length(
             s(),
@@ -70,15 +70,13 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
             [a[5], a[6]],
             common::steps(v),
         ),
-        "culvert_full_flow_loss" => u::culvert_full_flow_loss(culvert(v, a), a[0], a[4], a[5]),
-        "culvert_full_flow_discharge" => {
-            u::culvert_full_flow_discharge(culvert(v, a), a[0], a[4], a[5])
-        }
+        "culvert_full_flow_loss" => u::culvert_full_flow_loss(b(), a[0], a[4], a[5]),
+        "culvert_full_flow_discharge" => u::culvert_full_flow_discharge(b(), a[0], a[4], a[5]),
         "culvert_outlet_control_headwater" => {
-            u::culvert_outlet_control_headwater(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
+            u::culvert_outlet_control_headwater(b(), a[0], a[4], a[5], a[6], a[7])
         }
         "culvert_outlet_control_discharge" => {
-            u::culvert_outlet_control_discharge(culvert(v, a), a[0], a[4], a[5], a[6], a[7])
+            u::culvert_outlet_control_discharge(b(), a[0], a[4], a[5], a[6], a[7])
         }
         "profile_class" => g::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
             .map(|p| T::from_f64(f64::from(p as u8 + 1))),
@@ -107,14 +105,11 @@ fn replay_fresh<T: Float>() -> usize {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     for r in &table.rows {
         let get = |c| &r[table.col(c)];
-        let y = call::<T>(
-            get("function"),
-            get("variant"),
-            &common::args::<T>(&table, r),
-        )
-        .unwrap()
-        .unwrap()
-        .to_f64();
+        let a = common::args::<T>(&table, r);
+        let y = call(get("function"), get("variant"), &a)
+            .unwrap()
+            .unwrap()
+            .to_f64();
         let o = num(get("o"));
         let bound = num(get("k")) * eps::<T>() * num(get("scale"));
         assert!(
@@ -145,14 +140,10 @@ fn generated_header_and_freshness() {
         for r in &fresh.rows {
             for prior in &old.rows {
                 if r[..2] == prior[..2] {
-                    assert_ne!(
-                        common::args::<f32>(&fresh, r),
-                        common::args::<f32>(&old, prior)
-                    );
-                    assert_ne!(
-                        common::args::<f64>(&fresh, r),
-                        common::args::<f64>(&old, prior)
-                    );
+                    let a = common::args::<f32>(&fresh, r);
+                    let b = common::args::<f64>(&fresh, r);
+                    assert_ne!(a, common::args::<f32>(&old, prior));
+                    assert_ne!(b, common::args::<f64>(&old, prior));
                 }
             }
         }
@@ -173,11 +164,7 @@ fn check_nonfinite<T: Float>() {
     for r in &t.rows {
         let name = &r[t.col("function")];
         let args = common::args::<T>(&t, r);
-        let slots = if name == "standard_step_profile" {
-            7
-        } else {
-            args.len()
-        };
+        let slots = args.len() - usize::from(name == "standard_step_profile");
         for slot in 0..slots {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a = args.clone();

@@ -3,8 +3,10 @@ import importlib.util
 import pathlib
 import sys
 from types import ModuleType
+
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -17,6 +19,7 @@ RANGES = {"discharge": (0.05, 30), "n": (0.009, 0.08), "slope": (1e-4, 1e-2), "c
 
 class Draw:
     """Deterministic sampling for numerical experiments, without cryptographic use."""
+
     def __init__(self) -> None:
         """Start from the recorded seed."""
         self.state = SEED
@@ -32,7 +35,8 @@ def load_oracle(name: str = "gen_fixtures") -> ModuleType:
     """Load tools/oracle/gen_fixtures.py (python -I does not add the folder)."""
     path = ROOT / "tools" / "oracle" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
