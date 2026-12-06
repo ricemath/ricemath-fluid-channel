@@ -1,3 +1,4 @@
+//! Replay independent SVERIF O/X points and probe input errors in both float types.
 mod common;
 use common::{eps, num, opt, within};
 use ricemath_fluid_channel::{Barrel, Culvert, Error, Float};
@@ -6,19 +7,17 @@ use ricemath_fluid_channel::{
     step as t, uniform as f, weir as w,
 };
 use std::fs;
-fn barrel<T: Float>(v: &str) -> Barrel<T> {
+fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
     let mut parts = v.split('/');
     let kind = parts.next().unwrap_or("");
     let d: Vec<T> = parts.map(|p| T::from_f64(num(p))).collect();
-    match (kind, d.as_slice()) {
+    let barrel = match (kind, d.as_slice()) {
         ("circ", &[diameter]) => Barrel::Circular { diameter },
         ("box", &[span, rise]) => Barrel::Box { span, rise },
         _ => panic!("not a barrel: {v}"),
-    }
-}
-fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
+    };
     Culvert {
-        barrel: barrel(v),
+        barrel,
         length: a[1],
         n: a[2],
         entrance_loss: a[3],
@@ -26,67 +25,48 @@ fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
 }
 /// Dispatch the generated function inventory without duplicating numerical formulas.
 fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
-    macro_rules! section_calls {
-        ($m:ident; $ix:tt; $($f:ident),+) => {
-            $(section_calls!(@one $m, $f, $ix);)+
-        };
-        (@one $m:ident, $f:ident, [$($i:literal),+]) => {
-            if name == stringify!($f) {
-                return Some($m::$f(common::section::<T>(v), $(a[$i]),+));
-            }
-        };
-    }
-    macro_rules! scalar_calls {
-        ($ix:tt; $($f:ident),+) => { $(scalar_calls!(@one $f, $ix);)+ };
-        (@one $f:ident, [$($i:literal),+]) => {
-            if name == stringify!($f) { return Some(w::$f($(a[$i]),+)); }
-        };
-    }
-    section_calls!(z; [0]; flow_area, wetted_perimeter, top_width, hydraulic_radius, centroid_depth);
-    section_calls!(c; [0, 1, 2]; froude_number);
-    section_calls!(c; [0, 1]; critical_depth);
-    section_calls!(f; [0, 1, 2, 3]; manning_discharge, critical_slope, manning_roughness, mean_boundary_shear_stress);
-    section_calls!(f; [0, 1, 2]; chezy_discharge, chezy_coefficient);
-    section_calls!(n; [0, 1, 2, 3]; normal_depth);
-    section_calls!(n; [0, 1, 2]; chezy_normal_depth);
-    section_calls!(e; [0, 1, 2]; specific_energy, alternate_depth, energy_discharge);
-    section_calls!(e; [0, 1]; minimum_specific_energy, max_discharge_at_energy);
-    section_calls!(j; [0, 1, 2]; specific_force, sequent_depth, jump_head_loss);
-    section_calls!(g; [0, 1, 2, 3]; friction_slope);
-    section_calls!(g; [0, 1, 2, 3, 4, 5]; gvf_slope);
-    section_calls!(t; [0, 1, 2, 3, 4, 5, 6]; standard_step_depth);
-    scalar_calls!([0, 1, 2, 3]; rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head, v_notch_weir_head);
-    scalar_calls!([0, 1, 2, 3, 4]; trapezoidal_weir_discharge, trapezoidal_weir_head);
     let s = || common::section::<T>(v);
     let b = || culvert(v, a);
+    macro_rules! calls {
+        ($m:ident, $prefix:tt; $ix:tt; $($f:ident),+) => {
+            $(calls!(@one $m, $prefix, $f, $ix);)+
+        };
+        (@one $m:ident, [$($p:expr),*], $f:ident, [$($i:literal),+]) => {
+            if name == stringify!($f) { return Some($m::$f($($p,)* $(a[$i]),+)); }
+        };
+    }
+    calls!(z, [s()]; [0]; flow_area, wetted_perimeter, top_width, hydraulic_radius, centroid_depth);
+    calls!(c, [s()]; [0, 1, 2]; froude_number);
+    calls!(c, [s()]; [0, 1]; critical_depth);
+    calls!(f, [s()]; [0, 1, 2, 3]; manning_discharge, critical_slope, manning_roughness, mean_boundary_shear_stress);
+    calls!(f, [s()]; [0, 1, 2]; chezy_discharge, chezy_coefficient);
+    calls!(n, [s()]; [0, 1, 2, 3]; normal_depth);
+    calls!(n, [s()]; [0, 1, 2]; chezy_normal_depth);
+    calls!(e, [s()]; [0, 1, 2]; specific_energy, alternate_depth, energy_discharge);
+    calls!(e, [s()]; [0, 1]; minimum_specific_energy, max_discharge_at_energy);
+    calls!(j, [s()]; [0, 1, 2]; specific_force, sequent_depth, jump_head_loss);
+    calls!(g, [s()]; [0, 1, 2, 3]; friction_slope);
+    calls!(g, [s()]; [0, 1, 2, 3, 4, 5]; gvf_slope);
+    calls!(t, [s()]; [0, 1, 2, 3, 4, 5, 6]; standard_step_depth);
+    calls!(w, []; [0, 1, 2, 3]; rectangular_weir_discharge, v_notch_weir_discharge, broad_crested_weir_discharge, rectangular_weir_head, v_notch_weir_head);
+    calls!(w, []; [0, 1, 2, 3, 4]; trapezoidal_weir_discharge, trapezoidal_weir_head);
+    calls!(u, [b()]; [0, 4, 5]; culvert_full_flow_loss, culvert_full_flow_discharge);
+    calls!(u, [b()]; [0, 4, 5, 6, 7]; culvert_outlet_control_headwater, culvert_outlet_control_discharge);
+    let depths = [a[5], a[6]];
     Some(match name {
-        "direct_step_length" => g::direct_step_length(
-            s(),
-            a[0],
-            a[1],
-            a[2],
-            a[3],
-            a[4],
-            [a[5], a[6]],
-            common::steps(v),
-        ),
-        "culvert_full_flow_loss" => u::culvert_full_flow_loss(b(), a[0], a[4], a[5]),
-        "culvert_full_flow_discharge" => u::culvert_full_flow_discharge(b(), a[0], a[4], a[5]),
-        "culvert_outlet_control_headwater" => {
-            u::culvert_outlet_control_headwater(b(), a[0], a[4], a[5], a[6], a[7])
-        }
-        "culvert_outlet_control_discharge" => {
-            u::culvert_outlet_control_discharge(b(), a[0], a[4], a[5], a[6], a[7])
+        "direct_step_length" => {
+            g::direct_step_length(s(), a[0], a[1], a[2], a[3], a[4], depths, common::steps(v))
         }
         "profile_class" => g::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
             .map(|p| T::from_f64(f64::from(p as u8 + 1))),
         "standard_step_profile" => {
+            let (discharge, n, slope, k, g) = (a[0], a[1], a[2], a[3], a[4]);
             let reach = t::Reach {
-                discharge: a[0],
-                n: a[1],
-                slope: a[2],
-                k: a[3],
-                g: a[4],
+                discharge,
+                n,
+                slope,
+                k,
+                g,
             };
             let mut xs = Vec::new();
             let mut i = T::ONE;
