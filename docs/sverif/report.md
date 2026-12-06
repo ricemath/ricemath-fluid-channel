@@ -54,7 +54,6 @@ Evidence: generated TSV has 240 independent O points (six per F40), 17 significa
 | D7.8 | yes | Gate tests/replay_guard.rs: 10 passed, including deliberately wrong forms rejected by shared helpers. |
 | D7.9 | SKIPPED | F3: cargo mutants is installed; no fresh 20-mutant sample run. |
 | D7.11 | yes | Gate cargo test --no-default-features: 29 unit tests pass; fixture and doc tests also pass. |
-
 | D7.10 | SKIPPED | F3: the gate passes lint, Rust/no_std/doc tests and binding stages, then exits 1 at Wine: Read-only file system for its socket directory. Runtime overrides do not redirect this installed Wine, and user namespaces are unavailable. |
 | D7.12 | yes | Standard-library inventory check: all 136 dod.md statement ids occur exactly in the evidence table; uncompleted checks retain SKIPPED. |
 
