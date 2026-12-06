@@ -222,3 +222,45 @@ pub fn chezy_normal_depth<T: Float>(
         circle_peak(section, CHEZY_MAX_DISCHARGE_DEPTH_RATIO),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::solve_rising;
+    use crate::Error;
+    use core::cell::Cell;
+
+    #[test]
+    fn mutation_peak_endpoint_is_a_valid_root() {
+        assert_eq!(
+            solve_rising(Ok, 2.0_f64, Some(2.0)).unwrap().to_bits(),
+            2.0_f64.to_bits()
+        );
+        assert_eq!(
+            solve_rising(Ok, 1.0_f64, Some(2.0)).unwrap().to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert!(matches!(
+            solve_rising(Ok, 3.0_f64, Some(2.0)),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn mutation_unit_target_uses_the_lower_bracket() {
+        let calls = Cell::new(0_u32);
+        let half_seen = Cell::new(false);
+        let root = solve_rising(
+            |y: f64| {
+                calls.set(calls.get() + 1);
+                half_seen.set(half_seen.get() || y.to_bits() == 0.5_f64.to_bits());
+                Ok(y)
+            },
+            1.0,
+            None,
+        )
+        .unwrap();
+        assert_eq!(root.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(calls.get(), 3);
+        assert!(half_seen.get());
+    }
+}
