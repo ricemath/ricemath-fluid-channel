@@ -1,6 +1,6 @@
 """Draw fresh oracle points for the check row SVERIF-2 and write the fresh-point TSV.
 
-Each public function of the original 27 gets 6 points that are not in tests/fixtures/: inside the
+Each of the 40 public functions gets 6 points that are not in tests/fixtures/: inside the
 main range, near a range end and on each side of a regime change (circle at y/D 0.2298, 0.938).
 Inputs are values of f32 (so the same row serves f32 and f64). The oracle value is route O of
 tools/oracle/formulas.py (mpmath, 100 digits); the column x is route X (numpy or scipy) or `-`.
@@ -58,7 +58,8 @@ def load_oracle(name: str = "gen_fixtures") -> ModuleType:
 
 def f32(v: float) -> float:
     """Return v rounded to f32, as an exact float64."""
-    return float(np.float32(v))
+    with np.errstate(over="ignore"):
+        return float(np.float32(v))
 
 
 def fixture_keys() -> set:
@@ -212,11 +213,18 @@ def main() -> None:
             if row is not None:
                 lines.append(row)
                 done += 1
-        if done < 3:
-            sys.stderr.write(f"only {done} points for {name}\n")
+        assert done >= 3, f"only {done} points for {name}"
     lines.extend(extra_rows())
+    counts = {}
+    for line in lines:
+        name = line.split("\t")[0]
+        counts[name] = counts.get(name, 0) + 1
+    assert len(counts) == 40
+    assert all(3 <= n <= 6 for n in counts.values())
+    lines = [line + "\t-" for line in lines]
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
-    cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)], "o", "scale", "k", "x"]
+    cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
+            "o", "scale", "k", "x", "upstream"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join([head, "\t".join(cols), *lines]) + "\n")
     sys.stderr.write(f"{len(lines)} rows\n")
