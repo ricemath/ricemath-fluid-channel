@@ -186,3 +186,13 @@ fn scaled_weir<T: Float>(file: &str, indices: &[usize]) {
         }
     }
 }
+
+#[test]
+fn rectangular_limit_brackets_nearby_discharges() {
+    for bits in 1.0_f64.to_bits() - 128..=1.0_f64.to_bits() + 128 {
+        let q = f64::from_bits(bits);
+        let head = trapezoidal_weir_head(3.0, 0.0, q, 0.5, 0.5).unwrap();
+        let back = ricemath_fluid_channel::weir::rectangular_weir_discharge(3.0, head, 0.5, 0.5).unwrap();
+        assert!((back - q).abs() <= 8.0 * f64::EPSILON * q);
+    }
+}
