@@ -142,6 +142,7 @@ def main() -> None:
             sys.stderr.write(f"only {done} points for {name}\n")
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream none"
     cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)], "o", "scale", "k", "x"]
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join([head, "\t".join(cols), *lines]) + "\n")
     sys.stderr.write(f"{len(lines)} rows\n")
 
