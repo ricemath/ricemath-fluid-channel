@@ -30,16 +30,25 @@ and independent Simpson quadrature of horizontal circular strips.
 | `src/section.rs:148:25` | `<` to `<=` | Killed: `circle_series_boundary_matches_independent_strip_quadrature` checks the rounded area at the exact half-angle switch. |
 | `src/weir.rs:285:57` | `*` to `+` | Killed: `weir_oracle_bits_are_preserved_under_power_of_two_scaling` checks a scaled oracle root. |
 | `src/weir.rs:285:86` | `*` to `+` | Killed: `roots_keep_correctly_rounded_oracle_bits` distinguishes the changed upper bound. |
-| `src/weir.rs:285:86` | `*` to `/` | Final replay pending: `large_rectangular_limit_does_not_probe_twice_the_upper_bound` rejects an overflowing inflated upper bound. |
+| `src/weir.rs:285:86` | `*` to `/` | Killed: `large_rectangular_limit_does_not_probe_twice_the_upper_bound` rejects an overflowing inflated upper bound. |
 | `src/weir.rs:288:12` | `*` to `+` | Killed: the scaled oracle test distinguishes an absolute offset in the lower bracket. |
-| `src/weir.rs:288:12` | `*` to `/` | Final replay pending: the large-head test distinguishes an overflowing initial probe before downward growth can restore the bracket. |
+| `src/weir.rs:288:12` | `*` to `/` | Killed: the large-head test distinguishes an overflowing initial probe before downward growth can restore the bracket. |
 
 The critical-depth equivalences also appear in the preceding mutation report;
 extra pure internal evaluations have no public callback or evaluation counter.
 The separate normal-depth helper tests deliberately supply callbacks to observe
 its private evaluation contract.
 
-Validation is in progress. The first full sweep was interrupted after shared
-`/tmp` storage filled; those unviable builds do not count as kills. Subsequent
-runs use temporary storage under `target/`, and mutation builds use two workers
-as required by the repository CPU limit.
+Validation: the final location-filtered cargo-mutants 27.1.0 replay tests 30
+mutations: 19 caught, 11 missed, zero timeouts and zero unviable builds. Four of
+the caught mutations are additional operators at the selected locations; the
+original 26 therefore comprise 15 caught and the 11 equivalents listed above.
+The final replay uses the library unit tests and this row's integration binary.
+Clippy passes for all workspace targets, and no_std focused tests pass (28 unit
+tests and 15 integration tests; the integration suite takes 0.32 seconds).
+
+The unrestricted 531-mutant sweep was started but not completed: the first run
+filled shared `/tmp` storage, and later full-suite rebuilds exceeded the available
+session budget. Its interrupted results are not counted as kills. Subsequent
+runs use temporary storage under `target/`, two workers, and no debug information
+to limit build storage; production arithmetic and test assertions are unchanged.
