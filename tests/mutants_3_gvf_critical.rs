@@ -202,14 +202,15 @@ fn strip_area(diameter: f64, depth: f64) -> f64 {
 }
 
 #[test]
-fn exact_square_weir_reference_probe() {
-    for root in 1..65 {
+fn rectangular_limit_keeps_exact_square_heads() {
+    // Q=a³ and b=3, cd=g=1/2 give the exact head a².
+    for root in [
+        3, 5, 6, 7, 9, 10, 11, 13, 17, 19, 23, 29, 33, 37, 41, 43, 47, 53, 59, 61,
+    ] {
         let root = f64::from(root);
         let head = root * root;
         let q = head * root;
         let got = trapezoidal_weir_head(3.0, 0.0, q, 0.5, 0.5).unwrap();
-        if got.to_bits() == head.to_bits() {
-            println!("exact square root {root}");
-        }
+        assert_eq!(got.to_bits(), head.to_bits(), "a={root}");
     }
 }
