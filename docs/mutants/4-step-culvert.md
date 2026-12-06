@@ -24,3 +24,14 @@ The private solver test `exact_targets_return_before_residual_sign_tests` checks
 exact result bits and evaluation counts for both endpoints and the first midpoint,
 for rising and falling functions. These tests illustrate the equality guards;
 the six equivalent mutations are justified by the control flow above.
+
+Validation used cargo-mutants 27.1.0 with two workers for the eight listed
+mutations, followed by a one-worker retry of build failures. The combined
+completed results confirm two caught mutations and six equivalent survivors;
+the retry caught both culvert mutations using only the new integration test
+and library tests, with no unviable cases or timeouts in that retry.
+The broader 383-mutant sweep was started and interrupted because of its runtime;
+this report claims verification of the eight mutations listed in this task.
+All three new tests pass in standard and no_std host modes, each reported at
+0.00 seconds. The source diff adds only a test inside `src/solve.rs`'s
+`#[cfg(test)]` module.
