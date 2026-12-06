@@ -162,3 +162,17 @@ fn circular_area_and_moment_increase_across_the_series_switch() {
         }
     }
 }
+
+#[test]
+fn exact_weir_probe() {
+    for root in [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 16.0] {
+        let head = root * root;
+        for scale in [0.125_f64, 0.25, 0.5, 1.0, 2.0, 4.0] {
+            let q = scale * head * root;
+            let got = trapezoidal_weir_head(3.0 * scale, 0.0, q, 0.5, 0.5).unwrap();
+            if got.to_bits() == head.to_bits() {
+                println!("exact root={root} scale={scale}");
+            }
+        }
+    }
+}
