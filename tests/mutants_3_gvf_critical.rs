@@ -181,21 +181,14 @@ fn rectangular_limit_brackets_nearby_discharges() {
 
 #[test]
 fn circle_series_boundary_matches_independent_strip_quadrature() {
-    let diameter = 7.0_f32;
+    let diameter = 11.0_f32;
     let section = Section::Circular { diameter };
-    let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
-    for bits in seed.to_bits() - 8..=seed.to_bits() + 8 {
-        let depth = f32::from_bits(bits);
-        let phi = ricemath_fluid_channel::wetted_perimeter(section, depth).unwrap() / diameter;
-        if phi.to_bits() == 1.0_f32.to_bits() {
-            let got = ricemath_fluid_channel::flow_area(section, depth).unwrap();
-            let reference =
-                <f32 as Float>::from_f64(strip_area(f64::from(diameter), f64::from(depth)));
-            assert_eq!(got.to_bits(), reference.to_bits());
-            return;
-        }
-    }
-    panic!("the exact half-angle boundary must be exercised");
+    let depth = diameter * 0.5 * (1.0 - libm::cosf(1.0));
+    let perimeter = ricemath_fluid_channel::wetted_perimeter(section, depth).unwrap();
+    assert_eq!((perimeter / diameter).to_bits(), 1.0_f32.to_bits());
+    let got = ricemath_fluid_channel::flow_area(section, depth).unwrap();
+    let reference = <f32 as Float>::from_f64(strip_area(f64::from(diameter), f64::from(depth)));
+    assert_eq!(got.to_bits(), reference.to_bits());
 }
 fn strip_area(diameter: f64, depth: f64) -> f64 {
     // Integrate horizontal strips after t=sqrt(y), using composite Simpson quadrature.
@@ -209,31 +202,14 @@ fn strip_area(diameter: f64, depth: f64) -> f64 {
 }
 
 #[test]
-fn find_circle_boundary_reference() {
-    for integer in 1..256 {
-        let diameter = <f32 as Float>::from_f64(f64::from(integer));
-        let seed = diameter * 0.5 * (1.0 - libm::cosf(1.0));
-        for bits in seed.to_bits() - 4..=seed.to_bits() + 4 {
-            let depth = f32::from_bits(bits);
-            let phi = 2.0 * libm::asinf(libm::sqrtf(depth / diameter));
-            if phi.to_bits() != 1.0_f32.to_bits() {
-                continue;
-            }
-            let got =
-                ricemath_fluid_channel::flow_area(Section::Circular { diameter }, depth).unwrap();
-            let reference =
-                <f32 as Float>::from_f64(strip_area(f64::from(diameter), f64::from(depth)));
-            let coefficient = ricemath_fluid_channel::section::G_SERIES
-                .iter()
-                .rev()
-                .fold(0.0_f32, |acc, &c| acc + <f32 as Float>::from_f64(c));
-            let alternate = (diameter * 0.5) * (diameter * 0.5) * coefficient;
-            if got.to_bits() == reference.to_bits() && got.to_bits() != alternate.to_bits() {
-                println!(
-                    "candidate d={diameter} delta={} ybits={bits}",
-                    i64::from(bits) - i64::from(seed.to_bits())
-                );
-            }
+fn exact_square_weir_reference_probe() {
+    for root in 1..65 {
+        let root = f64::from(root);
+        let head = root * root;
+        let q = head * root;
+        let got = trapezoidal_weir_head(3.0, 0.0, q, 0.5, 0.5).unwrap();
+        if got.to_bits() == head.to_bits() {
+            println!("exact square root {root}");
         }
     }
 }
