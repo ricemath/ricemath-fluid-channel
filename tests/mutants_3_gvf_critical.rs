@@ -143,3 +143,22 @@ fn critical_triangular_jump_does_not_probe_an_overflowing_lower_depth() {
         Ok(1.0)
     );
 }
+
+#[test]
+fn circular_area_and_moment_increase_across_the_series_switch() {
+    for diameter in [0.5_f64, 1.0, 1.5, 2.0, 3.0, 5.0, 7.0] {
+        let section = Section::Circular { diameter };
+        let seed = diameter * 0.5 * (1.0 - libm::cos(1.0));
+        let mut previous_area = 0.0;
+        let mut previous_moment = 0.0;
+        for bits in seed.to_bits() - 32..=seed.to_bits() + 32 {
+            let depth = f64::from_bits(bits);
+            let area = ricemath_fluid_channel::flow_area(section, depth).unwrap();
+            let moment = ricemath_fluid_channel::specific_force(section, depth, 0.0, 1.0).unwrap();
+            assert!(area >= previous_area, "area d={diameter} y={depth}");
+            assert!(moment >= previous_moment, "moment d={diameter} y={depth}");
+            previous_area = area;
+            previous_moment = moment;
+        }
+    }
+}
