@@ -51,7 +51,9 @@ fn rectangular_crest_inverse_at_exact_unit_head() {
 fn circular_jump_rejects_a_partner_above_the_crown() {
     assert!(matches!(
         sequent_depth(Section::Circular { diameter: 1.0_f64 }, 0.01, 1.0, 1.0),
-        Err(Error::NoValue { .. })
+        Err(Error::NoValue {
+            reason: "the sequent depth exceeds the circular diameter"
+        })
     ));
 }
 
@@ -66,15 +68,19 @@ fn high_order_circle_coefficients_keep_their_negative_signs() {
 fn circular_jump_can_end_exactly_at_the_crown() {
     // At D=g=1, equal momenta at y=1/2 and y=1 require Q²=(pi/8 - 1/12) pi/4.
     let section = Section::Circular { diameter: 1.0_f64 };
-    let q = ((core::f64::consts::PI / 8.0 - 1.0 / 12.0) * core::f64::consts::PI / 4.0).sqrt();
     let mut exercised = false;
-    for bits in q.to_bits() - 1024..=q.to_bits() + 1024 {
-        let discharge = f64::from_bits(bits);
-        let half = ricemath_fluid_channel::specific_force(section, 0.5, discharge, 1.0).unwrap();
-        let full = ricemath_fluid_channel::specific_force(section, 1.0, discharge, 1.0).unwrap();
-        if half.to_bits() == full.to_bits() {
-            exercised = true;
-            assert_eq!(sequent_depth(section, 0.5, discharge, 1.0), Ok(1.0));
+    for g in [1.0_f64, 2.0, 3.0, 5.0, 7.0, 10.0] {
+        let q =
+            ((core::f64::consts::PI / 8.0 - 1.0 / 12.0) * core::f64::consts::PI / 4.0 * g).sqrt();
+        for bits in q.to_bits() - 8..=q.to_bits() + 8 {
+            let discharge = f64::from_bits(bits);
+            let half = ricemath_fluid_channel::specific_force(section, 0.5, discharge, g).unwrap();
+            let full = ricemath_fluid_channel::specific_force(section, 1.0, discharge, g).unwrap();
+            println!("g={g} q={discharge} half={half} full={full}");
+            if half.to_bits() == full.to_bits() {
+                exercised = true;
+                assert_eq!(sequent_depth(section, 0.5, discharge, g), Ok(1.0));
+            }
         }
     }
     assert!(exercised);
