@@ -133,25 +133,6 @@ fn assert_oracle_bits<T: Float>(file: &str, indices: &[usize]) {
 }
 
 #[test]
-fn circle_switch_probe() {
-    let seed = 0.5 * (1.0 - libm::cos(1.0));
-    for bits in seed.to_bits() - 8..=seed.to_bits() + 8 {
-        let y = f64::from_bits(bits);
-        let s = Section::Circular { diameter: 1.0_f64 };
-        let phi = ricemath_fluid_channel::wetted_perimeter(s, y).unwrap();
-        if phi.to_bits() == 1.0_f64.to_bits() {
-            let area = ricemath_fluid_channel::flow_area(s, y).unwrap();
-            let reference = (2.0 - libm::sin(2.0)) / 8.0;
-            println!(
-                "y {y:?} area {} ref {}",
-                area.to_bits(),
-                reference.to_bits()
-            );
-        }
-    }
-}
-
-#[test]
 fn critical_triangular_jump_does_not_probe_an_overflowing_lower_depth() {
     // Q=2^511, g=2^1023, z=1 give yc=1 exactly; halving y overflows Q²/A.
     let section = Section::Triangular {
