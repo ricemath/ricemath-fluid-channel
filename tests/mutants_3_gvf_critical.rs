@@ -214,3 +214,12 @@ fn rectangular_limit_keeps_exact_square_heads() {
         assert_eq!(got.to_bits(), head.to_bits(), "a={root}");
     }
 }
+
+#[test]
+fn large_rectangular_limit_does_not_probe_twice_the_upper_bound() {
+    // At b=3, cd=1/8, g=1/2, head=2^682 gives Q=2^1021.
+    // Doubling the head overflows h*sqrt(h), while the physical root remains finite.
+    let expected = 2.0_f64.powi(682);
+    let got = trapezoidal_weir_head(3.0, 0.0, 2.0_f64.powi(1021), 0.125, 0.5).unwrap();
+    assert!((got / expected - 1.0).abs() <= 8.0 * f64::EPSILON);
+}
