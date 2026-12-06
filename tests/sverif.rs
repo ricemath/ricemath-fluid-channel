@@ -39,10 +39,77 @@ fn culvert<T: Float>(v: &str, a: &[T]) -> Culvert<T> {
     }
 }
 
-/// Calls the function `name`; `None` when the name is not one of the 27 original functions.
+/// Calls a function named by the generated table.
 fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
     let s = || common::section::<T>(v.split('@').next().unwrap_or(v));
     Some(match name {
+        "minimum_specific_energy" => {
+            ricemath_fluid_channel::energy::minimum_specific_energy(s(), a[0], a[1])
+        }
+        "energy_discharge" => {
+            ricemath_fluid_channel::energy::energy_discharge(s(), a[0], a[1], a[2])
+        }
+        "max_discharge_at_energy" => {
+            ricemath_fluid_channel::energy::max_discharge_at_energy(s(), a[0], a[1])
+        }
+        "manning_roughness" => {
+            ricemath_fluid_channel::uniform::manning_roughness(s(), a[0], a[1], a[2], a[3])
+        }
+        "chezy_coefficient" => {
+            ricemath_fluid_channel::uniform::chezy_coefficient(s(), a[0], a[1], a[2])
+        }
+        "mean_boundary_shear_stress" => {
+            ricemath_fluid_channel::uniform::mean_boundary_shear_stress(s(), a[0], a[1], a[2], a[3])
+        }
+        "culvert_full_flow_discharge" => {
+            ricemath_fluid_channel::culvert::culvert_full_flow_discharge(
+                culvert(v, a),
+                a[0],
+                a[4],
+                a[5],
+            )
+        }
+        "culvert_outlet_control_discharge" => {
+            ricemath_fluid_channel::culvert::culvert_outlet_control_discharge(
+                culvert(v, a),
+                a[0],
+                a[4],
+                a[5],
+                a[6],
+                a[7],
+            )
+        }
+        "trapezoidal_weir_discharge" => {
+            ricemath_fluid_channel::weir::trapezoidal_weir_discharge(a[0], a[1], a[2], a[3], a[4])
+        }
+        "trapezoidal_weir_head" => {
+            ricemath_fluid_channel::weir::trapezoidal_weir_head(a[0], a[1], a[2], a[3], a[4])
+        }
+        "v_notch_weir_head" => {
+            ricemath_fluid_channel::weir::v_notch_weir_head(a[0], a[1], a[2], a[3])
+        }
+        "profile_class" => {
+            ricemath_fluid_channel::gvf::profile_class(s(), a[0], a[1], a[2], a[3], a[4], a[5])
+                .map(|p| T::from_f64(f64::from(p as u8 + 1)))
+        }
+        "standard_step_profile" => {
+            let reach = ricemath_fluid_channel::step::Reach {
+                discharge: a[0],
+                n: a[1],
+                slope: a[2],
+                k: a[3],
+                g: a[4],
+            };
+            let mut xs = Vec::new();
+            let mut i = T::ONE;
+            while i <= a[7] {
+                xs.push(a[6] * i);
+                i = i + T::ONE;
+            }
+            let mut ys = vec![T::ZERO; xs.len()];
+            ricemath_fluid_channel::step::standard_step_profile(s(), reach, a[5], &xs, &mut ys)
+                .map(|()| *ys.last().unwrap())
+        }
         "flow_area" => flow_area(s(), a[0]),
         "wetted_perimeter" => wetted_perimeter(s(), a[0]),
         "top_width" => top_width(s(), a[0]),
