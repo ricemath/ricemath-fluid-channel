@@ -52,3 +52,28 @@ fn circular_jump_rejects_a_partner_above_the_crown() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn high_order_circle_coefficients_keep_their_negative_signs() {
+    // Both series alternate signs at these terms, including terms below result precision.
+    assert!(ricemath_fluid_channel::section::G_SERIES[11] < 0.0);
+    assert!(ricemath_fluid_channel::section::F_SERIES[11] < 0.0);
+}
+
+#[test]
+fn circular_jump_can_end_exactly_at_the_crown() {
+    // At D=g=1, equal momenta at y=1/2 and y=1 require Q²=pi/24.
+    let section = Section::Circular { diameter: 1.0_f64 };
+    let q = (core::f64::consts::PI / 24.0).sqrt();
+    let mut exercised = false;
+    for bits in q.to_bits() - 8..=q.to_bits() + 8 {
+        let discharge = f64::from_bits(bits);
+        let half = ricemath_fluid_channel::specific_force(section, 0.5, discharge, 1.0).unwrap();
+        let full = ricemath_fluid_channel::specific_force(section, 1.0, discharge, 1.0).unwrap();
+        if half.to_bits() == full.to_bits() {
+            exercised = true;
+            assert_eq!(sequent_depth(section, 0.5, discharge, 1.0), Ok(1.0));
+        }
+    }
+    assert!(exercised);
+}
