@@ -16,7 +16,8 @@ include = [
     # Extra paths: files outside the list above that a test under tests/ reads (see the section
     # "crates.io package" of docs/release-checklist-0.1.md).
     "/PLAN.md", "/.cargo/config.toml", "/spec/**", "/docs/guide/**", "/docs/metadata.toml",
-    "/docs/validation-report.json", "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
+    "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/go.md",
+    "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
     "/tools/lint/clippy.toml", "/tools/lint/ruff.toml", "/tools/lint/ruff-baseline.toml",
     "/tools/lint/clang-tidy.yaml", "/tools/lint/tsconfig.lint.json", "/go/section_test.go",
     "/go/critical_test.go", "/go/uniform_test.go", "/go/normal_test.go", "/go/energy_test.go",
