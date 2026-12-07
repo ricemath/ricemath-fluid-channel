@@ -21,7 +21,7 @@ citations:
     locator: "missing"
     read: none
   - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
-    locator: "route X values only (numpy float64 of the textbook form, scipy brentq for a root); source not read"
+    locator: "missing"
     read: none
 validation:
   - route: O
