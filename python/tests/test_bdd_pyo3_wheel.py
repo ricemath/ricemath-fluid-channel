@@ -20,7 +20,7 @@ import pyrmfluidchannel
 import pytest
 import yaml
 from pyrmfluidchannel import _errors, _functions
-from test_replay import backend, compare_call, read_replay
+from test_replay import compare_call, read_replay
 
 REPO = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).parent / "features" / "pyo3_wheel.feature"
