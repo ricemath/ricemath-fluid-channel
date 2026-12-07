@@ -5,3 +5,5 @@ Leave git metadata unchanged; the launcher commits the resolved tree.
 Resolved the sole conflict by retaining the fresh-input inventory test and the base's active f32/f64 re-export checks; all seven focused tests passed in 0.22 seconds. The repository gate is running next.
 Whitespace and conflict-marker checks passed. Gate prerequisites, fixture/spec/doc checks, formatting, clippy and language lint stages passed; the gate has reached workspace tests.
 Workspace tests and validation-report comparison passed; the gate is now checking no-default-features tests. No additional source changes are needed.
+Host no_std tests, rustdoc, microcontroller build, C smoke checks and C examples passed. Gate is continuing through binding checks; the resolved tests remain unchanged.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target/ so validation can finish without source changes.
