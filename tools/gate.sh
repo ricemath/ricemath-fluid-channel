@@ -380,7 +380,7 @@ cargo clippy "${PYO3[@]}" --all-targets -- -D warnings
 ! grep -n 'numpy' python/pyo3/Cargo.toml || fail "python/pyo3 depends on numpy"
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 export RICEMATH_FLUID_CHANNEL_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so"
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_api_parity.py
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
