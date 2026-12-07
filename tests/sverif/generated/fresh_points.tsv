@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath 1.3.0 upstream none
+# generator: tools/sverif/fresh_points.py 2026-12-06 python 3.14.4 mpmath 1.4.1 numpy 2.5.5 scipy 1.18.1 precision 100 upstream none
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	o	scale	k	x	upstream
 flow_area	rect/3.48127508	3.206127166748047	-	-	-	-	-	-	-	11.16141060891098	11.16141060891098	16	11.16141060891098	-
 flow_area	trap/1.53631914/2.6722312	0.49846354126930237	-	-	-	-	-	-	-	1.4297574144372337	1.4297574144372337	16	1.4297574144372336	-
