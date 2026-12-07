@@ -16,9 +16,8 @@ from pyrmfluidchannel import _errors
 from pyrmfluidchannel._native import Detail
 
 MODULE = "pyrmfluidchannel._native_pyo3"
-FIELDS = (
-    "status kind kind_name name reason position expected found index expected_value found_value"
-).split()
+FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
+FIELDS += tuple(_errors.FluidChannelError.__annotations__)
 # Kind 1 to 7, a position-coded status, a low byte above 7 and a low byte of 0.
 STATUSES = (1, 2, 3, 4, 5, 6, 7, 257, 513, 773, 1026, 8, 255, 256)
 FEATURE = Path(__file__).parent / "features" / "pyo3_errors.feature"
@@ -100,8 +99,14 @@ def test_each_status_maps_to_the_ctypes_class(status: int) -> None:
 
 @pytest.mark.parametrize(
     ("index", "params", "status"),
-    [(0, [], 1), (0, ["depth", "width"], 513), (1, ["depth"], 258), (1, ["width"], 2)]
-    + [(2, ["width"], 3), (3, [], 4)],
+    [
+        (0, [], 1),
+        (0, ["depth", "width"], 513),
+        (1, ["depth"], 258),
+        (1, ["width"], 2),
+        (2, ["width"], 3),
+        (3, [], 4),
+    ],
 )
 def test_each_rust_error_maps_to_the_ctypes_class(
     index: int, params: list[str], status: int

@@ -83,7 +83,7 @@ pub fn to_pyerr(py: Python<'_>, error: &Error, params: &[&str]) -> PyErr {
 /// Raise the exception of a sample core error, one of each variant by `index` (0 to 3), with the
 /// C parameter names `params`. Test hook of the status map.
 #[pyfunction]
-fn raise_sample(py: Python<'_>, index: usize, params: Vec<String>) -> PyResult<()> {
+fn raise_sample(py: Python<'_>, index: usize, params: &Bound<'_, PyList>) -> PyResult<()> {
     let (name, reason) = match index {
         0 => ("width", "must be greater than 0"),
         1 => ("depth", "is out of range"),
@@ -101,7 +101,8 @@ fn raise_sample(py: Python<'_>, index: usize, params: Vec<String>) -> PyResult<(
         2 => Error::NoValue { reason },
         _ => Error::NoConvergence { reason },
     };
-    let names: Vec<&str> = params.iter().map(String::as_str).collect();
+    let owned: Vec<String> = params.extract()?;
+    let names: Vec<&str> = owned.iter().map(String::as_str).collect();
     Err(to_pyerr(py, &error, &names))
 }
 
