@@ -6,3 +6,4 @@ made at module init with type() (no unsafe), a Rust Error -> status/class map li
 gate step, and pytest tests (pytest-bdd is not installed, so the feature file is the spec and the
 test module implements its scenarios as plain pytest functions).
 - package, lockfile, lib.rs, feature, tests, gate step written; clippy clean; next: run the pyo3 step by hand
+- ruff SLF001 on _raise_*: renamed hooks to raise_status/raise_sample; next: full gate
