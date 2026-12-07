@@ -364,6 +364,33 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-py3-none-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidchannel wheel, found ${#WHEELS[@]}"
+  [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
+  case "${WHEELS[0]}" in *-any.whl) fail "wheel ${WHEELS[0]} is not a platform wheel" ;; esac
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
+    || fail "wheel ${WHEELS[0]} has no C library in pyrmfluidchannel/_lib/"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -c \
+      'import pathlib, sys, pyrmfluidchannel as p; f = pathlib.Path(p.__file__).resolve(); sys.exit(0 if "wheel-venv" in f.parts else f"imported from {f}")'
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r f; do
