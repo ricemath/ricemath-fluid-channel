@@ -12,3 +12,4 @@ The workspace cache resolved the staticcheck failure; Go lint passes with zero i
 Go race tests and benchmark smoke runs passed. Cross-platform Go builds are still running without errors; waiting for the gate to finish.
 WebAssembly, Python, Perl and MATLAB/Octave checks passed. Gate has reached the Windows XLL build and tests; no further edits are planned.
 The gate reached Wine after passing XLL build/lint, then Wine failed to write under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target/ as well as the writable cache.
+Final gate rerun is passing its repeated checks with cache and runtime paths redirected into target/; waiting for Wine validation.
