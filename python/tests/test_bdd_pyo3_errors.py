@@ -124,7 +124,9 @@ def test_each_status_maps_to_the_ctypes_class(status: int) -> None:
         (3, [], 4),
     ],
 )
-def test_each_rust_error_maps_to_the_ctypes_class(index: int, params: list[str], status: int) -> None:
+def test_each_rust_error_maps_to_the_ctypes_class(
+    index: int, params: list[str], status: int
+) -> None:
     """Scenario: each status maps to the ctypes class (core error path)."""
     # Given each core error variant and the C parameter names of a call;
     module = native()
