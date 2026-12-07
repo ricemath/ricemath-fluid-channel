@@ -3,3 +3,4 @@ I will add a failing regression test for citation locators and public API docume
 I will correct permitted documentation and specs without changing numerical code or fixtures.
 I will run the focused documentation tests and the declared project gate.
 Found unread citation locators with descriptive text and missing citation status in source docs; the packet excludes src edits despite its intent. Added the locator regression first; checking its expected failure before fixing specs.
+The new locator regression failed on the original specs as required; corrected ten route-X locators to missing. All 13 fn_docs tests pass. Doctests and the gate are running; recorded the source-documentation scope conflict in NEEDS_OWNER.json.
