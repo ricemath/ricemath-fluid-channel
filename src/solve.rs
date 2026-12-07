@@ -104,7 +104,7 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     // Residuals; the sign of `g_lo` is the side of `lo`.
     let (mut g_lo, mut g_hi) = (f_lo - target, f_hi - target);
     let (mut w_lo, mut w_hi) = (g_lo, g_hi);
-    let lo_side_negative = g_lo <= T::ZERO;
+    let lo_side_negative = g_lo < T::ZERO;
     let mut last_end = 0_i8; // -1: lo moved, 1: hi moved
     let (mut width_2, mut width_1) = (hi - lo, hi - lo);
     for _ in 0..REFINE_STEPS {
