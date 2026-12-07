@@ -14,37 +14,44 @@ import (
 	"github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture"
 )
 
-var ports = []struct {
-	name                     string
+// portCase puts the interface fields first so that the pointer bytes of the struct end early.
+type portCase struct {
 	go64, cgo64, go32, cgo32 any
-}{
-	{"manning_discharge", fc.ManningDischarge[float64], ManningDischarge, fc.ManningDischarge[float32], ManningDischargeF32},
-	{"chezy_discharge", fc.ChezyDischarge[float64], ChezyDischarge, fc.ChezyDischarge[float32], ChezyDischargeF32},
-	{"critical_slope", fc.CriticalSlope[float64], CriticalSlope, fc.CriticalSlope[float32], CriticalSlopeF32},
-	{"normal_depth", fc.NormalDepth[float64], NormalDepth, fc.NormalDepth[float32], NormalDepthF32},
-	{"chezy_normal_depth", fc.ChezyNormalDepth[float64], ChezyNormalDepth, fc.ChezyNormalDepth[float32], ChezyNormalDepthF32},
-	{"friction_slope", fc.FrictionSlope[float64], FrictionSlope, fc.FrictionSlope[float32], FrictionSlopeF32},
-	{"gvf_slope", fc.GvfSlope[float64], GvfSlope, fc.GvfSlope[float32], GvfSlopeF32},
-	{"standard_step_depth", fc.StandardStepDepth[float64], StandardStepDepth, fc.StandardStepDepth[float32], StandardStepDepthF32},
-	{"direct_step_length", fc.DirectStepLength[float64], DirectStepLength, fc.DirectStepLength[float32], DirectStepLengthF32},
-	{"culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64], CulvertFullFlowLoss, fc.CulvertFullFlowLoss[float32], CulvertFullFlowLossF32},
-	{"culvert_outlet_control_headwater", fc.CulvertOutletControlHeadwater[float64], CulvertOutletControlHeadwater, fc.CulvertOutletControlHeadwater[float32], CulvertOutletControlHeadwaterF32},
-	{"flow_area", fc.FlowArea[float64], FlowArea, fc.FlowArea[float32], FlowAreaF32},
-	{"wetted_perimeter", fc.WettedPerimeter[float64], WettedPerimeter, fc.WettedPerimeter[float32], WettedPerimeterF32},
-	{"top_width", fc.TopWidth[float64], TopWidth, fc.TopWidth[float32], TopWidthF32},
-	{"hydraulic_radius", fc.HydraulicRadius[float64], HydraulicRadius, fc.HydraulicRadius[float32], HydraulicRadiusF32},
-	{"centroid_depth", fc.CentroidDepth[float64], CentroidDepth, fc.CentroidDepth[float32], CentroidDepthF32},
-	{"froude_number", fc.FroudeNumber[float64], FroudeNumber, fc.FroudeNumber[float32], FroudeNumberF32},
-	{"critical_depth", fc.CriticalDepth[float64], CriticalDepth, fc.CriticalDepth[float32], CriticalDepthF32},
-	{"specific_energy", fc.SpecificEnergy[float64], SpecificEnergy, fc.SpecificEnergy[float32], SpecificEnergyF32},
-	{"alternate_depth", fc.AlternateDepth[float64], AlternateDepth, fc.AlternateDepth[float32], AlternateDepthF32},
-	{"specific_force", fc.SpecificForce[float64], SpecificForce, fc.SpecificForce[float32], SpecificForceF32},
-	{"sequent_depth", fc.SequentDepth[float64], SequentDepth, fc.SequentDepth[float32], SequentDepthF32},
-	{"jump_head_loss", fc.JumpHeadLoss[float64], JumpHeadLoss, fc.JumpHeadLoss[float32], JumpHeadLossF32},
-	{"rectangular_weir_discharge", fc.RectangularWeirDischarge[float64], RectangularWeirDischarge, fc.RectangularWeirDischarge[float32], RectangularWeirDischargeF32},
-	{"v_notch_weir_discharge", fc.VNotchWeirDischarge[float64], VNotchWeirDischarge, fc.VNotchWeirDischarge[float32], VNotchWeirDischargeF32},
-	{"broad_crested_weir_discharge", fc.BroadCrestedWeirDischarge[float64], BroadCrestedWeirDischarge, fc.BroadCrestedWeirDischarge[float32], BroadCrestedWeirDischargeF32},
-	{"rectangular_weir_head", fc.RectangularWeirHead[float64], RectangularWeirHead, fc.RectangularWeirHead[float32], RectangularWeirHeadF32},
+	name                     string
+}
+
+func port(name string, go64, cgo64, go32, cgo32 any) portCase {
+	return portCase{go64: go64, cgo64: cgo64, go32: go32, cgo32: cgo32, name: name}
+}
+
+var ports = []portCase{
+	port("manning_discharge", fc.ManningDischarge[float64], ManningDischarge, fc.ManningDischarge[float32], ManningDischargeF32),
+	port("chezy_discharge", fc.ChezyDischarge[float64], ChezyDischarge, fc.ChezyDischarge[float32], ChezyDischargeF32),
+	port("critical_slope", fc.CriticalSlope[float64], CriticalSlope, fc.CriticalSlope[float32], CriticalSlopeF32),
+	port("normal_depth", fc.NormalDepth[float64], NormalDepth, fc.NormalDepth[float32], NormalDepthF32),
+	port("chezy_normal_depth", fc.ChezyNormalDepth[float64], ChezyNormalDepth, fc.ChezyNormalDepth[float32], ChezyNormalDepthF32),
+	port("friction_slope", fc.FrictionSlope[float64], FrictionSlope, fc.FrictionSlope[float32], FrictionSlopeF32),
+	port("gvf_slope", fc.GvfSlope[float64], GvfSlope, fc.GvfSlope[float32], GvfSlopeF32),
+	port("standard_step_depth", fc.StandardStepDepth[float64], StandardStepDepth, fc.StandardStepDepth[float32], StandardStepDepthF32),
+	port("direct_step_length", fc.DirectStepLength[float64], DirectStepLength, fc.DirectStepLength[float32], DirectStepLengthF32),
+	port("culvert_full_flow_loss", fc.CulvertFullFlowLoss[float64], CulvertFullFlowLoss, fc.CulvertFullFlowLoss[float32], CulvertFullFlowLossF32),
+	port("culvert_outlet_control_headwater", fc.CulvertOutletControlHeadwater[float64], CulvertOutletControlHeadwater, fc.CulvertOutletControlHeadwater[float32], CulvertOutletControlHeadwaterF32),
+	port("flow_area", fc.FlowArea[float64], FlowArea, fc.FlowArea[float32], FlowAreaF32),
+	port("wetted_perimeter", fc.WettedPerimeter[float64], WettedPerimeter, fc.WettedPerimeter[float32], WettedPerimeterF32),
+	port("top_width", fc.TopWidth[float64], TopWidth, fc.TopWidth[float32], TopWidthF32),
+	port("hydraulic_radius", fc.HydraulicRadius[float64], HydraulicRadius, fc.HydraulicRadius[float32], HydraulicRadiusF32),
+	port("centroid_depth", fc.CentroidDepth[float64], CentroidDepth, fc.CentroidDepth[float32], CentroidDepthF32),
+	port("froude_number", fc.FroudeNumber[float64], FroudeNumber, fc.FroudeNumber[float32], FroudeNumberF32),
+	port("critical_depth", fc.CriticalDepth[float64], CriticalDepth, fc.CriticalDepth[float32], CriticalDepthF32),
+	port("specific_energy", fc.SpecificEnergy[float64], SpecificEnergy, fc.SpecificEnergy[float32], SpecificEnergyF32),
+	port("alternate_depth", fc.AlternateDepth[float64], AlternateDepth, fc.AlternateDepth[float32], AlternateDepthF32),
+	port("specific_force", fc.SpecificForce[float64], SpecificForce, fc.SpecificForce[float32], SpecificForceF32),
+	port("sequent_depth", fc.SequentDepth[float64], SequentDepth, fc.SequentDepth[float32], SequentDepthF32),
+	port("jump_head_loss", fc.JumpHeadLoss[float64], JumpHeadLoss, fc.JumpHeadLoss[float32], JumpHeadLossF32),
+	port("rectangular_weir_discharge", fc.RectangularWeirDischarge[float64], RectangularWeirDischarge, fc.RectangularWeirDischarge[float32], RectangularWeirDischargeF32),
+	port("v_notch_weir_discharge", fc.VNotchWeirDischarge[float64], VNotchWeirDischarge, fc.VNotchWeirDischarge[float32], VNotchWeirDischargeF32),
+	port("broad_crested_weir_discharge", fc.BroadCrestedWeirDischarge[float64], BroadCrestedWeirDischarge, fc.BroadCrestedWeirDischarge[float32], BroadCrestedWeirDischargeF32),
+	port("rectangular_weir_head", fc.RectangularWeirHead[float64], RectangularWeirHead, fc.RectangularWeirHead[float32], RectangularWeirHeadF32),
 }
 
 func check(t *testing.T, ok bool, args ...any) {
