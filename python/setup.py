@@ -8,12 +8,8 @@ import sys
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
-
-try:
-    from setuptools.command.bdist_wheel import bdist_wheel
-except ImportError:  # setuptools before 70.1
-    from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -55,7 +51,14 @@ class BuildPy(build_py):
             message = "cargo is not on PATH; install Rust to build pyrmfluidchannel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
+        command: list[str | os.PathLike[str] | bytes] = [
+            cargo,
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            CRATE,
+        ]
         command += ["--manifest-path", manifest]
         # Run in the repository root, so rustup reads its rust-toolchain.toml.
         previous = Path.cwd()
@@ -74,12 +77,15 @@ class BuildPy(build_py):
         shutil.copy2(library, folder / library_name())
 
 
-class BinaryDistribution(Distribution):
-    """A distribution with a native library, so the wheel has a platform tag."""
+def has_native_part(_distribution: Distribution) -> bool:
+    """Report a native part: the wheel is never tagged -any."""
+    return True
 
-    def has_ext_modules(self) -> bool:
-        """Report a native part: the wheel is never tagged -any."""
-        return True
+
+# A Distribution subclass with a native library, so the wheel has a platform tag.
+BinaryDistribution = type(
+    "BinaryDistribution", (Distribution,), {"has_ext_modules": has_native_part}
+)
 
 
 class BdistWheel(bdist_wheel):
