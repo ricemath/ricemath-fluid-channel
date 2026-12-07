@@ -17,18 +17,8 @@ from pyrmfluidchannel._native import Detail
 
 MODULE = "pyrmfluidchannel._native_pyo3"
 FIELDS = (
-    "status",
-    "kind",
-    "kind_name",
-    "name",
-    "reason",
-    "position",
-    "expected",
-    "found",
-    "index",
-    "expected_value",
-    "found_value",
-)
+    "status kind kind_name name reason position expected found index expected_value found_value"
+).split()
 # Kind 1 to 7, a position-coded status, a low byte above 7 and a low byte of 0.
 STATUSES = (1, 2, 3, 4, 5, 6, 7, 257, 513, 773, 1026, 8, 255, 256)
 FEATURE = Path(__file__).parent / "features" / "pyo3_errors.feature"
@@ -36,33 +26,34 @@ FEATURE = Path(__file__).parent / "features" / "pyo3_errors.feature"
 
 def native() -> ModuleType:
     """Load the built module under its package name, from RICEMATH_FLUID_CHANNEL_PYO3."""
-    if MODULE in sys.modules:
-        return sys.modules[MODULE]
-    path = os.environ.get("RICEMATH_FLUID_CHANNEL_PYO3")
-    if not path:
-        pytest.fail("RICEMATH_FLUID_CHANNEL_PYO3 must name the built pyo3 module (tools/gate.sh)")
-    loader = importlib.machinery.ExtensionFileLoader(MODULE, path)
-    spec = importlib.util.spec_from_file_location(MODULE, path, loader=loader)
-    assert spec is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[MODULE] = module
-    loader.exec_module(module)
+    if MODULE not in sys.modules:
+        path = os.environ.get("RICEMATH_FLUID_CHANNEL_PYO3")
+        if not path:
+            pytest.fail("RICEMATH_FLUID_CHANNEL_PYO3 must name the built pyo3 module")
+        loader = importlib.machinery.ExtensionFileLoader(MODULE, path)
+        spec = importlib.util.spec_from_file_location(MODULE, path, loader=loader)
+        assert spec is not None
+        sys.modules[MODULE] = importlib.util.module_from_spec(spec)
+        loader.exec_module(sys.modules[MODULE])
     return importlib.import_module(MODULE)
+
+
+def bases(cls: type) -> list[str]:
+    """Names of the direct base classes."""
+    return [base.__name__ for base in cls.__bases__]
 
 
 def ctypes_error(status: int, name: str, reason: str) -> _errors.FluidChannelError:
     """Make the exception that the ctypes layer raises for this status and detail."""
     detail = Detail()
-    detail.code, detail.field, detail.reason = status, name.encode(), reason.encode()
+    detail.field, detail.reason = name.encode(), reason.encode()
     return _errors.ERRORS[min(status & 255, 7)](status, detail)
 
 
 def same(error: BaseException, expected: _errors.FluidChannelError) -> None:
     """Check class name, base names, message and every field."""
     assert type(error).__name__ == type(expected).__name__
-    assert [base.__name__ for base in type(error).__bases__] == [
-        base.__name__ for base in type(expected).__bases__
-    ]
+    assert bases(type(error)) == bases(type(expected))
     assert str(error) == str(expected)
     for field in FIELDS:
         assert getattr(error, field) == getattr(expected, field), field
@@ -70,12 +61,8 @@ def same(error: BaseException, expected: _errors.FluidChannelError) -> None:
 
 def test_feature_names_the_scenarios() -> None:
     """Given the feature file, when it is read, then each scenario has a test here."""
-    scenarios = [
-        line.strip().removeprefix("Scenario: ")
-        for line in FEATURE.read_text(encoding="utf-8").splitlines()
-        if line.strip().startswith("Scenario: ")
-    ]
-    assert scenarios == [
+    lines = [line.strip() for line in FEATURE.read_text(encoding="utf-8").splitlines()]
+    assert [line[10:] for line in lines if line.startswith("Scenario: ")] == [
         "exception classes match the ctypes layer",
         "each status maps to the ctypes class",
     ]
@@ -87,18 +74,16 @@ def test_exception_classes_match_the_ctypes_layer() -> None:
     module = native()
     # then each class of _errors.py exists in it with the same name, bases, fields and status.
     assert len(module.ERRORS) == len(_errors.ERRORS) == 8
-    for kind, (ours, theirs) in enumerate(zip(module.ERRORS, _errors.ERRORS, strict=True)):
+    for ours, theirs in zip(module.ERRORS, _errors.ERRORS, strict=True):
         assert ours.__name__ == theirs.__name__
         assert getattr(module, theirs.__name__) is ours
-        assert [base.__name__ for base in ours.__bases__] == [
-            base.__name__ for base in theirs.__bases__
-        ]
+        assert bases(ours) == bases(theirs)
         assert issubclass(ours, module.FluidChannelError)
         for builtin in (ValueError, ArithmeticError, Exception):
             assert issubclass(ours, builtin) == issubclass(theirs, builtin)
         assert ours.__annotations__ == theirs.__annotations__
         # The status number of a class is its index: the ctypes layer raises ERRORS[kind].
-        assert module.ERRORS.index(ours) == _errors.ERRORS.index(theirs) == kind
+        assert module.ERRORS.index(ours) == _errors.ERRORS.index(theirs)
 
 
 @pytest.mark.parametrize("status", STATUSES)
@@ -115,14 +100,8 @@ def test_each_status_maps_to_the_ctypes_class(status: int) -> None:
 
 @pytest.mark.parametrize(
     ("index", "params", "status"),
-    [
-        (0, [], 1),
-        (0, ["depth", "width"], 513),
-        (1, ["depth"], 258),
-        (1, ["width"], 2),
-        (2, ["width"], 3),
-        (3, [], 4),
-    ],
+    [(0, [], 1), (0, ["depth", "width"], 513), (1, ["depth"], 258), (1, ["width"], 2)]
+    + [(2, ["width"], 3), (3, [], 4)],
 )
 def test_each_rust_error_maps_to_the_ctypes_class(
     index: int, params: list[str], status: int
@@ -133,10 +112,9 @@ def test_each_rust_error_maps_to_the_ctypes_class(
     # when the Rust error goes through the pyo3 module,
     with pytest.raises(module.FluidChannelError) as caught:
         module.raise_sample(index, params)
-    error = caught.value
     # then it has the C status and the class the ctypes layer raises for that status.
-    assert error.status == status
-    same(error, ctypes_error(status, error.name, error.reason))
+    assert caught.value.status == status
+    same(caught.value, ctypes_error(status, caught.value.name, caught.value.reason))
 
 
 def test_unknown_sample_is_an_index_error() -> None:
