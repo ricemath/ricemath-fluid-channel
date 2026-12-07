@@ -40,8 +40,8 @@ func StandardStepDepth[T Float](section Section[T], discharge, n, slope, k, g, d
 	}
 	rhs := T(e+T(dx*sf*T(0.5))) - T(slope*dx)
 	f := func(y T) (T, error) {
-		e, sf, err := sectionEnergyFriction(section, y, discharge, n, k, g)
-		return e - T(dx*sf*T(0.5)), err
+		ey, sfy, errY := sectionEnergyFriction(section, y, discharge, n, k, g)
+		return ey - T(dx*sfy*T(0.5)), errY
 	}
 	fc, err := f(yc)
 	if err != nil {
