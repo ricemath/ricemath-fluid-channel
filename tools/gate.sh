@@ -387,17 +387,24 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel (pyo3 module and ctypes layer), install, import _native_pyo3 and replay"
 # Only repository-file guards may skip a check (.github/workflows/gate-prerequisites.mjs), so a
-# missing setuptools or wheel stops the gate.
-python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
+# missing maturin or PyYAML stops the gate.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAML) is missing"
 {
-  rm -rf target/wheels target/wheel-venv target/wheel-run
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-py3-none-*.whl' | sort)
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidchannel wheel, found ${#WHEELS[@]}"
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmfluidchannel/_lib
+  # The ctypes fallback: the C library goes into the wheel through [tool.maturin] include.
+  mkdir -p python/pyrmfluidchannel/_lib
+  cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  (cd python && maturin build --release --offline --locked --target-dir ../target/pyo3 -o ../target/wheels -i python3 --auditwheel skip --quiet)
+  rm -rf python/pyrmfluidchannel/_lib python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmfluidchannel wheel, found ${#WHEELS[@]}"
   [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
-  case "${WHEELS[0]}" in *-any.whl) fail "wheel ${WHEELS[0]} is not a platform wheel" ;; esac
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_native_pyo3\.abi3\.so' \
+    || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmfluidchannel/_native_pyo3.abi3.so"
   python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
     || fail "wheel ${WHEELS[0]} has no C library in pyrmfluidchannel/_lib/"
   python3 -m venv --system-site-packages target/wheel-venv
@@ -405,13 +412,16 @@ python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modul
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
-    env -u RICEMATH_FLUID_CHANNEL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    export RICEMATH_FLUID_CHANNEL_WHEEL="$OLDPWD/${WHEELS[0]}"
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
       RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$OLDPWD/target/wheel-venv/bin/python" -c \
-      'import pathlib, sys, pyrmfluidchannel as p; f = pathlib.Path(p.__file__).resolve(); sys.exit(0 if "wheel-venv" in f.parts else f"imported from {f}")'
-    env -u RICEMATH_FLUID_CHANNEL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      'import pathlib, sys, pyrmfluidchannel as p; f = pathlib.Path(p._native_pyo3.__file__).resolve(); sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in f.parts else f"backend {p.BACKEND}, imported from {f}")'
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
       RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider -rs \
+      "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py" | tee "$OLDPWD/target/wheel-run/pytest.txt"
+    ! grep -q '^SKIPPED' "$OLDPWD/target/wheel-run/pytest.txt" || fail "a wheel test was skipped"
   )
 }
 

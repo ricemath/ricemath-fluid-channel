@@ -2,10 +2,13 @@
 
 ## Status
 
-The package `pyrmfluidchannel` in `python/` is built as platform wheels
-(`py3-none-<platform>`) that hold the C library in `pyrmfluidchannel/_lib/`.
-Runtime dependencies are Python's standard library and that C shared library.
-pytest and ruff are development tools.
+The package `pyrmfluidchannel` in `python/` is built by maturin as platform wheels
+(`cp311-abi3-<platform>`, CPython 3.11 and later). The wheel uses the compiled pyo3 module `pyrmfluidchannel._native_pyo3` (crate `python/pyo3`).
+The wheel also holds the ctypes layer and the C library in `pyrmfluidchannel/_lib/`.
+The ctypes layer is the fallback: when `_native_pyo3` cannot be imported, `import pyrmfluidchannel` uses
+the ctypes layer with the same names, signatures and error classes. `pyrmfluidchannel.BACKEND`
+is `"pyo3"` or `"ctypes"`. Runtime dependencies are Python's standard library and the compiled
+module or the C shared library. pytest and ruff are development tools.
 
 ## Install
 
@@ -17,22 +20,29 @@ pip install pyrmfluidchannel
 import pyrmfluidchannel
 ```
 
-To build a wheel from the repository (Rust, setuptools and wheel installed):
+To build a wheel from the repository (Rust and maturin installed), copy the C library of the
+fallback and the licence files next to `python/pyproject.toml`, then build:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-fluid-channel-capi
+mkdir -p python/pyrmfluidchannel/_lib
+cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+(cd python && maturin build --release --locked -o ../target/wheels)
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-fluid-channel-capi`
-and copies the library into the wheel. With `CARGO_BUILD_TARGET` set, it reads
-`target/<triple>/release/`. `.github/workflows/wheels.yml` builds the wheels for
-Linux, macOS and Windows and keeps them as a workflow artifact; it publishes nothing.
+`python/pyproject.toml` sets `bindings = "pyo3"` and
+`module-name = "pyrmfluidchannel._native_pyo3"`; the pyo3 crate pins pyo3 with the
+`abi3-py311` feature. `.github/workflows/wheels.yml` builds the wheels with maturin-action for
+Linux (manylinux and musllinux), macOS and Windows, replays the fixtures from the installed
+wheel and keeps the wheels as a workflow artifact; it publishes nothing and uses no secret.
 
 ## Why ctypes
 
 ctypes ships with Python and loads the existing C ABI without another compiled
-extension or a second implementation of the formulas. The Rust core performs
-calculations and uses `libm` for transcendental math.
+extension or a second implementation of the formulas. It is the fallback layer and the
+reference of the pyo3 module: both call the same Rust core, which uses `libm` for
+transcendental math, so both give equal bits.
 
 ## Setup
 
