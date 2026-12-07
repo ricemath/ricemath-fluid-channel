@@ -73,7 +73,7 @@ def arguments(name: str) -> dict[str, object]:
             "reach": reach(),
             "steps": 50,
             "depths": [0.0, 0.0, 0.0] if "profile" in name else (1.5, 1.2),
-            "stations": [0.0, -10.0, -20.0],
+            "stations": [-10.0, -20.0, -30.0],
         }.get(parameter, SCALARS.get(parameter))
     return values
 
@@ -173,7 +173,7 @@ def test_slice_inputs_through_the_buffer_protocol(suffix: str) -> None:
     code = "f" if suffix else "d"
     name = "standard_step_profile" + suffix
     candidates = [
-        array.array(code, [sign * x for x in (0.0, 5.0, 10.0, 20.0)]) for sign in (1.0, -1.0)
+        array.array(code, [sign * x for x in (5.0, 10.0, 20.0, 40.0)]) for sign in (1.0, -1.0)
     ]
     values = arguments(name) | {"depths": [0.0] * 4}
     results = [
