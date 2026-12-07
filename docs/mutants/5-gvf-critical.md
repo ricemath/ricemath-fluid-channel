@@ -36,8 +36,11 @@ permission to run the tool). As the task says for that case, each of the 17 muta
 was made by hand in three batches (batch 1: critical.rs:132, energy.rs:299, gvf.rs:340,
 solve.rs:107, step.rs:118; batch 2: critical.rs:134 and 140, gvf.rs:352, 354, 360,
 362, solve.rs:130, step.rs station line, both operators; batch 3: critical.rs:131
-and 139, gvf.rs:367). `cargo test --offline` passed with each batch, and the changes
-were then undone. A batch that passes does not prove alone that each mutant in it
+and 139, gvf.rs:367). An automatic interim snapshot kept batch 1 applied, so the
+batches built on each other: batch 2 ran with batch 1 applied, and batch 3 ran with
+batch 1 and the critical.rs part of batch 2 applied. `cargo test --offline` passed
+with each batch. `src/` was then restored from the base commit, and it does not
+differ from the base. A batch that passes does not prove alone that each mutant in it
 survives. The table gives a separate reason from the code for each mutant. The existing unit test
 `exact_targets_return_before_residual_sign_tests` in `src/solve.rs` already pins the
 endpoint return that the solver rows depend on.
