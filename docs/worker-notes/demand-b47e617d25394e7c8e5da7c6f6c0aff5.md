@@ -16,3 +16,4 @@ WebAssembly replay, 107 Python tests, and 5,839 Perl checks passed. MATLAB lint 
 MATLAB replay passed with zero differences; the XLL cross build passed. Waiting for XLL lint and tests to complete the full gate.
 The second gate reached Wine and stopped because /run/user/1000 is read-only. Rerunning with both XDG cache and runtime paths in /tmp; all preceding checks passed and gate code remains unchanged.
 The final gate rerun again passed the Rust, C, and Go lint checks and is progressing through binding checks with writable runtime/cache directories. No additional implementation changes were needed.
+The final rerun passed Go, WebAssembly, Python, Perl, and MATLAB lint again. Octave replay and XLL checks remain; waiting for completion with the scoped fixes unchanged.
