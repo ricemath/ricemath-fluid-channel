@@ -9,3 +9,4 @@ The gate passed workspace tests, host no_std tests, doctests, and warnings-as-er
 The gate stopped at Go Staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp, without changing the gate or weakening any check.
 The gate rerun has reached Go lint again with its writable temporary cache; all repeated Rust, C, fixture, and documentation checks have passed. Awaiting the remaining binding checks.
 - 2026-12-07T02:55:18Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-b47e617d25394e7c8e5da7c6f6c0aff5.md, spec/critical.yaml, spec/culvert.yaml, spec/energy.yaml, spec/gvf.yaml, spec/jump.yaml, spec/normal.yaml, spec/section.yaml, spec/step.yaml, spec/uniform.yaml, spec/weir.yaml, tests/fn_docs.rs.
+Go race tests and one-shot benchmarks passed. The gate is running Go cross builds; waiting for the declared gate result before handing back the scoped locator work and owner question.
