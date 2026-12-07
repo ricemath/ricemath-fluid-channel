@@ -30,6 +30,16 @@
 //! assert!(MANNING_MAX_DISCHARGE_DEPTH_RATIO > 0.9);
 //! ```
 //!
+//! # Number types
+//!
+//! Every function accepts `f32` or `f64` (the sealed trait [`Float`]) and nothing else. The
+//! `f32` type is supported in full: it has its own fixture file and error bounds, and the same
+//! relations run in it. A result is not promised to equal the `f64` result; each function
+//! documents its units, its range and its errors, and the fixtures hold the bound. Inputs
+//! that are out of range give [`Error`], and a result above the largest value of the type is
+//! `NoValue`. Citations are in `spec/*.yaml`; a citation with `read: none` means that no
+//! source text was read.
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
