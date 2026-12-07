@@ -224,3 +224,48 @@ fn citation_locator_check_keeps_records_separate() {
         "citations:\n  - source: first\n    read: none\n"
     ));
 }
+
+/// The doc comment (the `///` lines) directly above the first line that starts with `anchor`.
+fn doc_above(rel: &str, anchor: &str) -> String {
+    let text = read(rel);
+    let lines: Vec<&str> = text.lines().collect();
+    let Some(at) = lines.iter().position(|l| l.starts_with(anchor)) else {
+        return format!("{rel}: no line starts with {anchor}");
+    };
+    let mut doc: Vec<&str> = Vec::new();
+    for line in lines[..at].iter().rev() {
+        let t = line.trim_start();
+        if t.starts_with("///") || t.starts_with("#[") {
+            doc.push(t);
+        } else {
+            break;
+        }
+    }
+    doc.reverse();
+    doc.join("\n")
+}
+
+/// True when a doc has a code example or a stated reason for none.
+fn has_example_or_reason(doc: &str) -> bool {
+    doc.contains("```") || doc.contains("No example:")
+}
+
+#[test]
+fn the_step_profile_doc_states_the_f32_rule_and_the_citation_status() {
+    let doc = doc_above("src/step.rs", "pub fn standard_step_profile");
+    assert!(doc.contains("# f32"), "f32 rule heading missing:\n{doc}");
+    assert!(
+        doc.contains("read: none"),
+        "citation status missing:\n{doc}"
+    );
+}
+
+#[test]
+fn version_and_the_float_items_have_an_example_or_a_reason() {
+    let version = doc_above("src/lib.rs", "pub const VERSION");
+    assert!(has_example_or_reason(&version), "VERSION:\n{version}");
+    let float = doc_above("src/float.rs", "pub trait Float");
+    assert!(has_example_or_reason(&float), "Float:\n{float}");
+    assert!(float.contains("No example:"), "no stated reason:\n{float}");
+    assert!(float.contains("```"), "no example:\n{float}");
+}

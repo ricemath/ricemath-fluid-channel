@@ -102,6 +102,12 @@ pub use weir::{
 };
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_fluid_channel::VERSION.split('.').count(), 3);
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
