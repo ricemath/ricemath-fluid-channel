@@ -74,6 +74,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     # Then pyrmfluidchannel._native_pyo3 is the compiled module in use
     assert pyrmfluidchannel.BACKEND == "pyo3"
     assert isinstance(native.__loader__, importlib.machinery.ExtensionFileLoader)
+    assert native.__file__ is not None
     assert Path(native.__file__).resolve().parent == folder
     for name in FUNCTIONS + ERRORS:
         assert getattr(pyrmfluidchannel, name) is getattr(native, name), name
