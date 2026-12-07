@@ -365,7 +365,10 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+# Only repository-file guards may skip a check (.github/workflows/gate-prerequisites.mjs), so a
+# missing setuptools or wheel stops the gate.
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
+{
   rm -rf target/wheels target/wheel-venv target/wheel-run
   python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-py3-none-*.whl' | sort)
@@ -387,9 +390,7 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
       RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 
 step "Perl: perl -c and podchecker (perl/)"
