@@ -8,3 +8,4 @@ test module implements its scenarios as plain pytest functions).
 - package, lockfile, lib.rs, feature, tests, gate step written; clippy clean; next: run the pyo3 step by hand
 - ruff SLF001 on _raise_*: renamed hooks to raise_status/raise_sample; next: full gate
 - 2026-12-07T20:06:04Z launcher: no commit for 63 s; 310 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-bf21c616da5c49cdb8e8c52f962fada5.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/features/pyo3_errors.feature, python/tests/test_bdd_pyo3_errors.py, tools/gate.sh.
+- 2026-12-07T20:07:08Z launcher: no commit for 60 s; 375 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-bf21c616da5c49cdb8e8c52f962fada5.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/features/pyo3_errors.feature, python/tests/test_bdd_pyo3_errors.py, tools/gate.sh.
