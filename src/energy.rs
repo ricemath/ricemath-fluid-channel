@@ -296,7 +296,7 @@ pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -
         let lo = (energy + energy) / T::from_f64(3.0);
         // The exact lower bound satisfies f(lo) <= energy. Rounding can put
         // the rectangular root just outside the bracket; retain that endpoint.
-        if f(lo)? > energy {
+        if f(lo)? >= energy {
             lo
         } else {
             solve_monotone(f, lo, energy, Grow::No, energy)?
