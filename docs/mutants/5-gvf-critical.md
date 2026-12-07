@@ -32,12 +32,12 @@ station check is at line 256 (it was line 245). The other lines are unchanged.
 | `src/step.rs:245:40` | `>` to `>=` | `first` is the first station; a zero `first` fails `x != T::ZERO` at the first iteration and ends the loop, so `first` is never zero at this comparison. |
 
 Validation: `cargo mutants` could not be run in this session (the session did not get
-permission to run the tool). As the task says for that case, each mutation was made by
-hand in two batches (batch 1: critical.rs:132, energy.rs:299, gvf.rs:340,
+permission to run the tool). As the task says for that case, each of the 17 mutations
+was made by hand in three batches (batch 1: critical.rs:132, energy.rs:299, gvf.rs:340,
 solve.rs:107, step.rs:118; batch 2: critical.rs:134 and 140, gvf.rs:352, 354, 360,
-362, solve.rs:130, step.rs station line, both operators). `cargo test --offline`
-passed for each batch, and the changes were then undone. The mutations at
-critical.rs:131, critical.rs:139 and gvf.rs:367 were not run by hand. For these,
-the reason in the table is from the code only. The existing unit test
+362, solve.rs:130, step.rs station line, both operators; batch 3: critical.rs:131
+and 139, gvf.rs:367). `cargo test --offline` passed with each batch, and the changes
+were then undone. A batch that passes does not prove alone that each mutant in it
+survives. The table gives a separate reason from the code for each mutant. The existing unit test
 `exact_targets_return_before_residual_sign_tests` in `src/solve.rs` already pins the
 endpoint return that the solver rows depend on.
