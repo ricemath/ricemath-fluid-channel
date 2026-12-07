@@ -1,0 +1,7 @@
+FCHAN-REFACTORY-5: clear govet findings in go/step.go and cgo test
+
+step.go: rename closure results so err no longer shadows the outer err
+(govet shadow); arithmetic unchanged. fluidchannelcgo_test.go: put the
+interface fields of the port table struct first (govet fieldalignment).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
