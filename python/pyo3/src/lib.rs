@@ -9,6 +9,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyTuple, PyType};
 use ricemath_fluid_channel::Error;
 
+mod functions;
+
 /// Name of the module that holds the classes.
 const MODULE: &str = "pyrmfluidchannel._native_pyo3";
 
@@ -34,13 +36,32 @@ fn kind_name(status: i32) -> &'static str {
         .unwrap_or("unknown")
 }
 
+/// The core field names inside a C parameter, as the C library maps them.
+fn fields(parameter: &str) -> &'static [&'static str] {
+    match parameter {
+        "section" => &["width", "bottom_width", "side_slope", "diameter", "kind"],
+        "depths_len" => &["depths"],
+        "reach" => &["discharge", "n", "slope", "k", "g"],
+        "culvert" => &[
+            "diameter",
+            "span",
+            "rise",
+            "length",
+            "n",
+            "entrance_loss",
+            "barrel",
+        ],
+        _ => &[],
+    }
+}
+
 /// The status, field name and reason of a core error. The status is the kind plus 256 times the
-/// 1-based position of the field in `params`.
+/// 1-based position in `params` of the first parameter that is the field or that holds it.
 fn parts(error: &Error, params: &[&str]) -> (i32, &'static str, &'static str) {
     let at = |kind: i32, name: &str| {
         (1..)
             .zip(params)
-            .find(|(_, param)| **param == name)
+            .find(|(_, param)| **param == name || fields(param).contains(&name))
             .map_or(kind, |(position, _)| kind + 256 * position)
     };
     match error {
@@ -166,5 +187,5 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("ERRORS", errors)?;
     module.add_function(wrap_pyfunction!(raise_sample, module)?)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
-    Ok(())
+    functions::register(module)
 }
