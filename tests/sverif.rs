@@ -127,9 +127,35 @@ fn generated_header_and_freshness() {
     }
 }
 #[test]
-#[ignore = "SVERIF F1: later functions lack crate-root re-exports"]
 fn later_functions_are_reexported() {
-    assert!(include_str!("../src/lib.rs").contains("minimum_specific_energy"));
+    use ricemath_fluid_channel::{
+        chezy_coefficient, culvert_full_flow_discharge, culvert_outlet_control_discharge,
+        energy_discharge, manning_roughness, max_discharge_at_energy, mean_boundary_shear_stress,
+        minimum_specific_energy, profile_class, standard_step_profile, trapezoidal_weir_discharge,
+        trapezoidal_weir_head, v_notch_weir_head,
+    };
+
+    // Instantiate every consumer import for both supported scalar types.
+    macro_rules! check_imports {
+        ($($function:ident),+ $(,)?) => {
+            $(let _ = ($function::<f32>, $function::<f64>);)+
+        };
+    }
+    check_imports!(
+        chezy_coefficient,
+        culvert_full_flow_discharge,
+        culvert_outlet_control_discharge,
+        energy_discharge,
+        manning_roughness,
+        max_discharge_at_energy,
+        mean_boundary_shear_stress,
+        minimum_specific_energy,
+        profile_class,
+        standard_step_profile,
+        trapezoidal_weir_discharge,
+        trapezoidal_weir_head,
+        v_notch_weir_head,
+    );
 }
 #[test]
 fn nonfinite_inputs_have_typed_errors() {
