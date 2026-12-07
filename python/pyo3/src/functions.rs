@@ -247,7 +247,16 @@ macro_rules! reach_fns {
                     .and_then(profile_index)
             })
             .map_err(|e| {
-                let params = ["section", "depth", "discharge", "n", "slope", "k", "g", "out"];
+                let params = [
+                    "section",
+                    "depth",
+                    "discharge",
+                    "n",
+                    "slope",
+                    "k",
+                    "g",
+                    "out",
+                ];
                 to_pyerr(py, &e, &params)
             })
         }
@@ -296,7 +305,14 @@ macro_rules! reach_fns {
                 })
             })
             .map_err(|e| {
-                let params = ["section", "reach", "depth_start", "depth_end", "steps", "out"];
+                let params = [
+                    "section",
+                    "reach",
+                    "depth_start",
+                    "depth_end",
+                    "steps",
+                    "out",
+                ];
                 to_pyerr(py, &e, &params)
             })
         }
@@ -361,12 +377,20 @@ reach_fns!(
 /// Add every function to the module, in the order of `FUNCTIONS | PART2_FUNCTIONS` of the
 /// ctypes package.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    macro_rules! add {
-        ($($f:ident),+ $(,)?) => {$(
-            module.add_function(wrap_pyfunction!($f, module)?)?;
-        )+};
-    }
-    add!(
+    register_first(module)?;
+    register_second(module)
+}
+
+/// Add each function to `$module`.
+macro_rules! add {
+    ($module:ident: $($f:ident),+ $(,)?) => {$(
+        $module.add_function(wrap_pyfunction!($f, $module)?)?;
+    )+};
+}
+
+/// Add the functions of `FUNCTIONS` and the first part of `PART2_FUNCTIONS`.
+fn register_first(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add!(module:
         culvert_full_flow_loss,
         culvert_full_flow_loss_f32,
         culvert_outlet_control_headwater,
@@ -421,6 +445,13 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
         standard_step_depth_f32,
         standard_step_profile,
         standard_step_profile_f32,
+    );
+    Ok(())
+}
+
+/// Add the remaining functions of `PART2_FUNCTIONS`.
+fn register_second(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add!(module:
         manning_discharge,
         manning_discharge_f32,
         chezy_discharge,
