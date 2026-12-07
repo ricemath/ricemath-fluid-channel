@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_channel as channel
-from ricemath_fluid_channel import _errors, _functions, _native
+import pyrmfluidchannel as channel
+from pyrmfluidchannel import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 # The native Rust fixture_results run writes hexadecimal f64 bits; f32 results
@@ -104,7 +104,7 @@ def test_core_bits(name: str, suffix: str) -> None:
 
 def test_package(tmp_path: Path) -> None:
     """Given the package, when inspected, then names, signatures and version agree."""
-    stub = (ROOT / "python/ricemath_fluid_channel/__init__.pyi").read_text()
+    stub = (ROOT / "python/pyrmfluidchannel/__init__.pyi").read_text()
     tree = ast.parse(stub)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for node in tree.body:
@@ -132,7 +132,7 @@ def test_package(tmp_path: Path) -> None:
 
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_fluid_channel"],
+        [sys.executable, "-c", "import pyrmfluidchannel"],
         env=os.environ | {"RICEMATH_FLUID_CHANNEL_LIB": missing},
         capture_output=True,
         text=True,
