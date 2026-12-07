@@ -239,7 +239,7 @@ fn cross_binding_coverage_inventory() {
             "C",
             "capi/tests/replay.rs",
             include_str!("../capi/tests/replay.rs"),
-            27,
+            35,
         ),
         (
             "WebAssembly",
