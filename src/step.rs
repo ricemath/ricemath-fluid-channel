@@ -115,7 +115,7 @@ pub fn standard_step_depth<T: Float>(
     }
     let yc = critical_depth(section, discharge, g)?;
     let sub = depth > yc;
-    if sub != (dx >= T::ZERO) {
+    if sub != (dx > T::ZERO) {
         return Err(Error::OutOfRange {
             name: "dx",
             reason: "must be positive for subcritical flow and negative for supercritical flow",

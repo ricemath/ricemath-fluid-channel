@@ -337,7 +337,7 @@ pub fn profile_class<T: Float>(
         return Err(boundary);
     }
     if slope <= T::ZERO {
-        return Ok(match (slope == T::ZERO, depth >= yc) {
+        return Ok(match (slope == T::ZERO, depth > yc) {
             (true, true) => Profile::H2,
             (true, false) => Profile::H3,
             (false, true) => Profile::A2,
