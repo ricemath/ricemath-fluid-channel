@@ -13,3 +13,4 @@ Go race tests and benchmark smoke runs passed. Cross-platform Go builds are stil
 WebAssembly, Python, Perl and MATLAB/Octave checks passed. Gate has reached the Windows XLL build and tests; no further edits are planned.
 The gate reached Wine after passing XLL build/lint, then Wine failed to write under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target/ as well as the writable cache.
 Final gate rerun is passing its repeated checks with cache and runtime paths redirected into target/; waiting for Wine validation.
+Final result: conflict resolved with both test additions preserved; seven focused tests pass, no ignored tests or conflict markers remain. Gate checks before Wine passed, but Wine still requires read-only /run/user/1000 despite XDG_RUNTIME_DIR; the XLL harness/replay cannot complete in this sandbox. Files are ready for the launcher to commit; no git metadata was written.
