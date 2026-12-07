@@ -63,4 +63,5 @@ export interface FluidChannel {
   readonly f64: Readonly<Functions>;
   readonly f32: Readonly<Functions>;
 }
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Readonly<FluidChannel>>;
+/** With no argument, loads the fluid-channel.wasm file packaged next to the JavaScript file. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Readonly<FluidChannel>>;

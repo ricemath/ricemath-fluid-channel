@@ -73,15 +73,38 @@ const records = {section: ['width', 'bottom_width', 'side_slope', 'diameter', 'k
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new FluidChannelError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 
-/** Instantiate supplied bytes or a compiled module, without imports or I/O.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+const packagedFile = 'fluid-channel.wasm';
+
+/** Read the packaged module: node:fs for a file URL (Node), fetch for other URLs (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedFile, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: the wrapper type check runs without Node type declarations.
+    const fsModule = 'node:fs/promises';
+    const urlModule = 'node:url';
+    const {readFile} = await import(fsModule);
+    const {fileURLToPath} = await import(urlModule);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) badCall(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate supplied bytes or a compiled module, without imports. With no argument, read the
+ * module packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    /** @type {BufferSource} */ (ArrayBuffer.isView(source)
-      ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength)
-      : source));
+  const input = source === undefined ? await packagedBytes() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(
+    /** @type {BufferSource} */ (ArrayBuffer.isView(input)
+      ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+      : input));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
