@@ -6,3 +6,4 @@ Found unread citation locators with descriptive text and missing citation status
 The new locator regression failed on the original specs as required; corrected ten route-X locators to missing. All 13 fn_docs tests pass. Doctests and the gate are running; recorded the source-documentation scope conflict in NEEDS_OWNER.json.
 Formatting and focused Clippy checks pass, as do all 42 doctests. The gate passed prerequisite, fixture, spec, documentation, lint checks and is building workspace tests; no source or numerical changes were made.
 The gate passed workspace tests, host no_std tests, doctests, and warnings-as-errors documentation generation. Waiting for cross-target and binding checks; source documentation remains blocked by the explicit allowed-path list.
+The gate stopped at Go Staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp, without changing the gate or weakening any check.
