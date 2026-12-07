@@ -359,6 +359,29 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
+step "Python pyo3: build, root lint tables, clippy, no unsafe, no numpy, tests (python/pyo3)"
+PYO3=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+python3 -I - <<'PYO3LINTS'
+from pathlib import Path
+
+
+def lints(path):
+    text = Path(path).read_text(encoding="utf-8")
+    return text[text.index("[workspace.lints.rust]"):].strip()
+
+
+if lints("Cargo.toml") != lints("python/pyo3/Cargo.toml"):
+    raise SystemExit("gate: ERROR: python/pyo3/Cargo.toml lint tables differ from the root tables")
+PYO3LINTS
+cargo build "${PYO3[@]}" --release
+cargo clippy "${PYO3[@]}" --all-targets -- -D warnings
+! grep -rn 'unsafe' python/pyo3/src || fail "python/pyo3/src uses unsafe"
+! grep -n 'numpy' python/pyo3/Cargo.toml || fail "python/pyo3 depends on numpy"
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+export RICEMATH_FLUID_CHANNEL_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/python/fixture_results.tsv
