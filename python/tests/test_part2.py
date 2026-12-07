@@ -3,8 +3,8 @@
 import ctypes as ct
 import struct
 
-import pytest
 import pyrmfluidchannel as channel
+import pytest
 from pyrmfluidchannel import _functions, _native
 from test_part1 import ROWS, numbers
 

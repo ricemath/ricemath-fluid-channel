@@ -9,8 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmfluidchannel as channel
+import pytest
 from pyrmfluidchannel import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
