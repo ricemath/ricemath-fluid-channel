@@ -31,6 +31,11 @@ circle (part full):
   head of a rectangular weir.
 - Culverts under outlet control with a full barrel (circle or box): the barrel loss and the
   headwater depth.
+- Added after the seed, each with its own spec in `spec/`: the minimum specific energy and the
+  discharge at a given energy, the roughness and Chezy C inverses, the trapezoidal weir and the
+  weir heads, the discharge at a given headwater, profile classification (M1 to S3) and the
+  reach profile by standard steps. The 16 specs in `spec/` list 40 public functions; the fixture
+  files cover 27 of them (C7).
 
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math
 through `libm`; `no_std` with the default feature `std`; no allocation; no unsafe code;
@@ -47,8 +52,7 @@ Adjustments to the plan row (2026-12-01):
 3. The direct step method is the discrete method with a stated number of steps (its fixture is the
    exact value of the discrete sum), not an adaptive integral.
 4. Not in 0.1: compound sections, other section shapes (parabola, horseshoe, egg), part-full
-   culvert flow and hydraulic tables, profile classification (M1..S3), whole water surface
-   profiles over a reach with stations (a caller loops the standard step), unsteady flow,
+   culvert flow and hydraulic tables, unsteady flow,
    sediment transport, design codes (owner decision D13), units, bindings, the Python package.
 
 ## Design points
@@ -64,6 +68,7 @@ Adjustments to the plan row (2026-12-01):
 | C7 | Fixtures: one file pair `tests/fixtures/values.tsv` and `values_f32.tsv` (2342 rows each) for all 27 functions, columns `function variant a1..a8 error o o_dec scale k x mono`. The variant is the section (`rect/3`, `trap/2/1.5`, `tri/0.75`, `circ/1.2`, culvert `box/2/1.5`), with `@<steps>` for the direct step. Rows within 1e-4 of a branch boundary (critical depth, largest circle discharge, `Fr = 1`) are not written. |
 | C8 | Accuracy: each row holds its bound `|y - o| <= k eps scale`. `scale` is `|o|`, or for a root the condition `|y| + |target| / |f'(y)|` (and the matching terms of a function of a root). `k` is the smallest power of two at least 4 times the largest error of a float mirror of the stated method (`tools/oracle/mirror.py`), at least 16; 64 for a solver result. A prototype of every row (not committed) met every bound in both types (largest 11.3 of k). |
 | C9 | Mono column (route P): rows of one function, variant and the same `a2..a8` in rising `a1` that are monotone in the oracle. |
+| C10 | Number types (owner decision D45): every public function is generic over `Float`, so only `f32` and `f64` exist. `f32` is a supported type with its own fixture file and bounds (C7, C8), not a reduced mode: the same relations run in it, the guards of C6 keep overflow out, and a result above the largest `f32` is `NoValue`. Constants and inputs reach `T` through `from_f64`, which rounds once. No result of `f32` is promised to equal that of `f64`; the bound of each row is the promise. |
 
 ## Sources and validation routes
 
@@ -115,7 +120,7 @@ exception (`src/float.rs`: the `f64` to `f32` cast of `from_f64`) and an empty r
 | CULVERT-OUTLET-CONTROL | `culvert`: `Barrel`, `Culvert`, full barrel loss, headwater | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
-| C-LIBRARY-1 to -7 | C library `capi/`: C functions for 27 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for the 40 functions of the 16 specs in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | FCHAN-WASM-1 to -4 | WebAssembly `wasm/`: module, JavaScript wrapper `wasm/js/`, types check and fixture replay in the gate, docs/wasm.md with a checked example | C-LIBRARY-1 to -7 |
 | FCHAN-PYTHON-1 to -4 | Python `python/`: ctypes package, public types and errors, equal-bit fixture replay, thread test, docs/python.md with a checked example; not published, no wheel | FCHAN-WASM-1 to -4 |
 
