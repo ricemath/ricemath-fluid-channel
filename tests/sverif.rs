@@ -295,3 +295,26 @@ fn cross_binding_coverage_inventory() {
         assert_eq!(present, expected, "{binding}: textual inventory changed");
     }
 }
+
+/// Given a finite angle outside (0, pi), both V-notch directions reject it in each type.
+#[test]
+fn v_notch_angle_domain_is_checked() {
+    check_v_notch_angle_domain::<f32>();
+    check_v_notch_angle_domain::<f64>();
+}
+fn check_v_notch_angle_domain<T: Float>() {
+    for angle in [-0.25, 0.0, 3.5] {
+        let a = [
+            T::from_f64(1.0),
+            T::from_f64(angle),
+            T::from_f64(0.62),
+            T::from_f64(9.81),
+        ];
+        for name in ["v_notch_weir_discharge", "v_notch_weir_head"] {
+            assert!(matches!(
+                call(name, "-", &a).unwrap(),
+                Err(Error::InvalidInput { name: "angle", .. })
+            ));
+        }
+    }
+}
