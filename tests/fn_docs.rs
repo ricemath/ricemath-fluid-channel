@@ -254,7 +254,10 @@ fn has_example_or_reason(doc: &str) -> bool {
 fn the_step_profile_doc_states_the_f32_rule_and_the_citation_status() {
     let doc = doc_above("src/step.rs", "pub fn standard_step_profile");
     assert!(doc.contains("# f32"), "f32 rule heading missing:\n{doc}");
-    assert!(doc.contains("read: none"), "citation status missing:\n{doc}");
+    assert!(
+        doc.contains("read: none"),
+        "citation status missing:\n{doc}"
+    );
 }
 
 #[test]
