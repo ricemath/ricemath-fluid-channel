@@ -131,7 +131,9 @@ fn every_function_has_three_fresh_inputs_not_in_fixtures() {
     let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     let mut counts = std::collections::BTreeMap::new();
     for r in &fresh.rows {
-        *counts.entry(r[fresh.col("function")].clone()).or_insert(0usize) += 1;
+        *counts
+            .entry(r[fresh.col("function")].clone())
+            .or_insert(0usize) += 1;
     }
     assert_eq!(counts.len(), 40, "function inventory: {counts:?}");
     assert!(counts.values().all(|&n| n >= 3), "{counts:?}");
