@@ -14,7 +14,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const packageDir = join(root, 'wasm', 'js');
 const built = ['fluid-channel.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
-const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']});
+const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit']});
 
 let work = '';
 let packed;
