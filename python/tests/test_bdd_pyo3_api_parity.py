@@ -84,7 +84,7 @@ def outcome(function: Callable[..., object], values: dict[str, object]) -> tuple
     values = {key: list(value) if isinstance(value, list) else value for key, value in values.items()}
     try:
         result = function(**values)
-    except Exception as error:  # noqa: BLE001 - every error class is compared
+    except (ctypes_layer.FluidChannelError, native().FluidChannelError) as error:
         fields = tuple(getattr(error, field, None) for field in FIELDS)
         return ("error", type(error).__name__, fields, str(error))
     if result is None:
