@@ -151,7 +151,6 @@ const SAMPLES: [Error; 4] = [
 /// Raise the exception of sample core error `index` (0 to 3), with the C parameter names
 /// `params`. Test hook of the status map.
 #[pyfunction]
-#[pyo3(name = "_raise_sample")]
 fn raise_sample(py: Python<'_>, index: usize, params: &Bound<'_, PyList>) -> PyResult<()> {
     let error = SAMPLES
         .get(index)
@@ -164,7 +163,6 @@ fn raise_sample(py: Python<'_>, index: usize, params: &Bound<'_, PyList>) -> PyR
 /// Raise the exception of a full C status with a field name and a reason. Test hook of the
 /// class choice.
 #[pyfunction]
-#[pyo3(name = "_raise_status")]
 fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
     Err(exception(py, status, name, reason)?)
 }

@@ -108,7 +108,7 @@ def test_each_status_maps_to_the_ctypes_class(status: int) -> None:
     module = native()
     # when it goes through the pyo3 module,
     with pytest.raises(module.FluidChannelError) as caught:
-        module._raise_status(status, "width", "must be greater than 0")
+        module.raise_status(status, "width", "must be greater than 0")
     # then the class, the status number and every field equal those of the ctypes layer.
     same(caught.value, ctypes_error(status, "width", "must be greater than 0"))
 
@@ -132,7 +132,7 @@ def test_each_rust_error_maps_to_the_ctypes_class(
     module = native()
     # when the Rust error goes through the pyo3 module,
     with pytest.raises(module.FluidChannelError) as caught:
-        module._raise_sample(index, params)
+        module.raise_sample(index, params)
     error = caught.value
     # then it has the C status and the class the ctypes layer raises for that status.
     assert error.status == status
@@ -142,4 +142,4 @@ def test_each_rust_error_maps_to_the_ctypes_class(
 def test_unknown_sample_is_an_index_error() -> None:
     """Given a sample index out of range, when it is raised, then IndexError comes back."""
     with pytest.raises(IndexError):
-        native()._raise_sample(4, [])
+        native().raise_sample(4, [])
