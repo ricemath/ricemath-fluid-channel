@@ -1,6 +1,7 @@
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Literal
 
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
@@ -101,6 +102,8 @@ __all__ = [
     "wetted_perimeter_f32",
 ]
 __version__: str
+# The layer in use: the compiled pyo3 module, else the ctypes fallback.
+BACKEND: Literal["pyo3", "ctypes"]
 
 @dataclass(frozen=True)
 class Section:

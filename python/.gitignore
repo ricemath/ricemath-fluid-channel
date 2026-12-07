@@ -1,7 +1,5 @@
-# Made by setup.py and pip wheel.
-/build/
-/*.egg-info/
+# Build-time copies: the C library for the wheel and the licence files of the root.
+pyrmfluidchannel/_lib/
 /LICENSE-MIT
 /LICENSE-APACHE
 /NOTICE
-/pyrmfluidchannel/_lib/

@@ -1,5 +1,6 @@
-# Builds the pyrmfluidchannel platform wheels and keeps them as a workflow artifact.
-# It publishes nothing and uses no secret: the owner uploads to PyPI by hand.
+# Builds the pyrmfluidchannel platform wheels with maturin and keeps them as a workflow artifact.
+# Each wheel holds the compiled pyo3 module (abi3, CPython 3.11+) and the ctypes layer with the
+# C library as the fallback. It publishes nothing and uses no secret: the owner uploads by hand.
 name: wheels
 on:
   push:
@@ -17,52 +18,94 @@ jobs:
         include:
           - name: linux-x86_64
             os: ubuntu-24.04
-            arch: x86_64
+            target: x86_64
+            manylinux: auto
+            library: libricemath_fluid_channel_capi.so
+            test: true
+          - name: linux-x86_64-musl
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            library: libricemath_fluid_channel_capi.so
+            test: false
           - name: linux-aarch64
             os: ubuntu-24.04-arm
-            arch: aarch64
+            target: aarch64
+            manylinux: auto
+            library: libricemath_fluid_channel_capi.so
+            test: true
+          - name: linux-aarch64-musl
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            library: libricemath_fluid_channel_capi.so
+            test: false
           - name: macos-x86_64
             os: macos-13
-            arch: x86_64
+            target: x86_64
+            manylinux: auto
+            library: libricemath_fluid_channel_capi.dylib
+            test: true
           - name: macos-arm64
             os: macos-14
-            arch: arm64
+            target: aarch64
+            manylinux: auto
+            library: libricemath_fluid_channel_capi.dylib
+            test: true
           - name: windows-amd64
             os: windows-2022
-            arch: AMD64
+            target: x64
+            manylinux: auto
+            library: ricemath_fluid_channel_capi.dll
+            test: true
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
+          python-version: "3.12"
+      - name: Licence files next to python/pyproject.toml
+        shell: bash
+        run: cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+      # macOS and Windows: the C library of the ctypes fallback, built on the runner.
+      - name: C library for the ctypes layer
+        if: runner.os != 'Linux'
+        shell: bash
         env:
-          CIBW_ARCHS: ${{ matrix.arch }}
-          # The wheel is py3-none-<platform> (ctypes, no Python ABI): one CPython build is enough.
-          CIBW_BUILD: "cp312-*"
-          # Linux: manylinux and musllinux.
-          CIBW_SKIP: ""
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
-            $HOME/.cargo/bin/cargo build --release --locked -p ricemath-fluid-channel-wasm --example fixture_results &&
-            $HOME/.cargo/bin/cargo run --release --locked -p ricemath-fluid-channel-wasm --example fixture_results > target/fixture_results.tsv
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
-          CIBW_BEFORE_ALL_MACOS: >-
-            cargo build --release --locked -p ricemath-fluid-channel-wasm --example fixture_results &&
-            cargo run --release --locked -p ricemath-fluid-channel-wasm --example fixture_results > target/fixture_results.tsv
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
-          CIBW_BEFORE_ALL_WINDOWS: >-
-            cargo build --release --locked -p ricemath-fluid-channel-wasm --example fixture_results &&
-            cargo run --release --locked -p ricemath-fluid-channel-wasm --example fixture_results > target\fixture_results.tsv
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test: every Rust fixture row, equal bits, from the installed wheel.
-          CIBW_TEST_COMMAND: >-
-            RICEMATH_FLUID_CHANNEL_RESULTS={project}/target/fixture_results.tsv
-            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-          CIBW_TEST_COMMAND_WINDOWS: >-
-            set RICEMATH_FLUID_CHANNEL_RESULTS={project}\target\fixture_results.tsv&&
-            python -m pytest -q -p no:cacheprovider {project}\python\tests\test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          cargo build --release --locked -p ricemath-fluid-channel-capi
+          mkdir -p python/pyrmfluidchannel/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmfluidchannel/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out ../wheelhouse
+          # Linux: the C library is built in the same manylinux or musllinux container.
+          before-script-linux: >-
+            (command -v cargo || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal) &&
+            export PATH="$HOME/.cargo/bin:$PATH" &&
+            TRIPLE=$(case "${{ matrix.target }}" in *-*) echo "${{ matrix.target }}" ;; *) rustc -vV | sed -n 's/host: //p' ;; esac) &&
+            rustup target add "$TRIPLE" &&
+            cargo build --release --locked -p ricemath-fluid-channel-capi --target "$TRIPLE" --manifest-path ../Cargo.toml &&
+            mkdir -p pyrmfluidchannel/_lib &&
+            cp "../target/$TRIPLE/release/${{ matrix.library }}" pyrmfluidchannel/_lib/
+      # The replay test: every Rust fixture row, equal bits, from the installed wheel, through
+      # the pyo3 module and through the ctypes layer.
+      - name: Install the wheel and replay
+        if: matrix.test
+        shell: bash
+        run: |
+          cargo run --release --locked -p ricemath-fluid-channel-wasm --example fixture_results > fixture_results.tsv
+          python -m pip install pytest pyyaml
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmfluidchannel
+          mkdir -p run && cd run
+          RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/../fixture_results.tsv" python -c 'import pyrmfluidchannel as p; assert p.BACKEND == "pyo3", p.BACKEND'
+          RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/../fixture_results.tsv" python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
