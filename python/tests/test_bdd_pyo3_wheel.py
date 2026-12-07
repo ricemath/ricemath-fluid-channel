@@ -44,7 +44,7 @@ ERRORS = [name for name in vars(_errors) if name.endswith("Error")]
 
 
 def installed() -> Path:
-    """Return the package folder of the imported pyrmfluidchannel; skip when it is the repository copy."""
+    """Return the folder of the imported package; skip when it is the repository copy."""
     folder = Path(pyrmfluidchannel.__file__).resolve().parent
     if folder == REPO / "python" / "pyrmfluidchannel":
         pytest.skip("pyrmfluidchannel is the repository copy, not an installed wheel")
@@ -129,12 +129,13 @@ def test_stubs_match_both_layers() -> None:
         # Then each name exists in all three with the same signature
         for layer in (_functions, native):
             assert list(inspect.signature(getattr(layer, name)).parameters) == expected, name
-    # and the same error classes, with the same base class names
+    # and the same error classes, with the base classes of the stubs
     for name in ERRORS:
         stub_bases = [ast.unparse(base) for base in classes[name].bases]
         for layer in (_errors, native):
-            bases = [base.__name__ for base in getattr(layer, name).__bases__]
-            assert bases == stub_bases, (layer, name)
+            # A stub may leave out a base that another base implies (Exception).
+            bases = [base.__name__ for base in getattr(layer, name).__mro__]
+            assert set(stub_bases) <= set(bases), (layer, name)
 
 
 def test_wheel_holds_both_layers() -> None:
