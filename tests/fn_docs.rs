@@ -130,7 +130,7 @@ fn spec_inventory() -> Vec<(String, usize)> {
 #[test]
 fn every_spec_states_range_and_citation_status() {
     let all = spec_inventory();
-    assert!(!all.is_empty());
+    assert!(all.len() > 1, "spec inventory");
     for (text, count) in &all {
         assert!(*count > 0, "a spec without functions");
         assert!(text.contains("\nrange_note:"), "a spec without range_note");
