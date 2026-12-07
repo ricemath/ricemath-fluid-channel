@@ -1,8 +1,0 @@
-FCHAN-OWNER-FIX crates.io: leave out repository tests from the package
-
-Owner decision 2026-12-07: the package holds the crate and the tests of its
-functions. Remove the repository extra paths from include and add "!" entries
-for tests/doc_examples.rs, fn_docs.rs, lint_standard.rs and sverif.rs.
-EXTRA in the gate step is now empty. Update the checklist section.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
