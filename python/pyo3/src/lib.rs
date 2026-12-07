@@ -109,11 +109,9 @@ fn exception(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<
 }
 
 /// Turn a core error into the Python exception of its C status; `params` are the C parameter
-/// names of the call, in order, which give the position part of the status.
-///
-/// # Errors
-///
-/// Returns the error of Python if the module or a class cannot be read.
+/// names of the call, in order, which give the position part of the status. If the module or a
+/// class cannot be read, the result is that error of Python.
+#[must_use]
 pub fn to_pyerr(py: Python<'_>, error: &Error, params: &[&str]) -> PyErr {
     let (name, reason) = text_of(error);
     exception(py, status_of(error, params), name, reason).unwrap_or_else(|failure| failure)
@@ -141,11 +139,12 @@ const SAMPLES: [Error; 4] = [
 /// `params`. Test hook of the status map.
 #[pyfunction]
 #[pyo3(name = "_raise_sample")]
-fn raise_sample(py: Python<'_>, index: usize, params: Vec<String>) -> PyResult<()> {
+fn raise_sample(py: Python<'_>, index: usize, params: &Bound<'_, PyList>) -> PyResult<()> {
     let error = SAMPLES
         .get(index)
         .ok_or_else(|| PyIndexError::new_err("no sample core error with this index"))?;
-    let names: Vec<&str> = params.iter().map(String::as_str).collect();
+    let owned: Vec<String> = params.extract()?;
+    let names: Vec<&str> = owned.iter().map(String::as_str).collect();
     Err(to_pyerr(py, error, &names))
 }
 
