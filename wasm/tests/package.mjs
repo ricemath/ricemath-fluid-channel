@@ -40,9 +40,9 @@ async function recordedRow() {
   const text = existsSync(path) ? await readFile(path, 'utf8')
     : run('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-fluid-channel-wasm', '--example', 'fixture_results'], root);
   for (const line of text.split('\n')) {
-    const [tag, precision, , name, args, expected, status] = line.split('\t');
+    const [tag, precision, id, label, args, expected, status] = line.split('\t');
     if (tag === 'R' && precision === 'f64' && status === '0' && /^[0-9a-f]{16}$/u.test(expected ?? '')) {
-      return {name, args: args === '-' ? [] : args.split(',').map(fromBits), expected};
+      return {id: Number(id), label, args: args === '-' ? [] : args.split(',').map(fromBits), expected};
     }
   }
   assert.fail('no f64 row with status 0 in the recorded results');
@@ -72,9 +72,10 @@ test('load() with no argument and load(bytes) give the recorded result', async (
   const row = await recordedRow();
   const wrapper = await import(pathToFileURL(join(installed, 'fluid-channel.js')).href);
   const viaFile = await wrapper.load();
-  assert.equal(bits(viaFile.f64.call(row.name, row.args)), row.expected, `${row.name} with load()`);
+  const name = viaFile.functionNames[row.id];
+  assert.equal(bits(viaFile.f64.call(name, row.args)), row.expected, `${name} (${row.label}) with load()`);
   const bytes = await readFile(join(installed, 'fluid-channel.wasm'));
   const viaBytes = await wrapper.load(bytes);
-  assert.equal(bits(viaBytes.f64.call(row.name, row.args)), row.expected, `${row.name} with load(bytes)`);
+  assert.equal(bits(viaBytes.f64.call(name, row.args)), row.expected, `${name} (${row.label}) with load(bytes)`);
   assert.equal(viaBytes.version, viaFile.version);
 });
