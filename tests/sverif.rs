@@ -111,6 +111,9 @@ fn fresh_points_f32() {
 fn generated_header_and_freshness() {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    for field in ["python ", "mpmath ", "numpy ", "scipy ", "precision 100"] {
+        assert!(text.lines().next().unwrap().contains(field), "missing {field}");
+    }
     let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     for file in ["values.tsv", "values_f32.tsv"] {
         let old = common::Table::read_file(file);
