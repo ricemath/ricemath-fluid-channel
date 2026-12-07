@@ -7,24 +7,36 @@ from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """Neither the override nor the repository library could be loaded."""
+    """Neither the override, the wheel library nor the repository library could be loaded."""
+
+
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
+    if sys.platform == "win32":
+        return "ricemath_fluid_channel_capi.dll"
+    extension = "dylib" if sys.platform == "darwin" else "so"
+    return f"libricemath_fluid_channel_capi.{extension}"
 
 
 def load() -> ct.CDLL:
-    """Load an explicit override, or the platform library under target/release."""
-    extension = "dylib" if sys.platform == "darwin" else "so"
-    filename = (
-        "ricemath_fluid_channel_capi.dll"
-        if sys.platform == "win32"
-        else (f"libricemath_fluid_channel_capi.{extension}")
-    )
+    """Load an explicit override, else the wheel library in _lib/, else target/release."""
+    filename = library_name()
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
-    selected = os.environ.get("RICEMATH_FLUID_CHANNEL_LIB", str(default))
-    try:
-        return ct.CDLL(selected)
-    except OSError as error:
-        message = f"RICEMATH_FLUID_CHANNEL_LIB={selected}; repository library={default}: {error}"
-        raise LibraryNotFoundError(message) from error
+    override = os.environ.get("RICEMATH_FLUID_CHANNEL_LIB")
+    # An explicit override is the only candidate: a wrong override must fail, not fall back.
+    candidates = [override] if override else [str(bundled), str(default)]
+    errors = []
+    for selected in candidates:
+        try:
+            return ct.CDLL(selected)
+        except OSError as error:
+            errors.append(f"{selected}: {error}")
+    message = (
+        f"RICEMATH_FLUID_CHANNEL_LIB={override}; wheel library={bundled}; "
+        f"repository library={default}; " + "; ".join(errors)
+    )
+    raise LibraryNotFoundError(message)
 
 
 LAYOUTS = {

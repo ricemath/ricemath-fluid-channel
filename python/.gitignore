@@ -1,0 +1,7 @@
+# Made by setup.py and pip wheel.
+/build/
+/*.egg-info/
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE
+/pyrmfluidchannel/_lib/

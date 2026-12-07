@@ -16,8 +16,8 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+import pyrmfluidchannel as channel
 import pytest
-import ricemath_fluid_channel as channel
 
 # Each entry supplies the public function and zero-based integer argument positions
 # in the flat Rust stream. Dict insertion order is the stream's function ID order.
