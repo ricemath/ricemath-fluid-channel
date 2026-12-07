@@ -13,16 +13,12 @@ from ._functions import Barrel as Barrel
 from ._functions import Reach as Reach
 from ._functions import SectionKind as SectionKind
 
-
-def _compiled() -> ModuleType | None:
-    """Return the compiled pyo3 module, or None when it is absent or its import is blocked."""
-    try:
-        return importlib.import_module("._native_pyo3", __name__)
-    except ImportError:
-        return None
-
-
-_pyo3 = _compiled()
+# The import of _native_pyo3 fails when the module is absent or its import is blocked.
+_pyo3: ModuleType | None
+try:
+    _pyo3 = importlib.import_module("._native_pyo3", __name__)
+except ImportError:
+    _pyo3 = None
 BACKEND = "ctypes" if _pyo3 is None else "pyo3"
 __version__ = _native.LIB.rm_fluidchannel_version().decode()
 _functions_names = [

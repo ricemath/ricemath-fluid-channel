@@ -167,9 +167,10 @@ def compiled() -> ModuleType | None:
     return module
 
 
-def layer(backend: str) -> SimpleNamespace:
-    """Return the functions and the root error class of one backend: ctypes or pyo3."""
-    if backend == "ctypes":
+@pytest.fixture(params=["ctypes", "pyo3"])
+def backend(request: pytest.FixtureRequest) -> SimpleNamespace:
+    """Each replay test runs through the ctypes layer and through the pyo3 module."""
+    if request.param == "ctypes":
         source: ModuleType | None = _functions
         error = _errors.FluidChannelError
     else:
@@ -181,18 +182,11 @@ def layer(backend: str) -> SimpleNamespace:
     return SimpleNamespace(error=error, **{name: getattr(source, name) for name in names})
 
 
-@pytest.fixture(params=["ctypes", "pyo3"])
-def backend(request: pytest.FixtureRequest) -> SimpleNamespace:
-    """Each replay test runs through the ctypes layer and through the pyo3 module."""
-    return layer(request.param)
-
-
-def compare_call(row: Row, backend: SimpleNamespace | None = None) -> str | None:
+def compare_call(row: Row, backend: SimpleNamespace) -> str | None:
     """Execute one independent public call; return a diagnostic only on mismatch."""
     # The table and adapter pair each heterogeneous signature with its arguments.
-    calls = backend if backend is not None else channel
-    function = getattr(calls, row.name + ("_f32" if row.precision == "f32" else ""))
-    root = calls.error if backend is not None else channel.FluidChannelError
+    function = getattr(backend, row.name + ("_f32" if row.precision == "f32" else ""))
+    root: type[_errors.FluidChannelError] = backend.error
     values = arguments(row)
     status, field, actual = 0, "-", "-"
     try:

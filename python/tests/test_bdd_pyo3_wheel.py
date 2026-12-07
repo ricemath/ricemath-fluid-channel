@@ -43,14 +43,6 @@ FUNCTIONS = [
 ERRORS = [name for name in vars(_errors) if name.endswith("Error")]
 
 
-def installed() -> Path:
-    """Return the folder of the imported package; skip when it is the repository copy."""
-    folder = Path(pyrmfluidchannel.__file__).resolve().parent
-    if folder == REPO / "python" / "pyrmfluidchannel":
-        pytest.skip("pyrmfluidchannel is the repository copy, not an installed wheel")
-    return folder
-
-
 def test_scenarios_are_in_the_feature() -> None:
     """Each scenario of the feature file has a test function in this module."""
     text = FEATURE.read_text(encoding="utf-8")
@@ -69,7 +61,9 @@ def test_scenarios_are_in_the_feature() -> None:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Scenario: installed wheel uses the pyo3 module."""
     # Given the wheel built from the head and installed in a fresh virtual environment
-    folder = installed()
+    folder = Path(pyrmfluidchannel.__file__).resolve().parent
+    if folder == REPO / "python" / "pyrmfluidchannel":
+        pytest.skip("pyrmfluidchannel is the repository copy, not an installed wheel")
     # When import pyrmfluidchannel runs
     native = sys.modules["pyrmfluidchannel._native_pyo3"]
     # Then pyrmfluidchannel._native_pyo3 is the compiled module in use
