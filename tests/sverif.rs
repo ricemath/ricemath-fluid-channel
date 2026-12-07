@@ -305,8 +305,8 @@ fn v_notch_angle_domain_is_checked() {
 fn check_v_notch_angle_domain<T: Float>() {
     for angle in [-0.25, 0.0, 3.5] {
         let a = [
-            T::from_f64(1.0),
             T::from_f64(angle),
+            T::from_f64(1.0),
             T::from_f64(0.62),
             T::from_f64(9.81),
         ];
