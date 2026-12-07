@@ -6,16 +6,21 @@
 //! rules, so that a later change that removes one makes the mutants visible again.
 //! Reference values come from exact mathematics with small powers of two.
 
+use ricemath_fluid_channel::Error;
 use ricemath_fluid_channel::critical_depth;
 use ricemath_fluid_channel::energy::max_discharge_at_energy;
-use ricemath_fluid_channel::gvf::{profile_class, Profile};
+use ricemath_fluid_channel::gvf::{Profile, profile_class};
 use ricemath_fluid_channel::normal::normal_depth;
 use ricemath_fluid_channel::section::Section;
-use ricemath_fluid_channel::step::{standard_step_depth, standard_step_profile, Reach};
-use ricemath_fluid_channel::Error;
+use ricemath_fluid_channel::step::{Reach, standard_step_depth, standard_step_profile};
 
 /// A rectangular section of width 2 with Q = 2 and g = 1 has q = 1, so `y_c = 1` exactly.
 const RECT: Section<f64> = Section::Rectangular { width: 2.0 };
+
+/// The class of `depth` in `RECT` with Q = 2, n = 0.013, k = 1 and g = 1.
+fn class(depth: f64, slope: f64) -> Result<Profile, Error> {
+    profile_class(RECT, depth, 2.0, 0.013, slope, 1.0, 1.0)
+}
 
 #[test]
 fn profile_class_at_critical_depth_is_a_zone_boundary() {
@@ -24,16 +29,16 @@ fn profile_class_at_critical_depth_is_a_zone_boundary() {
     // Horizontal, adverse and mild slopes: the guard `depth == yc` runs before every
     // `depth > yc` comparison of the classification.
     for slope in [0.0, -0.01, 1.0e-6] {
-        let r = profile_class(RECT, yc, 2.0, 0.013, slope, 1.0, 1.0);
-        assert!(matches!(r, Err(Error::NoValue { .. })), "slope {slope}: {r:?}");
+        let r = class(yc, slope);
+        assert!(matches!(r, Err(Error::NoValue { .. })), "{slope}: {r:?}");
     }
     // One ulp above and below the boundary give the two zones.
     let up = f64::from_bits(yc.to_bits() + 1);
     let down = f64::from_bits(yc.to_bits() - 1);
-    assert_eq!(profile_class(RECT, up, 2.0, 0.013, 0.0, 1.0, 1.0).unwrap(), Profile::H2);
-    assert_eq!(profile_class(RECT, down, 2.0, 0.013, 0.0, 1.0, 1.0).unwrap(), Profile::H3);
-    assert_eq!(profile_class(RECT, up, 2.0, 0.013, -0.01, 1.0, 1.0).unwrap(), Profile::A2);
-    assert_eq!(profile_class(RECT, down, 2.0, 0.013, -0.01, 1.0, 1.0).unwrap(), Profile::A3);
+    assert_eq!(class(up, 0.0).unwrap(), Profile::H2);
+    assert_eq!(class(down, 0.0).unwrap(), Profile::H3);
+    assert_eq!(class(up, -0.01).unwrap(), Profile::A2);
+    assert_eq!(class(down, -0.01).unwrap(), Profile::A3);
 }
 
 #[test]
@@ -41,8 +46,8 @@ fn profile_class_at_normal_depth_is_a_zone_boundary() {
     // Mild slope (yn > yc) and steep slope (yn < yc).
     for slope in [1.0e-6, 0.5] {
         let yn = normal_depth(RECT, 2.0, 0.013, slope, 1.0).unwrap();
-        let r = profile_class(RECT, yn, 2.0, 0.013, slope, 1.0, 1.0);
-        assert!(matches!(r, Err(Error::NoValue { .. })), "slope {slope}: {r:?}");
+        let r = class(yn, slope);
+        assert!(matches!(r, Err(Error::NoValue { .. })), "{slope}: {r:?}");
         let up = f64::from_bits(yn.to_bits() + 1);
         let down = f64::from_bits(yn.to_bits() - 1);
         let (above, below) = if slope < 0.1 {
@@ -50,17 +55,18 @@ fn profile_class_at_normal_depth_is_a_zone_boundary() {
         } else {
             (Profile::S2, Profile::S3)
         };
-        assert_eq!(profile_class(RECT, up, 2.0, 0.013, slope, 1.0, 1.0).unwrap(), above);
-        assert_eq!(profile_class(RECT, down, 2.0, 0.013, slope, 1.0, 1.0).unwrap(), below);
+        assert_eq!(class(up, slope).unwrap(), above);
+        assert_eq!(class(down, slope).unwrap(), below);
     }
 }
 
 #[test]
 fn standard_step_depth_rejects_zero_dx_before_the_sign_test() {
-    let r = standard_step_depth(RECT, 2.0, 0.013, 0.001, 1.0, 1.0, 1.5, 0.0);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "dx", .. })), "{r:?}");
-    let r = standard_step_depth(RECT, 2.0, 0.013, 0.001, 1.0, 1.0, 1.5, -0.0);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "dx", .. })), "{r:?}");
+    for dx in [0.0, -0.0] {
+        let r = standard_step_depth(RECT, 2.0, 0.013, 0.001, 1.0, 1.0, 1.5, dx);
+        let ok = matches!(r, Err(Error::InvalidInput { name: "dx", .. }));
+        assert!(ok, "{r:?}");
+    }
 }
 
 #[test]
