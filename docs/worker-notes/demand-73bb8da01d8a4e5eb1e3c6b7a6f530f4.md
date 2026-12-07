@@ -9,3 +9,4 @@ Host no_std tests, rustdoc, microcontroller build, C smoke checks and C examples
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target/ so validation can finish without source changes.
 The workspace cache resolved the staticcheck failure; Go lint passes with zero issues. Gate has reached Go race tests and the remaining bindings.
 - 2026-12-07T01:42:28Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: PLAN.md, README.md, docs/worker-notes/demand-73bb8da01d8a4e5eb1e3c6b7a6f530f4.md, src/lib.rs, tests/fn_docs.rs, tests/sverif.rs.
+Go race tests and benchmark smoke runs passed. Cross-platform Go builds are still running without errors; waiting for the gate to finish.
