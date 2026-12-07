@@ -6,11 +6,15 @@ standard-library helpers are used; no expected numerical values are handwritten.
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import os
 import re
 import struct
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -18,6 +22,9 @@ if TYPE_CHECKING:
 
 import pyrmfluidchannel as channel
 import pytest
+from pyrmfluidchannel import _errors, _functions
+
+PYO3 = "pyrmfluidchannel._native_pyo3"
 
 # Each entry supplies the public function and zero-based integer argument positions
 # in the flat Rust stream. Dict insertion order is the stream's function ID order.
@@ -144,12 +151,48 @@ def arguments(row: Row) -> Sequence[object]:
     return [section, *rest]
 
 
-def compare_call(row: Row) -> str | None:
+def compiled() -> ModuleType | None:
+    """Return the pyo3 module: the one in use, else the build named by RICEMATH_FLUID_CHANNEL_PYO3."""
+    if channel.BACKEND == "pyo3" or PYO3 in sys.modules:
+        return sys.modules[PYO3]
+    path = os.environ.get("RICEMATH_FLUID_CHANNEL_PYO3")
+    if not path:
+        return None
+    loader = importlib.machinery.ExtensionFileLoader(PYO3, path)
+    spec = importlib.util.spec_from_file_location(PYO3, path, loader=loader)
+    assert spec is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[PYO3] = module
+    loader.exec_module(module)
+    return module
+
+
+def layer(backend: str) -> SimpleNamespace:
+    """Return the functions and the root error class of one backend: ctypes or pyo3."""
+    if backend == "ctypes":
+        source: ModuleType | None = _functions
+        error = _errors.FluidChannelError
+    else:
+        source = compiled()
+        if source is None:
+            pytest.skip("the pyo3 module is not installed and RICEMATH_FLUID_CHANNEL_PYO3 is unset")
+        error = source.FluidChannelError
+    names = [name + suffix for name in FUNCTIONS for suffix in ("", "_f32")]
+    return SimpleNamespace(error=error, **{name: getattr(source, name) for name in names})
+
+
+@pytest.fixture(params=["ctypes", "pyo3"])
+def backend(request: pytest.FixtureRequest) -> SimpleNamespace:
+    """Each replay test runs through the ctypes layer and through the pyo3 module."""
+    return layer(request.param)
+
+
+def compare_call(row: Row, backend: SimpleNamespace | None = None) -> str | None:
     """Execute one independent public call; return a diagnostic only on mismatch."""
     # The table and adapter pair each heterogeneous signature with its arguments.
-    function = FUNCTIONS[row.name][0]
-    if row.precision == "f32":
-        function = getattr(channel, row.name + "_f32")
+    calls = backend if backend is not None else channel
+    function = getattr(calls, row.name + ("_f32" if row.precision == "f32" else ""))
+    root = calls.error if backend is not None else channel.FluidChannelError
     values = arguments(row)
     status, field, actual = 0, "-", "-"
     try:
@@ -160,7 +203,7 @@ def compare_call(row: Row) -> str | None:
             assert result is not None, "scalar function returned no result"
             results = [result]
         actual = ",".join(struct.pack(">d", value).hex() for value in results) or "-"
-    except channel.FluidChannelError as error:
+    except root as error:
         status, field = error.status, error.name or "-"
     if (status, actual, field) == (row.status, row.expected, row.field):
         return None
@@ -170,10 +213,12 @@ def compare_call(row: Row) -> str | None:
     )
 
 
-def test_fixture_rows_replay() -> None:
+def test_fixture_rows_replay(backend: SimpleNamespace) -> None:
     """Given a Rust stream, when every row runs, then status, bits and fields agree."""
     rows, _ = read_replay()
-    differences = [difference for row in rows if (difference := compare_call(row)) is not None]
+    differences = [
+        difference for row in rows if (difference := compare_call(row, backend)) is not None
+    ]
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
@@ -195,7 +240,7 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize("member", ["expected", "status", "field"])
-def test_comparison_detects_changes(member: str) -> None:
+def test_comparison_detects_changes(member: str, backend: SimpleNamespace) -> None:
     """Given a changed bit, code or field, when compared, then report the fixture case."""
     rows, _ = read_replay()
     row = next(row for row in rows if row.status == 0 and row.expected != "-")
@@ -204,6 +249,6 @@ def test_comparison_detects_changes(member: str) -> None:
         "status": row.status + 1,
         "field": row.field + "changed",
     }
-    difference = compare_call(replace(row, **{member: changed[member]}))
+    difference = compare_call(replace(row, **{member: changed[member]}), backend)
     assert difference is not None
     assert row.case in difference
