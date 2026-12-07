@@ -45,7 +45,9 @@ Ok::<(), Error>(())
 ## Find a function
 
 Every calculation re-exported by [src/lib.rs](src/lib.rs) is listed below.
-All functions return `Result<T, Error>`. Units shown are SI examples; the crate accepts any
+Scalar calculations return `Result<T, Error>`; `profile_class` returns `Result<gvf::Profile, Error>`,
+and `standard_step_profile` writes a caller-provided depth slice and returns `Result<(), Error>`.
+Units shown are SI examples; the crate accepts any
 consistent unit system. `section` supplies dimensions in m and side slopes as horizontal/vertical;
 `y` is depth above the invert (m), `Q` is discharge (m³/s), and `g` is acceleration (m/s²).
 For Manning calls, supply roughness `n` and unit factor `k` (1 in SI, 1.486 in US customary units)
@@ -64,23 +66,36 @@ using the convention of [src/uniform.rs](src/uniform.rs). `C` is the Chezy coeff
 | `manning_discharge` | Uniform discharge (m³/s) | section, y (m), n, slope, k | Manning equation. |
 | `chezy_discharge` | Uniform discharge (m³/s) | section, y (m), C (m½/s), slope | Chezy equation. |
 | `critical_slope` | Critical bed slope (dimensionless) | section, Q (m³/s), n, k, g (m/s²) | Manning friction slope at critical depth. |
+| `manning_roughness` | Manning roughness n | section, y (m), Q (m³/s), slope, k | Inverts Manning discharge for positive discharge and slope. |
+| `chezy_coefficient` | Chezy coefficient (m½/s) | section, y (m), Q (m³/s), slope | Inverts Chezy discharge for positive discharge and slope. |
+| `mean_boundary_shear_stress` | Mean shear stress (Pa) | section, y (m), slope, density (kg/m³), g (m/s²) | Mean over the wetted perimeter. |
 | `normal_depth` | Normal depth (m) | section, Q (m³/s), n, slope, k | Manning inverse; smaller root for a circle. |
 | `chezy_normal_depth` | Normal depth (m) | section, Q (m³/s), C (m½/s), slope | Chezy inverse; smaller root for a circle. |
 | `specific_energy` | Specific energy head (m) | section, y (m), Q (m³/s), g (m/s²) | Depth plus velocity head. |
 | `alternate_depth` | Alternate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Other depth with equal specific energy. |
+| `minimum_specific_energy` | Minimum specific energy head (m) | section, Q (m³/s), g (m/s²) | Specific energy at critical flow. |
+| `energy_discharge` | Discharge (m³/s) | section, y (m), specific energy (m), g (m/s²) | Energy must be at least the depth. |
+| `max_discharge_at_energy` | Maximum discharge (m³/s) | section, specific energy (m), g (m/s²) | Critical discharge at the given energy. |
 | `specific_force` | Momentum function (m³) | section, y (m), Q (m³/s), g (m/s²) | Specific force, not force in newtons. |
 | `sequent_depth` | Sequent/conjugate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Equal momentum; Belanger form for rectangles. |
 | `jump_head_loss` | Hydraulic jump head loss (m) | section, y (m), Q (m³/s), g (m/s²) | Energy difference between conjugate depths. |
 | `friction_slope` | Friction slope (dimensionless) | section, y (m), Q (m³/s), n, k | Manning friction relation. |
 | `gvf_slope` | Depth gradient dy/dx (dimensionless) | section, y (m), Q (m³/s), n, bed slope, k, g (m/s²) | x increases along the flow. |
+| `profile_class` | GVF profile class (`gvf::Profile`) | section, y (m), Q (m³/s), n, bed slope, k, g (m/s²) | Classifies depth relative to critical and normal depths; zone boundaries return an error. |
 | `direct_step_length` | Signed distance (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), depths (m), steps (count) | Discrete sum; positive downstream. |
 | `standard_step_depth` | Next station depth (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), y and dx (m) | dx positive upstream for subcritical flow; negative downstream for supercritical flow. |
+| `standard_step_profile` | Depths in caller-provided slice (m) | section, step::Reach, initial depth (m), stations (m), output slice | Repeated standard steps; stations follow the standard-step sign convention. |
 | `rectangular_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Sharp-crested rectangular weir. |
 | `v_notch_weir_discharge` | Discharge (m³/s) | full notch angle (rad), head (m), cd, g (m/s²) | Sharp-crested triangular weir. |
 | `broad_crested_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Critical flow over a broad crest. |
 | `rectangular_weir_head` | Head over crest (m) | width (m), Q (m³/s), cd, g (m/s²) | Inverse sharp-crested rectangular relation. |
+| `trapezoidal_weir_discharge` | Discharge (m³/s) | bottom width (m), side slope, head (m), cd, g (m/s²) | Sharp-crested trapezoidal weir; side slope is horizontal/vertical. |
+| `trapezoidal_weir_head` | Head over crest (m) | bottom width (m), side slope, Q (m³/s), cd, g (m/s²) | Inverse sharp-crested trapezoidal relation. |
+| `v_notch_weir_head` | Head above notch vertex (m) | full notch angle (rad), Q (m³/s), cd, g (m/s²) | Inverse sharp-crested triangular relation. |
 | `culvert_full_flow_loss` | Total head loss (m) | Culvert dimensions and length (m), n, entrance loss, Q (m³/s), k, g (m/s²) | Full circle or box; includes entrance, friction, and exit. |
 | `culvert_outlet_control_headwater` | Headwater above inlet invert (m) | Culvert, Q (m³/s), k, g (m/s²), outlet depth (m), bed slope | Full barrel; headwater may be negative. |
+| `culvert_full_flow_discharge` | Discharge (m³/s) | Culvert, total head loss (m), k, g (m/s²) | Inverts the full-barrel head-loss relation. |
+| `culvert_outlet_control_discharge` | Discharge (m³/s) | Culvert, headwater (m), k, g (m/s²), outlet depth (m), bed slope | Inverts outlet-control headwater for a full barrel. |
 
 `Section`, `Barrel`, `Culvert`, `Float`, and `Error` are also available at the root,
 along with `VERSION`, `MANNING_MAX_DISCHARGE_DEPTH_RATIO`, and
