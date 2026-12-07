@@ -13,3 +13,5 @@ Go race tests and one-shot benchmarks passed. The gate is running Go cross build
 Go cross builds passed, and the WebAssembly module built successfully with its type check passing. No further edits are planned; the source documentation scope question remains recorded for the owner.
 WebAssembly replay, 107 Python tests, and 5,839 Perl checks passed. MATLAB lint and gateway build passed; Octave tests are running. The gate rerun has had no check failures.
 - 2026-12-07T02:58:20Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/worker-notes/demand-b47e617d25394e7c8e5da7c6f6c0aff5.md, spec/critical.yaml, spec/culvert.yaml, spec/energy.yaml, spec/gvf.yaml, spec/jump.yaml, spec/normal.yaml, spec/section.yaml, spec/step.yaml, spec/uniform.yaml, spec/weir.yaml, tests/fn_docs.rs.
+MATLAB replay passed with zero differences; the XLL cross build passed. Waiting for XLL lint and tests to complete the full gate.
+The second gate reached Wine and stopped because /run/user/1000 is read-only. Rerunning with both XDG cache and runtime paths in /tmp; all preceding checks passed and gate code remains unchanged.
