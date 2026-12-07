@@ -152,7 +152,7 @@ def arguments(row: Row) -> Sequence[object]:
 
 
 def compiled() -> ModuleType | None:
-    """Return the pyo3 module: the one in use, else the build named by RICEMATH_FLUID_CHANNEL_PYO3."""
+    """Return the pyo3 module in use, else the build that RICEMATH_FLUID_CHANNEL_PYO3 names."""
     if channel.BACKEND == "pyo3" or PYO3 in sys.modules:
         return sys.modules[PYO3]
     path = os.environ.get("RICEMATH_FLUID_CHANNEL_PYO3")

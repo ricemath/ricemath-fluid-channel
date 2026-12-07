@@ -7,19 +7,20 @@ wheel and RICEMATH_FLUID_CHANNEL_WHEEL names the wheel file.
 """
 
 import ast
+import importlib
 import importlib.machinery
 import inspect
 import os
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pyrmfluidchannel
 import pytest
 import yaml
 from pyrmfluidchannel import _errors, _functions
-from test_replay import compiled
+from test_replay import compare_call, compiled, read_replay
 
 REPO = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).parent / "features" / "pyo3_wheel.feature"
@@ -43,7 +44,7 @@ ERRORS = [name for name in vars(_errors) if name.endswith("Error")]
 
 
 def installed() -> Path:
-    """The package folder of the imported pyrmfluidchannel; skip when it is the repository copy."""
+    """Return the package folder of the imported pyrmfluidchannel; skip when it is the repository copy."""
     folder = Path(pyrmfluidchannel.__file__).resolve().parent
     if folder == REPO / "python" / "pyrmfluidchannel":
         pytest.skip("pyrmfluidchannel is the repository copy, not an installed wheel")
@@ -80,38 +81,29 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
         assert getattr(pyrmfluidchannel, name) is getattr(native, name), name
 
 
-def test_fallback_to_the_ctypes_layer() -> None:
+def test_fallback_to_the_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario: fallback to the ctypes layer."""
     # Given the import of _native_pyo3 is blocked
-    code = (
-        "import sys\n"
-        "sys.modules['pyrmfluidchannel._native_pyo3'] = None\n"
-        # When import pyrmfluidchannel runs
-        "import pyrmfluidchannel as p\n"
-        "from pyrmfluidchannel import _errors, _functions\n"
-        "assert p.BACKEND == 'ctypes', p.BACKEND\n"
-        "assert p.manning_discharge is _functions.manning_discharge\n"
-        "assert p.FluidChannelError is _errors.FluidChannelError\n"
-        "sys.path.insert(0, sys.argv[1])\n"
-        "import test_replay as t\n"
-        "rows, end = t.read_replay()\n"
-        "assert len(rows) == end\n"
-        "bad = [d for row in rows if (d := t.compare_call(row)) is not None]\n"
-        "assert not bad, bad[:5]\n"
-        "print('ctypes', len(rows))\n"
+    for name in [name for name in sys.modules if name.startswith("pyrmfluidchannel")]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setitem(sys.modules, "pyrmfluidchannel._native_pyo3", None)
+    # When import pyrmfluidchannel runs
+    package = importlib.import_module("pyrmfluidchannel")
+    functions = importlib.import_module("pyrmfluidchannel._functions")
+    errors = importlib.import_module("pyrmfluidchannel._errors")
+    # Then the ctypes layer is in use
+    assert package.BACKEND == "ctypes"
+    assert package.manning_discharge is functions.manning_discharge
+    assert package.FluidChannelError is errors.FluidChannelError
+    # and the fixture replay still passes
+    rows, end = read_replay()
+    assert len(rows) == end
+    calls = SimpleNamespace(
+        error=package.FluidChannelError,
+        **{name: getattr(package, name) for name in FUNCTIONS},
     )
-    environment = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
-    result = subprocess.run(
-        [sys.executable, "-c", code, str(Path(__file__).parent)],
-        capture_output=True,
-        text=True,
-        timeout=50,
-        check=False,
-        env=environment,
-    )
-    # Then the ctypes layer is in use and the fixture replay still passes
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.startswith("ctypes ")
+    differences = [d for row in rows if (d := compare_call(row, calls)) is not None]
+    assert not differences, differences[:5]
 
 
 def test_stubs_match_both_layers() -> None:
@@ -122,6 +114,12 @@ def test_stubs_match_both_layers() -> None:
         pytest.skip("the pyo3 module is not installed and RICEMATH_FLUID_CHANNEL_PYO3 is unset")
     tree = ast.parse(STUBS.read_text(encoding="utf-8"))
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    # An alias such as `flow_area_f32 = flow_area` has the signature of its target.
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and node.value.id in stubs:
+                    stubs[target.id] = stubs[node.value.id]
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     # When their public names are compared
     assert sorted(stubs) == sorted(FUNCTIONS)

@@ -93,8 +93,10 @@ def outcome(function: Callable[..., object], values: dict[str, object]) -> tuple
 
 
 def bad_inputs(name: str) -> list[dict[str, object]]:
-    """Inputs that make the C library return error statuses: each scalar negative, zero or NaN,
-    each section kind and an unknown kind, each barrel and an unknown barrel, and short slices.
+    """Return inputs that make the C library return error statuses.
+
+    The inputs are each scalar negative, zero or NaN, each section kind and an unknown kind,
+    each barrel and an unknown barrel, and short slices.
     """
     base = arguments(name)
     cases = [base]

@@ -5,6 +5,7 @@ present (the wheel holds it). Else they come from the ctypes layer over the C li
 ``BACKEND`` names the layer in use: ``"pyo3"`` or ``"ctypes"``.
 """
 
+import importlib
 from types import ModuleType
 
 from . import _errors, _functions, _native
@@ -16,10 +17,9 @@ from ._functions import SectionKind as SectionKind
 def _compiled() -> ModuleType | None:
     """Return the compiled pyo3 module, or None when it is absent or its import is blocked."""
     try:
-        from . import _native_pyo3  # noqa: PLC0415
+        return importlib.import_module("._native_pyo3", __name__)
     except ImportError:
         return None
-    return _native_pyo3
 
 
 _pyo3 = _compiled()
@@ -31,11 +31,11 @@ _functions_names = [
     for suffix in ("", "_f32")
 ]
 _error_names = [name for name in vars(_errors) if name.endswith("Error")]
-_exports = (
-    _error_names
-    + ["Section", "Reach", "Culvert", "SectionKind", "Barrel", "LibraryNotFoundError"]
-    + _functions_names
-)
+_exports = [
+    *_error_names,
+    *["Section", "Reach", "Culvert", "SectionKind", "Barrel", "LibraryNotFoundError"],
+    *_functions_names,
+]
 globals()["__all__"] = _exports
 for _module in (_errors, _functions, _native):
     globals().update({name: getattr(_module, name) for name in _exports if hasattr(_module, name)})
