@@ -55,7 +55,8 @@ class BuildPy(build_py):
             message = "cargo is not on PATH; install Rust to build pyrmfluidchannel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE, "--manifest-path", manifest]
+        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
+        command += ["--manifest-path", manifest]
         # Run in the repository root, so rustup reads its rust-toolchain.toml.
         previous = Path.cwd()
         os.chdir(ROOT)
