@@ -191,6 +191,17 @@ pub struct Reach<T> {
 /// `depths` when its length differs from that of `stations`. An error of a step ends the
 /// profile.
 ///
+/// # f32
+///
+/// The function is generic over [`Float`], so `f32` is supported with its own fixture bounds. The
+/// stations and constants reach `T` through `from_f64`, which rounds once. A result of `f32`
+/// is not promised to equal that of `f64`.
+///
+/// # Citation status
+///
+/// The method is the textbook standard step method of open-channel hydraulics. Every citation of
+/// the spec is `read: none` with locator `missing`: no source text was read.
+///
 /// # Examples
 ///
 /// ```

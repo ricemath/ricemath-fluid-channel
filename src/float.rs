@@ -17,6 +17,18 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// No example: the constants and methods below are plain wrappers of the type (or of `libm`);
+/// the example of the trait shows their use.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::Float;
+/// assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
+/// assert_eq!(Float::sqrt(4.0_f32), 2.0);
+/// assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+/// ```
 pub trait Float:
     Copy
     + Debug
