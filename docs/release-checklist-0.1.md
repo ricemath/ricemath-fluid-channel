@@ -136,3 +136,34 @@ The list includes `tests/fixtures/` and `tools/`. The fixture files currently to
 (0.68 MB, uncompressed); the task estimated about 0.25 MB. The owner decides whether
 to retain them in the published package. The list also includes this checklist and worker notes;
 review these documentation files before publishing. This command only lists package contents.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size` output: `GATE_LINE`
+- Extra paths of the `include` list (each read by a test under `tests/`):
+  - `PLAN.md`, `docs/guide/**`, `docs/validation-report.json`, `docs/c-api.md`, `docs/excel-xll.md`,
+    `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md`: link targets of
+    `tests/doc_examples.rs` (`readme_and_guide_links_resolve`, `readme_task_groups_have_indexed_guides`).
+  - `docs/metadata.toml`, `go/*_test.go` (10 files), `go/cgo/fluidchannelcgo_test.go`,
+    `capi/tests/replay.rs`, `wasm/js/fluid-channel.js`, `python/tests/test_replay.py`,
+    `perl/t/lib/Replay.pm`, `matlab/generated/ricemath_fluidchannel_mex_table.h`,
+    `excel-xll/src/udf_list.h`: `include_str!` in `tests/sverif.rs`.
+  - `spec/**`, `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+  - `.cargo/config.toml`, `tools/lint/check_lints.py`, `clippy.toml`, `ruff.toml`,
+    `ruff-baseline.toml`, `clang-tidy.yaml`, `tsconfig.lint.json` (all in `tools/lint/`):
+    `tests/lint_standard.rs`.
+- Trusted publishing, after the first publish by hand:
+  1. crates.io, crate settings, Trusted Publishing: repository `ricemath/ricemath-fluid-channel-rust`,
+     workflow `release.yml`, environment `crates-io`.
+  2. GitHub: make the environment `crates-io` with required reviewers.
+- Proof (step 7), run once. The sandbox of the session blocked a copy outside the repository, so
+  `cargo test --offline` ran in the packed folder `target/package/ricemath-fluid-channel-0.1.0/`
+  (its `CARGO_MANIFEST_DIR` is that folder, so no repository file outside it is visible).
+  - `cargo package --allow-dirty --offline`: `Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s`
+    (before it: `Packaged 121 files, 1.4MiB (295.2KiB compressed)`, before the 7 `docs/*.md` link targets were added).
+  - `cargo test --offline`: fails. `error: could not compile `ricemath-fluid-channel` (test "sverif") due to 2 previous errors`.
+    cargo never packs `capi/tests/replay.rs` and `wasm/js/fluid-channel.js` (`capi/` and `wasm/`
+    are packages of their own). With `sverif` left out, two tests of `tests/lint_standard.rs` fail
+    (the packed `Cargo.toml` is normalized and has no `[workspace.lints]`); all other tests and the
+    44 doc tests pass. Correcting these failures needs changes to the test files, so it is an open
+    question for the owner (`NEEDS_OWNER.json`).
