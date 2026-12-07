@@ -7,3 +7,4 @@ The new locator regression failed on the original specs as required; corrected t
 Formatting and focused Clippy checks pass, as do all 42 doctests. The gate passed prerequisite, fixture, spec, documentation, lint checks and is building workspace tests; no source or numerical changes were made.
 The gate passed workspace tests, host no_std tests, doctests, and warnings-as-errors documentation generation. Waiting for cross-target and binding checks; source documentation remains blocked by the explicit allowed-path list.
 The gate stopped at Go Staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp, without changing the gate or weakening any check.
+The gate rerun has reached Go lint again with its writable temporary cache; all repeated Rust, C, fixture, and documentation checks have passed. Awaiting the remaining binding checks.
