@@ -1,0 +1,5 @@
+Resolve the merge conflict in tests/sverif.rs while preserving both sides' verification intent.
+Read the repository plan and provenance before inspecting the conflicting tests.
+Run focused Rust tests and tools/gate.sh after resolving the file.
+Leave git metadata unchanged; the launcher commits the resolved tree.
+Resolved the sole conflict by retaining the fresh-input inventory test and the base's active f32/f64 re-export checks; all seven focused tests passed in 0.22 seconds. The repository gate is running next.
