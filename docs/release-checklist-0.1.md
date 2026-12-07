@@ -136,3 +136,32 @@ The list includes `tests/fixtures/` and `tools/`. The fixture files currently to
 (0.68 MB, uncompressed); the task estimated about 0.25 MB. The owner decides whether
 to retain them in the published package. The list also includes this checklist and worker notes;
 review these documentation files before publishing. This command only lists package contents.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size` output: not run again after the
+  left-out files below were added. The earlier run with the wider list printed
+  `crates.io package: 128 files, archive 331040 bytes`. Write the new line here after the next gate run.
+- Extra paths of the `include` list: `none` (`EXTRA = ()` in `tools/gate.sh`). The tests of the
+  crate's functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`).
+- Files left out with a `!` entry at the end of `include` (owner decision 2026-12-07: the package
+  holds the tests of the crate's functions, not the tests of the repository):
+  - `tests/doc_examples.rs`: reads `docs/metadata.toml`, `docs/guide/` and the `docs/*.md` link targets.
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` and reads `spec/`.
+  - `tests/lint_standard.rs`: reads `.cargo/config.toml` and `tools/lint/`, and the
+    `[workspace.lints]` table that cargo removes from the packed `Cargo.toml`.
+  - `tests/sverif.rs`: `include_str!` of files in `go/`, `capi/`, `wasm/`, `python/`, `perl/`,
+    `matlab/` and `excel-xll/`; cargo does not pack `capi/` and `wasm/` (nested packages).
+- Trusted publishing, after the first publish by hand:
+  1. crates.io, crate settings, Trusted Publishing: repository `ricemath/ricemath-fluid-channel-rust`,
+     workflow `release.yml`, environment `crates-io`.
+  2. GitHub: make the environment `crates-io` with required reviewers.
+- Proof (step 7), run once: not yet run with the final `include` list. The session that wrote
+  the `!` entries could not run `cargo`.
+  - Earlier run, wider list: `cargo package --allow-dirty --offline` passed
+    (`Packaged 121 files, 1.4MiB (295.2KiB compressed)`). `cargo test --offline` in the packed folder
+    failed only in `tests/sverif.rs` (does not compile) and two tests of `tests/lint_standard.rs`.
+    All other tests and the 44 doc tests passed. Both files are now left out.
+  - Final list: write here the last line of `cargo package --allow-dirty --offline` and of
+    `cargo test --offline` in a copy of `target/package/ricemath-fluid-channel-0.1.0/` outside the
+    repository.
