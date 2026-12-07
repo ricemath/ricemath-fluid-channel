@@ -139,7 +139,7 @@ review these documentation files before publishing. This command only lists pack
 
 ## crates.io package
 
-- Gate step `crates.io package: file list and size` output: `GATE_LINE`
+- Gate step `crates.io package: file list and size` output: `crates.io package: 128 files, archive 331040 bytes`
 - Extra paths of the `include` list (each read by a test under `tests/`):
   - `PLAN.md`, `docs/guide/**`, `docs/validation-report.json`, `docs/c-api.md`, `docs/excel-xll.md`,
     `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md`: link targets of
