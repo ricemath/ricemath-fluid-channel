@@ -127,6 +127,28 @@ fn generated_header_and_freshness() {
     }
 }
 #[test]
+fn every_function_has_three_fresh_inputs_not_in_fixtures() {
+    let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    for r in &fresh.rows {
+        *counts.entry(r[fresh.col("function")].clone()).or_insert(0usize) += 1;
+    }
+    assert_eq!(counts.len(), 40, "function inventory: {counts:?}");
+    assert!(counts.values().all(|&n| n >= 3), "{counts:?}");
+    for file in ["values.tsv", "values_f32.tsv"] {
+        let old = common::Table::read_file(file);
+        for r in &fresh.rows {
+            let a = common::args::<f32>(&fresh, r);
+            for prior in old.rows.iter().filter(|p| p[0] == r[0]) {
+                assert!(
+                    a != common::args::<f32>(&old, prior) || r[1] != prior[1],
+                    "{r:?} reuses a fixture input after f32 rounding"
+                );
+            }
+        }
+    }
+}
+#[test]
 #[ignore = "SVERIF F1: later functions lack crate-root re-exports"]
 fn later_functions_are_reexported() {
     assert!(include_str!("../src/lib.rs").contains("minimum_specific_energy"));
