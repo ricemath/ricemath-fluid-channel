@@ -111,6 +111,12 @@ fn fresh_points_f32() {
 fn generated_header_and_freshness() {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    for field in ["python ", "mpmath ", "numpy ", "scipy ", "precision 100"] {
+        assert!(
+            text.lines().next().unwrap().contains(field),
+            "missing {field}"
+        );
+    }
     let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     for file in ["values.tsv", "values_f32.tsv"] {
         let old = common::Table::read_file(file);
@@ -201,6 +207,114 @@ fn check_nonfinite<T: Float>() {
                     "{name} slot {slot}: {result:?}"
                 );
             }
+        }
+    }
+}
+
+/// Given F40, inventory every binding's replay dispatch; presence is not numerical proof.
+#[test]
+fn cross_binding_coverage_inventory() {
+    let fresh = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let names: std::collections::BTreeSet<_> = fresh
+        .rows
+        .iter()
+        .map(|r| r[fresh.col("function")].as_str())
+        .collect();
+    assert_eq!(names.len(), 40);
+    let go_tests = [
+        include_str!("../go/section_test.go"),
+        include_str!("../go/critical_test.go"),
+        include_str!("../go/uniform_test.go"),
+        include_str!("../go/normal_test.go"),
+        include_str!("../go/energy_test.go"),
+        include_str!("../go/jump_test.go"),
+        include_str!("../go/gvf_test.go"),
+        include_str!("../go/step_test.go"),
+        include_str!("../go/weir_test.go"),
+        include_str!("../go/culvert_test.go"),
+    ]
+    .join("\n");
+    for (binding, path, text, expected) in [
+        (
+            "C",
+            "capi/tests/replay.rs",
+            include_str!("../capi/tests/replay.rs"),
+            35,
+        ),
+        (
+            "WebAssembly",
+            "wasm/js/fluid-channel.js",
+            include_str!("../wasm/js/fluid-channel.js"),
+            40,
+        ),
+        (
+            "Python",
+            "python/tests/test_replay.py",
+            include_str!("../python/tests/test_replay.py"),
+            40,
+        ),
+        ("Go", "go/*_test.go", go_tests.as_str(), 40),
+        (
+            "cgo",
+            "go/cgo/fluidchannelcgo_test.go",
+            include_str!("../go/cgo/fluidchannelcgo_test.go"),
+            27,
+        ),
+        (
+            "Perl",
+            "perl/t/lib/Replay.pm",
+            include_str!("../perl/t/lib/Replay.pm"),
+            40,
+        ),
+        (
+            "MATLAB",
+            "matlab/generated/ricemath_fluidchannel_mex_table.h",
+            include_str!("../matlab/generated/ricemath_fluidchannel_mex_table.h"),
+            33,
+        ),
+        (
+            "XLL",
+            "excel-xll/src/udf_list.h",
+            include_str!("../excel-xll/src/udf_list.h"),
+            27,
+        ),
+    ] {
+        let mut present = 0;
+        for name in &names {
+            if text.contains(name) {
+                present += 1;
+                println!(
+                    "{binding}: {name}: listed in {path}; fresh cross-binding replay SKIPPED: no fresh TSV adapter"
+                );
+            } else {
+                println!(
+                    "{binding}: {name}: SKIPPED: absent from {path}; numerical replay not established"
+                );
+            }
+        }
+        assert_eq!(present, expected, "{binding}: textual inventory changed");
+    }
+}
+
+/// Given a finite angle outside (0, pi), both V-notch directions reject it in each type.
+#[test]
+fn v_notch_angle_domain_is_checked() {
+    check_v_notch_angle_domain::<f32>();
+    check_v_notch_angle_domain::<f64>();
+}
+fn check_v_notch_angle_domain<T: Float>() {
+    for angle in [-0.25, 0.0, 3.5] {
+        let a = [
+            T::from_f64(angle),
+            T::from_f64(1.0),
+            T::from_f64(0.62),
+            T::from_f64(9.81),
+        ];
+        for name in ["v_notch_weir_discharge", "v_notch_weir_head"] {
+            assert!(matches!(
+                call(name, "-", &a).unwrap(),
+                Err(Error::InvalidInput { name: "angle", .. })
+            ));
         }
     }
 }

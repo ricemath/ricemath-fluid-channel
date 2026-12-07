@@ -1,12 +1,14 @@
 """Generate independent O/X points; f32-exact inputs, seed 20261206, 100-digit oracle."""
 import importlib.util
 import pathlib
+import platform
 import sys
 from collections import Counter
 from types import ModuleType
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
+import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -174,7 +176,8 @@ def main() -> None:
     assert len(counts) == 40
     assert all(3 <= n <= 6 for n in counts.values())
     head = ("# generator: tools/sverif/fresh_points.py 2026-12-06 "
-            f"mpmath {mp.__version__} upstream none")
+            f"python {platform.python_version()} mpmath {mp.__version__} "
+            f"numpy {np.__version__} scipy {scipy.__version__} precision {mp.mp.dps} upstream none")
     cols = ["function", "variant", *[f"a{i}" for i in range(1, 9)],
             "o", "scale", "k", "x", "upstream"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
