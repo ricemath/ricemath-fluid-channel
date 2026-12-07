@@ -131,13 +131,13 @@ pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Resu
             if froude_squared(y0)? < T::ONE {
                 solve_monotone(froude_squared, y0 / T::HALF, y0, Grow::Down, T::ONE)?
             } else {
-                solve_monotone(froude_squared, y0, y0 * T::TWO, Grow::Up, T::ONE)?
+                solve_monotone(froude_squared, y0, y0 / T::TWO, Grow::Up, T::ONE)?
             }
         }
         Section::Circular { diameter } => {
             let half = diameter * T::HALF;
             if froude_squared(half)? < T::ONE {
-                solve_monotone(froude_squared, half * T::HALF, half, Grow::Down, T::ONE)?
+                solve_monotone(froude_squared, half / T::HALF, half, Grow::Down, T::ONE)?
             } else {
                 solve_monotone(froude_squared, half, diameter, Grow::No, T::ONE)?
             }
