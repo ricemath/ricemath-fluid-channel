@@ -105,3 +105,69 @@ fn a_multiline_public_declaration_is_checked() {
     let want = "src/sub/x.rs:3: split: missing # See also, # Errors\n";
     assert!(!ok && out == want, "{out}");
 }
+
+/// Read a file of the crate.
+fn read(rel: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| format!("{rel}: {e}"))
+}
+
+/// The text of every spec file and the number of functions it lists.
+fn spec_inventory() -> Vec<(String, usize)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let text = read(&format!("spec/{}", entry.file_name().to_string_lossy()));
+        let count = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions:"))
+            .map_or(0, |l| l.split(',').filter(|f| !f.trim().is_empty()).count());
+        out.push((text, count));
+    }
+    out
+}
+
+#[test]
+fn every_spec_states_range_and_citation_status() {
+    let all = spec_inventory();
+    assert!(!all.is_empty());
+    for (text, count) in &all {
+        assert!(*count > 0, "a spec without functions");
+        assert!(text.contains("\nrange_note:"), "a spec without range_note");
+        assert!(text.contains("\ncitations:"), "a spec without citations");
+        assert!(
+            text.contains("    read: "),
+            "a citation without read status"
+        );
+    }
+}
+
+#[test]
+fn the_number_type_policy_is_in_the_crate_docs_and_the_plan() {
+    let lib = read("src/lib.rs");
+    assert!(
+        lib.contains("# Number types") && lib.contains("`f32`"),
+        "lib.rs"
+    );
+    let plan = read("PLAN.md");
+    assert!(
+        plan.contains("| C10 | Number types (owner decision D45)"),
+        "PLAN.md"
+    );
+}
+
+#[test]
+fn the_documented_function_count_agrees_with_the_inventory() {
+    let all = spec_inventory();
+    let count: usize = all.iter().map(|(_, n)| n).sum();
+    let specs = all.len();
+    let plan = read("PLAN.md");
+    let want = format!("the {count} functions of the {specs} specs");
+    assert!(plan.contains(&want), "PLAN.md lacks: {want}");
+    assert!(
+        plan.contains(&format!("list {count} public functions")),
+        "PLAN.md scope"
+    );
+    let exposes = format!("exposes the {count} functions");
+    assert!(read("docs/c-api.md").contains(&exposes) || read("README.md").contains(&exposes));
+}
