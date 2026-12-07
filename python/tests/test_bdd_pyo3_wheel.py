@@ -20,7 +20,7 @@ import pyrmfluidchannel
 import pytest
 import yaml
 from pyrmfluidchannel import _errors, _functions
-from test_replay import compare_call, compiled, read_replay
+from test_replay import backend, compare_call, read_replay
 
 REPO = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).parent / "features" / "pyo3_wheel.feature"
@@ -41,21 +41,6 @@ FUNCTIONS = [
     for suffix in ("", "_f32")
 ]
 ERRORS = [name for name in vars(_errors) if name.endswith("Error")]
-
-
-def test_scenarios_are_in_the_feature() -> None:
-    """Each scenario of the feature file has a test function in this module."""
-    text = FEATURE.read_text(encoding="utf-8")
-    for name in (
-        "installed wheel uses the pyo3 module",
-        "fallback to the ctypes layer",
-        "stubs match both layers",
-        "wheel holds both layers",
-        "workflow builds without publish",
-        "docs name the compiled module",
-    ):
-        assert f"Scenario: {name}\n" in text
-        assert callable(globals()["test_" + name.replace(" ", "_")])
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
@@ -100,12 +85,11 @@ def test_fallback_to_the_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not differences, differences[:5]
 
 
-def test_stubs_match_both_layers() -> None:
+@pytest.mark.parametrize("backend", ["pyo3"], indirect=True)
+def test_stubs_match_both_layers(backend: SimpleNamespace) -> None:
     """Scenario: stubs match both layers."""
     # Given the ctypes layer, the pyo3 module and the .pyi stubs
-    native = compiled()
-    if native is None:
-        pytest.skip("the pyo3 module is not installed and RICEMATH_FLUID_CHANNEL_PYO3 is unset")
+    native = backend.module
     tree = ast.parse(STUBS.read_text(encoding="utf-8"))
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     # An alias such as `flow_area_f32 = flow_area` has the signature of its target.
@@ -181,3 +165,7 @@ def test_docs_name_the_compiled_module() -> None:
     # Then it says that the wheel uses the compiled pyo3 module and the ctypes layer is the fallback
     assert "The wheel uses the compiled pyo3 module `pyrmfluidchannel._native_pyo3`" in text
     assert "The ctypes layer is the fallback" in text
+    # and the feature file names each scenario of this module
+    feature = FEATURE.read_text(encoding="utf-8")
+    for name in [name for name in globals() if name.startswith("test_")]:
+        assert f"Scenario: {name[5:].replace('_', ' ')}\n" in feature, name
