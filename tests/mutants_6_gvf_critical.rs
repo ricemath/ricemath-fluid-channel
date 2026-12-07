@@ -76,7 +76,13 @@ fn standard_step_profile_rejects_a_zero_station_before_the_sign_test() {
     for stations in [[0.0, 1.0], [-0.0, 1.0], [1.0, 0.0], [1.0, -0.0]] {
         let r = standard_step_profile(RECT, reach, 1.5, &stations, &mut depths);
         assert!(
-            matches!(r, Err(Error::InvalidInput { name: "stations", .. })),
+            matches!(
+                r,
+                Err(Error::InvalidInput {
+                    name: "stations",
+                    ..
+                })
+            ),
             "{stations:?}: {r:?}"
         );
     }
