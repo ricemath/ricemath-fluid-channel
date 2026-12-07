@@ -30,6 +30,16 @@
 //! assert!(MANNING_MAX_DISCHARGE_DEPTH_RATIO > 0.9);
 //! ```
 //!
+//! # Number types
+//!
+//! Every function accepts `f32` or `f64` (the sealed trait [`Float`]) and nothing else. The
+//! `f32` type is supported in full: it has its own fixture file and error bounds, and the same
+//! relations run in it. A result is not promised to equal the `f64` result; each function
+//! documents its units, its range and its errors, and the fixtures hold the bound. Inputs
+//! that are out of range give [`Error`], and a result above the largest value of the type is
+//! `NoValue`. Citations are in `spec/*.yaml`; a citation with `read: none` means that no
+//! source text was read.
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
@@ -63,9 +73,15 @@ pub use error::Error;
 pub use float::Float;
 
 pub use critical::{critical_depth, froude_number};
-pub use culvert::{Barrel, Culvert, culvert_full_flow_loss, culvert_outlet_control_headwater};
-pub use energy::{alternate_depth, specific_energy};
-pub use gvf::{direct_step_length, friction_slope, gvf_slope};
+pub use culvert::{
+    Barrel, Culvert, culvert_full_flow_discharge, culvert_full_flow_loss,
+    culvert_outlet_control_discharge, culvert_outlet_control_headwater,
+};
+pub use energy::{
+    alternate_depth, energy_discharge, max_discharge_at_energy, minimum_specific_energy,
+    specific_energy,
+};
+pub use gvf::{direct_step_length, friction_slope, gvf_slope, profile_class};
 pub use jump::{jump_head_loss, sequent_depth, specific_force};
 pub use normal::{
     CHEZY_MAX_DISCHARGE_DEPTH_RATIO, MANNING_MAX_DISCHARGE_DEPTH_RATIO, chezy_normal_depth,
@@ -75,11 +91,14 @@ pub use section::{
     Section, centroid_depth, flow_area, hydraulic_radius, top_width, wetted_perimeter,
 };
 
-pub use step::standard_step_depth;
-pub use uniform::{chezy_discharge, critical_slope, manning_discharge};
+pub use step::{standard_step_depth, standard_step_profile};
+pub use uniform::{
+    chezy_coefficient, chezy_discharge, critical_slope, manning_discharge, manning_roughness,
+    mean_boundary_shear_stress,
+};
 pub use weir::{
     broad_crested_weir_discharge, rectangular_weir_discharge, rectangular_weir_head,
-    v_notch_weir_discharge,
+    trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_discharge, v_notch_weir_head,
 };
 
 /// The crate version, from `Cargo.toml`.
