@@ -165,21 +165,9 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/")
-# The extra paths of the include list of Cargo.toml: files that a test under tests/ reads.
-# A path that ends in "/" is a folder.
-EXTRA = (
-    "PLAN.md", ".cargo/config.toml", "spec/", "docs/guide/", "docs/metadata.toml",
-    "docs/validation-report.json", "docs/c-api.md", "docs/excel-xll.md", "docs/go.md",
-    "docs/matlab.md", "docs/perl.md", "docs/python.md", "docs/wasm.md",
-    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py", "tools/lint/clippy.toml",
-    "tools/lint/ruff.toml", "tools/lint/ruff-baseline.toml", "tools/lint/clang-tidy.yaml",
-    "tools/lint/tsconfig.lint.json", "go/section_test.go", "go/critical_test.go",
-    "go/uniform_test.go", "go/normal_test.go", "go/energy_test.go", "go/jump_test.go",
-    "go/gvf_test.go", "go/step_test.go", "go/weir_test.go", "go/culvert_test.go",
-    "go/cgo/fluidchannelcgo_test.go", "capi/tests/replay.rs", "wasm/js/fluid-channel.js",
-    "python/tests/test_replay.py", "perl/t/lib/Replay.pm",
-    "matlab/generated/ricemath_fluidchannel_mex_table.h", "excel-xll/src/udf_list.h",
-)
+# The extra paths of the include list of Cargo.toml (empty: the tests of the crate's functions
+# read only files under tests/). A path that ends in "/" is a folder.
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
