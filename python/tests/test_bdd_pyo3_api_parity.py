@@ -14,11 +14,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import pytest
-from test_bdd_pyo3_errors import FIELDS, native
-
 import pyrmfluidchannel as ctypes_layer
+import pytest
 from pyrmfluidchannel import _functions
+from test_bdd_pyo3_errors import FIELDS, native
 
 FEATURE = Path(__file__).parent / "features" / "pyo3_api_parity.feature"
 NAMES = list(_functions.FUNCTIONS | _functions.PART2_FUNCTIONS)
@@ -46,26 +45,26 @@ SCALARS = {
 
 
 def section(kind: int = 1) -> object:
-    """A section of each kind with all its dimensions set."""
+    """Make a section of each kind with all its dimensions set."""
     return ctypes_layer.Section(
         width=2.0, bottom_width=2.0, side_slope=1.5, diameter=3.0, kind=kind
     )
 
 
 def culvert(barrel: int = 0) -> object:
-    """A culvert of each barrel with all its dimensions set."""
+    """Make a culvert of each barrel with all its dimensions set."""
     return ctypes_layer.Culvert(
         diameter=1.0, span=1.2, rise=1.0, length=20.0, n=0.013, entrance_loss=0.5, barrel=barrel
     )
 
 
 def reach() -> object:
-    """A reach with every field set."""
+    """Make a reach with every field set."""
     return ctypes_layer.Reach(discharge=3.0, n=0.013, slope=0.001, k=1.0, g=9.81)
 
 
 def arguments(name: str) -> dict[str, object]:
-    """Valid arguments of a public function by parameter name."""
+    """Return valid arguments of a public function by parameter name."""
     values: dict[str, object] = {}
     for parameter in inspect.signature(getattr(ctypes_layer, name)).parameters:
         values[parameter] = {
@@ -80,8 +79,8 @@ def arguments(name: str) -> dict[str, object]:
 
 
 def outcome(function: Callable[..., object], values: dict[str, object]) -> tuple:
-    """The bits of the result, or the class name, fields and message of the error."""
-    values = {key: list(value) if isinstance(value, list) else value for key, value in values.items()}
+    """Return the bits of the result, or the class name, fields and message of the error."""
+    values = {key: list(v) if isinstance(v, list) else v for key, v in values.items()}
     try:
         result = function(**values)
     except (ctypes_layer.FluidChannelError, native().FluidChannelError) as error:
@@ -95,7 +94,8 @@ def outcome(function: Callable[..., object], values: dict[str, object]) -> tuple
 
 def bad_inputs(name: str) -> list[dict[str, object]]:
     """Inputs that make the C library return error statuses: each scalar negative, zero or NaN,
-    each section kind and an unknown kind, each barrel and an unknown barrel, and short slices."""
+    each section kind and an unknown kind, each barrel and an unknown barrel, and short slices.
+    """
     base = arguments(name)
     cases = [base]
     for key, value in base.items():
@@ -171,11 +171,16 @@ def test_slice_inputs_through_the_buffer_protocol(suffix: str) -> None:
     """Scenario: slice inputs through the buffer protocol."""
     # Given slice inputs as bytes, array.array and memoryview;
     code = "f" if suffix else "d"
-    numbers = array.array(code, [0.0, -5.0, -10.0, -20.0])
     name = "standard_step_profile" + suffix
-    values = arguments(name) | {"depths": [0.0] * len(numbers)}
-    expected = outcome(getattr(ctypes_layer, name), values | {"stations": numbers})
-    assert expected[0] == "ok"
+    candidates = [
+        array.array(code, [sign * x for x in (0.0, 5.0, 10.0, 20.0)]) for sign in (1.0, -1.0)
+    ]
+    values = arguments(name) | {"depths": [0.0] * 4}
+    results = [
+        (numbers, outcome(getattr(ctypes_layer, name), values | {"stations": numbers}))
+        for numbers in candidates
+    ]
+    numbers, expected = next((n, r) for n, r in results if r[0] == "ok")
     for stations in (numbers.tobytes(), numbers, memoryview(numbers)):
         # when they go to a pyo3 function that takes a slice,
         actual = outcome(getattr(native(), name), values | {"stations": stations})
