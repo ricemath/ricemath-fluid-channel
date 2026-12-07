@@ -2,9 +2,31 @@
 
 ## Status
 
-The repository package `ricemath_fluid_channel` is not published. There is no
-wheel. Runtime dependencies are Python's standard library and the locally built
-C shared library. pytest and ruff are development tools.
+The package `pyrmfluidchannel` in `python/` is built as platform wheels
+(`py3-none-<platform>`) that hold the C library in `pyrmfluidchannel/_lib/`.
+Runtime dependencies are Python's standard library and that C shared library.
+pytest and ruff are development tools.
+
+## Install
+
+```sh
+pip install pyrmfluidchannel
+```
+
+```python
+import pyrmfluidchannel
+```
+
+To build a wheel from the repository (Rust, setuptools and wheel installed):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-fluid-channel-capi`
+and copies the library into the wheel. With `CARGO_BUILD_TARGET` set, it reads
+`target/<triple>/release/`. `.github/workflows/wheels.yml` builds the wheels for
+Linux, macOS and Windows and keeps them as a workflow artifact; it publishes nothing.
 
 ## Why ctypes
 
@@ -21,13 +43,15 @@ cargo build --offline --locked --release -j 2 -p ricemath-fluid-channel-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to expose the package. By default it loads the library
+Set `PYTHONPATH=python` to expose the package. The package loads the library
+from `RICEMATH_FLUID_CHANNEL_LIB` if it is set (and only from there), else from
+`_lib/` next to `_native.py` (an installed wheel), else
 under `target/release`: `libricemath_fluid_channel_capi.so` on Linux,
 `libricemath_fluid_channel_capi.dylib` on macOS, or
 `ricemath_fluid_channel_capi.dll` on Windows. To select another build, also set
 `RICEMATH_FLUID_CHANNEL_LIB` to its absolute path before importing the package.
 An unloadable library raises `LibraryNotFoundError` at import time, with the
-selected and default paths in the message. `__version__` comes from the C
+override, wheel and repository paths in the message. `__version__` comes from the C
 function `rm_fluidchannel_version`.
 
 Use consistent units throughout a call. Depth is above the invert; side slope
