@@ -171,3 +171,56 @@ fn the_documented_function_count_agrees_with_the_inventory() {
     let exposes = format!("exposes the {count} functions");
     assert!(read("docs/c-api.md").contains(&exposes) || read("README.md").contains(&exposes));
 }
+
+/// Check citation records independently, regardless of YAML key order.
+fn unread_citations_have_missing_locators(text: &str) -> bool {
+    text.split("\n  - source:").skip(1).all(|record| {
+        let mut fields = record
+            .lines()
+            .skip(1)
+            .take_while(|line| line.starts_with("    "))
+            .filter_map(|line| line.trim().split_once(':'));
+        let mut unread = false;
+        let mut locator = None;
+        for (key, value) in &mut fields {
+            let value = value.trim().trim_matches(['\'', '"']);
+            match key {
+                "read" => unread = value == "none",
+                "locator" => locator = Some(value),
+                _ => {}
+            }
+        }
+        !unread || locator == Some("missing")
+    })
+}
+
+#[test]
+fn every_unread_spec_citation_has_a_missing_locator() {
+    let all = spec_inventory();
+    assert!(!all.is_empty(), "spec inventory");
+    for (text, _) in all {
+        assert!(
+            unread_citations_have_missing_locators(&text),
+            "read: none requires locator: missing in {text}"
+        );
+    }
+}
+
+#[test]
+fn citation_locator_check_keeps_records_separate() {
+    let valid = "citations:
+  - source: first
+    locator: missing
+    read: none
+  - source: second
+    read: direct
+    locator: section 1
+";
+    assert!(unread_citations_have_missing_locators(valid));
+    assert!(!unread_citations_have_missing_locators(
+        &valid.replace("read: direct", "read: none")
+    ));
+    assert!(!unread_citations_have_missing_locators(
+        "citations:\n  - source: first\n    read: none\n"
+    ));
+}
