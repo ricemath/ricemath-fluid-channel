@@ -32,7 +32,13 @@ const KIND_NAMES: [&str; 8] = [
 ];
 
 /// Fields of the detail, in the order of the bits of `set`.
-const DETAIL_FIELDS: [&str; 5] = ["expected", "found", "index", "expected_value", "found_value"];
+const DETAIL_FIELDS: [&str; 5] = [
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+];
 
 /// The C kind name of a full status: the name of its low byte, or `unknown`.
 fn kind_name(status: i32) -> &'static str {
@@ -50,7 +56,10 @@ fn class_name(kind: &str) -> String {
         .map(|word| {
             let mut chars = word.chars();
             chars.next().map_or_else(String::new, |first| {
-                first.to_uppercase().chain(chars.flat_map(char::to_lowercase)).collect()
+                first
+                    .to_uppercase()
+                    .chain(chars.flat_map(char::to_lowercase))
+                    .collect()
             })
         })
         .collect();
@@ -100,7 +109,11 @@ fn exception(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<
     instance.setattr("kind_name", kind)?;
     instance.setattr("name", name)?;
     instance.setattr("reason", reason)?;
-    let position = if status >= 256 { Some((status >> 8) - 1) } else { None };
+    let position = if status >= 256 {
+        Some((status >> 8) - 1)
+    } else {
+        None
+    };
     instance.setattr("position", position)?;
     for field in DETAIL_FIELDS {
         instance.setattr(field, py.None())?;
@@ -182,7 +195,11 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let optional_float = py.eval(c"float | None", None, None)?;
     let annotations = PyDict::new(py);
     for field in DETAIL_FIELDS {
-        let kind = if field.ends_with("_value") { &optional_float } else { &optional_int };
+        let kind = if field.ends_with("_value") {
+            &optional_float
+        } else {
+            &optional_int
+        };
         annotations.set_item(field, kind)?;
     }
     let root = make_class(

@@ -5,3 +5,4 @@ extension-module), module pyrmfluidchannel._native_pyo3 with the exception class
 made at module init with type() (no unsafe), a Rust Error -> status/class map like capi, a pyo3
 gate step, and pytest tests (pytest-bdd is not installed, so the feature file is the spec and the
 test module implements its scenarios as plain pytest functions).
+- package, lockfile, lib.rs, feature, tests, gate step written; clippy clean; next: run the pyo3 step by hand
