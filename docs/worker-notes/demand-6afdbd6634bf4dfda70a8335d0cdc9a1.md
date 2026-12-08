@@ -5,3 +5,4 @@ in docs/mutants/8-gvf-critical.md, then run cargo mutants on the files and tools
 - 17 sites unchanged since row 7; reasons re-checked; new fact: GROWTH_STEPS=2200 > f64 halving range, so 2 extra growth steps of critical.rs:132/134/140 mutants never reach the limit.
 - wrote tests (2 pass) and docs/mutants/8-gvf-critical.md; next: cargo mutants run + gate
 - 2026-12-08T12:50:15Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/mutants/8-gvf-critical.md, docs/worker-notes/demand-6afdbd6634bf4dfda70a8335d0cdc9a1.md, tests/mutants_8_gvf_critical.rs.
+- 2026-12-08T12:51:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/mutants/8-gvf-critical.md, docs/worker-notes/demand-6afdbd6634bf4dfda70a8335d0cdc9a1.md, tests/mutants_8_gvf_critical.rs.
