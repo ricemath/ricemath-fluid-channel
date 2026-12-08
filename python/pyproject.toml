@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidchannel"
 version = "0.1.0"
-description = "Open-channel hydraulics (Manning, Chezy, critical depth, jumps, weirs, culverts) through a compiled pyo3 module, with a ctypes fallback over the C library."
+description = "Calculate open-channel flow: depth, discharge, water surface profiles, hydraulic jumps, weirs and culverts."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
@@ -28,7 +28,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-fluid-channel-rust"
+Homepage = "https://github.com/ricemath/ricemath-fluid-channel"
+Documentation = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-fluid-channel"
+Issues = "https://github.com/ricemath/ricemath-fluid-channel/issues"
 
 [tool.maturin]
 # The pyo3 crate pins pyo3 with the abi3-py311 feature: one wheel per platform for CPython 3.11+.
