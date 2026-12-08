@@ -151,6 +151,68 @@ for index, creator in enumerate(creators):
     require_empty(creator.get("orcid"), f".zenodo.json creators[{index}] orcid")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+LIMIT = 5000000
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the include list of Cargo.toml (empty: the tests of the crate's functions
+# read only files under tests/). A path that ends in "/" is a folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def fail(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    done = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail(f"cargo package --list did not start: {error}")
+if done.returncode != 0:
+    fail(f"cargo package --list failed (exit {done.returncode}): {done.stderr.strip()}")
+paths = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file not in the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -297,10 +359,71 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
+step "Python pyo3: build, root lint tables, clippy, no unsafe, no numpy, tests (python/pyo3)"
+PYO3=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+python3 -I - <<'PYO3LINTS'
+from pathlib import Path
+
+
+def lints(path):
+    text = Path(path).read_text(encoding="utf-8")
+    return text[text.index("[workspace.lints.rust]"):].strip()
+
+
+if lints("Cargo.toml") != lints("python/pyo3/Cargo.toml"):
+    raise SystemExit("gate: ERROR: python/pyo3/Cargo.toml lint tables differ from the root tables")
+PYO3LINTS
+cargo build "${PYO3[@]}" --release
+cargo clippy "${PYO3[@]}" --all-targets -- -D warnings
+! grep -rn 'unsafe' python/pyo3/src || fail "python/pyo3/src uses unsafe"
+! grep -n 'numpy' python/pyo3/Cargo.toml || fail "python/pyo3 depends on numpy"
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+export RICEMATH_FLUID_CHANNEL_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_api_parity.py
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install, import _native_pyo3 and replay"
+# Only repository-file guards may skip a check (.github/workflows/gate-prerequisites.mjs), so a
+# missing maturin or PyYAML stops the gate.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAML) is missing"
+{
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmfluidchannel/_lib
+  # The ctypes fallback: the C library goes into the wheel through [tool.maturin] include.
+  mkdir -p python/pyrmfluidchannel/_lib
+  cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  (cd python && maturin build --release --offline --locked --target-dir ../target/pyo3 -o ../target/wheels -i python3 --auditwheel skip --quiet)
+  rm -rf python/pyrmfluidchannel/_lib python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmfluidchannel wheel, found ${#WHEELS[@]}"
+  [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_native_pyo3\.abi3\.so' \
+    || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmfluidchannel/_native_pyo3.abi3.so"
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
+    || fail "wheel ${WHEELS[0]} has no C library in pyrmfluidchannel/_lib/"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    export RICEMATH_FLUID_CHANNEL_WHEEL="$OLDPWD/${WHEELS[0]}"
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -c \
+      'import pathlib, sys, pyrmfluidchannel as p; f = pathlib.Path(p._native_pyo3.__file__).resolve(); sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in f.parts else f"backend {p.BACKEND}, imported from {f}")'
+    env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider -rs \
+      "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py" | tee "$OLDPWD/target/wheel-run/pytest.txt"
+    ! grep -q '^SKIPPED' "$OLDPWD/target/wheel-run/pytest.txt" || fail "a wheel test was skipped"
+  )
+}
 
 
 step "Perl: perl -c and podchecker (perl/)"

@@ -86,7 +86,7 @@ ADDITIONS = {
 }
 for _name, _parameters in ADDITIONS.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        _args = [
+        _args: list[type] = [
             ct.POINTER(STRUCTS[arg, _suffix]) if arg in LAYOUTS else _scalar
             for arg in _parameters.split()
         ]
@@ -97,8 +97,8 @@ for _name, _parameters in ADDITIONS.items():
         _args.append(ct.POINTER(Detail))
         _symbol = "rm_fluidchannel_" + _name + _suffix
         PROTOTYPES[_symbol] = (_args, ct.c_int32)
-        getattr(LIB, _symbol).argtypes = _args
-        getattr(LIB, _symbol).restype = ct.c_int32
+        for _attribute, _value in (("argtypes", _args), ("restype", ct.c_int32)):
+            setattr(getattr(LIB, _symbol), _attribute, _value)
 
 
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | None]:
@@ -115,6 +115,8 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | No
     def function(*args: object, **kwargs: object) -> float | None:
         bound = signature.bind(*args, **kwargs)
         values = dict(bound.arguments)
+        depths = []
+        depths_array = None
         if name in {"standard_step_depth", "direct_step_length"}:
             values["reach"] = Reach(
                 *(values.pop(arg) for arg in ["discharge", "n", "slope", "k", "g"])
@@ -141,7 +143,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | No
         ]
         output, detail = (ct.c_int32() if name == "profile_class" else scalar()), Detail()
         native = getattr(LIB, "rm_fluidchannel_" + name + suffix)
-        if name == "standard_step_profile":
+        if depths_array is not None:
             check(native(*inputs, ct.byref(detail)), detail)
             depths[:] = depths_array
             return None

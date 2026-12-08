@@ -2,15 +2,47 @@
 
 ## Status
 
-The repository package `ricemath_fluid_channel` is not published. There is no
-wheel. Runtime dependencies are Python's standard library and the locally built
-C shared library. pytest and ruff are development tools.
+The package `pyrmfluidchannel` in `python/` is built by maturin as platform wheels
+(`cp311-abi3-<platform>`, CPython 3.11 and later). The wheel uses the compiled pyo3 module `pyrmfluidchannel._native_pyo3` (crate `python/pyo3`).
+The wheel also holds the ctypes layer and the C library in `pyrmfluidchannel/_lib/`.
+The ctypes layer is the fallback: when `_native_pyo3` cannot be imported, `import pyrmfluidchannel` uses
+the ctypes layer with the same names, signatures and error classes. `pyrmfluidchannel.BACKEND`
+is `"pyo3"` or `"ctypes"`. Runtime dependencies are Python's standard library and the compiled
+module or the C shared library. pytest and ruff are development tools.
+
+## Install
+
+```sh
+pip install pyrmfluidchannel
+```
+
+```python
+import pyrmfluidchannel
+```
+
+To build a wheel from the repository (Rust and maturin installed), copy the C library of the
+fallback and the licence files next to `python/pyproject.toml`, then build:
+
+```sh
+cargo build --release --locked -p ricemath-fluid-channel-capi
+mkdir -p python/pyrmfluidchannel/_lib
+cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+(cd python && maturin build --release --locked -o ../target/wheels)
+```
+
+`python/pyproject.toml` sets `bindings = "pyo3"` and
+`module-name = "pyrmfluidchannel._native_pyo3"`; the pyo3 crate pins pyo3 with the
+`abi3-py311` feature. `.github/workflows/wheels.yml` builds the wheels with maturin-action for
+Linux (manylinux and musllinux), macOS and Windows, replays the fixtures from the installed
+wheel and keeps the wheels as a workflow artifact; it publishes nothing and uses no secret.
 
 ## Why ctypes
 
 ctypes ships with Python and loads the existing C ABI without another compiled
-extension or a second implementation of the formulas. The Rust core performs
-calculations and uses `libm` for transcendental math.
+extension or a second implementation of the formulas. It is the fallback layer and the
+reference of the pyo3 module: both call the same Rust core, which uses `libm` for
+transcendental math, so both give equal bits.
 
 ## Setup
 
@@ -21,13 +53,15 @@ cargo build --offline --locked --release -j 2 -p ricemath-fluid-channel-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to expose the package. By default it loads the library
+Set `PYTHONPATH=python` to expose the package. The package loads the library
+from `RICEMATH_FLUID_CHANNEL_LIB` if it is set (and only from there), else from
+`_lib/` next to `_native.py` (an installed wheel), else
 under `target/release`: `libricemath_fluid_channel_capi.so` on Linux,
 `libricemath_fluid_channel_capi.dylib` on macOS, or
 `ricemath_fluid_channel_capi.dll` on Windows. To select another build, also set
 `RICEMATH_FLUID_CHANNEL_LIB` to its absolute path before importing the package.
 An unloadable library raises `LibraryNotFoundError` at import time, with the
-selected and default paths in the message. `__version__` comes from the C
+override, wheel and repository paths in the message. `__version__` comes from the C
 function `rm_fluidchannel_version`.
 
 Use consistent units throughout a call. Depth is above the invert; side slope

@@ -3,9 +3,9 @@
 import ctypes as ct
 import struct
 
+import pyrmfluidchannel as channel
 import pytest
-import ricemath_fluid_channel as channel
-from ricemath_fluid_channel import _functions, _native
+from pyrmfluidchannel import _functions, _native
 from test_part1 import ROWS, numbers
 
 NAMES = [*_native.EXPORTS, *_functions.ADDITIONS]

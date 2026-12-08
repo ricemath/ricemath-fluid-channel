@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_fluid_channel as channel
+import pyrmfluidchannel as channel
 
 ROOT = Path(__file__).resolve().parents[2]
 

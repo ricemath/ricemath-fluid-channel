@@ -156,8 +156,9 @@ It is not published. Build, use and rules are in [docs/wasm.md](docs/wasm.md).
 
 ## Python
 
-The package `ricemath_fluid_channel` in `python/` calls the C library through ctypes.
-It is not published; setup, API and a checked example are in [docs/python.md](docs/python.md).
+The package `pyrmfluidchannel` in `python/` calls the C library through ctypes.
+The PyPI package is `pyrmfluidchannel` (platform wheels with the C library inside); setup, API and a
+checked example are in [docs/python.md](docs/python.md).
 
 ## Citations and licence
 

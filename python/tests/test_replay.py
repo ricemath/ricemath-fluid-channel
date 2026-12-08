@@ -15,9 +15,13 @@ from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+    from types import SimpleNamespace
 
+import pyrmfluidchannel as channel
 import pytest
-import ricemath_fluid_channel as channel
+from pyrmfluidchannel import _errors
+
+PYO3 = "pyrmfluidchannel._native_pyo3"
 
 # Each entry supplies the public function and zero-based integer argument positions
 # in the flat Rust stream. Dict insertion order is the stream's function ID order.
@@ -144,12 +148,11 @@ def arguments(row: Row) -> Sequence[object]:
     return [section, *rest]
 
 
-def compare_call(row: Row) -> str | None:
+def compare_call(row: Row, backend: SimpleNamespace) -> str | None:
     """Execute one independent public call; return a diagnostic only on mismatch."""
     # The table and adapter pair each heterogeneous signature with its arguments.
-    function = FUNCTIONS[row.name][0]
-    if row.precision == "f32":
-        function = getattr(channel, row.name + "_f32")
+    function = getattr(backend, row.name + ("_f32" if row.precision == "f32" else ""))
+    root: type[_errors.FluidChannelError] = backend.error
     values = arguments(row)
     status, field, actual = 0, "-", "-"
     try:
@@ -160,7 +163,7 @@ def compare_call(row: Row) -> str | None:
             assert result is not None, "scalar function returned no result"
             results = [result]
         actual = ",".join(struct.pack(">d", value).hex() for value in results) or "-"
-    except channel.FluidChannelError as error:
+    except root as error:
         status, field = error.status, error.name or "-"
     if (status, actual, field) == (row.status, row.expected, row.field):
         return None
@@ -170,10 +173,12 @@ def compare_call(row: Row) -> str | None:
     )
 
 
-def test_fixture_rows_replay() -> None:
+def test_fixture_rows_replay(backend: SimpleNamespace) -> None:
     """Given a Rust stream, when every row runs, then status, bits and fields agree."""
     rows, _ = read_replay()
-    differences = [difference for row in rows if (difference := compare_call(row)) is not None]
+    differences = [
+        difference for row in rows if (difference := compare_call(row, backend)) is not None
+    ]
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
@@ -195,7 +200,7 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize("member", ["expected", "status", "field"])
-def test_comparison_detects_changes(member: str) -> None:
+def test_comparison_detects_changes(member: str, backend: SimpleNamespace) -> None:
     """Given a changed bit, code or field, when compared, then report the fixture case."""
     rows, _ = read_replay()
     row = next(row for row in rows if row.status == 0 and row.expected != "-")
@@ -204,6 +209,6 @@ def test_comparison_detects_changes(member: str) -> None:
         "status": row.status + 1,
         "field": row.field + "changed",
     }
-    difference = compare_call(replace(row, **{member: changed[member]}))
+    difference = compare_call(replace(row, **{member: changed[member]}), backend)
     assert difference is not None
     assert row.case in difference

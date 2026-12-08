@@ -17,7 +17,11 @@ const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/flui
 const members = names(body, /^\s*(\w+)\(/gmu);
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 Functions members');
-assert.equal(pkg.private, true, 'package must be private');
+assert.equal(pkg.private, undefined, 'the npm package has no private key');
+const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/mu)?.[1], 'package version equals Cargo.toml version');
+assert.deepEqual([...pkg.files].sort(), ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md',
+  'fluid-channel.d.ts', 'fluid-channel.js', 'fluid-channel.wasm'], 'package files list');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, `${key} must be empty`);
 }
