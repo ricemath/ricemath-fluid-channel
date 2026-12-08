@@ -29,7 +29,7 @@ pkg('load', 'ricemath-fluidchannel');
 ```
 
 In a fresh Octave session, use `pkg load ricemath-fluidchannel`; uninstall with `pkg uninstall -local ricemath-fluidchannel`. `build_pkg(out_dir, mex_file)` returns the absolute
-`ricemath-fluidchannel-0.1.0.tar.gz` path outside the checkout. It includes wrappers, dispatch helper, gateway source, MEX, generated INDEX, DESCRIPTION, and both licences (MIT
+`ricemath-fluidchannel-0.1.1.tar.gz` path outside the checkout. It includes wrappers, dispatch helper, gateway source, MEX, generated INDEX, DESCRIPTION, and both licences (MIT
 also as COPYING). `onCleanup` removes staging; only the archive remains. The builder never writes into the checkout.
 
 ## Build with MATLAB

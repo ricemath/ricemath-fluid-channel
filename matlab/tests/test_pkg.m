@@ -19,10 +19,10 @@ function test_pkg(folder, archive)
     assert(exist(archive, 'file'), 2);
     entries = dir(fullfile(folder, 'build'));
     entries = entries(~ismember({entries.name}, {'.', '..'}));
-    assert({entries.name}, {'ricemath-fluidchannel-0.1.0.tar.gz'});
+    assert({entries.name}, {'ricemath-fluidchannel-0.1.1.tar.gz'});
     extracted = fullfile(folder, 'inspect');
     untar(archive, extracted);
-    package = fullfile(extracted, 'ricemath-fluidchannel-0.1.0');
+    package = fullfile(extracted, 'ricemath-fluidchannel-0.1.1');
     for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
         assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
     end
