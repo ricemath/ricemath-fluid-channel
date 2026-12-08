@@ -22,3 +22,4 @@ Create the trusted publisher on PyPI before the first tag. Fields:
 The `publish` job checks that the tag matches the `version` in `python/pyproject.toml` and that
 every file in `dist` is a `pyrmathfluidchannel-` wheel. It stops before the upload if either check fails.
 The Rust tag `v*` does not start this workflow.
+The gate (`tools/check_wheels_publish.mjs`) also fails when a workflow file names a macOS runner that GitHub retired.
