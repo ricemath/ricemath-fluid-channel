@@ -46,7 +46,7 @@ def test_document_has_no_repository_work_text(name: str) -> None:
 def test_project_urls_and_readme_links() -> None:
     """Given the metadata and the readme, when read, then both link the documents."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
-    expected = dict(zip(("Install", "Wheels", "Python notes"), DOCS, strict=True))
+    expected: dict[str, str] = dict(zip(("Install", "Wheels", "Python notes"), DOCS, strict=True))
     if (ROOT / "CHANGELOG.md").is_file():
         expected["Changelog"] = "CHANGELOG.md"
     for key, name in expected.items():
