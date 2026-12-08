@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine
+sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine
 
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
