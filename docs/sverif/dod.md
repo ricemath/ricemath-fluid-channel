@@ -55,7 +55,7 @@ culvert_outlet_control_discharge.
 | D1.13 | `Error` has the 4 variants InvalidInput{name,reason}, OutOfRange{name,reason}, NoValue{reason}, NoConvergence{reason}, is `#[non_exhaustive]`, has `Display` and `core::error::Error`. | PLAN.md C3 | `cargo doc`; trait-bound probe in a scratch example |
 | D1.14 | `Float` is sealed, implemented for f32 and f64 only, and has the 9 constants and the listed methods. | PLAN.md C1 | an outside crate cannot impl `Float`; `cargo doc` list of items |
 | D1.15 | The constants MANNING_MAX_DISCHARGE_DEPTH_RATIO and CHEZY_MAX_DISCHARGE_DEPTH_RATIO are exported and equal 0.9381812... and 0.9497138... to the digits of PLAN.md C5. | PLAN.md C5; src/lib.rs `pub use` | print both; compare with a fresh route-O root of d(Q)/dy = 0 of the circle |
-| D1.16 | `VERSION` is exported and its value equals the `Cargo.toml` version, 0.1.0. | src/lib.rs; PLAN.md status | print `ricemath_fluid_channel::VERSION` |
+| D1.16 | `VERSION` is exported and its value equals the `Cargo.toml` version, 0.1.1. | src/lib.rs; PLAN.md status | print `ricemath_fluid_channel::VERSION` |
 | D1.17 | The crate root re-exports every public function of D1.1-D1.8 (a user needs no module path). | PLAN.md rows "ROOT-RE-EXPORTS" | scratch example with `use ricemath_fluid_channel::{...}` for F40 |
 | D1.18 | No `todo!`, `unimplemented!` or stub error remains in src/, capi/src, wasm/src. | AGENTS.md 3.4 | `grep -rn 'todo!\|unimplemented!' src capi/src wasm/src` is empty |
 | D1.19 | Every `spec/*.yaml` has `status: implemented` and none has `status: planned`. | AGENTS.md 3.3 | `grep -L 'status: implemented' spec/*.yaml` is empty; `python3 tools/check_specs.py` exits 0 |

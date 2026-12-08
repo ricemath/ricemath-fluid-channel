@@ -261,7 +261,7 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
 test('gate-setup installs prerequisite tools and fetches locked crates', () => {
   const text = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const needles = [
-    'sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine',
+    'sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',

@@ -42,6 +42,7 @@ For another platform, [build from source](python-install.md#build-from-source).
 
 A tag `py-v<version>` starts the workflow.
 The version in the tag must match the version in `python/pyproject.toml`.
+For example, the tag for version 0.1.1 is `py-v0.1.1`.
 The `publish` job uploads the wheels with PyPI trusted publishing.
 It uses no token and no secret.
 The [release document](python-release.md) gives the steps.

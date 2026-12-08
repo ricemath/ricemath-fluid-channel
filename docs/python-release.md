@@ -21,4 +21,8 @@ Create the trusted publisher on PyPI before the first tag. Fields:
 
 The `publish` job checks that the tag matches the `version` in `python/pyproject.toml` and that
 every file in `dist` is a `pyrmathfluidchannel-` wheel. It stops before the upload if either check fails.
+The Python version follows the crate version: `version` in `python/pyproject.toml` is the same as
+`version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its tag is
+`py-v0.1.1`. The gate fails when the two versions differ (`tools/check_versions.py`).
 The Rust tag `v*` does not start this workflow.
+The gate (`tools/check_wheels_publish.mjs`) also fails when a workflow file names a macOS runner that GitHub retired.
