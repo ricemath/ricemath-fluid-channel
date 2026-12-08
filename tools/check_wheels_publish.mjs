@@ -1,8 +1,19 @@
 // Gate check for .github/workflows/wheels.yml: the PyPI publish job (plain text parse, no YAML library).
 // Usage: node tools/check_wheels_publish.mjs [path]   (default .github/workflows/wheels.yml)
+// Also fails when any workflow file names the retired runners macos-13 or macos-14.
 // Exit 0 when every rule holds; otherwise prints each failed rule and exits 1.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+// GitHub retired these runners: a job on macos-13 never gets a runner and a job on macos-14
+// stops with "configuration not supported". Use macos-15-intel (x86_64) and macos-15 (arm64).
+const RETIRED_RUNNER = /\bmacos-1[34]\b/;
+
+// One error for each line of a workflow file that names a retired macOS runner.
+export function checkRetiredRunners(name, text) {
+  return text.split('\n').flatMap((line, index) => RETIRED_RUNNER.test(line)
+    ? [`${name}: line ${index + 1}: retired macOS runner (use macos-15-intel or macos-15)`] : []);
+}
 
 export function checkWheelsPublish(text) {
   const errors = [];
@@ -58,6 +69,10 @@ const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
   const path = process.argv[2] ?? '.github/workflows/wheels.yml';
   const errors = checkWheelsPublish(readFileSync(path, 'utf8'));
+  const dir = '.github/workflows';
+  for (const file of readdirSync(dir).filter(f => /\.ya?ml$/.test(f)).sort()) {
+    errors.push(...checkRetiredRunners(`${dir}/${file}`, readFileSync(`${dir}/${file}`, 'utf8')));
+  }
   if (errors.length > 0) {
     for (const error of errors) console.error(`${path}: ${error}`);
     process.exit(1);
