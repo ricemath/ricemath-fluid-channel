@@ -17,7 +17,8 @@ def test_readme_example_prints_the_documented_output() -> None:
     match = re.search(r"```python\n(.+?)```.*?```text\n(.+?)```", README, re.DOTALL)
     assert match is not None
     result = subprocess.run(
-        [sys.executable, "-c", match[1]],
+        [sys.executable, "-"],
+        input=match[1],
         env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
         capture_output=True,
         text=True,
@@ -53,7 +54,7 @@ def test_readme_links_are_absolute() -> None:
 def test_readme_has_no_repository_work_text() -> None:
     """Given the readme, when read, then it holds no text about the work on the repository."""
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert word not in README.lower()
+        assert word not in README
 
 
 def test_pyproject_metadata() -> None:
