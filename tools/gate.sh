@@ -59,6 +59,10 @@ if (existsSync(directory)) {
 }
 JSPINS
 
+step "PyPI publish job: wheels.yml trigger, trusted publisher job, pins (plain text parse)"
+node --test tools/check_wheels_publish.test.mjs
+node tools/check_wheels_publish.mjs .github/workflows/wheels.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json

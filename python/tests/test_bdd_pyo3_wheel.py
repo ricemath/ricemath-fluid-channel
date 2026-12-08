@@ -132,7 +132,9 @@ def test_wheel_holds_both_layers() -> None:
     assert "-abi3-" in Path(wheel).name
     for name in ("__init__.py", "__init__.pyi", "_errors.py", "_functions.py", "_native.py"):
         assert f"pyrmathfluidchannel/{name}" in names, name
-    assert any("pyrmathfluidchannel/_lib/" in name and "fluid_channel_capi" in name for name in names)
+    assert any(
+        "pyrmathfluidchannel/_lib/" in name and "fluid_channel_capi" in name for name in names
+    )
 
 
 def test_workflow_builds_without_publish() -> None:
@@ -148,9 +150,17 @@ def test_workflow_builds_without_publish() -> None:
     # Then it builds with maturin-action for the same platforms as before
     assert any(use.startswith("PyO3/maturin-action@") for use in uses)
     assert {(row["os"], row["target"]) for row in matrix} >= PLATFORMS
-    # with no publish step and no reference to secrets
+    # with no secrets, and the only publish step is the trusted-publishing step of the publish job
     assert "secrets" not in text
+    assert "publish" not in " ".join(
+        f"{step.get('uses', '')} {step.get('run', '')} {step.get('with', '')}".lower()
+        for name, job in jobs.items()
+        if name != "publish"
+        for step in job["steps"]
+    )
     for step in steps:
+        if str(step.get("uses", "")).startswith("pypa/gh-action-pypi-publish@"):
+            continue
         words = f"{step.get('uses', '')} {step.get('run', '')} {step.get('with', '')}".lower()
         assert "publish" not in words, step
         assert "twine" not in words, step

@@ -17,6 +17,7 @@ pip install pyrmathfluidchannel
 - Wheels for Windows: x86-64 (amd64).
 
 A wheel has no runtime dependency on other Python packages.
+For more data, read the [install guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-notes.md).
 
 ## Example
 
