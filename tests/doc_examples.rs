@@ -31,11 +31,13 @@ fn readme_sections_and_root_function_index() {
     let mut remainder = readme;
     for heading in [
         "# ricemath-fluid-channel",
-        "## What you can compute",
-        "## Install and compute Manning discharge",
-        "## Find a function",
-        "## Handle errors and choose input types",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
+        "## Functions",
+        "## Errors and number types",
         "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         let (_, rest) = remainder.split_once(heading).unwrap_or_default();
@@ -263,9 +265,9 @@ fn readme_task_groups_have_indexed_guides() {
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can compute")
+        .split("## What you can calculate")
         .nth(1)
-        .and_then(|s| s.split("## Install").next())
+        .and_then(|s| s.split("\n## ").next())
         .expect("README tasks");
     let mut count = 0;
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
