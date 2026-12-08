@@ -23,7 +23,10 @@ fn first_line_is_the_crate_name() {
 #[test]
 fn an_introduction_comes_before_the_first_section() {
     // Given the README, when reading after the title, then a text paragraph comes before `## `.
-    let body = README.split_once('\n').map(|(_, rest)| rest).unwrap_or_default();
+    let body = README
+        .split_once('\n')
+        .map(|(_, rest)| rest)
+        .unwrap_or_default();
     let intro = body.split("\n## ").next().unwrap_or_default();
     let first = intro.lines().find(|line| !line.trim().is_empty());
     let first = first.expect("introduction paragraph");
@@ -38,7 +41,9 @@ fn install_example_and_citations_are_in_order() {
     let example = heading("## Example").expect("## Example");
     let citations = heading("## Citations and licence").expect("## Citations and licence");
     assert!(install < example && example < citations);
-    let command = README.find("cargo add ricemath-fluid-channel").expect("cargo add line");
+    let command = README
+        .find("cargo add ricemath-fluid-channel")
+        .expect("cargo add line");
     assert!(install < command && command < example);
     assert!(README.contains("ricemath-fluid-channel = \"0.1\""));
 }
@@ -59,7 +64,9 @@ fn each_language_has_a_header_status_and_document() {
         return;
     };
     let section = &README[start..];
-    let end = section[3..].find("\n## ").map_or(section.len(), |at| at + 3);
+    let end = section[3..]
+        .find("\n## ")
+        .map_or(section.len(), |at| at + 3);
     let section = &section[..end];
     let mut last = 0;
     for (title, document) in [
@@ -83,9 +90,13 @@ fn each_language_has_a_header_status_and_document() {
             .unwrap_or_else(|| panic!("missing {title}"));
         assert!(at >= last, "out of order: {title}");
         last = at;
-        let part = section[at + title.len()..].split("\n### ").next().unwrap_or_default();
+        let part = section[at + title.len()..]
+            .split("\n### ")
+            .next()
+            .unwrap_or_default();
         assert!(
-            part.contains("Status: complete, not yet published.") || part.contains("Status: partial."),
+            part.contains("Status: complete, not yet published.")
+                || part.contains("Status: partial."),
             "status of {title}"
         );
         assert!(part.contains(&format!("]({document})")), "link of {title}");
