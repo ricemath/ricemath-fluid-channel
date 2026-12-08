@@ -203,7 +203,7 @@ Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+The repository of this crate also contains a binding over the C library for MATLAB and Octave in `matlab/`.
 Status: partial. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
