@@ -4,8 +4,13 @@ const README: &str = include_str!("../README.md");
 
 /// Byte offset of a heading line in the README, or `None` when the heading is absent.
 fn heading(name: &str) -> Option<usize> {
+    position(README, name)
+}
+
+/// Byte offset of the line of `text` that equals `name`, or `None` when no line equals it.
+fn position(text: &str, name: &str) -> Option<usize> {
     let mut offset = 0;
-    for line in README.split_inclusive('\n') {
+    for line in text.split_inclusive('\n') {
         if line.trim_end() == name {
             return Some(offset);
         }
@@ -78,16 +83,7 @@ fn each_language_has_a_header_status_and_document() {
         ("### Excel (XLL add-in)", "docs/excel-xll.md"),
         ("### MATLAB and Octave", "docs/matlab.md"),
     ] {
-        let at = section
-            .lines()
-            .scan(0, |offset, line| {
-                let here = *offset;
-                *offset += line.len() + 1;
-                Some((here, line))
-            })
-            .find(|(_, line)| *line == title)
-            .map(|(here, _)| here)
-            .unwrap_or_else(|| panic!("missing {title}"));
+        let at = position(section, title).unwrap_or_else(|| panic!("missing {title}"));
         assert!(at >= last, "out of order: {title}");
         last = at;
         let part = section[at + title.len()..]
