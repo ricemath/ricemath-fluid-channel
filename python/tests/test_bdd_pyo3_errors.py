@@ -12,10 +12,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmfluidchannel import _errors
-from pyrmfluidchannel._native import Detail
+from pyrmathfluidchannel import _errors
+from pyrmathfluidchannel._native import Detail
 
-MODULE = "pyrmfluidchannel._native_pyo3"
+MODULE = "pyrmathfluidchannel._native_pyo3"
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
 FIELDS += tuple(_errors.FluidChannelError.__annotations__)
 # Kind 1 to 7, a position-coded status, a low byte above 7 and a low byte of 0.
@@ -69,7 +69,7 @@ def test_feature_names_the_scenarios() -> None:
 
 def test_exception_classes_match_the_ctypes_layer() -> None:
     """Scenario: exception classes match the ctypes layer."""
-    # Given the module built from python/pyo3; when import pyrmfluidchannel._native_pyo3 runs:
+    # Given the module built from python/pyo3; when import pyrmathfluidchannel._native_pyo3 runs:
     module = native()
     # then each class of _errors.py exists in it with the same name, bases, fields and status.
     assert len(module.ERRORS) == len(_errors.ERRORS) == 8

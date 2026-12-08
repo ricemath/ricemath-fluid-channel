@@ -1,8 +1,8 @@
-//! Python module `pyrmfluidchannel._native_pyo3`: the exception classes of the package and the map
+//! Python module `pyrmathfluidchannel._native_pyo3`: the exception classes of the package and the map
 //! from a core error to the class that the ctypes layer raises for the same C status.
 //!
 //! The classes are made at module start with the built-in `type`, with the same names, bases,
-//! annotated fields and status numbers as `python/pyrmfluidchannel/_errors.py`.
+//! annotated fields and status numbers as `python/pyrmathfluidchannel/_errors.py`.
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyIndexError, PyValueError};
 use pyo3::prelude::*;
@@ -12,7 +12,7 @@ use ricemath_fluid_channel::Error;
 mod functions;
 
 /// Name of the module that holds the classes.
-const MODULE: &str = "pyrmfluidchannel._native_pyo3";
+const MODULE: &str = "pyrmathfluidchannel._native_pyo3";
 
 /// Kind names of the C library, for the kind numbers 0 to 7 (low byte of a status).
 const KINDS: &str = "ok invalid_input out_of_range no_value no_convergence null_pointer panic \

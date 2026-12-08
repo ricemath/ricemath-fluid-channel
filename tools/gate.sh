@@ -250,6 +250,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -393,20 +399,20 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install, import _nat
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAML) is missing"
 {
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmfluidchannel/_lib
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathfluidchannel/_lib
   # The ctypes fallback: the C library goes into the wheel through [tool.maturin] include.
-  mkdir -p python/pyrmfluidchannel/_lib
-  cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+  mkdir -p python/pyrmathfluidchannel/_lib
+  cp target/release/libricemath_fluid_channel_capi.so python/pyrmathfluidchannel/_lib/
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --release --offline --locked --target-dir ../target/pyo3 -o ../target/wheels -i python3 --auditwheel skip --quiet)
-  rm -rf python/pyrmfluidchannel/_lib python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidchannel-0.1.0-cp311-abi3-*.whl' | sort)
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmfluidchannel wheel, found ${#WHEELS[@]}"
+  rm -rf python/pyrmathfluidchannel/_lib python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidchannel-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmathfluidchannel wheel, found ${#WHEELS[@]}"
   [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
-  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_native_pyo3\.abi3\.so' \
-    || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmfluidchannel/_native_pyo3.abi3.so"
-  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
-    || fail "wheel ${WHEELS[0]} has no C library in pyrmfluidchannel/_lib/"
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathfluidchannel/_native_pyo3\.abi3\.so' \
+    || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmathfluidchannel/_native_pyo3.abi3.so"
+  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
+    || fail "wheel ${WHEELS[0]} has no C library in pyrmathfluidchannel/_lib/"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "${WHEELS[0]}"
   mkdir -p target/wheel-run
@@ -416,7 +422,7 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
     env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
       RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$OLDPWD/target/wheel-venv/bin/python" -c \
-      'import pathlib, sys, pyrmfluidchannel as p; f = pathlib.Path(p._native_pyo3.__file__).resolve(); sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in f.parts else f"backend {p.BACKEND}, imported from {f}")'
+      'import pathlib, sys, pyrmathfluidchannel as p; f = pathlib.Path(p._native_pyo3.__file__).resolve(); sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in f.parts else f"backend {p.BACKEND}, imported from {f}")'
     env -u RICEMATH_FLUID_CHANNEL_LIB -u RICEMATH_FLUID_CHANNEL_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
       RICEMATH_FLUID_CHANNEL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider -rs \

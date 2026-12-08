@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from typing import cast
 
-import pyrmfluidchannel as channel
+import pyrmathfluidchannel as channel
 from test_replay import FUNCTIONS, Row, arguments, read_replay
 
 
