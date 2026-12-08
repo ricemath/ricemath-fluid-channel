@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/fluid-channel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-channel hydraulics in WebAssembly: Manning and Chezy discharge, normal and critical depth, hydraulic jumps, steps, weirs and culverts.",
   "type": "module",
   "main": "./fluid-channel.js",

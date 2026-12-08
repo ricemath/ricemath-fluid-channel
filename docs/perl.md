@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::FluidChannel` version 0.1.0 is in `perl/`. It is not on CPAN.
+`Math::RiceMath::FluidChannel` version 0.1.1 is in `perl/`. It is not on CPAN.
 The owner publishes the distribution. The C shared library is built separately;
 the Perl tarball contains no native library.
 

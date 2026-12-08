@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter                          qw(import);
 use Math::RiceMath::FluidChannel::FFI ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = (
     [qw(normal_depth section discharge n slope k)],
