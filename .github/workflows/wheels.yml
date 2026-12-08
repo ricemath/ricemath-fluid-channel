@@ -86,14 +86,18 @@ jobs:
           manylinux: ${{ matrix.manylinux }}
           args: --release --locked --out ../wheelhouse
           # Linux: the C library is built in the same manylinux or musllinux container.
+          # musl: a musl target builds a cdylib only with dynamic linking of the C runtime
+          # (-crt-static off), so RUSTFLAGS is set for the C library build only.
           before-script-linux: >-
             (command -v cargo || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal) &&
             export PATH="$HOME/.cargo/bin:$PATH" &&
             TRIPLE=$(case "${{ matrix.target }}" in *-*) echo "${{ matrix.target }}" ;; *) rustc -vV | sed -n 's/host: //p' ;; esac) &&
             rustup target add "$TRIPLE" &&
+            case "$TRIPLE" in *-musl) export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-C target-feature=-crt-static" ;; esac &&
             cargo build --release --locked -p ricemath-fluid-channel-capi --target "$TRIPLE" --manifest-path ../Cargo.toml &&
             mkdir -p pyrmathfluidchannel/_lib &&
-            cp "../target/$TRIPLE/release/${{ matrix.library }}" pyrmathfluidchannel/_lib/
+            cp "../target/$TRIPLE/release/${{ matrix.library }}" pyrmathfluidchannel/_lib/ &&
+            unset RUSTFLAGS
       # The replay test: every Rust fixture row, equal bits, from the installed wheel, through
       # the pyo3 module and through the ctypes layer.
       - name: Install the wheel and replay
