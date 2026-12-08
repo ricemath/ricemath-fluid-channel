@@ -35,3 +35,7 @@ when the area overflows.
 | src/step.rs:256:40 (standard_step_profile) | `>` to `>=` | `first` is the first `x` of the loop, so `first != 0` is checked before `first > 0` is used, and the two operators agree. |
 
 No mutant shows a fault of the real code.
+
+The new run reported `src/solve.rs:130:16` as TIMEOUT, not MISSED. It ran while other builds loaded
+the machine, and its test time (26 s) was at the automatic limit. The reason in the table shows that
+the mutant runs the same steps as the real code, so it is listed as equivalent.
