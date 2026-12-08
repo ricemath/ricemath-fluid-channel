@@ -41,4 +41,3 @@ fn trapezoid_with_a_far_start_still_reaches_unit_froude_f32() {
         assert!((fr - 1.0).abs() < 1e-5, "e {e}: {fr}");
     }
 }
-
