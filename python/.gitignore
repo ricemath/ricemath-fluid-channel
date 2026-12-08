@@ -1,5 +1,5 @@
 # Build-time copies: the C library for the wheel and the licence files of the root.
-pyrmfluidchannel/_lib/
+pyrmathfluidchannel/_lib/
 /LICENSE-MIT
 /LICENSE-APACHE
 /NOTICE

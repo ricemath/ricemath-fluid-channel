@@ -2,22 +2,22 @@
 
 ## Status
 
-The package `pyrmfluidchannel` in `python/` is built by maturin as platform wheels
-(`cp311-abi3-<platform>`, CPython 3.11 and later). The wheel uses the compiled pyo3 module `pyrmfluidchannel._native_pyo3` (crate `python/pyo3`).
-The wheel also holds the ctypes layer and the C library in `pyrmfluidchannel/_lib/`.
-The ctypes layer is the fallback: when `_native_pyo3` cannot be imported, `import pyrmfluidchannel` uses
-the ctypes layer with the same names, signatures and error classes. `pyrmfluidchannel.BACKEND`
+The package `pyrmathfluidchannel` in `python/` is built by maturin as platform wheels
+(`cp311-abi3-<platform>`, CPython 3.11 and later). The wheel uses the compiled pyo3 module `pyrmathfluidchannel._native_pyo3` (crate `python/pyo3`).
+The wheel also holds the ctypes layer and the C library in `pyrmathfluidchannel/_lib/`.
+The ctypes layer is the fallback: when `_native_pyo3` cannot be imported, `import pyrmathfluidchannel` uses
+the ctypes layer with the same names, signatures and error classes. `pyrmathfluidchannel.BACKEND`
 is `"pyo3"` or `"ctypes"`. Runtime dependencies are Python's standard library and the compiled
 module or the C shared library. pytest and ruff are development tools.
 
 ## Install
 
 ```sh
-pip install pyrmfluidchannel
+pip install pyrmathfluidchannel
 ```
 
 ```python
-import pyrmfluidchannel
+import pyrmathfluidchannel
 ```
 
 To build a wheel from the repository (Rust and maturin installed), copy the C library of the
@@ -25,14 +25,14 @@ fallback and the licence files next to `python/pyproject.toml`, then build:
 
 ```sh
 cargo build --release --locked -p ricemath-fluid-channel-capi
-mkdir -p python/pyrmfluidchannel/_lib
-cp target/release/libricemath_fluid_channel_capi.so python/pyrmfluidchannel/_lib/
+mkdir -p python/pyrmathfluidchannel/_lib
+cp target/release/libricemath_fluid_channel_capi.so python/pyrmathfluidchannel/_lib/
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --locked -o ../target/wheels)
 ```
 
 `python/pyproject.toml` sets `bindings = "pyo3"` and
-`module-name = "pyrmfluidchannel._native_pyo3"`; the pyo3 crate pins pyo3 with the
+`module-name = "pyrmathfluidchannel._native_pyo3"`; the pyo3 crate pins pyo3 with the
 `abi3-py311` feature. `.github/workflows/wheels.yml` builds the wheels with maturin-action for
 Linux (manylinux and musllinux), macOS and Windows, replays the fixtures from the installed
 wheel and keeps the wheels as a workflow artifact; it publishes nothing and uses no secret.

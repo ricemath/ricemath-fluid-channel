@@ -1,11 +1,11 @@
 Feature: pyo3 exception classes
-  The compiled module pyrmfluidchannel._native_pyo3 raises the same exception classes as the
-  ctypes layer (python/pyrmfluidchannel/_errors.py). python/tests/test_bdd_pyo3_errors.py proves
+  The compiled module pyrmathfluidchannel._native_pyo3 raises the same exception classes as the
+  ctypes layer (python/pyrmathfluidchannel/_errors.py). python/tests/test_bdd_pyo3_errors.py proves
   each scenario; it has one test function for each scenario, with the same name.
 
   Scenario: exception classes match the ctypes layer
     Given the module built from python/pyo3
-    When import pyrmfluidchannel._native_pyo3 runs
+    When import pyrmathfluidchannel._native_pyo3 runs
     Then each exception class of _errors.py exists in it with the same name
     And it has the same base classes, the same fields and the same status numbers
 

@@ -1,4 +1,4 @@
-# Builds the pyrmfluidchannel platform wheels with maturin and keeps them as a workflow artifact.
+# Builds the pyrmathfluidchannel platform wheels with maturin and keeps them as a workflow artifact.
 # Each wheel holds the compiled pyo3 module (abi3, CPython 3.11+) and the ctypes layer with the
 # C library as the fallback. It publishes nothing and uses no secret: the owner uploads by hand.
 name: wheels
@@ -74,8 +74,8 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
           cargo build --release --locked -p ricemath-fluid-channel-capi
-          mkdir -p python/pyrmfluidchannel/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmfluidchannel/_lib/
+          mkdir -p python/pyrmathfluidchannel/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathfluidchannel/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -91,8 +91,8 @@ jobs:
             TRIPLE=$(case "${{ matrix.target }}" in *-*) echo "${{ matrix.target }}" ;; *) rustc -vV | sed -n 's/host: //p' ;; esac) &&
             rustup target add "$TRIPLE" &&
             cargo build --release --locked -p ricemath-fluid-channel-capi --target "$TRIPLE" --manifest-path ../Cargo.toml &&
-            mkdir -p pyrmfluidchannel/_lib &&
-            cp "../target/$TRIPLE/release/${{ matrix.library }}" pyrmfluidchannel/_lib/
+            mkdir -p pyrmathfluidchannel/_lib &&
+            cp "../target/$TRIPLE/release/${{ matrix.library }}" pyrmathfluidchannel/_lib/
       # The replay test: every Rust fixture row, equal bits, from the installed wheel, through
       # the pyo3 module and through the ctypes layer.
       - name: Install the wheel and replay
@@ -101,9 +101,9 @@ jobs:
         run: |
           cargo run --release --locked -p ricemath-fluid-channel-wasm --example fixture_results > fixture_results.tsv
           python -m pip install pytest pyyaml
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmfluidchannel
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathfluidchannel
           mkdir -p run && cd run
-          RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/../fixture_results.tsv" python -c 'import pyrmfluidchannel as p; assert p.BACKEND == "pyo3", p.BACKEND'
+          RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/../fixture_results.tsv" python -c 'import pyrmathfluidchannel as p; assert p.BACKEND == "pyo3", p.BACKEND'
           RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/../fixture_results.tsv" python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

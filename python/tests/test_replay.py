@@ -17,11 +17,11 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from types import SimpleNamespace
 
-import pyrmfluidchannel as channel
+import pyrmathfluidchannel as channel
 import pytest
-from pyrmfluidchannel import _errors
+from pyrmathfluidchannel import _errors
 
-PYO3 = "pyrmfluidchannel._native_pyo3"
+PYO3 = "pyrmathfluidchannel._native_pyo3"
 
 # Each entry supplies the public function and zero-based integer argument positions
 # in the flat Rust stream. Dict insertion order is the stream's function ID order.

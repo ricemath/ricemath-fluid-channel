@@ -8,9 +8,9 @@ import os
 import sys
 from types import ModuleType, SimpleNamespace
 
-import pyrmfluidchannel as channel
+import pyrmathfluidchannel as channel
 import pytest
-from pyrmfluidchannel import _errors, _functions
+from pyrmathfluidchannel import _errors, _functions
 from test_replay import FUNCTIONS, PYO3
 
 

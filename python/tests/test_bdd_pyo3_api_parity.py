@@ -14,9 +14,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmfluidchannel as ctypes_layer
+import pyrmathfluidchannel as ctypes_layer
 import pytest
-from pyrmfluidchannel import _functions
+from pyrmathfluidchannel import _functions
 from test_bdd_pyo3_errors import FIELDS, native
 
 FEATURE = Path(__file__).parent / "features" / "pyo3_api_parity.feature"

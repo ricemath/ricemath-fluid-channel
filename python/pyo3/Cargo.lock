@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmfluidchannel-pyo3"
+name = "pyrmathfluidchannel-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",

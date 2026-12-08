@@ -173,7 +173,7 @@ The crate allocates no memory. All transcendental math goes through `libm`.
 
 ### Python
 
-The repository of this crate also contains a binding for Python: the package `pyrmfluidchannel` in `python/`.
+The repository of this crate also contains a binding for Python: the package `pyrmathfluidchannel` in `python/`.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
