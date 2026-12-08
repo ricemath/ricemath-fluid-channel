@@ -1,13 +1,13 @@
-Feature: the pyrmfluidchannel wheel uses the compiled pyo3 module
+Feature: the pyrmathfluidchannel wheel uses the compiled pyo3 module
 
   Scenario: installed wheel uses the pyo3 module
     Given the wheel built from the head and installed in a fresh virtual environment
-    When import pyrmfluidchannel runs
-    Then pyrmfluidchannel._native_pyo3 is the compiled module in use
+    When import pyrmathfluidchannel runs
+    Then pyrmathfluidchannel._native_pyo3 is the compiled module in use
 
   Scenario: fallback to the ctypes layer
     Given the import of _native_pyo3 is blocked
-    When import pyrmfluidchannel runs
+    When import pyrmathfluidchannel runs
     Then the ctypes layer is in use and the fixture replay still passes
 
   Scenario: stubs match both layers

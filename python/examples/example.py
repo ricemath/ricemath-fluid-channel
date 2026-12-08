@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmfluidchannel as channel
+import pyrmathfluidchannel as channel
 
 trap = channel.Section(bottom_width=2, side_slope=1.5, kind=channel.SectionKind.TRAPEZOIDAL)
 critical = channel.Section(width=2)

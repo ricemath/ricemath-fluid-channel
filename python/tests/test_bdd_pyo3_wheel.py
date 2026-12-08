@@ -2,7 +2,7 @@
 
 pytest-bdd is not installed on the gate machine, so each scenario is one plain test function
 with the scenario's name; the Given, When and Then steps are the comments in its body.
-The installed-wheel scenarios run in the gate wheel step, where pyrmfluidchannel comes from the
+The installed-wheel scenarios run in the gate wheel step, where pyrmathfluidchannel comes from the
 wheel and RICEMATH_FLUID_CHANNEL_WHEEL names the wheel file.
 """
 
@@ -16,15 +16,15 @@ import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
-import pyrmfluidchannel
+import pyrmathfluidchannel
 import pytest
 import yaml
-from pyrmfluidchannel import _errors, _functions
+from pyrmathfluidchannel import _errors, _functions
 from test_replay import compare_call, read_replay
 
 REPO = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).parent / "features" / "pyo3_wheel.feature"
-STUBS = REPO / "python" / "pyrmfluidchannel" / "__init__.pyi"
+STUBS = REPO / "python" / "pyrmathfluidchannel" / "__init__.pyi"
 WORKFLOW = REPO / ".github" / "workflows" / "wheels.yml"
 DOCS = REPO / "docs" / "python.md"
 # The platforms of the cibuildwheel workflow that maturin-action replaces.
@@ -46,30 +46,30 @@ ERRORS = [name for name in vars(_errors) if name.endswith("Error")]
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Scenario: installed wheel uses the pyo3 module."""
     # Given the wheel built from the head and installed in a fresh virtual environment
-    folder = Path(pyrmfluidchannel.__file__).resolve().parent
-    if folder == REPO / "python" / "pyrmfluidchannel":
-        pytest.skip("pyrmfluidchannel is the repository copy, not an installed wheel")
-    # When import pyrmfluidchannel runs
-    native = sys.modules["pyrmfluidchannel._native_pyo3"]
-    # Then pyrmfluidchannel._native_pyo3 is the compiled module in use
-    assert pyrmfluidchannel.BACKEND == "pyo3"
+    folder = Path(pyrmathfluidchannel.__file__).resolve().parent
+    if folder == REPO / "python" / "pyrmathfluidchannel":
+        pytest.skip("pyrmathfluidchannel is the repository copy, not an installed wheel")
+    # When import pyrmathfluidchannel runs
+    native = sys.modules["pyrmathfluidchannel._native_pyo3"]
+    # Then pyrmathfluidchannel._native_pyo3 is the compiled module in use
+    assert pyrmathfluidchannel.BACKEND == "pyo3"
     assert isinstance(native.__loader__, importlib.machinery.ExtensionFileLoader)
     assert native.__file__ is not None
     assert Path(native.__file__).resolve().parent == folder
     for name in FUNCTIONS + ERRORS:
-        assert getattr(pyrmfluidchannel, name) is getattr(native, name), name
+        assert getattr(pyrmathfluidchannel, name) is getattr(native, name), name
 
 
 def test_fallback_to_the_ctypes_layer(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario: fallback to the ctypes layer."""
     # Given the import of _native_pyo3 is blocked
-    for name in [name for name in sys.modules if name.startswith("pyrmfluidchannel")]:
+    for name in [name for name in sys.modules if name.startswith("pyrmathfluidchannel")]:
         monkeypatch.delitem(sys.modules, name)
-    monkeypatch.setitem(sys.modules, "pyrmfluidchannel._native_pyo3", None)
-    # When import pyrmfluidchannel runs
-    package = importlib.import_module("pyrmfluidchannel")
-    functions = importlib.import_module("pyrmfluidchannel._functions")
-    errors = importlib.import_module("pyrmfluidchannel._errors")
+    monkeypatch.setitem(sys.modules, "pyrmathfluidchannel._native_pyo3", None)
+    # When import pyrmathfluidchannel runs
+    package = importlib.import_module("pyrmathfluidchannel")
+    functions = importlib.import_module("pyrmathfluidchannel._functions")
+    errors = importlib.import_module("pyrmathfluidchannel._errors")
     # Then the ctypes layer is in use
     assert package.BACKEND == "ctypes"
     assert package.manning_discharge is functions.manning_discharge
@@ -126,13 +126,13 @@ def test_wheel_holds_both_layers() -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
     # Then it holds one abi3 _native_pyo3 extension and the ctypes layer files
-    extensions = [name for name in names if name.startswith("pyrmfluidchannel/_native_pyo3.")]
+    extensions = [name for name in names if name.startswith("pyrmathfluidchannel/_native_pyo3.")]
     assert len(extensions) == 1, extensions
     assert ".abi3." in extensions[0] or extensions[0].endswith(".pyd")
     assert "-abi3-" in Path(wheel).name
     for name in ("__init__.py", "__init__.pyi", "_errors.py", "_functions.py", "_native.py"):
-        assert f"pyrmfluidchannel/{name}" in names, name
-    assert any("pyrmfluidchannel/_lib/" in name and "fluid_channel_capi" in name for name in names)
+        assert f"pyrmathfluidchannel/{name}" in names, name
+    assert any("pyrmathfluidchannel/_lib/" in name and "fluid_channel_capi" in name for name in names)
 
 
 def test_workflow_builds_without_publish() -> None:
@@ -163,7 +163,7 @@ def test_docs_name_the_compiled_module() -> None:
     # When it is read
     text = " ".join(DOCS.read_text(encoding="utf-8").split())
     # Then it says that the wheel uses the compiled pyo3 module and the ctypes layer is the fallback
-    assert "The wheel uses the compiled pyo3 module `pyrmfluidchannel._native_pyo3`" in text
+    assert "The wheel uses the compiled pyo3 module `pyrmathfluidchannel._native_pyo3`" in text
     assert "The ctypes layer is the fallback" in text
     # and the feature file names each scenario of this module
     feature = FEATURE.read_text(encoding="utf-8")

@@ -4,7 +4,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmfluidchannel"
+name = "pyrmathfluidchannel"
 version = "0.1.0"
 description = "Open-channel hydraulics (Manning, Chezy, critical depth, jumps, weirs, culverts) through a compiled pyo3 module, with a ctypes fallback over the C library."
 readme = "README.md"
@@ -34,11 +34,11 @@ Repository = "https://github.com/ricemath/ricemath-fluid-channel-rust"
 # The pyo3 crate pins pyo3 with the abi3-py311 feature: one wheel per platform for CPython 3.11+.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmfluidchannel._native_pyo3"
+module-name = "pyrmathfluidchannel._native_pyo3"
 python-source = "."
-python-packages = ["pyrmfluidchannel"]
+python-packages = ["pyrmathfluidchannel"]
 features = ["pyo3/abi3-py311"]
-# The build copies the C library of capi/ into pyrmfluidchannel/_lib/ first (tools/gate.sh and
+# The build copies the C library of capi/ into pyrmathfluidchannel/_lib/ first (tools/gate.sh and
 # .github/workflows/wheels.yml): the ctypes layer is the fallback.
-include = [{ path = "pyrmfluidchannel/_lib/*", format = "wheel" }]
-exclude = ["pyrmfluidchannel/**/__pycache__/**"]
+include = [{ path = "pyrmathfluidchannel/_lib/*", format = "wheel" }]
+exclude = ["pyrmathfluidchannel/**/__pycache__/**"]
