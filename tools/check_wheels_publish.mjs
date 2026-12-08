@@ -1,0 +1,66 @@
+// Gate check for .github/workflows/wheels.yml: the PyPI publish job (plain text parse, no YAML library).
+// Usage: node tools/check_wheels_publish.mjs [path]   (default .github/workflows/wheels.yml)
+// Exit 0 when every rule holds; otherwise prints each failed rule and exits 1.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export function checkWheelsPublish(text) {
+  const errors = [];
+  const publishAt = text.search(/^  publish:\s*$/m);
+  const build = publishAt < 0 ? text : text.slice(0, publishAt);
+  const publish = publishAt < 0 ? '' : text.slice(publishAt);
+
+  if (publishAt < 0) errors.push('no job publish');
+  // Trigger: py-v* tag and workflow_dispatch only.
+  const onBlock = text.slice(0, text.search(/^jobs:\s*$/m));
+  if (!/tags:\s*\[\s*"py-v\*"\s*\]/.test(onBlock)) errors.push('trigger must be push tags ["py-v*"]');
+  if (/"v\*"|'v\*'|- v\*/.test(onBlock)) errors.push('a v* tag trigger is still present');
+  if (!/^\s*workflow_dispatch:/m.test(onBlock)) errors.push('workflow_dispatch trigger is missing');
+
+  if (publishAt >= 0) {
+    const needs = publish.match(/^    needs:\s*\[([^\]]*)\]/m);
+    const needed = needs ? needs[1].split(',').map(s => s.trim()) : [];
+    if (!needed.includes('wheels')) errors.push('publish must need the build job wheels');
+    if (!/^    if:\s*startsWith\(github\.ref, 'refs\/tags\/py-v'\)/m.test(publish)) {
+      errors.push("publish must run only when github.ref starts with refs/tags/py-v");
+    }
+    if (!/^    runs-on:\s*ubuntu-24\.04\s*$/m.test(publish)) errors.push('publish must run on ubuntu-24.04');
+    if (!/^    environment:\s*\n\s*name:\s*pypi\s*\n\s*url:\s*https:\/\/pypi\.org\/p\/pyrmathfluidchannel\s*$/m.test(publish)) {
+      errors.push('publish environment must be pypi with url https://pypi.org/p/pyrmathfluidchannel');
+    }
+    if (!/pattern:\s*wheels-\*/.test(publish) || !/merge-multiple:\s*true/.test(publish) || !/path:\s*dist/.test(publish)) {
+      errors.push('publish must download wheels-* artifacts with merge-multiple into dist');
+    }
+    if (!/python\/pyproject\.toml/.test(publish)) errors.push('publish must check the version in python/pyproject.toml');
+    if (!/pyrmathfluidchannel-\*|pyrmathfluidchannel-/.test(publish)) errors.push('publish must check the wheel file names');
+    if (!/uses:\s*pypa\/gh-action-pypi-publish@/.test(publish)) errors.push('publish must use pypa/gh-action-pypi-publish');
+    if (!/packages-dir:\s*dist/.test(publish)) errors.push('publish must set packages-dir: dist');
+  }
+
+  // Only publish has id-token: write, and it is there.
+  const idTokenLines = text.split('\n').filter(line => /id-token:/.test(line));
+  if (idTokenLines.length !== 1 || !/id-token:\s*write/.test(idTokenLines[0])) {
+    errors.push('id-token: write must appear exactly once');
+  } else if (publishAt < 0 || !/id-token:\s*write/.test(publish) || /id-token:/.test(build)) {
+    errors.push('id-token: write must be only in the publish job');
+  }
+
+  // Every uses: line is pinned to a full 40-hex commit with a version comment.
+  for (const [index, line] of text.split('\n').entries()) {
+    if (/^\s*(?:-\s*)?uses:/.test(line) && !/@[0-9a-f]{40} # \S/.test(line)) {
+      errors.push(`line ${index + 1}: uses must be pinned to a 40-hex commit with a # version comment`);
+    }
+  }
+  return errors;
+}
+
+const isMain = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMain) {
+  const path = process.argv[2] ?? '.github/workflows/wheels.yml';
+  const errors = checkWheelsPublish(readFileSync(path, 'utf8'));
+  if (errors.length > 0) {
+    for (const error of errors) console.error(`${path}: ${error}`);
+    process.exit(1);
+  }
+  console.log(`${path}: publish job checks pass`);
+}
