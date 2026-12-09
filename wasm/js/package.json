@@ -17,9 +17,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-channel-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-channel.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-fluid-channel/blob/HEAD/docs/wasm.md",
+  "bugs": {"url": "https://github.com/ricemath/ricemath-fluid-channel/issues"},
+  "keywords": ["hydraulics", "open-channel", "manning", "weir", "no-std", "webassembly", "wasm"],
   "engines": {"node": ">=22"},
   "publishConfig": {"access": "public"},
   "license": "MIT OR Apache-2.0"

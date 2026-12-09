@@ -58,6 +58,35 @@ test('wasm/build-npm.sh writes the module and the licence files, and git ignores
   }
 });
 
+// The repository fields name the GitHub repository of the root Cargo.toml, and no file of the tarball
+// names the old repository name.
+const cargoField = async key => {
+  const match = (await readFile(join(root, 'Cargo.toml'), 'utf8')).match(new RegExp(`^${key} = "([^"]+)"`, 'mu'));
+  assert(match, `root Cargo.toml has no ${key}`);
+  return match[1];
+};
+
+test('package.json names the repository, homepage, bugs and version of the root Cargo.toml', async () => {
+  const pkg = JSON.parse(await readFile(join(packageDir, 'package.json'), 'utf8'));
+  const repository = await cargoField('repository');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'repository.url must be "git+" + root Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'repository.directory must be "wasm/js"');
+  assert(pkg.homepage?.startsWith(repository), `homepage must start with the root Cargo.toml repository ${repository}`);
+  assert(pkg.bugs?.url?.startsWith(repository), `bugs.url must start with the root Cargo.toml repository ${repository}`);
+  assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'keywords must be a non-empty list');
+  assert.equal(pkg.version, await cargoField('version'), 'version must equal the root Cargo.toml version');
+});
+
+test('no file of the tarball names the old repository ricemath-fluid-channel-rust', async () => {
+  const extract = join(work, 'extract');
+  await mkdir(extract);
+  run('tar', ['-xzf', join(work, 'pack', packed.filename), '-C', extract], root);
+  for (const file of packed.files.map(entry => entry.path)) {
+    const text = await readFile(join(extract, 'package', file), 'latin1');
+    assert(!text.includes('ricemath-fluid-channel-rust'), `${file} names ricemath-fluid-channel-rust`);
+  }
+});
+
 test('the tarball lists the .wasm file and no file outside the "files" list', async () => {
   const pkg = JSON.parse(await readFile(join(packageDir, 'package.json'), 'utf8'));
   const paths = packed.files.map(file => file.path).sort();
