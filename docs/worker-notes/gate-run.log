@@ -2013,3 +2013,6 @@ MATLAB replay: 5410 R lines, 4964 replayed, 446 unbound, 0 differences; 22.218 s
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/excel-xll/src/xll.c.
 77884 warnings generated.
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/excel-xll/tests/harness.c.
+158761 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/excel-xll/tests/replay.c.
+239645 warnings generated.
