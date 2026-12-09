@@ -32,9 +32,9 @@ console.log('flowArea', m.f64.flowArea(section, 1));
 // output: flowArea 3
 const q = m.f64.manningDischarge(section, 1, 0.013, 0.001, 1);
 console.log('manningDischarge', q);
-// output: manningDischarge TBD
+// output: manningDischarge 5.1913311860268045
 console.log('criticalDepth', m.f64.criticalDepth(section, q, 9.81));
-// output: criticalDepth TBD
+// output: criticalDepth 0.6733103933828668
 ```
 
 ## Example (browser)

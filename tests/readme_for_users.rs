@@ -90,8 +90,12 @@ fn each_language_has_a_header_status_and_document() {
             .split("\n### ")
             .next()
             .unwrap_or_default();
+        // Only the JavaScript package is on a package registry that the README names.
+        let published = title == "### WebAssembly and JavaScript"
+            && part.contains("Status: complete, published on npm.");
         assert!(
-            part.contains("Status: complete, not yet published.")
+            published
+                || part.contains("Status: complete, not yet published.")
                 || part.contains("Status: partial."),
             "status of {title}"
         );
