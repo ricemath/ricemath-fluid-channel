@@ -2,9 +2,36 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { checkRetiredRunners, checkWheelsPublish } from './check_wheels_publish.mjs';
+import { checkActionPins, checkRetiredRunners, checkWheelsPublish } from './check_wheels_publish.mjs';
 
 const workflow = readFileSync(new URL('../.github/workflows/wheels.yml', import.meta.url), 'utf8');
+const OLD_PIN = 'pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b';
+const GOOD_PIN = 'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086';
+
+test('the bad publish pin is rejected and names the line', () => {
+  const errors = checkActionPins('.github/workflows/wheels.yml', `x:\n  - uses: ${OLD_PIN} # v1.14.3\n`);
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0].startsWith('.github/workflows/wheels.yml: line 2:'));
+});
+
+test('a short sha in a uses line is rejected', () => {
+  const errors = checkActionPins('other.yml', 'steps:\n  - uses: actions/checkout@7245906\n');
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0].includes('40-character'));
+});
+
+test('an uppercase sha in a uses line is rejected', () => {
+  assert.equal(checkActionPins('other.yml', `uses: owner/repo@${'A'.repeat(40)}\n`).length, 1);
+});
+
+test('a correct file with 40-hex pins is accepted', () => {
+  assert.deepEqual(checkActionPins('other.yml', `- uses: ${GOOD_PIN} # v1.14.3\n- uses: actions/checkout@${'a'.repeat(40)} # v4\n`), []);
+});
+
+test('the workflow in the repository has no bad pin and no short sha', () => {
+  assert.deepEqual(checkActionPins('wheels.yml', workflow), []);
+  assert.ok(workflow.includes(GOOD_PIN));
+});
 
 test('the workflow in the repository passes', () => {
   assert.deepEqual(checkWheelsPublish(workflow), []);
@@ -21,7 +48,7 @@ test('a missing publish job is rejected', () => {
 });
 
 test('an unpinned action is rejected', () => {
-  const broken = workflow.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3',
+  const broken = workflow.replace(`${GOOD_PIN} # v1.14.3`,
     'pypa/gh-action-pypi-publish@v1.14.3');
   assert.ok(checkWheelsPublish(broken).some(e => e.includes('40-hex')));
 });
