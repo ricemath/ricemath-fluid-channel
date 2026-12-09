@@ -1711,3 +1711,21 @@ ok  	github.com/ricemath/ricemath-fluid-channel-rust/go/cgo	0.040s
 ?   	github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.05s
+types check: 3 value exports; 41 Functions members
+wasm replay: 5410 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python pyo3: build, root lint tables, clippy, no unsafe, no numpy, tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
