@@ -2016,3 +2016,14 @@ MATLAB replay: 5410 R lines, 4964 replayed, 446 unbound, 0 differences; 22.218 s
 158761 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/excel-xll/tests/replay.c.
 239645 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/target/xll/wine'
+XLL replay: 2342 f64 rows, 363 unregistered, 5410 total R lines, 0 differences
+FLUIDCHANNEL.FLOW_AREA = 3
+FLUIDCHANNEL.SPECIFIC_ENERGY = 1.02265262204
+FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
+FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
+XLL: 27 registrations, 0 failures
+
+GATE GREEN
