@@ -63,6 +63,10 @@ step "PyPI publish job: wheels.yml trigger, trusted publisher job, pins (plain t
 node --test tools/check_wheels_publish.test.mjs
 node tools/check_wheels_publish.mjs .github/workflows/wheels.yml
 
+step "npm publish job: tag only, environment npm, manual run is a dry run (npm.yml)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
