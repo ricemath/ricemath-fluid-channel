@@ -1825,3 +1825,150 @@ perl/t/03-part3.t ... ok
 	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
 perl/t/10-replay.t .. ok
 perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=5839,  5 wallclock secs ( 0.63 usr  0.06 sys +  4.02 cusr  0.46 csys =  5.17 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 34 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 34 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 34 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_docs.m
+***** test
+ % Given the document, when the example runs, then script, output, and API agree.
+ test_docs();
+***** test
+ % Given one changed output line, when checked, then the failure names that line.
+ document = fileread('docs/matlab.md');
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ changed = strrep(document, [marker, char(10), '```text', char(10)], ...
+                  [marker, char(10), '```text', char(10), 'changed ']);
+ caught = false;
+ try
+     test_docs(changed);
+ catch fault
+     caught = ~isempty(strfind(fault.message, 'Example output line 1:'));
+ end
+ assert(caught, 'Changed output must fail and name line 1');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_errors.m
+***** test
+ section = struct('kind', 0, 'width', 3);
+ [result, err] = ricemath.fluidchannel.flow_area(section, -1);
+ assert(isempty(result));
+ assert(err.status, 513);
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'depth');
+ assert(err.reason, 'must be at least 0');
+ assert(err.message, 'invalid input depth: must be at least 0');
+ assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; 'field'; 'reason'}));
+ [result, err] = ricemath.fluidchannel.flow_area(section, 2);
+ assert(result, 6);
+ assert(isempty(err));
+ [result, err] = ricemath.fluidchannel.flow_area(section, [1, -1]);
+ assert(isempty(result));
+ assert(err.status, 513);
+***** test
+ % Given fixture errors of each kind, when called in both forms, then details agree.
+ test_replay(true);
+Functions without rows: none; without bindings: culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, max_discharge_at_energy, minimum_specific_energy, profile_class, standard_step_profile
+MATLAB replay: 5410 R lines, 6 replayed, 446 unbound, 0 differences; 7.010 s
+***** test
+ % Given successful empty/single/version calls, when two outputs are used, then err is empty.
+ section = struct('kind', 0, 'width', 3);
+ [value, err] = ricemath.fluidchannel.flow_area(section, zeros(0, 2));
+ assert(size(value), [0, 2]);
+ assert(isempty(err));
+ [value, err] = ricemath.fluidchannel.flow_area(section, single(2));
+ assert(value, single(6));
+ assert(isempty(err));
+ [value, err] = ricemath.fluidchannel.version();
+ assert(ischar(value) && isempty(err));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_part1.m
+***** test
+ section = struct('kind', 0, 'width', 3);
+ assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6]);
+ assert(ricemath.fluidchannel.flow_area(section, [1; 2]), [3; 6]);
+ section.width = [3; 4];
+ assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6; 4, 8]);
+ section.width = 3;
+ assert(isempty(ricemath.fluidchannel.flow_area(section, zeros(0, 2))));
+ assert(ricemath.fluidchannel.flow_area(section, single(2)), single(6));
+ caught = false;
+ try
+     ricemath.fluidchannel.flow_area(section, -1);
+ catch fault
+     caught = strcmp(fault.identifier, 'ricemath:fluidchannel:invalid_input');
+ end
+ assert(caught);
+***** test
+ text = fileread('Cargo.toml');
+ version = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
+ assert(ricemath.fluidchannel.version(), version{1});
+ [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ names = strsplit(strtrim(names));
+ assert(sort(ricemath_fluidchannel_mex('functions')), sort(names));
+ for index = 1:numel(names)
+     assert(exist(fullfile('matlab/generated/+ricemath/+fluidchannel', ...
+                           [names{index}, '.m']), 'file'), 2);
+ end
+***** test
+ % Expected bits come from one Rust fixture_results run, never from the MEX.
+ stream = fileread(getenv('RICEMATH_FLUID_CHANNEL_RESULTS'));
+ rows = strsplit(strtrim(stream), '\n');
+ wanted = {'flow_area', 'manning_discharge', 'rectangular_weir_discharge'};
+ for precision = {'f64', 'f32'}
+     for index = 1:numel(wanted)
+         pattern = sprintf('R\t%s\t%d\t', precision{1}, [11, 0, 23](index));
+         row = rows{find(~cellfun('isempty', strfind(rows, pattern)), 1)};
+         fields = strsplit(row, '\t');
+         hex = strsplit(fields{5}, ',');
+         bits = cellfun(@(h) uint64(hex2dec(h(1:8))) * uint64(2^32) ...
+                        + uint64(hex2dec(h(9:16))), hex);
+         args = typecast(bits, 'double');
+         if strcmp(precision{1}, 'f32')
+             args = single(args);
+         end
+         if index < 3
+             section = cell2struct(num2cell(args(1:5)), ...
+                 {'width', 'bottom_width', 'side_slope', 'diameter', 'kind'}, 2);
+             inputs = [{section}, num2cell(args(6:end))];
+         else
+             inputs = num2cell(args);
+         end
+         value = feval(['ricemath.fluidchannel.', wanted{index}], inputs{:});
+         expected = uint64(sscanf(fields{6}(1:8), '%x')) * uint64(2^32) ...
+                    + uint64(sscanf(fields{6}(9:16), '%x'));
+         assert(typecast(double(value), 'uint64'), expected);
+     end
+ end
+***** error <Integer input> ricemath.fluidchannel.flow_area(struct('kind', NaN), 1)
+***** error <Incompatible broadcast> ricemath.fluidchannel.flow_area(struct('width', [1, 2]), [1, 2, 3])
+***** error <Expected an input struct> ricemath.fluidchannel.flow_area(1, 1)
+***** error <full real> ricemath.fluidchannel.flow_area(struct('kind', 0, 'width', 3), 1i)
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_pkg.m
+***** test
+ % Given a built MEX, when a temporary package is installed and loaded, then it works alone.
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_fluidchannel_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>check_install at line 49 column 5
+    test_pkg at line 5 column 9
+
