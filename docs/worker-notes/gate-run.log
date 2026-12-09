@@ -1693,3 +1693,21 @@ all doctests ran in 0.79s; merged doctests compilation took 0.70s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-fluid-channel-rust/go	2.892s
+ok  	github.com/ricemath/ricemath-fluid-channel-rust/go/cgo	1.482s
+?   	github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-fluid-channel-rust/go	0.016s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-fluid-channel-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkCulvertFullFlowLossGo-88     	       1	     15494 ns/op
+BenchmarkCulvertFullFlowLossCgo-88    	       1	     46296 ns/op
+BenchmarkManningDischargeGo-88        	       1	      5531 ns/op
+BenchmarkManningDischargeCgo-88       	       1	     18282 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-fluid-channel-rust/go/cgo	0.040s
+?   	github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
