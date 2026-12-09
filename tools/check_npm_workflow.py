@@ -84,11 +84,11 @@ def publish_failures(lines: list[str]) -> list[Failure]:
             continue
         _, job_if, env = jobs[name]
         if env != "npm":
-            failures.append((number, f"publish without --dry-run has no environment: npm (job {name})"))
+            failures.append((number, f"publish has no environment: npm (job {name})"))
         if PUSH_ONLY not in job_if:
-            failures.append((number, f"publish without --dry-run can run on workflow_dispatch (job {name})"))
+            failures.append((number, f"publish can run on workflow_dispatch (job {name})"))
         if TAG_ONLY not in job_if:
-            failures.append((number, f"publish without --dry-run is not limited to a tag (job {name})"))
+            failures.append((number, f"publish is not limited to a tag (job {name})"))
     return failures
 
 
@@ -106,7 +106,7 @@ def version_failures(lines: list[str]) -> list[Failure]:
     """Check rules 3 to 5: the tag/version check, the sha pins and the manual trigger."""
     failures: list[Failure] = []
     if not any(TAG_CHECK in line for line in lines):
-        failures.append((1, "tag/version check missing: no line compares the tag with npm-v${version}"))
+        failures.append((1, "tag/version check missing: no line has npm-v${version}"))
     for number, line in enumerate(lines, start=1):
         if USES_RE.match(line) and not SHA_RE.search(line):
             failures.append((number, "action is not pinned by a 40-character sha"))
