@@ -1757,3 +1757,22 @@ All checks passed!
     Checking ricemath-fluid-channel v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work)
    Compiling pyo3-macros v0.30.1
     Checking pyrmathfluidchannel-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.18s
+........................................................................ [ 66%]
+.....................................                                    [100%]
+109 passed in 1.07s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 30%]
+.....................................s..s............................... [ 60%]
+........................................................................ [ 90%]
+........................                                                 [100%]
+238 passed, 2 skipped in 8.20s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install, import _native_pyo3 and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathfluidchannel/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathfluidchannel-0.1.1-cp311-abi3-linux_x86_64.whl
