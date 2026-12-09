@@ -1660,3 +1660,33 @@ all doctests ran in 0.79s; merged doctests compilation took 0.70s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.04s
+
+== C library: the header is generated and valid C99
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: C99 smoke test
+404 checks
+
+== C library: the header names equal the exported symbols
+
+== C library: no_std code on the host
+   Compiling ricemath-fluid-channel-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.30s
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work)
+   Compiling ricemath-fluid-channel-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.33s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
