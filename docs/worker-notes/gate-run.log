@@ -1972,3 +1972,36 @@ warning: called from
     test_pkg>check_install at line 49 column 5
     test_pkg at line 5 column 9
 
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_replay.m
+***** test
+ % Given native results, when replayed through wrappers, then bits/status/field agree.
+ test_replay();
+Functions without rows: none; without bindings: culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, max_discharge_at_energy, minimum_specific_energy, profile_class, standard_step_profile
+MATLAB replay: 5410 R lines, 4964 replayed, 446 unbound, 0 differences; 22.218 s
+***** test
+ % Given no results variable, when replay starts, then the failure names the variable.
+ saved = getenv('RICEMATH_FLUID_CHANNEL_RESULTS');
+ restore = onCleanup(@() setenv('RICEMATH_FLUID_CHANNEL_RESULTS', saved));
+ setenv('RICEMATH_FLUID_CHANNEL_RESULTS', '');
+ fail('test_replay()', 'RICEMATH_FLUID_CHANNEL_RESULTS');
+ clear restore
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/matlab/tests/test_shapes.m
+***** test
+ % Given the C API exports profile buffers and an integer profile class,
+ % when skipped bindings are listed, then each unsupported output appears once.
+ [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+ assert(status, 0);
+ assert(sort(strsplit(strtrim(skipped), '\n')), ...
+        {'profile_class', 'standard_step_profile'});
+ header = fileread('capi/include/ricemath_fluidchannel.h');
+ assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile(')));
+ assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile_f32(')));
+ assert(exist('matlab/generated/+ricemath/+fluidchannel/standard_step_profile.m', ...
+              'file'), 0);
+ assert(exist('matlab/generated/+ricemath/+fluidchannel/profile_class.m', ...
+              'file'), 0);
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work)
+   Compiling ricemath-fluid-channel-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117170-77fe450a283b4470b461662b69a7fed8/demand-dd8a72d7de0b4587ab770bbb5dbfcfd5-20261208-215839/work/capi)
