@@ -15,6 +15,27 @@ export function checkRetiredRunners(name, text) {
     ? [`${name}: line ${index + 1}: retired macOS runner (use macos-15-intel or macos-15)`] : []);
 }
 
+// The pypa/gh-action-pypi-publish commit that was pinned before; it does not exist upstream
+// (the first release failed with "manifest unknown"). v1.14.3 is 7245906fb61fa33a13554f9d5fb856fe61758086.
+const RETIRED_PUBLISH_PIN = 'pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b';
+
+// One error for each line of a workflow file that pins a missing publish action commit, or whose
+// uses: owner/repo@<ref> line has a ref that is not 40 lowercase hex characters.
+export function checkActionPins(name, text) {
+  return text.split('\n').flatMap((line, index) => {
+    const where = `${name}: line ${index + 1}`;
+    if (line.includes(RETIRED_PUBLISH_PIN)) {
+      return [`${where}: pypa/gh-action-pypi-publish pin aef6c9b6 does not exist (use 7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3)`];
+    }
+    const uses = line.match(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/);
+    if (uses && uses[1].includes('@')) {
+      const sha = uses[1].slice(uses[1].lastIndexOf('@') + 1);
+      if (!/^[0-9a-f]{40}$/.test(sha)) return [`${where}: uses ${uses[1]} is not pinned to a 40-character lowercase hex commit`];
+    }
+    return [];
+  });
+}
+
 export function checkWheelsPublish(text) {
   const errors = [];
   const publishAt = text.search(/^  publish:\s*$/m);
@@ -71,7 +92,8 @@ if (isMain) {
   const errors = checkWheelsPublish(readFileSync(path, 'utf8'));
   const dir = '.github/workflows';
   for (const file of readdirSync(dir).filter(f => /\.ya?ml$/.test(f)).sort()) {
-    errors.push(...checkRetiredRunners(`${dir}/${file}`, readFileSync(`${dir}/${file}`, 'utf8')));
+    const text = readFileSync(`${dir}/${file}`, 'utf8');
+    errors.push(...checkRetiredRunners(`${dir}/${file}`, text), ...checkActionPins(`${dir}/${file}`, text));
   }
   if (errors.length > 0) {
     for (const error of errors) console.error(`${path}: ${error}`);
