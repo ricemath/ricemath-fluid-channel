@@ -195,7 +195,7 @@ Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go in `go/` (package `fluidchannel`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Status: complete, not yet published. Install: `go get ricemath.com/fluid-channel@latest`. Documentation: https://pkg.go.dev/ricemath.com/fluid-channel. See [docs/go.md](docs/go.md).
 
 ### Perl
 

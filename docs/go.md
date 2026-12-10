@@ -1,7 +1,7 @@
 # Go library
 
 `go/` holds a pure Go port of every function of the Rust crate, in the package `fluidchannel`.
-It has no formula of its own beyond the Rust steps. The package is not published.
+It has no formula of its own beyond the Rust steps.
 
 ## Status
 
@@ -15,12 +15,7 @@ It has no formula of its own beyond the Rust steps. The package is not published
 
 - Module path: `ricemath.com/fluid-channel`; package `fluidchannel`.
 - Go 1.24 or newer. Standard library only.
-- The module is not published. Use it from a clone with a `replace` line in your `go.mod`:
-
-```text
-require ricemath.com/fluid-channel v0.0.0
-replace ricemath.com/fluid-channel => ../ricemath-fluid-channel-rust/go
-```
+- Install from the module proxy: `go get ricemath.com/fluid-channel@latest`. See [go/README.md](../go/README.md).
 
 Use one consistent set of units in each call. Depth is above the invert, side slope is
 horizontal/vertical, and the V-notch full angle is in radians. Gravity `g` and Manning's unit
