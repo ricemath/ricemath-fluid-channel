@@ -14,10 +14,7 @@ import (
 )
 
 func TestModule(t *testing.T) {
-	cargo, err := repoFile(t, "Cargo.toml"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	cargo := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -28,8 +25,8 @@ func TestModule(t *testing.T) {
 	if string(mod) != "module ricemath.com/fluid-channel\n\ngo 1.24\n" {
 		t.Fatal("unexpected module declaration")
 	}
-	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("go.sum: %v", err)
+	if _, statErr := os.Stat("go.sum"); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("go.sum: %v", statErr)
 	}
 }
 
