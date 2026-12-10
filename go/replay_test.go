@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture"
+	"ricemath.com/fluid-channel/internal/fixture"
 )
 
 func must[V any](v V, e error) V {
@@ -26,7 +26,7 @@ func closeTo[T Float](a, b T, k float64) bool {
 }
 
 func fixtureFile[T Float]() string {
-	return "../tests/fixtures/values" + choose(is32[T](), "_f32", "") + ".tsv"
+	return "testdata/fixtures/values" + choose(is32[T](), "_f32", "") + ".tsv"
 }
 
 func args[T Float](table *fixture.Table, row []string) []T {

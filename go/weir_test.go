@@ -3,7 +3,6 @@ package fluidchannel
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -45,7 +44,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"critical", "culvert", "energy", "gvf", "jump", "normal", "section", "step", "uniform", "weir"} {
-		source := must(fs.ReadFile(os.DirFS("../src"), module+".rs"))
+		source := must(fs.ReadFile(repoDir(t, "src"), module+".rs"))
 		sourceText, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(sourceText, -1) {
 			name := match[1]
