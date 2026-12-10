@@ -25,8 +25,8 @@ func TestModule(t *testing.T) {
 	if string(mod) != "module ricemath.com/fluid-channel\n\ngo 1.24\n" {
 		t.Fatal("unexpected module declaration")
 	}
-	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("go.sum: %v", err)
+	if _, statErr := os.Stat("go.sum"); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("go.sum: %v", statErr)
 	}
 }
 
