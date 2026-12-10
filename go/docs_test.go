@@ -83,7 +83,7 @@ func firstExample(t *testing.T) (code, output []string) {
 			continue
 		}
 		body, after, _ := strings.Cut(rest, "// docs:end\n")
-		for _, l := range strings.Split(strings.TrimRight(body, "\n"), "\n") {
+		for _, l := range strings.Split(strings.TrimRight(body, "\n\t"), "\n") {
 			code = append(code, strings.TrimPrefix(l, "\t"))
 		}
 		_, outs, _ := strings.Cut(after, "// Output:\n")
