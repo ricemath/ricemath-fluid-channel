@@ -103,7 +103,9 @@ export async function load(source) {
   const input = source === undefined ? await packagedBytes() : source;
   const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(
     /** @type {BufferSource} */ (ArrayBuffer.isView(input)
-      ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+      ? new Uint8Array(/** @type {ArrayBufferView} */ (input).buffer,
+        /** @type {ArrayBufferView} */ (input).byteOffset,
+        /** @type {ArrayBufferView} */ (input).byteLength)
       : input));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
