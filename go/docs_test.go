@@ -1,6 +1,7 @@
 package fluidchannel
 
 import (
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -68,7 +69,7 @@ var readmeSections = []string{"Install", "Example", "Functions", "Errors", "Accu
 
 func readLocal(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	require(t, err == nil, "read", name, err)
 	return string(data)
 }
