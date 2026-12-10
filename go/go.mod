@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-channel-rust/go
+module ricemath.com/fluid-channel
 
 go 1.24

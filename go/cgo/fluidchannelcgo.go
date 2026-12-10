@@ -41,7 +41,7 @@ import "C"
 import (
 	"fmt"
 
-	fc "github.com/ricemath/ricemath-fluid-channel-rust/go"
+	fc "ricemath.com/fluid-channel"
 )
 
 // statusError uses detail fields to identify errors within struct arguments.

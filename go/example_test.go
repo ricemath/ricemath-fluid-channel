@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	fc "github.com/ricemath/ricemath-fluid-channel-rust/go"
+	fc "ricemath.com/fluid-channel"
 )
 
 func ExampleCulvertFullFlowLoss() {

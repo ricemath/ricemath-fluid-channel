@@ -11,7 +11,7 @@ func TestCulvertReplayF64(t *testing.T) { culvertReplay[float64](t) }
 func TestCulvertReplayF32(t *testing.T) { culvertReplay[float32](t) }
 func culvertReplay[T Float](t *testing.T) {
 	for i, name := range []string{"culvert_full_flow_loss", "culvert_outlet_control_headwater", "culvert_full_flow_discharge", "culvert_outlet_control_discharge"} {
-		file := choose(i < 2, fixtureFile[T](), strings.Replace(fixtureFile[T](), "fixtures/values", "data/culvert_inverse", 1))
+		file := choose(i < 2, fixtureFile[T](), repoPath(t, "tests/data/culvert_inverse"+choose(is32[T](), "_f32", "")+".tsv"))
 		r := replay(t, file, name, culvertCall[T](i), func(v string, a []T, q T, k float64) {
 			if i < 2 {
 				return

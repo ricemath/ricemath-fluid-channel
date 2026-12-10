@@ -10,7 +10,7 @@ import (
 const docsMarker = "<!-- expected output of go/example_test.go -->"
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	src := string(must(os.ReadFile("example_test.go")))
 	var output []string
 	for _, ex := range regexp.MustCompile(`(?s)\nfunc (\w+)\(\) \{.*?\n\}\n`).FindAllString(src, -1) {
@@ -40,7 +40,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	require(t, len(rustGoFunctions[float64]()) == 40, "function count")
 	for name := range rustGoFunctions[float64]() {
 		require(t, strings.Contains(doc, "`"+name+"`"), "document lacks Rust name", name)
