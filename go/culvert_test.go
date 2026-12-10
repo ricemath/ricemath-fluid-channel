@@ -3,7 +3,6 @@ package fluidchannel
 import (
 	"fmt"
 	"math"
-	"strings"
 	"testing"
 )
 
