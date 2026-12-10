@@ -34,7 +34,7 @@ func uniformWeirReplay[T Float](t *testing.T) {
 	} {
 		file := fixtureFile[T]()
 		if c.data != "" {
-			file = "../tests/data/" + c.data + choose(is32[T](), "_f32", "") + ".tsv"
+			file = repoPath(t, "tests/data/"+c.data+choose(is32[T](), "_f32", "")+".tsv")
 		}
 		r := replay(t, file, c.name, func(v string, a []T) (T, error) {
 			switch f := ports[c.name].(type) {

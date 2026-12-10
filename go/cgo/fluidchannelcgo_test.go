@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidchannelcgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	fc "github.com/ricemath/ricemath-fluid-channel-rust/go"
-	"github.com/ricemath/ricemath-fluid-channel-rust/go/internal/fixture"
+	fc "ricemath.com/fluid-channel"
+	"ricemath.com/fluid-channel/internal/fixture"
 )
 
 // portCase puts the interface fields first so that the pointer bytes of the struct end early.
@@ -69,7 +69,7 @@ func must[V any](v V, err error) V {
 }
 func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
 func table(s string) *fixture.Table {
-	return must(fixture.Read("../../tests/fixtures/values" + s + ".tsv"))
+	return must(fixture.Read("../testdata/fixtures/values" + s + ".tsv"))
 }
 
 func rowArgs[T fc.Float](tab *fixture.Table, row []string) []T {

@@ -158,7 +158,7 @@ func stepReplay[T Float](t *testing.T) {
 	})
 	t.Logf("StandardStepDepth f32=%v: %+v", is32[T](), r)
 	require(t, r.Rows == 121 && r.ErrorRows == 60, "step counts", r)
-	file := "../tests/data/step_profile" + choose(is32[T](), "_f32", "") + ".tsv"
+	file := repoPath(t, "tests/data/step_profile"+choose(is32[T](), "_f32", "")+".tsv")
 	r = replay(t, file, "standard_step_profile", func(v string, a []T) (T, error) {
 		xs := make([]T, int(a[7]))
 		ds := make([]T, len(xs))

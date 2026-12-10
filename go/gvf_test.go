@@ -31,7 +31,7 @@ func gvfReplay[T Float](t *testing.T) {
 		t.Logf("%s f32=%v: %+v", c.name, is32[T](), r)
 		require(t, r.Rows == c.rows && r.ErrorRows == c.errors, "replay counts", r)
 	}
-	file := "../tests/data/profile_class" + choose(is32[T](), "_f32", "") + ".tsv"
+	file := repoPath(t, "tests/data/profile_class"+choose(is32[T](), "_f32", "")+".tsv")
 	r := replay(t, file, "profile_class", func(v string, a []T) (T, error) {
 		p, e := ProfileClass(fixtureSection[T](v), a[0], a[1], a[2], a[3], a[4], a[5])
 		return T(p + 1), e
