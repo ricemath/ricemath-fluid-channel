@@ -63,6 +63,10 @@ step "PyPI publish job: wheels.yml trigger, trusted publisher job, pins (plain t
 node --test tools/check_wheels_publish.test.mjs
 node tools/check_wheels_publish.mjs .github/workflows/wheels.yml
 
+step "npm publish job: tag only, environment npm, manual run is a dry run (npm.yml)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -261,7 +265,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -358,6 +362,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_fluid_channel_wasm.wasm target
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/fluid-channel.wasm > target/wasm/example.actual

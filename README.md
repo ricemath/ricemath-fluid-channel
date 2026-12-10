@@ -184,7 +184,13 @@ It exposes the 40 functions in `f64` and `f32`. Status: complete, not yet publis
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module and a JavaScript wrapper in `wasm/`.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The npm package is `@ricemath/fluid-channel`. Use Node 22 or later. Install it with this command:
+
+```sh
+npm install @ricemath/fluid-channel
+```
+
+Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

@@ -18,6 +18,11 @@ The workflow sets the macOS deployment target to 11.0.
 It sets `manylinux: auto` for the glibc wheels and does not name a minimum glibc version.
 The file name of each glibc wheel gives its `manylinux` version.
 
+The C library of a musl wheel is a shared library that links the C runtime dynamically.
+The musl Rust targets build a shared library only when the flag `-C target-feature=-crt-static` is set.
+The before-script sets this flag in `RUSTFLAGS` for the C library build of the musl legs only.
+The shared library of a musl wheel needs the system library `libgcc_s.so.1` (package `libgcc` on Alpine Linux).
+
 The replay test installs the wheel with Python 3.12.
 It compares the results with the Rust results of the test data.
 

@@ -9,6 +9,18 @@
 | 3: types check and fixture replay gate | done |
 | 4: wrapper guide and example | done |
 
+## Install from npm
+
+Run this command:
+
+```sh
+npm install @ricemath/fluid-channel
+```
+
+Use Node 22 or later.
+Read the [npm page](https://www.npmjs.com/package/@ricemath/fluid-channel) for examples.
+The text below tells how to build the module from source.
+
 ## Module ABI
 
 No imports or wasm-bindgen. Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-fluid-channel-wasm`. Addresses are unsigned 32-bit byte offsets in exported memory. Lists contain little-endian f64 values (8-byte alignment). Call `rm_fluidchannel_wasm_args(count)` to allocate inputs, write them through a fresh memory view, then call `rm_fluidchannel_wasm_call(function)` or `rm_fluidchannel_wasm_call_f32(function)`. Read `rm_fluidchannel_wasm_result_ptr()` and `rm_fluidchannel_wasm_result_len()` after success. The f32 call rounds each float argument to f32 and widens each result to f64. Tags, counts and steps remain integers. Allocation or calls can grow memory: recreate JavaScript views afterwards. Pointers remain valid until the next allocation or call. Invalid allocation returns 0 and makes the next call malformed. Every allocation and call clears results. `rm_fluidchannel_wasm_error_ptr()` addresses the C error detail (208 bytes): code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field UTF-8[32] at 48, reason UTF-8[128] at 80. All numbers except code are zero. Text fields are NUL-terminated. Success resets detail. Status is 0, the C error code (kind + 256 times one-based C argument position), or 100 (`bad_call`). Kinds are 1 invalid_input, 2 out_of_range, 3 no_value, 4 no_convergence, 5 null_pointer, 6 panic, 7 unknown_error. Appended calls use their listed core argument positions; existing step calls retain C reach grouping. `rm_fluidchannel_wasm_status_name(status)` returns a static NUL-terminated C kind name or `bad_call`. `rm_fluidchannel_wasm_version()` returns a static NUL-terminated version. `rm_fluidchannel_wasm_function_count()` returns 40; `rm_fluidchannel_wasm_function_name(function)` returns a static NUL-terminated name, or 0 for unknown numbers. Wrong counts, unknown numbers, invalid integers and lists above 16777216 values return 100 with no results.
@@ -229,7 +241,7 @@ and call `await load(bytes)`. Call members of `m.f64` or `m.f32`, for example
 - The f32 members round the inputs and results to 32-bit floating point; f64 members give the bits of the native build.
 - A list (stations or depths) may hold at most 16777216 values; a longer list is a `bad_call` error.
 - A panic in the module is a `WebAssembly.RuntimeError`. It is not a `FluidChannelError`.
-- The package `@ricemath/fluid-channel` is private. Nothing is published.
+- The npm package is `@ricemath/fluid-channel`. See Install from npm.
 
 ## Example
 
