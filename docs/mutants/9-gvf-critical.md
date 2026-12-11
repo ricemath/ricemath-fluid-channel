@@ -3,9 +3,6 @@ Mutants not caught before this row: 17. Killed by this row: 0. Listed as equival
 # Equivalent mutants of `gvf`, `critical`, `step`, `solve` and `energy` (row 9)
 
 Source: the list of 17 places in the task text (cargo-mutants 27.1.0). The tool could not run in this session, so each place was found by its function and operator, and the line numbers were checked in the code: none has moved. Each reason was checked again in the code.
-command at the head of this row. The 17 places have not moved since row 7, and each reason below was
-checked again in the code. Each mutant gives the same result as the real code for every input, so
-no test can kill it.
 
 This row also checked the number of growth steps. The three `*` to `/` mutants of
 `critical_depth` start from a wrong bracket and need two more growth steps than the real code to
