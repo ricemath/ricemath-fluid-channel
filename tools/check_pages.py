@@ -65,130 +65,142 @@ def norm(name: str) -> str:
 
 
 def public_functions(root: Path) -> list[str]:
-    """Return the lower-case names that src/lib.rs re-exports at the crate root."""
-    text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
-    names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::(\{.*?\}|\w+);", text, re.MULTILINE | re.DOTALL):
+    """Find root function exports and the methods of exported public traits."""
+    text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    names = re.findall(r"^pub fn (\w+)", text, re.MULTILINE)
+    for module, body in re.findall(r"^pub use ([\w:]+)::(\{.*?\}|\w+);", text, re.M | re.S):
         names += re.findall(r"\b[a-z][a-z0-9_]*\b", body)
+        path = root / "src" / (module.replace("::", "/") + ".rs")
+        if path.is_file():
+            source = path.read_text(encoding="utf-8")
+            for trait, methods in re.findall(r"pub trait (\w+)\b(.*?)^}", source, re.M | re.S):
+                if re.search(rf"\b{trait}\b", body):
+                    names += re.findall(r"^    fn (\w+)\(", methods, re.MULTILINE)
     return sorted(set(names))
 
 
 def sections(text: str) -> dict[str, str]:
-    """Map the normalised header name to the text up to the next header."""
-    out: dict[str, str] = {}
+    """Map a function heading to its body; ignore fenced code examples."""
+    text = re.sub(r"^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text, flags=re.M | re.S)
     parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.MULTILINE)
-    for head, body in zip(parts[1::2], parts[2::2], strict=True):
-        key = norm(head.replace("`", "").replace("()", "").strip().split(".")[-1])
-        out.setdefault(key, body)
-    return out
+    return {norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
+            for h, b in zip(parts[1::2], parts[2::2], strict=True)}
 
 
 def plain(body: str) -> str | None:
-    """Return the In plain words paragraph of a section, with single spaces."""
-    found = re.search(
-        r"^\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.MULTILINE | re.DOTALL
-    )
+    """Return the plain words paragraph, preserving its words and punctuation."""
+    found = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.M)
     return " ".join(found.group(1).split()) if found else None
 
 
 def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str]) -> list[str]:
-    """Return the faults of one page."""
+    """Return named faults, including omissions and changed shared text."""
     errs: list[str] = []
     base = name.rsplit("/", 1)[-1]
-    if LANGUAGES_LINE not in text:
+    if LANGUAGES_LINE not in text.splitlines():
         errs.append(f"{name}: the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append(f"{name}: the footer is missing or changed")
-    body = text.split("\n## Technical notes", maxsplit=1)[0]
-    if base not in NO_NOTES and "## Release notes" not in text:
+    before, sep, notes = text.partition("\n## Technical notes\n")
+    if sep and re.search(r"^#{1,2} ", notes, re.MULTILINE):
+        errs.append(f"{name}: Technical notes must be the last section")
+    if base not in NO_NOTES and "## Release notes" not in text.splitlines():
         errs.append(f"{name}: the section '## Release notes' is missing")
-    errs += [f"{name}: banned text '{b}'" for b in BANNED if b in body]
+    errs += [f"{name}: banned text '{b}'" for b in BANNED if b.lower() in before.lower()]
     if base == "under-construction.md":
         return errs
-    secs = sections(body)
-    skipped = {
-        norm(x)
-        for m in re.findall(r"^Not in this language: (.*)$", text, re.MULTILINE)
-        for x in re.split(r"[,\s]+", m.strip(" ."))
-        if x
-    }
+    secs = sections(before)
+    skipped = {norm(x.strip("`")) for m in re.findall(r"^Not in this language: (.*)$", before, re.M)
+               for x in re.split(r"[,\s]+", m.strip(" .")) if x}
+    heads = re.findall(r"^### +([^\n]+)$", before, re.MULTILINE)
     for fn in funcs:
-        key = fn if fn in secs else "new" + fn if "new" + fn in secs else None
-        if key is None:
-            if fn not in skipped:
+        key = "new" + fn if name.startswith("go/") and "new" + fn in secs else fn
+        count = sum(key in sections(f"### {h}\n") for h in heads) if key in secs else 0
+        if count > 1:
+            errs.append(f"{name}: duplicate section for function {fn}")
+        if not count:
+            if fn not in skipped or base == "functions.md":
                 errs.append(f"{name}: no section for function {fn}")
-        elif plain(secs[key]) != ref[fn]:
+        elif not plain(secs[key]) or plain(secs[key]) != ref[fn]:
             errs.append(f"{name}: the plain words of {fn} differ from docs/pages/functions.md")
     return errs
 
 
 def run(root: Path) -> list[str]:
-    """Check functions.md and every user page under root."""
-    funcs = sorted({norm(f) for f in public_functions(root)})
-    src = root / "docs" / "pages" / "functions.md"
-    ftext = src.read_text(encoding="utf-8")
-    ref = {fn: plain(sections(ftext).get(fn, "")) for fn in funcs}
-    errs = [f"docs/pages/functions.md: no plain words for {fn}" for fn in funcs if not ref[fn]]
-    paths = PAGES + sorted(
-        str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md") for p in root.glob(pat)
-    )
+    """Check the canonical function sections and all marked user pages."""
+    names = public_functions(root)
+    funcs = [norm(f) for f in names]
+    ftext = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    secs = sections(ftext)
+    ref = {fn: plain(secs.get(fn, "")) for fn in funcs}
+    errs: list[str] = []
+    for name, fn in zip(names, funcs, strict=True):
+        if f"### {name}" not in ftext.splitlines():
+            errs.append(f"docs/pages/functions.md: no Rust header for {name}")
+        for label in ("In plain words", "Inputs", "Result", "It fails when", "Method"):
+            if not re.search(rf"\*\*{label}:\*\*\s*\S", secs.get(fn, "")):
+                errs.append(f"docs/pages/functions.md: no {label} for {name}")
+    paths = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
+                           for p in root.glob(pat))
     for rel in dict.fromkeys(paths):
         path = root / rel
         if path.is_file():
             text = path.read_text(encoding="utf-8")
-            if MARK in text:
+            if MARK in text.splitlines():
                 errs += check_page(rel, text, ref, funcs)
     return errs
 
 
 def self_test() -> int:
-    """Run each fault case on a small tree and see that it is found."""
-    head = f"# t\n\n{LANGUAGES_LINE}\n\n### Alpha_fn\n\n**In plain words:** One two.\n\n"
-    good = f"{head}## Release notes\n\nx\n\n{FOOTER}\n"
-    cases = {
-        "ok": (good, None),
-        "missing function": (good.replace("### Alpha_fn", "### other"), "no section"),
-        "changed words": (good.replace("One two", "One three"), "differ"),
-        "missing footer": (good.replace("Kevin J. Rice", "X"), "footer"),
-        "banned text": (good + "See PLAN.md\n", "banned"),
-        "missing languages": (good.replace("**Languages:**", "Languages:"), "Languages"),
-        "missing release notes": (good.replace("## Release notes", "## Other"), "Release notes"),
-        "technical notes": (good.replace(FOOTER, "## Technical notes\n\nPLAN.md\n\n" + FOOTER), None),
-        "technical notes not last": (good + "\n## Technical notes\nPLAN.md\n## More\nx\n", "last"),
-        "wrong heading level": (good.replace("### Alpha_fn", "## Alpha_fn"), "no section"),
-        "duplicate function": (good + head, "duplicate"),
-        "Go prefix on Rust page": (good.replace("Alpha_fn", "NewAlphaFn"), "no section"),
-    }
-    bad = 0
-    for label, (text, want) in cases.items():
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "src").mkdir()
-            (root / "docs" / "pages").mkdir(parents=True)
-            (root / "src" / "lib.rs").write_text("pub use a::{alpha_fn, Beta};\n", encoding="utf-8")
-            (root / "docs" / "pages" / "functions.md").write_text(
-                "### alpha_fn\n\n**In plain words:** One two.\n", encoding="utf-8"
-            )
-            (root / "README.md").write_text(text + "\n" + MARK + "\n", encoding="utf-8")
-            errs = run(root)
-        hit = not errs if want is None else any(want in e for e in errs)
-        if not hit:
-            bad += 1
-            print(f"self-test FAILED: {label}: {errs}")
-    return 1 if bad else 0
+    """Given small pages, when checking each mutation, then name its fault."""
+    fields = "\n".join(f"- **{x}:** Text." for x in ("Inputs", "Result", "It fails when", "Method"))
+    head = f"### alpha_fn\n\n**In plain words:** One two.\n\n{fields}\n\n"
+    good = f"# t\n{LANGUAGES_LINE}\n{head}## Release notes\n\nx\n\n{FOOTER}\n"
+    cases = [
+        (good, "README.md", None),
+        (good.replace("### alpha_fn", "### other"), "README.md", "no section"),
+        (good.replace("One two", "One three"), "README.md", "differ"),
+        (good.replace("Kevin J. Rice", "X"), "README.md", "footer"),
+        (good + "See PLAN.md\n", "README.md", "banned"),
+        (good.replace("**Languages:**", "Languages:"), "README.md", "Languages"),
+        (good.replace("## Release notes", "## Other"), "README.md", "Release notes"),
+        (good + "\n## Technical notes\nPLAN.md\n", "README.md", None),
+        (good + "\n## Technical notes\nPLAN.md\n## More\nx\n", "README.md", "last"),
+        (good.replace("### alpha_fn", "## alpha_fn"), "README.md", "no section"),
+        (good + head, "README.md", "duplicate"),
+        (good.replace("alpha_fn", "NewAlphaFn"), "README.md", "no section"),
+        (good.replace("alpha_fn", "NewAlphaFn"), "go/README.md", None),
+        (good.replace(head, "Not in this language: alpha_fn\n"), "README.md", None),
+        (good.replace(head, f"```rust\n{head}```\n"), "README.md", "no section"),
+        (good.replace("One two.", ""), "README.md", "differ"),
+    ]
+    for page, name, want in cases:
+        errs = check_page(name, page, {"alphafn": "One two."}, ["alphafn"])
+        assert not errs if want is None else any(want in e and name in e for e in errs), errs
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "docs/pages").mkdir(parents=True)
+        (root / "src/lib.rs").write_text("pub use a::{alpha_fn, Beta};\npub use float::Float;\n")
+        (root / "src/float.rs").write_text("pub trait Float {\n    fn sqrt(self) -> Self;\n}\n")
+        (root / "docs/pages/functions.md").write_text(good)
+        assert public_functions(root) == ["alpha_fn", "sqrt"]
+        assert any("sqrt" in e for e in run(root))
+        (root / "docs/pages/functions.md").write_text(good.replace("**Method:** Text.", ""))
+        assert any("Method for alpha_fn" in e for e in run(root))
+    print("check_pages self-test: ok")
+    return 0
 
 
 def main() -> int:
-    """Run the self-test or the check of the repository."""
+    """Run the self-test or the repository check."""
     if "--self-test" in sys.argv:
-        code = self_test()
-        print("check_pages self-test: " + ("FAILED" if code else "ok"))
-        return code
+        return self_test()
     errs = run(ROOT)
-    for e in errs:
-        print(e)
+    for err in errs:
+        print(err)
     print("check_pages: " + (f"{len(errs)} fault(s)" if errs else "ok"))
-    return 1 if errs else 0
+    return int(bool(errs))
 
 
 if __name__ == "__main__":
