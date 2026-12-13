@@ -130,7 +130,7 @@ def run(root: Path) -> list[str]:
         errs.extend(
             f"docs/pages/functions.md: no {label} for {name}"
             for label in ("In plain words", "Inputs", "Result", "It fails when", "Method")
-            if not re.search(rf"\*\*{label}:\*\*\s*\S", secs.get(fn, ""))
+            if not re.search(rf"\*\*{label}:\*\*[ \t]*\S", secs.get(fn, ""))
         )
     paths = PAGES + sorted(
         str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md") for p in root.glob(pat)
