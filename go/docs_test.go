@@ -65,7 +65,7 @@ func goName(rust string) string {
 }
 
 // readmeSections is the order of the second-level headings of go/README.md.
-var readmeSections = []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"}
+var readmeSections = []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "License"}
 
 func readLocal(t *testing.T, name string) string {
 	t.Helper()
@@ -164,7 +164,7 @@ func TestDocLinksResolve(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	text := readLocal(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	require(t, m != nil && m[1] == Version, "top version of the changelog", m)
+	require(t, len(m) > 1 && m[1] == Version, "top version of the changelog", m)
 	require(t, strings.Contains(text, "go/v<version>"), "tag form")
 }
 
