@@ -153,7 +153,11 @@ def self_test() -> int:
         "banned text": (good + "See PLAN.md\n", "banned"),
         "missing languages": (good.replace("**Languages:**", "Languages:"), "Languages"),
         "missing release notes": (good.replace("## Release notes", "## Other"), "Release notes"),
-        "technical notes": (good.replace(FOOTER, "## Technical notes\n\nPLAN.md\n"), "footer"),
+        "technical notes": (good.replace(FOOTER, "## Technical notes\n\nPLAN.md\n\n" + FOOTER), None),
+        "technical notes not last": (good + "\n## Technical notes\nPLAN.md\n## More\nx\n", "last"),
+        "wrong heading level": (good.replace("### Alpha_fn", "## Alpha_fn"), "no section"),
+        "duplicate function": (good + head, "duplicate"),
+        "Go prefix on Rust page": (good.replace("Alpha_fn", "NewAlphaFn"), "no section"),
     }
     bad = 0
     for label, (text, want) in cases.items():
