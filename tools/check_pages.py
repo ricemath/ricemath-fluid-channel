@@ -44,8 +44,16 @@ FOOTER = (
     f"[Apache Licence 2.0]({HOME}LICENSE-APACHE), at your option.\n\n" + MARK
 )
 BANNED = [
-    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-    "route O", "route X", "not yet published", "names no overlap",
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
@@ -57,10 +65,10 @@ def norm(name: str) -> str:
 
 
 def public_functions(root: Path) -> list[str]:
-    """The lower-case names that src/lib.rs re-exports at the crate root."""
+    """Return the lower-case names that src/lib.rs re-exports at the crate root."""
     text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
     names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::(\{.*?\}|\w+);", text, re.M | re.S):
+    for body in re.findall(r"^pub use [\w:]+::(\{.*?\}|\w+);", text, re.MULTILINE | re.DOTALL):
         names += re.findall(r"\b[a-z][a-z0-9_]*\b", body)
     return sorted(set(names))
 
@@ -68,7 +76,7 @@ def public_functions(root: Path) -> list[str]:
 def sections(text: str) -> dict[str, str]:
     """Map the normalised header name to the text up to the next header."""
     out: dict[str, str] = {}
-    parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.M)
+    parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.MULTILINE)
     for head, body in zip(parts[1::2], parts[2::2], strict=True):
         key = norm(head.replace("`", "").replace("()", "").strip().split(".")[-1])
         out.setdefault(key, body)
@@ -76,28 +84,34 @@ def sections(text: str) -> dict[str, str]:
 
 
 def plain(body: str) -> str | None:
-    """The In plain words paragraph of a section, white space made single."""
-    found = re.search(r"^\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.M | re.S)
+    """Return the In plain words paragraph of a section, with single spaces."""
+    found = re.search(
+        r"^\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.MULTILINE | re.DOTALL
+    )
     return " ".join(found.group(1).split()) if found else None
 
 
 def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str]) -> list[str]:
-    """The faults of one page."""
+    """Return the faults of one page."""
     errs: list[str] = []
     base = name.rsplit("/", 1)[-1]
     if LANGUAGES_LINE not in text:
         errs.append(f"{name}: the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append(f"{name}: the footer is missing or changed")
-    body = text.split("\n## Technical notes")[0]
+    body = text.split("\n## Technical notes", maxsplit=1)[0]
     if base not in NO_NOTES and "## Release notes" not in text:
         errs.append(f"{name}: the section '## Release notes' is missing")
     errs += [f"{name}: banned text '{b}'" for b in BANNED if b in body]
     if base == "under-construction.md":
         return errs
     secs = sections(body)
-    skipped = {norm(x) for m in re.findall(r"^Not in this language: (.*)$", text, re.M)
-               for x in re.split(r"[,\s]+", m.strip(" .")) if x}
+    skipped = {
+        norm(x)
+        for m in re.findall(r"^Not in this language: (.*)$", text, re.MULTILINE)
+        for x in re.split(r"[,\s]+", m.strip(" ."))
+        if x
+    }
     for fn in funcs:
         key = fn if fn in secs else "new" + fn if "new" + fn in secs else None
         if key is None:
@@ -115,8 +129,9 @@ def run(root: Path) -> list[str]:
     ftext = src.read_text(encoding="utf-8")
     ref = {fn: plain(sections(ftext).get(fn, "")) for fn in funcs}
     errs = [f"docs/pages/functions.md: no plain words for {fn}" for fn in funcs if not ref[fn]]
-    paths = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
-                           for p in root.glob(pat))
+    paths = PAGES + sorted(
+        str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md") for p in root.glob(pat)
+    )
     for rel in dict.fromkeys(paths):
         path = root / rel
         if path.is_file():
@@ -128,7 +143,8 @@ def run(root: Path) -> list[str]:
 
 def self_test() -> int:
     """Run each fault case on a small tree and see that it is found."""
-    good = f"# t\n\n{LANGUAGES_LINE}\n\n### Alpha_fn\n\n**In plain words:** One two.\n\n## Release notes\n\nx\n\n{FOOTER}\n"
+    head = f"# t\n\n{LANGUAGES_LINE}\n\n### Alpha_fn\n\n**In plain words:** One two.\n\n"
+    good = f"{head}## Release notes\n\nx\n\n{FOOTER}\n"
     cases = {
         "ok": (good, None),
         "missing function": (good.replace("### Alpha_fn", "### other"), "no section"),
@@ -147,7 +163,8 @@ def self_test() -> int:
             (root / "docs" / "pages").mkdir(parents=True)
             (root / "src" / "lib.rs").write_text("pub use a::{alpha_fn, Beta};\n", encoding="utf-8")
             (root / "docs" / "pages" / "functions.md").write_text(
-                "### alpha_fn\n\n**In plain words:** One two.\n", encoding="utf-8")
+                "### alpha_fn\n\n**In plain words:** One two.\n", encoding="utf-8"
+            )
             (root / "README.md").write_text(text + "\n" + MARK + "\n", encoding="utf-8")
             errs = run(root)
         hit = not errs if want is None else any(want in e for e in errs)
@@ -158,6 +175,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Run the self-test or the check of the repository."""
     if "--self-test" in sys.argv:
         code = self_test()
         print("check_pages self-test: " + ("FAILED" if code else "ok"))
