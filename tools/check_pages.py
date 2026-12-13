@@ -68,12 +68,16 @@ def public_functions(root: Path) -> list[str]:
     """Find root function exports and the methods of exported public traits."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = re.findall(r"^pub fn (\w+)", text, re.MULTILINE)
-    for module, body in re.findall(r"^pub use ([\w:]+)::(\{.*?\}|\w+);", text, re.M | re.S):
+    for module, body in re.findall(
+        r"^pub use ([\w:]+)::(\{.*?\}|\w+);", text, re.MULTILINE | re.DOTALL
+    ):
         names += re.findall(r"\b[a-z][a-z0-9_]*\b", body)
         path = root / "src" / (module.replace("::", "/") + ".rs")
         if path.is_file():
             source = path.read_text(encoding="utf-8")
-            for trait, methods in re.findall(r"pub trait (\w+)\b(.*?)^}", source, re.M | re.S):
+            for trait, methods in re.findall(
+                r"pub trait (\w+)\b(.*?)^}", source, re.MULTILINE | re.DOTALL
+            ):
                 if re.search(rf"\b{trait}\b", body):
                     names += re.findall(r"^    fn (\w+)\(", methods, re.MULTILINE)
     return sorted(set(names))
@@ -81,15 +85,17 @@ def public_functions(root: Path) -> list[str]:
 
 def sections(text: str) -> dict[str, str]:
     """Map a function heading to its body; ignore fenced code examples."""
-    text = re.sub(r"^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text, flags=re.M | re.S)
+    text = re.sub(r"^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text, flags=re.MULTILINE | re.DOTALL)
     parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.MULTILINE)
-    return {norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
-            for h, b in zip(parts[1::2], parts[2::2], strict=True)}
+    return {
+        norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
+        for h, b in zip(parts[1::2], parts[2::2], strict=True)
+    }
 
 
 def plain(body: str) -> str | None:
     """Return the plain words paragraph, preserving its words and punctuation."""
-    found = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.M)
+    found = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.MULTILINE)
     return " ".join(found.group(1).split()) if found else None
 
 
@@ -110,18 +116,21 @@ def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str
     if base == "under-construction.md":
         return errs
     secs = sections(before)
-    skipped = {norm(x.strip("`")) for m in re.findall(r"^Not in this language: (.*)$", before, re.M)
-               for x in re.split(r"[,\s]+", m.strip(" .")) if x}
+    skipped = {
+        norm(x.strip("`"))
+        for m in re.findall(r"^Not in this language: (.*)$", before, re.MULTILINE)
+        for x in re.split(r"[,\s]+", m.strip(" ."))
+        if x
+    }
     heads = re.findall(r"^### +([^\n]+)$", before, re.MULTILINE)
     for fn in funcs:
         key = "new" + fn if name.startswith("go/") and "new" + fn in secs else fn
         count = sum(key in sections(f"### {h}\n") for h in heads) if key in secs else 0
         if count > 1:
             errs.append(f"{name}: duplicate section for function {fn}")
-        if not count:
-            if fn not in skipped or base == "functions.md":
-                errs.append(f"{name}: no section for function {fn}")
-        elif not plain(secs[key]) or plain(secs[key]) != ref[fn]:
+        if not count and (fn not in skipped or base == "functions.md"):
+            errs.append(f"{name}: no section for function {fn}")
+        elif count and (not plain(secs[key]) or plain(secs[key]) != ref[fn]):
             errs.append(f"{name}: the plain words of {fn} differ from docs/pages/functions.md")
     return errs
 
@@ -137,11 +146,14 @@ def run(root: Path) -> list[str]:
     for name, fn in zip(names, funcs, strict=True):
         if f"### {name}" not in ftext.splitlines():
             errs.append(f"docs/pages/functions.md: no Rust header for {name}")
-        for label in ("In plain words", "Inputs", "Result", "It fails when", "Method"):
-            if not re.search(rf"\*\*{label}:\*\*\s*\S", secs.get(fn, "")):
-                errs.append(f"docs/pages/functions.md: no {label} for {name}")
-    paths = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
-                           for p in root.glob(pat))
+        errs.extend(
+            f"docs/pages/functions.md: no {label} for {name}"
+            for label in ("In plain words", "Inputs", "Result", "It fails when", "Method")
+            if not re.search(rf"\*\*{label}:\*\*\s*\S", secs.get(fn, ""))
+        )
+    paths = PAGES + sorted(
+        str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md") for p in root.glob(pat)
+    )
     for rel in dict.fromkeys(paths):
         path = root / rel
         if path.is_file():
