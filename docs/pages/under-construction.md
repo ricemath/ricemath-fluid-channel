@@ -5,49 +5,59 @@
 These languages have no package yet. Each section says what the package will do and which page to use now.
 
 <a id="r"></a>
+
 ## R
 
-Under construction. The R package will give R users the open-channel calculations of this library, such as normal depth, critical depth and weir flow. Use the [Python page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) now, or call the [C library](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) from R.
+Under construction. The planned package will let you use R to find how much water a ditch can carry. Use the [Python page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) now.
 
 <a id="java"></a>
+
 ## Java
 
-Under construction. The Java package will give Java users the open-channel calculations of this library, such as flow in a ditch, jump depth and culvert headwater. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
+Under construction. The planned package will let you use Java to find water depths in channels and pipes under roads. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="ada"></a>
+
 ## Ada
 
-Under construction. The Ada package will give Ada users the open-channel calculations of this library, such as flow area, critical depth and weir head. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now. Ada can call C functions.
+Under construction. The planned package will let you use Ada to find water depths and the area of water in a channel. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="kotlin"></a>
+
 ## Kotlin
 
-Under construction. The Kotlin package will give Kotlin users the open-channel calculations of this library, such as normal depth, water surface steps and weir flow. Use the [Java section](#java) for news, and the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
+Under construction. The planned package will let you use Kotlin to find water depths along a channel. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="fortran"></a>
+
 ## Fortran
 
-Under construction. The Fortran package will give Fortran users the open-channel calculations of this library, such as discharge of a channel and critical depth. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now. Fortran can call C functions.
+Under construction. The planned package will let you use Fortran to find how much water a channel can carry. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="csharp"></a>
+
 ## C# and .NET
 
-Under construction. The C# and .NET package will give users of these languages the open-channel calculations of this library, such as normal depth, hydraulic jump and culvert flow. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
+Under construction. The planned package will let you use C# and .NET to find water depths in channels and flow through pipes under roads. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="php"></a>
+
 ## PHP
 
-Under construction. The PHP package will give PHP users the open-channel calculations of this library, such as flow in a channel and weir head. Use the [JavaScript page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) or the [Perl page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) now.
+Under construction. The planned package will let you use PHP to find water depths and flow over a wall across a channel. Use the [JavaScript page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) now.
 
 <a id="swift"></a>
+
 ## Swift
 
-Under construction. The Swift package will give Swift users the open-channel calculations of this library, such as depth of flow and culvert headwater. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now. Swift can call C functions.
+Under construction. The planned package will let you use Swift to find water depths in channels and pipes under roads. Use the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) now.
 
 <a id="vb"></a>
+
 ## Visual Basic
 
-Under construction. The Visual Basic package will give Visual Basic users the open-channel calculations of this library, such as discharge and critical depth. Use the [Excel page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) now.
+Under construction. The planned package will let you use Visual Basic to find water depths and how much water a channel can carry. Use the [Excel page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) now.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

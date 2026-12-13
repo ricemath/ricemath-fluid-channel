@@ -193,7 +193,7 @@ These functions measure the water in a section at a given depth.
 **In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
 
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (no unit, above 0); `k` (unit factor, above 0).
-- **Result:** The normal depth, in length units.
+- **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer.
 - **Method:** The library solves the Manning equation for the depth with a bracketing search.
 
@@ -202,7 +202,7 @@ These functions measure the water in a section at a given depth.
 **In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
 
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `c` (Chezy coefficient, square root of length per time, above 0); `slope` (no unit, above 0).
-- **Result:** The normal depth, in length units.
+- **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `c` or `slope` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry.
 - **Method:** The library solves the Chezy equation for the depth with a bracketing search.
 
@@ -304,7 +304,7 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
 
-- **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depths` (the start depth and the end depth, each above 0); `steps` (the number of equal steps, 1 or more).
+- **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depths` (the start depth and the end depth, each above 0); `steps` (number of equal depth steps, an integer from 1 to 4294967295; no unit).
 - **Result:** The distance along the channel, in length units.
 - **It fails when:** An input is not finite, the section or a depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, `steps` is 0, or the average friction slope equals the bed slope in a step.
 - **Method:** The library adds up the length of each equal depth step with the direct step method.
@@ -322,7 +322,7 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
 
-- **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depth` (known depth, above 0); `dx` (length; positive upstream for slow flow, negative downstream for fast flow; distance, not 0; above 0 going upstream for slow flow, below 0 going downstream for fast flow).
+- **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depth` (known depth, above 0); `dx` (distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow).
 - **Result:** The depth at the new place, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits.
 - **Method:** The library solves the energy balance between the two places with a bracketing search.
@@ -331,7 +331,7 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
 
-- **Inputs:** `section` (as for `flow_area`); `reach` (a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth`); `depth` (start depth, above 0); `stations` (length units; nonempty; finite nonzero distances of one sign and strictly growing size; positive upstream for slow flow and negative downstream for fast flow; the distance of each place from the start; not empty, not 0, all of one sign, growing in size); `depths` (an output list as long as `stations`).
+- **Inputs:** `section` (as for `flow_area`); `reach` (a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth`); `depth` (start depth, above 0); `stations` (distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow); `depths` (a writable output list as long as `stations`; initial values are unused; output values use length units).
 - **Result:** Nothing is returned. The function writes one depth for each station into `depths`.
 - **It fails when:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay.
 - **Method:** The library calls `standard_step_depth` for each station, one after the other.
