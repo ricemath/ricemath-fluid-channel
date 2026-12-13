@@ -1,10 +1,4 @@
-"""Check the user pages (standard library only).
-
-docs/pages/functions.md holds the plain words of each public function. Every page that has
-the line `<!-- user-page -->` must have the Languages line, the footer and the release notes,
-no banned text outside `## Technical notes`, and the exact plain words of each function that
-it documents. Use `--self-test` to run the checks on small pages made in a temporary folder.
-"""
+"""Check shared user-page text and public function coverage with --self-test."""
 
 import re
 import sys
@@ -43,20 +37,13 @@ FOOTER = (
     f"[MIT licence]({HOME}LICENSE-MIT) or the "
     f"[Apache Licence 2.0]({HOME}LICENSE-APACHE), at your option.\n\n" + MARK
 )
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = (
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
+    "not yet published|names no overlap"
+).split("|")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
+FLAGS = re.MULTILINE | re.DOTALL
 
 
 def norm(name: str) -> str:
@@ -68,16 +55,12 @@ def public_functions(root: Path) -> list[str]:
     """Find root function exports and the methods of exported public traits."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = re.findall(r"^pub fn (\w+)", text, re.MULTILINE)
-    for module, body in re.findall(
-        r"^pub use ([\w:]+)::(\{.*?\}|\w+);", text, re.MULTILINE | re.DOTALL
-    ):
+    for module, body in re.findall(r"^pub use ([\w:]+)::(\{.*?\}|\w+);", text, FLAGS):
         names += re.findall(r"\b[a-z][a-z0-9_]*\b", body)
         path = root / "src" / (module.replace("::", "/") + ".rs")
         if path.is_file():
             source = path.read_text(encoding="utf-8")
-            for trait, methods in re.findall(
-                r"pub trait (\w+)\b(.*?)^}", source, re.MULTILINE | re.DOTALL
-            ):
+            for trait, methods in re.findall(r"pub trait (\w+)\b(.*?)^}", source, FLAGS):
                 if re.search(rf"\b{trait}\b", body):
                     names += re.findall(r"^    fn (\w+)\(", methods, re.MULTILINE)
     return sorted(set(names))
