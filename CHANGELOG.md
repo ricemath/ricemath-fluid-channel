@@ -2,10 +2,6 @@
 
 This file lists what is new for a user of each release. The newest release is first.
 
-## Unreleased
-
-Nothing yet.
-
 ## 0.1.1 (2026-12-08)
 
 The Rust crate `ricemath-fluid-channel` 0.1.1 has the same functions as 0.1.0. The Python package and the JavaScript package use this version number.
