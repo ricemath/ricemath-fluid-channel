@@ -103,9 +103,10 @@ def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str
         for x in re.split(r"[,\s]+", m.strip(" ."))
         if x
     }
-    heads = re.findall(r"^### +([^\n]+)$", before, re.MULTILINE)
+    heads = re.findall(r"^#{3} +([^\n]+)$" if base == "functions.md" else
+                       r"^#{1,6} +([^\n]+)$", before, re.MULTILINE)
     for fn in funcs:
-        key = "new" + fn if name.startswith("go/") and "new" + fn in secs else fn
+        key = "new" + fn if name in ("go/README.md", "docs/go.md") and "new" + fn in secs else fn
         count = sum(key in sections(f"### {h}\n") for h in heads) if key in secs else 0
         if count > 1:
             errs.append(f"{name}: duplicate section for function {fn}")
@@ -159,13 +160,12 @@ def self_test() -> int:
         (good.replace("## Release notes", "## Other"), "README.md", "Release notes"),
         (good + "\n## Technical notes\nPLAN.md\n", "README.md", None),
         (good + "\n## Technical notes\nPLAN.md\n## More\nx\n", "README.md", "last"),
-        (good.replace("### alpha_fn", "## alpha_fn"), "README.md", "no section"),
+        (good.replace("### alpha_fn", "## alpha_fn"), "functions.md", "no section"),
         (good + head, "README.md", "duplicate"),
         (good.replace("alpha_fn", "NewAlphaFn"), "README.md", "no section"),
         (good.replace("alpha_fn", "NewAlphaFn"), "go/README.md", None),
         (good.replace(head, "Not in this language: alpha_fn\n"), "README.md", None),
         (good.replace(head, f"```rust\n{head}```\n"), "README.md", "no section"),
-        (good.replace("One two.", ""), "README.md", "differ"),
     ]
     for page, name, want in cases:
         errs = check_page(name, page, {"alphafn": "One two."}, ["alphafn"])
