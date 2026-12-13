@@ -37,10 +37,10 @@ FOOTER = (
     f"[MIT licence]({HOME}LICENSE-MIT) or the "
     f"[Apache Licence 2.0]({HOME}LICENSE-APACHE), at your option.\n\n" + MARK
 )
-BANNED = (
-    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
-).split("|")
+BANNED = [
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X", "not yet published", "names no overlap",
+]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE | re.DOTALL
@@ -70,10 +70,8 @@ def sections(text: str) -> dict[str, str]:
     """Map a function heading to its body; ignore fenced code examples."""
     text = re.sub(r"^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text, flags=re.MULTILINE | re.DOTALL)
     parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.MULTILINE)
-    return {
-        norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
-        for h, b in zip(parts[1::2], parts[2::2], strict=True)
-    }
+    return {norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
+            for h, b in zip(parts[1::2], parts[2::2], strict=True)}
 
 
 def plain(body: str) -> str | None:
