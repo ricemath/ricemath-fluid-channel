@@ -42,12 +42,15 @@ await test("each part 3 member equals its wrapper for two distinct valid inputs"
       const fn = custom[name];
       assert.ok(fn, member);
       const expected = w.f64.call(name, args);
-      assert.deepEqual(fn(...input), Array.isArray(expected) ? expected.map((v) => [v]) : expected);
+      assert.deepEqual(
+        fn(...input),
+        Array.isArray(expected) ? expected.map((v: number) => [v]) : expected,
+      );
     }
   }
 });
 
-await test("one error input per module gives its Excel error", (): void => {
+await test("module errors, invalid counts, depth ranges and reach shapes give Excel errors", (): void => {
   const bad = { code: "#NUM!" };
   for (const fn of [
     (): number => f.gvf_slope(rect, -1, 2, ...nskg),
@@ -56,26 +59,14 @@ await test("one error input per module gives its Excel error", (): void => {
     (): number => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
   ])
     assert.throws(fn, bad);
-});
-
-await test("direct step rejects invalid counts and ranges before calling the wrapper", (): void => {
   const direct = (depths: number[][], steps = 4): number =>
     f.direct_step_length(rect, 2, ...nskg, depths, steps);
   for (const steps of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 32])
     assert.throws(() => direct([[0.8, 1]], steps), { code: "#NUM!" });
   for (const depths of [[], [[0.8]], [[0.8, 1, 2]]])
     assert.throws(() => direct(depths), { code: "#VALUE!" });
-});
-
-await test("profile reach has exactly one row in field order", (): void => {
-  for (const reach of [
-    [],
-    [[2, ...nskg, 0]],
-    [
-      [2, 0.013],
-      [0.001, 1, 9.81],
-    ],
-  ])
+  const splitReach = [[2], Array.from(nskg)];
+  for (const reach of [[], [[2, ...nskg, 0]], splitReach])
     assert.throws(() => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
       code: "#VALUE!",
     });
