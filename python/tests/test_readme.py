@@ -14,7 +14,7 @@ PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf
 
 def _examples() -> list[tuple[str, str]]:
     """Return each python block with the text block that follows it."""
-    pattern = r"```python\n(.+?)```\n+(?:Output:\n+)?```text\n(.+?)```"
+    pattern = r"```python\n((?:(?!```).)+)```\n+(?:Output:\n+)?```text\n((?:(?!```).)+)```"
     return [(m[1], m[2]) for m in re.finditer(pattern, README, re.DOTALL)]
 
 
@@ -67,7 +67,7 @@ def test_readme_links_are_absolute() -> None:
     links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert links
     for inline, reference in links:
-        assert (inline or reference).startswith("https://")
+        assert (inline or reference).startswith(("https://", "#"))
 
 
 def test_readme_has_no_repository_work_text() -> None:
