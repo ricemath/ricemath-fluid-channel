@@ -2,15 +2,10 @@
 
 const README: &str = include_str!("../README.md");
 
-/// Byte offset of a heading line in the README, or `None` when the heading is absent.
+/// Byte offset of the README line that equals `name`, or `None` when no line equals it.
 fn heading(name: &str) -> Option<usize> {
-    position(README, name)
-}
-
-/// Byte offset of the line of `text` that equals `name`, or `None` when no line equals it.
-fn position(text: &str, name: &str) -> Option<usize> {
     let mut offset = 0;
-    for line in text.split_inclusive('\n') {
+    for line in README.split_inclusive('\n') {
         if line.trim_end() == name {
             return Some(offset);
         }
@@ -20,13 +15,9 @@ fn position(text: &str, name: &str) -> Option<usize> {
 }
 
 #[test]
-fn first_line_is_the_crate_name() {
+fn first_line_and_introduction() {
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-fluid-channel"));
-}
-
-#[test]
-fn an_introduction_comes_before_the_first_section() {
     // Given the README, when reading after the title, then a text paragraph comes before `## `.
     let body = README
         .split_once('\n')
@@ -42,7 +33,7 @@ fn an_introduction_comes_before_the_first_section() {
 }
 
 #[test]
-fn sections_are_in_the_page_order() {
+fn sections_in_page_order_after_languages_and_description() {
     // Given the README, when finding the main headings, then they occur in this order.
     let mut last = 0;
     for name in [
@@ -67,10 +58,6 @@ fn sections_are_in_the_page_order() {
         .expect("cargo add line");
     assert!(install < command && command < quick);
     assert!(README.contains("ricemath-fluid-channel = \"0.1\""));
-}
-
-#[test]
-fn languages_line_and_description_come_before_install() {
     // Given the README, when reading its start, then the Languages line and the description precede Install.
     let install = heading("## Install").expect("## Install");
     let languages = README.find("**Languages:**").expect("Languages line");
