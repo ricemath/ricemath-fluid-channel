@@ -71,7 +71,7 @@ fn readme_rust_blocks_match_executable_examples() {
         );
         count += 1;
     }
-    assert_eq!(source.matches("fn readme_example_").count(), count);
+    assert_eq!(source.matches("\nfn readme_example_").count(), count);
     assert!(count >= 55, "examples: {count}");
 }
 

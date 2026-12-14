@@ -33,7 +33,9 @@ fn an_introduction_comes_before_the_first_section() {
         .map(|(_, rest)| rest)
         .unwrap_or_default();
     let intro = body.split("\n## ").next().unwrap_or_default();
-    let first = intro.lines().find(|line| !line.trim().is_empty());
+    let first = intro
+        .lines()
+        .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"));
     let first = first.expect("introduction paragraph");
     assert!(!first.starts_with('#') && !first.starts_with('-') && !first.starts_with('`'));
     assert!(first.contains("calculates"), "introduction: {first}");

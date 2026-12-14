@@ -73,7 +73,7 @@ fn readme_rust_blocks_match_executable_examples() {
         );
         count += 1;
     }
-    assert_eq!(source.matches("fn readme_example_").count(), count);
+    assert_eq!(source.matches("\nfn readme_example_").count(), count);
     assert!(count >= 55, "examples: {count}");
 }
 
@@ -267,13 +267,16 @@ fn readme_task_groups_have_indexed_guides() {
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can calculate")
+        .split("These guides help you choose a calculation:")
         .nth(1)
-        .and_then(|s| s.split("\n## ").next())
+        .and_then(|s| s.split("\nThe index below").next())
         .expect("README tasks");
     let mut count = 0;
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
-        let target = line.split_once("](docs/guide/").expect("task guide link").1;
+        let target = line
+            .split_once("/blob/main/docs/guide/")
+            .expect("task guide link")
+            .1;
         let page = target.split(')').next().expect("guide target");
         assert!(
             root.join("docs/guide").join(page).is_file(),
@@ -424,10 +427,11 @@ mod readme_programs {
     /// The printed result that follows the `index`-th Rust block of the README.
     pub(crate) fn expected(index: usize) -> String {
         let readme = include_str!("../README.md");
-        let block = readme
+        let mut programs = readme
             .split("```rust\n")
-            .nth(index + 1)
-            .expect("README block");
+            .skip(1)
+            .filter(|b| b.contains("fn main()"));
+        let block = programs.nth(index).expect("README block");
         let after = block.split_once("```text\n").expect("output block").1;
         after.split("```").next().unwrap_or_default().to_string()
     }
