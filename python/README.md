@@ -81,9 +81,7 @@ must be greater than 0
 1
 ```
 
-The batch functions are available in the Rust library only.
-
-Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+The batch functions are available in the Rust library only. Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
 
 ## Functions
 
