@@ -17,18 +17,11 @@ pub(super) fn run<T: Float>(
         }
     }
     let mut lanes = [Ok(T::ZERO); 64];
-    let [width, head, cd, g] = inputs;
-    for ((((w, h), c), gravity), chunk) in width
-        .chunks(64)
-        .zip(head.chunks(64))
-        .zip(cd.chunks(64))
-        .zip(g.chunks(64))
-        .zip(output.chunks_mut(64))
-    {
-        for (lane, (((&w, &h), &c), &gravity)) in
-            lanes.iter_mut().zip(w.iter().zip(h).zip(c).zip(gravity))
-        {
-            *lane = scalar(w, h, c, gravity);
+    let mut chunks = inputs.map(|input| input.chunks(64));
+    for chunk in output.chunks_mut(64) {
+        let [w, h, c, g] = chunks.each_mut().map(|input| input.next().unwrap_or(&[]));
+        for (lane, (((&w, &h), &c), &g)) in lanes.iter_mut().zip(w.iter().zip(h).zip(c).zip(g)) {
+            *lane = scalar(w, h, c, g);
         }
         for (out, lane) in chunk.iter_mut().zip(lanes) {
             *out = lane;
