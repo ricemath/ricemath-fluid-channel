@@ -19,6 +19,7 @@ type Arg = number | number[][];
 type Custom = (...args: Arg[]) => number | number[][];
 
 function customArgs(name: string, flat: number[]): Arg[] {
+  if (name.startsWith("culvert")) return [[flat.slice(0, 7)], ...flat.slice(7)];
   const section: Arg = [flat.slice(0, 5)];
   const rest = flat.slice(5);
   const at = 7 + (rest[6] ?? 0);
@@ -45,14 +46,12 @@ await test("every R line of a bound function gives the same bits or the mapped e
   setEngine(wrapper);
   const lines = readResults(resultsPath);
   let replayed = 0;
-  let unbound = 0;
+  const seen = new Set<string>();
   for (const line of lines) {
     const name = wrapper.functionNames[line.id] ?? "";
     const fn = table[name];
-    if (typeof fn !== "function" || name.startsWith("culvert") || line.args.length === 0) {
-      unbound++;
-      continue;
-    }
+    assert.equal(typeof fn, "function", `no custom function for member ${name}`);
+    seen.add(name);
     const args = customArgs(name, line.args);
     const label = `${line.where} ${name}`;
     let got: number | number[][] | ExcelError;
@@ -81,10 +80,11 @@ await test("every R line of a bound function gives the same bits or the mapped e
     }
     replayed++;
   }
-  console.log(
-    `replayed ${String(replayed)} R lines; ${String(unbound)} lines of unbound functions`,
-  );
-  assert.ok(replayed > 0);
+  for (const name of wrapper.functionNames) {
+    assert.ok(seen.has(name), `no replayed R line for member ${name}`);
+  }
+  console.log(`replayed ${String(replayed)} R lines; all f64 members covered`);
+  assert.equal(replayed, lines.length);
 });
 
 await test("every member of the f64 side has a custom function", async (): Promise<void> => {
