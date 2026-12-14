@@ -49,6 +49,7 @@ await test("every R line of a bound function gives the same bits or the mapped e
   assert.ok(resultsPath, "RICEMATH_FLUID_CHANNEL_RESULTS must be set");
   const wrapper = await load(readFileSync(wasmPath));
   setEngine(wrapper);
+  checkBindings(Object.keys(wrapper.f64), table);
   const lines = readResults(resultsPath);
   const seen = new Set<string>();
   for (const line of lines) {
@@ -75,12 +76,6 @@ await test("every R line of a bound function gives the same bits or the mapped e
     assert.ok(seen.has(name), `no replayed R line for member ${name}`);
   }
   console.log(`replayed ${String(lines.length)} R lines; all f64 members covered`);
-});
-
-await test("every member of the f64 side has a custom function", async (): Promise<void> => {
-  assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
-  const wrapper = await load(readFileSync(wasmPath));
-  checkBindings(Object.keys(wrapper.f64), table);
 });
 
 await test("a missing custom function fails and names the wrapper member", (): void => {

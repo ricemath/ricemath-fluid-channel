@@ -1,4 +1,4 @@
-import type { Culvert, Reach, Section } from "../../wasm/js/fluid-channel.d.ts";
+import type { Culvert, Section } from "../../wasm/js/fluid-channel.d.ts";
 import { call, engine } from "./engine.ts";
 import { ExcelError } from "./engine.ts";
 
@@ -366,10 +366,6 @@ export function friction_slope(section: Grid, depth: N, discharge: N, n: N, k: N
   return call(() => engine().f64.frictionSlope(toSection(section), depth, discharge, n, k));
 }
 
-const reachOf = (discharge: N, n: N, slope: N, k: N, g: N): Reach => {
-  return { discharge, n, slope, k, g };
-};
-
 /** Slope of the water surface of gradually varied flow.
  * @customfunction GVF_SLOPE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
@@ -413,7 +409,7 @@ export function direct_step_length(
     throw new ExcelError("#VALUE!", "depths: expected exactly two cells");
   }
   const [first, last] = ends as [N, N];
-  const reach = reachOf(discharge, n, slope, k, g);
+  const reach = { discharge, n, slope, k, g };
   return call(() => engine().f64.directStepLength(toSection(section), reach, [first, last], steps));
 }
 
@@ -462,7 +458,7 @@ export function standard_step_depth(
   depth: N,
   dx: N,
 ): N {
-  const reach = reachOf(discharge, n, slope, k, g);
+  const reach = { discharge, n, slope, k, g };
   return call(() => engine().f64.standardStepDepth(toSection(section), reach, depth, dx));
 }
 
@@ -485,7 +481,7 @@ export function standard_step_profile(
     throw new ExcelError("#VALUE!", "reach: expected one row of five cells");
   }
   const [q, n, slope, k, g] = reach[0] as [N, N, N, N, N];
-  const r = reachOf(q, n, slope, k, g);
+  const r = { discharge: q, n, slope, k, g };
   const out = call(() =>
     engine().f64.standardStepProfile(toSection(section), r, depth, stations.flat(), depths.flat()),
   );
