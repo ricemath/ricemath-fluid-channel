@@ -1,0 +1,95 @@
+//! Slice-based weir discharge. Each output lane holds its scalar value or error.
+//! Empty slices succeed; scalar bits and errors are preserved.
+//! Equal lengths are checked before writing. Stack chunks hold at most 64 lanes; no allocation.
+
+use core::fmt;
+
+use crate::{Error, Float, broad_crested_weir_discharge, rectangular_weir_discharge};
+
+mod kernel;
+
+/// A slice length differs from the output length. No output has been written.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BatchError {
+    /// The first input with a different length, in scalar argument order.
+    pub input: &'static str,
+    /// The output length required of every input.
+    pub expected: usize,
+    /// The length of this input.
+    pub actual: usize,
+}
+
+impl fmt::Display for BatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (input, actual, expected) = (self.input, self.actual, self.expected);
+        write!(f, "{input} length is {actual}, expected {expected}")
+    }
+}
+
+impl core::error::Error for BatchError {}
+
+/// The kernel used by the batch functions: `"scalar"`.
+/// # Usage
+/// Identify the active batch implementation.
+/// # Errors
+/// This function does not fail.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");
+/// ```
+/// # See also
+/// [`rectangular_weir_discharge_batch`].
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    "scalar"
+}
+
+/// Sharp-crested rectangular weir discharge for each lane.
+/// # Usage
+/// Use equally sized slices, with domains and units from [`crate::rectangular_weir_discharge`].
+/// # Errors
+/// Returns [`BatchError`] before writing if any input length differs from output.
+/// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_fluid_channel::rectangular_weir_discharge_batch;
+/// let mut output = [Ok(0.0_f64); 2];
+/// rectangular_weir_discharge_batch(&[2.0, 3.0], &[0.5; 2], &[0.62; 2], &[9.81; 2], &mut output).unwrap();
+/// assert!(output.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`crate::rectangular_weir_discharge`], [`broad_crested_weir_discharge_batch`].
+pub fn rectangular_weir_discharge_batch<T: Float>(
+    width: &[T],
+    head: &[T],
+    cd: &[T],
+    g: &[T],
+    output: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run([width, head, cd, g], output, rectangular_weir_discharge)
+}
+
+/// Broad-crested weir discharge for each lane.
+/// # Usage
+/// Use equally sized slices, with domains and units from [`crate::broad_crested_weir_discharge`].
+/// # Errors
+/// Returns [`BatchError`] before writing if any input length differs from output.
+/// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_fluid_channel::broad_crested_weir_discharge_batch;
+/// let mut output = [Ok(0.0_f32); 1];
+/// broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut output).unwrap();
+/// assert!(output[0].is_ok());
+/// ```
+/// # See also
+/// [`crate::broad_crested_weir_discharge`], [`rectangular_weir_discharge_batch`].
+pub fn broad_crested_weir_discharge_batch<T: Float>(
+    width: &[T],
+    head: &[T],
+    cd: &[T],
+    g: &[T],
+    output: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run([width, head, cd, g], output, broad_crested_weir_discharge)
+}

@@ -34,3 +34,16 @@ validation:
     what: "Q rises with the head; the head of the discharge is the head; Q scales with cd and the width; the V-notch at 90 degrees has tan = 1; f32 agrees with f64"
     test: tests/weir.rs
 types: [f32, f64]
+batch_api:
+  status: implemented
+  module: batch
+  functions: [rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel]
+  signatures: |
+    pub fn rectangular_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+    pub fn broad_crested_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+    pub fn batch_kernel() -> &'static str
+  formula: "Each lane calls its scalar definition; batch_kernel returns scalar. No reordered arithmetic or fused multiply-add."
+  range_note: "All slices have the output length; empty slices succeed. First mismatch in width, head, cd, g order returns BatchError { input, expected: output length, actual: input length } before any write. Scalar errors are lane-local."
+  storage: "No allocation; at most 64 Result lanes on the stack. Available in Rust only."
+  validation: "Routes O, X and P above apply to both batch entry points through tests/batch.rs."
+  acceptance: "tests/batch.rs::fixture_bits_errors_and_lengths checks every fixture lane against scalar bits or errors in both types; counts 0, 1, 63, 64, 65, 200; isolated NaN, infinity and invalid input; each length mismatch leaves output untouched; batch_kernel returns scalar."

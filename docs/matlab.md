@@ -119,6 +119,9 @@ ricemath:fluidchannel:invalid_input
 invalid input depth: must be at least 0
 ```
 
+The batch functions are available in the Rust library only.
+Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+
 ## Functions
 
 Each name links to its section. Use one consistent set of units in each call: L is length, T is time. The units in the sections are for SI input.
