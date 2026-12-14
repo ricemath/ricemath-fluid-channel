@@ -92,7 +92,10 @@ my $publish_at = index( $workflow_text, "  publish:\n" );
 ok( $publish_at >= 0, 'publish job exists' );
 my $publish_text = substr $workflow_text, $publish_at;
 ok(
-    index( $publish_text, "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')" ) >= 0,
+    index(
+        $publish_text,
+        "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))"
+    ) >= 0,
     'publish is restricted to tag pushes'
 );
 ok(
