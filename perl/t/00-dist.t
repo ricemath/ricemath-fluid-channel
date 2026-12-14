@@ -37,9 +37,10 @@ sub check_manifest {
                 my $name = $File::Find::name;
                 $name =~ s{\A[.]/}{}xms;
                 return if $name =~ m{\A(?:blib/|Math-RiceMath-FluidChannel-[^/]+/)}xms;
-                my $generated
-                    = qr{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)|Makefile(?:[.]old)?|pm_to_blib|Math-RiceMath-FluidChannel-[^/]+[.]tar[.]gz)\z}xms;
-                return if $name =~ $generated;
+                return if $name =~ m{\A(?:MY)?META[.](?:yml|json)\z}xms;
+                return if $name =~ m{\AMakefile(?:[.]old)?\z}xms;
+                return if $name eq 'pm_to_blib';
+                return if $name =~ m{\AMath-RiceMath-FluidChannel-[^/]+[.]tar[.]gz\z}xms;
                 push @files, $name;
             },
         },
@@ -55,7 +56,8 @@ sub check_manifest {
 check_manifest();
 
 # Given Cargo.toml, when versions are compared, then the Perl version matches.
-if ( -f '../Cargo.toml' ) {
+sub check_cargo_version {
+return if !-f '../Cargo.toml';
     open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
     my $version;
     while ( my $line = <$cargo> ) {
@@ -69,7 +71,9 @@ if ( -f '../Cargo.toml' ) {
     my $perl_version = $Math::RiceMath::FluidChannel::VERSION;
     $perl_version =~ s/\Av//xms;
     is( $perl_version, $version, 'version matches Cargo.toml' );
+return;
 }
+check_cargo_version();
 is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80, 'part 3 function exports' );
 
 done_testing();
