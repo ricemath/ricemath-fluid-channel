@@ -57,7 +57,8 @@ end
 function env = convert(env)
     if isfield(env, 'section')
         v = env.section;
-        env.section = struct('width', v(1), 'bottom_width', v(2), 'side_slope', v(3), 'diameter', v(4), ...
+        env.section = struct('width', v(1), 'bottom_width', v(2), 'side_slope', v(3), ...
+                            'diameter', v(4), ...
                              'kind', v(5));
     end
     if isfield(env, 'culvert')
@@ -69,7 +70,7 @@ function env = convert(env)
         env.discharge = env.Q;
         if isfield(env, 'n') && isfield(env, 'slope') && isfield(env, 'k') && isfield(env, 'g')
             env.reach = struct('discharge', env.Q, 'n', env.n, 'slope', env.slope, ...
-                                'k', env.k, 'g', env.g);
+                               'k', env.k, 'g', env.g);
         end
     end
     if isfield(env, 'depths')
