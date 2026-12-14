@@ -99,4 +99,5 @@ my $version = $Math::RiceMath::FluidChannel::VERSION;
 $version =~ s/\Av//xms;
 like( read_text("$root/Changes"), qr{^v?\Q$version\E\b}xms, 'Changes mentions the version' );
 
-done_testing;
+done_testing();
+1;
