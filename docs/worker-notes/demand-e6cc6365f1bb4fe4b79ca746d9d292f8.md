@@ -5,3 +5,4 @@ Run the focused language checks and the declared tools/gate.sh gate.
 Reproduced the reported syntax error: the Perl example regex crosses a closing fence when a marker comment precedes expected output. Changed it to stop at fences, accept the comment, and require both quick-start programs.
 Focused Perl document test passes all 137 checks, including both quick starts and function examples. Split the fence regex into a reusable fragment to meet Perl lint; the shared page checker passes.
 Go documentation tests pass. Perl lint and formatting checks now pass. The full gate has passed page checks and reached Rust checks; waiting for the remaining language checks.
+The full gate has passed shared page checks and lint checks and is building Rust tests. No page text or binding implementation change was needed for the retained failure.
