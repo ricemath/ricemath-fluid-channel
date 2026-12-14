@@ -105,12 +105,8 @@ package body Fixtures is
    end Num;
 
    function Opt (Field : String) return Optional_Number is
-   begin
-      if Field = "-" then
-         return (Present => False);
-      end if;
-      return (Present => True, Value => Num (Field));
-   end Opt;
+     (if Field = "-" then (Present => False)
+      else (Present => True, Value => Num (Field)));
 
    package body Replay is
       type Previous is record
@@ -119,22 +115,15 @@ package body Fixtures is
       package Groups is new Ada.Containers.Indefinite_Hashed_Maps
         (String, Previous, Ada.Strings.Hash, "=");
 
-      function Error_Matches
-        (Text : String; Got : Outcome) return Boolean
-      is
+      function Error_Matches (Text : String; Got : Outcome) return Boolean is
          use Ricemath_Fluid_Channel;
       begin
-         if Got.Success then
-            return False;
-         end if;
-         case Got.Fault.Kind is
-            when Invalid_Input =>
-               return Text = "InvalidInput:" & Image (Got.Fault.Name);
-            when Out_Of_Range =>
-               return Text = "OutOfRange:" & Image (Got.Fault.Name);
-            when No_Value => return Text = "NoValue";
-            when No_Convergence => return False;
-         end case;
+         return not Got.Success and then
+           (case Got.Fault.Kind is
+              when Invalid_Input => Text = "InvalidInput:" & Image (Got.Fault.Name),
+              when Out_Of_Range => Text = "OutOfRange:" & Image (Got.Fault.Name),
+              when No_Value => Text = "NoValue",
+              when No_Convergence => False);
       end Error_Matches;
 
       procedure Check (Pass : Boolean) is
@@ -182,42 +171,6 @@ package body Fixtures is
          end if;
       end Value_Row;
 
-      procedure Visit
-        (Result : in out Report; Last : in out Groups.Map;
-         Data : Table; Row : Strings.Vector;
-         Call : not null access function (Variant : String; Args : Arguments)
-           return Outcome) is
-         Args : Arguments (1 .. 8);
-         Count : Natural := 0;
-      begin
-         for I in 1 .. 8 loop
-            declare
-               N : constant Optional_Number :=
-                 Opt (Field (Data, Row, "a" & Character'Val (48 + I)));
-            begin
-               if N.Present then
-                  Count := Count + 1;
-                  Args (Count) := Real (N.Value);
-               end if;
-            end;
-         end loop;
-         declare
-            Got : constant Outcome :=
-              Call (Field (Data, Row, "variant"), Args (1 .. Count));
-            Expected : constant String := Field (Data, Row, "error");
-         begin
-            Result.Rows := Result.Rows + 1;
-            if Expected /= "-" then
-               Result.Error_Rows := Result.Error_Rows + 1;
-               Check (Error_Matches (Expected, Got));
-            elsif Got.Success then
-               Value_Row (Result, Last, Data, Row, Got.Value);
-            else
-               Check (False);
-            end if;
-         end;
-      end Visit;
-
       function Run
         (Data : Table; Function_Name : String;
          Call : not null access function (Variant : String; Args : Arguments)
@@ -225,17 +178,45 @@ package body Fixtures is
       is
          Result : Report;
          Last : Groups.Map;
+         Args : Arguments (1 .. 8);
+         Count : Natural;
       begin
          for Row of Data.Rows loop
             if Field (Data, Row, "function") = Function_Name then
-               Visit (Result, Last, Data, Row, Call);
+               Count := 0;
+               for I in Args'Range loop
+                  declare
+                     N : constant Optional_Number :=
+                       Opt (Field (Data, Row, "a" & Character'Val (48 + I)));
+                  begin
+                     if N.Present then
+                        Count := Count + 1;
+                        Args (Count) := Real (N.Value);
+                     end if;
+                  end;
+               end loop;
+               declare
+                  Got : constant Outcome :=
+                    Call (Field (Data, Row, "variant"), Args (1 .. Count));
+                  Expected : constant String := Field (Data, Row, "error");
+               begin
+                  Result.Rows := Result.Rows + 1;
+                  if Expected /= "-" then
+                     Result.Error_Rows := Result.Error_Rows + 1;
+                     Check (Error_Matches (Expected, Got));
+                  else
+                     Check (Got.Success);
+                     Value_Row (Result, Last, Data, Row, Got.Value);
+                  end if;
+               end;
             end if;
          end loop;
-         if Result.Rows = 0 then
-            raise Replay_Error with To_String (Data.Name) & " " & Function_Name
-              & ": no rows";
-         end if;
+         Check (Result.Rows > 0);
          return Result;
+      exception
+         when Replay_Error =>
+            raise Replay_Error with To_String (Data.Name) & " " & Function_Name
+              & ": failed replay";
       end Run;
    end Replay;
 end Fixtures;

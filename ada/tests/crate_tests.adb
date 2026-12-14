@@ -152,8 +152,8 @@ package body Crate_Tests is
       begin
          declare
             Bad : constant Long_Float := Fixtures.Num ("");
+            pragma Unreferenced (Bad);
          begin
-            Assert (Bad /= Bad, "empty number must fail");
             Assert (False, "empty number accepted");
          end;
       exception
@@ -170,17 +170,11 @@ package body Crate_Tests is
         (Float, Interfaces.Unsigned_32);
       use type Interfaces.Unsigned_32;
       Nan : constant Long_Float := Fixtures.Num ("nan");
-      procedure Equal (Actual, Expected : Long_Float; Message : String) is
-      begin
-         Assert (Actual = Expected, Message);
-      end Equal;
    begin
-      Equal (Long_Float (F.Mantissa_Digits), 24.0, "Float mantissa");
-      Equal (Long_Float (D.Mantissa_Digits), 53.0, "Long_Float mantissa");
-      Equal (Long_Float (F.Epsilon), 2.0 ** (-23), "Float epsilon");
-      Equal (D.Epsilon, 2.0 ** (-52), "Long_Float epsilon");
-      Equal (Long_Float (F.Min_Positive), 2.0 ** (-126), "smallest normal Float");
-      Equal (D.Min_Positive, 2.0 ** (-1022), "smallest normal Long_Float");
+      Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "mantissas");
+      Assert (F.Epsilon = 2.0 ** (-23) and D.Epsilon = 2.0 ** (-52), "epsilons");
+      Assert (F.Min_Positive = 2.0 ** (-126)
+              and D.Min_Positive = 2.0 ** (-1022), "smallest normals");
       Assert (Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f64 to f32 rounding");
       Assert (Bits (F.Absolute (-0.0)) = 0, "absolute clears zero sign");
       Assert (D.Minimum (Nan, 2.0) = 2.0, "minimum NaN left");
