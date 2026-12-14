@@ -142,7 +142,7 @@ fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeata
         assert!(fs::create_dir_all(root.join(folder)).is_ok());
     }
     assert!(fs::create_dir_all(directory.join("dist")).is_ok());
-    for name in ["include/ricemath_fluidchannel.h", "lib/test-library", "NOTICE"] {
+    for name in ["include/ricemath_fluidchannel.h", "lib/test-library"] {
         assert!(fs::write(root.join(name), name.as_bytes()).is_ok());
     }
     for (platform, suffix) in [("Linux", "tar.gz"), ("Windows", "zip")] {
