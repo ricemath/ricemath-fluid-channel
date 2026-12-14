@@ -51,6 +51,15 @@ fn readme_rust_blocks_match_executable_examples() {
         if !body.contains("fn main()") {
             continue;
         }
+        // A program that never uses `?` has no error to return: its test copy returns `()`.
+        let body = if body.contains('?') {
+            body.to_string()
+        } else {
+            body.replace(" -> Result<(), Error>", "")
+                .replace("    Ok(())\n", "")
+                .replace("{Error, ", "{")
+                .replace(", Error}", "}")
+        };
         let indented = body
             .replace("fn main()", "pub(crate) fn main()")
             .lines()
