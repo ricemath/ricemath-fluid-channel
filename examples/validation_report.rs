@@ -162,7 +162,6 @@ fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
         .chain(remaining_reports::<T>())
 }
 
-// Batch names reuse scalar fixture keys; the oracle does not call batch code.
 fn batch_reports<T: Float>() -> [(&'static str, common::Report); 2] {
     macro_rules! batch_replay {
         ($batch:ident, $scalar:ident) => {{

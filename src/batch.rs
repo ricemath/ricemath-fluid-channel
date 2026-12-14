@@ -1,4 +1,5 @@
 //! Slice-based weir discharge. Each output lane holds its scalar value or error.
+//! Empty slices succeed; scalar bits and errors are preserved.
 //! Equal lengths are checked before writing. Stack chunks hold at most 64 lanes; no allocation.
 
 use core::fmt;
@@ -49,7 +50,6 @@ pub fn batch_kernel() -> &'static str {
 /// Sharp-crested rectangular weir discharge for each lane.
 /// # Usage
 /// Use equally sized slices, with domains and units from [`crate::rectangular_weir_discharge`].
-/// Empty slices succeed. Each lane preserves scalar bits or errors.
 /// # Errors
 /// Returns [`BatchError`] before writing if any input length differs from output.
 /// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
@@ -75,7 +75,6 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
 /// Broad-crested weir discharge for each lane.
 /// # Usage
 /// Use equally sized slices, with domains and units from [`crate::broad_crested_weir_discharge`].
-/// Empty slices succeed. Each lane preserves scalar bits or errors.
 /// # Errors
 /// Returns [`BatchError`] before writing if any input length differs from output.
 /// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
