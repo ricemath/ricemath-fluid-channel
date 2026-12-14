@@ -374,8 +374,7 @@ const reachOf = (discharge: N, n: N, slope: N, k: N, g: N): Reach => ({
   g,
 });
 
-/**
- * Slope of the water surface of gradually varied flow.
+/** Slope of the water surface of gradually varied flow.
  * @customfunction GVF_SLOPE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -390,8 +389,7 @@ export function gvf_slope(section: Grid, depth: N, discharge: N, n: N, slope: N,
   return call(() => engine().f64.gvfSlope(toSection(section), depth, discharge, n, slope, k, g));
 }
 
-/**
- * Reach length between two depths by the direct step method.
+/** Reach length between two depths by the direct step method.
  * @customfunction DIRECT_STEP_LENGTH
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param discharge Discharge, greater than 0, in the unit of the lengths cubed per second.
@@ -425,8 +423,7 @@ export function direct_step_length(
   return call(() => engine().f64.directStepLength(toSection(section), reach, [first, last], steps));
 }
 
-/**
- * Class of the water surface profile (the number of the engine's profile table).
+/** Class of the water surface profile (the number of the engine's profile table).
  * @customfunction PROFILE_CLASS
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -451,8 +448,7 @@ export function profile_class(
   );
 }
 
-/**
- * Depth at the next station by the standard step method.
+/** Depth at the next station by the standard step method.
  * @customfunction STANDARD_STEP_DEPTH
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param discharge Discharge, greater than 0, in the unit of the lengths cubed per second.
@@ -478,8 +474,7 @@ export function standard_step_depth(
   return call(() => engine().f64.standardStepDepth(toSection(section), reach, depth, dx));
 }
 
-/**
- * Depths at a list of stations by the standard step method.
+/** Depths at a list of stations by the standard step method.
  * @customfunction STANDARD_STEP_PROFILE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param reach One row: discharge, n, slope, k, g (units as in STANDARD_STEP_DEPTH).
@@ -506,8 +501,7 @@ export function standard_step_profile(
   return out.map((value) => [value]);
 }
 
-/**
- * Discharge by Manning.
+/** Discharge by Manning.
  * @customfunction MANNING_DISCHARGE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -520,8 +514,7 @@ export function manning_discharge(section: Grid, depth: N, n: N, slope: N, k: N)
   return call(() => engine().f64.manningDischarge(toSection(section), depth, n, slope, k));
 }
 
-/**
- * Discharge by Chezy.
+/** Discharge by Chezy.
  * @customfunction CHEZY_DISCHARGE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -533,8 +526,7 @@ export function chezy_discharge(section: Grid, depth: N, c: N, slope: N): N {
   return call(() => engine().f64.chezyDischarge(toSection(section), depth, c, slope));
 }
 
-/**
- * Critical slope of a section.
+/** Critical slope of a section.
  * @customfunction CRITICAL_SLOPE
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param discharge Discharge, greater than 0, in the unit of the lengths cubed per second.
@@ -547,8 +539,7 @@ export function critical_slope(section: Grid, discharge: N, n: N, k: N, g: N): N
   return call(() => engine().f64.criticalSlope(toSection(section), discharge, n, k, g));
 }
 
-/**
- * Manning roughness from a known flow.
+/** Manning roughness from a known flow.
  * @customfunction MANNING_ROUGHNESS
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -561,8 +552,7 @@ export function manning_roughness(section: Grid, depth: N, discharge: N, slope: 
   return call(() => engine().f64.manningRoughness(toSection(section), depth, discharge, slope, k));
 }
 
-/**
- * Chezy coefficient from a known flow.
+/** Chezy coefficient from a known flow.
  * @customfunction CHEZY_COEFFICIENT
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -574,8 +564,7 @@ export function chezy_coefficient(section: Grid, depth: N, discharge: N, slope: 
   return call(() => engine().f64.chezyCoefficient(toSection(section), depth, discharge, slope));
 }
 
-/**
- * Mean shear stress on the boundary.
+/** Mean shear stress on the boundary.
  * @customfunction MEAN_BOUNDARY_SHEAR_STRESS
  * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
  * @param depth Depth, greater than 0, a length (at most the diameter for a circle).
@@ -590,8 +579,7 @@ export function mean_boundary_shear_stress(section: Grid, depth: N, slope: N, de
   );
 }
 
-/**
- * Discharge over a rectangular weir.
+/** Discharge over a rectangular weir.
  * @customfunction RECTANGULAR_WEIR_DISCHARGE
  * @param width Crest width, greater than 0, a length.
  * @param head Head over the crest, at least 0, a length.
@@ -603,8 +591,7 @@ export function rectangular_weir_discharge(width: N, head: N, cd: N, g: N): N {
   return call(() => engine().f64.rectangularWeirDischarge(width, head, cd, g));
 }
 
-/**
- * Discharge over a V-notch weir.
+/** Discharge over a V-notch weir.
  * @customfunction V_NOTCH_WEIR_DISCHARGE
  * @param angle Full notch angle, greater than 0 and less than pi, in radians.
  * @param head Head over the notch, at least 0, a length.
@@ -616,8 +603,7 @@ export function v_notch_weir_discharge(angle: N, head: N, cd: N, g: N): N {
   return call(() => engine().f64.vNotchWeirDischarge(angle, head, cd, g));
 }
 
-/**
- * Discharge over a broad-crested weir.
+/** Discharge over a broad-crested weir.
  * @customfunction BROAD_CRESTED_WEIR_DISCHARGE
  * @param width Crest width, greater than 0, a length.
  * @param head Head over the crest, at least 0, a length.
@@ -629,8 +615,7 @@ export function broad_crested_weir_discharge(width: N, head: N, cd: N, g: N): N 
   return call(() => engine().f64.broadCrestedWeirDischarge(width, head, cd, g));
 }
 
-/**
- * Head over a rectangular weir from a discharge.
+/** Head over a rectangular weir from a discharge.
  * @customfunction RECTANGULAR_WEIR_HEAD
  * @param width Crest width, greater than 0, a length.
  * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
@@ -642,8 +627,7 @@ export function rectangular_weir_head(width: N, discharge: N, cd: N, g: N): N {
   return call(() => engine().f64.rectangularWeirHead(width, discharge, cd, g));
 }
 
-/**
- * Discharge over a trapezoidal weir.
+/** Discharge over a trapezoidal weir.
  * @customfunction TRAPEZOIDAL_WEIR_DISCHARGE
  * @param width Crest width, greater than 0, a length.
  * @param side_slope Side slope, horizontal per vertical, at least 0, dimensionless.
@@ -656,8 +640,7 @@ export function trapezoidal_weir_discharge(width: N, side_slope: N, head: N, cd:
   return call(() => engine().f64.trapezoidalWeirDischarge(width, side_slope, head, cd, g));
 }
 
-/**
- * Head over a trapezoidal weir from a discharge.
+/** Head over a trapezoidal weir from a discharge.
  * @customfunction TRAPEZOIDAL_WEIR_HEAD
  * @param width Crest width, greater than 0, a length.
  * @param side_slope Side slope, horizontal per vertical, at least 0, dimensionless.
@@ -670,8 +653,7 @@ export function trapezoidal_weir_head(width: N, side_slope: N, discharge: N, cd:
   return call(() => engine().f64.trapezoidalWeirHead(width, side_slope, discharge, cd, g));
 }
 
-/**
- * Head over a V-notch weir from a discharge.
+/** Head over a V-notch weir from a discharge.
  * @customfunction V_NOTCH_WEIR_HEAD
  * @param angle Full notch angle, greater than 0 and less than pi, in radians.
  * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.

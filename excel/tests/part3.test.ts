@@ -14,6 +14,14 @@ const rect = [[3, 0, 0, 0, 0]];
 const trap = [[2, 2, 1.5, 0, 1]];
 const nskg = [0.013, 0.001, 1, 9.81] as const;
 const same: typeof assert.deepEqual = assert.deepEqual;
+const stations = [
+  [10, 20],
+  [30, 40],
+];
+const depths = [
+  [0, 0],
+  [0, 0],
+];
 
 type Args = (d: number, q: number) => number[];
 type Fn = (...a: unknown[]) => number;
@@ -63,19 +71,7 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
     );
     same(f.standard_step_depth(s, q, ...nskg, d, 10), w.f64.standardStepDepth(a, r, d, 10));
     same(
-      f.standard_step_profile(
-        s,
-        [[q, ...nskg]],
-        d,
-        [
-          [10, 20],
-          [30, 40],
-        ],
-        [
-          [0, 0],
-          [0, 0],
-        ],
-      ),
+      f.standard_step_profile(s, [[q, ...nskg]], d, stations, depths),
       w.f64.standardStepProfile(a, r, d, [10, 20, 30, 40], [0, 0, 0, 0]).map((v) => [v]),
     );
   }
@@ -93,16 +89,12 @@ await test("one error input per module gives its Excel error", (): void => {
 });
 
 await test("direct step rejects invalid counts and ranges before calling the wrapper", (): void => {
-  for (const steps of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 32]) {
-    assert.throws((): number => f.direct_step_length(rect, 2, ...nskg, [[0.8, 1]], steps), {
-      code: "#NUM!",
-    });
-  }
-  for (const depths of [[], [[0.8]], [[0.8, 1, 2]]]) {
-    assert.throws((): number => f.direct_step_length(rect, 2, ...nskg, depths, 4), {
-      code: "#VALUE!",
-    });
-  }
+  const direct = (depths: number[][], steps = 4): number =>
+    f.direct_step_length(rect, 2, ...nskg, depths, steps);
+  for (const steps of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 32])
+    assert.throws(() => direct([[0.8, 1]], steps), { code: "#NUM!" });
+  for (const depths of [[], [[0.8]], [[0.8, 1, 2]]])
+    assert.throws(() => direct(depths), { code: "#VALUE!" });
 });
 
 await test("profile reach has exactly one row in field order", (): void => {
@@ -113,9 +105,8 @@ await test("profile reach has exactly one row in field order", (): void => {
       [2, 0.013],
       [0.001, 1, 9.81],
     ],
-  ]) {
-    assert.throws((): number[][] => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
+  ])
+    assert.throws(() => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
       code: "#VALUE!",
     });
-  }
 });
