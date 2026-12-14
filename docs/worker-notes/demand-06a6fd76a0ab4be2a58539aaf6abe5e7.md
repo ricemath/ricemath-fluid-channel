@@ -15,3 +15,4 @@ Nine AUnit tests pass in 0.19 seconds, including the independent route P guard. 
 Final code checks are clean. The rerun uses a writable cache and has passed fixture integrity and Rust lint checks; no fixtures, generators, Rust sources, Go sources or gate files changed.
 - 2026-12-14T23:10:03Z launcher: no commit for 60 s; 580 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/fixtures.adb, ada/tests/fixtures.ads, docs/worker-notes/demand-06a6fd76a0ab4be2a58539aaf6abe5e7.md.
 The cache-adjusted gate passed Rust tests in both modes, doctests, documentation, microcontroller builds and C smoke checks. It is proceeding to the language-port gates.
+Writable-cache staticcheck and golangci-lint passed with zero issues. Awaiting the remaining port checks; the Ada implementation and focused tests are complete for the unblocked reader/replay/exact-helper scope.
