@@ -96,6 +96,10 @@ Each function is generic over `Float` (`~float32 | ~float64`) and returns `(T, e
 
 Build a `Section` with `NewSectionRectangular(width)`, `NewSectionTrapezoidal(bottomWidth, sideSlope)`, `NewSectionTriangular(sideSlope)` or `NewSectionCircular(diameter)`. Build a `Barrel` with `NewBarrelCircular(diameter)` or `NewBarrelBox(span, rise)`. A `Culvert` has the fields `Barrel`, `Length`, `N` and `EntranceLoss`. A `Reach` has the fields `Discharge`, `N`, `Slope`, `K` and `G`. `Profile` has the zones `ProfileM1` and the other 11 classes.
 
+Not in this language: abs, asin, cbrt, fromf64, hypot, isfinite, isnan, max, min, powf, sqrt, tan, tof64.
+
+Those 13 names are helper methods of the number trait of the Rust crate. They are not functions that you call from this language.
+
 | Function | What it does |
 |---|---|
 | [`FlowArea`](#flowarea) | Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water. |
