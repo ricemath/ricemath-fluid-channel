@@ -59,6 +59,7 @@ fn readme_rust_blocks_match_executable_examples() {
                 .replace("    Ok(())\n", "")
                 .replace("{Error, ", "{")
                 .replace(", Error}", "}")
+                .replace("{Float}", "Float")
         };
         let indented = body
             .replace("fn main()", "pub(crate) fn main()")
