@@ -55,7 +55,7 @@ function functionExamples() {
 test('every Quick start program and every function example runs on the built package and prints the page output', async () => {
   const quick = readme.split('\n## Quick start\n')[1].split('\n## ')[0];
   const programs = [...quick.matchAll(/^```js\n([\s\S]*?)^```$/gmu)].map(match => match[1])
-    .filter(code => /^\/\/ output: /mu.test(code));
+    .filter(code => /^\s*\/\/ output: /mu.test(code));
   assert.equal(programs.length, 2, 'Quick start needs the Node program and the error program');
   const setup = readme.split('\n## Functions\n')[1].match(/^```js\n([\s\S]*?)^```$/mu)?.[1];
   assert(setup, '"## Functions" has no set-up js block');
@@ -91,10 +91,10 @@ test('the sections are in order', () => {
   assert.deepEqual(headings(readme), sections);
 });
 
-test('every link starts with https://', () => {
+test('every link starts with https:// or is a # link inside the page', () => {
   const found = links(readme);
   assert(found.length > 0, 'README has no link');
-  for (const link of found) assert(link.startsWith('https://'), `link does not start with https://: ${link}`);
+  for (const link of found) assert(link.startsWith('https://') || link.startsWith('#'), `link does not start with https:// or #: ${link}`);
   assert.deepEqual(links('[a](docs/wasm.md)\n<http://example.org>'), ['docs/wasm.md', 'http://example.org']);
 });
 
