@@ -83,25 +83,25 @@ my $workflow_path = '../.github/workflows/cpan.yml';
 open my $workflow, '<', $workflow_path or croak "Cannot read $workflow_path: $OS_ERROR";
 my $workflow_text = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow> };
 close $workflow or croak "Cannot close $workflow_path: $OS_ERROR";
-ok( index( $workflow_text, q{'v*'} ) >= 0, 'workflow triggers on v tags' );
+ok( index( $workflow_text, q{'v*'} ) >= 0,      'workflow triggers on v tags' );
 ok( index( $workflow_text, q{'perl-v*'} ) >= 0, 'workflow triggers on perl-v tags' );
-like( $workflow_text, qr{workflow_dispatch}xms, 'workflow supports manual test runs' );
+like( $workflow_text, qr{workflow_dispatch}xms,   'workflow supports manual test runs' );
 like( $workflow_text, qr{environment:\s*cpan}xms, 'publish uses the cpan environment' );
-like( $workflow_text, qr{fastapi[.]metacpan[.]org}xms, 'publish checks MetaCPAN for an existing release' );
+like(
+    $workflow_text,
+    qr{fastapi[.]metacpan[.]org}xms,
+    'publish checks MetaCPAN for an existing release'
+);
 my $publish_at = index( $workflow_text, "  publish:\n" );
 ok( $publish_at >= 0, 'publish job exists' );
 my $publish_text = substr $workflow_text, $publish_at;
-ok(
-    index(
-        $publish_text,
+ok( index( $publish_text,
         "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))"
     ) >= 0,
     'publish is restricted to tag pushes'
 );
-ok(
-    index( $publish_text, 'cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"' ) >= 0,
-    'publish uploads with PAUSE credentials'
-);
+ok( index( $publish_text, 'cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"' ) >= 0,
+    'publish uploads with PAUSE credentials' );
 
 done_testing();
 
