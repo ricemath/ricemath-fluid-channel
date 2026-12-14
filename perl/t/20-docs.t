@@ -47,7 +47,11 @@ for my $name (@Math::RiceMath::FluidChannel::EXPORT_OK) {
 }
 
 # Given the page examples, when each runs, then its output equals the text block after it.
-my @pairs    = $document =~ m{```perl\n(.*?)```\n\n```text\n(.*?)```}gxms;
+# Stop at each closing fence; the quick-start output has a marker comment.
+my @pairs = $document =~ m{
+    ^```perl\n((?:(?!^```).)*?)^```\n\n
+    (?:<!--[^\n]*-->\n)?```text\n((?:(?!^```).)*?)^```
+}gxms;
 my $names    = join q{ }, @Math::RiceMath::FluidChannel::EXPORT_OK;
 my @snippets = ();
 my @wanted   = ();
@@ -65,6 +69,7 @@ while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
     push @snippets, $code;
     push @wanted,   $want;
 }
+is( $program, 2, 'page has two complete quick-start programs' );
 cmp_ok( scalar @snippets, '>=', 40, 'page has an example for every function' );
 my $script = "use strict; use warnings; use Math::RiceMath::FluidChannel qw($names);\n";
 for my $index ( 0 .. $#snippets ) {
