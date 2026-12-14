@@ -9,3 +9,5 @@ The full gate has passed shared page checks and lint checks and is building Rust
 Full gate progress: Rust standard/no_std tests and documentation builds passed; C smoke test passed 404 checks. Continuing the binding and platform checks.
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME set to a task-specific /tmp cache.
 The writable /tmp cache resolved staticcheck: Go analysis reports zero issues. The gate is now running Go race tests and the remaining language checks.
+Go race tests, cross builds, and isolated-module tests passed. The full gate is now building WebAssembly before the Python and Perl stages.
+WebAssembly replay passed 5,410 rows. The gate then stopped because npm pack uses a read-only default cache; rerunning with npm_config_cache and XDG_CACHE_HOME under the task /tmp directory.
