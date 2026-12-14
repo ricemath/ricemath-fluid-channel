@@ -92,7 +92,14 @@ await test("direct step rejects invalid counts and ranges before calling the wra
 });
 
 await test("profile reach has exactly one row in field order", (): void => {
-  for (const reach of [[], [[2, ...nskg, 0]], [[2, 0.013], [0.001, 1, 9.81]]]) {
+  for (const reach of [
+    [],
+    [[2, ...nskg, 0]],
+    [
+      [2, 0.013],
+      [0.001, 1, 9.81],
+    ],
+  ]) {
     assert.throws(() => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
       code: "#VALUE!",
     });
