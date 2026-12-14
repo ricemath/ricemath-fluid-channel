@@ -34,6 +34,8 @@ impl core::error::Error for BatchError {}
 /// The kernel used by the batch functions: `"scalar"`.
 /// # Usage
 /// Use this to identify the active batch implementation.
+/// # Errors
+/// This function does not fail.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");
