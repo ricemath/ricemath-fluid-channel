@@ -12,20 +12,27 @@ README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
 
 
-def test_readme_example_prints_the_documented_output() -> None:
-    """Given the first python block, when run, then stdout equals the next block."""
-    match = re.search(r"```python\n(.+?)```.*?```text\n(.+?)```", README, re.DOTALL)
-    assert match is not None
-    result = subprocess.run(
-        [sys.executable, "-"],
-        input=match[1],
-        env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    assert result.stdout == match[2]
+def _examples() -> list[tuple[str, str]]:
+    """Return each python block with the text block that follows it."""
+    pattern = r"```python\n((?:(?!```).)+)```\n+(?:Output:\n+)?```text\n((?:(?!```).)+)```"
+    return [(m[1], m[2]) for m in re.finditer(pattern, README, re.DOTALL)]
+
+
+def test_readme_examples_print_the_documented_output() -> None:
+    """Given each python block with an output block, when run, then stdout equals the output block."""
+    examples = _examples()
+    assert len(examples) >= 40
+    for code, expected in examples:
+        result = subprocess.run(
+            [sys.executable, "-"],
+            input=code,
+            env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        )
+        assert result.stdout == expected, code
 
 
 def test_readme_sections_are_in_order() -> None:
@@ -33,14 +40,26 @@ def test_readme_sections_are_in_order() -> None:
     assert README.startswith("# pyrmathfluidchannel\n")
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathfluidchannel" in README
+    assert README.rstrip().endswith("<!-- user-page -->")
+
+
+def test_readme_functions_have_the_fixed_fields() -> None:
+    """Given each function section, when read, then it holds the fixed fields."""
+    body = README.split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
+    sections = re.split(r"^### `", body, flags=re.MULTILINE)[1:]
+    assert len(sections) >= 40
+    for section in sections:
+        for field in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            assert f"**{field}:**" in section, section[:40]
 
 
 def test_readme_links_are_absolute() -> None:
@@ -48,7 +67,7 @@ def test_readme_links_are_absolute() -> None:
     links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert links
     for inline, reference in links:
-        assert (inline or reference).startswith("https://")
+        assert (inline or reference).startswith(("https://", "#"))
 
 
 def test_readme_has_no_repository_work_text() -> None:
