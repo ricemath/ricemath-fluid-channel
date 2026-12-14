@@ -16,15 +16,21 @@ Test2::V0->import;
 ok( version::is_strict($Math::RiceMath::FluidChannel::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::FluidChannel::VERSION, 'v0.1.1', 'release version' );
 
-# Given each supported system, when named, then the native suffix and DLL alternatives match.
-for my $case (
-    [ 'linux',   ['libricemath_fluid_channel_capi.so'] ],
-    [ 'darwin',  ['libricemath_fluid_channel_capi.dylib'] ],
-    [ 'MSWin32', [ 'ricemath_fluid_channel_capi.dll', 'libricemath_fluid_channel_capi.dll' ] ],
-    )
-{
-    is( [ Math::RiceMath::FluidChannel::library_names( $case->[0] ) ], $case->[1], $case->[0] );
+sub check_platform_names {
+
+    # Given each supported system, when named, then the native suffix and DLL alternatives match.
+    for my $case (
+        [ 'linux',   ['libricemath_fluid_channel_capi.so'] ],
+        [ 'darwin',  ['libricemath_fluid_channel_capi.dylib'] ],
+        [ 'MSWin32', [ 'ricemath_fluid_channel_capi.dll', 'libricemath_fluid_channel_capi.dll' ] ],
+        )
+    {
+        is( [ Math::RiceMath::FluidChannel::library_names( $case->[0] ) ], $case->[1], $case->[0] );
+    }
+
+    return;
 }
+check_platform_names();
 
 # Given a missing explicit override, when resolved, then discovery fails immediately with help.
 my $temp = tempdir( CLEANUP => 1 );
@@ -57,7 +63,7 @@ sub check_discovery_order {
     local @INC                             = ( File::Spec->catdir( $temp, 'share' ), @INC );
     local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = $paths[2];
     is( Math::RiceMath::FluidChannel::library_path(), $paths[2], 'override before Alien' );
-    $ENV{RICEMATH_FLUID_CHANNEL_LIB} = q{};
+    local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = q{};
     is( Math::RiceMath::FluidChannel::library_path(), $paths[0],
         'empty override uses Alien first' );
     $alien->override( dist_dir => sub { return File::Spec->catdir( $temp, 'absent' ) } );
