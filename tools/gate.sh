@@ -365,7 +365,9 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+# Keep binary archive data out of command stdout transports.
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 && test "$(go list -m)" = ricemath.com/fluid-channel && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
@@ -436,9 +438,10 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidchannel-0.1.1-cp311-abi3-*.whl' | sort)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmathfluidchannel wheel, found ${#WHEELS[@]}"
   [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
-  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathfluidchannel/_native_pyo3\.abi3\.so' \
+  # Consume the full listing so zipfile cannot fail with a broken pipe after a match.
+  python3 -m zipfile -l "${WHEELS[0]}" | grep 'pyrmathfluidchannel/_native_pyo3\.abi3\.so' > /dev/null \
     || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmathfluidchannel/_native_pyo3.abi3.so"
-  python3 -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathfluidchannel/_lib/.*ricemath_fluid_channel_capi' \
+  python3 -m zipfile -l "${WHEELS[0]}" | grep 'pyrmathfluidchannel/_lib/.*ricemath_fluid_channel_capi' > /dev/null \
     || fail "wheel ${WHEELS[0]} has no C library in pyrmathfluidchannel/_lib/"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "${WHEELS[0]}"

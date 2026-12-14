@@ -124,6 +124,64 @@ test('only repository-file guards can skip checks', () => {
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
 
+for (const [label, native, capi, valid, status, message] of [
+  ['large valid wheel', true, true, true, 0, null],
+  ['missing native module', false, true, true, 1, /has no pyo3 module/],
+  ['missing C library', true, false, true, 1, /has no C library/],
+  ['invalid archive', true, true, false, 1, /has no pyo3 module/],
+]) {
+  test(`wheel contents: ${label}`, t => {
+    // Given a wheel, when the gate checks its contents, then it drains output and rejects missing libraries.
+    const root = sandbox(t);
+    const wheel = join(root, 'test.whl');
+    const created = spawnSync('python3', ['-I', '-c', `
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as wheel:
+    if sys.argv[2] == "true":
+        wheel.writestr("pyrmathfluidchannel/_native_pyo3.abi3.so", b"")
+    if sys.argv[3] == "true":
+        wheel.writestr("pyrmathfluidchannel/_lib/libricemath_fluid_channel_capi.so", b"")
+    for index in range(2000):
+        wheel.writestr(f"padding/{index:04d}/" + "x" * 100, b"")
+`, wheel, String(native), String(capi)], { encoding: 'utf8', timeout: 5000 });
+    assert.equal(created.status, 0, created.stderr);
+    if (!valid) writeFileSync(wheel, 'invalid archive');
+    const start = gate.indexOf('  python3 -m zipfile -l');
+    const end = gate.indexOf('  python3 -m venv', start);
+    assert.ok(start >= 0 && end > start, 'gate must check wheel contents before installation');
+    const result = runSection(`
+fail() { printf '%s\\n' "$*" >&2; exit 1; }
+WHEELS=("${wheel}")
+${gate.slice(start, end)}`, root);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stderr, /BrokenPipeError/);
+    if (message) assert.match(result.stderr, message);
+  });
+}
+
+test('standalone Go copy preserves archive bytes through a text command transport', t => {
+  // Given a text-only command transport, when copying Go, then all tracked module files survive.
+  const root = sandbox(t);
+  const step = 'step "Go: the module alone (a copy of go/ outside the repository)"';
+  const section = gateSection(step).split('(cd "$tmp/go"')[0];
+  const result = runSection(`
+mktemp() { printf '%s\\n' '${root}'; }
+git() {
+  case "$*" in
+    *--output=*) command git "$@" ;;
+    *) printf 'binary stdout is unavailable\\n' ;;
+  esac
+}
+${section}`, repoRoot);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const path of ['go.mod', 'testdata/fixtures/values.tsv', 'testdata/fixtures/values_f32.tsv']) {
+    assert.deepEqual(readFileSync(join(root, 'go', path)), readFileSync(join(repoRoot, 'go', path)));
+  }
+});
+
 function gateSection(stepName) {
   const at = gate.indexOf(stepName);
   assert.notEqual(at, -1, `gate must contain ${stepName}`);
