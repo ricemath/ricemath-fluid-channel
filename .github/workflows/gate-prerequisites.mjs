@@ -161,6 +161,27 @@ ${gate.slice(start, end)}`, root);
   });
 }
 
+test('standalone Go copy preserves archive bytes through a text command transport', t => {
+  // Given a text-only command transport, when copying Go, then all tracked module files survive.
+  const root = sandbox(t);
+  const step = 'step "Go: the module alone (a copy of go/ outside the repository)"';
+  const section = gateSection(step).split('(cd "$tmp/go"')[0];
+  const result = runSection(`
+mktemp() { printf '%s\\n' '${root}'; }
+git() {
+  case "$*" in
+    *--output=*) command git "$@" ;;
+    *) printf 'binary stdout is unavailable\\n' ;;
+  esac
+}
+${section}`, repoRoot);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const path of ['go.mod', 'testdata/fixtures/values.tsv', 'testdata/fixtures/values_f32.tsv']) {
+    assert.deepEqual(readFileSync(join(root, 'go', path)), readFileSync(join(repoRoot, 'go', path)));
+  }
+});
+
 function gateSection(stepName) {
   const at = gate.indexOf(stepName);
   assert.notEqual(at, -1, `gate must contain ${stepName}`);
