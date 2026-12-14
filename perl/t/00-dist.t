@@ -86,7 +86,7 @@ close $workflow or croak "Cannot close $workflow_path: $OS_ERROR";
 like( $workflow_text, qr{tags:\s*\[[^\]]*['"]v\*['"][^\]]*['"]perl-v\*['"][^\]]*\]}xms,
     'workflow triggers on version tags' );
 like( $workflow_text, qr{workflow_dispatch}xms, 'workflow supports manual test runs' );
-like( $workflow_text, qr{environment:s*cpan}xms, 'publish uses the cpan environment' );
+like( $workflow_text, qr{environment:\s*cpan}xms, 'publish uses the cpan environment' );
 like( $workflow_text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidChannel-}xms,
     'publish checks MetaCPAN for an existing release' );
 like(
