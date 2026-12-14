@@ -563,4 +563,43 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidchannel.xll target/xll/fixture_results.tsv tests/fixtures
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
+step "Excel: tsc --strict --noEmit"
+command -v tsc >/dev/null 2>&1 || fail "tsc is missing (RICEMATH_JS_TOOLS=$JS_TOOLS)"
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --allowJs --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+else
+  fail "@types/node is missing under $JS_TOOLS/node_modules"
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+command -v eslint >/dev/null 2>&1 || fail "eslint is missing (RICEMATH_JS_TOOLS=$JS_TOOLS)"
+command -v prettier >/dev/null 2>&1 || fail "prettier is missing (RICEMATH_JS_TOOLS=$JS_TOOLS)"
+test -d "$JS_TOOLS/node_modules/typescript-eslint" || fail "typescript-eslint is missing under $JS_TOOLS/node_modules"
+RICEMATH_JS_TOOLS="$JS_TOOLS" eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' --include='*.ts' --include='*.mjs' excel | grep -vE 'eslint-disable(-next-line|-line)? +[@a-z][-@/a-z0-9]* +-- +[^ ]'; then
+  fail "eslint-disable needs a rule and ' -- <reason>'"
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+command -v node >/dev/null 2>&1 || fail "node is missing"
+test -f target/wasm/fluid-channel.wasm || fail "target/wasm/fluid-channel.wasm is missing"
+test -f target/wasm/fixture_results.tsv || fail "target/wasm/fixture_results.tsv is missing"
+RICEMATH_FLUID_CHANNEL_WASM="$PWD/target/wasm/fluid-channel.wasm" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  command -v tsc >/dev/null 2>&1 || fail "tsc is missing"
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
 printf '\nGATE GREEN\n'

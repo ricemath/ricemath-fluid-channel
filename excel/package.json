@@ -1,0 +1,12 @@
+{
+  "name": "ricemath-fluid-channel-excel",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "description": "Office.js custom functions over the fluid-channel WebAssembly wrapper",
+  "prettier": {
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
+}
