@@ -14,3 +14,4 @@ All workspace tests and doctests passed. The validation report matches. The no_s
 - 2026-12-14T20:20:17Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-59fb0ce1ce87493ca2aa16efe085c76c.md, python/README.md.
 The first full gate stopped at staticcheck: its default cache is read-only outside the checkout. Rust std/no_std, doctests, docs, target build and C checks passed. Rerunning unchanged gate with XDG_CACHE_HOME under target/ to fit workspace permissions.
 The second full gate uses a writable cache in target/gate-cache. Prerequisite tests and the lint stages passed again; cached Rust tests are running.
+The full rerun passed Rust and C checks again and reached Go static analysis with the writable cache. Awaiting the remaining language and wheel checks.
