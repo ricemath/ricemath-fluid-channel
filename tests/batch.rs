@@ -12,7 +12,7 @@ type Batch<T> = fn(&[T], &[T], &[T], &[T], &mut [Result<T, Error>]) -> Result<()
 
 fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_bits(), b.to_bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
         (a, b) => assert_eq!(a, b),
     }
 }
@@ -36,7 +36,10 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
         let mut output = vec![Ok(T::ZERO); count];
         batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap();
         for (i, got) in output.iter().enumerate() {
-            same(*got, scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]));
+            same(
+                *got,
+                scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
+            );
         }
     }
     // Given one bad lane, when evaluated, then its neighbours still succeed.
@@ -44,7 +47,14 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
         let mut input = [T::ONE; 65];
         input[32] = T::from_f64(bad);
         let mut output = [Ok(T::ZERO); 65];
-        batch(&input, &[T::ONE; 65], &[T::ONE; 65], &[T::ONE; 65], &mut output).unwrap();
+        batch(
+            &input,
+            &[T::ONE; 65],
+            &[T::ONE; 65],
+            &[T::ONE; 65],
+            &mut output,
+        )
+        .unwrap();
         for (i, got) in output.iter().enumerate() {
             same(*got, scalar(input[i], T::ONE, T::ONE, T::ONE));
             assert_eq!(got.is_err(), i == 32);
@@ -53,7 +63,12 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     // Given any wrong length, when called, then all output remains untouched.
     for field in 0..5 {
         for length in [0, 1, 3] {
-            let mut inputs = [vec![T::ONE; 2], vec![T::ONE; 2], vec![T::ONE; 2], vec![T::ONE; 2]];
+            let mut inputs = [
+                vec![T::ONE; 2],
+                vec![T::ONE; 2],
+                vec![T::ONE; 2],
+                vec![T::ONE; 2],
+            ];
             let mut output = vec![Ok(T::from_f64(-7.0)); 2];
             if field == 4 {
                 output.resize(length, Ok(T::from_f64(-7.0)));
@@ -61,7 +76,8 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
                 inputs[field].resize(length, T::ONE);
             }
             let before = output.clone();
-            let err = batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap_err();
+            let err =
+                batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap_err();
             assert_eq!(err.input, ["width", "head", "cd", "g", "width"][field]);
             assert_eq!(err.expected, output.len());
             assert_eq!(err.actual, inputs[if field == 4 { 0 } else { field }].len());
@@ -74,8 +90,24 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
 #[test]
 fn fixture_bits_errors_and_lengths() {
     assert_eq!(batch_kernel(), "scalar");
-    check::<f64>("rectangular_weir_discharge", rectangular_weir_discharge, rectangular_weir_discharge_batch);
-    check::<f32>("rectangular_weir_discharge", rectangular_weir_discharge, rectangular_weir_discharge_batch);
-    check::<f64>("broad_crested_weir_discharge", broad_crested_weir_discharge, broad_crested_weir_discharge_batch);
-    check::<f32>("broad_crested_weir_discharge", broad_crested_weir_discharge, broad_crested_weir_discharge_batch);
+    check::<f64>(
+        "rectangular_weir_discharge",
+        rectangular_weir_discharge,
+        rectangular_weir_discharge_batch,
+    );
+    check::<f32>(
+        "rectangular_weir_discharge",
+        rectangular_weir_discharge,
+        rectangular_weir_discharge_batch,
+    );
+    check::<f64>(
+        "broad_crested_weir_discharge",
+        broad_crested_weir_discharge,
+        broad_crested_weir_discharge_batch,
+    );
+    check::<f32>(
+        "broad_crested_weir_discharge",
+        broad_crested_weir_discharge,
+        broad_crested_weir_discharge_batch,
+    );
 }

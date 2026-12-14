@@ -58,6 +58,7 @@ mod error;
 mod float;
 mod solve;
 
+pub mod batch;
 pub mod critical;
 pub mod culvert;
 pub mod energy;
@@ -72,6 +73,9 @@ pub mod weir;
 pub use error::Error;
 pub use float::Float;
 
+pub use batch::{
+    BatchError, batch_kernel, broad_crested_weir_discharge_batch, rectangular_weir_discharge_batch,
+};
 pub use critical::{critical_depth, froude_number};
 pub use culvert::{
     Barrel, Culvert, culvert_full_flow_discharge, culvert_full_flow_loss,
