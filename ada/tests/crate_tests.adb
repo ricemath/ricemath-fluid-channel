@@ -6,7 +6,7 @@ with Ricemath_Fluid_Channel.Types;
 package body Crate_Tests is
 
    use AUnit.Assertions;
-   use AUnit.Test_Cases;
+   use AUnit.Test_Cases.Registration;
    use Ricemath_Fluid_Channel;
 
    package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
