@@ -18,21 +18,21 @@ const FIXTURES = [
 type Arg = number | number[][];
 type Custom = (...args: Arg[]) => number | number[][];
 
-/** Turns the flat argument list of an R line into the arguments of the custom function. */
 function customArgs(name: string, flat: number[]): Arg[] {
-  if (name.includes("weir")) {
-    return flat;
-  }
   const section: Arg = [flat.slice(0, 5)];
   const rest = flat.slice(5);
-  if (name === "direct_step_length") {
-    return [section, ...rest.slice(0, 5), [rest.slice(5, 7)], rest[7] ?? 0];
-  }
-  if (name === "standard_step_profile") {
-    const at = 7 + (rest[6] ?? 0);
-    return [section, [rest.slice(0, 5)], rest[5] ?? 0, [rest.slice(7, at)], [rest.slice(at)]];
-  }
-  return [section, ...rest];
+  const at = 7 + (rest[6] ?? 0);
+  const shaped: Record<string, Arg[]> = {
+    direct_step_length: [section, ...rest.slice(0, 5), [rest.slice(5, 7)], rest[7] ?? 0],
+    standard_step_profile: [
+      section,
+      [rest.slice(0, 5)],
+      rest[5] ?? 0,
+      [rest.slice(7, at)],
+      [rest.slice(at)],
+    ],
+  };
+  return name.includes("weir") ? flat : (shaped[name] ?? [section, ...rest]);
 }
 
 const snake = (member: string): string => member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
