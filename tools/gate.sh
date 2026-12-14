@@ -501,7 +501,7 @@ while IFS= read -r f; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball outside the repository"
 cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv

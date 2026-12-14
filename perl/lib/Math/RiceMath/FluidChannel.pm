@@ -4,7 +4,94 @@ use strict;
 use warnings;
 use Exporter                          qw(import);
 use Math::RiceMath::FluidChannel::FFI ();
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
+use File::Basename qw(dirname);
+use File::Spec     ();
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 5;
+
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_fluid_channel_capi.dll libricemath_fluid_channel_capi.dll)
+        if $os eq 'MSWin32';
+    return 'libricemath_fluid_channel_capi.dylib' if $os eq 'darwin';
+    return 'libricemath_fluid_channel_capi.so';
+}
+
+sub _first_library {
+    my ( $names, @dirs ) = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || ref $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return File::Spec->rel2abs($path) if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_library {
+    my ($names) = @_;
+    my $path = eval {
+        require Alien::RiceMath;
+        my @paths = Alien::RiceMath->can('dynamic_libs') ? Alien::RiceMath->dynamic_libs() : ();
+        my ($file) = grep { defined $_ && !ref $_ && -f $_ } @paths;
+        if ( defined $file ) { File::Spec->rel2abs($file) }
+        else {
+            my $dir = Alien::RiceMath->dist_dir();
+            _first_library( $names, $dir, File::Spec->catdir( $dir, 'lib' ) );
+        }
+    };
+    return $path;
+}
+
+sub _check_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_fluid_channel_capi' );
+    };
+    return defined $path && -f $path ? File::Spec->rel2abs($path) : undef;
+}
+
+sub library_path {
+    my @names    = library_names($^O);
+    my $override = $ENV{RICEMATH_FLUID_CHANNEL_LIB};
+    if ( defined $override && length $override ) {
+        return File::Spec->rel2abs($override) if -f $override;
+        return _missing_library( \@names, $override );
+    }
+    my $path = _alien_library( \@names );
+    return $path if defined $path;
+    $path = _first_library(
+        \@names,
+        map {
+            ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-FluidChannel) )
+        } @INC
+    );
+    return $path if defined $path;
+    $path = _check_library();
+    return $path if defined $path;
+    my @vars      = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @dirs      = map { split $separator, $ENV{$_} // q{} } @vars;
+    $path = _first_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return $path if defined $path;
+    $path = _first_library( \@names, File::Spec->catdir( $root, qw(target release) ) );
+    return $path if defined $path;
+    return _missing_library( \@names, '(unset)' );
+}
+
+sub _missing_library {
+    my ( $names, $override ) = @_;
+    return Math::RiceMath::FluidChannel::Error::LibraryNotFound->throw(
+              message => 'Library not found: RICEMATH_FLUID_CHANNEL_LIB='
+            . $override
+            . '; expected '
+            . join( ', ', @{$names} )
+            . '; repository fallback target/release; get the C library from '
+            . 'https://github.com/ricemath/ricemath-fluid-channel/releases' );
+}
+
 our @EXPORT_OK;
 my @functions = (
     [qw(normal_depth section discharge n slope k)],
@@ -77,7 +164,14 @@ Functions take positional arguments. Section and culvert arguments are hash
 references with C fields. Scalar functions return a scalar. Section kind: 0 rectangle,
 1 trapezoid, 2 triangle, 3 circle. Culvert barrel: 0 circle, 1 box. Use consistent
 units; g and k are caller inputs. Each _f32 twin uses single precision.
-Set RICEMATH_FLUID_CHANNEL_LIB to override the repository release library.
+Set RICEMATH_FLUID_CHANNEL_LIB to the native library file to select it explicitly.
+A missing explicit file raises LibraryNotFound. An empty override uses discovery.
+The loader then checks optional Alien::RiceMath (dynamic_libs or dist_dir), installed distribution
+share directories under each entry in @INC, optional FFI::CheckLib, system search
+paths, and the repository target/release directory, in that order.
+Linux uses .so, macOS uses .dylib, and Windows uses .dll.
+Get the C library from L<https://github.com/ricemath/ricemath-fluid-channel/releases>.
+Neither optional discovery module is required.
 
 =head1 FUNCTIONS
 

@@ -6,9 +6,13 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 
 require Replay;
-my $path = Replay::results_path();
 require Test2::V0;
 Test2::V0->import;
+if ( !-e "$Bin/../../.git" && !$ENV{RICEMATH_FLUID_CHANNEL_RESULTS} ) {
+    plan( skip_all => 'repository fixture results required' );
+}
+
+my $path = Replay::results_path();
 
 # Given an unset override, when replay starts, then the failure names the variable.
 {
