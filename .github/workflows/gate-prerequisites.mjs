@@ -415,21 +415,32 @@ const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'nm', 'per
 const setupText = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 const installedBySetup = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt',
-  goimports: 'golang.org/x/tools/cmd/goimports', 'golangci-lint': 'golangci-lint',
+  goimports: 'golang.org/x/tools/cmd/goimports', 'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
   mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
   mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
   perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
-  tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  tsc: 'typescript', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
 };
-const gateNeeds = [...tools, 'maturin'];
+const gateNeeds = [...tools, 'maturin', 'yaml', 'pytest', 'FFI::Platypus', 'Test2::V0'];
+installedBySetup['FFI::Platypus'] = 'libffi-platypus-perl';
+installedBySetup['Test2::V0'] = 'libtest2-suite-perl';
+
+function requireSetupTool(text, tool) {
+  if (imageTools.includes(tool)) return;
+  const needle = installedBySetup[tool];
+  assert.ok(needle, `tool ${tool} has no entry in the setup list`);
+  const tokens = text.split('\n').filter(line => /\binstall\b/.test(line) && !line.startsWith('#'))
+    .flatMap(line => line.split(/\s+/));
+  assert.ok(tokens.some(token => token === needle || token.startsWith(`${needle}@`)
+    || (needle.endsWith('==') && token.startsWith(needle))),
+  `gate-setup.sh does not install ${tool}`);
+}
 
 for (const tool of gateNeeds) {
   test(`setup provides tool ${tool}`, () => {
-    if (imageTools.includes(tool)) return;
-    const needle = installedBySetup[tool];
-    assert.ok(needle, `tool ${tool} has no entry in the setup list`);
-    assert.ok(setupText.includes(needle), `gate-setup.sh does not install ${tool}`);
+    // Given a gate dependency, when setup is checked, then its install command is present.
+    requireSetupTool(setupText, tool);
   });
 }
 
@@ -448,4 +459,29 @@ test('setup fetches every Cargo.lock of the repository', () => {
     const want = dir === '' ? 'cargo fetch --locked\n' : `cargo fetch --locked --manifest-path ${dir}Cargo.toml`;
     assert.ok(setupText.includes(want), `gate-setup.sh does not fetch ${lock}`);
   }
+});
+
+for (const tool of gateNeeds.filter(tool => !imageTools.includes(tool))) {
+  test(`setup without ${tool} fails and names it`, () => {
+    // Given a removed install, when prerequisites are checked, then the missing tool is named.
+    const needle = installedBySetup[tool];
+    const changed = setupText.replaceAll(needle, 'removed-package');
+    assert.throws(() => requireSetupTool(changed, tool), {
+      message: `gate-setup.sh does not install ${tool}`,
+    });
+  });
+}
+
+for (const target of targets) {
+  test(`setup installs Rust target ${target}`, () => {
+    // Given a Rust target used by the gate, when setup is checked, then it adds the target.
+    const line = setupText.split('\n').find(line => line.startsWith('rustup target add '));
+    assert.ok(line?.split(/\s+/).includes(target), `setup does not add ${target}`);
+  });
+}
+
+test('setup installs Python wheel prerequisites', () => {
+  // Given wheel creation and installation, when setup is checked, then pip and venv are available.
+  assert.match(setupText, /^sudo apt-get update$/m);
+  assert.match(setupText, /^sudo apt-get install .*--no-install-recommends.*\bpython3-pip\b.*\bpython3-venv\b/m);
 });
