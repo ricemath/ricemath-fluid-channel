@@ -9,3 +9,4 @@ Removed unused worst-error reporting and kept all acceptance/rejection compariso
 Ada changes total exactly 400 added lines against the dependency head (527 before); no dependency lines deleted. Six AUnit cases pass after consolidation; gnatcheck is unavailable.
 Final focused run: six AUnit cases pass in 0.18 seconds. Full gate is running with writable Go and npm caches and a private runtime directory.
 Budget verified at 400/400 Ada additions. Full gate passed Go and wasm checks after environment-only cache adjustments; remaining checks are still running.
+Full gate passed Rust, C, Go, wasm, and Python tests; packaging and the remaining binding checks continue. The pre-existing provenance question still blocks libm ports.
