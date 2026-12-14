@@ -51,6 +51,46 @@ The import line is:
 #include "ricemath_fluidchannel.h"
 ```
 
+## Prebuilt archives
+
+Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-channel/releases).
+The archive name is `ricemath-fluid-channel-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-fluid-channel-capi-<version>-<target>.zip`.
+
+| Target | System |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Each archive contains `include/ricemath_fluidchannel.h` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux and macOS include shared and static libraries.
+Windows includes a DLL and its `.dll.lib` import library.
+It also includes the static `.lib` file if the build produces it.
+Linux archives use Ubuntu 24.04 and need a compatible glibc system.
+The macOS deployment target is 11.0.
+
+Download `SHA256SUMS.txt` and all five archives into one folder.
+Run this command in that folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Check that each archive reports `OK`.
+Extract the archive for your target.
+Use its `include/` and `lib/` paths when you compile and link your program.
+For a shared library, add its `lib/` folder to the system library search path.
+On Windows, add that folder to `PATH`.
+
+Tag pushes with `v<version>` or `c-v<version>` attach the archives to a release.
+The tag version must match the Rust and C package versions.
+A manual workflow run builds test artifacts only.
+It does not create or update a release.
+
 ## Quick start
 
 This program gets two results.
