@@ -30,6 +30,7 @@ my $results = $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} // "$Bin/../../target/perl/fi
 open my $stream, '<', $results or croak "Cannot read $results: $OS_ERROR";
 my @rows = <$stream>;
 close $stream or croak "Cannot close results: $OS_ERROR";
+sub replay_rows {
 for my $line (@rows) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
@@ -57,6 +58,10 @@ for my $line (@rows) {
         'Rust bits' );
     $counts{$name}++;
 }
+
+return;
+}
+replay_rows();
 
 # Given the public names, when enumerated, then both precisions are exported and documented.
 open my $module, '<', "$Bin/../lib/Math/RiceMath/FluidChannel.pm" or croak $OS_ERROR;
