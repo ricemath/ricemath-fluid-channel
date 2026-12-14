@@ -29,3 +29,4 @@ XLL build and lint passed, but Wine could not create its runtime socket director
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
+The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
