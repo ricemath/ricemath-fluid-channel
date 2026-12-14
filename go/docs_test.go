@@ -99,8 +99,8 @@ func TestDocsPageExamples(t *testing.T) {
 	mod := fmt.Sprintf("module docrun\n\ngo 1.24\n\nrequire ricemath.com/fluid-channel v0.0.0\n\nreplace ricemath.com/fluid-channel => %s\n", root)
 	require(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600) == nil, "write go.mod")
 	runGo := func(sub string) string {
-		cmd := exec.Command("go", "run", "./"+sub)
-		cmd.Dir = dir
+		cmd := exec.Command("go", "run", ".")
+		cmd.Dir = filepath.Join(dir, sub)
 		out, err := cmd.CombinedOutput()
 		require(t, err == nil, "go run", sub, err, string(out))
 		return string(out)
