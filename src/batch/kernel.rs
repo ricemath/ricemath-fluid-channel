@@ -17,12 +17,22 @@ pub(super) fn run<T: Float>(
         }
     }
     let mut lanes = [Ok(T::ZERO); 64];
-    for (chunk_index, chunk) in output.chunks_mut(64).enumerate() {
-        for (i, lane) in lanes[..chunk.len()].iter_mut().enumerate() {
-            let at = chunk_index * 64 + i;
-            *lane = scalar(inputs[0][at], inputs[1][at], inputs[2][at], inputs[3][at]);
+    let [width, head, cd, g] = inputs;
+    for ((((w, h), c), gravity), chunk) in width
+        .chunks(64)
+        .zip(head.chunks(64))
+        .zip(cd.chunks(64))
+        .zip(g.chunks(64))
+        .zip(output.chunks_mut(64))
+    {
+        for (lane, (((&w, &h), &c), &gravity)) in
+            lanes.iter_mut().zip(w.iter().zip(h).zip(c).zip(gravity))
+        {
+            *lane = scalar(w, h, c, gravity);
         }
-        chunk.copy_from_slice(&lanes[..chunk.len()]);
+        for (out, lane) in chunk.iter_mut().zip(lanes) {
+            *out = lane;
+        }
     }
     Ok(())
 }
