@@ -12,3 +12,5 @@ Budget verified at 400/400 Ada additions. Full gate passed Go and wasm checks af
 Full gate passed Rust, C, Go, wasm, and Python tests; packaging and the remaining binding checks continue. The pre-existing provenance question still blocks libm ports.
 - 2026-12-14T23:31:53Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/fixtures.adb, ada/tests/fixtures.ads, docs/worker-notes/demand-06a6fd76a0ab4be2a58539aaf6abe5e7.md.
 Gate has passed Python packaging and Perl checks and reached MATLAB/Octave validation. No source changes since the passing AUnit run.
+Gate passed Perl and MATLAB/Octave and is running the XLL checks. Ada budget and tests remain verified; no further source edits are needed for the size finding.
+Stopped: size finding fixed at 400 Ada additions; six AUnit cases pass in 0.18 s; git diff --check passes. Full gate reaches Wine XLL harness then fails because /run/user/1000 is read-only. gnatcheck is missing. Existing NEEDS_OWNER.json still records the provenance approval needed for libm ports and Rust bit tests.
