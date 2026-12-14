@@ -8,3 +8,4 @@ The new AUnit tests failed as expected without Fixtures. Added the TSV reader an
 Reader tests pass. Added numeric-field, exact float-helper and replay guard tests; no libm source was read because the provenance record is missing.
 Strict compilation passes. Numeric and exact helper tests pass, including NaN and signed zero. Replay guard selected no rows because the fixture uses a different function key; correcting selection next.
 The replay selection exposed retained Ada string bounds, not a fixture-key mismatch. Normalized parsed fields to index 1 and split replay routines to stay below 80 lines; the full gate is running separately.
+All eight AUnit tests passed. Extended replay coverage to both Float and Long_Float and added CRLF, empty-field and missing-header cases. The full gate has passed lint and reached Rust tests.
