@@ -250,17 +250,9 @@ Call form: C<< flow_area( $section, $depth ) >> from C<< Math::RiceMath::FluidCh
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
-
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
-
-=back
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
 
 Returns: A number. The area of the water, in length squared.
 
@@ -282,17 +274,9 @@ Call form: C<< wetted_perimeter( $section, $depth ) >> from C<< Math::RiceMath::
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
-
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
-
-=back
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
 
 Returns: A number. The length of the wet wall, in length units.
 
@@ -314,17 +298,9 @@ Call form: C<< top_width( $section, $depth ) >> from C<< Math::RiceMath::FluidCh
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
-
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
-
-=back
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
 
 Returns: A number. The width of the surface, in length units.
 
@@ -346,17 +322,9 @@ Call form: C<< hydraulic_radius( $section, $depth ) >> from C<< Math::RiceMath::
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
-
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
-
-=back
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
 
 Returns: A number. The hydraulic radius, in length units.
 
@@ -378,17 +346,9 @@ Call form: C<< centroid_depth( $section, $depth ) >> from C<< Math::RiceMath::Fl
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
-
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
-
-=back
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0; for a circle at most the diameter.
 
 Returns: A number. The depth of the centre of the water area below the surface, in length units.
 
@@ -410,25 +370,13 @@ Call form: C<< froude_number( $section, $depth, $discharge, $g ) >> from C<< Mat
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: volume each unit of time, 0 or more.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: volume each unit of time, 0 or more.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The Froude number, a number without unit.
 
@@ -450,21 +398,11 @@ Call form: C<< critical_depth( $section, $discharge, $g ) >> from C<< Math::Rice
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: volume each unit of time, above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: volume each unit of time, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The critical depth, in length units.
 
@@ -486,29 +424,15 @@ Call form: C<< manning_discharge( $section, $depth, $n, $slope, $k ) >> from C<<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-=item C<< depth >>
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, 0 or more.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, 0 or more.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0; 1 for SI.
-
-=back
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0; 1 for SI.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -530,25 +454,13 @@ Call form: C<< chezy_discharge( $section, $depth, $c, $slope ) >> from C<< Math:
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< c >>. Type: C<< number >>. Unit: square root of length per time. Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< c >>
-
-Type: C<< number >>. Unit: square root of length per time. Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, 0 or more.
-
-=back
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, 0 or more.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -570,29 +482,15 @@ Call form: C<< critical_slope( $section, $discharge, $n, $k, $g ) >> from C<< Ma
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-=item C<< discharge >>
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The critical slope, a number without unit.
 
@@ -614,29 +512,15 @@ Call form: C<< manning_roughness( $section, $depth, $discharge, $slope, $k ) >> 
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=back
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
 Returns: A number. The Manning roughness C<< n >>, in s/m^(1/3) with SI inputs.
 
@@ -658,25 +542,13 @@ Call form: C<< chezy_coefficient( $section, $depth, $discharge, $slope ) >> from
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
-
-=back
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
 
 Returns: A number. The Chezy coefficient, in square root of length per time.
 
@@ -698,29 +570,15 @@ Call form: C<< mean_boundary_shear_stress( $section, $depth, $slope, $density, $
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, 0 or more.
 
-=item C<< depth >>
+Input C<< density >>. Type: C<< number >>. Unit: mass per volume. Density of water. Limits: mass of water for each unit of volume, above 0.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, 0 or more.
-
-=item C<< density >>
-
-Type: C<< number >>. Unit: mass per volume. Density of water. Limits: mass of water for each unit of volume, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The shear stress, in force for each unit of area.
 
@@ -742,29 +600,15 @@ Call form: C<< normal_depth( $section, $discharge, $n, $slope, $k ) >> from C<< 
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-=item C<< discharge >>
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=back
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
 Returns: A number. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 
@@ -786,25 +630,13 @@ Call form: C<< chezy_normal_depth( $section, $discharge, $c, $slope ) >> from C<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< c >>. Type: C<< number >>. Unit: square root of length per time. Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
 
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< c >>
-
-Type: C<< number >>. Unit: square root of length per time. Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
-
-=back
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: no unit, above 0.
 
 Returns: A number. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 
@@ -826,25 +658,13 @@ Call form: C<< specific_energy( $section, $depth, $discharge, $g ) >> from C<< M
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The specific energy, in length units.
 
@@ -866,25 +686,13 @@ Call form: C<< alternate_depth( $section, $depth, $discharge, $g ) >> from C<< M
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The alternate depth, in length units.
 
@@ -906,21 +714,11 @@ Call form: C<< minimum_specific_energy( $section, $discharge, $g ) >> from C<< M
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The minimum specific energy, in length units.
 
@@ -942,25 +740,13 @@ Call form: C<< energy_discharge( $section, $depth, $energy, $g ) >> from C<< Mat
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< energy >>. Type: C<< number >>. Unit: length. Specific energy. Limits: above 0, and not below the depth.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< energy >>
-
-Type: C<< number >>. Unit: length. Specific energy. Limits: above 0, and not below the depth.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -982,21 +768,11 @@ Call form: C<< max_discharge_at_energy( $section, $energy, $g ) >> from C<< Math
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< energy >>. Type: C<< number >>. Unit: length. Specific energy. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
-
-=item C<< energy >>
-
-Type: C<< number >>. Unit: length. Specific energy. Limits: above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The largest discharge, in volume each unit of time.
 
@@ -1018,25 +794,13 @@ Call form: C<< specific_force( $section, $depth, $discharge, $g ) >> from C<< Ma
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The specific force, in length cubed.
 
@@ -1058,25 +822,13 @@ Call form: C<< sequent_depth( $section, $depth, $discharge, $g ) >> from C<< Mat
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The sequent depth, in length units.
 
@@ -1098,25 +850,13 @@ Call form: C<< jump_head_loss( $section, $depth, $discharge, $g ) >> from C<< Ma
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The energy loss, in length units.
 
@@ -1138,29 +878,15 @@ Call form: C<< friction_slope( $section, $depth, $discharge, $n, $k ) >> from C<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-=item C<< depth >>
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=back
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
 Returns: A number. The friction slope, a number without unit.
 
@@ -1182,37 +908,19 @@ Call form: C<< gvf_slope( $section, $depth, $discharge, $n, $slope, $k, $g ) >> 
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-=item C<< depth >>
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
 
-=item C<< discharge >>
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The change of depth for each unit of length, a number without unit.
 
@@ -1234,41 +942,21 @@ Call form: C<< direct_step_length( $section, $discharge, $n, $slope, $k, $g, $de
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-=item C<< discharge >>
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< n >>
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
+Input C<< depths >>. Type: C<< array reference >>. Unit: length. Start depth and end depth. Limits: the start depth and the end depth, each above 0.
 
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=item C<< depths >>
-
-Type: C<< array reference >>. Unit: length. Start depth and end depth. Limits: the start depth and the end depth, each above 0.
-
-=item C<< steps >>
-
-Type: C<< unsigned integer >>. Unit: none. Number of equal depth steps. Limits: number of equal depth steps, an integer from 1 to 4294967295; no unit.
-
-=back
+Input C<< steps >>. Type: C<< unsigned integer >>. Unit: none. Number of equal depth steps. Limits: number of equal depth steps, an integer from 1 to 4294967295; no unit.
 
 Returns: A number. The distance along the channel, in length units.
 
@@ -1290,37 +978,19 @@ Call form: C<< profile_class( $section, $depth, $discharge, $n, $slope, $k, $g )
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-=item C<< depth >>
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-Type: C<< number >>. Unit: length. Water depth. Limits: above 0.
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number, negative for an adverse bed.
 
-=item C<< discharge >>
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
-
-=item C<< n >>
-
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number, negative for an adverse bed.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: An integer from 0 to 11. The class, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
 
@@ -1342,41 +1012,21 @@ Call form: C<< standard_step_depth( $section, $discharge, $n, $slope, $k, $g, $d
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< n >>. Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
 
-=item C<< discharge >>
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: above 0.
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< n >>
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
-Type: C<< number >>. Unit: none (see the meaning). Manning roughness. You give it. Limits: Manning roughness, above 0.
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: known depth, above 0.
 
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: bed slope, any finite number.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: known depth, above 0.
-
-=item C<< dx >>
-
-Type: C<< number >>. Unit: length. Distance to the next place. Limits: distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow.
-
-=back
+Input C<< dx >>. Type: C<< number >>. Unit: length. Distance to the next place. Limits: distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow.
 
 Returns: A number. The depth at the new place, in length units.
 
@@ -1398,29 +1048,15 @@ Call form: C<< standard_step_profile( $section, $reach, $depth, $stations, $dept
 
 Inputs, units and limits:
 
-=over 4
+Input C<< section >>. Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
 
-=item C<< section >>
+Input C<< reach >>. Type: C<< hash reference >>. Unit: none. Reach description. Limits: The limits of C<< standard_step_depth >>..
 
-Type: C<< hash reference >>. Unit: none. Channel shape. Limits: Each width or diameter is above 0. A side slope is 0 or more for a trapezoid and above 0 for a triangle..
+Input C<< depth >>. Type: C<< number >>. Unit: length. Water depth. Limits: start depth, above 0.
 
-=item C<< reach >>
+Input C<< stations >>. Type: C<< array reference >>. Unit: length. Places along the channel. Limits: distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow.
 
-Type: C<< hash reference >>. Unit: none. Reach description. Limits: The limits of C<< standard_step_depth >>..
-
-=item C<< depth >>
-
-Type: C<< number >>. Unit: length. Water depth. Limits: start depth, above 0.
-
-=item C<< stations >>
-
-Type: C<< array reference >>. Unit: length. Places along the channel. Limits: distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow.
-
-=item C<< depths >>
-
-Type: C<< array reference >>. Unit: length. Start depth and end depth. Limits: a writable output list as long as C<< stations >>; initial values are unused; output values use length units.
-
-=back
+Input C<< depths >>. Type: C<< array reference >>. Unit: length. Start depth and end depth. Limits: a writable output list as long as C<< stations >>; initial values are unused; output values use length units.
 
 Returns: The number 1. The function writes one depth for each station into C<< depths >>.
 
@@ -1445,25 +1081,13 @@ Call form: C<< rectangular_weir_discharge( $width, $head, $cd, $g ) >> from C<< 
 
 Inputs, units and limits:
 
-=over 4
+Input C<< width >>. Type: C<< number >>. Unit: length. Width. Limits: above 0.
 
-=item C<< width >>
+Input C<< head >>. Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
 
-Type: C<< number >>. Unit: length. Width. Limits: above 0.
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-=item C<< head >>
-
-Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -1484,25 +1108,13 @@ Call form: C<< v_notch_weir_discharge( $angle, $head, $cd, $g ) >> from C<< Math
 
 Inputs, units and limits:
 
-=over 4
+Input C<< angle >>. Type: C<< number >>. Unit: radians. Full angle of the notch. Limits: the full angle of the notch, in radians, above 0 and below pi.
 
-=item C<< angle >>
+Input C<< head >>. Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
 
-Type: C<< number >>. Unit: radians. Full angle of the notch. Limits: the full angle of the notch, in radians, above 0 and below pi.
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-=item C<< head >>
-
-Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -1523,25 +1135,13 @@ Call form: C<< broad_crested_weir_discharge( $width, $head, $cd, $g ) >> from C<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< width >>. Type: C<< number >>. Unit: length. Width. Limits: above 0.
 
-=item C<< width >>
+Input C<< head >>. Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
 
-Type: C<< number >>. Unit: length. Width. Limits: above 0.
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-=item C<< head >>
-
-Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -1562,29 +1162,15 @@ Call form: C<< trapezoidal_weir_discharge( $width, $side_slope, $head, $cd, $g )
 
 Inputs, units and limits:
 
-=over 4
+Input C<< width >>. Type: C<< number >>. Unit: length. Width. Limits: bottom width, length, above 0.
 
-=item C<< width >>
+Input C<< side_slope >>. Type: C<< number >>. Unit: none. Side slope, horizontal over vertical. Limits: horizontal over vertical, 0 or more.
 
-Type: C<< number >>. Unit: length. Width. Limits: bottom width, length, above 0.
+Input C<< head >>. Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
 
-=item C<< side_slope >>
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-Type: C<< number >>. Unit: none. Side slope, horizontal over vertical. Limits: horizontal over vertical, 0 or more.
-
-=item C<< head >>
-
-Type: C<< number >>. Unit: length. Water head above the crest. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -1605,25 +1191,13 @@ Call form: C<< rectangular_weir_head( $width, $discharge, $cd, $g ) >> from C<< 
 
 Inputs, units and limits:
 
-=over 4
+Input C<< width >>. Type: C<< number >>. Unit: length. Width. Limits: above 0.
 
-=item C<< width >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-Type: C<< number >>. Unit: length. Width. Limits: above 0.
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The head, in length units.
 
@@ -1644,25 +1218,13 @@ Call form: C<< v_notch_weir_head( $angle, $discharge, $cd, $g ) >> from C<< Math
 
 Inputs, units and limits:
 
-=over 4
+Input C<< angle >>. Type: C<< number >>. Unit: radians. Full angle of the notch. Limits: in radians, above 0 and below pi.
 
-=item C<< angle >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-Type: C<< number >>. Unit: radians. Full angle of the notch. Limits: in radians, above 0 and below pi.
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The head, in length units.
 
@@ -1683,29 +1245,15 @@ Call form: C<< trapezoidal_weir_head( $width, $side_slope, $discharge, $cd, $g )
 
 Inputs, units and limits:
 
-=over 4
+Input C<< width >>. Type: C<< number >>. Unit: length. Width. Limits: bottom width, length, above 0.
 
-=item C<< width >>
+Input C<< side_slope >>. Type: C<< number >>. Unit: none. Side slope, horizontal over vertical. Limits: 0 or more.
 
-Type: C<< number >>. Unit: length. Width. Limits: bottom width, length, above 0.
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-=item C<< side_slope >>
+Input C<< cd >>. Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
 
-Type: C<< number >>. Unit: none. Side slope, horizontal over vertical. Limits: 0 or more.
-
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< cd >>
-
-Type: C<< number >>. Unit: none. Weir coefficient. You give it. Limits: weir coefficient, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The head, in length units.
 
@@ -1726,25 +1274,13 @@ Call form: C<< culvert_full_flow_loss( $culvert, $discharge, $k, $g ) >> from C<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< culvert >>. Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
 
-=item C<< culvert >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< discharge >>
-
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The head loss, in length units.
 
@@ -1766,33 +1302,17 @@ Call form: C<< culvert_outlet_control_headwater( $culvert, $discharge, $k, $g, $
 
 Inputs, units and limits:
 
-=over 4
+Input C<< culvert >>. Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
 
-=item C<< culvert >>
+Input C<< discharge >>. Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
 
-Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< discharge >>
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
-Type: C<< number >>. Unit: volume per time. Volume of water that passes each unit of time. Limits: 0 or more.
+Input C<< outlet_depth >>. Type: C<< number >>. Unit: length. Water depth above the outlet floor. Limits: water depth above the outlet floor, length, 0 or more.
 
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=item C<< outlet_depth >>
-
-Type: C<< number >>. Unit: length. Water depth above the outlet floor. Limits: water depth above the outlet floor, length, 0 or more.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: barrel slope, any finite number.
-
-=back
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: barrel slope, any finite number.
 
 Returns: A number. The headwater level, in length units.
 
@@ -1814,25 +1334,13 @@ Call form: C<< culvert_full_flow_discharge( $culvert, $loss, $k, $g ) >> from C<
 
 Inputs, units and limits:
 
-=over 4
+Input C<< culvert >>. Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
 
-=item C<< culvert >>
+Input C<< loss >>. Type: C<< number >>. Unit: length. Head loss. Limits: head loss, length, 0 or more.
 
-Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< loss >>
-
-Type: C<< number >>. Unit: length. Head loss. Limits: head loss, length, 0 or more.
-
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=back
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
 Returns: A number. The discharge, in volume each unit of time.
 
@@ -1854,33 +1362,17 @@ Call form: C<< culvert_outlet_control_discharge( $culvert, $headwater, $k, $g, $
 
 Inputs, units and limits:
 
-=over 4
+Input C<< culvert >>. Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
 
-=item C<< culvert >>
+Input C<< headwater >>. Type: C<< number >>. Unit: length. Water level above the inlet floor. Limits: water level above the inlet floor, length, any finite number.
 
-Type: C<< hash reference >>. Unit: none. Culvert description. Limits: Barrel size above 0, C<< length >> 0 or more, C<< n >> above 0, C<< entrance_loss >> 0 or more..
+Input C<< k >>. Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
 
-=item C<< headwater >>
+Input C<< g >>. Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
 
-Type: C<< number >>. Unit: length. Water level above the inlet floor. Limits: water level above the inlet floor, length, any finite number.
+Input C<< outlet_depth >>. Type: C<< number >>. Unit: length. Water depth above the outlet floor. Limits: 0 or more.
 
-=item C<< k >>
-
-Type: C<< number >>. Unit: none. Unit factor: 1 for SI, 1.486 for US customary units. Limits: unit factor, above 0.
-
-=item C<< g >>
-
-Type: C<< number >>. Unit: length per time squared. Gravity. Limits: gravity, above 0.
-
-=item C<< outlet_depth >>
-
-Type: C<< number >>. Unit: length. Water depth above the outlet floor. Limits: 0 or more.
-
-=item C<< slope >>
-
-Type: C<< number >>. Unit: none. Bed slope. Limits: barrel slope, any finite number.
-
-=back
+Input C<< slope >>. Type: C<< number >>. Unit: none. Bed slope. Limits: barrel slope, any finite number.
 
 Returns: A number. The discharge, in volume each unit of time.
 

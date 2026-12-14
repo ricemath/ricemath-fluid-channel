@@ -6,6 +6,7 @@ use Carp                         qw(croak);
 use Cwd                          qw(abs_path);
 use English                      qw(-no_match_vars);
 use File::Find                   qw(find);
+use File::Spec                   ();
 use FindBin                      qw($Bin);
 use Math::RiceMath::FluidChannel ();
 use Pod::Checker                 ();
@@ -40,9 +41,9 @@ for my $file ( sort @files ) {
 # Given the main module, when its POD is read, then the 13 required sections exist in order.
 my $source   = read_text($module);
 my @required = (
-    'NAME',               'VERSION',  'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION',       'EXPORTS',  'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @found = $source =~ m{^=head1[ ]+(.+?)[ ]*$}xmsg;
@@ -69,8 +70,11 @@ my ($synopsis_text) = $source =~ m{^=head1[ ]+SYNOPSIS[ ]*\n(.*?)^=head1}xms;
 ok( defined $synopsis_text, 'SYNOPSIS exists' );
 my $code = join "\n", grep { m{\A[ ]{4}}xms || m{\A\s*\z}xms } split /\n/xms, $synopsis_text // q{};
 $code =~ s/^[ ]{4}//xmsg;
-unlike( $code, qr{print\s+\$(?:Math::RiceMath::FluidChannel::)?VERSION}xms,
-    'SYNOPSIS does not only print VERSION' );
+unlike(
+    $code,
+    qr{print\s+\$(?:Math::RiceMath::FluidChannel::)?VERSION}xms,
+    'SYNOPSIS does not only print VERSION'
+);
 like( $code, qr{printf?\s}xms, 'SYNOPSIS prints results' );
 my $have_library = eval { Math::RiceMath::FluidChannel::library_path(); 1 };
 SKIP: {
@@ -78,13 +82,13 @@ SKIP: {
     my $script = "$root/.synopsis-$PROCESS_ID.pl";
     open my $out, '>', $script or croak "Cannot write $script: $OS_ERROR";
     print {$out} $code or croak "Cannot print: $OS_ERROR";
-    close $out or croak "Cannot close $script: $OS_ERROR";
+    close $out         or croak "Cannot close $script: $OS_ERROR";
     open my $run, '-|', $EXECUTABLE_NAME, "-I$root/lib", $script
         or croak "Cannot run SYNOPSIS: $OS_ERROR";
     my $output  = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
     my $success = close $run;
     unlink $script or croak "Cannot remove $script: $OS_ERROR";
-    ok( $success, 'SYNOPSIS exits 0' );
+    ok( $success,           'SYNOPSIS exits 0' );
     ok( length $output > 0, 'SYNOPSIS prints output' );
     like( $output, qr{Area:}xms, 'SYNOPSIS prints a concrete result' );
 }
