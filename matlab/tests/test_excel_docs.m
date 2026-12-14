@@ -75,35 +75,45 @@ end
 
 function table = excel_table()
     % Excel name, MATLAB name, Excel argument names, MATLAB argument names.
-    table = {
-    {'FLOW_AREA', 'flow_area', 'section,depth', 'section,depth'},
-    {'WETTED_PERIMETER', 'wetted_perimeter', 'section,depth', 'section,depth'},
-    {'TOP_WIDTH', 'top_width', 'section,depth', 'section,depth'},
-    {'HYDRAULIC_RADIUS', 'hydraulic_radius', 'section,depth', 'section,depth'},
-    {'CENTROID_DEPTH', 'centroid_depth', 'section,depth', 'section,depth'},
-    {'FROUDE_NUMBER', 'froude_number', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'CRITICAL_DEPTH', 'critical_depth', 'section,Q,g', 'section,discharge,g'},
-    {'MANNING_DISCHARGE', 'manning_discharge', 'section,depth,n,slope,k', 'section,depth,n,slope,k'},
-    {'CHEZY_DISCHARGE', 'chezy_discharge', 'section,depth,c,slope', 'section,depth,c,slope'},
-    {'CRITICAL_SLOPE', 'critical_slope', 'section,Q,n,k,g', 'section,discharge,n,k,g'},
-    {'NORMAL_DEPTH', 'normal_depth', 'section,Q,n,slope,k', 'section,discharge,n,slope,k'},
-    {'CHEZY_NORMAL_DEPTH', 'chezy_normal_depth', 'section,Q,c,slope', 'section,discharge,c,slope'},
-    {'SPECIFIC_ENERGY', 'specific_energy', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'ALTERNATE_DEPTH', 'alternate_depth', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'SPECIFIC_FORCE', 'specific_force', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'SEQUENT_DEPTH', 'sequent_depth', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'JUMP_HEAD_LOSS', 'jump_head_loss', 'section,depth,Q,g', 'section,depth,discharge,g'},
-    {'FRICTION_SLOPE', 'friction_slope', 'section,depth,Q,n,k', 'section,depth,discharge,n,k'},
-    {'GVF_SLOPE', 'gvf_slope', 'section,depth,Q,n,slope,k,g', 'section,depth,discharge,n,slope,k,g'},
-    {'DIRECT_STEP_LENGTH', 'direct_step_length', 'section,Q,n,slope,k,g,depths,steps', 'section,reach,depth_start,depth_end,steps'},
-    {'STANDARD_STEP_DEPTH', 'standard_step_depth', 'section,Q,n,slope,k,g,depth,dx', 'section,reach,depth,dx'},
-    {'RECTANGULAR_WEIR_DISCHARGE', 'rectangular_weir_discharge', 'width,head,cd,g', 'width,head,cd,g'},
-    {'V_NOTCH_WEIR_DISCHARGE', 'v_notch_weir_discharge', 'angle,head,cd,g', 'angle,head,cd,g'},
-    {'BROAD_CRESTED_WEIR_DISCHARGE', 'broad_crested_weir_discharge', 'width,head,cd,g', 'width,head,cd,g'},
-    {'RECTANGULAR_WEIR_HEAD', 'rectangular_weir_head', 'width,Q,cd,g', 'width,discharge,cd,g'},
-    {'CULVERT_FULL_FLOW_LOSS', 'culvert_full_flow_loss', 'culvert,Q,k,g', 'culvert,discharge,k,g'},
-    {'CULVERT_OUTLET_CONTROL_HEADWATER', 'culvert_outlet_control_headwater', 'culvert,Q,k,g,outlet_depth,slope', 'culvert,discharge,k,g,outlet_depth,slope'},
-    };
+    lines = {
+             'FLOW_AREA|flow_area|section,depth|section,depth'
+             'WETTED_PERIMETER|wetted_perimeter|section,depth|section,depth'
+             'TOP_WIDTH|top_width|section,depth|section,depth'
+             'HYDRAULIC_RADIUS|hydraulic_radius|section,depth|section,depth'
+             'CENTROID_DEPTH|centroid_depth|section,depth|section,depth'
+             'FROUDE_NUMBER|froude_number|section,depth,Q,g|section,depth,discharge,g'
+             'CRITICAL_DEPTH|critical_depth|section,Q,g|section,discharge,g'
+             'MANNING_DISCHARGE|manning_discharge|section,depth,n,slope,k|section,depth,n,slope,k'
+             'CHEZY_DISCHARGE|chezy_discharge|section,depth,c,slope|section,depth,c,slope'
+             'CRITICAL_SLOPE|critical_slope|section,Q,n,k,g|section,discharge,n,k,g'
+             'NORMAL_DEPTH|normal_depth|section,Q,n,slope,k|section,discharge,n,slope,k'
+             'CHEZY_NORMAL_DEPTH|chezy_normal_depth|section,Q,c,slope|section,discharge,c,slope'
+             'SPECIFIC_ENERGY|specific_energy|section,depth,Q,g|section,depth,discharge,g'
+             'ALTERNATE_DEPTH|alternate_depth|section,depth,Q,g|section,depth,discharge,g'
+             'SPECIFIC_FORCE|specific_force|section,depth,Q,g|section,depth,discharge,g'
+             'SEQUENT_DEPTH|sequent_depth|section,depth,Q,g|section,depth,discharge,g'
+             'JUMP_HEAD_LOSS|jump_head_loss|section,depth,Q,g|section,depth,discharge,g'
+             'FRICTION_SLOPE|friction_slope|section,depth,Q,n,k|section,depth,discharge,n,k'
+             'GVF_SLOPE|gvf_slope|section,depth,Q,n,slope,k,g|section,depth,discharge,n,slope,k,g'
+             ['DIRECT_STEP_LENGTH|direct_step_length|section,Q,n,slope,k,g,depths,', ...
+              'steps|section,reach,depth_start,depth_end,steps']
+             ['STANDARD_STEP_DEPTH|standard_step_depth|section,Q,n,slope,k,g,depth,', ...
+              'dx|section,reach,depth,dx']
+             ['RECTANGULAR_WEIR_DISCHARGE|rectangular_weir_discharge|width,head,cd,g|', ...
+              'width,head,cd,g']
+             'V_NOTCH_WEIR_DISCHARGE|v_notch_weir_discharge|angle,head,cd,g|angle,head,cd,g'
+             ['BROAD_CRESTED_WEIR_DISCHARGE|broad_crested_weir_discharge|width,head,', ...
+              'cd,g|width,head,cd,g']
+             'RECTANGULAR_WEIR_HEAD|rectangular_weir_head|width,Q,cd,g|width,discharge,cd,g'
+             'CULVERT_FULL_FLOW_LOSS|culvert_full_flow_loss|culvert,Q,k,g|culvert,discharge,k,g'
+             ['CULVERT_OUTLET_CONTROL_HEADWATER|culvert_outlet_control_headwater|', ...
+              'culvert,Q,k,g,outlet_depth,slope|culvert,discharge,k,g,outlet_depth,', ...
+              'slope']
+            };
+    table = cell(numel(lines), 4);
+    for index = 1:numel(lines)
+        table(index, :) = strsplit(lines{index}, '|');
+    end
 end
 
 %!test
