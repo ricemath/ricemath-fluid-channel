@@ -58,13 +58,25 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
       );
     }
     same(
-      f.direct_step_length(s, q, ...nskg, [[d, d * 1.2]], 4),
+      f.direct_step_length(s, q, ...nskg, [[d], [d * 1.2]], 4),
       w.f64.directStepLength(a, r, [d, d * 1.2], 4),
     );
     same(f.standard_step_depth(s, q, ...nskg, d, 10), w.f64.standardStepDepth(a, r, d, 10));
     same(
-      f.standard_step_profile(s, [[q, ...nskg]], d, [[10, 20, 30]], [[0, 0, 0]]),
-      w.f64.standardStepProfile(a, r, d, [10, 20, 30], [0, 0, 0]).map((v) => [v]),
+      f.standard_step_profile(
+        s,
+        [[q, ...nskg]],
+        d,
+        [
+          [10, 20],
+          [30, 40],
+        ],
+        [
+          [0, 0],
+          [0, 0],
+        ],
+      ),
+      w.f64.standardStepProfile(a, r, d, [10, 20, 30, 40], [0, 0, 0, 0]).map((v) => [v]),
     );
   }
 });
@@ -74,7 +86,7 @@ await test("one error input per module gives its Excel error", (): void => {
   for (const fn of [
     (): number => f.gvf_slope(rect, -1, 2, ...nskg),
     (): number => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN),
-    (): number => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1),
+    (): number => f.manning_discharge(rect, 0.8, -0.013, 0.001, 1),
     (): number => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
   ])
     assert.throws(fn, bad);
