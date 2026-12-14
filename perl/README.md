@@ -16,6 +16,5 @@ use Math::RiceMath::FluidChannel qw(flow_area);
 print flow_area({ kind => 0, width => 3 }, 2), "\n";
 ```
 
-The example prints `6`.
 Read the [Perl guide](https://github.com/ricemath/ricemath-fluid-channel/blob/HEAD/docs/perl.md).
 License: MIT OR Apache-2.0. Copyright Kevin J. Rice.
