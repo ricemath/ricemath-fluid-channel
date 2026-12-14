@@ -26,13 +26,13 @@ citations:
 validation:
   - route: O
     what: "mpmath at 100 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: the exp/log form at 120 digits; the head by secant on the discharge."
-    test: tests/batch.rs
+    test: tests/weir.rs
   - route: X
     what: "numpy float64 of the textbook forms, the x column; check as in the fixture header"
-    test: tests/batch.rs
+    test: tests/weir.rs
   - route: P
     what: "Q rises with the head; the head of the discharge is the head; Q scales with cd and the width; the V-notch at 90 degrees has tan = 1; f32 agrees with f64"
-    test: tests/batch.rs
+    test: tests/weir.rs
 types: [f32, f64]
 
 # Batch entry points reuse the scalar fixture keys and scalar domain above.
