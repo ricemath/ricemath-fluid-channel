@@ -1,4 +1,4 @@
-import type { Culvert, Section } from "../../wasm/js/fluid-channel.d.ts";
+import type { Culvert, Reach, Section } from "../../wasm/js/fluid-channel.d.ts";
 import { call, engine } from "./engine.ts";
 import { ExcelError } from "./engine.ts";
 
@@ -364,4 +364,303 @@ export function chezy_normal_depth(section: Grid, discharge: N, c: N, slope: N):
  */
 export function friction_slope(section: Grid, depth: N, discharge: N, n: N, k: N): N {
   return call(() => engine().f64.frictionSlope(toSection(section), depth, discharge, n, k));
+}
+
+const reachOf = (discharge: N, n: N, slope: N, k: N, g: N): Reach => ({ discharge, n, slope, k, g });
+
+/**
+ * Slope of the water surface of gradually varied flow.
+ * @customfunction GVF_SLOPE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Slope of the water surface, dimensionless.
+ */
+export function gvf_slope(section: Grid, depth: N, discharge: N, n: N, slope: N, k: N, g: N): N {
+  return call(() => engine().f64.gvfSlope(toSection(section), depth, discharge, n, slope, k, g));
+}
+
+/**
+ * Reach length between two depths by the direct step method.
+ * @customfunction DIRECT_STEP_LENGTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @param depths Range of the two end depths (first, last), lengths.
+ * @param steps Number of steps, a whole number, at least 1.
+ * @returns Reach length, a length.
+ */
+export function direct_step_length(
+  section: Grid,
+  discharge: N,
+  n: N,
+  slope: N,
+  k: N,
+  g: N,
+  depths: Grid,
+  steps: N,
+): N {
+  const [first, last, ...extra] = depths.flat();
+  if (first === undefined || last === undefined || extra.length > 0) {
+    throw new ExcelError("#VALUE!", "depths: expected two cells");
+  }
+  if (!Number.isInteger(steps) || steps < 0 || steps > 2 ** 31) {
+    throw new ExcelError("#NUM!", "steps: must be a whole number in range");
+  }
+  const reach = reachOf(discharge, n, slope, k, g);
+  return call(() => engine().f64.directStepLength(toSection(section), reach, [first, last], steps));
+}
+
+/**
+ * Class of the water surface profile (the number of the engine's profile table).
+ * @customfunction PROFILE_CLASS
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Profile class number, dimensionless.
+ */
+export function profile_class(section: Grid, depth: N, discharge: N, n: N, slope: N, k: N, g: N): N {
+  return call(() => engine().f64.profileClass(toSection(section), depth, discharge, n, slope, k, g));
+}
+
+/**
+ * Depth at the next station by the standard step method.
+ * @customfunction STANDARD_STEP_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @param depth Known depth, at least 0, a length.
+ * @param dx Step length, finite, a length.
+ * @returns Depth at the new station, a length.
+ */
+export function standard_step_depth(
+  section: Grid,
+  discharge: N,
+  n: N,
+  slope: N,
+  k: N,
+  g: N,
+  depth: N,
+  dx: N,
+): N {
+  const reach = reachOf(discharge, n, slope, k, g);
+  return call(() => engine().f64.standardStepDepth(toSection(section), reach, depth, dx));
+}
+
+/**
+ * Depths at a list of stations by the standard step method.
+ * @customfunction STANDARD_STEP_PROFILE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param reach One row: discharge, n, slope, k, g (units as in STANDARD_STEP_DEPTH).
+ * @param depth Known depth at the start, at least 0, a length.
+ * @param stations Range of station positions, lengths.
+ * @param depths Range for the depths, as many cells as stations.
+ * @returns A column of depths, lengths.
+ */
+export function standard_step_profile(
+  section: Grid,
+  reach: Grid,
+  depth: N,
+  stations: Grid,
+  depths: Grid,
+): Grid {
+  const row = reach[0];
+  if (reach.length !== 1 || row?.length !== 5) {
+    throw new ExcelError("#VALUE!", "reach: expected one row of 5 cells");
+  }
+  const [discharge, n, slope, k, g] = row as [N, N, N, N, N];
+  const r = reachOf(discharge, n, slope, k, g);
+  const out = call(() =>
+    engine().f64.standardStepProfile(toSection(section), r, depth, stations.flat(), depths.flat()),
+  );
+  return out.map((value) => [value]);
+}
+
+/**
+ * Discharge by Manning.
+ * @customfunction MANNING_DISCHARGE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function manning_discharge(section: Grid, depth: N, n: N, slope: N, k: N): N {
+  return call(() => engine().f64.manningDischarge(toSection(section), depth, n, slope, k));
+}
+
+/**
+ * Discharge by Chezy.
+ * @customfunction CHEZY_DISCHARGE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param c Chezy coefficient, greater than 0.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function chezy_discharge(section: Grid, depth: N, c: N, slope: N): N {
+  return call(() => engine().f64.chezyDischarge(toSection(section), depth, c, slope));
+}
+
+/**
+ * Critical slope of a section.
+ * @customfunction CRITICAL_SLOPE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Critical slope, dimensionless.
+ */
+export function critical_slope(section: Grid, discharge: N, n: N, k: N, g: N): N {
+  return call(() => engine().f64.criticalSlope(toSection(section), discharge, n, k, g));
+}
+
+/**
+ * Manning roughness from a known flow.
+ * @customfunction MANNING_ROUGHNESS
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @returns Manning roughness, in the unit system of k.
+ */
+export function manning_roughness(section: Grid, depth: N, discharge: N, slope: N, k: N): N {
+  return call(() => engine().f64.manningRoughness(toSection(section), depth, discharge, slope, k));
+}
+
+/**
+ * Chezy coefficient from a known flow.
+ * @customfunction CHEZY_COEFFICIENT
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @returns Chezy coefficient, in the unit of the lengths to the power one half per second.
+ */
+export function chezy_coefficient(section: Grid, depth: N, discharge: N, slope: N): N {
+  return call(() => engine().f64.chezyCoefficient(toSection(section), depth, discharge, slope));
+}
+
+/**
+ * Mean shear stress on the boundary.
+ * @customfunction MEAN_BOUNDARY_SHEAR_STRESS
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param slope Bed slope, dimensionless.
+ * @param density Fluid density, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Shear stress, density times length times gravity.
+ */
+export function mean_boundary_shear_stress(section: Grid, depth: N, slope: N, density: N, g: N): N {
+  return call(() => engine().f64.meanBoundaryShearStress(toSection(section), depth, slope, density, g));
+}
+
+/**
+ * Discharge over a rectangular weir.
+ * @customfunction RECTANGULAR_WEIR_DISCHARGE
+ * @param width Crest width, greater than 0, a length.
+ * @param head Head over the crest, at least 0, a length.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function rectangular_weir_discharge(width: N, head: N, cd: N, g: N): N {
+  return call(() => engine().f64.rectangularWeirDischarge(width, head, cd, g));
+}
+
+/**
+ * Discharge over a V-notch weir.
+ * @customfunction V_NOTCH_WEIR_DISCHARGE
+ * @param angle Notch angle, in radians.
+ * @param head Head over the notch, at least 0, a length.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function v_notch_weir_discharge(angle: N, head: N, cd: N, g: N): N {
+  return call(() => engine().f64.vNotchWeirDischarge(angle, head, cd, g));
+}
+
+/**
+ * Discharge over a broad-crested weir.
+ * @customfunction BROAD_CRESTED_WEIR_DISCHARGE
+ * @param width Crest width, greater than 0, a length.
+ * @param head Head over the crest, at least 0, a length.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function broad_crested_weir_discharge(width: N, head: N, cd: N, g: N): N {
+  return call(() => engine().f64.broadCrestedWeirDischarge(width, head, cd, g));
+}
+
+/**
+ * Head over a rectangular weir from a discharge.
+ * @customfunction RECTANGULAR_WEIR_HEAD
+ * @param width Crest width, greater than 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Head, a length.
+ */
+export function rectangular_weir_head(width: N, discharge: N, cd: N, g: N): N {
+  return call(() => engine().f64.rectangularWeirHead(width, discharge, cd, g));
+}
+
+/**
+ * Discharge over a trapezoidal weir.
+ * @customfunction TRAPEZOIDAL_WEIR_DISCHARGE
+ * @param width Crest width, greater than 0, a length.
+ * @param side_slope Side slope, horizontal per vertical, at least 0.
+ * @param head Head over the crest, at least 0, a length.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function trapezoidal_weir_discharge(width: N, side_slope: N, head: N, cd: N, g: N): N {
+  return call(() => engine().f64.trapezoidalWeirDischarge(width, side_slope, head, cd, g));
+}
+
+/**
+ * Head over a trapezoidal weir from a discharge.
+ * @customfunction TRAPEZOIDAL_WEIR_HEAD
+ * @param width Crest width, greater than 0, a length.
+ * @param side_slope Side slope, horizontal per vertical, at least 0.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Head, a length.
+ */
+export function trapezoidal_weir_head(width: N, side_slope: N, discharge: N, cd: N, g: N): N {
+  return call(() => engine().f64.trapezoidalWeirHead(width, side_slope, discharge, cd, g));
+}
+
+/**
+ * Head over a V-notch weir from a discharge.
+ * @customfunction V_NOTCH_WEIR_HEAD
+ * @param angle Notch angle, in radians.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param cd Discharge coefficient, greater than 0.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Head, a length.
+ */
+export function v_notch_weir_head(angle: N, discharge: N, cd: N, g: N): N {
+  return call(() => engine().f64.vNotchWeirHead(angle, discharge, cd, g));
 }
