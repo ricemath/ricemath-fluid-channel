@@ -150,7 +150,7 @@ function toSection(range: Grid): Section {
  * @param depth Depth, at least 0, a length.
  * @returns Flow area, an area.
  */
-export function flow_area(section: Grid, depth: number): number {
+export function flow_area(section: Grid, depth: N): N {
   return call(() => engine().f64.flowArea(toSection(section), depth));
 }
 
@@ -161,7 +161,7 @@ export function flow_area(section: Grid, depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Wetted perimeter, a length.
  */
-export function wetted_perimeter(section: Grid, depth: number): number {
+export function wetted_perimeter(section: Grid, depth: N): N {
   return call(() => engine().f64.wettedPerimeter(toSection(section), depth));
 }
 
@@ -172,7 +172,7 @@ export function wetted_perimeter(section: Grid, depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Top width, a length.
  */
-export function top_width(section: Grid, depth: number): number {
+export function top_width(section: Grid, depth: N): N {
   return call(() => engine().f64.topWidth(toSection(section), depth));
 }
 
@@ -183,7 +183,7 @@ export function top_width(section: Grid, depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Hydraulic radius, a length.
  */
-export function hydraulic_radius(section: Grid, depth: number): number {
+export function hydraulic_radius(section: Grid, depth: N): N {
   return call(() => engine().f64.hydraulicRadius(toSection(section), depth));
 }
 
@@ -194,7 +194,7 @@ export function hydraulic_radius(section: Grid, depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Depth of the centroid of the flow area below the surface, a length.
  */
-export function centroid_depth(section: Grid, depth: number): number {
+export function centroid_depth(section: Grid, depth: N): N {
   return call(() => engine().f64.centroidDepth(toSection(section), depth));
 }
 
@@ -207,7 +207,7 @@ export function centroid_depth(section: Grid, depth: number): number {
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Froude number, dimensionless.
  */
-export function froude_number(section: Grid, depth: number, discharge: number, g: number): number {
+export function froude_number(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.froudeNumber(toSection(section), depth, discharge, g));
 }
 
@@ -219,7 +219,7 @@ export function froude_number(section: Grid, depth: number, discharge: number, g
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Critical depth, a length.
  */
-export function critical_depth(section: Grid, discharge: number, g: number): number {
+export function critical_depth(section: Grid, discharge: N, g: N): N {
   return call(() => engine().f64.criticalDepth(toSection(section), discharge, g));
 }
 
@@ -232,12 +232,7 @@ export function critical_depth(section: Grid, discharge: number, g: number): num
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Specific energy, a length.
  */
-export function specific_energy(
-  section: Grid,
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function specific_energy(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.specificEnergy(toSection(section), depth, discharge, g));
 }
 
@@ -250,12 +245,7 @@ export function specific_energy(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Alternate depth, a length.
  */
-export function alternate_depth(
-  section: Grid,
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function alternate_depth(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.alternateDepth(toSection(section), depth, discharge, g));
 }
 
@@ -267,7 +257,7 @@ export function alternate_depth(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Minimum specific energy, a length.
  */
-export function minimum_specific_energy(section: Grid, discharge: number, g: number): number {
+export function minimum_specific_energy(section: Grid, discharge: N, g: N): N {
   return call(() => engine().f64.minimumSpecificEnergy(toSection(section), discharge, g));
 }
 
@@ -280,7 +270,7 @@ export function minimum_specific_energy(section: Grid, discharge: number, g: num
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Discharge, in the unit of the lengths cubed per second.
  */
-export function energy_discharge(section: Grid, depth: number, energy: number, g: number): number {
+export function energy_discharge(section: Grid, depth: N, energy: N, g: N): N {
   return call(() => engine().f64.energyDischarge(toSection(section), depth, energy, g));
 }
 
@@ -292,7 +282,7 @@ export function energy_discharge(section: Grid, depth: number, energy: number, g
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Largest discharge, in the unit of the lengths cubed per second.
  */
-export function max_discharge_at_energy(section: Grid, energy: number, g: number): number {
+export function max_discharge_at_energy(section: Grid, energy: N, g: N): N {
   return call(() => engine().f64.maxDischargeAtEnergy(toSection(section), energy, g));
 }
 
@@ -305,7 +295,7 @@ export function max_discharge_at_energy(section: Grid, energy: number, g: number
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Specific force, a length cubed.
  */
-export function specific_force(section: Grid, depth: number, discharge: number, g: number): number {
+export function specific_force(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.specificForce(toSection(section), depth, discharge, g));
 }
 
@@ -318,7 +308,7 @@ export function specific_force(section: Grid, depth: number, discharge: number, 
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Sequent depth, a length.
  */
-export function sequent_depth(section: Grid, depth: number, discharge: number, g: number): number {
+export function sequent_depth(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.sequentDepth(toSection(section), depth, discharge, g));
 }
 
@@ -331,7 +321,7 @@ export function sequent_depth(section: Grid, depth: number, discharge: number, g
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Head loss of the jump, a length.
  */
-export function jump_head_loss(section: Grid, depth: number, discharge: number, g: number): number {
+export function jump_head_loss(section: Grid, depth: N, discharge: N, g: N): N {
   return call(() => engine().f64.jumpHeadLoss(toSection(section), depth, discharge, g));
 }
 
@@ -345,13 +335,7 @@ export function jump_head_loss(section: Grid, depth: number, discharge: number, 
  * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
  * @returns Normal depth, a length.
  */
-export function normal_depth(
-  section: Grid,
-  discharge: number,
-  n: number,
-  slope: number,
-  k: number,
-): number {
+export function normal_depth(section: Grid, discharge: N, n: N, slope: N, k: N): N {
   return call(() => engine().f64.normalDepth(toSection(section), discharge, n, slope, k));
 }
 
@@ -364,12 +348,7 @@ export function normal_depth(
  * @param slope Bed slope, greater than 0, dimensionless.
  * @returns Normal depth, a length.
  */
-export function chezy_normal_depth(
-  section: Grid,
-  discharge: number,
-  c: number,
-  slope: number,
-): number {
+export function chezy_normal_depth(section: Grid, discharge: N, c: N, slope: N): N {
   return call(() => engine().f64.chezyNormalDepth(toSection(section), discharge, c, slope));
 }
 
@@ -383,12 +362,6 @@ export function chezy_normal_depth(
  * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
  * @returns Friction slope, dimensionless.
  */
-export function friction_slope(
-  section: Grid,
-  depth: number,
-  discharge: number,
-  n: number,
-  k: number,
-): number {
+export function friction_slope(section: Grid, depth: N, discharge: N, n: N, k: N): N {
   return call(() => engine().f64.frictionSlope(toSection(section), depth, discharge, n, k));
 }
