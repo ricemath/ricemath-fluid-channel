@@ -16,3 +16,4 @@ The first full gate stopped at staticcheck: its default cache is read-only outsi
 The second full gate uses a writable cache in target/gate-cache. Prerequisite tests and the lint stages passed again; cached Rust tests are running.
 The full rerun passed Rust and C checks again and reached Go static analysis with the writable cache. Awaiting the remaining language and wheel checks.
 Go static analysis reports 0 issues. Go race tests and benchmarks pass. Cross builds are running before WebAssembly and Python checks.
+Go cross builds and standalone module tests passed. WebAssembly type checks and all 5410 equal-bit fixture rows passed. npm pack then hit a read-only default cache. Rerunning with npm_config_cache and XDG_CACHE_HOME both under target/; this is an environment constraint, not a runner setup defect.
