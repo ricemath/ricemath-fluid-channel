@@ -10,3 +10,5 @@ Strict compilation passes. Numeric and exact helper tests pass, including NaN an
 The replay selection exposed retained Ada string bounds, not a fixture-key mismatch. Normalized parsed fields to index 1 and split replay routines to stay below 80 lines; the full gate is running separately.
 All eight AUnit tests passed. Extended replay coverage to both Float and Long_Float and added CRLF, empty-field and missing-header cases. The full gate has passed lint and reached Rust tests.
 Nine AUnit tests pass in 0.14 seconds for both float types. Wrote NEEDS_OWNER.json with two ways to approve libm provenance; exact transcendental ports and Rust-bit tests remain blocked by that scope decision.
+Go fixture and replay guard tests passed (0.050 seconds). Added a reversed-row guard to prove route P rejects wrong order independently of correct numeric values; waiting for the full gate to finish.
+Nine AUnit tests pass in 0.19 seconds, including the independent route P guard. Gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME in target/ to resolve this environment issue without changing gate code.
