@@ -407,15 +407,12 @@ export function direct_step_length(
   depths: Grid,
   steps: N,
 ): N {
-  const [first, last, ...extra] = depths.flat();
-  if (first === undefined || last === undefined || extra.length > 0) {
-    throw new ExcelError("#VALUE!", "depths: expected two cells");
-  }
-  if (!Number.isInteger(steps) || steps < 0 || steps > 2 ** 31) {
-    throw new ExcelError("#NUM!", "steps: must be a whole number in range");
+  const ends = depths.flat();
+  if (ends.length !== 2 || !Number.isInteger(steps) || steps < 0 || steps > 2 ** 31) {
+    throw new ExcelError("#NUM!", "depths: two cells; steps: a whole number in range");
   }
   const reach = reachOf(discharge, n, slope, k, g);
-  return call(() => engine().f64.directStepLength(toSection(section), reach, [first, last], steps));
+  return call(() => engine().f64.directStepLength(toSection(section), reach, [ends[0] ?? 0, ends[1] ?? 0], steps));
 }
 
 /**
@@ -478,11 +475,11 @@ export function standard_step_profile(
   stations: Grid,
   depths: Grid,
 ): Grid {
-  const row = reach[0];
-  if (reach.length !== 1 || row?.length !== 5) {
+  const cells = reach.flat();
+  const [discharge = 0, n = 0, slope = 0, k = 0, g = 0] = cells;
+  if (reach.length !== 1 || cells.length !== 5) {
     throw new ExcelError("#VALUE!", "reach: expected one row of 5 cells");
   }
-  const [discharge, n, slope, k, g] = row as [N, N, N, N, N];
   const r = reachOf(discharge, n, slope, k, g);
   const out = call(() =>
     engine().f64.standardStepProfile(toSection(section), r, depth, stations.flat(), depths.flat()),

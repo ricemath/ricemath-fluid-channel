@@ -16,8 +16,7 @@ const trap = [[2, 2, 1.5, 0, 1]];
 const sec = (s: number[][]): Section => {
   const [width = 0, bottom_width = 0, side_slope = 0, diameter = 0, kind = 0] = s[0] ?? [];
   return { width, bottom_width, side_slope, diameter, kind };
-};
-const nskg = [0.013, 0.001, 1, 9.81] as const;
+};const nskg = [0.013, 0.001, 1, 9.81] as const;
 const reach = (d: number) => ({ discharge: d, n: 0.013, slope: 0.001, k: 1, g: 9.81 });
 const same = (got: number, want: number, label: string): void => {
   assert.ok(Object.is(got, want), `${label}: ${String(got)} is not ${String(want)}`);
