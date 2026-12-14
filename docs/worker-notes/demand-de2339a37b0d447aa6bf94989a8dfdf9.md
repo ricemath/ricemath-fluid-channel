@@ -1,0 +1,1 @@
+Plan: improve docs/matlab.md and docs/excel-xll.md (no docs/excel.md or excel/ exists) with per-function sections generated from docs/pages/functions.md; example outputs computed by Octave via a MEX build; extend doc tests.
