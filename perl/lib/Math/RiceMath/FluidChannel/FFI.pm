@@ -3,26 +3,14 @@ use 5.020;
 use strict;
 use warnings;
 use Carp                                qw(croak);
-use File::Basename                      qw(dirname);
 use FFI::Platypus                       ();
 use FFI::Platypus::Record               ();
-use File::Spec                          ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
 END { undef $ffi }
-my $root = File::Spec->rel2abs(__FILE__);
-$root = dirname($root) for 1 .. 6;
-
 sub library_path {
-    my $ext      = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default  = File::Spec->rel2abs("$root/target/release/libricemath_fluid_channel_capi.$ext");
-    my $override = $ENV{RICEMATH_FLUID_CHANNEL_LIB};
-    my $path     = $override // $default;
-    return $path if -f $path;
-    return Math::RiceMath::FluidChannel::Error::LibraryNotFound->throw(
-              message => 'Library not found: RICEMATH_FLUID_CHANNEL_LIB='
-            . ( $override // '(unset)' )
-            . "; default=$default" );
+    require Math::RiceMath::FluidChannel;
+    return Math::RiceMath::FluidChannel::_library_path();
 }
 
 sub instance {
