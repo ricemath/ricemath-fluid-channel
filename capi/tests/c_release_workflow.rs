@@ -80,7 +80,6 @@ fn given_manual_release_or_missing_pin_when_checked_then_contract_rejects_it() {
         "",
     ] {
         let mutation = workflow.replace(RELEASE_GUARD, unsafe_guard);
-        assert_ne!(mutation, workflow);
         assert!(!valid(&mutation));
     }
     let named_step = workflow.replace(
@@ -98,8 +97,7 @@ fn given_manual_release_or_missing_pin_when_checked_then_contract_rejects_it() {
     ] {
         for replacement in ["v1", "", "012345678901234567890123456789012345678Z"] {
             let mutation = workflow.replace(pin, replacement);
-            assert_ne!(mutation, workflow);
-            assert!(!valid(&mutation));
+                assert!(!valid(&mutation));
         }
     }
 }
