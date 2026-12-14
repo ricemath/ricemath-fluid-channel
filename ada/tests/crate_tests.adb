@@ -1,4 +1,8 @@
+with Ada.Containers;
 with Ada.Text_IO;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixtures;
 with AUnit.Assertions;
 with Ricemath_Fluid_Channel;
 with Ricemath_Fluid_Channel.Types;
@@ -80,6 +84,49 @@ package body Crate_Tests is
       Assert (Profile'Pos (Profile'Last) = 11, "twelve profiles");
    end Test_Constants;
 
+   --  Given each fixture, when read, then all Go reader rows are retained.
+   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Ada.Containers.Count_Type;
+      procedure Check (Name : String) is
+         Original : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/" & Name);
+         Go_Copy : constant Fixtures.Table := Fixtures.Read ("go/testdata/fixtures/" & Name);
+      begin
+         Assert (Original.Rows.Length = Go_Copy.Rows.Length, "same Go row count");
+         Assert (Original.Rows.Length > 0, "nonempty fixture");
+         Assert (Fixtures.Col (Original, "function") = 1, "named column");
+      end Check;
+   begin
+      Check ("values.tsv");
+      Check ("values_f32.tsv");
+   end Test_Fixture_Rows;
+
+   --  Given a malformed row, when read, then the error names its source line.
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/bad.tsv";
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "one");
+      Ada.Text_IO.Close (File);
+      begin
+         declare
+            Data : constant Fixtures.Table := Fixtures.Read (Path);
+         begin
+            Assert (Data.Rows.Is_Empty, "bad row must raise an error");
+            Assert (False, "bad row accepted");
+         end;
+      exception
+         when E : Fixtures.Read_Error =>
+            Assert (Ada.Strings.Fixed.Index
+                      (Ada.Exceptions.Exception_Message (E), ":3:") > 0,
+                    "error names line 3");
+      end;
+   end Test_Bad_Row;
+
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -88,6 +135,8 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Test_Fixture_Rows'Access, "fixture row counts");
+      Register_Routine (T, Test_Bad_Row'Access, "bad row line number");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Constants'Access, "constants, both types");
