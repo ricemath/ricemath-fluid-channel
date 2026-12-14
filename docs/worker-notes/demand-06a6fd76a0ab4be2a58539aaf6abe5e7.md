@@ -11,3 +11,4 @@ Final focused run: six AUnit cases pass in 0.18 seconds. Full gate is running wi
 Budget verified at 400/400 Ada additions. Full gate passed Go and wasm checks after environment-only cache adjustments; remaining checks are still running.
 Full gate passed Rust, C, Go, wasm, and Python tests; packaging and the remaining binding checks continue. The pre-existing provenance question still blocks libm ports.
 - 2026-12-14T23:31:53Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/fixtures.adb, ada/tests/fixtures.ads, docs/worker-notes/demand-06a6fd76a0ab4be2a58539aaf6abe5e7.md.
+Gate has passed Python packaging and Perl checks and reached MATLAB/Octave validation. No source changes since the passing AUnit run.
