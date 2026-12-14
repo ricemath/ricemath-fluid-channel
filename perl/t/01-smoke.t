@@ -84,16 +84,20 @@ sub check_discovery_order {
 check_discovery_order();
 
 # Given an available library, when core public functions run, then geometry agrees with a rectangle.
+sub check_live_calls {
 SKIP: {
-    my $path = eval { Math::RiceMath::FluidChannel::FFI::library_path() };
-    if ( !$path ) {
-        diag('Native library is not installed; loader tests still ran.');
-        skip( 'native library is not installed', 3 );
+        my $path = eval { Math::RiceMath::FluidChannel::FFI::library_path() };
+        if ( !$path ) {
+            diag('Native library is not installed; loader tests still ran.');
+            skip( 'native library is not installed', 3 );
+        }
+        my $section = { kind => 0, width => 3 };
+        is( Math::RiceMath::FluidChannel::flow_area( $section, 2 ),        6, 'flow area' );
+        is( Math::RiceMath::FluidChannel::wetted_perimeter( $section, 2 ), 7, 'wetted perimeter' );
+        is( Math::RiceMath::FluidChannel::top_width( $section, 2 ),        3, 'top width' );
     }
-    my $section = { kind => 0, width => 3 };
-    is( Math::RiceMath::FluidChannel::flow_area( $section, 2 ),        6, 'flow area' );
-    is( Math::RiceMath::FluidChannel::wetted_perimeter( $section, 2 ), 7, 'wetted perimeter' );
-    is( Math::RiceMath::FluidChannel::top_width( $section, 2 ),        3, 'top width' );
+    return;
 }
+check_live_calls();
 done_testing();
 1;

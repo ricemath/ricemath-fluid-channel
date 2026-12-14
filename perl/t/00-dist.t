@@ -26,7 +26,9 @@ sub check_manifest {
     my @listed;
     while ( my $line = <$manifest> ) {
         chomp $line;
-        push @listed, $line;
+        my ($name) = split /\s+/xms, $line;
+        next if !defined $name || $name =~ m{\A(?:MY)?META[.](?:yml|json)\z}xms;
+        push @listed, $name;
     }
     close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
     my @files;

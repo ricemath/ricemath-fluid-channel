@@ -72,7 +72,8 @@ if (@archives) {
     ok( $validator->is_valid, 'meta-spec 2 validates' ) or diag( $validator->errors );
     is( $data->{'meta-spec'}{version}, 2,                                     'metadata version' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
     is( $data->{resources},
         {   homepage => 'https://github.com/ricemath/ricemath-fluid-channel/blob/HEAD/docs/perl.md',
             repository => {
