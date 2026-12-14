@@ -3,3 +3,4 @@ Read the repository rules and inspect the retained Perl documentation-test failu
 Fix the permitted documentation or test files, preserving the page acceptance criteria.
 Run the focused language checks and the declared tools/gate.sh gate.
 Reproduced the reported syntax error: the Perl example regex crosses a closing fence when a marker comment precedes expected output. Changed it to stop at fences, accept the comment, and require both quick-start programs.
+Focused Perl document test passes all 137 checks, including both quick starts and function examples. Split the fence regex into a reusable fragment to meet Perl lint; the shared page checker passes.

@@ -48,9 +48,10 @@ for my $name (@Math::RiceMath::FluidChannel::EXPORT_OK) {
 
 # Given the page examples, when each runs, then its output equals the text block after it.
 # Stop at each closing fence; the quick-start output has a marker comment.
+my $fenced_body = qr/((?:(?!^```).)*?)/xms;
 my @pairs = $document =~ m{
-    ^```perl\n((?:(?!^```).)*?)^```\n\n
-    (?:<!--[^\n]*-->\n)?```text\n((?:(?!^```).)*?)^```
+    ^```perl\n$fenced_body^```\n\n
+    (?:<!--[^\n]*-->\n)?```text\n$fenced_body^```
 }gxms;
 my $names    = join q{ }, @Math::RiceMath::FluidChannel::EXPORT_OK;
 my @snippets = ();
