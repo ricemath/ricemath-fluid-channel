@@ -2258,28 +2258,62 @@ fn main() -> Result<(), Error> {
 
 **In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
 
+**Call:** `rectangular_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Errors:** `BatchError` reports the first length mismatch, with its input name and both lengths. No output is written. Each output lane holds the value or error of the scalar call.
+
+**Example:**
+
+```rust
+let mut output = [Ok(0.0_f64); 1];
+ricemath_fluid_channel::rectangular_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut output).unwrap();
+assert!(output[0].is_ok());
+```
+
 
 ### `broad_crested_weir_discharge_batch`
 
 **In plain words:** Tells you how much water flows over each broad-crested weir in a list.
 
+**Call:** `broad_crested_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Errors:** `BatchError` reports the first length mismatch, with its input name and both lengths. No output is written. Each output lane holds the value or error of the scalar call.
+
+**Example:**
+
+```rust
+let mut output = [Ok(0.0_f64); 1];
+ricemath_fluid_channel::broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut output).unwrap();
+assert!(output[0].is_ok());
+```
+
 
 ### `batch_kernel`
 
 **In plain words:** Tells you which method the batch functions use.
 
+**Call:** `batch_kernel() -> &'static str`
+
 - **Inputs:** No inputs.
 - **Result:** The text `scalar`.
 - **It fails when:** This function does not fail.
 - **Method:** Returns the name of the current batch method.
+**Errors:** This function does not fail.
+
+**Example:**
+
+```rust
+assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");
+```
+
 
 ## Errors
 
