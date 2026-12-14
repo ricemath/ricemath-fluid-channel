@@ -413,14 +413,9 @@ export function direct_step_length(
   depths: Grid,
   steps: N,
 ): N {
-  const ends = depths.flat();
-  if (ends.length !== 2 || !Number.isInteger(steps) || steps < 0 || steps > 2 ** 31) {
-    throw new ExcelError("#NUM!", "depths: two cells; steps: a whole number in range");
-  }
+  const [first = Number.NaN, last = Number.NaN] = depths.flat();
   const reach = reachOf(discharge, n, slope, k, g);
-  return call(() =>
-    engine().f64.directStepLength(toSection(section), reach, [ends[0] ?? 0, ends[1] ?? 0], steps),
-  );
+  return call(() => engine().f64.directStepLength(toSection(section), reach, [first, last], steps));
 }
 
 /**
@@ -493,11 +488,8 @@ export function standard_step_profile(
   stations: Grid,
   depths: Grid,
 ): Grid {
-  const cells = reach.flat();
-  if (reach.length !== 1 || cells.length !== 5) {
-    throw new ExcelError("#VALUE!", "reach: expected one row of 5 cells");
-  }
-  const r = reachOf(cells[0] ?? 0, cells[1] ?? 0, cells[2] ?? 0, cells[3] ?? 0, cells[4] ?? 0);
+  const [q = Number.NaN, n = 0, slope = 0, k = 0, g = 0] = reach.flat();
+  const r = reachOf(q, n, slope, k, g);
   const out = call(() =>
     engine().f64.standardStepProfile(toSection(section), r, depth, stations.flat(), depths.flat()),
   );
