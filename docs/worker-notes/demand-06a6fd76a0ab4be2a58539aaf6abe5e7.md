@@ -6,3 +6,5 @@ Consolidated malformed-reader cases and replay rejection checks; Ada rebuild pas
 Shared fixture loading between row-count and replay checks, and merged numeric-field and float-helper tests. Gate needs writable cache paths.
 All six consolidated AUnit cases pass. Line budget is now 433; finish interface and local-helper simplification.
 Removed unused worst-error reporting and kept all acceptance/rejection comparisons. Final size check and AUnit run follow.
+Ada changes total exactly 400 added lines against the dependency head (527 before); no dependency lines deleted. Six AUnit cases pass after consolidation; gnatcheck is unavailable.
+Final focused run: six AUnit cases pass in 0.18 seconds. Full gate is running with writable Go and npm caches and a private runtime directory.
