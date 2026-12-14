@@ -8,3 +8,4 @@ Setup inventory: Rust 1.100.1 (clippy, rustfmt; thumbv7em-none-eabihf, wasm32-un
 Ubuntu packages (image versions): python3-pip, python3-venv, binutils, build-essential, clang-tidy, cppcheck, libffi-platypus-perl, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, perltidy, gcc-mingw-w64-x86-64, wine. Both tracked Cargo.lock files are fetched; the C manifest is fetched as well.
 Shell syntax and Node syntax pass. The full gate has passed Rust clippy and lint-standard checks and is building the C library.
 The gate passed C, JavaScript, Python and shell lint. Rust workspace tests are compiling; no additional source change is needed at this point.
+Rust workspace test compilation is still running after the initial lint checks; waiting for the gate result. No checks have been skipped or changed.
