@@ -34,7 +34,6 @@ validation:
     what: "Q rises with the head; the head of the discharge is the head; Q scales with cd and the width; the V-notch at 90 degrees has tan = 1; f32 agrees with f64"
     test: tests/weir.rs
 types: [f32, f64]
-
 batch_api:
   status: implemented
   module: batch
