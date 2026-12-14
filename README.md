@@ -2258,8 +2258,6 @@ fn main() -> Result<(), Error> {
 
 **In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
 
-**Call:** `rectangular_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
-
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
@@ -2269,8 +2267,6 @@ fn main() -> Result<(), Error> {
 
 **In plain words:** Tells you how much water flows over each broad-crested weir in a list.
 
-**Call:** `broad_crested_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
-
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
@@ -2279,8 +2275,6 @@ fn main() -> Result<(), Error> {
 ### `batch_kernel`
 
 **In plain words:** Tells you which method the batch functions use.
-
-**Call:** `batch_kernel() -> &'static str`
 
 - **Inputs:** No inputs.
 - **Result:** The text `scalar`.

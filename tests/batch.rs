@@ -61,14 +61,8 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
         let mut input = [T::ONE; 65];
         input[32] = T::from_f64(bad);
         let mut output = [Ok(T::ZERO); 65];
-        batch(
-            &input,
-            &[T::ONE; 65],
-            &[T::ONE; 65],
-            &[T::ONE; 65],
-            &mut output,
-        )
-        .unwrap();
+        let ones = [T::ONE; 65];
+        batch(&input, &ones, &ones, &ones, &mut output).unwrap();
         for (i, got) in output.iter().enumerate() {
             same(*got, scalar(input[i], T::ONE, T::ONE, T::ONE));
             assert_eq!(got.is_err(), i == 32);

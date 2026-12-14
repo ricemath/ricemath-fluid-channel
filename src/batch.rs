@@ -33,7 +33,7 @@ impl core::error::Error for BatchError {}
 
 /// The kernel used by the batch functions: `"scalar"`.
 /// # Usage
-/// Use this to identify the active batch implementation.
+/// Identify the active batch implementation.
 /// # Errors
 /// This function does not fail.
 /// # Examples
@@ -49,9 +49,8 @@ pub fn batch_kernel() -> &'static str {
 
 /// Sharp-crested rectangular weir discharge for each lane.
 /// # Usage
-/// Pass equally sized width, head, caller coefficient `cd`, gravity `g`, and output slices.
-/// Domains and consistent units match [`crate::rectangular_weir_discharge`].
-/// Empty slices succeed. Each lane preserves the scalar result bits or error.
+/// Use equally sized slices, with domains and units from [`crate::rectangular_weir_discharge`].
+/// Empty slices succeed. Each lane preserves scalar bits or errors.
 /// # Errors
 /// Returns [`BatchError`] before writing if any input length differs from output.
 /// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
@@ -80,9 +79,8 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
 
 /// Broad-crested weir discharge for each lane.
 /// # Usage
-/// Pass equally sized width, head, caller coefficient `cd`, gravity `g`, and output slices.
-/// Domains and consistent units match [`crate::broad_crested_weir_discharge`].
-/// Empty slices succeed. Each lane preserves the scalar result bits or error.
+/// Use equally sized slices, with domains and units from [`crate::broad_crested_weir_discharge`].
+/// Empty slices succeed. Each lane preserves scalar bits or errors.
 /// # Errors
 /// Returns [`BatchError`] before writing if any input length differs from output.
 /// Scalar input and arithmetic errors are stored in their output lanes; other lanes run.
