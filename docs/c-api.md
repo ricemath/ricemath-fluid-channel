@@ -158,7 +158,8 @@ flow_area_f32: 3.5
 standard_step_depth error: code=1026 kind=2 out_of_range position=3 field=dx
 ```
 
-The batch functions are available in the Rust library only. Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+The batch functions are available in the Rust library only.
+Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
 
 ## Functions
 

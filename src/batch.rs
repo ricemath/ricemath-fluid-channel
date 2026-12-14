@@ -4,7 +4,7 @@
 
 use core::fmt;
 
-use crate::{Error, Float};
+use crate::{Error, Float, broad_crested_weir_discharge, rectangular_weir_discharge};
 
 mod kernel;
 
@@ -70,11 +70,7 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [width, head, cd, g],
-        output,
-        crate::rectangular_weir_discharge,
-    )
+    kernel::run([width, head, cd, g], output, rectangular_weir_discharge)
 }
 
 /// Broad-crested weir discharge for each lane.
@@ -100,9 +96,5 @@ pub fn broad_crested_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [width, head, cd, g],
-        output,
-        crate::broad_crested_weir_discharge,
-    )
+    kernel::run([width, head, cd, g], output, broad_crested_weir_discharge)
 }
