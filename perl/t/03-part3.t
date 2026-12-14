@@ -7,6 +7,10 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
+
+if ( !-e "$Bin/../../.git" && !$ENV{RICEMATH_FLUID_CHANNEL_RESULTS} ) {
+    plan( skip_all => 'repository fixture results required' );
+}
 use Math::RiceMath::FluidChannel ();
 my @names = qw(manning_discharge chezy_discharge critical_slope - - friction_slope
     gvf_slope standard_step_depth direct_step_length - - - - - - - - - - - - - -

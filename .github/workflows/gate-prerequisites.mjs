@@ -117,8 +117,8 @@ for (const [label, line, status] of [
 test('only repository-file guards can skip checks', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
   const skips = gate.split('\n').filter(line => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 2);
-  for (const line of skips) assert.match(line, /SKIPPED: no (?:C|JavaScript) files/);
+  assert.equal(skips.length, 5);
+  for (const line of skips) assert.match(line, /SKIPPED: (?:no (?:C|JavaScript) files|excel\/[a-z./]+ does not exist yet)/);
 });
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
