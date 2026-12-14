@@ -404,7 +404,7 @@ fn culvert_outlet_control_headwater_block_1() -> Result<(), ricemath_fluid_chann
 
 /// The README programs run here. `println!` writes to a buffer, so a test can compare it.
 mod readme_programs {
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! {
         pub(crate) static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -421,7 +421,7 @@ mod readme_programs {
     }
 
     pub(crate) fn take() -> String {
-        OUT.with(|out| std::mem::take(&mut *out.borrow_mut()))
+        OUT.with(|out| core::mem::take(&mut *out.borrow_mut()))
     }
 
     /// The printed result that follows the `index`-th Rust block of the README.
@@ -451,15 +451,14 @@ mod readme_programs {
     }
 
     pub(crate) mod p1 {
-        use ricemath_fluid_channel::{Error, Section, normal_depth};
+        use ricemath_fluid_channel::{Section, normal_depth};
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let section = Section::Rectangular { width: 3.0_f64 };
             match normal_depth(section, 3.0, 0.03, 0.0, 1.0) {
                 Ok(depth) => println!("normal depth = {depth} m"),
                 Err(error) => println!("error: {error}"),
             }
-            Ok(())
         }
     }
 
@@ -970,132 +969,119 @@ mod readme_programs {
     }
 
     pub(crate) mod p42 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x: f32 = Float::from_f64(0.1);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p43 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::to_f64(0.5_f32);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p44 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::abs(-2.5_f64);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p45 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::min(2.0_f64, 3.0);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p46 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::max(2.0_f64, 3.0);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p47 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::sqrt(2.0_f64);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p48 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::cbrt(27.0_f64);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p49 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::powf(2.0_f64, 0.5);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p50 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::asin(0.5_f64);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p51 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::tan(0.5_f64);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p52 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::hypot(3.0_f64, 4.0);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p53 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::is_nan(f64::NAN);
             println!("{x}");
-            Ok(())
         }
     }
 
     pub(crate) mod p54 {
-        use ricemath_fluid_channel::{Error, Float};
+        use ricemath_fluid_channel::Float;
 
-        pub(crate) fn main() -> Result<(), Error> {
+        pub(crate) fn main() {
             let x = Float::is_finite(f64::INFINITY);
             println!("{x}");
-            Ok(())
         }
     }
 }
@@ -1110,12 +1096,11 @@ fn readme_example_0_runs_and_prints_its_result() -> Result<(), ricemath_fluid_ch
 }
 
 #[test]
-fn readme_example_1_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_1_runs_and_prints_its_result() {
     // Given README example 1, when it runs, then it prints the block that follows it.
-    readme_programs::p1::main()?;
+    readme_programs::p1::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(1));
-    Ok(())
 }
 
 #[test]
@@ -1479,118 +1464,105 @@ fn readme_example_41_runs_and_prints_its_result() -> Result<(), ricemath_fluid_c
 }
 
 #[test]
-fn readme_example_42_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_42_runs_and_prints_its_result() {
     // Given README example 42, when it runs, then it prints the block that follows it.
-    readme_programs::p42::main()?;
+    readme_programs::p42::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(42));
-    Ok(())
 }
 
 #[test]
-fn readme_example_43_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_43_runs_and_prints_its_result() {
     // Given README example 43, when it runs, then it prints the block that follows it.
-    readme_programs::p43::main()?;
+    readme_programs::p43::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(43));
-    Ok(())
 }
 
 #[test]
-fn readme_example_44_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_44_runs_and_prints_its_result() {
     // Given README example 44, when it runs, then it prints the block that follows it.
-    readme_programs::p44::main()?;
+    readme_programs::p44::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(44));
-    Ok(())
 }
 
 #[test]
-fn readme_example_45_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_45_runs_and_prints_its_result() {
     // Given README example 45, when it runs, then it prints the block that follows it.
-    readme_programs::p45::main()?;
+    readme_programs::p45::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(45));
-    Ok(())
 }
 
 #[test]
-fn readme_example_46_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_46_runs_and_prints_its_result() {
     // Given README example 46, when it runs, then it prints the block that follows it.
-    readme_programs::p46::main()?;
+    readme_programs::p46::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(46));
-    Ok(())
 }
 
 #[test]
-fn readme_example_47_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_47_runs_and_prints_its_result() {
     // Given README example 47, when it runs, then it prints the block that follows it.
-    readme_programs::p47::main()?;
+    readme_programs::p47::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(47));
-    Ok(())
 }
 
 #[test]
-fn readme_example_48_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_48_runs_and_prints_its_result() {
     // Given README example 48, when it runs, then it prints the block that follows it.
-    readme_programs::p48::main()?;
+    readme_programs::p48::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(48));
-    Ok(())
 }
 
 #[test]
-fn readme_example_49_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_49_runs_and_prints_its_result() {
     // Given README example 49, when it runs, then it prints the block that follows it.
-    readme_programs::p49::main()?;
+    readme_programs::p49::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(49));
-    Ok(())
 }
 
 #[test]
-fn readme_example_50_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_50_runs_and_prints_its_result() {
     // Given README example 50, when it runs, then it prints the block that follows it.
-    readme_programs::p50::main()?;
+    readme_programs::p50::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(50));
-    Ok(())
 }
 
 #[test]
-fn readme_example_51_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_51_runs_and_prints_its_result() {
     // Given README example 51, when it runs, then it prints the block that follows it.
-    readme_programs::p51::main()?;
+    readme_programs::p51::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(51));
-    Ok(())
 }
 
 #[test]
-fn readme_example_52_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_52_runs_and_prints_its_result() {
     // Given README example 52, when it runs, then it prints the block that follows it.
-    readme_programs::p52::main()?;
+    readme_programs::p52::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(52));
-    Ok(())
 }
 
 #[test]
-fn readme_example_53_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_53_runs_and_prints_its_result() {
     // Given README example 53, when it runs, then it prints the block that follows it.
-    readme_programs::p53::main()?;
+    readme_programs::p53::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(53));
-    Ok(())
 }
 
 #[test]
-fn readme_example_54_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {
+fn readme_example_54_runs_and_prints_its_result() {
     // Given README example 54, when it runs, then it prints the block that follows it.
-    readme_programs::p54::main()?;
+    readme_programs::p54::main();
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(54));
-    Ok(())
 }
