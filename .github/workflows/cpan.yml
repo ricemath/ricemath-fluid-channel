@@ -59,7 +59,7 @@ jobs:
             exit 1
           fi
           version=${archive_version#v}
-          status=$(python3 -c 'import sys, urllib.error, urllib.request; url=sys.argv[1]; req=urllib.request.Request(url, method="HEAD");
+          status=$(python3 -c 'import sys, urllib.error, urllib.request; url=sys.argv[1]; req=urllib.request.Request(url);
 try:
  print(urllib.request.urlopen(req, timeout=20).status)
 except urllib.error.HTTPError as error:
