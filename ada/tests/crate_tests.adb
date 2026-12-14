@@ -1,12 +1,12 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Fluid_Channel;
 with Ricemath_Fluid_Channel.Types;
 
 package body Crate_Tests is
 
    use AUnit.Assertions;
+   use AUnit.Test_Cases;
    use Ricemath_Fluid_Channel;
 
    package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
@@ -87,7 +87,6 @@ package body Crate_Tests is
    end Name;
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
-      use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
