@@ -12,6 +12,7 @@ use FindBin    qw($Bin);
 # Load at run time so perl -c works when this optional test dependency is absent.
 require Test2::V0;
 Test2::V0->import;
+if ( !-e "$Bin/../../.git" ) { plan( skip_all => 'repository checkout required' ); }
 
 my $dist = "$Bin/..";
 chdir $dist or croak "Cannot enter $dist: $OS_ERROR";
