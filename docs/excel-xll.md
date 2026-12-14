@@ -1,37 +1,123 @@
-# Excel XLL
+# FLUIDCHANNEL, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
-published. The add-in is never code-signed (owner decision D55). The owner builds
-and distributes it. Calculations use the f64 C library over the Rust core.
+This library helps you calculate how water moves through a ditch, a stream or a pipe.
+It finds the water depth, the water speed and the amount of water that can pass.
+It also checks water that flows over a wall or through a pipe under a road.
+Engineers and scientists can use it when they check drains and channels.
+For example, you can find how much water a roadside ditch carries when it is one metre deep.
+You give the shape, the slope and a measure of how rough the wall is.
+The library gives a result that your program can use.
 
-## Which route
+In Excel you type a formula such as `=FLUIDCHANNEL.FLOW_AREA(A1:E1, 1)` in a cell. Each function returns one number, or a cell error such as `#NUM!`. Excel uses double precision only. The add-in is in this repository only. It is in no package registry.
 
-The Office.js add-in route, where available, serves Excel on the web, Mac and
-Windows. The XLL serves Windows desktop Excel, needs no web server and avoids
-web-call overhead for large sheets. Performance has not been benchmarked here.
-Both routes use the same names, `FLUIDCHANNEL.<ID>`: load only one route at a time.
-This checkout does not contain an Office.js add-in or its user guide.
+## Install
+
+**Supported:** 64-bit Excel for Windows. The add-in file is an XLL. It is not signed.
+
+### Which one to choose
+
+- An **Office add-in** (Office.js) runs in Excel on the web, on Mac and on Windows, and needs a web server. This checkout does not contain an Office add-in or its guide.
+- An **XLL** is a file that Excel loads as an add-in. It runs in Windows desktop Excel, needs no web server and has no web-call overhead on large sheets. This is the route that this repository has. The speed has not been measured here.
+- Both routes use the same names, `FLUIDCHANNEL.<NAME>`. Load only one route at a time.
+
+### Install the XLL
+
+1. Build or obtain the XLL from a source you trust. Copy
+   `ricemath_fluidchannel.xll` to a trusted folder that you will keep in place.
+2. For a downloaded file, right-click the XLL in Windows Explorer, select
+   **Properties**, tick **Unblock** if shown, and select **Apply**, then **OK**.
+   Do this before adding the file to Excel. If Windows has not marked the file
+   as downloaded, the Unblock checkbox may be absent.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Select
+   **Excel Add-ins** in the Manage list, then **Go > Browse**. Select the XLL,
+   enable its checkbox and select **OK**.
+4. Use the `FLUIDCHANNEL.*` functions in cells. Load only one add-in route.
+
+The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
+an unsigned add-in. The owner must assess the file's origin before enabling it.
+Unblocking does not sign the file or override an organization's add-in policy;
+follow that policy if Excel still blocks loading. No certificate is needed to
+build this XLL.
+
+To get the XLL file, build it from a checkout. The commands are in [Technical notes](#technical-notes).
+
+**Import line:** none. Excel finds the `FLUIDCHANNEL.*` names after you load the add-in.
+
+## Quick start
+
+### Get a result
+
+Put the numbers `3, 0, 0, 0, 0` in cells A1:E1. This is a rectangular section 3 m wide. Lengths are in metres, `Q` is in m³/s and `g` is in m/s². Type these formulas in other cells:
+
+```text
+=FLUIDCHANNEL.FLOW_AREA(A1:E1, 1)
+=FLUIDCHANNEL.SPECIFIC_ENERGY(A1:E1, 1, 2, 9.81)
+=FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE(2, 0.5, 0.62, 9.81)
+```
+
+### Show an error
+
+A depth of -1 is not valid. The cell shows `#NUM!`.
+
+```text
+=FLUIDCHANNEL.FLOW_AREA(A1:E1, -1)
+```
+
+The test harness prints the same four calls with 12 significant digits (`%.12g`). Excel shows the digits that the cell format allows.
+
+<!-- expected output of the XLL harness example -->
+```text
+FLUIDCHANNEL.FLOW_AREA = 3
+FLUIDCHANNEL.SPECIFIC_ENERGY = 1.02265262204
+FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
+FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
+```
 
 ## Functions
 
-The table lists every registered Excel name and its arguments in order. Each
-C function takes the corresponding f64 inputs followed by `out, detail`; see
-[the C API](c-api.md). Excel returns a scalar number or an Excel error.
+Use one consistent set of units in each call. L is length and T is time. `g` is L/T². `slope` and side slopes have no unit. Angles are in radians. `n` is the Manning roughness that you give (s/m^(1/3) in SI), `k` is its unit factor (1 for SI, 1.486 for US customary units), `c` is the Chezy coefficient (L^(1/2)/T) and `cd` is the weir coefficient. There are no design-code factors or coefficient tables.
 
-Use a consistent unit system in each call. In the table, L is length and T is
-time: `depth`, `width`, `head`, `outlet_depth` and `dx` have units L;
-`Q` is discharge (L³/T); `g` is acceleration (L/T²); `slope` and side slopes
-are dimensionless; angles are radians. `n` is caller-supplied Manning roughness
-(s/m^(1/3) in SI), `k` is its unit factor (1 SI, 1.486 US customary), `c` is the
-Chezy coefficient (L^(1/2)/T), and `cd` is a dimensionless weir coefficient.
-There are no design-code factors or coefficient tables.
+The table lists every function, its arguments in order and its result unit. Each name links to its section.
 
-`section` is a numeric five-cell range in row-major order:
-`width, bottom_width, side_slope, diameter, kind`. A row or column works.
-Set unused dimensions to zero. Depth is measured above the invert; side slope
-is horizontal/vertical.
+| Excel name | Excel arguments | Result units |
+|---|---|---|
+| `FLUIDCHANNEL.FLOW_AREA` | `section, depth` | L² |
+| `FLUIDCHANNEL.WETTED_PERIMETER` | `section, depth` | L |
+| `FLUIDCHANNEL.TOP_WIDTH` | `section, depth` | L |
+| `FLUIDCHANNEL.HYDRAULIC_RADIUS` | `section, depth` | L |
+| `FLUIDCHANNEL.CENTROID_DEPTH` | `section, depth` | L |
+| `FLUIDCHANNEL.FROUDE_NUMBER` | `section, depth, Q, g` | dimensionless |
+| `FLUIDCHANNEL.CRITICAL_DEPTH` | `section, Q, g` | L |
+| `FLUIDCHANNEL.MANNING_DISCHARGE` | `section, depth, n, slope, k` | L³/T |
+| `FLUIDCHANNEL.CHEZY_DISCHARGE` | `section, depth, c, slope` | L³/T |
+| `FLUIDCHANNEL.CRITICAL_SLOPE` | `section, Q, n, k, g` | dimensionless |
+| `FLUIDCHANNEL.NORMAL_DEPTH` | `section, Q, n, slope, k` | L |
+| `FLUIDCHANNEL.CHEZY_NORMAL_DEPTH` | `section, Q, c, slope` | L |
+| `FLUIDCHANNEL.SPECIFIC_ENERGY` | `section, depth, Q, g` | L |
+| `FLUIDCHANNEL.ALTERNATE_DEPTH` | `section, depth, Q, g` | L |
+| `FLUIDCHANNEL.SPECIFIC_FORCE` | `section, depth, Q, g` | L³ |
+| `FLUIDCHANNEL.SEQUENT_DEPTH` | `section, depth, Q, g` | L |
+| `FLUIDCHANNEL.JUMP_HEAD_LOSS` | `section, depth, Q, g` | L |
+| `FLUIDCHANNEL.FRICTION_SLOPE` | `section, depth, Q, n, k` | dimensionless |
+| `FLUIDCHANNEL.GVF_SLOPE` | `section, depth, Q, n, slope, k, g` | dimensionless |
+| `FLUIDCHANNEL.DIRECT_STEP_LENGTH` | `section, Q, n, slope, k, g, depths, steps` | L |
+| `FLUIDCHANNEL.STANDARD_STEP_DEPTH` | `section, Q, n, slope, k, g, depth, dx` | L |
+| `FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE` | `width, head, cd, g` | L³/T |
+| `FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE` | `angle, head, cd, g` | L³/T |
+| `FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE` | `width, head, cd, g` | L³/T |
+| `FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD` | `width, Q, cd, g` | L |
+| `FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS` | `culvert, Q, k, g` | L |
+| `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER` | `culvert, Q, k, g, outlet_depth, slope` | L |
+
+Not in this language: abs, asin, cbrt, chezy_coefficient, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, manning_roughness, max, max_discharge_at_energy, mean_boundary_shear_stress, min, minimum_specific_energy, powf, profile_class, sqrt, standard_step_profile, tan, to_f64, trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head.
+
+These functions are in the Rust library. This add-in does not have them.
+
+### The range inputs
+
+`section` is a range of five cells with numbers, in this order: `width, bottom_width, side_slope, diameter, kind`. A row or a column works. Set the dimensions that the section does not use to zero. Depth is measured above the lowest point; side slope is horizontal/vertical.
 
 | `kind` | Section | Dimensions used |
 |---|---|---|
@@ -40,65 +126,843 @@ is horizontal/vertical.
 | 2 | Triangle | side_slope |
 | 3 | Part-full circle | diameter (L) |
 
-`culvert` is a numeric seven-cell range in row-major order:
-`diameter, span, rise, length, n, entrance_loss, barrel`.
-Dimensions and length have units L; entrance_loss is dimensionless.
-Both barrels read length, n and entrance_loss. Unused dimensions should be zero.
-These calls assume a full barrel under outlet control.
+`culvert` is a range of seven cells with numbers, in this order: `diameter, span, rise, length, n, entrance_loss, barrel`. Both barrels read length, n and entrance_loss. Set unused dimensions to zero. These calls assume a full barrel under outlet control.
 
 | `barrel` | Shape | Dimensions used |
 |---|---|---|
 | 0 | Circle | diameter |
 | 1 | Box | span, rise |
 
-For both step functions, the five reach fields are **separate scalar arguments**
-`Q, n, slope, k, g`. For direct steps, `depths` is a numeric two-cell range
-`depth_start, depth_end` (L), and `steps` is an integer from 1 through 4294967295.
-For standard steps, `dx` is positive upstream for subcritical flow and negative
-downstream for supercritical flow. Direct-step length is positive downstream.
-Circular normal depth returns the smaller root when two roots exist.
+For the step functions, the reach is **separate scalar arguments**: `Q, n, slope, k, g`. For direct steps, `depths` is a range of two cells (`depth_start, depth_end`), and `steps` is a whole number from 1 to 4294967295. For standard steps, `dx` is positive upstream for slow flow and negative downstream for fast flow. Direct-step length is positive downstream. A circular normal depth returns the smaller root when there are two.
 
-| Excel name | Excel arguments (units as above) | C function | Result units |
-|---|---|---|---|
-| `FLUIDCHANNEL.FLOW_AREA` | `section, depth` | `rm_fluidchannel_flow_area` | L² |
-| `FLUIDCHANNEL.WETTED_PERIMETER` | `section, depth` | `rm_fluidchannel_wetted_perimeter` | L |
-| `FLUIDCHANNEL.TOP_WIDTH` | `section, depth` | `rm_fluidchannel_top_width` | L |
-| `FLUIDCHANNEL.HYDRAULIC_RADIUS` | `section, depth` | `rm_fluidchannel_hydraulic_radius` | L |
-| `FLUIDCHANNEL.CENTROID_DEPTH` | `section, depth` | `rm_fluidchannel_centroid_depth` | L |
-| `FLUIDCHANNEL.FROUDE_NUMBER` | `section, depth, Q, g` | `rm_fluidchannel_froude_number` | dimensionless |
-| `FLUIDCHANNEL.CRITICAL_DEPTH` | `section, Q, g` | `rm_fluidchannel_critical_depth` | L |
-| `FLUIDCHANNEL.MANNING_DISCHARGE` | `section, depth, n, slope, k` | `rm_fluidchannel_manning_discharge` | L³/T |
-| `FLUIDCHANNEL.CHEZY_DISCHARGE` | `section, depth, c, slope` | `rm_fluidchannel_chezy_discharge` | L³/T |
-| `FLUIDCHANNEL.CRITICAL_SLOPE` | `section, Q, n, k, g` | `rm_fluidchannel_critical_slope` | dimensionless |
-| `FLUIDCHANNEL.NORMAL_DEPTH` | `section, Q, n, slope, k` | `rm_fluidchannel_normal_depth` | L |
-| `FLUIDCHANNEL.CHEZY_NORMAL_DEPTH` | `section, Q, c, slope` | `rm_fluidchannel_chezy_normal_depth` | L |
-| `FLUIDCHANNEL.SPECIFIC_ENERGY` | `section, depth, Q, g` | `rm_fluidchannel_specific_energy` | L |
-| `FLUIDCHANNEL.ALTERNATE_DEPTH` | `section, depth, Q, g` | `rm_fluidchannel_alternate_depth` | L |
-| `FLUIDCHANNEL.SPECIFIC_FORCE` | `section, depth, Q, g` | `rm_fluidchannel_specific_force` | L³ |
-| `FLUIDCHANNEL.SEQUENT_DEPTH` | `section, depth, Q, g` | `rm_fluidchannel_sequent_depth` | L |
-| `FLUIDCHANNEL.JUMP_HEAD_LOSS` | `section, depth, Q, g` | `rm_fluidchannel_jump_head_loss` | L |
-| `FLUIDCHANNEL.FRICTION_SLOPE` | `section, depth, Q, n, k` | `rm_fluidchannel_friction_slope` | dimensionless |
-| `FLUIDCHANNEL.GVF_SLOPE` | `section, depth, Q, n, slope, k, g` | `rm_fluidchannel_gvf_slope` | dimensionless |
-| `FLUIDCHANNEL.DIRECT_STEP_LENGTH` | `section, Q, n, slope, k, g, depths, steps` | `rm_fluidchannel_direct_step_length` | L |
-| `FLUIDCHANNEL.STANDARD_STEP_DEPTH` | `section, Q, n, slope, k, g, depth, dx` | `rm_fluidchannel_standard_step_depth` | L |
-| `FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE` | `width, head, cd, g` | `rm_fluidchannel_rectangular_weir_discharge` | L³/T |
-| `FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE` | `angle, head, cd, g` | `rm_fluidchannel_v_notch_weir_discharge` | L³/T |
-| `FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE` | `width, head, cd, g` | `rm_fluidchannel_broad_crested_weir_discharge` | L³/T |
-| `FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD` | `width, Q, cd, g` | `rm_fluidchannel_rectangular_weir_head` | L |
-| `FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS` | `culvert, Q, k, g` | `rm_fluidchannel_culvert_full_flow_loss` | L |
-| `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER` | `culvert, Q, k, g, outlet_depth, slope` | `rm_fluidchannel_culvert_outlet_control_headwater` | L |
+### `FLUIDCHANNEL.FLOW_AREA`
+
+**In plain words:** Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water.
+
+- **Call:** `=FLUIDCHANNEL.FLOW_AREA(section, depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0; for a circle at most the diameter |
+
+- **Result:** The area of the water, in length squared. One number in a cell, in L².
+- **Errors:** An input is not a finite number, a size is out of range, or the depth is 0, negative or above the diameter of a circle. It also fails when the result is too large for the number type. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.FLOW_AREA(A1:E1, 1)
+```
+
+```text
+3
+```
+
+- **Method:** The library uses the area formula of the shape.
+
+### `FLUIDCHANNEL.WETTED_PERIMETER`
+
+**In plain words:** Tells you how much of the channel wall the water touches, when you know the shape and the depth.
+
+- **Call:** `=FLUIDCHANNEL.WETTED_PERIMETER(section, depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0; for a circle at most the diameter |
+
+- **Result:** The length of the wet wall, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, a size is out of range, or the depth is out of range. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.WETTED_PERIMETER(A1:E1, 1)
+```
+
+```text
+5
+```
+
+- **Method:** The library uses the perimeter formula of the shape.
+
+### `FLUIDCHANNEL.TOP_WIDTH`
+
+**In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.
+
+- **Call:** `=FLUIDCHANNEL.TOP_WIDTH(section, depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0; for a circle at most the diameter |
+
+- **Result:** The width of the surface, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, a size is out of range, or the depth is out of range. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.TOP_WIDTH(A1:E1, 1)
+```
+
+```text
+3
+```
+
+- **Method:** The library uses the surface width formula of the shape.
+
+### `FLUIDCHANNEL.HYDRAULIC_RADIUS`
+
+**In plain words:** Tells you how well the channel shape carries water at a given depth. You need it for flow calculations.
+
+- **Call:** `=FLUIDCHANNEL.HYDRAULIC_RADIUS(section, depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0; for a circle at most the diameter |
+
+- **Result:** The hydraulic radius, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, a size is out of range, or the depth is out of range. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.HYDRAULIC_RADIUS(A1:E1, 1)
+```
+
+```text
+0.6
+```
+
+- **Method:** The library divides the flow area by the wetted perimeter.
+
+### `FLUIDCHANNEL.CENTROID_DEPTH`
+
+**In plain words:** Tells you how far below the water surface the centre of the water area lies. You need it to find the push of the water.
+
+- **Call:** `=FLUIDCHANNEL.CENTROID_DEPTH(section, depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0; for a circle at most the diameter |
+
+- **Result:** The depth of the centre of the water area below the surface, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, a size is out of range, or the depth is out of range. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.CENTROID_DEPTH(A1:E1, 1)
+```
+
+```text
+0.5
+```
+
+- **Method:** The library uses the centroid formula of the shape.
+
+### `FLUIDCHANNEL.FROUDE_NUMBER`
+
+**In plain words:** Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. A result below 1 means slow flow. A result above 1 means fast flow.
+
+- **Call:** `=FLUIDCHANNEL.FROUDE_NUMBER(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume each unit of time, 0 or more |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The Froude number, a number without unit. One number in a cell, in dimensionless.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.FROUDE_NUMBER(A1:E1, 1, 2, 9.81)
+```
+
+```text
+0.212850285605
+```
+
+- **Method:** The library divides the speed of the water by the speed of a small wave.
+
+### `FLUIDCHANNEL.CRITICAL_DEPTH`
+
+**In plain words:** Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge.
+
+- **Call:** `=FLUIDCHANNEL.CRITICAL_DEPTH(section, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume each unit of time, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The critical depth, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section is out of range, the discharge or `g` is 0 or negative, or the solver does not find an answer. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.CRITICAL_DEPTH(A1:E1, 2, 9.81)
+```
+
+```text
+0.356491756341
+```
+
+- **Method:** The library solves the critical flow equation, with a closed form for a rectangle and a triangle and a search for other shapes.
+
+### `FLUIDCHANNEL.MANNING_DISCHARGE`
+
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness.
+
+- **Call:** `=FLUIDCHANNEL.MANNING_DISCHARGE(section, depth, n, slope, k)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | bed slope, 0 or more |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0; 1 for SI |
+
+- **Result:** The discharge, in volume each unit of time. One number in a cell, in L³/T.
+- **Errors:** An input is not finite, the section or the depth is out of range, `n` or `k` is 0 or negative, or the slope is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.MANNING_DISCHARGE(A1:E1, 1, 0.03, 0.001, 1)
+```
+
+```text
+2.24957684728
+```
+
+- **Method:** The library uses the Manning equation.
+
+### `FLUIDCHANNEL.CHEZY_DISCHARGE`
+
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag.
+
+- **Call:** `=FLUIDCHANNEL.CHEZY_DISCHARGE(section, depth, c, slope)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `c` | number (cell or value) | m^(1/2)/s in SI | Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | bed slope, 0 or more |
+
+- **Result:** The discharge, in volume each unit of time. One number in a cell, in L³/T.
+- **Errors:** An input is not finite, the section or the depth is out of range, `c` is 0 or negative, or the slope is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.CHEZY_DISCHARGE(A1:E1, 1, 40, 0.001)
+```
+
+```text
+2.93938769134
+```
+
+- **Method:** The library uses the Chezy equation.
+
+### `FLUIDCHANNEL.CRITICAL_SLOPE`
+
+**In plain words:** Tells you the bed slope at which the water flows at the critical depth for a given discharge. Use it to compare the bed slope with the slope for critical flow.
+
+- **Call:** `=FLUIDCHANNEL.CRITICAL_SLOPE(section, Q, n, k, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The critical slope, a number without unit. One number in a cell, in dimensionless.
+- **Errors:** An input is not finite, the section is out of range, or the discharge, `n`, `k` or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.CRITICAL_SLOPE(A1:E1, 2, 0.03, 1, 9.81)
+```
+
+```text
+0.0165461658969
+```
+
+- **Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
+
+### `FLUIDCHANNEL.NORMAL_DEPTH`
+
+**In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
+
+- **Call:** `=FLUIDCHANNEL.NORMAL_DEPTH(section, Q, n, slope, k)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | no unit, above 0 |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+
+- **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge. One number in a cell, in L.
+- **Errors:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.NORMAL_DEPTH(A1:E1, 2, 0.03, 0.001, 1)
+```
+
+```text
+0.919799694021
+```
+
+- **Method:** The library solves the Manning equation for the depth with a bracketing search.
+
+### `FLUIDCHANNEL.CHEZY_NORMAL_DEPTH`
+
+**In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
+
+- **Call:** `=FLUIDCHANNEL.CHEZY_NORMAL_DEPTH(section, Q, c, slope)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `c` | number (cell or value) | m^(1/2)/s in SI | Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | no unit, above 0 |
+
+- **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge. One number in a cell, in L.
+- **Errors:** An input is not finite, the section is out of range, or the discharge, `c` or `slope` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.CHEZY_NORMAL_DEPTH(A1:E1, 2, 40, 0.001)
+```
+
+```text
+0.746514965941
+```
+
+- **Method:** The library solves the Chezy equation for the depth with a bracketing search.
+
+### `FLUIDCHANNEL.SPECIFIC_ENERGY`
+
+**In plain words:** Tells you how much energy the water has, as a height, when you know the depth and the discharge.
+
+- **Call:** `=FLUIDCHANNEL.SPECIFIC_ENERGY(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The specific energy, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.SPECIFIC_ENERGY(A1:E1, 1, 2, 9.81)
+```
+
+```text
+1.02265262204
+```
+
+- **Method:** The library adds the depth and the speed head.
+
+### `FLUIDCHANNEL.ALTERNATE_DEPTH`
+
+**In plain words:** Tells you the second depth at which the water has the same energy. Water can flow slowly and deep, or fast and shallow, with the same energy.
+
+- **Call:** `=FLUIDCHANNEL.ALTERNATE_DEPTH(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The alternate depth, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no other depth has this energy. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.ALTERNATE_DEPTH(A1:E1, 1, 2, 9.81)
+```
+
+```text
+0.162259764444
+```
+
+- **Method:** The library searches for the second depth with the same specific energy, on the other side of the critical depth.
+
+### `FLUIDCHANNEL.SPECIFIC_FORCE`
+
+**In plain words:** Tells you how hard the water pushes, at a given depth and discharge. You use it to study a hydraulic jump.
+
+- **Call:** `=FLUIDCHANNEL.SPECIFIC_FORCE(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The specific force, in length cubed. One number in a cell, in L³.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.SPECIFIC_FORCE(A1:E1, 1, 2, 9.81)
+```
+
+```text
+1.63591573225
+```
+
+- **Method:** The library adds the momentum term and the pressure term.
+
+### `FLUIDCHANNEL.SEQUENT_DEPTH`
+
+**In plain words:** Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump.
+
+- **Call:** `=FLUIDCHANNEL.SEQUENT_DEPTH(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The sequent depth, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no depth has the same specific force. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.SEQUENT_DEPTH(A1:E1, 1, 2, 9.81)
+```
+
+```text
+0.0836184439889
+```
+
+- **Method:** The library finds the other depth that has the same specific force.
+
+### `FLUIDCHANNEL.JUMP_HEAD_LOSS`
+
+**In plain words:** Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump.
+
+- **Call:** `=FLUIDCHANNEL.JUMP_HEAD_LOSS(section, depth, Q, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The energy loss, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge or `g` is 0 or negative, or there is no sequent depth. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.JUMP_HEAD_LOSS(A1:E1, 1, 2, 9.81)
+```
+
+```text
+2.30073683507
+```
+
+- **Method:** The library uses the rectangular jump loss relation or the energy difference between the shallow and deep sides.
+
+### `FLUIDCHANNEL.FRICTION_SLOPE`
+
+**In plain words:** Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge.
+
+- **Call:** `=FLUIDCHANNEL.FRICTION_SLOPE(section, depth, Q, n, k)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+
+- **Result:** The friction slope, a number without unit. One number in a cell, in dimensionless.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n` or `k` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.FRICTION_SLOPE(A1:E1, 1, 2, 0.03, 1)
+```
+
+```text
+0.000790420734331
+```
+
+- **Method:** The library uses the Manning equation to find the slope that gives this discharge.
+
+### `FLUIDCHANNEL.GVF_SLOPE`
+
+**In plain words:** Tells you how fast the depth of the water changes along the channel, at one place.
+
+- **Call:** `=FLUIDCHANNEL.GVF_SLOPE(section, depth, Q, n, slope, k, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | bed slope, any finite number |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The change of depth for each unit of length, a number without unit. One number in a cell, in dimensionless.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n`, `k` or `g` is 0 or negative. It fails when the flow is exactly critical. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.GVF_SLOPE(A1:E1, 1, 2, 0.03, 0.001, 1, 9.81)
+```
+
+```text
+0.000219524894601
+```
+
+- **Method:** The library divides the difference between the bed slope and the friction slope by one minus the square of the Froude number.
+
+### `FLUIDCHANNEL.DIRECT_STEP_LENGTH`
+
+**In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
+
+- **Call:** `=FLUIDCHANNEL.DIRECT_STEP_LENGTH(section, Q, n, slope, k, g, depths, steps)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | bed slope, any finite number |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+| `depths` | range of 2 cells (numbers) | L | The start depth and the end depth. | the start depth and the end depth, each above 0 |
+| `steps` | whole number | none | Number of equal depth steps. | number of equal depth steps, an integer from 1 to 4294967295; no unit |
+
+- **Result:** The distance along the channel, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or a depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, `steps` is 0, or the average friction slope equals the bed slope in a step. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+A3:B3 = 1.2, 1
+=FLUIDCHANNEL.DIRECT_STEP_LENGTH(A1:E1, 2, 0.03, 0.001, 1, 9.81, A3:B3, 10)
+```
+
+```text
+-533.502708134
+```
+
+- **Method:** The library adds up the length of each equal depth step with the direct step method.
+
+### `FLUIDCHANNEL.STANDARD_STEP_DEPTH`
+
+**In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
+
+- **Call:** `=FLUIDCHANNEL.STANDARD_STEP_DEPTH(section, Q, n, slope, k, g, depth, dx)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | range of 5 cells (numbers) | none | The shape of the channel. | Order: width, bottom_width, side_slope, diameter, kind. kind is 0, 1, 2 or 3. as for `flow_area` |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `n` | number (cell or value) | s/m^(1/3) in SI | Manning roughness. | Manning roughness, above 0 |
+| `slope` | number (cell or value) | none | Bed slope. | bed slope, any finite number |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+| `depth` | number (cell or value) | L | Water depth above the lowest point of the section. | known depth, above 0 |
+| `dx` | number (cell or value) | L | Distance to the next section; positive upstream, negative downstream. | distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow |
+
+- **Result:** The depth at the new place, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A1:E1 = 3, 0, 0, 0, 0
+=FLUIDCHANNEL.STANDARD_STEP_DEPTH(A1:E1, 2, 0.03, 0.001, 1, 9.81, 1, 10)
+```
+
+```text
+0.997829678282
+```
+
+- **Method:** The library solves the energy balance between the two places with a bracketing search.
+
+### `FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE`
+
+**In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
+
+- **Call:** `=FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE(width, head, cd, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | number (cell or value) | L | Width of the weir. | length, above 0 |
+| `head` | number (cell or value) | L | Height of the water above the weir top. | length, 0 or more |
+| `cd` | number (cell or value) | none | Weir coefficient. | weir coefficient, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The discharge, in volume each unit of time. One number in a cell, in L³/T.
+- **Errors:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+=FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE(2, 0.5, 0.62, 9.81)
+```
+
+```text
+1.2945980071
+```
+
+- **Method:** The library uses the weir equation with the head to the power 3/2.
+
+### `FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE`
+
+**In plain words:** Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head.
+
+- **Call:** `=FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE(angle, head, cd, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | number (cell or value) | radian | Full angle of the V notch. | the full angle of the notch, in radians, above 0 and below pi |
+| `head` | number (cell or value) | L | Height of the water above the weir top. | length, 0 or more |
+| `cd` | number (cell or value) | none | Weir coefficient. | weir coefficient, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The discharge, in volume each unit of time. One number in a cell, in L³/T.
+- **Errors:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `head` is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+=FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE(1.5708, 0.5, 0.62, 9.81)
+```
+
+```text
+0.258920552488
+```
+
+- **Method:** The library uses the V-notch equation with the head to the power 5/2.
+
+### `FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE`
+
+**In plain words:** Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head.
+
+- **Call:** `=FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE(width, head, cd, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | number (cell or value) | L | Width of the weir. | length, above 0 |
+| `head` | number (cell or value) | L | Height of the water above the weir top. | length, 0 or more |
+| `cd` | number (cell or value) | none | Weir coefficient. | weir coefficient, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The discharge, in volume each unit of time. One number in a cell, in L³/T.
+- **Errors:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+=FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE(2, 0.5, 0.62, 9.81)
+```
+
+```text
+0.747436507894
+```
+
+- **Method:** The library uses the equation for critical flow over the weir crest.
+
+### `FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD`
+
+**In plain words:** Tells you how high the water rises over a rectangular weir, when you know the discharge and the width.
+
+- **Call:** `=FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD(width, Q, cd, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | number (cell or value) | L | Width of the weir. | length, above 0 |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `cd` | number (cell or value) | none | Weir coefficient. | weir coefficient, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The head, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `discharge` is negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+=FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD(2, 1.2, 0.62, 9.81)
+```
+
+```text
+0.47533618795
+```
+
+- **Method:** The library turns the rectangular weir equation around.
+
+### `FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS`
+
+**In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
+
+- **Call:** `=FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS(culvert, Q, k, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | range of 7 cells (numbers) | none | The culvert. | Order: diameter, span, rise, length, n, entrance_loss, barrel. barrel is 0 or 1. |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The head loss, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the culvert has a bad size, the discharge is negative, or `k` or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A2:G2 = 1, 0, 0, 20, 0.012, 0.5, 0
+=FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS(A2:G2, 1.5, 1, 9.81)
+```
+
+```text
+0.345568110296
+```
+
+- **Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
+
+### `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER`
+
+**In plain words:** Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge.
+
+- **Call:** `=FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER(culvert, Q, k, g, outlet_depth, slope)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | range of 7 cells (numbers) | none | The culvert. | Order: diameter, span, rise, length, n, entrance_loss, barrel. barrel is 0 or 1. |
+| `Q` | number (cell or value) | L³/T | Volume of water that passes in one unit of time. | volume per time, 0 or more |
+| `k` | number (cell or value) | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
+| `g` | number (cell or value) | L/T² | Gravity. | gravity, above 0 |
+| `outlet_depth` | number (cell or value) | L | Water depth at the culvert outlet. | water depth above the outlet floor, length, 0 or more |
+| `slope` | number (cell or value) | none | Bed slope. | barrel slope, any finite number |
+
+- **Result:** The headwater level, in length units. One number in a cell, in L.
+- **Errors:** An input is not finite, the culvert has a bad size, the discharge or the outlet depth is negative, or `k` or `g` is 0 or negative. The cell shows `#NUM!` for an invalid input or when no finite result exists. It shows `#VALUE!` for an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers. Correct the argument that is wrong (see [Errors](#errors)).
+- **Example:**
+
+```text
+A2:G2 = 1, 0, 0, 20, 0.012, 0.5, 0
+=FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER(A2:G2, 1.5, 1, 9.81, 0.6, 0.001)
+```
+
+```text
+0.925568110296
+```
+
+- **Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
 
 ## Errors
 
-`#NUM!` means invalid numeric input or no finite hydraulic result (`invalid_input`
-or `no_value` in the C API). Examples include negative depth, an invalid enum,
-a malformed or nonnumeric section range, a noninteger step count and an
-unattainable circular discharge. `#VALUE!` represents other C errors, including
-out-of-range requests and nonconvergence, or failure to coerce an Excel range.
-Excel can reject scalar arguments before the UDF runs. The XLL returns only the
-Excel error; use the C API when you need field names and detailed reasons.
+- `#NUM!` means an invalid number or no finite hydraulic result (`invalid_input` or `no_value` in the C library). Examples: a negative depth, an unknown `kind`, a section range that is not valid, a step count that is not a whole number, a discharge that a circle cannot carry.
+- `#VALUE!` means any other C error: an out-of-range request, a search that does not converge, or a range that Excel cannot read as numbers.
+- Excel can reject a scalar argument before the function runs.
+- The add-in returns only the Excel error. It gives no field name or reason. Use the C library when you need them.
 
-## Build
+## Number types
+
+- Every number argument is a number in a cell or a typed value. Text, empty cells and booleans in a range are not numbers and give an error.
+- The add-in uses double precision (`f64`) only. It has no single-precision form.
+- `steps` must be a whole number from 1 to 4294967295. `kind` and `barrel` must be whole numbers.
+- The result is one number.
+
+## Accuracy
+
+The add-in calls the C library, which calls the Rust core. The project tests replayed every test row of the 27 functions through the add-in and compared the results and the error codes with the results of the Rust core. The tests did not run in desktop Excel. They ran the add-in file under Wine. The results are the same as the Rust results on the test inputs. Single-precision rows are not run, because the add-in uses `f64`. The page examples print 12 significant digits. Excel shows the digits that the cell format allows.
+
+## Release notes
+
+### 0.1.1 (2026-12-08)
+
+- The Excel XLL add-in is in this repository. It is in no package registry. Build it from a checkout.
+
+### 0.1.0 (2026-12-08)
+
+- The first release of the Rust core, which the add-in calls.
+
+The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
+
+## Help
+
+To report a fault or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
+
+
+## Technical notes
+
+### Status
+
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed (owner decision D55). The owner builds and distributes it. Calculations use the f64 C library over the Rust core. Each C function takes the f64 inputs followed by `out, detail`; see [the C API](https://github.com/ricemath/ricemath-fluid-channel/blob/main/c-api.md).
+
+### Build
 
 Run from the repository root with mingw-w64, the Rust
 `x86_64-pc-windows-gnu` target and wine installed. The full gate also requires
@@ -124,30 +988,11 @@ native link dependencies, then links `excel-xll/src/xll.c` with the static
 library using `x86_64-w64-mingw32-gcc -static-libgcc -shared`.
 There is no signing step or certificate placeholder in the build.
 
-## Install and unblock (owner steps)
+### The declarations
 
-1. Build or obtain the XLL from a source you trust. Copy
-   `ricemath_fluidchannel.xll` to a trusted folder that you will keep in place.
-2. For a downloaded file, right-click the XLL in Windows Explorer, select
-   **Properties**, tick **Unblock** if shown, and select **Apply**, then **OK**.
-   Do this before adding the file to Excel. If Windows has not marked the file
-   as downloaded, the Unblock checkbox may be absent.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Select
-   **Excel Add-ins** in the Manage list, then **Go > Browse**. Select the XLL,
-   enable its checkbox and select **OK**.
-4. Use the `FLUIDCHANNEL.*` functions in cells. Load only one add-in route.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. The owner must assess the file's origin before enabling it.
-Unblocking does not sign the file or override an organization's add-in policy;
-follow that policy if Excel still blocks loading. No certificate is needed to
-build this XLL.
-
-## The declarations
-
-[excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) contains our own small
+[excel-xll/src/xll_abi.h](https://github.com/ricemath/ricemath-fluid-channel/blob/main/excel-xll/src/xll_abi.h) contains our own small
 Excel C API declarations, written from interoperability facts in the public
-reference recorded in [PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file
+reference recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.md). No Microsoft SDK file
 is in the tree or fetched by the build, and no SDK text or code was copied.
 The declarations are repository code under **MIT OR Apache-2.0**; this does
 not relicense Microsoft's reference documentation.
@@ -157,7 +1002,7 @@ the type field at byte offset 24. The harness supplies the Excel callback and
 checks registration names, types, help text and released Excel allocations.
 These layout and harness checks do not replace a test in desktop Excel.
 
-## Lint and tests
+### Lint and tests
 
 The gate uses GCC C11 with `-O2 -Wall -Wextra -Wpedantic -Werror`, plus:
 
@@ -190,31 +1035,14 @@ The replay checks every fixture row for the 27 registered f64 functions,
 including errors, against the generated results and C calls. Other API functions
 are unregistered and reported as skipped; f32 rows are skipped because this XLL
 uses f64. The harness checks invalid structured inputs and integer step bounds.
-[excel-xll/tests/docs.c](../excel-xll/tests/docs.c) also requires each registered
+[excel-xll/tests/docs.c](https://github.com/ricemath/ricemath-fluid-channel/blob/main/excel-xll/tests/docs.c) also requires each registered
 Excel id exactly once in the function table and compares the following example
 block line by line, printing the first differing line on failure. A missing
 file, marker, text fence or incomplete example fails the document check.
 
-## Example
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Put the numeric values `3, 0, 0, 0, 0` in cells A1:E1 for a rectangular
-section 3 m wide. These three calls use geometry, energy and weir modules;
-all lengths are metres, Q is m³/s and g is m/s². The final call has invalid depth.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
 
-```text
-=FLUIDCHANNEL.FLOW_AREA(A1:E1, 1)
-=FLUIDCHANNEL.SPECIFIC_ENERGY(A1:E1, 1, 2, 9.81)
-=FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE(2, 0.5, 0.62, 9.81)
-=FLUIDCHANNEL.FLOW_AREA(A1:E1, -1)
-```
-
-The harness prints the same calls through the exported UDFs with 12 significant
-digits (`%.12g`); Excel's displayed precision depends on the cell format.
-
-<!-- expected output of the XLL harness example -->
-```text
-FLUIDCHANNEL.FLOW_AREA = 3
-FLUIDCHANNEL.SPECIFIC_ENERGY = 1.02265262204
-FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
-FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
-```
+<!-- user-page -->
