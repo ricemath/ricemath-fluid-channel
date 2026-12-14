@@ -258,12 +258,21 @@ package body Crate_Tests is
          exception
             when R.Replay_Error => null;
          end;
+         Bad := False;
+         Selected.Rows.Reverse_Elements;
+         begin
+            Report := R.Run (Selected, "flow_area", Area'Access);
+            Assert (False, "reversed monotonic rows accepted");
+         exception
+            when R.Replay_Error => null;
+         end;
          begin
             Report := R.Run (Selected, "absent", Area'Access);
             Assert (False, "missing function accepted");
          exception
             when R.Replay_Error => null;
-         end;      end Check;
+         end;
+      end Check;
       procedure Check_Float is new Check (Float);
       procedure Check_Long is new Check (Long_Float);
    begin
