@@ -330,6 +330,8 @@ test('gate-setup installs prerequisite tools and fetches locked crates', () => {
     'go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
     'cargo fetch --locked',
     'cargo fetch --locked --manifest-path capi/Cargo.toml',
+    'python3 -m pip install --user --break-system-packages maturin==1.9.4 PyYAML==6.0.2',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
   ];
   for (const needle of needles) assert.ok(text.includes(needle), needle);
 });
@@ -404,5 +406,46 @@ test('release workflow: tag trigger, trusted publishing in one job, pinned actio
   assert.match(check, /cargo publish --dry-run --locked/);
   for (const line of text.split('\n').filter(line => /^\s*(?:-\s*)?uses:/.test(line))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
+  }
+});
+
+// Tools that the runner image ubuntu-24.04 has already.
+const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'nm', 'perl', 'prove',
+  'python3', 'rustup'];
+const setupText = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const installedBySetup = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt',
+  goimports: 'golang.org/x/tools/cmd/goimports', 'golangci-lint': 'golangci-lint',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+  mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
+  perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
+};
+const gateNeeds = [...tools, 'maturin'];
+
+for (const tool of gateNeeds) {
+  test(`setup provides tool ${tool}`, () => {
+    if (imageTools.includes(tool)) return;
+    const needle = installedBySetup[tool];
+    assert.ok(needle, `tool ${tool} has no entry in the setup list`);
+    assert.ok(setupText.includes(needle), `gate-setup.sh does not install ${tool}`);
+  });
+}
+
+test('every tool of the gate loop is known to this test', () => {
+  const loop = gate.match(/for tool in ([^;]*); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
+  for (const tool of loop) assert.ok(tools.includes(tool), `tool ${tool} missing in tools`);
+  assert.ok(gate.includes('command -v maturin'), 'gate must check maturin');
+});
+
+test('setup fetches every Cargo.lock of the repository', () => {
+  const listed = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '*/Cargo.lock'], {
+    cwd: repoRoot, encoding: 'utf8' });
+  assert.equal(listed.status, 0, listed.stderr);
+  for (const lock of listed.stdout.split('\n').filter(Boolean)) {
+    const dir = lock.slice(0, -'Cargo.lock'.length);
+    const want = dir === '' ? 'cargo fetch --locked\n' : `cargo fetch --locked --manifest-path ${dir}Cargo.toml`;
+    assert.ok(setupText.includes(want), `gate-setup.sh does not fetch ${lock}`);
   }
 });

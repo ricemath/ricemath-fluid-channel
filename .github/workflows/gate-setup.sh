@@ -13,6 +13,7 @@ sudo npm install --global typescript@5.9.3
 
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0
 python3 -m pip install --user --break-system-packages miss_hit==0.9.44
+python3 -m pip install --user --break-system-packages maturin==1.9.4 PyYAML==6.0.2
 
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0
@@ -21,3 +22,4 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml

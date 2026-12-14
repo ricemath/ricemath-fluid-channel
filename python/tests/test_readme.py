@@ -19,7 +19,7 @@ def _examples() -> list[tuple[str, str]]:
 
 
 def test_readme_examples_print_the_documented_output() -> None:
-    """Given each python block with an output block, when run, then stdout equals the output block."""
+    """Given each python block with an output block, when run, then stdout equals it."""
     examples = _examples()
     assert len(examples) >= 40
     for code, expected in examples:
