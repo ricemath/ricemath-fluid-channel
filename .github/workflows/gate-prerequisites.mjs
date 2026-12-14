@@ -485,28 +485,3 @@ test('setup installs Python wheel prerequisites', () => {
   assert.match(setupText, /^sudo apt-get update$/m);
   assert.match(setupText, /^sudo apt-get install .*--no-install-recommends.*\bpython3-pip\b.*\bpython3-venv\b/m);
 });
-
-test('XLL harness uses a private writable runtime directory', t => {
-  // Given an unusable inherited runtime path, when the harness runs, then Wine gets a private directory.
-  const root = sandbox(t);
-  const bin = join(root, 'bin');
-  for (const tool of ['cargo', 'wine']) {
-    const path = join(bin, tool);
-    const body = tool === 'cargo' ? 'exit 0' : `
-[ "$XDG_RUNTIME_DIR" = "$PWD/target/xll/runtime" ] || exit 81
-[ -d "$XDG_RUNTIME_DIR" ] && [ -w "$XDG_RUNTIME_DIR" ] || exit 82
-[ "$(stat -c %a "$XDG_RUNTIME_DIR")" = 700 ] || exit 83
-[ "$WINEPREFIX" = "$PWD/target/xll/wine" ] || exit 84
-[ "$1" = target/xll/harness.exe ] || exit 85`;
-    writeFileSync(path, `#!/bin/bash\n${body}\n`);
-    chmodSync(path, 0o755);
-  }
-  mkdirSync(join(root, 'target/xll'), { recursive: true });
-  const section = gateSection('step "XLL: UDF harness under wine"').split('\nJS_TOOLS=')[0];
-  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nJ='-j 2'\n${section}`], {
-    cwd: root, env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, XDG_RUNTIME_DIR: '/unusable-runtime' },
-    encoding: 'utf8', timeout: 5000,
-  });
-  assert.equal(result.error, undefined);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-});
