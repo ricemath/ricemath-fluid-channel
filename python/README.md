@@ -89,6 +89,7 @@ The examples print results with four decimals.
 The Manning unit factor `k` is 1 for SI and 1.486 for US customary units.
 The V-notch angle is the full angle in radians.
 Click a name to go to its section.
+Not in this language: from_f64, to_f64, abs, min, max, sqrt, cbrt, powf, asin, tan, hypot, is_nan, is_finite.
 
 - Section geometry: [`flow_area`](#flow_area), [`wetted_perimeter`](#wetted_perimeter), [`top_width`](#top_width), [`hydraulic_radius`](#hydraulic_radius), [`centroid_depth`](#centroid_depth)
 - Critical flow: [`froude_number`](#froude_number), [`critical_depth`](#critical_depth), [`critical_slope`](#critical_slope)
@@ -104,7 +105,8 @@ Click a name to go to its section.
 
 ### `flow_area`
 
-- **In plain words:** Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water.
+**In plain words:** Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water.
+
 - **Call:** `flow_area(section: Section, depth: float) -> float`. The function `flow_area_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -149,7 +151,8 @@ Output:
 
 ### `wetted_perimeter`
 
-- **In plain words:** Tells you how much of the channel wall the water touches, when you know the shape and the depth.
+**In plain words:** Tells you how much of the channel wall the water touches, when you know the shape and the depth.
+
 - **Call:** `wetted_perimeter(section: Section, depth: float) -> float`. The function `wetted_perimeter_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -184,7 +187,8 @@ Output:
 
 ### `top_width`
 
-- **In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.
+**In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.
+
 - **Call:** `top_width(section: Section, depth: float) -> float`. The function `top_width_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -219,7 +223,8 @@ Output:
 
 ### `hydraulic_radius`
 
-- **In plain words:** Tells you how well the channel shape carries water at a given depth. You need it for flow calculations.
+**In plain words:** Tells you how well the channel shape carries water at a given depth. You need it for flow calculations.
+
 - **Call:** `hydraulic_radius(section: Section, depth: float) -> float`. The function `hydraulic_radius_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -254,7 +259,8 @@ Output:
 
 ### `centroid_depth`
 
-- **In plain words:** Tells you how far below the water surface the centre of the water area lies. You need it to find the push of the water.
+**In plain words:** Tells you how far below the water surface the centre of the water area lies. You need it to find the push of the water.
+
 - **Call:** `centroid_depth(section: Section, depth: float) -> float`. The function `centroid_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -289,7 +295,8 @@ Output:
 
 ### `froude_number`
 
-- **In plain words:** Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. A result below 1 means slow flow. A result above 1 means fast flow.
+**In plain words:** Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. A result below 1 means slow flow. A result above 1 means fast flow.
+
 - **Call:** `froude_number(section: Section, depth: float, discharge: float, g: float) -> float`. The function `froude_number_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -326,7 +333,8 @@ Output:
 
 ### `critical_depth`
 
-- **In plain words:** Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge.
+**In plain words:** Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge.
+
 - **Call:** `critical_depth(section: Section, discharge: float, g: float) -> float`. The function `critical_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -362,7 +370,8 @@ Output:
 
 ### `manning_discharge`
 
-- **In plain words:** Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness.
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness.
+
 - **Call:** `manning_discharge(section: Section, depth: float, n: float, slope: float, k: float) -> float`. The function `manning_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -400,7 +409,8 @@ Output:
 
 ### `chezy_discharge`
 
-- **In plain words:** Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag.
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag.
+
 - **Call:** `chezy_discharge(section: Section, depth: float, c: float, slope: float) -> float`. The function `chezy_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -437,7 +447,8 @@ Output:
 
 ### `critical_slope`
 
-- **In plain words:** Tells you the bed slope at which the water flows at the critical depth for a given discharge. Use it to compare the bed slope with the slope for critical flow.
+**In plain words:** Tells you the bed slope at which the water flows at the critical depth for a given discharge. Use it to compare the bed slope with the slope for critical flow.
+
 - **Call:** `critical_slope(section: Section, discharge: float, n: float, k: float, g: float) -> float`. The function `critical_slope_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -475,7 +486,8 @@ Output:
 
 ### `manning_roughness`
 
-- **In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+**In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+
 - **Call:** `manning_roughness(section: Section, depth: float, discharge: float, slope: float, k: float) -> float`. The function `manning_roughness_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -513,7 +525,8 @@ Output:
 
 ### `chezy_coefficient`
 
-- **In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
+**In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
+
 - **Call:** `chezy_coefficient(section: Section, depth: float, discharge: float, slope: float) -> float`. The function `chezy_coefficient_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -550,7 +563,8 @@ Output:
 
 ### `mean_boundary_shear_stress`
 
-- **In plain words:** Tells you the average drag force of the water on the channel wall, for each unit of wall area. You need it to check if the wall will wear away.
+**In plain words:** Tells you the average drag force of the water on the channel wall, for each unit of wall area. You need it to check if the wall will wear away.
+
 - **Call:** `mean_boundary_shear_stress(section: Section, depth: float, slope: float, density: float, g: float) -> float`. The function `mean_boundary_shear_stress_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -588,7 +602,8 @@ Output:
 
 ### `normal_depth`
 
-- **In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
+**In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
+
 - **Call:** `normal_depth(section: Section, discharge: float, n: float, slope: float, k: float) -> float`. The function `normal_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -626,7 +641,8 @@ Output:
 
 ### `chezy_normal_depth`
 
-- **In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
+**In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
+
 - **Call:** `chezy_normal_depth(section: Section, discharge: float, c: float, slope: float) -> float`. The function `chezy_normal_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -663,7 +679,8 @@ Output:
 
 ### `specific_energy`
 
-- **In plain words:** Tells you how much energy the water has, as a height, when you know the depth and the discharge.
+**In plain words:** Tells you how much energy the water has, as a height, when you know the depth and the discharge.
+
 - **Call:** `specific_energy(section: Section, depth: float, discharge: float, g: float) -> float`. The function `specific_energy_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -700,7 +717,8 @@ Output:
 
 ### `alternate_depth`
 
-- **In plain words:** Tells you the second depth at which the water has the same energy. Water can flow slowly and deep, or fast and shallow, with the same energy.
+**In plain words:** Tells you the second depth at which the water has the same energy. Water can flow slowly and deep, or fast and shallow, with the same energy.
+
 - **Call:** `alternate_depth(section: Section, depth: float, discharge: float, g: float) -> float`. The function `alternate_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -737,7 +755,8 @@ Output:
 
 ### `minimum_specific_energy`
 
-- **In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+**In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+
 - **Call:** `minimum_specific_energy(section: Section, discharge: float, g: float) -> float`. The function `minimum_specific_energy_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -773,7 +792,8 @@ Output:
 
 ### `energy_discharge`
 
-- **In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
+**In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
+
 - **Call:** `energy_discharge(section: Section, depth: float, energy: float, g: float) -> float`. The function `energy_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -810,7 +830,8 @@ Output:
 
 ### `max_discharge_at_energy`
 
-- **In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
+**In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
+
 - **Call:** `max_discharge_at_energy(section: Section, energy: float, g: float) -> float`. The function `max_discharge_at_energy_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -846,7 +867,8 @@ Output:
 
 ### `specific_force`
 
-- **In plain words:** Tells you how hard the water pushes, at a given depth and discharge. You use it to study a hydraulic jump.
+**In plain words:** Tells you how hard the water pushes, at a given depth and discharge. You use it to study a hydraulic jump.
+
 - **Call:** `specific_force(section: Section, depth: float, discharge: float, g: float) -> float`. The function `specific_force_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -883,7 +905,8 @@ Output:
 
 ### `sequent_depth`
 
-- **In plain words:** Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump.
+**In plain words:** Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump.
+
 - **Call:** `sequent_depth(section: Section, depth: float, discharge: float, g: float) -> float`. The function `sequent_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -920,7 +943,8 @@ Output:
 
 ### `jump_head_loss`
 
-- **In plain words:** Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump.
+**In plain words:** Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump.
+
 - **Call:** `jump_head_loss(section: Section, depth: float, discharge: float, g: float) -> float`. The function `jump_head_loss_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -957,7 +981,8 @@ Output:
 
 ### `friction_slope`
 
-- **In plain words:** Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge.
+**In plain words:** Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge.
+
 - **Call:** `friction_slope(section: Section, depth: float, discharge: float, n: float, k: float) -> float`. The function `friction_slope_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -995,7 +1020,8 @@ Output:
 
 ### `gvf_slope`
 
-- **In plain words:** Tells you how fast the depth of the water changes along the channel, at one place.
+**In plain words:** Tells you how fast the depth of the water changes along the channel, at one place.
+
 - **Call:** `gvf_slope(section: Section, depth: float, discharge: float, n: float, slope: float, k: float, g: float) -> float`. The function `gvf_slope_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1035,7 +1061,8 @@ Output:
 
 ### `direct_step_length`
 
-- **In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
+**In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
+
 - **Call:** `direct_step_length(section: Section, discharge: float, n: float, slope: float, k: float, g: float, depths: tuple[float, float], steps: int) -> float`. The function `direct_step_length_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1076,7 +1103,8 @@ Output:
 
 ### `profile_class`
 
-- **In plain words:** Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. The type shows if the water rises or falls along the channel.
+**In plain words:** Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. The type shows if the water rises or falls along the channel.
+
 - **Call:** `profile_class(section: Section, depth: float, discharge: float, n: float, slope: float, k: float, g: float) -> float`. The function `profile_class_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1116,7 +1144,8 @@ Output:
 
 ### `standard_step_depth`
 
-- **In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
+**In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
+
 - **Call:** `standard_step_depth(section: Section, discharge: float, n: float, slope: float, k: float, g: float, depth: float, dx: float) -> float`. The function `standard_step_depth_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1157,7 +1186,8 @@ Output:
 
 ### `standard_step_profile`
 
-- **In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+**In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+
 - **Call:** `standard_step_profile(section: Section, reach: Reach, depth: float, stations: Sequence[float], depths: MutableSequence[float]) -> None`. The function `standard_step_profile_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1206,7 +1236,8 @@ Output:
 
 ### `rectangular_weir_discharge`
 
-- **In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
+**In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
+
 - **Call:** `rectangular_weir_discharge(width: float, head: float, cd: float, g: float) -> float`. The function `rectangular_weir_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1241,7 +1272,8 @@ Output:
 
 ### `v_notch_weir_discharge`
 
-- **In plain words:** Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head.
+**In plain words:** Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head.
+
 - **Call:** `v_notch_weir_discharge(angle: float, head: float, cd: float, g: float) -> float`. The function `v_notch_weir_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1277,7 +1309,8 @@ Output:
 
 ### `broad_crested_weir_discharge`
 
-- **In plain words:** Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head.
+**In plain words:** Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head.
+
 - **Call:** `broad_crested_weir_discharge(width: float, head: float, cd: float, g: float) -> float`. The function `broad_crested_weir_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1312,7 +1345,8 @@ Output:
 
 ### `trapezoidal_weir_discharge`
 
-- **In plain words:** Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head.
+**In plain words:** Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head.
+
 - **Call:** `trapezoidal_weir_discharge(width: float, side_slope: float, head: float, cd: float, g: float) -> float`. The function `trapezoidal_weir_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1348,7 +1382,8 @@ Output:
 
 ### `rectangular_weir_head`
 
-- **In plain words:** Tells you how high the water rises over a rectangular weir, when you know the discharge and the width.
+**In plain words:** Tells you how high the water rises over a rectangular weir, when you know the discharge and the width.
+
 - **Call:** `rectangular_weir_head(width: float, discharge: float, cd: float, g: float) -> float`. The function `rectangular_weir_head_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1383,7 +1418,8 @@ Output:
 
 ### `v_notch_weir_head`
 
-- **In plain words:** Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle.
+**In plain words:** Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle.
+
 - **Call:** `v_notch_weir_head(angle: float, discharge: float, cd: float, g: float) -> float`. The function `v_notch_weir_head_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1419,7 +1455,8 @@ Output:
 
 ### `trapezoidal_weir_head`
 
-- **In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
+**In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
+
 - **Call:** `trapezoidal_weir_head(width: float, side_slope: float, discharge: float, cd: float, g: float) -> float`. The function `trapezoidal_weir_head_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1455,7 +1492,8 @@ Output:
 
 ### `culvert_full_flow_loss`
 
-- **In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
+**In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
+
 - **Call:** `culvert_full_flow_loss(culvert: Culvert, discharge: float, k: float, g: float) -> float`. The function `culvert_full_flow_loss_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1503,7 +1541,8 @@ Output:
 
 ### `culvert_outlet_control_headwater`
 
-- **In plain words:** Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge.
+**In plain words:** Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge.
+
 - **Call:** `culvert_outlet_control_headwater(culvert: Culvert, discharge: float, k: float, g: float, outlet_depth: float, slope: float) -> float`. The function `culvert_outlet_control_headwater_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1541,7 +1580,8 @@ Output:
 
 ### `culvert_full_flow_discharge`
 
-- **In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
+**In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
+
 - **Call:** `culvert_full_flow_discharge(culvert: Culvert, loss: float, k: float, g: float) -> float`. The function `culvert_full_flow_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
@@ -1577,7 +1617,8 @@ Output:
 
 ### `culvert_outlet_control_discharge`
 
-- **In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
+**In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
+
 - **Call:** `culvert_outlet_control_discharge(culvert: Culvert, headwater: float, k: float, g: float, outlet_depth: float, slope: float) -> float`. The function `culvert_outlet_control_discharge_f32` takes the same arguments and uses binary32 numbers.
 - **Inputs:**
 
