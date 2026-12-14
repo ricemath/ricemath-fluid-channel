@@ -3,3 +3,7 @@ I will preserve the planned scope and all gate checks.
 I will fix the remaining cause, test prerequisites, and run the full gate.
 I will record results and any limits here before handoff.
 Reproduced Ruff failure in README examples; the 98 existing prerequisite tests pass. Formatted examples and made pip/venv installation explicit without recommended apt packages.
+All 128 prerequisite tests now pass, including removal checks for installed tools and modules. Python lint and formatting pass. The full gate is running with its existing checks unchanged.
+Setup inventory: Rust 1.100.1 (clippy, rustfmt; thumbv7em-none-eabihf, wasm32-unknown-unknown, x86_64-pc-windows-gnu), Node 22, Go 1.26.11; TypeScript 5.9.3; Ruff 0.17.6; pytest 9.2.0; miss_hit 0.9.44; maturin 1.9.4; PyYAML 6.0.2; gofumpt 0.8.0; goimports 0.31.0; staticcheck 0.8.2; golangci-lint 2.15.0.
+Ubuntu packages (image versions): python3-pip, python3-venv, binutils, build-essential, clang-tidy, cppcheck, libffi-platypus-perl, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, perltidy, gcc-mingw-w64-x86-64, wine. Both tracked Cargo.lock files are fetched; the C manifest is fetched as well.
+Shell syntax and Node syntax pass. The full gate has passed Rust clippy and lint-standard checks and is building the C library.
