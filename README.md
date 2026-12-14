@@ -68,6 +68,8 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+discharge = 2.249576847278282 m^3/s
+normal depth = 1 m
 ```
 
 This program gives an error. The slope is 0, so the water does not flow and there is no normal depth. The error names the input that is wrong.
@@ -86,6 +88,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+error: invalid input slope: must be greater than 0
 ```
 
 A copy of each example in this page runs as a test in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-fluid-channel/blob/main/tests/doc_examples.rs).
@@ -197,6 +200,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+4.56
 ```
 
 **Method:** The library uses the area formula of the shape.
@@ -249,6 +253,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+6.326661530556787
 ```
 
 **Method:** The library uses the perimeter formula of the shape.
@@ -294,6 +299,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+5.6
 ```
 
 **Method:** The library uses the surface width formula of the shape.
@@ -339,6 +345,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.7207592784877004
 ```
 
 **Method:** The library divides the flow area by the wetted perimeter.
@@ -384,6 +391,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.5052631578947369
 ```
 
 **Method:** The library uses the centroid formula of the shape.
@@ -434,6 +442,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.31932995678105874
 ```
 
 **Method:** The library divides the speed of the water by the speed of a small wave.
@@ -478,6 +487,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.467189537239305
 ```
 
 **Method:** The library solves the critical flow equation, with a closed form for a rectangle and a triangle and a search for other shapes.
@@ -529,6 +539,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+2.249576847278282
 ```
 
 **Method:** The library uses the Manning equation.
@@ -578,6 +589,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+2.9393876913398134
 ```
 
 **Method:** The library uses the Chezy equation.
@@ -630,6 +642,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.01632821629593126
 ```
 
 **Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
@@ -681,6 +694,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.029994357963710423
 ```
 
 **Method:** The library turns the Manning equation around to give `n`.
@@ -730,6 +744,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+40.82482904638631
 ```
 
 **Method:** The library turns the Chezy equation around to give the coefficient.
@@ -782,6 +797,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+5.88399
 ```
 
 **Method:** The library multiplies density, gravity, hydraulic radius and slope.
@@ -834,6 +850,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.2313696354049701
 ```
 
 **Method:** The library solves the Manning equation for the depth with a bracketing search.
@@ -884,6 +901,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.0158362582870248
 ```
 
 **Method:** The library solves the Chezy equation for the depth with a bracketing search.
@@ -934,6 +952,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.0509858106488965
 ```
 
 **Method:** The library adds the depth and the speed head.
@@ -984,6 +1003,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.4371877200279902
 ```
 
 **Method:** The library searches for the second depth with the same specific energy, on the other side of the critical depth.
@@ -1032,6 +1052,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.7007843058589573
 ```
 
 **Method:** The library finds the critical depth and gives the energy there.
@@ -1082,6 +1103,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+9.394671362000908
 ```
 
 **Method:** The library finds the speed from the energy left after the depth, and multiplies it by the flow area.
@@ -1130,6 +1152,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+9.394671362000908
 ```
 
 **Method:** The library finds the depth where the discharge is largest and gives the discharge there.
@@ -1180,6 +1203,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.1547162129779283
 ```
 
 **Method:** The library adds the momentum term and the pressure term.
@@ -1231,6 +1255,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.6880398610161406
 ```
 
 **Method:** The library finds the other depth that has the same specific force.
@@ -1282,6 +1307,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.07076755247108009
 ```
 
 **Method:** The library uses the rectangular jump loss relation or the energy difference between the shallow and deep sides.
@@ -1333,6 +1359,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.0017784466522450318
 ```
 
 **Method:** The library uses the Manning equation to find the slope that gives this discharge.
@@ -1389,6 +1416,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+-0.0008668397020704514
 ```
 
 **Method:** The library divides the difference between the bed slope and the friction slope by one minus the square of the Froude number.
@@ -1448,6 +1476,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+-273.9722229651774
 ```
 
 **Method:** The library adds up the length of each equal depth step with the direct step method.
@@ -1505,6 +1534,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+M2
 ```
 
 **Method:** The library compares the depth with the normal depth and the critical depth.
@@ -1567,6 +1597,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.038184187271502
 ```
 
 **Method:** The library solves the energy balance between the two places with a bracketing search.
@@ -1627,6 +1658,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+[1.038184187271502, 1.0678390273472622, 1.0916156038783746]
 ```
 
 **Method:** The library calls `standard_step_depth` for each station, one after the other.
@@ -1679,6 +1711,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.6015720413716048
 ```
 
 **Method:** The library uses the weir equation with the head to the power 3/2.
@@ -1724,6 +1757,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.0428106753301349
 ```
 
 **Method:** The library uses the V-notch equation with the head to the power 5/2.
@@ -1773,6 +1807,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.7330985450406654
 ```
 
 **Method:** The library uses the equation for critical flow over the weir crest.
@@ -1824,6 +1859,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.6196192026127529
 ```
 
 **Method:** The library adds the flow of the rectangle and of the two side triangles.
@@ -1868,6 +1904,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.1886587685618594
 ```
 
 **Method:** The library turns the rectangular weir equation around.
@@ -1913,6 +1950,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.26601564477565764
 ```
 
 **Method:** The library turns the V-notch equation around.
@@ -1964,6 +2002,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.186350792169021
 ```
 
 **Method:** The library searches for the head that gives the discharge, starting from the rectangular head.
@@ -2019,6 +2058,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.17893736643745797
 ```
 
 **Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
@@ -2090,6 +2130,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.47893736643745793
 ```
 
 **Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
@@ -2145,6 +2186,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+2.507412234638618
 ```
 
 **Method:** The library turns the full flow loss equation around.
@@ -2204,6 +2246,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+4.623439714002169
 ```
 
 **Method:** The library finds the available head and turns the loss equation around.
@@ -2275,6 +2318,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.1
 ```
 
 **Method:** The library uses a Rust number conversion.
@@ -2314,6 +2358,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.5
 ```
 
 **Method:** The library widens the number to `f64`.
@@ -2353,6 +2398,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+2.5
 ```
 
 **Method:** The library clears the sign bit.
@@ -2392,6 +2438,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+2
 ```
 
 **Method:** The library compares the two numbers.
@@ -2431,6 +2478,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+3
 ```
 
 **Method:** The library compares the two numbers.
@@ -2470,6 +2518,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.4142135623730951
 ```
 
 **Method:** The library calls the square root function in `libm`.
@@ -2509,6 +2558,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+3
 ```
 
 **Method:** The library calls the cube root function in `libm`.
@@ -2549,6 +2599,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+1.4142135623730951
 ```
 
 **Method:** The library calls the power function in `libm`.
@@ -2588,6 +2639,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.5235987755982989
 ```
 
 **Method:** The library calls the inverse sine function in `libm`.
@@ -2627,6 +2679,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+0.5463024898437905
 ```
 
 **Method:** The library calls the tangent function in `libm`.
@@ -2666,6 +2719,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+5
 ```
 
 **Method:** The library calls the hypotenuse function in `libm` without first squaring both inputs.
@@ -2705,6 +2759,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+true
 ```
 
 **Method:** The library checks the number type for NaN.
@@ -2744,6 +2799,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+false
 ```
 
 **Method:** The library checks whether the value is finite.

@@ -500,7 +500,8 @@ mod readme_programs {
     /// The printed result that follows the `index`-th Rust block of the README.
     pub(crate) fn expected(index: usize) -> String {
         let readme = include_str!("../README.md");
-        let block = readme.split("```rust\\n").nth(index + 1).expect("README block");
+        let mut programs = readme.split("```rust\\n").skip(1).filter(|b| b.contains("fn main()"));
+        let block = programs.nth(index).expect("README block");
         let after = block.split_once("```text\\n").expect("output block").1;
         after.split("```").next().unwrap_or_default().to_string()
     }
