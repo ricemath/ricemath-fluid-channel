@@ -77,39 +77,6 @@ func readLocal(t *testing.T, name string) string {
 	return string(data)
 }
 
-// firstExample returns the code lines and the output lines of the first marked part of example_test.go.
-func firstExample(t *testing.T) (code, output []string) {
-	t.Helper()
-	src := readLocal(t, "example_test.go")
-	for _, ex := range regexp.MustCompile(`(?s)\nfunc (\w+)\(\) \{.*?\n\}\n`).FindAllString(src, -1) {
-		_, rest, found := strings.Cut(ex, "// docs:start\n")
-		if !found {
-			continue
-		}
-		body, after, _ := strings.Cut(rest, "// docs:end\n")
-		for _, l := range strings.Split(strings.TrimRight(body, "\n\t"), "\n") {
-			code = append(code, strings.TrimPrefix(l, "\t"))
-		}
-		_, outs, _ := strings.Cut(after, "// Output:\n")
-		for _, l := range strings.Split(strings.TrimRight(outs, "\n}"), "\n") {
-			output = append(output, strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "//")))
-		}
-		return code, output
-	}
-	t.Fatal("no marked example")
-	return nil, nil
-}
-
-// fenced returns the lines of the first block with the given fence in text.
-func fenced(text, fence string) []string {
-	_, rest, found := strings.Cut(text, "```"+fence+"\n")
-	if !found {
-		return nil
-	}
-	block, _, _ := strings.Cut(rest, "```")
-	return strings.Split(strings.TrimRight(block, "\n"), "\n")
-}
-
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readLocal(t, "README.md")
 	require(t, strings.HasPrefix(readme, "# fluidchannel, for Go\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-channel.svg)](https://pkg.go.dev/ricemath.com/fluid-channel)\n"), "title or badge")
