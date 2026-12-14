@@ -123,9 +123,6 @@ package body Fixtures is
          Mono : constant String := Field (Data, Row, "mono");
          Key : Unbounded_String := To_Unbounded_String (Field (Data, Row, "variant"));
       begin
-         if Unit > 0.0 then
-            Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-         end if;
          Check (abs (Y - O) <= Bound);
          if X.Present then
             Result.X_Rows := Result.X_Rows + 1;

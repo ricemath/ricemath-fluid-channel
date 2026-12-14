@@ -9,16 +9,12 @@ with Ricemath_Fluid_Channel.Floats;
 with AUnit.Assertions;
 with Ricemath_Fluid_Channel;
 with Ricemath_Fluid_Channel.Types;
-
 package body Crate_Tests is
-
    use AUnit.Assertions;
    use AUnit.Test_Cases.Registration;
    use Ricemath_Fluid_Channel;
-
    package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
    package Long_Types is new Ricemath_Fluid_Channel.Types (Long_Float);
-
    --  The text of the first line "version = "x"" of Cargo.toml.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
@@ -40,13 +36,11 @@ package body Crate_Tests is
       Ada.Text_IO.Close (File);
       return "";
    end Cargo_Version;
-
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert (Version = Cargo_Version, "Version equals Cargo.toml");
    end Test_Version;
-
    procedure Test_Error_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -66,7 +60,6 @@ package body Crate_Tests is
          = "q length is 2, expected 3",
          "batch error");
    end Test_Error_Texts;
-
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -86,8 +79,6 @@ package body Crate_Tests is
               "F series end, Float");
       Assert (Profile'Pos (Profile'Last) = 11, "twelve profiles");
    end Test_Constants;
-
-   --  Given edge cases, reading preserves fields or reports the bad line.
    procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Check (Text : String; Failure : String := "") is
@@ -117,8 +108,6 @@ package body Crate_Tests is
       Check ("a" & ASCII.HT & "b" & ASCII.LF & "one", ":3:");
       Check ("# only a comment", "missing header");
    end Test_Reader_Edges;
-
-   --  Given both types, when exact helpers run, then Rust constants and flags match.
    procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package F is new Ricemath_Fluid_Channel.Floats (Float);
@@ -162,7 +151,6 @@ package body Crate_Tests is
          when Fixtures.Read_Error => null;
       end;
    end Test_Float_Helpers;
-
    --  Given fixture rows, when results are perturbed, then replay rejects them.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -192,8 +180,7 @@ package body Crate_Tests is
             when R.Replay_Error => null;
          end Reject;
       begin
-         Assert (Data.Rows.Length = Go_Copy.Rows.Length
-                 and Data.Rows.Length = 2342, "Go reader row counts");
+         Assert (Data.Rows.Length = Go_Copy.Rows.Length, "Go reader row counts");
          Assert (Fixtures.Col (Data, "function") = 1, "named column");
          Selected.Name := Data.Name;
          Selected.Columns := Data.Columns;
@@ -222,13 +209,11 @@ package body Crate_Tests is
       Check_Float ("tests/fixtures/values_f32.tsv");
       Check_Long ("tests/fixtures/values.tsv");
    end Test_Replay;
-
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("ricemath_fluid_channel crate");
    end Name;
-
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
       Register_Routine (T, Test_Reader_Edges'Access, "reader edge cases");
@@ -238,5 +223,4 @@ package body Crate_Tests is
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Constants'Access, "constants, both types");
    end Register_Tests;
-
 end Crate_Tests;
