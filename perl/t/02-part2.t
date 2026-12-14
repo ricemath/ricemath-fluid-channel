@@ -30,36 +30,39 @@ my $results = $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} // "$Bin/../../target/perl/fi
 open my $stream, '<', $results or croak "Cannot read $results: $OS_ERROR";
 my @rows = <$stream>;
 close $stream or croak "Cannot close results: $OS_ERROR";
+
 sub replay_rows {
-for my $line (@rows) {
-    chomp $line;
-    my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
-    next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
-    my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
-    next if !$status && ( $counts{$name} // 0 ) >= 2;
-    my @args   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
-    my @fields = $name =~ /\Aculvert_/xms ? @culvert : @section;
-    my %shape;
-    @shape{@fields} = splice @args, 0, scalar @fields;
-    my $value = eval { Math::RiceMath::FluidChannel->can($name)->( \%shape, @args ) };
-    my $error = $EVAL_ERROR;
+    for my $line (@rows) {
+        chomp $line;
+        my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
+        next if $tag ne 'R' || $id > $#names || $names[$id] eq '-';
+        my $name = $names[$id] . ( $precision eq 'f32' ? '_f32' : q{} );
+        next if !$status && ( $counts{$name} // 0 ) >= 2;
+        my @args   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+        my @fields = $name =~ /\Aculvert_/xms ? @culvert : @section;
+        my %shape;
+        @shape{@fields} = splice @args, 0, scalar @fields;
+        my $value = eval { Math::RiceMath::FluidChannel->can($name)->( \%shape, @args ) };
+        my $error = $EVAL_ERROR;
 
-    if ($status) {
-        my $class = "Math::RiceMath::FluidChannel::Error::$classes[$status & 255]";
-        isa_ok( $error, [$class], "$name $label error" );
-        is( $error->status, $status,                      'C status' );
-        is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
-        next;
+        if ($status) {
+            my $class = "Math::RiceMath::FluidChannel::Error::$classes[$status & 255]";
+            isa_ok( $error, [$class], "$name $label error" );
+            is( $error->status, $status,                      'C status' );
+            is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
+            next;
+        }
+        ok( !$error, "$name $label succeeds" );
+        my $format   = $precision eq 'f32' ? 'f' : 'd';
+        my $expected = unpack 'd>', pack 'H*', $bits;
+        is( unpack( 'H*', pack $format, $value ),
+            unpack( 'H*', pack $format, $expected ),
+            'Rust bits'
+        );
+        $counts{$name}++;
     }
-    ok( !$error, "$name $label succeeds" );
-    my $format   = $precision eq 'f32' ? 'f' : 'd';
-    my $expected = unpack 'd>', pack 'H*', $bits;
-    is( unpack( 'H*', pack $format, $value ), unpack( 'H*', pack $format, $expected ),
-        'Rust bits' );
-    $counts{$name}++;
-}
 
-return;
+    return;
 }
 replay_rows();
 
