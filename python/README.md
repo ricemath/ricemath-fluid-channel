@@ -30,7 +30,7 @@ Import the package in your program with this line:
 import pyrmathfluidchannel as channel
 ```
 
-For more data, read the [install guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-wheels.md) and the [Python document](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python.md).
+For more data, read the [install guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-wheels.md), the [Python notes](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-notes.md) and the [Python document](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python.md).
 
 ## Quick start
 
