@@ -2,16 +2,18 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp         qw(croak);
-use Cwd          qw(getcwd);
-use English      qw(-no_match_vars);
-use File::Copy   qw(copy);
-use File::Find   qw(find);
-use File::Path   qw(make_path);
-use File::Spec   ();
-use File::Temp   qw(tempdir);
-use FindBin      qw($Bin);
-use Archive::Tar ();
+use Carp                  qw(croak);
+use Cwd                   qw(getcwd);
+use English               qw(-no_match_vars);
+use File::Copy            qw(copy);
+use File::Find            qw(find);
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            qw(tempdir);
+use FindBin               qw($Bin);
+use Archive::Tar          ();
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
 require Test2::V0;
 Test2::V0->import;
 if ( !-e "$Bin/../../.git" ) { plan( skip_all => 'repository checkout required' ); }
@@ -60,8 +62,29 @@ is( \@archives,
     'strict-version distribution tarball'
 );
 if (@archives) {
-    my $archive = Archive::Tar->new( $archives[0], 1 );
-    my @files   = $archive->list_files;
+    my $archive     = Archive::Tar->new( $archives[0], 1 );
+    my @files       = $archive->list_files;
+    my ($meta_file) = grep {m{/META[.]json\z}xms} @files;
+    ok( defined $meta_file, 'META.json ships in tarball' );
+    my $meta      = CPAN::Meta->load_json_string( $archive->get_content($meta_file) );
+    my $data      = $meta->as_struct;
+    my $validator = CPAN::Meta::Validator->new($data);
+    ok( $validator->is_valid, 'meta-spec 2 validates' ) or diag( $validator->errors );
+    is( $data->{'meta-spec'}{version}, 2,                                     'metadata version' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    is( $data->{resources},
+        {   homepage => 'https://github.com/ricemath/ricemath-fluid-channel/blob/HEAD/docs/perl.md',
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/ricemath/ricemath-fluid-channel.git',
+                web  => 'https://github.com/ricemath/ricemath-fluid-channel',
+            },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-fluid-channel/issues' },
+        },
+        'CPAN resources'
+    );
+
     for my $file (qw(examples/example.pl t/20-docs.t t/21-dist.t lib/Math/RiceMath/FluidChannel.pm))
     {
         ok( scalar( grep {m{/\Q$file\E\z}xms} @files ), "$file is in the tarball" );

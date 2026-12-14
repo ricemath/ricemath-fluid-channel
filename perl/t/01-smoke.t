@@ -2,6 +2,9 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
+use English qw(-no_match_vars);
+use File::Path qw(make_path);
 use File::Spec                   ();
 use File::Temp                   qw(tempdir);
 use version                      ();
@@ -47,8 +50,8 @@ sub check_discovery_order {
         close $file or croak $OS_ERROR;
         push @paths, $path;
     }
-    my $alien = mock 'Alien::RiceMath' => (add => [dist_dir => sub { return $dirs[0] }]);
-    my $check = mock 'FFI::CheckLib' => (add => [find_lib => sub { return $paths[2] }]);
+    my $alien = mock('Alien::RiceMath', add => [dist_dir => sub { return $dirs[0] }]);
+    my $check = mock('FFI::CheckLib', add => [find_lib => sub { return $paths[2] }]);
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'} = __FILE__;
     local @INC = (File::Spec->catdir($temp, 'share'), @INC);
