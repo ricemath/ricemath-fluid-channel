@@ -366,7 +366,13 @@ export function friction_slope(section: Grid, depth: N, discharge: N, n: N, k: N
   return call(() => engine().f64.frictionSlope(toSection(section), depth, discharge, n, k));
 }
 
-const reachOf = (discharge: N, n: N, slope: N, k: N, g: N): Reach => ({ discharge, n, slope, k, g });
+const reachOf = (discharge: N, n: N, slope: N, k: N, g: N): Reach => ({
+  discharge,
+  n,
+  slope,
+  k,
+  g,
+});
 
 /**
  * Slope of the water surface of gradually varied flow.
@@ -412,7 +418,9 @@ export function direct_step_length(
     throw new ExcelError("#NUM!", "depths: two cells; steps: a whole number in range");
   }
   const reach = reachOf(discharge, n, slope, k, g);
-  return call(() => engine().f64.directStepLength(toSection(section), reach, [ends[0] ?? 0, ends[1] ?? 0], steps));
+  return call(() =>
+    engine().f64.directStepLength(toSection(section), reach, [ends[0] ?? 0, ends[1] ?? 0], steps),
+  );
 }
 
 /**
@@ -427,8 +435,18 @@ export function direct_step_length(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Profile class number, dimensionless.
  */
-export function profile_class(section: Grid, depth: N, discharge: N, n: N, slope: N, k: N, g: N): N {
-  return call(() => engine().f64.profileClass(toSection(section), depth, discharge, n, slope, k, g));
+export function profile_class(
+  section: Grid,
+  depth: N,
+  discharge: N,
+  n: N,
+  slope: N,
+  k: N,
+  g: N,
+): N {
+  return call(() =>
+    engine().f64.profileClass(toSection(section), depth, discharge, n, slope, k, g),
+  );
 }
 
 /**
@@ -566,7 +584,9 @@ export function chezy_coefficient(section: Grid, depth: N, discharge: N, slope: 
  * @returns Shear stress, density times length times gravity.
  */
 export function mean_boundary_shear_stress(section: Grid, depth: N, slope: N, density: N, g: N): N {
-  return call(() => engine().f64.meanBoundaryShearStress(toSection(section), depth, slope, density, g));
+  return call(() =>
+    engine().f64.meanBoundaryShearStress(toSection(section), depth, slope, density, g),
+  );
 }
 
 /**

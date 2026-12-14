@@ -29,20 +29,13 @@ function customArgs(name: string, flat: number[]): Arg[] {
     return [section, ...rest.slice(0, 5), [rest.slice(5, 7)], rest[7] ?? 0];
   }
   if (name === "standard_step_profile") {
-    const count = rest[6] ?? 0;
-    return [
-      section,
-      [rest.slice(0, 5)],
-      rest[5] ?? 0,
-      [rest.slice(7, 7 + count)],
-      [rest.slice(7 + count)],
-    ];
+    const at = 7 + (rest[6] ?? 0);
+    return [section, [rest.slice(0, 5)], rest[5] ?? 0, [rest.slice(7, at)], [rest.slice(at)]];
   }
   return [section, ...rest];
 }
 
-const snake = (member: string): string =>
-  member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
+const snake = (member: string): string => member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
 const table = functions as unknown as Record<string, Custom>;
 
 await test("every R line of a bound function gives the same bits or the mapped error", async (): Promise<void> => {
@@ -99,7 +92,11 @@ await test("every member of the f64 side has a custom function", async (): Promi
   const wrapper = await load(readFileSync(wasmPath));
   for (const member of Object.keys(wrapper.f64)) {
     if (member !== "call") {
-      assert.equal(typeof table[snake(member)], "function", `no custom function for member ${member}`);
+      assert.equal(
+        typeof table[snake(member)],
+        "function",
+        `no custom function for member ${member}`,
+      );
     }
   }
 });

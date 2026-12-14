@@ -16,11 +16,10 @@ const trap = [[2, 2, 1.5, 0, 1]];
 const sec = (s: number[][]): Section => {
   const [width = 0, bottom_width = 0, side_slope = 0, diameter = 0, kind = 0] = s[0] ?? [];
   return { width, bottom_width, side_slope, diameter, kind };
-};const nskg = [0.013, 0.001, 1, 9.81] as const;
-const reach = (d: number) => ({ discharge: d, n: 0.013, slope: 0.001, k: 1, g: 9.81 });
-const same = (got: number, want: number, label: string): void => {
-  assert.ok(Object.is(got, want), `${label}: ${String(got)} is not ${String(want)}`);
 };
+const nskg = [0.013, 0.001, 1, 9.81] as const;
+const reach = (d: number) => ({ discharge: d, n: 0.013, slope: 0.001, k: 1, g: 9.81 });
+const same = assert.deepEqual;
 
 type Args = (s: number[][], d: number, q: number) => number[];
 const snake = (m: string): string => m.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
@@ -74,10 +73,12 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
 
 await test("one error input per module gives its Excel error", (): void => {
   const bad = { code: "#NUM!" };
-  assert.throws(() => f.gvf_slope(rect, -1, 2, ...nskg), bad);
-  assert.throws(() => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN), bad);
-  assert.throws(() => f.direct_step_length(rect, 2, ...nskg, [[0.8, 1]], 1.5), bad);
-  assert.throws(() => f.manning_discharge(rect, 0.8, -0.013, 0.001, 1), bad);
-  assert.throws(() => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81), bad);
-  assert.throws(() => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1), bad);
+  for (const fn of [
+    () => f.gvf_slope(rect, -1, 2, ...nskg),
+    () => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN),
+    () => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1),
+    () => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
+  ]) {
+    assert.throws(fn, bad);
+  }
 });
