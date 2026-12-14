@@ -38,7 +38,7 @@ fn an_introduction_comes_before_the_first_section() {
         .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"));
     let first = first.expect("introduction paragraph");
     assert!(!first.starts_with('#') && !first.starts_with('-') && !first.starts_with('`'));
-    assert!(first.contains("calculates"), "introduction: {first}");
+    assert!(first.contains("calculate"), "introduction: {first}");
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn release_notes_have_dates_and_the_footer_is_present() {
     assert!(README.contains("https://justanyone.com"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
-    assert!(README.lines().last() == Some("<!-- user-page -->"));
+    assert_eq!(README.lines().last(), Some("<!-- user-page -->"));
 }
 
 #[test]

@@ -31,3 +31,48 @@ Numerical Recipes, or of another hydraulics library, while writing this reposito
 downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Citation table
+
+Each spec names its sources. The Read column says whether the source text was read: `direct`, `via` or `none`. Where it says `none`, no source text was read.
+
+| Spec | Source | Locator | Read |
+|---|---|---|---|
+| critical | The definition of the Froude number and of critical flow as the open-channel hydraulics textbooks give it; no source text was read | missing | none |
+| critical | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| critical | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| culvert | The energy equation of a full culvert barrel (entrance, friction and exit losses) as the hydraulics textbooks give it; no source text was read. The FHWA manual HDS-5 (named by the plan row) was not read | missing | none |
+| culvert | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| culvert | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| culvert_inverse | Textbook full-barrel energy and Manning relations; no source text read | missing | none |
+| energy | The specific energy of open-channel flow as the hydraulics textbooks give it; no source text was read | missing | none |
+| energy | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| energy | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| energy_curve | The specific energy and the discharge diagram of open-channel flow as the hydraulics textbooks give them; no source text was read | missing | none |
+| energy_curve | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| gvf | The gradually varied flow equation and the direct step method as the open-channel hydraulics textbooks give them; no source text was read | missing | none |
+| gvf | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| gvf | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| jump | The momentum function and the hydraulic jump (Belanger) as the hydraulics textbooks give them; no source text was read | missing | none |
+| jump | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| jump | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| normal | Manning's and Chezy's equations of uniform flow as the open-channel hydraulics textbooks give them; no source text was read | missing | none |
+| normal | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| normal | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| profile_class | Textbook gradually varied flow profile classification; no source text was read | missing | none |
+| section | The geometry of the rectangle, trapezoid, triangle and circular segment as the hydraulics and geometry textbooks give it; no source text was read in the seed session | missing | none |
+| section | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| section | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| step | The energy equation of the standard step method as the open-channel hydraulics textbooks give it; no source text was read | missing | none |
+| step | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| step | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| step_profile | The standard step method of water surface profiles as the open-channel hydraulics textbooks give it; no source text was read | missing | none |
+| step_profile | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| uniform | Manning's and Chezy's equations of uniform flow as the open-channel hydraulics textbooks give them; no source text was read | missing | none |
+| uniform | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| uniform | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| uniform_inverse | Textbook Manning and Chezy relations and uniform-flow force balance; no source text read | missing | none |
+| weir | The weir equations from the energy equation and critical flow as the hydraulics textbooks give them; no source text was read | missing | none |
+| weir | Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session) | missing | none |
+| weir | numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1 | missing | none |
+| weir_heads | Strip integral of the energy relation; no source text read | missing | none |
