@@ -12,3 +12,4 @@ All eight AUnit tests passed. Extended replay coverage to both Float and Long_Fl
 Nine AUnit tests pass in 0.14 seconds for both float types. Wrote NEEDS_OWNER.json with two ways to approve libm provenance; exact transcendental ports and Rust-bit tests remain blocked by that scope decision.
 Go fixture and replay guard tests passed (0.050 seconds). Added a reversed-row guard to prove route P rejects wrong order independently of correct numeric values; waiting for the full gate to finish.
 Nine AUnit tests pass in 0.19 seconds, including the independent route P guard. Gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME in target/ to resolve this environment issue without changing gate code.
+Final code checks are clean. The rerun uses a writable cache and has passed fixture integrity and Rust lint checks; no fixtures, generators, Rust sources, Go sources or gate files changed.
