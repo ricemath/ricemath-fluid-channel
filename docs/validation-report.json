@@ -52,5 +52,9 @@
   {"name":"culvert_full_flow_loss","type":"f64","rows":48,"error_rows":24,"x_rows":24,"worst":1.338e0},
   {"name":"culvert_full_flow_loss","type":"f32","rows":48,"error_rows":24,"x_rows":24,"worst":9.282e-1},
   {"name":"culvert_outlet_control_headwater","type":"f64","rows":78,"error_rows":30,"x_rows":48,"worst":6.690e-1},
-  {"name":"culvert_outlet_control_headwater","type":"f32","rows":78,"error_rows":30,"x_rows":48,"worst":4.704e-1}
+  {"name":"culvert_outlet_control_headwater","type":"f32","rows":78,"error_rows":30,"x_rows":48,"worst":4.704e-1},
+  {"name":"rectangular_weir_discharge_batch","type":"f64","rows":25,"error_rows":15,"x_rows":10,"worst":7.284e-1},
+  {"name":"rectangular_weir_discharge_batch","type":"f32","rows":25,"error_rows":15,"x_rows":10,"worst":8.136e-1},
+  {"name":"broad_crested_weir_discharge_batch","type":"f64","rows":25,"error_rows":15,"x_rows":10,"worst":1.831e0},
+  {"name":"broad_crested_weir_discharge_batch","type":"f32","rows":25,"error_rows":15,"x_rows":10,"worst":1.415e0}
 ]
