@@ -5,3 +5,4 @@ Found repeated negative-test setup and replay failure bookkeeping; consolidate t
 Consolidated malformed-reader cases and replay rejection checks; Ada rebuild passes. Reduce the remaining line excess next.
 Shared fixture loading between row-count and replay checks, and merged numeric-field and float-helper tests. Gate needs writable cache paths.
 All six consolidated AUnit cases pass. Line budget is now 433; finish interface and local-helper simplification.
+Removed unused worst-error reporting and kept all acceptance/rejection comparisons. Final size check and AUnit run follow.
