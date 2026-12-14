@@ -1,6 +1,5 @@
 //! Slice-based weir discharge. Each output lane holds its scalar value or error.
-//! Inputs and outputs have equal lengths. Length errors leave all output untouched.
-//! Evaluation uses stack chunks of at most 64 lanes and allocates nothing.
+//! Equal lengths are checked before writing. Stack chunks hold at most 64 lanes; no allocation.
 
 use core::fmt;
 

@@ -590,7 +590,6 @@ These methods accept special number values and return values directly, without a
 - **It fails when:** This function does not fail.
 - **Method:** Returns the name of the current batch method.
 
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
