@@ -19,3 +19,4 @@ XLL build and lint passed; Wine failed because /run/user/1000 is read-only. Reru
 The final gate rerun uses writable runtime/cache directories only through environment variables. It has passed page checks, Rust/C checks, and Go analysis again; no further source edits were needed.
 - 2026-12-14T02:27:31Z launcher: no commit for 60 s; 670 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-e6cc6365f1bb4fe4b79ca746d9d292f8.md, perl/t/20-docs.t, tools/gate.sh.
 Current gate rerun has passed Go, WebAssembly, Node, Python extension/package/wheel checks, and Perl syntax checks. Continuing through Perl lint/tests and final platform checks.
+Perl suite passed all 5,885 checks again; MATLAB replay again has no differences. The gate has reached XLL lint and will run Wine with the writable runtime directory.
