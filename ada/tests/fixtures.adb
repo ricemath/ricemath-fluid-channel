@@ -189,8 +189,8 @@ package body Fixtures is
 
       procedure Visit
         (S : in out State; Data : Table; Row : Strings.Vector;
-      Call : not null access function (Variant : String; Args : Arguments)
-        return Outcome) is
+         Call : not null access function (Variant : String; Args : Arguments)
+           return Outcome) is
          Args : Arguments (1 .. 8);
          Count : Natural := 0;
       begin

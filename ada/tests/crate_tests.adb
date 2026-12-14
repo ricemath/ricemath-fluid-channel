@@ -130,6 +130,39 @@ package body Crate_Tests is
       end;
    end Test_Bad_Row;
 
+   --  Given empty fields and CRLF, when read, then columns keep their positions.
+   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/edges.tsv";
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "# ignored");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR);
+      Ada.Text_IO.Put_Line (File, ASCII.HT & "middle" & ASCII.HT & ASCII.CR);
+      Ada.Text_IO.Close (File);
+      declare
+         Data : constant Fixtures.Table := Fixtures.Read (Path);
+         Row : constant Fixtures.Strings.Vector := Data.Rows (1);
+      begin
+         Assert (Row (1) = "" and Row (2) = "middle" and Row (3) = "", "empty fields");
+         Assert (Fixtures.Col (Data, "c") = 3, "CRLF header");
+      end;
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "# only a comment");
+      Ada.Text_IO.Close (File);
+      begin
+         declare
+            Data : constant Fixtures.Table := Fixtures.Read (Path);
+         begin
+            Assert (Data.Columns.Is_Empty, "missing header must raise");
+            Assert (False, "missing header accepted");
+         end;
+      exception
+         when Fixtures.Read_Error => null;
+      end;
+   end Test_Reader_Edges;
+
    --  Given IEEE fields, when parsed, then special values and absence survive.
    procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -188,45 +221,54 @@ package body Crate_Tests is
    --  Given fixture rows, when results are perturbed, then replay rejects them.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package R is new Fixtures.Replay (Long_Float);
-      Data : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
-      Selected : Fixtures.Table;
-      Bad : Boolean := False;
-      function Area (Variant : String; Args : R.Arguments) return R.Outcome is
-         Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
-         Width : constant Long_Float := Fixtures.Num (Variant (Slash + 1 .. Variant'Last));
+      generic
+         type Real is digits <>;
+      procedure Check (Path : String);
+      procedure Check (Path : String) is
+         package R is new Fixtures.Replay (Real);
+         Data : constant Fixtures.Table := Fixtures.Read (Path);
+         Selected : Fixtures.Table;
+         Bad : Boolean := False;
+         function Area (Variant : String; Args : R.Arguments) return R.Outcome is
+            Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+            Width : constant Real := Real (Fixtures.Num (Variant (Slash + 1 .. Variant'Last)));
+         begin
+            return (Success => True, Value => Width * Args (1) * (if Bad then 2.0 else 1.0));
+         end Area;
+         Report : R.Report;
       begin
-         return (Success => True, Value => Width * Args (1) * (if Bad then 2.0 else 1.0));
-      end Area;
-      Report : R.Report;
-   begin
-      Selected.Name := Data.Name;
-      Selected.Columns := Data.Columns;
-      for Row of Data.Rows loop
-         if Row (Fixtures.Col (Data, "function")) = "flow_area"
-           and then Ada.Strings.Fixed.Index
-             (Row (Fixtures.Col (Data, "variant")), "rect/") = 1
-           and then Row (Fixtures.Col (Data, "error")) = "-"
-         then
-            Selected.Rows.Append (Row);
-         end if;
-      end loop;
-      Report := R.Run (Selected, "flow_area", Area'Access);
-      Assert (Report.Rows > 0 and Report.X_Rows > 0, "replays O and X");
-      Assert (Report.Mono_Steps > 0, "replays monotonic groups");
-      Bad := True;
-      begin
+         Selected.Name := Data.Name;
+         Selected.Columns := Data.Columns;
+         for Row of Data.Rows loop
+            if Row (Fixtures.Col (Data, "function")) = "flow_area"
+              and then Ada.Strings.Fixed.Index
+                (Row (Fixtures.Col (Data, "variant")), "rect/") = 1
+              and then Row (Fixtures.Col (Data, "error")) = "-"
+            then
+               Selected.Rows.Append (Row);
+            end if;
+         end loop;
          Report := R.Run (Selected, "flow_area", Area'Access);
-         Assert (False, "wrong result accepted");
-      exception
-         when R.Replay_Error => null;
-      end;
-      begin
-         Report := R.Run (Selected, "absent", Area'Access);
-         Assert (False, "missing function accepted");
-      exception
-         when R.Replay_Error => null;
-      end;
+         Assert (Report.Rows > 0 and Report.X_Rows > 0, "replays O and X");
+         Assert (Report.Mono_Steps > 0, "replays monotonic groups");
+         Bad := True;
+         begin
+            Report := R.Run (Selected, "flow_area", Area'Access);
+            Assert (False, "wrong result accepted");
+         exception
+            when R.Replay_Error => null;
+         end;
+         begin
+            Report := R.Run (Selected, "absent", Area'Access);
+            Assert (False, "missing function accepted");
+         exception
+            when R.Replay_Error => null;
+         end;      end Check;
+      procedure Check_Float is new Check (Float);
+      procedure Check_Long is new Check (Long_Float);
+   begin
+      Check_Float ("tests/fixtures/values_f32.tsv");
+      Check_Long ("tests/fixtures/values.tsv");
    end Test_Replay;
 
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
@@ -237,6 +279,7 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Test_Reader_Edges'Access, "reader edge cases");
       Register_Routine (T, Test_Numbers'Access, "numeric fields");
       Register_Routine (T, Test_Float_Helpers'Access, "exact float helpers");
       Register_Routine (T, Test_Replay'Access, "replay guards");
