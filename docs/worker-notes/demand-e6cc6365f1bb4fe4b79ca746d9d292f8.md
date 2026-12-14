@@ -15,3 +15,4 @@ WebAssembly replay passed 5,410 rows. The gate then stopped because npm pack use
 The npm cache override worked: all Node README tests and WebAssembly checks passed. The gate is compiling the Python extension before reaching Perl.
 Python wheel tests passed. Perl syntax, lint, formatting, and all 5,885 suite checks passed, including the previously failing documentation test. Waiting for MATLAB and Excel gate checks.
 MATLAB checks passed with 4,964 replayed results and no differences. The remaining gate stage is the Excel XLL cross build, lint, and harness.
+XLL build and lint passed; Wine failed because /run/user/1000 is read-only. Rerunning with a private XDG_RUNTIME_DIR under /tmp, retaining both writable cache overrides.
