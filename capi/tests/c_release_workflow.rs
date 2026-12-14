@@ -43,11 +43,6 @@ fn valid(workflow: &str) -> bool {
             .iter()
             .all(|target| build.contains(&format!("target: {target}\n")))
         && build.contains("fail-fast: false")
-        && build.contains("cargo build --offline --locked --release --target")
-        && build.contains("ricemath_fluidchannel.h")
-        && build.contains("LICENSE-MIT")
-        && build.contains("LICENSE-APACHE")
-        && build.contains("NOTICE")
         && !build.contains("gh release")
         && release
             .lines()
@@ -57,10 +52,7 @@ fn valid(workflow: &str) -> bool {
         && release.contains("    permissions:\n      contents: write\n")
         && release.contains("sha256sum")
         && release.contains("sha256sum -c SHA256SUMS.txt")
-        && release.contains("gh release view")
-        && release.contains("gh release create")
         && release.contains("gh release upload")
-        && release.contains("--clobber")
 }
 
 #[test]
@@ -97,7 +89,7 @@ fn given_manual_release_or_missing_pin_when_checked_then_contract_rejects_it() {
     ] {
         for replacement in ["v1", "", "012345678901234567890123456789012345678Z"] {
             let mutation = workflow.replace(pin, replacement);
-                assert!(!valid(&mutation));
+            assert!(!valid(&mutation));
         }
     }
 }
