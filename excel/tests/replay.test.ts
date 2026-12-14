@@ -110,10 +110,9 @@ await test("every member of the f64 side has a custom function", async (): Promi
 await test("a missing custom function fails and names the wrapper member", (): void => {
   const { gvf_slope: omitted, ...missing } = table;
   assert.equal(typeof omitted, "function");
-  assert.throws(
-    () => checkBindings(["gvfSlope"], missing),
-    /no custom function for member gvfSlope/u,
-  );
+  assert.throws((): void => {
+    checkBindings(["gvfSlope"], missing);
+  }, /no custom function for member gvfSlope/u);
 });
 
 await test("the fixture files are read with # lines skipped", (): void => {
