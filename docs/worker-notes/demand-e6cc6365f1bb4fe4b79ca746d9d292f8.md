@@ -8,3 +8,4 @@ Go documentation tests pass. Perl lint and formatting checks now pass. The full 
 The full gate has passed shared page checks and lint checks and is building Rust tests. No page text or binding implementation change was needed for the retained failure.
 Full gate progress: Rust standard/no_std tests and documentation builds passed; C smoke test passed 404 checks. Continuing the binding and platform checks.
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME set to a task-specific /tmp cache.
+The writable /tmp cache resolved staticcheck: Go analysis reports zero issues. The gate is now running Go race tests and the remaining language checks.
