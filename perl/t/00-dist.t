@@ -78,6 +78,26 @@ sub check_cargo_version {
 check_cargo_version();
 is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80, 'part 3 function exports' );
 
+# Given the CPAN workflow, when its release policy is checked, then publishing is tag-only.
+my $workflow_path = '../.github/workflows/cpan.yml';
+open my $workflow, '<', $workflow_path or croak "Cannot read $workflow_path: $OS_ERROR";
+my $workflow_text = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow> };
+close $workflow or croak "Cannot close $workflow_path: $OS_ERROR";
+like( $workflow_text, qr{tags:s*[[^]]*['"]v*['"][^]]*['"]perl-v*['"][^]]*]}xms,
+    'workflow triggers on version tags' );
+like( $workflow_text, qr{workflow_dispatch}xms, 'workflow supports manual test runs' );
+like( $workflow_text, qr{environment:s*cpan}xms, 'publish uses the cpan environment' );
+like( $workflow_text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidChannel-}xms,
+    'publish checks MetaCPAN for an existing release' );
+like(
+    $workflow_text,
+    qr{if:s*github[.]event_names*==s*'push's*&&s*\(startsWith\(github[.]ref,s*'refs/tags/v'\)s*\|\|
+       startsWith\(github[.]ref,s*'refs/tags/perl-v'\)\)}xms,
+    'publish is restricted to version tag pushes'
+);
+like( $workflow_text, qr{cpan-uploads+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"}xms,
+    'publish uploads with PAUSE credentials' );
+
 done_testing();
 
 1;
