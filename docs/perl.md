@@ -111,6 +111,9 @@ invalid_input: depth
 Reason: must be at most the diameter of a circular section
 ```
 
+The batch functions are available in the Rust library only.
+Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+
 ## Functions
 
 All functions take positional arguments. A function with a double-precision name has a second name with the suffix `_f32`. Both names have the same arguments. A scalar function returns a number and throws an exception on failure. `standard_step_profile` writes an array and returns 1.

@@ -146,6 +146,9 @@ The index below lists every calculation. Each name links to its section.
 | [`standard_step_profile`](#standard_step_profile) | Tells you the depth of the water at a list of places along the channel, when you know the depth at the start. |
 | [`rectangular_weir_discharge`](#rectangular_weir_discharge) | Tells you how much water flows over a rectangular weir, when you know its width and the water head. |
 | [`v_notch_weir_discharge`](#v_notch_weir_discharge) | Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head. |
+| [`rectangular_weir_discharge_batch`](#rectangular_weir_discharge_batch) | Tells you how much water flows over each sharp-crested rectangular weir in a list. |
+| [`broad_crested_weir_discharge_batch`](#broad_crested_weir_discharge_batch) | Tells you how much water flows over each broad-crested weir in a list. |
+| [`batch_kernel`](#batch_kernel) | Tells you which method the batch functions use. |
 | [`broad_crested_weir_discharge`](#broad_crested_weir_discharge) | Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head. |
 | [`trapezoidal_weir_discharge`](#trapezoidal_weir_discharge) | Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head. |
 | [`rectangular_weir_head`](#rectangular_weir_head) | Tells you how high the water rises over a rectangular weir, when you know the discharge and the width. |
@@ -2250,6 +2253,41 @@ fn main() -> Result<(), Error> {
 ```
 
 **Method:** The library finds the available head and turns the loss equation around.
+
+### `rectangular_weir_discharge_batch`
+
+**In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **Errors:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Call:** `rectangular_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Example:** `rectangular_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut [Ok(0.0_f64)]).unwrap();`
+
+
+### `broad_crested_weir_discharge_batch`
+
+**In plain words:** Tells you how much water flows over each broad-crested weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **Errors:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Call:** `broad_crested_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Example:** `broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut [Ok(0.0_f64)]).unwrap();`
+
+
+### `batch_kernel`
+
+**In plain words:** Tells you which method the batch functions use.
+
+- **Inputs:** No inputs.
+- **Result:** The text `scalar`.
+- **Errors:** This function does not fail.
+- **Method:** Returns the name of the current batch method.
+**Call:** `batch_kernel() -> &'static str`
+**Example:** `assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");`
 
 ## Errors
 

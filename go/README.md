@@ -90,6 +90,9 @@ true false
 argument depth: must be at most the diameter of a circular section
 ```
 
+The batch functions are available in the Rust library only.
+Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+
 ## Functions
 
 Each function is generic over `Float` (`~float32 | ~float64`) and returns `(T, error)`. The exceptions are `StandardStepProfile`, which returns `error`, and `ProfileClass`, which returns `(Profile, error)`. Use one set of units in each call. Depth is above the invert, which is the lowest point of the section. A side slope is horizontal over vertical. The full angle of a V-notch is in radians. You give the gravity `g`, the Manning unit factor `k` (1 for SI, 1.486 for US customary units), and each roughness and weir coefficient. The library has no table of values.
