@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-channel.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
+import { readResults } from "./lib/fixtures.ts";
 
 const wasmPath = process.env.RICEMATH_FLUID_CHANNEL_WASM;
 assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
@@ -11,69 +12,38 @@ const w = await load(readFileSync(wasmPath));
 setEngine(w);
 
 const rect = [[3, 0, 0, 0, 0]];
-const trap = [[2, 2, 1.5, 0, 1]];
 const nskg = [0.013, 0.001, 1, 9.81] as const;
-const same: typeof assert.deepEqual = assert.deepEqual;
-const stations = [
-  [10, 20],
-  [30, 40],
-];
-const depths = [
-  [0, 0],
-  [0, 0],
-];
+const members = `gvfSlope directStepLength profileClass standardStepDepth standardStepProfile
+manningDischarge chezyDischarge criticalSlope manningRoughness chezyCoefficient meanBoundaryShearStress
+rectangularWeirDischarge vNotchWeirDischarge broadCrestedWeirDischarge rectangularWeirHead
+trapezoidalWeirDischarge trapezoidalWeirHead vNotchWeirHead`.split(/\s+/u);
+type Arg = number | number[][];
+const custom = f as unknown as Record<string, (...args: Arg[]) => number | number[][]>;
 
-type Args = (d: number, q: number) => number[];
-type Fn = (...a: unknown[]) => number;
-const snake = (m: string): string => m.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
-const cases: [string, Args][] = [
-  ["gvfSlope", (d, q): number[] => [d, q, ...nskg]],
-  ["profileClass", (d, q): number[] => [d, q, ...nskg]],
-  ["manningDischarge", (d): number[] => [d, 0.013, 0.001, 1]],
-  ["chezyDischarge", (d): number[] => [d, 50, 0.001]],
-  ["criticalSlope", (_d, q): number[] => [q, 0.013, 1, 9.81]],
-  ["manningRoughness", (d, q): number[] => [d, q, 0.001, 1]],
-  ["chezyCoefficient", (d, q): number[] => [d, q, 0.001]],
-  ["meanBoundaryShearStress", (d): number[] => [d, 0.001, 1000, 9.81]],
-  ["rectangularWeirDischarge", (d): number[] => [2, d, 0.62, 9.81]],
-  ["vNotchWeirDischarge", (d): number[] => [1.2, d, 0.58, 9.81]],
-  ["broadCrestedWeirDischarge", (d): number[] => [2, d, 0.85, 9.81]],
-  ["rectangularWeirHead", (_d, q): number[] => [2, q, 0.62, 9.81]],
-  ["trapezoidalWeirDischarge", (d): number[] => [2, 0.25, d, 0.62, 9.81]],
-  ["trapezoidalWeirHead", (_d, q): number[] => [2, 0.25, q, 0.62, 9.81]],
-  ["vNotchWeirHead", (_d, q): number[] => [1.2, q, 0.58, 9.81]],
-];
-
-await test("the functions of part 3 equal the wrapper members bit for bit", (): void => {
-  for (const [s, d, q] of [
-    [rect, 0.8, 2],
-    [trap, 0.5, 1.2],
-  ] as const) {
-    const [[width = 0, bottom_width = 0, side_slope = 0, diameter = 0, kind = 0] = []] = s;
-    const a = { width, bottom_width, side_slope, diameter, kind };
-    const r = { discharge: q, n: 0.013, slope: 0.001, k: 1, g: 9.81 };
-    for (const [member, args] of cases) {
-      const name = snake(member);
-      const weir = name.includes("weir");
-      const custom = (f as unknown as Record<string, Fn>)[name];
-      assert.ok(custom, name);
-      const native = (w.f64 as unknown as Record<string, Fn>)[member];
-      assert.ok(native, member);
-      same(
-        custom(...(weir ? [] : [s]), ...args(d, q)),
-        native(...(weir ? [] : [a]), ...args(d, q)),
-        name,
-      );
+await test("each part 3 member equals its wrapper for two distinct valid inputs", (): void => {
+  const results = process.env.RICEMATH_FLUID_CHANNEL_RESULTS;
+  assert.ok(results, "RICEMATH_FLUID_CHANNEL_RESULTS must be set");
+  const rows = readResults(results).filter((r) => r.status === 0);
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
+    const samples = rows.filter((r) => w.functionNames[r.id] === name).slice(0, 2);
+    assert.equal(samples.length, 2, member);
+    assert.notDeepEqual(samples[0]?.args, samples[1]?.args, member);
+    for (const { args } of samples) {
+      const section = [args.slice(0, 5)];
+      const r = args.slice(5);
+      let input: Arg[] = name.includes("weir") ? args : [section, ...r];
+      if (name === "direct_step_length")
+        input = [section, ...r.slice(0, 5), [r.slice(5, 7)], r[7] ?? 0];
+      if (name === "standard_step_profile") {
+        const at = 7 + (r[6] ?? 0);
+        input = [section, [r.slice(0, 5)], r[5] ?? 0, [r.slice(7, at)], [r.slice(at)]];
+      }
+      const fn = custom[name];
+      assert.ok(fn, member);
+      const expected = w.f64.call(name, args);
+      assert.deepEqual(fn(...input), Array.isArray(expected) ? expected.map((v) => [v]) : expected);
     }
-    same(
-      f.direct_step_length(s, q, ...nskg, [[d], [d * 1.2]], 4),
-      w.f64.directStepLength(a, r, [d, d * 1.2], 4),
-    );
-    same(f.standard_step_depth(s, q, ...nskg, d, 10), w.f64.standardStepDepth(a, r, d, 10));
-    same(
-      f.standard_step_profile(s, [[q, ...nskg]], d, stations, depths),
-      w.f64.standardStepProfile(a, r, d, [10, 20, 30, 40], [0, 0, 0, 0]).map((v) => [v]),
-    );
   }
 });
 
