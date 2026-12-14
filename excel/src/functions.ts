@@ -494,11 +494,10 @@ export function standard_step_profile(
   depths: Grid,
 ): Grid {
   const cells = reach.flat();
-  const [discharge = 0, n = 0, slope = 0, k = 0, g = 0] = cells;
   if (reach.length !== 1 || cells.length !== 5) {
     throw new ExcelError("#VALUE!", "reach: expected one row of 5 cells");
   }
-  const r = reachOf(discharge, n, slope, k, g);
+  const r = reachOf(cells[0] ?? 0, cells[1] ?? 0, cells[2] ?? 0, cells[3] ?? 0, cells[4] ?? 0);
   const out = call(() =>
     engine().f64.standardStepProfile(toSection(section), r, depth, stations.flat(), depths.flat()),
   );

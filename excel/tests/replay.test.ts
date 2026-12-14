@@ -90,14 +90,12 @@ await test("every R line of a bound function gives the same bits or the mapped e
 await test("every member of the f64 side has a custom function", async (): Promise<void> => {
   assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
   const wrapper = await load(readFileSync(wasmPath));
-  for (const member of Object.keys(wrapper.f64)) {
-    if (member !== "call") {
-      assert.equal(
-        typeof table[snake(member)],
-        "function",
-        `no custom function for member ${member}`,
-      );
-    }
+  for (const member of Object.keys(wrapper.f64).filter((m) => m !== "call")) {
+    assert.equal(
+      typeof table[snake(member)],
+      "function",
+      `no custom function for member ${member}`,
+    );
   }
 });
 

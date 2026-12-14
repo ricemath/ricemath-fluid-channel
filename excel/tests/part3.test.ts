@@ -54,17 +54,14 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
       const fn = (f as Record<string, unknown>)[name];
       const mine = args(s, d, q);
       const theirs = name.includes("weir") ? mine : [a, ...mine.slice(1)];
-      same(
-        call(fn, mine),
-        call((w.f64 as unknown as Record<string, unknown>)[member], theirs),
-        name,
-      );
+      same(call(fn, mine), call((w.f64 as unknown as Record<string, unknown>)[member], theirs));
     }
-    const dl = f.direct_step_length(s, q, ...nskg, [[d, d * 1.2]], 4);
-    same(dl, w.f64.directStepLength(a, r, [d, d * 1.2], 4), "direct_step_length");
-    const sd = f.standard_step_depth(s, q, ...nskg, d, 10);
-    same(sd, w.f64.standardStepDepth(a, r, d, 10), "standard_step_depth");
-    assert.deepEqual(
+    same(
+      f.direct_step_length(s, q, ...nskg, [[d, d * 1.2]], 4),
+      w.f64.directStepLength(a, r, [d, d * 1.2], 4),
+    );
+    same(f.standard_step_depth(s, q, ...nskg, d, 10), w.f64.standardStepDepth(a, r, d, 10));
+    same(
       f.standard_step_profile(s, [[q, ...nskg]], d, [[0, 10, 20]], [[0, 0, 0]]),
       w.f64.standardStepProfile(a, r, d, [0, 10, 20], [0, 0, 0]).map((v) => [v]),
     );
@@ -78,7 +75,6 @@ await test("one error input per module gives its Excel error", (): void => {
     () => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN),
     () => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1),
     () => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
-  ]) {
+  ])
     assert.throws(fn, bad);
-  }
 });
