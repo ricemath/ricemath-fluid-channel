@@ -9,3 +9,4 @@ Ubuntu packages (image versions): python3-pip, python3-venv, binutils, build-ess
 Shell syntax and Node syntax pass. The full gate has passed Rust clippy and lint-standard checks and is building the C library.
 The gate passed C, JavaScript, Python and shell lint. Rust workspace tests are compiling; no additional source change is needed at this point.
 Rust workspace test compilation is still running after the initial lint checks; waiting for the gate result. No checks have been skipped or changed.
+Workspace Rust tests and C API unit tests pass so far. The gate continues into binding tests, documentation builds and target builds.
