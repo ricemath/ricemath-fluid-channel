@@ -1005,7 +1005,7 @@ fmt.Printf("%.6g %v\n", value, err)
 | `stations` | `[]T` | length | Places along the channel. | distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow |
 | `depths` | `[]T` | length | Start depth and end depth. | a writable output list as long as `stations`; initial values are unused; output values use length units |
 
-- **Result:** An `error` only. Nothing is returned. The function writes one depth for each station into `depths`.
+- **Result:** An `error` only. The function writes one depth for each station into `depths`.
 - **Errors:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay. The call returns a non-nil `error`. Test it with `errors.Is`: `fc.ErrInvalidInput`: an input is not valid: correct the input that the error names; `fc.ErrOutOfRange`: the input is valid but outside the range of the method: change the input that the error names. Read the argument name and the reason with `errors.As`.
 - **Example:**
 

@@ -130,6 +130,10 @@ Use one set of units in each call. Depth is above the invert, which is the lowes
 
 `profile_class` returns an integer from 0 to 11. The numbers stand for the classes M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3 in this order.
 
+Not in this language: abs, asin, cbrt, fromf64, hypot, isfinite, isnan, max, min, powf, sqrt, tan, tof64.
+
+Those 13 names are helper methods of the number trait of the Rust crate. They are not functions that you call from this language.
+
 | Function | What it does |
 |---|---|
 | [`flow_area`](#flow_area) | Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water. |
@@ -970,7 +974,7 @@ printf "%.6g\n", $value;
 | `k` | `number` | none | Unit factor: 1 for SI, 1.486 for US customary units. | unit factor, above 0 |
 | `g` | `number` | length per time squared | Gravity. | gravity, above 0 |
 
-- **Result:** An integer from 0 to 11. A `Profile` value, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
+- **Result:** An integer from 0 to 11. The class, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
 - **Errors:** An input is not finite, the section or the depth is out of range, or the discharge, `n`, `k` or `g` is 0 or negative. It fails when the depth equals the normal depth or the critical depth exactly. The call throws an exception object of one of these classes: `Math::RiceMath::FluidChannel::Error::InvalidInput`, `Math::RiceMath::FluidChannel::Error::OutOfRange`, `Math::RiceMath::FluidChannel::Error::NoValue`. Catch it with `eval`, and read `kind_name`, `field` and `reason`.
 - **Example:**
 
@@ -981,7 +985,7 @@ printf "%.6g\n", $value;
 ```
 
 ```text
-M2
+1
 ```
 
 - **Method:** The library compares the depth with the normal depth and the critical depth.
@@ -1035,7 +1039,7 @@ printf "%.6g\n", $value;
 | `stations` | `array reference` | length | Places along the channel. | distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow |
 | `depths` | `array reference` | length | Start depth and end depth. | a writable output list as long as `stations`; initial values are unused; output values use length units |
 
-- **Result:** The number 1. Nothing is returned. The function writes one depth for each station into `depths`.
+- **Result:** The number 1. The function writes one depth for each station into `depths`.
 - **Errors:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay. The call throws an exception object of one of these classes: `Math::RiceMath::FluidChannel::Error::InvalidInput`, `Math::RiceMath::FluidChannel::Error::OutOfRange`. Catch it with `eval`, and read `kind_name`, `field` and `reason`.
 - **Example:**
 
