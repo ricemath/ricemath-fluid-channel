@@ -5,7 +5,10 @@ function test_excel_docs(document)
         document = fileread('docs/excel-xll.md');
     end
     table = excel_table();
-    pairs = regexp(document, '```text\n(=FLUIDCHANNEL[^`]*|[A-Z]+[0-9]+:[^`]*)```\s*```text\n([^`]*)```', 'tokens');
+    fence = '```';
+    pattern = [fence, 'text\n(=FLUIDCHANNEL[^`]*|[A-Z]+[0-9]+:[^`]*)', fence, '\s*', ...
+               fence, 'text\n([^`]*)', fence];
+    pairs = regexp(document, pattern, 'tokens');
     seen = 0;
     for index = 1:numel(pairs)
         lines = strsplit(strtrim(pairs{index}{1}), '\n');
@@ -54,7 +57,8 @@ end
 function env = convert(env)
     if isfield(env, 'section')
         v = env.section;
-        env.section = struct('width', v(1), 'bottom_width', v(2), 'side_slope', v(3), 'diameter', v(4), 'kind', v(5));
+        env.section = struct('width', v(1), 'bottom_width', v(2), 'side_slope', v(3), 'diameter', v(4), ...
+                             'kind', v(5));
     end
     if isfield(env, 'culvert')
         v = env.culvert;
@@ -64,7 +68,8 @@ function env = convert(env)
     if isfield(env, 'Q')
         env.discharge = env.Q;
         if isfield(env, 'n') && isfield(env, 'slope') && isfield(env, 'k') && isfield(env, 'g')
-            env.reach = struct('discharge', env.Q, 'n', env.n, 'slope', env.slope, 'k', env.k, 'g', env.g);
+            env.reach = struct('discharge', env.Q, 'n', env.n, 'slope', env.slope, ...
+                                'k', env.k, 'g', env.g);
         end
     end
     if isfield(env, 'depths')
