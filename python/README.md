@@ -588,7 +588,9 @@ Output:
 import pyrmathfluidchannel as channel
 
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-result = channel.mean_boundary_shear_stress(section=section, depth=1.0, slope=0.001, density=1000.0, g=9.80665)
+result = channel.mean_boundary_shear_stress(
+    section=section, depth=1.0, slope=0.001, density=1000.0, g=9.80665
+)
 print(f"{result:.4f}")
 ```
 
@@ -1047,7 +1049,9 @@ Output:
 import pyrmathfluidchannel as channel
 
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-result = channel.gvf_slope(section=section, depth=1.0, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665)
+result = channel.gvf_slope(
+    section=section, depth=1.0, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665
+)
 print(f"{result:.4f}")
 ```
 
@@ -1089,7 +1093,16 @@ Output:
 import pyrmathfluidchannel as channel
 
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-result = channel.direct_step_length(section=section, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665, depths=(0.8, 0.6), steps=4)
+result = channel.direct_step_length(
+    section=section,
+    discharge=2.0,
+    n=0.03,
+    slope=0.001,
+    k=1.0,
+    g=9.80665,
+    depths=(0.8, 0.6),
+    steps=4,
+)
 print(f"{result:.4f}")
 ```
 
@@ -1130,7 +1143,9 @@ Output:
 import pyrmathfluidchannel as channel
 
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-result = channel.profile_class(section=section, depth=1.0, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665)
+result = channel.profile_class(
+    section=section, depth=1.0, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665
+)
 print(f"{result:.4f}")
 ```
 
@@ -1172,7 +1187,9 @@ Output:
 import pyrmathfluidchannel as channel
 
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-result = channel.standard_step_depth(section=section, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665, depth=0.8, dx=20.0)
+result = channel.standard_step_depth(
+    section=section, discharge=2.0, n=0.03, slope=0.001, k=1.0, g=9.80665, depth=0.8, dx=20.0
+)
 print(f"{result:.4f}")
 ```
 
@@ -1514,7 +1531,9 @@ Output:
 ```python
 import pyrmathfluidchannel as channel
 
-culvert = channel.Culvert(diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR)
+culvert = channel.Culvert(
+    diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR
+)
 result = channel.culvert_full_flow_loss(culvert=culvert, discharge=0.5, k=1.0, g=9.80665)
 print(f"{result:.4f}")
 ```
@@ -1565,8 +1584,12 @@ Output:
 ```python
 import pyrmathfluidchannel as channel
 
-culvert = channel.Culvert(diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR)
-result = channel.culvert_outlet_control_headwater(culvert=culvert, discharge=0.5, k=1.0, g=9.80665, outlet_depth=0.5, slope=0.01)
+culvert = channel.Culvert(
+    diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR
+)
+result = channel.culvert_outlet_control_headwater(
+    culvert=culvert, discharge=0.5, k=1.0, g=9.80665, outlet_depth=0.5, slope=0.01
+)
 print(f"{result:.4f}")
 ```
 
@@ -1602,7 +1625,9 @@ Output:
 ```python
 import pyrmathfluidchannel as channel
 
-culvert = channel.Culvert(diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR)
+culvert = channel.Culvert(
+    diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR
+)
 result = channel.culvert_full_flow_discharge(culvert=culvert, loss=0.8, k=1.0, g=9.80665)
 print(f"{result:.4f}")
 ```
@@ -1641,8 +1666,12 @@ Output:
 ```python
 import pyrmathfluidchannel as channel
 
-culvert = channel.Culvert(diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR)
-result = channel.culvert_outlet_control_discharge(culvert=culvert, headwater=1.5, k=1.0, g=9.80665, outlet_depth=0.5, slope=0.01)
+culvert = channel.Culvert(
+    diameter=0.9, length=30.0, n=0.013, entrance_loss=0.5, barrel=channel.Barrel.CIRCULAR
+)
+result = channel.culvert_outlet_control_discharge(
+    culvert=culvert, headwater=1.5, k=1.0, g=9.80665, outlet_depth=0.5, slope=0.01
+)
 print(f"{result:.4f}")
 ```
 
