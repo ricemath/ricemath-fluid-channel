@@ -137,21 +137,16 @@ package body Fixtures is
          end case;
       end Error_Matches;
 
-      type State is record
-         Result : Report;
-         Last : Groups.Map;
-         Failures : Natural := 0;
-      end record;
-      procedure Check (S : in out State; Pass : Boolean) is
+      procedure Check (Pass : Boolean) is
       begin
          if not Pass then
-            S.Failures := S.Failures + 1;
+            raise Replay_Error with "fixture comparison failed";
          end if;
       end Check;
       function Field (Data : Table; Row : Strings.Vector; Name : String) return String is
         (Row (Col (Data, Name)));
 
-      procedure Value_Row (S : in out State; Data : Table; Row : Strings.Vector; Got : Real) is
+      procedure Value_Row (Result : in out Report; Last : in out Groups.Map; Data : Table; Row : Strings.Vector; Got : Real) is
          Y : constant Long_Float := Long_Float (Got);
          O : constant Long_Float := Num (Field (Data, Row, "o"));
          Unit : constant Long_Float :=
@@ -162,33 +157,34 @@ package body Fixtures is
          Key : Unbounded_String := To_Unbounded_String (Field (Data, Row, "variant"));
       begin
          if Unit > 0.0 then
-            S.Result.Worst := Long_Float'Max (S.Result.Worst, abs (Y - O) / Unit);
+            Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
          end if;
-         Check (S, abs (Y - O) <= Bound);
+         Check (abs (Y - O) <= Bound);
          if X.Present then
-            S.Result.X_Rows := S.Result.X_Rows + 1;
-            Check (S, abs (Y - X.Value) <= Bound + abs (X.Value - O));
+            Result.X_Rows := Result.X_Rows + 1;
+            Check (abs (Y - X.Value) <= Bound + abs (X.Value - O));
          end if;
          if Mono = "up" or Mono = "down" then
             for I in 2 .. 8 loop
                Append (Key, "|" & Field (Data, Row, "a" & Character'Val (48 + I)));
             end loop;
-            if S.Last.Contains (To_String (Key)) then
+            if Last.Contains (To_String (Key)) then
                declare
-                  Prev : constant Previous := S.Last (To_String (Key));
+                  Prev : constant Previous := Last (To_String (Key));
                   Step : constant Long_Float :=
                     (if Mono = "up" then Prev.Value - Y else Y - Prev.Value);
                begin
-                  S.Result.Mono_Steps := S.Result.Mono_Steps + 1;
-                  Check (S, Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
+                  Result.Mono_Steps := Result.Mono_Steps + 1;
+                  Check (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
                end;
             end if;
-            S.Last.Include (To_String (Key), (Y, Bound));
+            Last.Include (To_String (Key), (Y, Bound));
          end if;
       end Value_Row;
 
       procedure Visit
-        (S : in out State; Data : Table; Row : Strings.Vector;
+        (Result : in out Report; Last : in out Groups.Map;
+         Data : Table; Row : Strings.Vector;
          Call : not null access function (Variant : String; Args : Arguments)
            return Outcome) is
          Args : Arguments (1 .. 8);
@@ -210,14 +206,14 @@ package body Fixtures is
               Call (Field (Data, Row, "variant"), Args (1 .. Count));
             Expected : constant String := Field (Data, Row, "error");
          begin
-            S.Result.Rows := S.Result.Rows + 1;
+            Result.Rows := Result.Rows + 1;
             if Expected /= "-" then
-               S.Result.Error_Rows := S.Result.Error_Rows + 1;
-               Check (S, Error_Matches (Expected, Got));
+               Result.Error_Rows := Result.Error_Rows + 1;
+               Check (Error_Matches (Expected, Got));
             elsif Got.Success then
-               Value_Row (S, Data, Row, Got.Value);
+               Value_Row (Result, Last, Data, Row, Got.Value);
             else
-               Check (S, False);
+               Check (False);
             end if;
          end;
       end Visit;
@@ -227,18 +223,19 @@ package body Fixtures is
          Call : not null access function (Variant : String; Args : Arguments)
            return Outcome) return Report
       is
-         S : State;
+         Result : Report;
+         Last : Groups.Map;
       begin
          for Row of Data.Rows loop
             if Field (Data, Row, "function") = Function_Name then
-               Visit (S, Data, Row, Call);
+               Visit (Result, Last, Data, Row, Call);
             end if;
          end loop;
-         if S.Result.Rows = 0 or S.Failures > 0 then
+         if Result.Rows = 0 then
             raise Replay_Error with To_String (Data.Name) & " " & Function_Name
-              & ": failed rows" & Natural'Image (S.Failures);
+              & ": no rows";
          end if;
-         return S.Result;
+         return Result;
       end Run;
    end Replay;
 end Fixtures;

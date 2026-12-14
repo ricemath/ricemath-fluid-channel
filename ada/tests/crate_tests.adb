@@ -104,63 +104,35 @@ package body Crate_Tests is
       Check ("values_f32.tsv");
    end Test_Fixture_Rows;
 
-   --  Given a malformed row, when read, then the error names its source line.
-   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   --  Given edge cases, reading preserves fields or reports the bad line.
+   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
-      Path : constant String := "target/ada/bad.tsv";
-   begin
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "# comment");
-      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
-      Ada.Text_IO.Put_Line (File, "one");
-      Ada.Text_IO.Close (File);
+      procedure Check (Text : String; Failure : String := "") is
+         File : Ada.Text_IO.File_Type;
+         Path : constant String := "target/ada/reader.tsv";
       begin
+         Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+         Ada.Text_IO.Put_Line (File, "# ignored" & ASCII.LF & Text);
+         Ada.Text_IO.Close (File);
          declare
             Data : constant Fixtures.Table := Fixtures.Read (Path);
          begin
-            Assert (Data.Rows.Is_Empty, "bad row must raise an error");
-            Assert (False, "bad row accepted");
+            Assert (Failure = "", "invalid input accepted");
+            Assert (Fixtures.Col (Data, "c") = 3, "CRLF header");
+            Assert (Data.Rows (1) (1) = "" and Data.Rows (1) (2) = "middle"
+                    and Data.Rows (1) (3) = "", "empty fields");
          end;
       exception
          when E : Fixtures.Read_Error =>
-            Assert (Ada.Strings.Fixed.Index
-                      (Ada.Exceptions.Exception_Message (E), ":3:") > 0,
-                    "error names line 3");
-      end;
-   end Test_Bad_Row;
-
-   --  Given empty fields and CRLF, when read, then columns keep their positions.
-   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
-      Path : constant String := "target/ada/edges.tsv";
+            Assert (Failure /= "" and then Ada.Strings.Fixed.Index
+                      (Ada.Exceptions.Exception_Message (E), Failure) > 0,
+                    "expected reader error: " & Failure);
+      end Check;
    begin
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "# ignored");
-      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR);
-      Ada.Text_IO.Put_Line (File, ASCII.HT & "middle" & ASCII.HT & ASCII.CR);
-      Ada.Text_IO.Close (File);
-      declare
-         Data : constant Fixtures.Table := Fixtures.Read (Path);
-         Row : constant Fixtures.Strings.Vector := Data.Rows (1);
-      begin
-         Assert (Row (1) = "" and Row (2) = "middle" and Row (3) = "", "empty fields");
-         Assert (Fixtures.Col (Data, "c") = 3, "CRLF header");
-      end;
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "# only a comment");
-      Ada.Text_IO.Close (File);
-      begin
-         declare
-            Data : constant Fixtures.Table := Fixtures.Read (Path);
-         begin
-            Assert (Data.Columns.Is_Empty, "missing header must raise");
-            Assert (False, "missing header accepted");
-         end;
-      exception
-         when Fixtures.Read_Error => null;
-      end;
+      Check ("a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR & ASCII.LF
+             & ASCII.HT & "middle" & ASCII.HT & ASCII.CR);
+      Check ("a" & ASCII.HT & "b" & ASCII.LF & "one", ":3:");
+      Check ("# only a comment", "missing header");
    end Test_Reader_Edges;
 
    --  Given IEEE fields, when parsed, then special values and absence survive.
@@ -236,6 +208,13 @@ package body Crate_Tests is
             return (Success => True, Value => Width * Args (1) * (if Bad then 2.0 else 1.0));
          end Area;
          Report : R.Report;
+         procedure Reject (Name : String := "flow_area") is
+         begin
+            Report := R.Run (Selected, Name, Area'Access);
+            Assert (False, "invalid replay accepted");
+         exception
+            when R.Replay_Error => null;
+         end Reject;
       begin
          Selected.Name := Data.Name;
          Selected.Columns := Data.Columns;
@@ -252,26 +231,11 @@ package body Crate_Tests is
          Assert (Report.Rows > 0 and Report.X_Rows > 0, "replays O and X");
          Assert (Report.Mono_Steps > 0, "replays monotonic groups");
          Bad := True;
-         begin
-            Report := R.Run (Selected, "flow_area", Area'Access);
-            Assert (False, "wrong result accepted");
-         exception
-            when R.Replay_Error => null;
-         end;
+         Reject;
          Bad := False;
          Selected.Rows.Reverse_Elements;
-         begin
-            Report := R.Run (Selected, "flow_area", Area'Access);
-            Assert (False, "reversed monotonic rows accepted");
-         exception
-            when R.Replay_Error => null;
-         end;
-         begin
-            Report := R.Run (Selected, "absent", Area'Access);
-            Assert (False, "missing function accepted");
-         exception
-            when R.Replay_Error => null;
-         end;
+         Reject;
+         Reject ("absent");
       end Check;
       procedure Check_Float is new Check (Float);
       procedure Check_Long is new Check (Long_Float);
@@ -293,7 +257,6 @@ package body Crate_Tests is
       Register_Routine (T, Test_Float_Helpers'Access, "exact float helpers");
       Register_Routine (T, Test_Replay'Access, "replay guards");
       Register_Routine (T, Test_Fixture_Rows'Access, "fixture row counts");
-      Register_Routine (T, Test_Bad_Row'Access, "bad row line number");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Constants'Access, "constants, both types");
