@@ -13,8 +13,12 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(relative))
-        .unwrap_or_default()
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
+    .unwrap_or_default()
 }
 
 // This is a deliberately strict contract for the workflow's fixed layout, not a YAML parser.
@@ -39,7 +43,9 @@ fn valid(workflow: &str) -> bool {
     header.contains("\non:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && header.contains("\npermissions:\n  contents: read\n")
         && uses == 4
-        && TARGETS.iter().all(|target| build.contains(&format!("target: {target}\n")))
+        && TARGETS
+            .iter()
+            .all(|target| build.contains(&format!("target: {target}\n")))
         && build.contains("fail-fast: false")
         && build.contains("cargo build --offline --locked --release --target")
         && build.contains("ricemath_fluidchannel.h")
@@ -47,7 +53,10 @@ fn valid(workflow: &str) -> bool {
         && build.contains("LICENSE-APACHE")
         && build.contains("NOTICE")
         && !build.contains("gh release")
-        && release.lines().filter(|line| line.starts_with("    if:")).eq([RELEASE_GUARD])
+        && release
+            .lines()
+            .filter(|line| line.starts_with("    if:"))
+            .eq([RELEASE_GUARD])
         && release.contains("    needs: build\n")
         && release.contains("    permissions:\n      contents: write\n")
         && release.contains("sha256sum")
@@ -101,7 +110,10 @@ fn given_archive_docs_when_read_then_download_names_targets_and_verification_are
         ".tar.gz",
         ".zip",
         "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
 }
