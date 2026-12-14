@@ -122,7 +122,7 @@ fn given_archive_docs_when_read_then_download_names_targets_and_verification_are
 fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeatable() {
     let workflow = read(".github/workflows/c-release.yml");
     let script = workflow
-        .split_once("          python - <<'PY'\n")
+        .split_once("          \"$PYTHON\" - <<'PY'\n")
         .and_then(|(_, tail)| tail.split_once("          PY\n"))
         .map(|(body, _)| {
             body.lines()
@@ -161,7 +161,7 @@ fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeata
                 .output();
             assert!(result.is_ok_and(|output| output.status.success()));
             let bytes = fs::read(&archive).unwrap_or_default();
-            assert!(!bytes.is_empty());
+            assert_ne!(bytes, Vec::<u8>::new());
             if let Some(previous) = &first {
                 assert_eq!(previous, &bytes);
             }

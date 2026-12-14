@@ -39,6 +39,7 @@ jobs:
       run:
         shell: bash
     env:
+      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
       TARGET: ${{ matrix.target }}
       SHARED: ${{ matrix.shared }}
       STATIC: ${{ matrix.static }}
@@ -59,7 +60,7 @@ jobs:
           fi
       - name: Stage libraries, header and licences
         run: |
-          version=$(python -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
+          version=$("$PYTHON" -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
           name="ricemath-fluid-channel-capi-${version}-${TARGET}"
           echo "ARCHIVE_ROOT=$name" >> "$GITHUB_ENV"
           mkdir -p "$name/include" "$name/lib" dist
@@ -96,7 +97,7 @@ jobs:
       - name: Pack and verify archive contents
         # Sorted files and fixed metadata make packaging repeatable for identical build outputs.
         run: |
-          python - <<'PY'
+          "$PYTHON" - <<'PY'
           import gzip
           import io
           import os
@@ -157,14 +158,14 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version=$(python -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
-          c_version=$(python -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          c_version=$(python3 -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
           tag_version=${TAG#c-}
           tag_version=${tag_version#v}
           test "$version" = "$tag_version"
           test "$version" = "$c_version"
           export VERSION="$version"
-          python - <<'PY'
+          python3 - <<'PY'
           import os
           from pathlib import Path
           targets = {
