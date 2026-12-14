@@ -27,7 +27,7 @@ package body Fixtures is
    end Split;
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
-      Result : Table;
+      Result : Table := (Name => To_Unbounded_String (Path), others => <>);
       Line_Number : Natural := 0;
       Fields : Strings.Vector;
       function Location return String is
@@ -35,7 +35,6 @@ package body Fixtures is
            (Natural'Image (Line_Number), Ada.Strings.Both) & ": ");
       use type Ada.Containers.Count_Type;
    begin
-      Result.Name := To_Unbounded_String (Path);
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
@@ -174,7 +173,6 @@ package body Fixtures is
                begin
                   Result.Rows := Result.Rows + 1;
                   if Expected /= "-" then
-                     Result.Error_Rows := Result.Error_Rows + 1;
                      Check (Error_Matches (Expected, Got));
                   else
                      Check (Got.Success);

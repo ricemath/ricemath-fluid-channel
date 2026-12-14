@@ -31,7 +31,7 @@ package Fixtures with SPARK_Mode => Off is
          end case;
       end record;
       type Report is record
-         Rows, Error_Rows, X_Rows, Mono_Steps : Natural := 0;
+         Rows, X_Rows, Mono_Steps : Natural := 0;
       end record;
       Replay_Error : exception;
       function Run
