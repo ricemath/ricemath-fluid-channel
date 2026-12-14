@@ -14,7 +14,7 @@ library project Ricemath_Fluid_Channel is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
          "-ffp-contract=off", "-O1",
-         "-gnaty3aAbBcefhiklmnoOprstux", "-gnatyM100");
+         "-gnaty3aAbBcefhiklmnOprtux", "-gnatyM100");
    end Compiler;
 
 end Ricemath_Fluid_Channel;

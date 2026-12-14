@@ -36,9 +36,9 @@ is
    end record;
 
    function Invalid_Input_Error (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and Reason'Length <= Max_Text;
+     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
    function Out_Of_Range_Error (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and Reason'Length <= Max_Text;
+     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
    function No_Value_Error (Reason : String) return Error
      with Pre => Reason'Length <= Max_Text;
    function No_Convergence_Error (Reason : String) return Error
