@@ -156,12 +156,8 @@ package body Crate_Tests is
       Assert (Fixtures.Opt ("1.25").Value = 1.25, "decimal");
       Assert (Bits (Fixtures.Num ("-0")) = 16#8000_0000_0000_0000#, "signed zero");
       begin
-         declare
-            Bad : constant Long_Float := Fixtures.Num ("");
-            pragma Unreferenced (Bad);
-         begin
-            Assert (False, "empty number accepted");
-         end;
+         Assert (Fixtures.Num ("") = 0.0, "empty number accepted");
+         Assert (False, "empty number accepted");
       exception
          when Fixtures.Read_Error => null;
       end;
