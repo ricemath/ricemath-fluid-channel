@@ -1,5 +1,4 @@
 with Ada.Numerics;
-
 --  SPARK_Mode is Off: IEEE special values and rounding are not proved.
 generic
    type Real is digits <>;
@@ -16,7 +15,6 @@ is
    Max : constant Real := Real'Last;
    Min_Positive : constant Real := 2.0 ** (Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-
    function From_F64 (Value : Long_Float) return Real is (Real (Value));
    function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
    function Absolute (Value : Real) return Real is (abs Value);

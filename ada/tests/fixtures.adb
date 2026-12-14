@@ -5,10 +5,9 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Fixtures is
    use Ada.Strings.Unbounded;
-
+   use Ricemath_Fluid_Channel;
    function Split (Line : String) return Strings.Vector is
       Result : Strings.Vector;
       Start : Positive := Line'First;
@@ -26,7 +25,6 @@ package body Fixtures is
       Result.Append (Ada.Strings.Fixed.Head (Line (Start .. Last), Last - Start + 1));
       return Result;
    end Split;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Result : Table;
@@ -68,7 +66,6 @@ package body Fixtures is
          end if;
          raise;
    end Read;
-
    function Col (Data : Table; Name : String) return Positive is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
@@ -78,7 +75,6 @@ package body Fixtures is
       end loop;
       raise Read_Error with To_String (Data.Name) & ": no column " & Name;
    end Col;
-
    function Num (Field : String) return Long_Float is
       function From_Bits is new Ada.Unchecked_Conversion
         (Interfaces.Unsigned_64, Long_Float);
@@ -92,35 +88,65 @@ package body Fixtures is
       when Constraint_Error =>
          raise Read_Error with "bad number: " & Field;
    end Num;
-
    function Opt (Field : String) return Optional_Number is
-     (if Field = "-" then (Present => False)
+     (if Field = "-" then (Present => False, Value => 0.0)
       else (Present => True, Value => Num (Field)));
-
    package body Replay is
       type Previous is record
          Value, Bound : Long_Float;
       end record;
       package Groups is new Ada.Containers.Indefinite_Hashed_Maps
         (String, Previous, Ada.Strings.Hash, "=");
-
       function Error_Matches (Text : String; Got : Outcome) return Boolean is
-         use Ricemath_Fluid_Channel;
-      begin
-         return not Got.Success and then
+        (not Got.Success and then
            (case Got.Fault.Kind is
               when Invalid_Input => Text = "InvalidInput:" & Image (Got.Fault.Name),
               when Out_Of_Range => Text = "OutOfRange:" & Image (Got.Fault.Name),
-              when No_Value => Text = "NoValue",
-              when No_Convergence => False);
-      end Error_Matches;
-
+              when No_Value => Text = "NoValue", when No_Convergence => False));
       procedure Check (Pass : Boolean) is
       begin
          if not Pass then
             raise Replay_Error with "fixture comparison failed";
          end if;
       end Check;
+      function Field (Data : Table; Row : Strings.Vector; Name : String) return String is
+        (Row (Col (Data, Name)));
+      procedure Value_Row
+        (Result : in out Report; Last : in out Groups.Map;
+         Data : Table; Row : Strings.Vector; Got : Real) is
+         Y : constant Long_Float := Long_Float (Got);
+         O : constant Long_Float := Num (Field (Data, Row, "o"));
+         Unit : constant Long_Float :=
+           Long_Float (Real'Model_Epsilon) * Num (Field (Data, Row, "scale"));
+         Bound : constant Long_Float := Num (Field (Data, Row, "k")) * Unit;
+         X : constant Optional_Number := Opt (Field (Data, Row, "x"));
+         Mono : constant String := Field (Data, Row, "mono");
+         Key : Unbounded_String := To_Unbounded_String (Field (Data, Row, "variant"));
+      begin
+         if Unit > 0.0 then
+            Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
+         end if;
+         Check (abs (Y - O) <= Bound);
+         if X.Present then
+            Result.X_Rows := Result.X_Rows + 1;
+            Check (abs (Y - X.Value) <= Bound + abs (X.Value - O));
+         end if;
+         if Mono = "up" or Mono = "down" then
+            for I in 2 .. 8 loop
+               Append (Key, "|" & Field (Data, Row, "a" & Character'Val (48 + I)));
+            end loop;
+            if Last.Contains (To_String (Key)) then
+               declare
+                  Prev : constant Previous := Last (To_String (Key));
+               begin
+                  Result.Mono_Steps := Result.Mono_Steps + 1;
+                  Check ((if Mono = "up" then Prev.Value - Y else Y - Prev.Value)
+                         <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
+               end;
+            end if;
+            Last.Include (To_String (Key), (Y, Bound));
+         end if;
+      end Value_Row;
       function Run
         (Data : Table; Function_Name : String;
          Call : not null access function (Variant : String; Args : Arguments)
@@ -130,52 +156,13 @@ package body Fixtures is
          Last : Groups.Map;
          Args : Arguments (1 .. 8);
          Count : Natural;
-         function Field (Row : Strings.Vector; Name : String) return String is
-           (Row (Col (Data, Name)));
-
-         procedure Value_Row (Row : Strings.Vector; Got : Real) is
-            Y : constant Long_Float := Long_Float (Got);
-            O : constant Long_Float := Num (Field (Row, "o"));
-            Unit : constant Long_Float :=
-              Long_Float (Real'Model_Epsilon) * Num (Field (Row, "scale"));
-            Bound : constant Long_Float := Num (Field (Row, "k")) * Unit;
-            X : constant Optional_Number := Opt (Field (Row, "x"));
-            Mono : constant String := Field (Row, "mono");
-            Key : Unbounded_String := To_Unbounded_String (Field (Row, "variant"));
-         begin
-            if Unit > 0.0 then
-               Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-            end if;
-            Check (abs (Y - O) <= Bound);
-            if X.Present then
-               Result.X_Rows := Result.X_Rows + 1;
-               Check (abs (Y - X.Value) <= Bound + abs (X.Value - O));
-            end if;
-            if Mono = "up" or Mono = "down" then
-               for I in 2 .. 8 loop
-                  Append (Key, "|" & Field (Row, "a" & Character'Val (48 + I)));
-               end loop;
-               if Last.Contains (To_String (Key)) then
-                  declare
-                     Prev : constant Previous := Last (To_String (Key));
-                     Step : constant Long_Float :=
-                       (if Mono = "up" then Prev.Value - Y else Y - Prev.Value);
-                  begin
-                     Result.Mono_Steps := Result.Mono_Steps + 1;
-                     Check (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
-                  end;
-               end if;
-               Last.Include (To_String (Key), (Y, Bound));
-            end if;
-         end Value_Row;
-
       begin
          for Row of Data.Rows loop
-            if Field (Row, "function") = Function_Name then
+            if Field (Data, Row, "function") = Function_Name then
                Count := 0;
                for I in Args'Range loop
                   declare
-                     N : constant String := Field (Row, "a" & Character'Val (48 + I));
+                     N : constant String := Field (Data, Row, "a" & Character'Val (48 + I));
                   begin
                      if N /= "-" then
                         Count := Count + 1;
@@ -185,8 +172,8 @@ package body Fixtures is
                end loop;
                declare
                   Got : constant Outcome :=
-                    Call (Field (Row, "variant"), Args (1 .. Count));
-                  Expected : constant String := Field (Row, "error");
+                    Call (Field (Data, Row, "variant"), Args (1 .. Count));
+                  Expected : constant String := Field (Data, Row, "error");
                begin
                   Result.Rows := Result.Rows + 1;
                   if Expected /= "-" then
@@ -194,7 +181,7 @@ package body Fixtures is
                      Check (Error_Matches (Expected, Got));
                   else
                      Check (Got.Success);
-                     Value_Row (Row, Got.Value);
+                     Value_Row (Result, Last, Data, Row, Got.Value);
                   end if;
                end;
             end if;

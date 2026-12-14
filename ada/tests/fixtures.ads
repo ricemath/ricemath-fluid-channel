@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
 with Ricemath_Fluid_Channel;
-
 --  Test support uses allocation. Floating-point comparisons are not proved.
 package Fixtures with SPARK_Mode => Off is
    package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
@@ -16,14 +15,11 @@ package Fixtures with SPARK_Mode => Off is
    function Read (Path : String) return Table;
    function Col (Data : Table; Name : String) return Positive;
    function Num (Field : String) return Long_Float;
-   type Optional_Number (Present : Boolean := False) is record
-      case Present is
-         when True => Value : Long_Float;
-         when False => null;
-      end case;
+   type Optional_Number is record
+      Present : Boolean := False;
+      Value : Long_Float := 0.0;
    end record;
    function Opt (Field : String) return Optional_Number;
-
    generic
       type Real is digits <>;
    package Replay is
