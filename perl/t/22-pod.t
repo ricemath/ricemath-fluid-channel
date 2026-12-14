@@ -78,7 +78,7 @@ unlike(
 like( $code, qr{printf?\s}xms, 'SYNOPSIS prints results' );
 my $have_library = eval { Math::RiceMath::FluidChannel::library_path(); 1 };
 SKIP: {
-    skip 'no native library on this machine', 3 if !$have_library;
+    Test2::V0::skip( 'no native library on this machine', 3 ) if !$have_library;
     my $script = "$root/.synopsis-$PROCESS_ID.pl";
     open my $out, '>', $script or croak "Cannot write $script: $OS_ERROR";
     print {$out} $code or croak "Cannot print: $OS_ERROR";
