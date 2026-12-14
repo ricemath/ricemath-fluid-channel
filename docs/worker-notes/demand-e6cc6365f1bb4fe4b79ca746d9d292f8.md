@@ -6,3 +6,5 @@ Reproduced the reported syntax error: the Perl example regex crosses a closing f
 Focused Perl document test passes all 137 checks, including both quick starts and function examples. Split the fence regex into a reusable fragment to meet Perl lint; the shared page checker passes.
 Go documentation tests pass. Perl lint and formatting checks now pass. The full gate has passed page checks and reached Rust checks; waiting for the remaining language checks.
 The full gate has passed shared page checks and lint checks and is building Rust tests. No page text or binding implementation change was needed for the retained failure.
+Full gate progress: Rust standard/no_std tests and documentation builds passed; C smoke test passed 404 checks. Continuing the binding and platform checks.
+The gate stopped at staticcheck because its default cache is outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME set to a task-specific /tmp cache.
