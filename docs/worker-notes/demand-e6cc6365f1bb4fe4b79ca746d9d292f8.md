@@ -11,3 +11,4 @@ The gate stopped at staticcheck because its default cache is outside the writabl
 The writable /tmp cache resolved staticcheck: Go analysis reports zero issues. The gate is now running Go race tests and the remaining language checks.
 Go race tests, cross builds, and isolated-module tests passed. The full gate is now building WebAssembly before the Python and Perl stages.
 WebAssembly replay passed 5,410 rows. The gate then stopped because npm pack uses a read-only default cache; rerunning with npm_config_cache and XDG_CACHE_HOME under the task /tmp directory.
+- 2026-12-14T02:22:57Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-e6cc6365f1bb4fe4b79ca746d9d292f8.md, perl/t/20-docs.t, tools/gate.sh.
