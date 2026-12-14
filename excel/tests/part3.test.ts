@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-channel.js";
+import type { Section } from "../../wasm/js/fluid-channel.d.ts";
 import { ExcelError, setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
 
@@ -12,7 +13,7 @@ setEngine(w);
 
 const rect = [[3, 0, 0, 0, 0]];
 const trap = [[2, 2, 1.5, 0, 1]];
-const sec = (s: number[][]): (typeof w.f64)["flowArea"] extends (a: infer S, ...r: never[]) => unknown ? S : never => ({
+const sec = (s: number[][]): Section => ({
   width: s[0]?.[0] ?? 0,
   bottom_width: s[0]?.[1] ?? 0,
   side_slope: s[0]?.[2] ?? 0,
