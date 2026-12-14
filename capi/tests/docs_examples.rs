@@ -40,7 +40,13 @@ fn library() -> PathBuf {
     if !lib.exists() {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
         let status = Command::new(cargo)
-            .args(["build", "--offline", "--release", "-p", "ricemath-fluid-channel-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-fluid-channel-capi",
+            ])
             .current_dir(root())
             .status()
             .expect("cargo");
@@ -64,7 +70,11 @@ fn run_c(name: &str, source: &str) -> String {
         .arg(&exe)
         .output()
         .expect("cc");
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let run = Command::new(&exe).output().expect("run");
     String::from_utf8(run.stdout).expect("utf8")
 }
@@ -76,7 +86,10 @@ fn quick_start_programs_print_the_text_after_them() {
         .into_iter()
         .filter(|(code, _)| code.contains("int main"))
         .collect();
-    assert!(programs.len() >= 2, "Quick start needs a result program and an error program");
+    assert!(
+        programs.len() >= 2,
+        "Quick start needs a result program and an error program"
+    );
     for (index, (code, expected)) in programs.iter().enumerate() {
         assert_eq!(&run_c(&format!("quick{index}"), code), expected);
     }
@@ -95,7 +108,12 @@ fn every_function_example_prints_the_text_after_it() {
     let mut examples = Vec::new();
     for part in functions.split("\n### ").skip(1) {
         let found = pairs(part, "c");
-        assert_eq!(found.len(), 1, "one example in {}", part.lines().next().unwrap_or(""));
+        assert_eq!(
+            found.len(),
+            1,
+            "one example in {}",
+            part.lines().next().unwrap_or("")
+        );
         examples.push(found.into_iter().next().expect("pair"));
     }
     assert!(examples.len() >= 40, "only {} examples", examples.len());
