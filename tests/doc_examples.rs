@@ -52,7 +52,7 @@ fn readme_rust_blocks_match_executable_examples() {
             continue;
         }
         let indented = body
-            .replace("fn main()", "pub fn main()")
+            .replace("fn main()", "pub(crate) fn main()")
             .lines()
             .map(|line| {
                 if line.is_empty() {
@@ -404,7 +404,7 @@ mod readme_programs {
     use std::cell::RefCell;
 
     thread_local! {
-        pub static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+        pub(crate) static OUT: RefCell<String> = const { RefCell::new(String::new()) };
     }
 
     macro_rules! println {
@@ -417,22 +417,22 @@ mod readme_programs {
         };
     }
 
-    pub fn take() -> String {
+    pub(crate) fn take() -> String {
         OUT.with(|out| std::mem::take(&mut *out.borrow_mut()))
     }
 
     /// The printed result that follows the `index`-th Rust block of the README.
-    pub fn expected(index: usize) -> String {
+    pub(crate) fn expected(index: usize) -> String {
         let readme = include_str!("../README.md");
         let block = readme.split("```rust\n").nth(index + 1).expect("README block");
         let after = block.split_once("```text\n").expect("output block").1;
         after.split("```").next().unwrap_or_default().to_string()
     }
 
-    pub mod p0 {
+    pub(crate) mod p0 {
         use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = 1.0;
             let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
@@ -443,10 +443,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p1 {
+    pub(crate) mod p1 {
         use ricemath_fluid_channel::{Error, Section, normal_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             match normal_depth(section, 3.0, 0.03, 0.0, 1.0) {
                 Ok(depth) => println!("normal depth = {depth} m"),
@@ -456,10 +456,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p2 {
+    pub(crate) mod p2 {
         use ricemath_fluid_channel::{Error, Section, flow_area};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -470,10 +470,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p3 {
+    pub(crate) mod p3 {
         use ricemath_fluid_channel::{Error, Section, wetted_perimeter};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -484,10 +484,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p4 {
+    pub(crate) mod p4 {
         use ricemath_fluid_channel::{Error, Section, top_width};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -498,10 +498,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p5 {
+    pub(crate) mod p5 {
         use ricemath_fluid_channel::{Error, Section, hydraulic_radius};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -512,10 +512,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p6 {
+    pub(crate) mod p6 {
         use ricemath_fluid_channel::{Error, Section, centroid_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -526,10 +526,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p7 {
+    pub(crate) mod p7 {
         use ricemath_fluid_channel::{Error, Section, froude_number};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let froude = froude_number(section, 1.0, 3.0, g)?;
@@ -538,10 +538,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p8 {
+    pub(crate) mod p8 {
         use ricemath_fluid_channel::{Error, Section, critical_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = critical_depth(section, 3.0, g)?;
@@ -550,10 +550,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p9 {
+    pub(crate) mod p9 {
         use ricemath_fluid_channel::{Error, Section, manning_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let discharge = manning_discharge(section, 1.0, 0.03, 0.001, 1.0)?;
             println!("{discharge}");
@@ -561,10 +561,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p10 {
+    pub(crate) mod p10 {
         use ricemath_fluid_channel::{Error, Section, chezy_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let discharge = chezy_discharge(section, 1.0, 40.0, 0.001)?;
             println!("{discharge}");
@@ -572,10 +572,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p11 {
+    pub(crate) mod p11 {
         use ricemath_fluid_channel::{Error, Section, critical_slope};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let slope = critical_slope(section, 3.0, 0.03, 1.0, g)?;
@@ -584,10 +584,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p12 {
+    pub(crate) mod p12 {
         use ricemath_fluid_channel::{Error, Section, manning_roughness};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let n = manning_roughness(section, 1.0, 2.25, 0.001, 1.0)?;
             println!("{n}");
@@ -595,10 +595,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p13 {
+    pub(crate) mod p13 {
         use ricemath_fluid_channel::{Error, Section, chezy_coefficient};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let c = chezy_coefficient(section, 1.0, 3.0, 0.001)?;
             println!("{c}");
@@ -606,10 +606,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p14 {
+    pub(crate) mod p14 {
         use ricemath_fluid_channel::{Error, Section, mean_boundary_shear_stress};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let stress = mean_boundary_shear_stress(section, 1.0, 0.001, 1000.0, g)?;
@@ -618,10 +618,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p15 {
+    pub(crate) mod p15 {
         use ricemath_fluid_channel::{Error, Section, normal_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = normal_depth(section, 3.0, 0.03, 0.001, 1.0)?;
             println!("{depth}");
@@ -629,10 +629,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p16 {
+    pub(crate) mod p16 {
         use ricemath_fluid_channel::{Error, Section, chezy_normal_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = chezy_normal_depth(section, 3.0, 40.0, 0.001)?;
             println!("{depth}");
@@ -640,10 +640,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p17 {
+    pub(crate) mod p17 {
         use ricemath_fluid_channel::{Error, Section, specific_energy};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let energy = specific_energy(section, 1.0, 3.0, g)?;
@@ -652,10 +652,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p18 {
+    pub(crate) mod p18 {
         use ricemath_fluid_channel::{Error, Section, alternate_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = alternate_depth(section, 0.5, 3.0, g)?;
@@ -664,10 +664,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p19 {
+    pub(crate) mod p19 {
         use ricemath_fluid_channel::{Error, Section, minimum_specific_energy};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let energy = minimum_specific_energy(section, 3.0, g)?;
@@ -676,10 +676,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p20 {
+    pub(crate) mod p20 {
         use ricemath_fluid_channel::{Error, Section, energy_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let discharge = energy_discharge(section, 1.0, 1.5, g)?;
@@ -688,10 +688,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p21 {
+    pub(crate) mod p21 {
         use ricemath_fluid_channel::{Error, Section, max_discharge_at_energy};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let discharge = max_discharge_at_energy(section, 1.5, g)?;
@@ -700,10 +700,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p22 {
+    pub(crate) mod p22 {
         use ricemath_fluid_channel::{Error, Section, specific_force};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let force = specific_force(section, 0.3, 3.0, g)?;
@@ -712,10 +712,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p23 {
+    pub(crate) mod p23 {
         use ricemath_fluid_channel::{Error, Section, sequent_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = sequent_depth(section, 0.3, 3.0, g)?;
@@ -724,10 +724,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p24 {
+    pub(crate) mod p24 {
         use ricemath_fluid_channel::{Error, Section, jump_head_loss};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let loss = jump_head_loss(section, 0.3, 3.0, g)?;
@@ -736,10 +736,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p25 {
+    pub(crate) mod p25 {
         use ricemath_fluid_channel::{Error, Section, friction_slope};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let slope = friction_slope(section, 1.0, 3.0, 0.03, 1.0)?;
             println!("{slope}");
@@ -747,10 +747,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p26 {
+    pub(crate) mod p26 {
         use ricemath_fluid_channel::{Error, Section, gvf_slope};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let gradient = gvf_slope(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
@@ -759,10 +759,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p27 {
+    pub(crate) mod p27 {
         use ricemath_fluid_channel::{Error, Section, direct_step_length};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;
@@ -771,10 +771,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p28 {
+    pub(crate) mod p28 {
         use ricemath_fluid_channel::{Error, Section, profile_class};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let class = profile_class(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
@@ -783,10 +783,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p29 {
+    pub(crate) mod p29 {
         use ricemath_fluid_channel::{Error, Section, standard_step_depth};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;
@@ -795,10 +795,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p30 {
-        use ricemath_fluid_channel::{Error, Reach, Section, standard_step_profile};
+    pub(crate) mod p30 {
+        use ricemath_fluid_channel::{Error, Section, standard_step_profile, step::Reach};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let reach = Reach {
                 discharge: 3.0,
@@ -815,10 +815,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p31 {
+    pub(crate) mod p31 {
         use ricemath_fluid_channel::{Error, rectangular_weir_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = rectangular_weir_discharge(2.0_f64, 0.3, 0.62, g)?;
             println!("{discharge}");
@@ -826,10 +826,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p32 {
+    pub(crate) mod p32 {
         use ricemath_fluid_channel::{Error, v_notch_weir_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let angle = core::f64::consts::FRAC_PI_2;
             let g = 9.80665_f64;
             let discharge = v_notch_weir_discharge(angle, 0.25, 0.58, g)?;
@@ -838,10 +838,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p33 {
+    pub(crate) mod p33 {
         use ricemath_fluid_channel::{Error, broad_crested_weir_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = broad_crested_weir_discharge(2.0_f64, 0.4, 0.85, g)?;
             println!("{discharge}");
@@ -849,10 +849,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p34 {
+    pub(crate) mod p34 {
         use ricemath_fluid_channel::{Error, trapezoidal_weir_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = trapezoidal_weir_discharge(2.0_f64, 0.25, 0.3, 0.62, g)?;
             println!("{discharge}");
@@ -860,10 +860,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p35 {
+    pub(crate) mod p35 {
         use ricemath_fluid_channel::{Error, rectangular_weir_head};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let head = rectangular_weir_head(2.0_f64, 0.3, 0.62, g)?;
             println!("{head}");
@@ -871,10 +871,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p36 {
+    pub(crate) mod p36 {
         use ricemath_fluid_channel::{Error, v_notch_weir_head};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let angle = core::f64::consts::FRAC_PI_2;
             let g = 9.80665_f64;
             let head = v_notch_weir_head(angle, 0.05, 0.58, g)?;
@@ -883,10 +883,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p37 {
+    pub(crate) mod p37 {
         use ricemath_fluid_channel::{Error, trapezoidal_weir_head};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let head = trapezoidal_weir_head(2.0_f64, 0.25, 0.3, 0.62, g)?;
             println!("{head}");
@@ -894,10 +894,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p38 {
+    pub(crate) mod p38 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_loss};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -911,10 +911,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p39 {
+    pub(crate) mod p39 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_headwater};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -928,10 +928,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p40 {
+    pub(crate) mod p40 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -945,10 +945,10 @@ mod readme_programs {
         }
     }
 
-    pub mod p41 {
+    pub(crate) mod p41 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_discharge};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -962,130 +962,130 @@ mod readme_programs {
         }
     }
 
-    pub mod p42 {
+    pub(crate) mod p42 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x: f32 = Float::from_f64(0.1);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p43 {
+    pub(crate) mod p43 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::to_f64(0.5_f32);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p44 {
+    pub(crate) mod p44 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::abs(-2.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p45 {
+    pub(crate) mod p45 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::min(2.0_f64, 3.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p46 {
+    pub(crate) mod p46 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::max(2.0_f64, 3.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p47 {
+    pub(crate) mod p47 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::sqrt(2.0_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p48 {
+    pub(crate) mod p48 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::cbrt(27.0_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p49 {
+    pub(crate) mod p49 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::powf(2.0_f64, 0.5);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p50 {
+    pub(crate) mod p50 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::asin(0.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p51 {
+    pub(crate) mod p51 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::tan(0.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p52 {
+    pub(crate) mod p52 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::hypot(3.0_f64, 4.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p53 {
+    pub(crate) mod p53 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::is_nan(f64::NAN);
             println!("{x}");
             Ok(())
         }
     }
 
-    pub mod p54 {
+    pub(crate) mod p54 {
         use ricemath_fluid_channel::{Error, Float};
 
-        pub fn main() -> Result<(), Error> {
+        pub(crate) fn main() -> Result<(), Error> {
             let x = Float::is_finite(f64::INFINITY);
             println!("{x}");
             Ok(())

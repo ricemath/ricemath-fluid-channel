@@ -185,7 +185,7 @@ ex('gvf_slope', ['Section', 'gvf_slope'], [S, GRAV, 'let gradient = gvf_slope(se
 ex('profile_class', ['Section', 'profile_class'], [S, GRAV, 'let class = profile_class(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;', 'println!("{class:?}");'])
 ex('direct_step_length', ['Section', 'direct_step_length'], [S, GRAV, 'let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;', 'println!("{length}");'])
 ex('standard_step_depth', ['Section', 'standard_step_depth'], [S, GRAV, 'let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;', 'println!("{depth}");'])
-ex('standard_step_profile', ['Reach', 'Section', 'standard_step_profile'], [S,
+ex('standard_step_profile', ['step::Reach', 'Section', 'standard_step_profile'], [S,
    'let reach = Reach {\n    discharge: 3.0,\n    n: 0.03,\n    slope: 0.001,\n    k: 1.0,\n    g: 9.80665,\n};',
    'let stations = [50.0, 100.0, 150.0];', 'let mut depths = [0.0; 3];',
    'standard_step_profile(section, reach, 1.0, &stations, &mut depths)?;', 'println!("{depths:?}");'])
@@ -480,7 +480,7 @@ mod readme_programs {
     use std::cell::RefCell;
 
     thread_local! {
-        pub static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+        pub(crate) static OUT: RefCell<String> = const { RefCell::new(String::new()) };
     }
 
     macro_rules! println {
@@ -493,12 +493,12 @@ mod readme_programs {
         };
     }
 
-    pub fn take() -> String {
+    pub(crate) fn take() -> String {
         OUT.with(|out| std::mem::take(&mut *out.borrow_mut()))
     }
 
     /// The printed result that follows the `index`-th Rust block of the README.
-    pub fn expected(index: usize) -> String {
+    pub(crate) fn expected(index: usize) -> String {
         let readme = include_str!("../README.md");
         let block = readme.split("```rust\\n").nth(index + 1).expect("README block");
         let after = block.split_once("```text\\n").expect("output block").1;
@@ -506,8 +506,8 @@ mod readme_programs {
     }
 ''']
 for i, p in enumerate(PROGS):
-    ind = ''.join(('    ' + l if l else l) + '\n' for l in p.replace('fn main()', 'pub fn main()').rstrip('\n').split('\n'))
-    gen.append(f'    pub mod p{i} {{\n' + ''.join(('    ' + l if l else l) + '\n' for l in ind.rstrip('\n').split('\n')) + '    }\n')
+    ind = ''.join(('    ' + l if l else l) + '\n' for l in p.replace('fn main()', 'pub(crate) fn main()').rstrip('\n').split('\n'))
+    gen.append(f'    pub(crate) mod p{i} {{\n' + ''.join(('    ' + l if l else l) + '\n' for l in ind.rstrip('\n').split('\n')) + '    }\n')
 gen.append('}\n')
 for i, p in enumerate(PROGS):
     dump = ''

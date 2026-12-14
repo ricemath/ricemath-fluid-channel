@@ -1607,7 +1607,7 @@ pub fn standard_step_profile<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Error, Reach, Section, standard_step_profile};
+use ricemath_fluid_channel::{Error, Section, standard_step_profile, step::Reach};
 
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
