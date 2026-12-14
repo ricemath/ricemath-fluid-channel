@@ -8,8 +8,8 @@ use lib "$Bin/lib";
 require Replay;
 require Test2::V0;
 Test2::V0->import;
-if (!-e "$Bin/../../.git" && !$ENV{RICEMATH_FLUID_CHANNEL_RESULTS}) {
-    plan(skip_all => 'repository fixture results required');
+if ( !-e "$Bin/../../.git" && !$ENV{RICEMATH_FLUID_CHANNEL_RESULTS} ) {
+    plan( skip_all => 'repository fixture results required' );
 }
 
 my $path = Replay::results_path();

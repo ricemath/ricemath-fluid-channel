@@ -6,9 +6,9 @@ use Exporter                          qw(import);
 use Math::RiceMath::FluidChannel::FFI ();
 our $VERSION = 'v0.1.1';
 use File::Basename qw(dirname);
-use File::Spec ();
+use File::Spec     ();
 
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_fluid_channel_capi.dll libricemath_fluid_channel_capi.dll)
         if $os eq 'MSWin32';
@@ -17,11 +17,11 @@ sub _library_names {
 }
 
 sub _first_library {
-    my ($names, @dirs) = @_;
+    my ( $names, @dirs ) = @_;
     for my $dir (@dirs) {
         next if !defined $dir || ref $dir || $dir eq q{};
-        for my $name (@{$names}) {
-            my $path = File::Spec->catfile($dir, $name);
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
             return File::Spec->rel2abs($path) if -f $path;
         }
     }
@@ -32,7 +32,7 @@ sub _alien_library {
     my ($names) = @_;
     my $path = eval {
         require Alien::RiceMath;
-        _first_library($names, Alien::RiceMath->dist_dir());
+        _first_library( $names, Alien::RiceMath->dist_dir() );
     };
     return $path;
 }
@@ -40,46 +40,50 @@ sub _alien_library {
 sub _check_library {
     my $path = eval {
         require FFI::CheckLib;
-        FFI::CheckLib::find_lib(lib => 'ricemath_fluid_channel_capi');
+        FFI::CheckLib::find_lib( lib => 'ricemath_fluid_channel_capi' );
     };
     return defined $path && -f $path ? File::Spec->rel2abs($path) : undef;
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_FLUID_CHANNEL_LIB};
-    if (defined $override && length $override) {
+    if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;
-        return _missing_library(\@names, $override);
+        return _missing_library( \@names, $override );
     }
-    my $path = _alien_library(\@names);
+    my $path = _alien_library( \@names );
     return $path if defined $path;
-    $path = _first_library(\@names, map {
-        ref $_ ? () : File::Spec->catdir($_, qw(auto share dist Math-RiceMath-FluidChannel))
-    } @INC);
+    $path = _first_library(
+        \@names,
+        map {
+            ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-FluidChannel) )
+        } @INC
+    );
     return $path if defined $path;
     $path = _check_library();
     return $path if defined $path;
-    my @vars = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my @vars      = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-    my @dirs = map { split $separator, $ENV{$_} // q{} } @vars;
-    $path = _first_library(\@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib));
+    my @dirs      = map { split $separator, $ENV{$_} // q{} } @vars;
+    $path = _first_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $path if defined $path;
     my $root = File::Spec->rel2abs(__FILE__);
     $root = dirname($root) for 1 .. 5;
-    $path = _first_library(\@names, File::Spec->catdir($root, qw(target release)));
+    $path = _first_library( \@names, File::Spec->catdir( $root, qw(target release) ) );
     return $path if defined $path;
-    return _missing_library(\@names, '(unset)');
+    return _missing_library( \@names, '(unset)' );
 }
 
 sub _missing_library {
-    my ($names, $override) = @_;
+    my ( $names, $override ) = @_;
     return Math::RiceMath::FluidChannel::Error::LibraryNotFound->throw(
-        message => 'Library not found: RICEMATH_FLUID_CHANNEL_LIB=' . $override
-            . '; expected ' . join(', ', @{$names})
+              message => 'Library not found: RICEMATH_FLUID_CHANNEL_LIB='
+            . $override
+            . '; expected '
+            . join( ', ', @{$names} )
             . '; repository fallback target/release; get the C library from '
-            . 'https://github.com/ricemath/ricemath-fluid-channel/releases'
-    );
+            . 'https://github.com/ricemath/ricemath-fluid-channel/releases' );
 }
 
 our @EXPORT_OK;

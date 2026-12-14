@@ -8,9 +8,10 @@ use FFI::Platypus::Record               ();
 use Math::RiceMath::FluidChannel::Error ();
 my $ffi;
 END { undef $ffi }
+
 sub library_path {
     require Math::RiceMath::FluidChannel;
-    return Math::RiceMath::FluidChannel::_library_path();
+    return Math::RiceMath::FluidChannel::library_path();
 }
 
 sub instance {

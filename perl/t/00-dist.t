@@ -21,49 +21,56 @@ require Math::RiceMath::FluidChannel;
 pass('module loads');
 
 # Given the manifest, when compared with the tree, then both list the same files.
-open my $manifest, '<', 'MANIFEST' or croak "Cannot read MANIFEST: $OS_ERROR";
-my @listed;
-while ( my $line = <$manifest> ) {
-    chomp $line;
-    push @listed, $line;
-}
-close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
-my @files;
-find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            return if !-f $File::Find::name;
-            my $name = $File::Find::name;
-            $name =~ s{\A[.]/}{}xms;
-            return if $name =~ m{\A(?:blib/|Math-RiceMath-FluidChannel-[^/]+/)}xms;
-            return if $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)|Makefile(?:[.]old)?|pm_to_blib|Math-RiceMath-FluidChannel-[^/]+[.]tar[.]gz)\z}xms;
-            push @files, $name;
+sub check_manifest {
+    open my $manifest, '<', 'MANIFEST' or croak "Cannot read MANIFEST: $OS_ERROR";
+    my @listed;
+    while ( my $line = <$manifest> ) {
+        chomp $line;
+        push @listed, $line;
+    }
+    close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
+    my @files;
+    find(
+        {   no_chdir => 1,
+            wanted   => sub {
+                return if !-f $File::Find::name;
+                my $name = $File::Find::name;
+                $name =~ s{\A[.]/}{}xms;
+                return if $name =~ m{\A(?:blib/|Math-RiceMath-FluidChannel-[^/]+/)}xms;
+                my $generated
+                    = qr{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)|Makefile(?:[.]old)?|pm_to_blib|Math-RiceMath-FluidChannel-[^/]+[.]tar[.]gz)\z}xms;
+                return if $name =~ $generated;
+                push @files, $name;
+            },
         },
-    },
-    '.',
-);
-is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every file exactly once' );
-for my $file (@listed) {
-    ok( -f $file, "$file exists" );
+        '.',
+    );
+    is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every file exactly once' );
+    for my $file (@listed) {
+        ok( -f $file, "$file exists" );
+    }
+
+    return;
 }
+check_manifest();
 
 # Given Cargo.toml, when versions are compared, then the Perl version matches.
-if (-f '../Cargo.toml') {
-open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"}xms ) {
-        $version = $1;
-        last;
+if ( -f '../Cargo.toml' ) {
+    open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ m{\Aversion\s*=\s*"([^"]+)"}xms ) {
+            $version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
+    ok( defined $version, 'Cargo version found' );
+    my $perl_version = $Math::RiceMath::FluidChannel::VERSION;
+    $perl_version =~ s/\Av//xms;
+    is( $perl_version, $version, 'version matches Cargo.toml' );
 }
-close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
-ok( defined $version, 'Cargo version found' );
-my $perl_version = $Math::RiceMath::FluidChannel::VERSION;
-$perl_version =~ s/\Av//xms;
-is( $perl_version, $version, 'version matches Cargo.toml' );
-}
-is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80,       'part 3 function exports' );
+is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80, 'part 3 function exports' );
 
 done_testing();
 

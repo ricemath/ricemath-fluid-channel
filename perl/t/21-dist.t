@@ -14,7 +14,7 @@ use FindBin      qw($Bin);
 use Archive::Tar ();
 require Test2::V0;
 Test2::V0->import;
-if (!-e "$Bin/../../.git") { plan(skip_all => 'repository checkout required'); }
+if ( !-e "$Bin/../../.git" ) { plan( skip_all => 'repository checkout required' ); }
 
 my ($make) = grep { -f $_ && -x $_ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
@@ -55,7 +55,10 @@ for my $command (
 
 # Given the tarball, when inspected, then the checked example and tests ship with the module.
 my @archives = glob '*.tar.gz';
-is( \@archives, ['Math-RiceMath-FluidChannel-v0.1.1.tar.gz'], 'strict-version distribution tarball' );
+is( \@archives,
+    ['Math-RiceMath-FluidChannel-v0.1.1.tar.gz'],
+    'strict-version distribution tarball'
+);
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     my @files   = $archive->list_files;
