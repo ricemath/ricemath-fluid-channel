@@ -87,23 +87,6 @@ package body Crate_Tests is
       Assert (Profile'Pos (Profile'Last) = 11, "twelve profiles");
    end Test_Constants;
 
-   --  Given each fixture, when read, then all Go reader rows are retained.
-   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      use type Ada.Containers.Count_Type;
-      procedure Check (Name : String) is
-         Original : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/" & Name);
-         Go_Copy : constant Fixtures.Table := Fixtures.Read ("go/testdata/fixtures/" & Name);
-      begin
-         Assert (Original.Rows.Length = Go_Copy.Rows.Length, "same Go row count");
-         Assert (Original.Rows.Length = 2342, "Go TestFixtureTables row count");
-         Assert (Fixtures.Col (Original, "function") = 1, "named column");
-      end Check;
-   begin
-      Check ("values.tsv");
-      Check ("values_f32.tsv");
-   end Test_Fixture_Rows;
-
    --  Given edge cases, reading preserves fields or reports the bad line.
    procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -135,14 +118,37 @@ package body Crate_Tests is
       Check ("# only a comment", "missing header");
    end Test_Reader_Edges;
 
-   --  Given IEEE fields, when parsed, then special values and absence survive.
-   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   --  Given both types, when exact helpers run, then Rust constants and flags match.
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      package F is new Ricemath_Fluid_Channel.Floats (Float);
+      package D is new Ricemath_Fluid_Channel.Floats (Long_Float);
+      function Bits is new Ada.Unchecked_Conversion
+        (Float, Interfaces.Unsigned_32);
+      use type Interfaces.Unsigned_32;
       function Bits is new Ada.Unchecked_Conversion
         (Long_Float, Interfaces.Unsigned_64);
       use type Interfaces.Unsigned_64;
+      Nan : constant Long_Float := Fixtures.Num ("nan");
       N : constant Long_Float := Fixtures.Num ("NaN");
+      procedure Equal (A, B : Long_Float; Text : String) is
+      begin
+         Assert (A = B, Text);
+      end Equal;
    begin
+      Equal (Long_Float (F.Mantissa_Digits), 24.0, "Float mantissa");
+      Equal (Long_Float (D.Mantissa_Digits), 53.0, "Long_Float mantissa");
+      Equal (Long_Float (F.Epsilon), 2.0 ** (-23), "Float epsilon");
+      Equal (D.Epsilon, 2.0 ** (-52), "Long_Float epsilon");
+      Equal (Long_Float (F.Min_Positive), 2.0 ** (-126), "Float normal");
+      Equal (D.Min_Positive, 2.0 ** (-1022), "Long_Float normal");
+      Assert (Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f64 to f32 rounding");
+      Assert (Bits (F.Absolute (-0.0)) = 0, "absolute clears zero sign");
+      Assert (D.Minimum (Nan, 2.0) = 2.0, "minimum NaN left");
+      Assert (D.Is_Nan (D.Maximum (1.0, Nan)), "maximum NaN right");
+      Assert (not D.Is_Finite (Fixtures.Num ("inf")), "infinity not finite");
+      Assert (not D.Is_Finite (Nan) and D.Is_Finite (D.Max), "finite flag");
+      Assert (F.To_F64 (F.Two * F.Half) = D.One, "exact conversions");
       Assert (N /= N, "NaN");
       Assert (Bits (Fixtures.Num ("inf")) = 16#7ff0_0000_0000_0000#, "infinity");
       Assert (Bits (Fixtures.Num ("-inf")) = 16#fff0_0000_0000_0000#, "negative inf");
@@ -159,29 +165,6 @@ package body Crate_Tests is
       exception
          when Fixtures.Read_Error => null;
       end;
-   end Test_Numbers;
-
-   --  Given both types, when exact helpers run, then Rust constants and flags match.
-   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package F is new Ricemath_Fluid_Channel.Floats (Float);
-      package D is new Ricemath_Fluid_Channel.Floats (Long_Float);
-      function Bits is new Ada.Unchecked_Conversion
-        (Float, Interfaces.Unsigned_32);
-      use type Interfaces.Unsigned_32;
-      Nan : constant Long_Float := Fixtures.Num ("nan");
-   begin
-      Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "mantissas");
-      Assert (F.Epsilon = 2.0 ** (-23) and D.Epsilon = 2.0 ** (-52), "epsilons");
-      Assert (F.Min_Positive = 2.0 ** (-126)
-              and D.Min_Positive = 2.0 ** (-1022), "smallest normals");
-      Assert (Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f64 to f32 rounding");
-      Assert (Bits (F.Absolute (-0.0)) = 0, "absolute clears zero sign");
-      Assert (D.Minimum (Nan, 2.0) = 2.0, "minimum NaN left");
-      Assert (D.Is_Nan (D.Maximum (1.0, Nan)), "maximum NaN right");
-      Assert (not D.Is_Finite (Fixtures.Num ("inf")), "infinity not finite");
-      Assert (not D.Is_Finite (Nan) and D.Is_Finite (D.Max), "finite flag");
-      Assert (F.To_F64 (F.Two * F.Half) = D.One, "exact conversions");
    end Test_Float_Helpers;
 
    --  Given fixture rows, when results are perturbed, then replay rejects them.
@@ -193,7 +176,10 @@ package body Crate_Tests is
       procedure Check (Path : String) is
          package R is new Fixtures.Replay (Real);
          Data : constant Fixtures.Table := Fixtures.Read (Path);
+         Go_Copy : constant Fixtures.Table := Fixtures.Read ("go/testdata/fixtures/"
+           & (if Real'Digits = Float'Digits then "values_f32.tsv" else "values.tsv"));
          Selected : Fixtures.Table;
+         use type Ada.Containers.Count_Type;
          Bad : Boolean := False;
          function Area (Variant : String; Args : R.Arguments) return R.Outcome is
             Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
@@ -210,6 +196,9 @@ package body Crate_Tests is
             when R.Replay_Error => null;
          end Reject;
       begin
+         Assert (Data.Rows.Length = Go_Copy.Rows.Length
+                 and Data.Rows.Length = 2342, "Go reader row counts");
+         Assert (Fixtures.Col (Data, "function") = 1, "named column");
          Selected.Name := Data.Name;
          Selected.Columns := Data.Columns;
          for Row of Data.Rows loop
@@ -247,10 +236,8 @@ package body Crate_Tests is
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
       Register_Routine (T, Test_Reader_Edges'Access, "reader edge cases");
-      Register_Routine (T, Test_Numbers'Access, "numeric fields");
       Register_Routine (T, Test_Float_Helpers'Access, "exact float helpers");
       Register_Routine (T, Test_Replay'Access, "replay guards");
-      Register_Routine (T, Test_Fixture_Rows'Access, "fixture row counts");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Constants'Access, "constants, both types");

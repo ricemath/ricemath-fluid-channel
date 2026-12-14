@@ -14,9 +14,8 @@ package body Fixtures is
       Start : Positive := Line'First;
       Last : Integer := Line'Last;
       procedure Add (Field : String) is
-         Normalized : constant String (1 .. Field'Length) := Field;
       begin
-         Result.Append (Normalized);
+         Result.Append (Ada.Strings.Fixed.Head (Field, Field'Length));
       end Add;
    begin
       if Last >= Start and then Line (Last) = ASCII.CR then
@@ -91,14 +90,10 @@ package body Fixtures is
         (Interfaces.Unsigned_64, Long_Float);
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
-      if Lower = "nan" then
-         return From_Bits (16#7ff8_0000_0000_0000#);
-      elsif Lower = "inf" or Lower = "+inf" then
-         return From_Bits (16#7ff0_0000_0000_0000#);
-      elsif Lower = "-inf" then
-         return From_Bits (16#fff0_0000_0000_0000#);
-      end if;
-      return Long_Float'Value (Field);
+      return (if Lower = "nan" then From_Bits (16#7ff8_0000_0000_0000#)
+              elsif Lower = "inf" or Lower = "+inf" then From_Bits (16#7ff0_0000_0000_0000#)
+              elsif Lower = "-inf" then From_Bits (16#fff0_0000_0000_0000#)
+              else Long_Float'Value (Field));
    exception
       when Constraint_Error =>
          raise Read_Error with "bad number: " & Field;
@@ -135,7 +130,9 @@ package body Fixtures is
       function Field (Data : Table; Row : Strings.Vector; Name : String) return String is
         (Row (Col (Data, Name)));
 
-      procedure Value_Row (Result : in out Report; Last : in out Groups.Map; Data : Table; Row : Strings.Vector; Got : Real) is
+      procedure Value_Row
+        (Result : in out Report; Last : in out Groups.Map;
+         Data : Table; Row : Strings.Vector; Got : Real) is
          Y : constant Long_Float := Long_Float (Got);
          O : constant Long_Float := Num (Field (Data, Row, "o"));
          Unit : constant Long_Float :=
@@ -186,12 +183,11 @@ package body Fixtures is
                Count := 0;
                for I in Args'Range loop
                   declare
-                     N : constant Optional_Number :=
-                       Opt (Field (Data, Row, "a" & Character'Val (48 + I)));
+                     N : constant String := Field (Data, Row, "a" & Character'Val (48 + I));
                   begin
-                     if N.Present then
+                     if N /= "-" then
                         Count := Count + 1;
-                        Args (Count) := Real (N.Value);
+                        Args (Count) := Real (Num (N));
                      end if;
                   end;
                end loop;
