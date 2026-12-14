@@ -20,3 +20,4 @@ Go cross builds and standalone module tests passed. WebAssembly type checks and 
 The third full gate runs with writable Go and npm caches. Existing lint and Rust checks pass again. Waiting for WebAssembly README packaging and subsequent binding tests.
 WebAssembly README tests now pass, including local npm packaging and all examples. Python lint and formatting pass in the full gate. The separate pyo3 crate is compiling offline with its locked dependencies present.
 Offline pyo3 build and clippy passed; 109 focused binding tests passed. The wider Python suite passed 239 tests with 2 existing skips. The wheel build and installed-wheel replay are running next.
+The abi3 wheel built offline, installed, and passed all 16 replay/content tests without skips. Perl syntax, documentation, critic and tidy checks passed; Perl tests are finishing before MATLAB and XLL checks.
