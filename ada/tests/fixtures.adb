@@ -13,17 +13,22 @@ package body Fixtures is
       Result : Strings.Vector;
       Start : Positive := Line'First;
       Last : Integer := Line'Last;
+      procedure Add (Field : String) is
+         Normalized : constant String (1 .. Field'Length) := Field;
+      begin
+         Result.Append (Normalized);
+      end Add;
    begin
       if Last >= Start and then Line (Last) = ASCII.CR then
          Last := Last - 1;
       end if;
       for I in Start .. Last loop
          if Line (I) = ASCII.HT then
-            Result.Append (Line (Start .. I - 1));
+            Add (Line (Start .. I - 1));
             Start := I + 1;
          end if;
       end loop;
-      Result.Append (Line (Start .. Last));
+      Add (Line (Start .. Last));
       return Result;
    end Split;
 
@@ -132,103 +137,108 @@ package body Fixtures is
          end case;
       end Error_Matches;
 
+      type State is record
+         Result : Report;
+         Last : Groups.Map;
+         Failures : Natural := 0;
+      end record;
+      procedure Check (S : in out State; Pass : Boolean) is
+      begin
+         if not Pass then
+            S.Failures := S.Failures + 1;
+         end if;
+      end Check;
+      function Field (Data : Table; Row : Strings.Vector; Name : String) return String is
+        (Row (Col (Data, Name)));
+
+      procedure Value_Row (S : in out State; Data : Table; Row : Strings.Vector; Got : Real) is
+         Y : constant Long_Float := Long_Float (Got);
+         O : constant Long_Float := Num (Field (Data, Row, "o"));
+         Unit : constant Long_Float :=
+           Long_Float (Real'Model_Epsilon) * Num (Field (Data, Row, "scale"));
+         Bound : constant Long_Float := Num (Field (Data, Row, "k")) * Unit;
+         X : constant Optional_Number := Opt (Field (Data, Row, "x"));
+         Mono : constant String := Field (Data, Row, "mono");
+         Key : Unbounded_String := To_Unbounded_String (Field (Data, Row, "variant"));
+      begin
+         if Unit > 0.0 then
+            S.Result.Worst := Long_Float'Max (S.Result.Worst, abs (Y - O) / Unit);
+         end if;
+         Check (S, abs (Y - O) <= Bound);
+         if X.Present then
+            S.Result.X_Rows := S.Result.X_Rows + 1;
+            Check (S, abs (Y - X.Value) <= Bound + abs (X.Value - O));
+         end if;
+         if Mono = "up" or Mono = "down" then
+            for I in 2 .. 8 loop
+               Append (Key, "|" & Field (Data, Row, "a" & Character'Val (48 + I)));
+            end loop;
+            if S.Last.Contains (To_String (Key)) then
+               declare
+                  Prev : constant Previous := S.Last (To_String (Key));
+                  Step : constant Long_Float :=
+                    (if Mono = "up" then Prev.Value - Y else Y - Prev.Value);
+               begin
+                  S.Result.Mono_Steps := S.Result.Mono_Steps + 1;
+                  Check (S, Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
+               end;
+            end if;
+            S.Last.Include (To_String (Key), (Y, Bound));
+         end if;
+      end Value_Row;
+
+      procedure Visit
+        (S : in out State; Data : Table; Row : Strings.Vector;
+      Call : not null access function (Variant : String; Args : Arguments)
+        return Outcome) is
+         Args : Arguments (1 .. 8);
+         Count : Natural := 0;
+      begin
+         for I in 1 .. 8 loop
+            declare
+               N : constant Optional_Number :=
+                 Opt (Field (Data, Row, "a" & Character'Val (48 + I)));
+            begin
+               if N.Present then
+                  Count := Count + 1;
+                  Args (Count) := Real (N.Value);
+               end if;
+            end;
+         end loop;
+         declare
+            Got : constant Outcome :=
+              Call (Field (Data, Row, "variant"), Args (1 .. Count));
+            Expected : constant String := Field (Data, Row, "error");
+         begin
+            S.Result.Rows := S.Result.Rows + 1;
+            if Expected /= "-" then
+               S.Result.Error_Rows := S.Result.Error_Rows + 1;
+               Check (S, Error_Matches (Expected, Got));
+            elsif Got.Success then
+               Value_Row (S, Data, Row, Got.Value);
+            else
+               Check (S, False);
+            end if;
+         end;
+      end Visit;
+
       function Run
         (Data : Table; Function_Name : String;
          Call : not null access function (Variant : String; Args : Arguments)
            return Outcome) return Report
       is
-         Result : Report;
-         Last : Groups.Map;
-         Failures : Natural := 0;
-         procedure Check (Pass : Boolean) is
-         begin
-            if not Pass then
-               Failures := Failures + 1;
-            end if;
-         end Check;
-         function Field (Row : Strings.Vector; Name : String) return String is
-           (Row (Col (Data, Name)));
-         procedure Value_Row (Row : Strings.Vector; Got : Real);
-         procedure Visit (Row : Strings.Vector);
-
-         procedure Value_Row (Row : Strings.Vector; Got : Real) is
-            Y : constant Long_Float := Long_Float (Got);
-            O : constant Long_Float := Num (Field (Row, "o"));
-            Unit : constant Long_Float :=
-              Long_Float (Real'Model_Epsilon) * Num (Field (Row, "scale"));
-            Bound : constant Long_Float := Num (Field (Row, "k")) * Unit;
-            X : constant Optional_Number := Opt (Field (Row, "x"));
-            Mono : constant String := Field (Row, "mono");
-            Key : Unbounded_String := To_Unbounded_String (Field (Row, "variant"));
-         begin
-            if Unit > 0.0 then
-               Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-            end if;
-            Check (abs (Y - O) <= Bound);
-            if X.Present then
-               Result.X_Rows := Result.X_Rows + 1;
-               Check (abs (Y - X.Value) <= Bound + abs (X.Value - O));
-            end if;
-            if Mono = "up" or Mono = "down" then
-               for I in 2 .. 8 loop
-                  Append (Key, "|" & Field (Row, "a" & Character'Val (48 + I)));
-               end loop;
-               if Last.Contains (To_String (Key)) then
-                  declare
-                     Prev : constant Previous := Last (To_String (Key));
-                     Step : constant Long_Float :=
-                       (if Mono = "up" then Prev.Value - Y else Y - Prev.Value);
-                  begin
-                     Result.Mono_Steps := Result.Mono_Steps + 1;
-                     Check (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound));
-                  end;
-               end if;
-               Last.Include (To_String (Key), (Y, Bound));
-            end if;
-         end Value_Row;
-
-         procedure Visit (Row : Strings.Vector) is
-            Args : Arguments (1 .. 8);
-            Count : Natural := 0;
-         begin
-            for I in 1 .. 8 loop
-               declare
-                  N : constant Optional_Number :=
-                    Opt (Field (Row, "a" & Character'Val (48 + I)));
-               begin
-                  if N.Present then
-                     Count := Count + 1;
-                     Args (Count) := Real (N.Value);
-                  end if;
-               end;
-            end loop;
-            declare
-               Got : constant Outcome :=
-                 Call (Field (Row, "variant"), Args (1 .. Count));
-               Expected : constant String := Field (Row, "error");
-            begin
-               Result.Rows := Result.Rows + 1;
-               if Expected /= "-" then
-                  Result.Error_Rows := Result.Error_Rows + 1;
-                  Check (Error_Matches (Expected, Got));
-               elsif Got.Success then
-                  Value_Row (Row, Got.Value);
-               else
-                  Check (False);
-               end if;
-            end;
-         end Visit;
+         S : State;
       begin
          for Row of Data.Rows loop
-            if Field (Row, "function") = Function_Name then
-               Visit (Row);
+            if Field (Data, Row, "function") = Function_Name then
+               Visit (S, Data, Row, Call);
             end if;
          end loop;
-         if Result.Rows = 0 or Failures > 0 then
+         if S.Result.Rows = 0 or S.Failures > 0 then
             raise Replay_Error with To_String (Data.Name) & " " & Function_Name
-              & ": failed rows" & Natural'Image (Failures);
+              & ": failed rows" & Natural'Image (S.Failures);
          end if;
-         return Result;
+         return S.Result;
       end Run;
    end Replay;
 end Fixtures;
