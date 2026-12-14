@@ -485,3 +485,31 @@ test('setup installs Python wheel prerequisites', () => {
   assert.match(setupText, /^sudo apt-get update$/m);
   assert.match(setupText, /^sudo apt-get install .*--no-install-recommends.*\bpython3-pip\b.*\bpython3-venv\b/m);
 });
+
+for (const custom of [false, true]) {
+  test(`setup installs Excel lint tools in the ${custom ? 'configured' : 'default'} directory`, t => {
+    // Given an empty runner, when setup runs, then Excel's tools share the gate's external prefix.
+    const root = sandbox(t);
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/gate-setup.sh'), setupText);
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo', 'npm']) {
+      const path = join(root, 'bin', tool);
+      writeFileSync(path, `#!/bin/bash\n${tool === 'npm' ? 'printf "npm-arg:%s\\n" "$@"' : 'exit 0'}\n`);
+      chmodSync(path, 0o755);
+    }
+    const env = { HOME: root, PATH: `${join(root, 'bin')}:/usr/bin:/bin` };
+    const prefix = custom ? join(root, 'custom-tools') : join(root, '.local/share/ricemath-js-tools');
+    if (custom) env.RICEMATH_JS_TOOLS = prefix;
+    const result = spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
+      cwd: root, env, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const args = result.stdout.split('\n').filter(line => line.startsWith('npm-arg:'))
+      .map(line => line.slice('npm-arg:'.length));
+    assert.equal(args[args.indexOf('--prefix') + 1], prefix);
+    for (const name of ['eslint', 'prettier', 'typescript-eslint', 'typescript', '@types/node']) {
+      assert.ok(args.some(arg => arg.startsWith(`${name}@`)), `setup must install ${name}`);
+    }
+  });
+}
