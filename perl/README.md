@@ -5,23 +5,18 @@ Find channel geometry, critical depth, uniform flow, energy, and momentum.
 Calculate weir flow and full-barrel culvert flow.
 Use consistent units. Supply roughness and weir coefficients.
 
-Install the Perl module:
-
 ```sh
 cpanm Math::RiceMath::FluidChannel
 ```
 
 Get a prebuilt C archive from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-channel/releases).
-Extract the archive.
+Extract the archive and set the library path.
 Set `RICEMATH_FLUID_CHANNEL_LIB` to the full path of its shared library.
 Linux uses `.so`. macOS uses `.dylib`. Windows uses `.dll`.
-The native library is a separate installation.
 
 ```sh
 export RICEMATH_FLUID_CHANNEL_LIB=/path/to/libricemath_fluid_channel_capi.so
 ```
-
-Run this Perl example:
 
 ```perl
 use strict;

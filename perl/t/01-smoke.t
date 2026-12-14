@@ -16,21 +16,15 @@ Test2::V0->import;
 ok( version::is_strict($Math::RiceMath::FluidChannel::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::FluidChannel::VERSION, 'v0.1.1', 'release version' );
 
-sub check_platform_names {
-
-    # Given each supported system, when named, then the native suffix and DLL alternatives match.
-    for my $case (
-        [ 'linux',   ['libricemath_fluid_channel_capi.so'] ],
-        [ 'darwin',  ['libricemath_fluid_channel_capi.dylib'] ],
-        [ 'MSWin32', [ 'ricemath_fluid_channel_capi.dll', 'libricemath_fluid_channel_capi.dll' ] ],
-        )
-    {
-        is( [ Math::RiceMath::FluidChannel::library_names( $case->[0] ) ], $case->[1], $case->[0] );
-    }
-
-    return;
+# Given each system, when named, then the native filenames match.
+for my $case (
+    [ 'linux',   ['libricemath_fluid_channel_capi.so'] ],
+    [ 'darwin',  ['libricemath_fluid_channel_capi.dylib'] ],
+    [ 'MSWin32', [ 'ricemath_fluid_channel_capi.dll', 'libricemath_fluid_channel_capi.dll' ] ],
+    )
+{
+    is( [ Math::RiceMath::FluidChannel::library_names( $case->[0] ) ], $case->[1], $case->[0] );
 }
-check_platform_names();
 
 # Given a missing explicit override, when resolved, then discovery fails immediately with help.
 my $temp = tempdir( CLEANUP => 1 );
@@ -88,20 +82,14 @@ sub check_discovery_order {
 check_discovery_order();
 
 # Given an available library, when core public functions run, then geometry agrees with a rectangle.
-sub check_live_calls {
 SKIP: {
-        my $path = eval { Math::RiceMath::FluidChannel::FFI::library_path() };
-        if ( !$path ) {
-            diag('Native library is not installed; loader tests still ran.');
-            skip( 'native library is not installed', 3 );
-        }
-        my $section = { kind => 0, width => 3 };
-        is( Math::RiceMath::FluidChannel::flow_area( $section, 2 ),        6, 'flow area' );
-        is( Math::RiceMath::FluidChannel::wetted_perimeter( $section, 2 ), 7, 'wetted perimeter' );
-        is( Math::RiceMath::FluidChannel::top_width( $section, 2 ),        3, 'top width' );
+    my $path = eval { Math::RiceMath::FluidChannel::FFI::library_path() };
+    skip( 'native library is not installed: ' . $EVAL_ERROR, 3 ) if !$path;
+    my $section = { kind => 0, width => 3 };
+    for my $case ( [ flow_area => 6 ], [ wetted_perimeter => 7 ], [ top_width => 3 ] ) {
+        is( Math::RiceMath::FluidChannel->can( $case->[0] )->( $section, 2 ),
+            $case->[1], $case->[0] );
     }
-    return;
 }
-check_live_calls();
 done_testing();
 1;
