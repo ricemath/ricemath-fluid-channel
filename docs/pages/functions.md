@@ -563,6 +563,34 @@ These methods accept special number values and return values directly, without a
 - **It fails when:** It cannot fail.
 - **Method:** The library checks whether the value is finite.
 
+### rectangular_weir_discharge_batch
+
+**In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+
+### broad_crested_weir_discharge_batch
+
+**In plain words:** Tells you how much water flows over each broad-crested weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+
+### batch_kernel
+
+**In plain words:** Tells you which method the batch functions use.
+
+- **Inputs:** No inputs.
+- **Result:** The text `scalar`.
+- **It fails when:** This function does not fail.
+- **Method:** Returns the name of the current batch method.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

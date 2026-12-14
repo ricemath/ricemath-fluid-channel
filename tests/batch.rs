@@ -10,14 +10,28 @@ use ricemath_fluid_channel::{
 type Scalar<T> = fn(T, T, T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
         (a, b) => assert_eq!(a, b),
     }
 }
 
-fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
+fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     // Given oracle rows, when batches run, then routes O, X and P still hold.
     common::replay::<T, _>(name, |_, a| {
         let mut output = [Ok(T::ZERO)];

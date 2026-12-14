@@ -162,10 +162,49 @@ fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
         .chain(remaining_reports::<T>())
 }
 
+// Batch names reuse scalar fixture keys; the oracle does not call batch code.
+fn batch_reports<T: Float>() -> [(&'static str, common::Report); 2] {
+    [
+        (
+            "rectangular_weir_discharge_batch",
+            common::replay::<T, _>("rectangular_weir_discharge", |_, a| {
+                let mut out = [Ok(T::ZERO)];
+                ricemath_fluid_channel::rectangular_weir_discharge_batch(
+                    &a[0..1],
+                    &a[1..2],
+                    &a[2..3],
+                    &a[3..4],
+                    &mut out,
+                )
+                .unwrap();
+                out[0]
+            }),
+        ),
+        (
+            "broad_crested_weir_discharge_batch",
+            common::replay::<T, _>("broad_crested_weir_discharge", |_, a| {
+                let mut out = [Ok(T::ZERO)];
+                ricemath_fluid_channel::broad_crested_weir_discharge_batch(
+                    &a[0..1],
+                    &a[1..2],
+                    &a[2..3],
+                    &a[3..4],
+                    &mut out,
+                )
+                .unwrap();
+                out[0]
+            }),
+        ),
+    ]
+}
+
 fn write_report(out: &mut impl Write) -> io::Result<()> {
     writeln!(out, "[")?;
     let mut separator = "";
-    for ((name, f64_report), (other_name, f32_report)) in reports::<f64>().zip(reports::<f32>()) {
+    for ((name, f64_report), (other_name, f32_report)) in reports::<f64>()
+        .chain(batch_reports::<f64>())
+        .zip(reports::<f32>().chain(batch_reports::<f32>()))
+    {
         assert_eq!(name, other_name);
         for (kind, report) in [("f64", f64_report), ("f32", f32_report)] {
             write!(
@@ -226,14 +265,14 @@ mod tests {
     }
 
     #[test]
-    fn report_has_54_entries_and_repeats_exact_bytes() -> io::Result<()> {
+    fn report_has_58_entries_and_repeats_exact_bytes() -> io::Result<()> {
         let mut first = Vec::new();
         let mut second = Vec::new();
         write_report(&mut first)?;
         write_report(&mut second)?;
         assert_eq!(first, second);
         let text = String::from_utf8(first).map_err(io::Error::other)?;
-        assert_eq!(text.lines().filter(|l| l.starts_with("  {")).count(), 54);
+        assert_eq!(text.lines().filter(|l| l.starts_with("  {")).count(), 58);
         Ok(())
     }
 }

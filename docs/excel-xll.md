@@ -75,6 +75,10 @@ FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
 FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
 ```
 
+The batch functions are available in the Rust library only.
+
+Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+
 ## Functions
 
 Use one consistent set of units in each call. L is length and T is time. `g` is L/T². `slope` and side slopes have no unit. Angles are in radians. `n` is the Manning roughness that you give (s/m^(1/3) in SI), `k` is its unit factor (1 for SI, 1.486 for US customary units), `c` is the Chezy coefficient (L^(1/2)/T) and `cd` is the weir coefficient. There are no design-code factors or coefficient tables.
