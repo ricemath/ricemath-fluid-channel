@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { load } from '../../wasm/js/fluid-channel.js';
 import { engine, ExcelError, setEngine } from '../src/engine.ts';
@@ -17,7 +18,7 @@ test('engine() before setEngine throws', (): void => {
 
 test('functions of the culvert row equal the wrapper bit for bit', async (): Promise<void> => {
   assert.ok(wasmPath, 'RICEMATH_FLUID_CHANNEL_WASM must be set');
-  const wrapper = await load(new URL(`file://${wasmPath}`));
+  const wrapper = await load(readFileSync(wasmPath));
   setEngine(wrapper);
   const f64 = wrapper.f64;
   const circle = { diameter: 1.2, span: 0, rise: 0, length: 30, n: 0.013, entrance_loss: 0.5, barrel: 0 };
@@ -39,7 +40,7 @@ test('functions of the culvert row equal the wrapper bit for bit', async (): Pro
 
 test('one invalid input throws #NUM! naming the input', async (): Promise<void> => {
   assert.ok(wasmPath, 'RICEMATH_FLUID_CHANNEL_WASM must be set');
-  setEngine(await load(new URL(`file://${wasmPath}`)));
+  setEngine(await load(readFileSync(wasmPath)));
   assert.throws(
     () => culvert_full_flow_loss([[1.2, 0, 0, 30, 0.013, 0.5, 0]], 2, -1, 9.81),
     (error: unknown): boolean =>
