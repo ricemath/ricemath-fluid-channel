@@ -33,7 +33,7 @@ fn first_line_and_introduction() {
 }
 
 #[test]
-fn sections_in_page_order_after_languages_and_description() {
+fn sections_in_page_order_and_release_notes_and_footer() {
     // Given the README, when finding the main headings, then they occur in this order.
     let mut last = 0;
     for name in [
@@ -64,10 +64,6 @@ fn sections_in_page_order_after_languages_and_description() {
     let description = README.find("This library helps you").expect("description");
     assert!(languages < description && description < install);
     assert!(heading("## Other languages").is_none());
-}
-
-#[test]
-fn release_notes_have_dates_and_the_footer_is_present() {
     // Given the README, when searching it, then it has dated release notes and the footer.
     let notes = &README[heading("## Release notes").expect("## Release notes")..];
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
@@ -107,7 +103,7 @@ fn each_function_section_has_all_its_parts() {
 }
 
 #[test]
-fn all_links_are_absolute_or_in_page() {
+fn links_are_absolute_and_no_repository_work_text() {
     // Given the README, when reading every link, then it is absolute or a `#` link.
     for link in README.split("](").skip(1) {
         let target = link.split(')').next().unwrap_or_default();
@@ -119,10 +115,6 @@ fn all_links_are_absolute_or_in_page() {
             "link {target}"
         );
     }
-}
-
-#[test]
-fn no_repository_work_text() {
     // Given the README, when searching it, then no text about the work on the repository occurs.
     for text in [
         "factory-progress",
