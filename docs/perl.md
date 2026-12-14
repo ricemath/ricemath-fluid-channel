@@ -14,12 +14,20 @@ This is the Perl module `Math::RiceMath::FluidChannel`, version 0.1.1. It calls 
 
 ## Install
 
-The module is in no package registry. Build it from a checkout of the repository.
+Install the module from CPAN with `cpanm Math::RiceMath::FluidChannel`. See the
+[module documentation on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::FluidChannel).
+
+The module calls a shared C library. Download a prebuilt library from
+[GitHub Releases](https://github.com/ricemath/ricemath-fluid-channel/releases), or install the C
+library on your system. Set `RICEMATH_FLUID_CHANNEL_LIB` to the full path of the library file.
+Linux uses `.so`. macOS uses `.dylib`. Windows uses `.dll`.
+
+You can also build the module and C library from a checkout of the repository.
 
 - **Versions:** Perl 5.20 or newer, and `FFI::Platypus` 2.00 or later. The tests use `Test2::V0`. You need Rust to build the C library.
 - **Platforms:** Linux (`.so` file) and macOS (`.dylib` file).
 
-From the repository root:
+From the repository root, build the C library and run the example:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-channel

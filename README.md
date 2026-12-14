@@ -47,7 +47,8 @@ use ricemath_fluid_channel::{Error, Section, manning_discharge};
 - Python: package `pyrmathfluidchannel` on PyPI (0.1.1, released 2026-12-11).
 - JavaScript and TypeScript: package `@ricemath/fluid-channel` on npm (0.1.1, released 2026-12-10). Use Node 22 or later. Run `npm install @ricemath/fluid-channel`.
 - Go: not released yet. `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) shows.
-- C, Perl, MATLAB and Octave, and Excel: these are in the repository. They are in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md).
+- Perl: install with `cpanm Math::RiceMath::FluidChannel`. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md).
+- C, MATLAB and Octave, and Excel: these are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md).
 
 ## Quick start
 
