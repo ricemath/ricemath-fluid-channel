@@ -17,3 +17,4 @@ Python wheel tests passed. Perl syntax, lint, formatting, and all 5,885 suite ch
 MATLAB checks passed with 4,964 replayed results and no differences. The remaining gate stage is the Excel XLL cross build, lint, and harness.
 XLL build and lint passed; Wine failed because /run/user/1000 is read-only. Rerunning with a private XDG_RUNTIME_DIR under /tmp, retaining both writable cache overrides.
 The final gate rerun uses writable runtime/cache directories only through environment variables. It has passed page checks, Rust/C checks, and Go analysis again; no further source edits were needed.
+- 2026-12-14T02:27:31Z launcher: no commit for 60 s; 670 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-e6cc6365f1bb4fe4b79ca746d9d292f8.md, perl/t/20-docs.t, tools/gate.sh.
