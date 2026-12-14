@@ -86,18 +86,20 @@ if (@archives) {
         'CPAN resources'
     );
 
-    for my $file (qw(examples/example.pl t/01-smoke.t t/20-docs.t t/21-dist.t lib/Math/RiceMath/FluidChannel.pm))
+    for my $file (
+        qw(examples/example.pl t/01-smoke.t t/20-docs.t t/21-dist.t lib/Math/RiceMath/FluidChannel.pm)
+        )
     {
         ok( scalar( grep {m{/\Q$file\E\z}xms} @files ), "$file is in the tarball" );
     }
 
     # Given an unpacked tarball outside the checkout, when tested, then standalone tests pass.
     my $unpack = tempdir( CLEANUP => 1 );
-    chdir $unpack or croak "Cannot enter unpack directory: $OS_ERROR";
-    $archive->extract() or croak 'Cannot extract distribution';
+    chdir $unpack                             or croak "Cannot enter unpack directory: $OS_ERROR";
+    $archive->extract()                       or croak 'Cannot extract distribution';
     chdir 'Math-RiceMath-FluidChannel-v0.1.1' or croak "Cannot enter distribution: $OS_ERROR";
     local $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} = undef;
-    local $ENV{PERL5OPT} = undef;
+    local $ENV{PERL5OPT}                       = undef;
     for my $command ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, '-j2', 'test' ] ) {
         is( system( @{$command} ), 0, "standalone @{$command} succeeds" );
     }
