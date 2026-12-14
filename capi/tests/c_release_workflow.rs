@@ -29,7 +29,7 @@ fn valid(workflow: &str) -> bool {
     let header = workflow.split("\njobs:\n").next().unwrap_or_default();
     let mut uses = 0;
     for line in workflow.lines() {
-        if let Some(action) = line.trim().strip_prefix("- uses: ") {
+        if let Some(action) = line.trim().trim_start_matches("- ").strip_prefix("uses: ") {
             uses += 1;
             let Some((_, revision)) = action.split_once('@') else {
                 return false;
@@ -87,6 +87,14 @@ fn given_manual_release_or_missing_pin_when_checked_then_contract_rejects_it() {
         assert_ne!(mutation, workflow);
         assert!(!valid(&mutation));
     }
+    let named_step = workflow.replace(
+        "- uses: actions/checkout@",
+        "- name: Checkout\n        uses: actions/checkout@",
+    );
+    assert!(valid(&named_step));
+    assert!(!valid(
+        &named_step.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
+    ));
     for pin in [
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
