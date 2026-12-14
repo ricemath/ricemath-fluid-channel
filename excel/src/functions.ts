@@ -1,4 +1,4 @@
-import type { Culvert } from "../../wasm/js/fluid-channel.d.ts";
+import type { Culvert, Section } from "../../wasm/js/fluid-channel.d.ts";
 import { call, engine } from "./engine.ts";
 import { ExcelError } from "./engine.ts";
 
@@ -121,4 +121,303 @@ export function culvert_outlet_control_discharge(
       slope,
     ),
   );
+}
+
+const SECTION_FIELDS = 5;
+
+/** Reads a section from a one-row range in field order; checks the kind enum. */
+function toSection(range: number[][]): Section {
+  const row = range[0];
+  if (range.length !== 1 || row?.length !== SECTION_FIELDS) {
+    throw new ExcelError("#VALUE!", `section: expected one row of ${String(SECTION_FIELDS)} cells`);
+  }
+  const [width, bottomWidth, sideSlope, diameter, kind] = row as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (!Number.isInteger(kind) || kind < 0 || kind > 3) {
+    throw new ExcelError(
+      "#NUM!",
+      "kind: must be 0 (rectangle), 1 (trapezoid), 2 (triangle) or 3 (circle)",
+    );
+  }
+  return { width, bottom_width: bottomWidth, side_slope: sideSlope, diameter, kind };
+}
+
+/**
+ * Area of flow.
+ * @customfunction FLOW_AREA
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @returns Flow area, an area.
+ */
+export function flow_area(section: number[][], depth: number): number {
+  return call(() => engine().f64.flowArea(toSection(section), depth));
+}
+
+/**
+ * Wetted perimeter.
+ * @customfunction WETTED_PERIMETER
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @returns Wetted perimeter, a length.
+ */
+export function wetted_perimeter(section: number[][], depth: number): number {
+  return call(() => engine().f64.wettedPerimeter(toSection(section), depth));
+}
+
+/**
+ * Top width of the water surface.
+ * @customfunction TOP_WIDTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @returns Top width, a length.
+ */
+export function top_width(section: number[][], depth: number): number {
+  return call(() => engine().f64.topWidth(toSection(section), depth));
+}
+
+/**
+ * Hydraulic radius.
+ * @customfunction HYDRAULIC_RADIUS
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @returns Hydraulic radius, a length.
+ */
+export function hydraulic_radius(section: number[][], depth: number): number {
+  return call(() => engine().f64.hydraulicRadius(toSection(section), depth));
+}
+
+/**
+ * Depth of the centroid of the flow area.
+ * @customfunction CENTROID_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @returns Depth of the centroid of the flow area below the surface, a length.
+ */
+export function centroid_depth(section: number[][], depth: number): number {
+  return call(() => engine().f64.centroidDepth(toSection(section), depth));
+}
+
+/**
+ * Froude number.
+ * @customfunction FROUDE_NUMBER
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Froude number, dimensionless.
+ */
+export function froude_number(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.froudeNumber(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Critical depth.
+ * @customfunction CRITICAL_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Critical depth, a length.
+ */
+export function critical_depth(section: number[][], discharge: number, g: number): number {
+  return call(() => engine().f64.criticalDepth(toSection(section), discharge, g));
+}
+
+/**
+ * Specific energy.
+ * @customfunction SPECIFIC_ENERGY
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Specific energy, a length.
+ */
+export function specific_energy(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.specificEnergy(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Alternate depth with the same specific energy.
+ * @customfunction ALTERNATE_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Alternate depth, a length.
+ */
+export function alternate_depth(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.alternateDepth(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Minimum specific energy.
+ * @customfunction MINIMUM_SPECIFIC_ENERGY
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Minimum specific energy, a length.
+ */
+export function minimum_specific_energy(section: number[][], discharge: number, g: number): number {
+  return call(() => engine().f64.minimumSpecificEnergy(toSection(section), discharge, g));
+}
+
+/**
+ * Discharge at a depth and a specific energy.
+ * @customfunction ENERGY_DISCHARGE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param energy Specific energy, greater than 0, a length.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Discharge, in the unit of the lengths cubed per second.
+ */
+export function energy_discharge(
+  section: number[][],
+  depth: number,
+  energy: number,
+  g: number,
+): number {
+  return call(() => engine().f64.energyDischarge(toSection(section), depth, energy, g));
+}
+
+/**
+ * Largest discharge at a specific energy.
+ * @customfunction MAX_DISCHARGE_AT_ENERGY
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param energy Specific energy, greater than 0, a length.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Largest discharge, in the unit of the lengths cubed per second.
+ */
+export function max_discharge_at_energy(section: number[][], energy: number, g: number): number {
+  return call(() => engine().f64.maxDischargeAtEnergy(toSection(section), energy, g));
+}
+
+/**
+ * Specific force.
+ * @customfunction SPECIFIC_FORCE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Specific force, a length cubed.
+ */
+export function specific_force(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.specificForce(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Sequent depth of a hydraulic jump.
+ * @customfunction SEQUENT_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Sequent depth, a length.
+ */
+export function sequent_depth(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.sequentDepth(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Head loss of a hydraulic jump.
+ * @customfunction JUMP_HEAD_LOSS
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
+ * @returns Head loss of the jump, a length.
+ */
+export function jump_head_loss(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  g: number,
+): number {
+  return call(() => engine().f64.jumpHeadLoss(toSection(section), depth, discharge, g));
+}
+
+/**
+ * Normal depth by Manning.
+ * @customfunction NORMAL_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @returns Normal depth, a length.
+ */
+export function normal_depth(
+  section: number[][],
+  discharge: number,
+  n: number,
+  slope: number,
+  k: number,
+): number {
+  return call(() => engine().f64.normalDepth(toSection(section), discharge, n, slope, k));
+}
+
+/**
+ * Normal depth by Chezy.
+ * @customfunction CHEZY_NORMAL_DEPTH
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param c Chezy coefficient, greater than 0.
+ * @param slope Bed slope, greater than 0, dimensionless.
+ * @returns Normal depth, a length.
+ */
+export function chezy_normal_depth(
+  section: number[][],
+  discharge: number,
+  c: number,
+  slope: number,
+): number {
+  return call(() => engine().f64.chezyNormalDepth(toSection(section), discharge, c, slope));
+}
+
+/**
+ * Friction slope by Manning.
+ * @customfunction FRICTION_SLOPE
+ * @param section One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.
+ * @param depth Depth, at least 0, a length.
+ * @param discharge Discharge, at least 0, in the unit of the lengths cubed per second.
+ * @param n Manning roughness, greater than 0, in the unit system of k.
+ * @param k Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).
+ * @returns Friction slope, dimensionless.
+ */
+export function friction_slope(
+  section: number[][],
+  depth: number,
+  discharge: number,
+  n: number,
+  k: number,
+): number {
+  return call(() => engine().f64.frictionSlope(toSection(section), depth, discharge, n, k));
 }
