@@ -34,7 +34,13 @@ sub _alien_library {
     my ($names) = @_;
     my $path = eval {
         require Alien::RiceMath;
-        _first_library( $names, Alien::RiceMath->dist_dir() );
+        my @paths = Alien::RiceMath->can('dynamic_libs') ? Alien::RiceMath->dynamic_libs() : ();
+        my ($file) = grep { defined $_ && !ref $_ && -f $_ } @paths;
+        if ( defined $file ) { File::Spec->rel2abs($file) }
+        else {
+            my $dir = Alien::RiceMath->dist_dir();
+            _first_library( $names, $dir, File::Spec->catdir( $dir, 'lib' ) );
+        }
     };
     return $path;
 }
@@ -160,7 +166,7 @@ references with C fields. Scalar functions return a scalar. Section kind: 0 rect
 units; g and k are caller inputs. Each _f32 twin uses single precision.
 Set RICEMATH_FLUID_CHANNEL_LIB to the native library file to select it explicitly.
 A missing explicit file raises LibraryNotFound. An empty override uses discovery.
-The loader then checks optional Alien::RiceMath (dist_dir), installed distribution
+The loader then checks optional Alien::RiceMath (dynamic_libs or dist_dir), installed distribution
 share directories under each entry in @INC, optional FFI::CheckLib, system search
 paths, and the repository target/release directory, in that order.
 Linux uses .so, macOS uses .dylib, and Windows uses .dll.
