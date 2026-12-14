@@ -59,11 +59,18 @@ jobs:
             exit 1
           fi
           version=${archive_version#v}
-          status=$(python3 -c 'import sys, urllib.error, urllib.request; url=sys.argv[1]; req=urllib.request.Request(url);
-try:
- print(urllib.request.urlopen(req, timeout=20).status)
-except urllib.error.HTTPError as error:
- print(error.code)' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidChannel-$version")
+          status=$(python3 - "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidChannel-$version" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+
+          try:
+              request = urllib.request.Request(sys.argv[1])
+              print(urllib.request.urlopen(request, timeout=20).status)
+          except urllib.error.HTTPError as error:
+              print(error.code)
+          PY
+          )
           if [ "$status" = 200 ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "MetaCPAN already has version $version; skipping upload."
