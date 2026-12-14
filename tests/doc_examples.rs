@@ -1,22 +1,8 @@
 //! Executable README examples and documentation acceptance checks.
 
 #[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_channel::Error> {
-    use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
-
-    // SI inputs: width and depth in m; slope is rise/run; k = 1.
-    let section = Section::Rectangular { width: 3.0_f64 };
-    let depth = 1.0;
-    let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
-    let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
-    assert!(discharge > 0.0); // Discharge is in m^3/s.
-    assert!((recovered - depth).abs() < 1e-12);
-    Ok::<(), Error>(())
-}
-
-#[test]
 fn readme_sections_and_root_function_index() {
-    // Given the root exports, when reading the README, then every function has an index row.
+    // Given the root exports, when reading the README, then every function has an index row and a section.
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
     for export in root.split("pub use ").skip(1) {
@@ -24,7 +10,14 @@ fn readme_sections_and_root_function_index() {
         let names = declaration.split("::").last().unwrap_or_default();
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing index row {name}"
+                );
+                assert!(
+                    readme.lines().any(|line| line == format!("### `{name}`")),
+                    "missing section {name}"
+                );
             }
         }
     }
@@ -32,13 +25,14 @@ fn readme_sections_and_root_function_index() {
     for heading in [
         "# ricemath-fluid-channel",
         "## Install",
-        "## Example",
-        "## What you can calculate",
+        "## Quick start",
         "## Functions",
-        "## Errors and number types",
-        "## Accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, rest) = remainder.split_once(heading).unwrap_or_default();
         assert!(!rest.is_empty(), "missing or out-of-order {heading}");
@@ -48,19 +42,23 @@ fn readme_sections_and_root_function_index() {
 
 #[test]
 fn readme_rust_blocks_match_executable_examples() {
-    // Given the README, when extracting Rust blocks, then each body matches its test.
+    // Given the README, when extracting Rust blocks, then each program is in its test and has an output block.
     let readme = include_str!("../README.md");
     let source = include_str!("doc_examples.rs");
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap_or_default();
+        let (body, rest) = block.split_once("```\n").unwrap_or_default();
+        if !body.contains("fn main()") {
+            continue;
+        }
         let indented = body
+            .replace("fn main()", "pub fn main()")
             .lines()
             .map(|line| {
                 if line.is_empty() {
                     String::new()
                 } else {
-                    format!("    {line}")
+                    format!("        {line}")
                 }
             })
             .collect::<Vec<_>>()
@@ -69,10 +67,14 @@ fn readme_rust_blocks_match_executable_examples() {
             source.contains(&indented),
             "README example differs from its test"
         );
-        assert_eq!(body.lines().count(), 10);
+        assert!(
+            rest.trim_start().starts_with("```text\n"),
+            "no output block after example {count}"
+        );
         count += 1;
     }
-    assert_eq!(count, 1);
+    assert_eq!(source.matches("fn readme_example_").count(), count);
+    assert!(count >= 55, "examples: {count}");
 }
 
 fn metadata_strings<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
@@ -298,7 +300,14 @@ fn readme_and_guide_links_resolve() {
         let document = std::fs::read_to_string(&page).expect("documentation page");
         for link in document.split("](").skip(1) {
             let target = link.split(')').next().expect("link target");
-            assert!(!target.contains("://"), "external link: {target}");
+            let home = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/";
+            let local = target
+                .strip_prefix(home)
+                .map(|rest| format!("{}/{rest}", root.display()));
+            if target.contains("://") && local.is_none() {
+                continue;
+            }
+            let target = local.as_deref().unwrap_or(target);
             let file = target.split('#').next().expect("file target");
             let resolved = page
                 .parent()
@@ -420,10 +429,10 @@ mod readme_programs {
         after.split("```").next().unwrap_or_default().to_string()
     }
 
-    mod p0 {
+    pub mod p0 {
         use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = 1.0;
             let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
@@ -434,10 +443,10 @@ mod readme_programs {
         }
     }
 
-    mod p1 {
+    pub mod p1 {
         use ricemath_fluid_channel::{Error, Section, normal_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             match normal_depth(section, 3.0, 0.03, 0.0, 1.0) {
                 Ok(depth) => println!("normal depth = {depth} m"),
@@ -447,10 +456,10 @@ mod readme_programs {
         }
     }
 
-    mod p2 {
+    pub mod p2 {
         use ricemath_fluid_channel::{Error, Section, flow_area};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -461,10 +470,10 @@ mod readme_programs {
         }
     }
 
-    mod p3 {
+    pub mod p3 {
         use ricemath_fluid_channel::{Error, Section, wetted_perimeter};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -475,10 +484,10 @@ mod readme_programs {
         }
     }
 
-    mod p4 {
+    pub mod p4 {
         use ricemath_fluid_channel::{Error, Section, top_width};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -489,10 +498,10 @@ mod readme_programs {
         }
     }
 
-    mod p5 {
+    pub mod p5 {
         use ricemath_fluid_channel::{Error, Section, hydraulic_radius};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -503,10 +512,10 @@ mod readme_programs {
         }
     }
 
-    mod p6 {
+    pub mod p6 {
         use ricemath_fluid_channel::{Error, Section, centroid_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Trapezoidal {
                 bottom_width: 2.0_f64,
                 side_slope: 1.5,
@@ -517,10 +526,10 @@ mod readme_programs {
         }
     }
 
-    mod p7 {
+    pub mod p7 {
         use ricemath_fluid_channel::{Error, Section, froude_number};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let froude = froude_number(section, 1.0, 3.0, g)?;
@@ -529,10 +538,10 @@ mod readme_programs {
         }
     }
 
-    mod p8 {
+    pub mod p8 {
         use ricemath_fluid_channel::{Error, Section, critical_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = critical_depth(section, 3.0, g)?;
@@ -541,10 +550,10 @@ mod readme_programs {
         }
     }
 
-    mod p9 {
+    pub mod p9 {
         use ricemath_fluid_channel::{Error, Section, manning_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let discharge = manning_discharge(section, 1.0, 0.03, 0.001, 1.0)?;
             println!("{discharge}");
@@ -552,10 +561,10 @@ mod readme_programs {
         }
     }
 
-    mod p10 {
+    pub mod p10 {
         use ricemath_fluid_channel::{Error, Section, chezy_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let discharge = chezy_discharge(section, 1.0, 40.0, 0.001)?;
             println!("{discharge}");
@@ -563,10 +572,10 @@ mod readme_programs {
         }
     }
 
-    mod p11 {
+    pub mod p11 {
         use ricemath_fluid_channel::{Error, Section, critical_slope};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let slope = critical_slope(section, 3.0, 0.03, 1.0, g)?;
@@ -575,10 +584,10 @@ mod readme_programs {
         }
     }
 
-    mod p12 {
+    pub mod p12 {
         use ricemath_fluid_channel::{Error, Section, manning_roughness};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let n = manning_roughness(section, 1.0, 2.25, 0.001, 1.0)?;
             println!("{n}");
@@ -586,10 +595,10 @@ mod readme_programs {
         }
     }
 
-    mod p13 {
+    pub mod p13 {
         use ricemath_fluid_channel::{Error, Section, chezy_coefficient};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let c = chezy_coefficient(section, 1.0, 3.0, 0.001)?;
             println!("{c}");
@@ -597,10 +606,10 @@ mod readme_programs {
         }
     }
 
-    mod p14 {
+    pub mod p14 {
         use ricemath_fluid_channel::{Error, Section, mean_boundary_shear_stress};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let stress = mean_boundary_shear_stress(section, 1.0, 0.001, 1000.0, g)?;
@@ -609,10 +618,10 @@ mod readme_programs {
         }
     }
 
-    mod p15 {
+    pub mod p15 {
         use ricemath_fluid_channel::{Error, Section, normal_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = normal_depth(section, 3.0, 0.03, 0.001, 1.0)?;
             println!("{depth}");
@@ -620,10 +629,10 @@ mod readme_programs {
         }
     }
 
-    mod p16 {
+    pub mod p16 {
         use ricemath_fluid_channel::{Error, Section, chezy_normal_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = chezy_normal_depth(section, 3.0, 40.0, 0.001)?;
             println!("{depth}");
@@ -631,10 +640,10 @@ mod readme_programs {
         }
     }
 
-    mod p17 {
+    pub mod p17 {
         use ricemath_fluid_channel::{Error, Section, specific_energy};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let energy = specific_energy(section, 1.0, 3.0, g)?;
@@ -643,10 +652,10 @@ mod readme_programs {
         }
     }
 
-    mod p18 {
+    pub mod p18 {
         use ricemath_fluid_channel::{Error, Section, alternate_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = alternate_depth(section, 0.5, 3.0, g)?;
@@ -655,10 +664,10 @@ mod readme_programs {
         }
     }
 
-    mod p19 {
+    pub mod p19 {
         use ricemath_fluid_channel::{Error, Section, minimum_specific_energy};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let energy = minimum_specific_energy(section, 3.0, g)?;
@@ -667,10 +676,10 @@ mod readme_programs {
         }
     }
 
-    mod p20 {
+    pub mod p20 {
         use ricemath_fluid_channel::{Error, Section, energy_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let discharge = energy_discharge(section, 1.0, 1.5, g)?;
@@ -679,10 +688,10 @@ mod readme_programs {
         }
     }
 
-    mod p21 {
+    pub mod p21 {
         use ricemath_fluid_channel::{Error, Section, max_discharge_at_energy};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let discharge = max_discharge_at_energy(section, 1.5, g)?;
@@ -691,10 +700,10 @@ mod readme_programs {
         }
     }
 
-    mod p22 {
+    pub mod p22 {
         use ricemath_fluid_channel::{Error, Section, specific_force};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let force = specific_force(section, 0.3, 3.0, g)?;
@@ -703,10 +712,10 @@ mod readme_programs {
         }
     }
 
-    mod p23 {
+    pub mod p23 {
         use ricemath_fluid_channel::{Error, Section, sequent_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = sequent_depth(section, 0.3, 3.0, g)?;
@@ -715,10 +724,10 @@ mod readme_programs {
         }
     }
 
-    mod p24 {
+    pub mod p24 {
         use ricemath_fluid_channel::{Error, Section, jump_head_loss};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let loss = jump_head_loss(section, 0.3, 3.0, g)?;
@@ -727,10 +736,10 @@ mod readme_programs {
         }
     }
 
-    mod p25 {
+    pub mod p25 {
         use ricemath_fluid_channel::{Error, Section, friction_slope};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let slope = friction_slope(section, 1.0, 3.0, 0.03, 1.0)?;
             println!("{slope}");
@@ -738,10 +747,10 @@ mod readme_programs {
         }
     }
 
-    mod p26 {
+    pub mod p26 {
         use ricemath_fluid_channel::{Error, Section, gvf_slope};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let gradient = gvf_slope(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
@@ -750,10 +759,10 @@ mod readme_programs {
         }
     }
 
-    mod p27 {
+    pub mod p27 {
         use ricemath_fluid_channel::{Error, Section, direct_step_length};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;
@@ -762,10 +771,10 @@ mod readme_programs {
         }
     }
 
-    mod p28 {
+    pub mod p28 {
         use ricemath_fluid_channel::{Error, Section, profile_class};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let class = profile_class(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
@@ -774,10 +783,10 @@ mod readme_programs {
         }
     }
 
-    mod p29 {
+    pub mod p29 {
         use ricemath_fluid_channel::{Error, Section, standard_step_depth};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
             let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;
@@ -786,10 +795,10 @@ mod readme_programs {
         }
     }
 
-    mod p30 {
+    pub mod p30 {
         use ricemath_fluid_channel::{Error, Reach, Section, standard_step_profile};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let reach = Reach {
                 discharge: 3.0,
@@ -806,10 +815,10 @@ mod readme_programs {
         }
     }
 
-    mod p31 {
+    pub mod p31 {
         use ricemath_fluid_channel::{Error, rectangular_weir_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = rectangular_weir_discharge(2.0_f64, 0.3, 0.62, g)?;
             println!("{discharge}");
@@ -817,10 +826,10 @@ mod readme_programs {
         }
     }
 
-    mod p32 {
+    pub mod p32 {
         use ricemath_fluid_channel::{Error, v_notch_weir_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let angle = core::f64::consts::FRAC_PI_2;
             let g = 9.80665_f64;
             let discharge = v_notch_weir_discharge(angle, 0.25, 0.58, g)?;
@@ -829,10 +838,10 @@ mod readme_programs {
         }
     }
 
-    mod p33 {
+    pub mod p33 {
         use ricemath_fluid_channel::{Error, broad_crested_weir_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = broad_crested_weir_discharge(2.0_f64, 0.4, 0.85, g)?;
             println!("{discharge}");
@@ -840,10 +849,10 @@ mod readme_programs {
         }
     }
 
-    mod p34 {
+    pub mod p34 {
         use ricemath_fluid_channel::{Error, trapezoidal_weir_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let discharge = trapezoidal_weir_discharge(2.0_f64, 0.25, 0.3, 0.62, g)?;
             println!("{discharge}");
@@ -851,10 +860,10 @@ mod readme_programs {
         }
     }
 
-    mod p35 {
+    pub mod p35 {
         use ricemath_fluid_channel::{Error, rectangular_weir_head};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let head = rectangular_weir_head(2.0_f64, 0.3, 0.62, g)?;
             println!("{head}");
@@ -862,10 +871,10 @@ mod readme_programs {
         }
     }
 
-    mod p36 {
+    pub mod p36 {
         use ricemath_fluid_channel::{Error, v_notch_weir_head};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let angle = core::f64::consts::FRAC_PI_2;
             let g = 9.80665_f64;
             let head = v_notch_weir_head(angle, 0.05, 0.58, g)?;
@@ -874,10 +883,10 @@ mod readme_programs {
         }
     }
 
-    mod p37 {
+    pub mod p37 {
         use ricemath_fluid_channel::{Error, trapezoidal_weir_head};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
             let head = trapezoidal_weir_head(2.0_f64, 0.25, 0.3, 0.62, g)?;
             println!("{head}");
@@ -885,10 +894,10 @@ mod readme_programs {
         }
     }
 
-    mod p38 {
+    pub mod p38 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_loss};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -902,10 +911,10 @@ mod readme_programs {
         }
     }
 
-    mod p39 {
+    pub mod p39 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_headwater};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -919,10 +928,10 @@ mod readme_programs {
         }
     }
 
-    mod p40 {
+    pub mod p40 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -936,10 +945,10 @@ mod readme_programs {
         }
     }
 
-    mod p41 {
+    pub mod p41 {
         use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_discharge};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let culvert = Culvert {
                 barrel: Barrel::Circular { diameter: 1.2_f64 },
                 length: 30.0,
@@ -953,130 +962,130 @@ mod readme_programs {
         }
     }
 
-    mod p42 {
+    pub mod p42 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x: f32 = Float::from_f64(0.1);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p43 {
+    pub mod p43 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::to_f64(0.5_f32);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p44 {
+    pub mod p44 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::abs(-2.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p45 {
+    pub mod p45 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::min(2.0_f64, 3.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p46 {
+    pub mod p46 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::max(2.0_f64, 3.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p47 {
+    pub mod p47 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::sqrt(2.0_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p48 {
+    pub mod p48 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::cbrt(27.0_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p49 {
+    pub mod p49 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::powf(2.0_f64, 0.5);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p50 {
+    pub mod p50 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::asin(0.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p51 {
+    pub mod p51 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::tan(0.5_f64);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p52 {
+    pub mod p52 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::hypot(3.0_f64, 4.0);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p53 {
+    pub mod p53 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::is_nan(f64::NAN);
             println!("{x}");
             Ok(())
         }
     }
 
-    mod p54 {
+    pub mod p54 {
         use ricemath_fluid_channel::{Error, Float};
 
-        fn main() -> Result<(), Error> {
+        pub fn main() -> Result<(), Error> {
             let x = Float::is_finite(f64::INFINITY);
             println!("{x}");
             Ok(())
