@@ -39,6 +39,20 @@ function customArgs(name: string, flat: number[]): Arg[] {
 const snake = (member: string): string => member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
 const table = functions as unknown as Record<string, Custom>;
 
+function checkBindings(members: string[], custom: Record<string, Custom>): void {
+  const source = readFileSync("excel/src/functions.ts", "utf8");
+  const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/gu)].map((match) => match[1]);
+  for (const member of members.filter((m) => m !== "call")) {
+    const name = snake(member);
+    assert.equal(typeof custom[name], "function", `no custom function for member ${member}`);
+    assert.equal(
+      ids.filter((id) => id === name.toUpperCase()).length,
+      1,
+      `expected one custom function declaration for member ${member}`,
+    );
+  }
+}
+
 await test("every R line of a bound function gives the same bits or the mapped error", async (): Promise<void> => {
   assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
   assert.ok(resultsPath, "RICEMATH_FLUID_CHANNEL_RESULTS must be set");
@@ -90,13 +104,16 @@ await test("every R line of a bound function gives the same bits or the mapped e
 await test("every member of the f64 side has a custom function", async (): Promise<void> => {
   assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
   const wrapper = await load(readFileSync(wasmPath));
-  for (const member of Object.keys(wrapper.f64).filter((m) => m !== "call")) {
-    assert.equal(
-      typeof table[snake(member)],
-      "function",
-      `no custom function for member ${member}`,
-    );
-  }
+  checkBindings(Object.keys(wrapper.f64), table);
+});
+
+await test("a missing custom function fails and names the wrapper member", (): void => {
+  const { gvf_slope: omitted, ...missing } = table;
+  assert.equal(typeof omitted, "function");
+  assert.throws(
+    () => checkBindings(["gvfSlope"], missing),
+    /no custom function for member gvfSlope/u,
+  );
 });
 
 await test("the fixture files are read with # lines skipped", (): void => {
