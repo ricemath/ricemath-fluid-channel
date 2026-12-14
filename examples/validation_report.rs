@@ -164,36 +164,37 @@ fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
 
 // Batch names reuse scalar fixture keys; the oracle does not call batch code.
 fn batch_reports<T: Float>() -> [(&'static str, common::Report); 2] {
+    macro_rules! batch_replay {
+        ($batch:ident, $scalar:literal) => {
+            (
+                stringify!($batch),
+                common::replay::<T, _>($scalar, |_, args| {
+                    let &[w, h, c, g] = args else {
+                        return Err(Error::InvalidInput {
+                            name: "args",
+                            reason: "wrong fixture argument count",
+                        });
+                    };
+                    let mut out = [Ok(T::ZERO)];
+                    ricemath_fluid_channel::$batch(&[w], &[h], &[c], &[g], &mut out).map_err(
+                        |_| Error::InvalidInput {
+                            name: "batch",
+                            reason: "wrong lane count",
+                        },
+                    )?;
+                    out[0]
+                }),
+            )
+        };
+    }
     [
-        (
-            "rectangular_weir_discharge_batch",
-            common::replay::<T, _>("rectangular_weir_discharge", |_, a| {
-                let mut out = [Ok(T::ZERO)];
-                ricemath_fluid_channel::rectangular_weir_discharge_batch(
-                    &a[0..1],
-                    &a[1..2],
-                    &a[2..3],
-                    &a[3..4],
-                    &mut out,
-                )
-                .unwrap();
-                out[0]
-            }),
+        batch_replay!(
+            rectangular_weir_discharge_batch,
+            "rectangular_weir_discharge"
         ),
-        (
-            "broad_crested_weir_discharge_batch",
-            common::replay::<T, _>("broad_crested_weir_discharge", |_, a| {
-                let mut out = [Ok(T::ZERO)];
-                ricemath_fluid_channel::broad_crested_weir_discharge_batch(
-                    &a[0..1],
-                    &a[1..2],
-                    &a[2..3],
-                    &a[3..4],
-                    &mut out,
-                )
-                .unwrap();
-                out[0]
-            }),
+        batch_replay!(
+            broad_crested_weir_discharge_batch,
+            "broad_crested_weir_discharge"
         ),
     ]
 }
