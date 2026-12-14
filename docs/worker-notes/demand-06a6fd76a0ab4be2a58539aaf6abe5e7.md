@@ -25,3 +25,4 @@ The final gate rerun remains active with writable cache paths. Focused Ada tests
 The final gate rerun remains active with writable cache paths. Focused Ada tests remain green; libm source approval remains the only implementation blocker.
 The final gate rerun remains active with writable cache paths. Focused Ada tests remain green; libm source approval remains the only implementation blocker.
 Gate passed wheel checks, 5924 Perl checks and MATLAB replay with zero differences (4964 bound rows). Windows XLL build passed; XLL lint and Excel checks are running.
+XLL build and lint passed, but Wine could not create its runtime socket directory under read-only /run/user/1000. Final rerun also sets XDG_RUNTIME_DIR to target/ada-runtime (mode 700); no gate or product code changed.
