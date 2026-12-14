@@ -1,7 +1,7 @@
-import type { Functions } from '../../wasm/js/fluid-channel.d.ts';
+import type { Functions } from "../../wasm/js/fluid-channel.d.ts";
 
 /** The Excel error codes that a custom function raises. */
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 /** The part of the loaded wrapper that the custom functions use. */
 export interface Engine {
@@ -42,13 +42,13 @@ export function setErrorFactory(value: ErrorFactory): void {
 /** Returns the wrapper; throws before `setEngine`. */
 export function engine(): Engine {
   if (current === undefined) {
-    throw new Error('the engine is not set: call setEngine first');
+    throw new Error("the engine is not set: call setEngine first");
   }
   return current;
 }
 
 function isWrapperError(error: unknown): error is WrapperError {
-  return error instanceof Error && error.name === 'FluidChannelError';
+  return error instanceof Error && error.name === "FluidChannelError";
 }
 
 /** Runs one wrapper call; maps `FluidChannelError` to an Excel error. */
@@ -59,9 +59,9 @@ export function call<T>(fn: () => T): T {
     if (!isWrapperError(error)) {
       throw error;
     }
-    if (error.code === 'invalid_input' || error.code === 'no_value') {
-      throw factory('#NUM!', `${error.code}: ${error.input}: ${error.reason}`);
+    if (error.code === "invalid_input" || error.code === "no_value") {
+      throw factory("#NUM!", `${error.code}: ${error.input}: ${error.reason}`);
     }
-    throw factory('#VALUE!', `${error.code}: ${error.reason}`);
+    throw factory("#VALUE!", `${error.code}: ${error.reason}`);
   }
 }

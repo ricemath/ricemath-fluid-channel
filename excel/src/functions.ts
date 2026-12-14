@@ -1,14 +1,14 @@
-import type { Culvert } from '../../wasm/js/fluid-channel.d.ts';
-import { call, engine } from './engine.ts';
-import { ExcelError } from './engine.ts';
+import type { Culvert } from "../../wasm/js/fluid-channel.d.ts";
+import { call, engine } from "./engine.ts";
+import { ExcelError } from "./engine.ts";
 
 const CULVERT_FIELDS = 7;
 
 /** Reads a culvert from a one-row range in field order; checks the barrel enum. */
 function toCulvert(range: number[][]): Culvert {
   const row = range[0];
-  if (range.length !== 1 || row === undefined || row.length !== CULVERT_FIELDS) {
-    throw new ExcelError('#VALUE!', `culvert: expected one row of ${String(CULVERT_FIELDS)} cells`);
+  if (range.length !== 1 || row?.length !== CULVERT_FIELDS) {
+    throw new ExcelError("#VALUE!", `culvert: expected one row of ${String(CULVERT_FIELDS)} cells`);
   }
   const [diameter, span, rise, length, n, entranceLoss, barrel] = row as [
     number,
@@ -20,7 +20,7 @@ function toCulvert(range: number[][]): Culvert {
     number,
   ];
   if (barrel !== 0 && barrel !== 1) {
-    throw new ExcelError('#NUM!', 'barrel: must be 0 (circle) or 1 (box)');
+    throw new ExcelError("#NUM!", "barrel: must be 0 (circle) or 1 (box)");
   }
   return { diameter, span, rise, length, n, entrance_loss: entranceLoss, barrel };
 }
