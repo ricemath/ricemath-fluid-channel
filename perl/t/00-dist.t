@@ -35,6 +35,8 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A[.]/}{}xms;
+            return if $name =~ m{\A(?:blib/|Math-RiceMath-FluidChannel-[^/]+/)}xms;
+            return if $name =~ m{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)|Makefile(?:[.]old)?|pm_to_blib|Math-RiceMath-FluidChannel-[^/]+[.]tar[.]gz)\z}xms;
             push @files, $name;
         },
     },
@@ -46,6 +48,7 @@ for my $file (@listed) {
 }
 
 # Given Cargo.toml, when versions are compared, then the Perl version matches.
+if (-f '../Cargo.toml') {
 open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
 my $version;
 while ( my $line = <$cargo> ) {
@@ -56,7 +59,10 @@ while ( my $line = <$cargo> ) {
 }
 close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
 ok( defined $version, 'Cargo version found' );
-is( $Math::RiceMath::FluidChannel::VERSION,          $version, 'version matches Cargo.toml' );
+my $perl_version = $Math::RiceMath::FluidChannel::VERSION;
+$perl_version =~ s/\Av//xms;
+is( $perl_version, $version, 'version matches Cargo.toml' );
+}
 is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80,       'part 3 function exports' );
 
 done_testing();

@@ -7,6 +7,9 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
+if (!-e "$Bin/../../.git" && !$ENV{RICEMATH_FLUID_CHANNEL_RESULTS}) {
+    plan(skip_all => 'repository fixture results required');
+}
 use Math::RiceMath::FluidChannel ();
 my @names = qw(- - - normal_depth chezy_normal_depth - - - -
     culvert_full_flow_loss culvert_outlet_control_headwater flow_area wetted_perimeter

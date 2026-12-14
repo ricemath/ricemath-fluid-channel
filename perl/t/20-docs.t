@@ -9,6 +9,7 @@ use FindBin                      qw($Bin);
 use Math::RiceMath::FluidChannel ();
 require Test2::V0;
 Test2::V0->import;
+if (!-e "$Bin/../../.git") { plan(skip_all => 'repository checkout required'); }
 
 sub read_text {
     my ($path) = @_;

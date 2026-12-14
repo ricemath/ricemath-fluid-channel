@@ -507,6 +507,40 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PYPERLDIST'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+libraries = [root / "target/release" / name for name in (
+    "libricemath_fluid_channel_capi.so", "libricemath_fluid_channel_capi.dylib",
+    "ricemath_fluid_channel_capi.dll", "libricemath_fluid_channel_capi.dll",
+)]
+library = next(path for path in libraries if path.is_file())
+env = {key: value for key, value in os.environ.items()
+       if not key.startswith("RICEMATH_")}
+env["RICEMATH_FLUID_CHANNEL_LIB"] = str(library)
+# Keep imports independent of the source checkout.
+env.pop("PERL5OPT", None)
+with tempfile.TemporaryDirectory() as build, tempfile.TemporaryDirectory() as unpack:
+    source = pathlib.Path(build) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j2", "distcheck"],
+                    ["make", "-j2", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True)
+    archive = source / "Math-RiceMath-FluidChannel-v0.1.1.tar.gz"
+    with tarfile.open(archive) as dist:
+        dist.extractall(unpack, filter="data")
+    extracted = pathlib.Path(unpack) / "Math-RiceMath-FluidChannel-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j2", "test"]):
+        subprocess.run(command, cwd=extracted, env=env, check=True)
+PYPERLDIST
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
