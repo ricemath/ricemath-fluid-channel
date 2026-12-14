@@ -123,21 +123,17 @@ export function culvert_outlet_control_discharge(
   );
 }
 
+type Grid = number[][];
+type N = number;
 const SECTION_FIELDS = 5;
 
 /** Reads a section from a one-row range in field order; checks the kind enum. */
-function toSection(range: number[][]): Section {
+function toSection(range: Grid): Section {
   const row = range[0];
   if (range.length !== 1 || row?.length !== SECTION_FIELDS) {
     throw new ExcelError("#VALUE!", `section: expected one row of ${String(SECTION_FIELDS)} cells`);
   }
-  const [width, bottomWidth, sideSlope, diameter, kind] = row as [
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
+  const [width, bottomWidth, sideSlope, diameter, kind] = row as [N, N, N, N, N];
   if (!Number.isInteger(kind) || kind < 0 || kind > 3) {
     throw new ExcelError(
       "#NUM!",
@@ -154,7 +150,7 @@ function toSection(range: number[][]): Section {
  * @param depth Depth, at least 0, a length.
  * @returns Flow area, an area.
  */
-export function flow_area(section: number[][], depth: number): number {
+export function flow_area(section: Grid, depth: number): number {
   return call(() => engine().f64.flowArea(toSection(section), depth));
 }
 
@@ -165,7 +161,7 @@ export function flow_area(section: number[][], depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Wetted perimeter, a length.
  */
-export function wetted_perimeter(section: number[][], depth: number): number {
+export function wetted_perimeter(section: Grid, depth: number): number {
   return call(() => engine().f64.wettedPerimeter(toSection(section), depth));
 }
 
@@ -176,7 +172,7 @@ export function wetted_perimeter(section: number[][], depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Top width, a length.
  */
-export function top_width(section: number[][], depth: number): number {
+export function top_width(section: Grid, depth: number): number {
   return call(() => engine().f64.topWidth(toSection(section), depth));
 }
 
@@ -187,7 +183,7 @@ export function top_width(section: number[][], depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Hydraulic radius, a length.
  */
-export function hydraulic_radius(section: number[][], depth: number): number {
+export function hydraulic_radius(section: Grid, depth: number): number {
   return call(() => engine().f64.hydraulicRadius(toSection(section), depth));
 }
 
@@ -198,7 +194,7 @@ export function hydraulic_radius(section: number[][], depth: number): number {
  * @param depth Depth, at least 0, a length.
  * @returns Depth of the centroid of the flow area below the surface, a length.
  */
-export function centroid_depth(section: number[][], depth: number): number {
+export function centroid_depth(section: Grid, depth: number): number {
   return call(() => engine().f64.centroidDepth(toSection(section), depth));
 }
 
@@ -211,12 +207,7 @@ export function centroid_depth(section: number[][], depth: number): number {
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Froude number, dimensionless.
  */
-export function froude_number(
-  section: number[][],
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function froude_number(section: Grid, depth: number, discharge: number, g: number): number {
   return call(() => engine().f64.froudeNumber(toSection(section), depth, discharge, g));
 }
 
@@ -228,7 +219,7 @@ export function froude_number(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Critical depth, a length.
  */
-export function critical_depth(section: number[][], discharge: number, g: number): number {
+export function critical_depth(section: Grid, discharge: number, g: number): number {
   return call(() => engine().f64.criticalDepth(toSection(section), discharge, g));
 }
 
@@ -242,7 +233,7 @@ export function critical_depth(section: number[][], discharge: number, g: number
  * @returns Specific energy, a length.
  */
 export function specific_energy(
-  section: number[][],
+  section: Grid,
   depth: number,
   discharge: number,
   g: number,
@@ -260,7 +251,7 @@ export function specific_energy(
  * @returns Alternate depth, a length.
  */
 export function alternate_depth(
-  section: number[][],
+  section: Grid,
   depth: number,
   discharge: number,
   g: number,
@@ -276,7 +267,7 @@ export function alternate_depth(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Minimum specific energy, a length.
  */
-export function minimum_specific_energy(section: number[][], discharge: number, g: number): number {
+export function minimum_specific_energy(section: Grid, discharge: number, g: number): number {
   return call(() => engine().f64.minimumSpecificEnergy(toSection(section), discharge, g));
 }
 
@@ -289,12 +280,7 @@ export function minimum_specific_energy(section: number[][], discharge: number, 
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Discharge, in the unit of the lengths cubed per second.
  */
-export function energy_discharge(
-  section: number[][],
-  depth: number,
-  energy: number,
-  g: number,
-): number {
+export function energy_discharge(section: Grid, depth: number, energy: number, g: number): number {
   return call(() => engine().f64.energyDischarge(toSection(section), depth, energy, g));
 }
 
@@ -306,7 +292,7 @@ export function energy_discharge(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Largest discharge, in the unit of the lengths cubed per second.
  */
-export function max_discharge_at_energy(section: number[][], energy: number, g: number): number {
+export function max_discharge_at_energy(section: Grid, energy: number, g: number): number {
   return call(() => engine().f64.maxDischargeAtEnergy(toSection(section), energy, g));
 }
 
@@ -319,12 +305,7 @@ export function max_discharge_at_energy(section: number[][], energy: number, g: 
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Specific force, a length cubed.
  */
-export function specific_force(
-  section: number[][],
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function specific_force(section: Grid, depth: number, discharge: number, g: number): number {
   return call(() => engine().f64.specificForce(toSection(section), depth, discharge, g));
 }
 
@@ -337,12 +318,7 @@ export function specific_force(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Sequent depth, a length.
  */
-export function sequent_depth(
-  section: number[][],
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function sequent_depth(section: Grid, depth: number, discharge: number, g: number): number {
   return call(() => engine().f64.sequentDepth(toSection(section), depth, discharge, g));
 }
 
@@ -355,12 +331,7 @@ export function sequent_depth(
  * @param g Gravity, greater than 0, in the unit of the lengths per second squared.
  * @returns Head loss of the jump, a length.
  */
-export function jump_head_loss(
-  section: number[][],
-  depth: number,
-  discharge: number,
-  g: number,
-): number {
+export function jump_head_loss(section: Grid, depth: number, discharge: number, g: number): number {
   return call(() => engine().f64.jumpHeadLoss(toSection(section), depth, discharge, g));
 }
 
@@ -375,7 +346,7 @@ export function jump_head_loss(
  * @returns Normal depth, a length.
  */
 export function normal_depth(
-  section: number[][],
+  section: Grid,
   discharge: number,
   n: number,
   slope: number,
@@ -394,7 +365,7 @@ export function normal_depth(
  * @returns Normal depth, a length.
  */
 export function chezy_normal_depth(
-  section: number[][],
+  section: Grid,
   discharge: number,
   c: number,
   slope: number,
@@ -413,7 +384,7 @@ export function chezy_normal_depth(
  * @returns Friction slope, dimensionless.
  */
 export function friction_slope(
-  section: number[][],
+  section: Grid,
   depth: number,
   discharge: number,
   n: number,
