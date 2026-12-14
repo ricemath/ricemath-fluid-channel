@@ -506,7 +506,7 @@ mod readme_programs {
     }
 ''']
 for i, p in enumerate(PROGS):
-    ind = ''.join(('    ' + l if l else l) + '\n' for l in p.rstrip('\n').split('\n'))
+    ind = ''.join(('    ' + l if l else l) + '\n' for l in p.replace('fn main()', 'pub fn main()').rstrip('\n').split('\n'))
     gen.append(f'    mod p{i} {{\n' + ''.join(('    ' + l if l else l) + '\n' for l in ind.rstrip('\n').split('\n')) + '    }\n')
 gen.append('}\n')
 for i, p in enumerate(PROGS):
