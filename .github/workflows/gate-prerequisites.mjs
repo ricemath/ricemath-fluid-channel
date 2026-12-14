@@ -319,7 +319,7 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
 test('gate-setup installs prerequisite tools and fetches locked crates', () => {
   const text = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const needles = [
-    'sudo apt-get install -y binutils build-essential clang-tidy cppcheck libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine',
+    'sudo apt-get install -y --no-install-recommends python3-pip python3-venv binutils build-essential clang-tidy cppcheck libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy gcc-mingw-w64-x86-64 wine',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
@@ -330,6 +330,8 @@ test('gate-setup installs prerequisite tools and fetches locked crates', () => {
     'go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
     'cargo fetch --locked',
     'cargo fetch --locked --manifest-path capi/Cargo.toml',
+    'python3 -m pip install --user --break-system-packages maturin==1.9.4 PyYAML==6.0.2',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
   ];
   for (const needle of needles) assert.ok(text.includes(needle), needle);
 });
@@ -406,3 +408,108 @@ test('release workflow: tag trigger, trusted publishing in one job, pinned actio
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
   }
 });
+
+// Tools that the runner image ubuntu-24.04 has already.
+const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'nm', 'perl', 'prove',
+  'python3', 'rustup'];
+const setupText = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const installedBySetup = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt',
+  goimports: 'golang.org/x/tools/cmd/goimports', 'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+  mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
+  perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  tsc: 'typescript', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
+};
+const gateNeeds = [...tools, 'maturin', 'yaml', 'pytest', 'FFI::Platypus', 'Test2::V0'];
+installedBySetup['FFI::Platypus'] = 'libffi-platypus-perl';
+installedBySetup['Test2::V0'] = 'libtest2-suite-perl';
+
+function requireSetupTool(text, tool) {
+  if (imageTools.includes(tool)) return;
+  const needle = installedBySetup[tool];
+  assert.ok(needle, `tool ${tool} has no entry in the setup list`);
+  const tokens = text.split('\n').filter(line => /\binstall\b/.test(line) && !line.startsWith('#'))
+    .flatMap(line => line.split(/\s+/));
+  assert.ok(tokens.some(token => token === needle || token.startsWith(`${needle}@`)
+    || (needle.endsWith('==') && token.startsWith(needle))),
+  `gate-setup.sh does not install ${tool}`);
+}
+
+for (const tool of gateNeeds) {
+  test(`setup provides tool ${tool}`, () => {
+    // Given a gate dependency, when setup is checked, then its install command is present.
+    requireSetupTool(setupText, tool);
+  });
+}
+
+test('every tool of the gate loop is known to this test', () => {
+  const loop = gate.match(/for tool in ([^;]*); do/)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
+  for (const tool of loop) assert.ok(tools.includes(tool), `tool ${tool} missing in tools`);
+  assert.ok(gate.includes('command -v maturin'), 'gate must check maturin');
+});
+
+test('setup fetches every Cargo.lock of the repository', () => {
+  const listed = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '*/Cargo.lock'], {
+    cwd: repoRoot, encoding: 'utf8' });
+  assert.equal(listed.status, 0, listed.stderr);
+  for (const lock of listed.stdout.split('\n').filter(Boolean)) {
+    const dir = lock.slice(0, -'Cargo.lock'.length);
+    const want = dir === '' ? 'cargo fetch --locked\n' : `cargo fetch --locked --manifest-path ${dir}Cargo.toml`;
+    assert.ok(setupText.includes(want), `gate-setup.sh does not fetch ${lock}`);
+  }
+});
+
+for (const tool of gateNeeds.filter(tool => !imageTools.includes(tool))) {
+  test(`setup without ${tool} fails and names it`, () => {
+    // Given a removed install, when prerequisites are checked, then the missing tool is named.
+    const needle = installedBySetup[tool];
+    const changed = setupText.replaceAll(needle, 'removed-package');
+    assert.throws(() => requireSetupTool(changed, tool), {
+      message: `gate-setup.sh does not install ${tool}`,
+    });
+  });
+}
+
+for (const target of targets) {
+  test(`setup installs Rust target ${target}`, () => {
+    // Given a Rust target used by the gate, when setup is checked, then it adds the target.
+    const line = setupText.split('\n').find(line => line.startsWith('rustup target add '));
+    assert.ok(line?.split(/\s+/).includes(target), `setup does not add ${target}`);
+  });
+}
+
+test('setup installs Python wheel prerequisites', () => {
+  // Given wheel creation and installation, when setup is checked, then pip and venv are available.
+  assert.match(setupText, /^sudo apt-get update$/m);
+  assert.match(setupText, /^sudo apt-get install .*--no-install-recommends.*\bpython3-pip\b.*\bpython3-venv\b/m);
+});
+
+for (const custom of [false, true]) {
+  test(`setup installs Excel lint tools in the ${custom ? 'configured' : 'default'} directory`, t => {
+    // Given an empty runner, when setup runs, then Excel's tools share the gate's external prefix.
+    const root = sandbox(t);
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/gate-setup.sh'), setupText);
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo', 'npm']) {
+      const path = join(root, 'bin', tool);
+      writeFileSync(path, `#!/bin/bash\n${tool === 'npm' ? 'printf "npm-arg:%s\\n" "$@"' : 'exit 0'}\n`);
+      chmodSync(path, 0o755);
+    }
+    const env = { HOME: root, PATH: `${join(root, 'bin')}:/usr/bin:/bin` };
+    const prefix = custom ? join(root, 'custom-tools') : join(root, '.local/share/ricemath-js-tools');
+    if (custom) env.RICEMATH_JS_TOOLS = prefix;
+    const result = spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
+      cwd: root, env, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const args = result.stdout.split('\n').filter(line => line.startsWith('npm-arg:'))
+      .map(line => line.slice('npm-arg:'.length));
+    assert.equal(args[args.indexOf('--prefix') + 1], prefix);
+    for (const name of ['eslint', 'prettier', 'typescript-eslint', 'typescript', '@types/node']) {
+      assert.ok(args.some(arg => arg.startsWith(`${name}@`)), `setup must install ${name}`);
+    }
+  });
+}
