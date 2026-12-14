@@ -23,17 +23,11 @@ function customArgs(name: string, flat: number[]): Arg[] {
   const section: Arg = [flat.slice(0, 5)];
   const rest = flat.slice(5);
   const at = 7 + (rest[6] ?? 0);
-  const shaped: Record<string, Arg[]> = {
-    direct_step_length: [section, ...rest.slice(0, 5), [rest.slice(5, 7)], rest[7] ?? 0],
-    standard_step_profile: [
-      section,
-      [rest.slice(0, 5)],
-      rest[5] ?? 0,
-      [rest.slice(7, at)],
-      [rest.slice(at)],
-    ],
-  };
-  return name.includes("weir") ? flat : (shaped[name] ?? [section, ...rest]);
+  if (name === "direct_step_length")
+    return [section, ...rest.slice(0, 5), [rest.slice(5, 7)], rest[7] ?? 0];
+  if (name === "standard_step_profile")
+    return [section, [rest.slice(0, 5)], rest[5] ?? 0, [rest.slice(7, at)], [rest.slice(at)]];
+  return name.includes("weir") ? flat : [section, ...rest];
 }
 
 const snake = (member: string): string => member.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
@@ -45,11 +39,8 @@ function checkBindings(members: string[], custom: Record<string, Custom>): void 
   for (const member of members.filter((m) => m !== "call")) {
     const name = snake(member);
     assert.equal(typeof custom[name], "function", `no custom function for member ${member}`);
-    assert.equal(
-      ids.filter((id) => id === name.toUpperCase()).length,
-      1,
-      `expected one custom function declaration for member ${member}`,
-    );
+    const declarations = ids.filter((id) => id === name.toUpperCase());
+    assert.equal(declarations.length, 1, `expected one custom function declaration for ${member}`);
   }
 }
 
@@ -68,29 +59,19 @@ await test("every R line of a bound function gives the same bits or the mapped e
     seen.add(name);
     const args = customArgs(name, line.args);
     const label = `${line.where} ${name}`;
-    let got: number | number[][] | ExcelError;
-    try {
-      got = fn(...args);
-    } catch (error) {
-      assert.ok(error instanceof ExcelError, `${label}: ${String(error)}`);
-      got = error;
-    }
-    if (line.status === 0 && name === "standard_step_profile") {
-      assert.deepEqual(
-        got,
-        line.out.map((v) => [v]),
-        label,
-      );
-    } else if (line.status === 0) {
-      assert.equal(typeof got, "number", `${label}: expected a value`);
-      assert.ok(
-        Object.is(got, line.out[0]),
-        `${label}: ${String(got)} is not ${String(line.out[0])}`,
-      );
+    if (line.status === 0) {
+      const expected = name === "standard_step_profile" ? line.out.map((v) => [v]) : line.out[0];
+      assert.deepEqual(fn(...args), expected, label);
     } else {
-      assert.ok(got instanceof ExcelError, `${label}: expected an error`);
       const kind = line.status % 256;
-      assert.equal(got.code, kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!", label);
+      assert.throws(
+        () => fn(...args),
+        (error: unknown): boolean => {
+          assert.ok(error instanceof ExcelError, `${label}: expected an Excel error`);
+          assert.equal(error.code, kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!", label);
+          return true;
+        },
+      );
     }
     replayed++;
   }
