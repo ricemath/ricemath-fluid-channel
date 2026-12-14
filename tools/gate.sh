@@ -592,9 +592,9 @@ if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; el
 
 step "Excel: custom functions under Node over the wasm module"
 command -v node >/dev/null 2>&1 || fail "node is missing"
-test -f target/wasm/ricemath_fluid_channel_wasm.wasm || fail "target/wasm/ricemath_fluid_channel_wasm.wasm is missing"
+test -f target/wasm/fluid-channel.wasm || fail "target/wasm/fluid-channel.wasm is missing"
 test -f target/wasm/fixture_results.tsv || fail "target/wasm/fixture_results.tsv is missing"
-RICEMATH_FLUID_CHANNEL_WASM="$PWD/target/wasm/ricemath_fluid_channel_wasm.wasm" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+RICEMATH_FLUID_CHANNEL_WASM="$PWD/target/wasm/fluid-channel.wasm" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
