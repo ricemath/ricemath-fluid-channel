@@ -15,3 +15,4 @@ All workspace tests and doctests passed. The validation report matches. The no_s
 The first full gate stopped at staticcheck: its default cache is read-only outside the checkout. Rust std/no_std, doctests, docs, target build and C checks passed. Rerunning unchanged gate with XDG_CACHE_HOME under target/ to fit workspace permissions.
 The second full gate uses a writable cache in target/gate-cache. Prerequisite tests and the lint stages passed again; cached Rust tests are running.
 The full rerun passed Rust and C checks again and reached Go static analysis with the writable cache. Awaiting the remaining language and wheel checks.
+Go static analysis reports 0 issues. Go race tests and benchmarks pass. Cross builds are running before WebAssembly and Python checks.
