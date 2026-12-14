@@ -1,22 +1,32 @@
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), '.local/share/ricemath-js-tools');
 const require = createRequire(join(prefix, 'package.json'));
 const tseslint = require('typescript-eslint');
-require('typescript');
+const ts = require('typescript');
 
-const root = new URL('.', import.meta.url).pathname;
+const root = fileURLToPath(new URL('.', import.meta.url));
+const config = ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile);
+const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+const program = ts.createProgram(
+  [...parsed.fileNames, ...ts.sys.readDirectory(join(root, 'tests'), ['.ts'])],
+  {
+    ...parsed.options,
+    types: ['node'],
+    typeRoots: [join(prefix, 'node_modules/@types')],
+  },
+);
 
 export default tseslint.config(
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
   {
-    files: ['src/**/*.ts', 'tests/**/*.ts'],
+    files: ['excel/src/**/*.ts', 'excel/tests/**/*.ts'],
+    extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       parserOptions: {
-        project: [join(root, 'tsconfig.json')],
+        programs: [program],
         tsconfigRootDir: root,
       },
     },
