@@ -9,3 +9,4 @@ Reader tests pass. Added numeric-field, exact float-helper and replay guard test
 Strict compilation passes. Numeric and exact helper tests pass, including NaN and signed zero. Replay guard selected no rows because the fixture uses a different function key; correcting selection next.
 The replay selection exposed retained Ada string bounds, not a fixture-key mismatch. Normalized parsed fields to index 1 and split replay routines to stay below 80 lines; the full gate is running separately.
 All eight AUnit tests passed. Extended replay coverage to both Float and Long_Float and added CRLF, empty-field and missing-header cases. The full gate has passed lint and reached Rust tests.
+Nine AUnit tests pass in 0.14 seconds for both float types. Wrote NEEDS_OWNER.json with two ways to approve libm provenance; exact transcendental ports and Rust-bit tests remain blocked by that scope decision.
