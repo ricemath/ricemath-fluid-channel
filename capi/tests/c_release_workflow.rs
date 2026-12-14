@@ -13,12 +13,8 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> String {
-    fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join(relative),
-    )
-    .unwrap_or_default()
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    fs::read_to_string(root.join(relative)).unwrap_or_default()
 }
 
 // This is a deliberately strict contract for the workflow's fixed layout, not a YAML parser.
