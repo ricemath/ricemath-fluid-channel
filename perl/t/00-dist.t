@@ -57,7 +57,7 @@ check_manifest();
 
 # Given Cargo.toml, when versions are compared, then the Perl version matches.
 sub check_cargo_version {
-return if !-f '../Cargo.toml';
+    return if !-f '../Cargo.toml';
     open my $cargo, '<', '../Cargo.toml' or croak "Cannot read Cargo.toml: $OS_ERROR";
     my $version;
     while ( my $line = <$cargo> ) {
@@ -71,7 +71,7 @@ return if !-f '../Cargo.toml';
     my $perl_version = $Math::RiceMath::FluidChannel::VERSION;
     $perl_version =~ s/\Av//xms;
     is( $perl_version, $version, 'version matches Cargo.toml' );
-return;
+    return;
 }
 check_cargo_version();
 is( scalar @Math::RiceMath::FluidChannel::EXPORT_OK, 80, 'part 3 function exports' );

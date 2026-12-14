@@ -2,9 +2,9 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use English qw(-no_match_vars);
-use File::Path qw(make_path);
+use Carp                         qw(croak);
+use English                      qw(-no_match_vars);
+use File::Path                   qw(make_path);
 use File::Spec                   ();
 use File::Temp                   qw(tempdir);
 use version                      ();
@@ -40,37 +40,39 @@ my $temp = tempdir( CLEANUP => 1 );
 # Given installed discovery routes, when resolved, then the first available route wins.
 sub check_discovery_order {
     my @names = Math::RiceMath::FluidChannel::library_names($^O);
-    my @dirs = map { File::Spec->catdir($temp, $_) } qw(alien share system);
-    $dirs[1] = File::Spec->catdir($dirs[1], qw(auto share dist Math-RiceMath-FluidChannel));
+    my @dirs  = map { File::Spec->catdir( $temp, $_ ) } qw(alien share system);
+    $dirs[1] = File::Spec->catdir( $dirs[1], qw(auto share dist Math-RiceMath-FluidChannel) );
     my @paths;
     for my $dir (@dirs) {
         make_path($dir);
-        my $path = File::Spec->catfile($dir, $names[0]);
+        my $path = File::Spec->catfile( $dir, $names[0] );
         open my $file, '>', $path or croak $OS_ERROR;
         close $file or croak $OS_ERROR;
         push @paths, $path;
     }
-    my $alien = mock('Alien::RiceMath', add => [dist_dir => sub { return $dirs[0] }]);
-    my $check = mock('FFI::CheckLib', add => [find_lib => sub { return $paths[2] }]);
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'} = __FILE__;
-    local @INC = (File::Spec->catdir($temp, 'share'), @INC);
+    my $alien = mock( 'Alien::RiceMath', add => [ dist_dir => sub { return $dirs[0] } ] );
+    my $check = mock( 'FFI::CheckLib',   add => [ find_lib => sub { return $paths[2] } ] );
+    local $INC{'Alien/RiceMath.pm'}        = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}          = __FILE__;
+    local @INC                             = ( File::Spec->catdir( $temp, 'share' ), @INC );
     local $ENV{RICEMATH_FLUID_CHANNEL_LIB} = $paths[2];
     is( Math::RiceMath::FluidChannel::library_path(), $paths[2], 'override before Alien' );
     $ENV{RICEMATH_FLUID_CHANNEL_LIB} = q{};
-    is( Math::RiceMath::FluidChannel::library_path(), $paths[0], 'empty override uses Alien first' );
-    $alien->override(dist_dir => sub { return File::Spec->catdir($temp, 'absent') });
+    is( Math::RiceMath::FluidChannel::library_path(), $paths[0],
+        'empty override uses Alien first' );
+    $alien->override( dist_dir => sub { return File::Spec->catdir( $temp, 'absent' ) } );
     is( Math::RiceMath::FluidChannel::library_path(), $paths[1], 'share before CheckLib' );
     local @INC = ();
     is( Math::RiceMath::FluidChannel::library_path(), $paths[2], 'CheckLib after share' );
-    $check->override(find_lib => sub { return });
-    local $ENV{LD_LIBRARY_PATH} = $dirs[2];
+    $check->override( find_lib => sub {return} );
+    local $ENV{LD_LIBRARY_PATH}   = $dirs[2];
     local $ENV{DYLD_LIBRARY_PATH} = $dirs[2];
-    local $ENV{PATH} = $dirs[2];
+    local $ENV{PATH}              = $dirs[2];
     is( Math::RiceMath::FluidChannel::library_path(), $paths[2], 'core system path scan' );
-    $alien->override(dist_dir => sub { croak 'optional Alien failure' });
-    $check->override(find_lib => sub { croak 'optional CheckLib failure' });
-    is( Math::RiceMath::FluidChannel::library_path(), $paths[2], 'optional errors permit core scan' );
+    $alien->override( dist_dir => sub { croak 'optional Alien failure' } );
+    $check->override( find_lib => sub { croak 'optional CheckLib failure' } );
+    is( Math::RiceMath::FluidChannel::library_path(),
+        $paths[2], 'optional errors permit core scan' );
     return;
 }
 check_discovery_order();
