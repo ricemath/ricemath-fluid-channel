@@ -61,8 +61,8 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
     );
     same(f.standard_step_depth(s, q, ...nskg, d, 10), w.f64.standardStepDepth(a, r, d, 10));
     same(
-      f.standard_step_profile(s, [[q, ...nskg]], d, [[0, 10, 20]], [[0, 0, 0]]),
-      w.f64.standardStepProfile(a, r, d, [0, 10, 20], [0, 0, 0]).map((v) => [v]),
+      f.standard_step_profile(s, [[q, ...nskg]], d, [[10, 20, 30]], [[0, 0, 0]]),
+      w.f64.standardStepProfile(a, r, d, [10, 20, 30], [0, 0, 0]).map((v) => [v]),
     );
   }
 });
@@ -76,4 +76,25 @@ await test("one error input per module gives its Excel error", (): void => {
     () => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
   ])
     assert.throws(fn, bad);
+});
+
+await test("direct step rejects invalid counts and ranges before calling the wrapper", (): void => {
+  for (const steps of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 32]) {
+    assert.throws(() => f.direct_step_length(rect, 2, ...nskg, [[0.8, 1]], steps), {
+      code: "#NUM!",
+    });
+  }
+  for (const depths of [[], [[0.8]], [[0.8, 1, 2]]]) {
+    assert.throws(() => f.direct_step_length(rect, 2, ...nskg, depths, 4), {
+      code: "#VALUE!",
+    });
+  }
+});
+
+await test("profile reach has exactly one row in field order", (): void => {
+  for (const reach of [[], [[2, ...nskg, 0]], [[2, 0.013], [0.001, 1, 9.81]]]) {
+    assert.throws(() => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
+      code: "#VALUE!",
+    });
+  }
 });
