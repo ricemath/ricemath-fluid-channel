@@ -7,6 +7,8 @@ use Math::RiceMath::FluidChannel::FFI ();
 our $VERSION = 'v0.1.1';
 use File::Basename qw(dirname);
 use File::Spec     ();
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 5;
 
 sub library_names {
     my ($os) = @_;
@@ -68,8 +70,6 @@ sub library_path {
     my @dirs      = map { split $separator, $ENV{$_} // q{} } @vars;
     $path = _first_library( \@names, @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $path if defined $path;
-    my $root = File::Spec->rel2abs(__FILE__);
-    $root = dirname($root) for 1 .. 5;
     $path = _first_library( \@names, File::Spec->catdir( $root, qw(target release) ) );
     return $path if defined $path;
     return _missing_library( \@names, '(unset)' );
