@@ -13,27 +13,27 @@ setEngine(w);
 const rect = [[3, 0, 0, 0, 0]];
 const trap = [[2, 2, 1.5, 0, 1]];
 const nskg = [0.013, 0.001, 1, 9.81] as const;
-const same = assert.deepEqual;
+const same: typeof assert.deepEqual = assert.deepEqual;
 
 type Args = (d: number, q: number) => number[];
 type Fn = (...a: unknown[]) => number;
 const snake = (m: string): string => m.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`);
 const cases: [string, Args][] = [
-  ["gvfSlope", (d, q) => [d, q, ...nskg]],
-  ["profileClass", (d, q) => [d, q, ...nskg]],
-  ["manningDischarge", (d) => [d, 0.013, 0.001, 1]],
-  ["chezyDischarge", (d) => [d, 50, 0.001]],
-  ["criticalSlope", (_d, q) => [q, 0.013, 1, 9.81]],
-  ["manningRoughness", (d, q) => [d, q, 0.001, 1]],
-  ["chezyCoefficient", (d, q) => [d, q, 0.001]],
-  ["meanBoundaryShearStress", (d) => [d, 0.001, 1000, 9.81]],
-  ["rectangularWeirDischarge", (d) => [2, d, 0.62, 9.81]],
-  ["vNotchWeirDischarge", (d) => [1.2, d, 0.58, 9.81]],
-  ["broadCrestedWeirDischarge", (d) => [2, d, 0.85, 9.81]],
-  ["rectangularWeirHead", (_d, q) => [2, q, 0.62, 9.81]],
-  ["trapezoidalWeirDischarge", (d) => [2, 0.25, d, 0.62, 9.81]],
-  ["trapezoidalWeirHead", (_d, q) => [2, 0.25, q, 0.62, 9.81]],
-  ["vNotchWeirHead", (_d, q) => [1.2, q, 0.58, 9.81]],
+  ["gvfSlope", (d, q): number[] => [d, q, ...nskg]],
+  ["profileClass", (d, q): number[] => [d, q, ...nskg]],
+  ["manningDischarge", (d): number[] => [d, 0.013, 0.001, 1]],
+  ["chezyDischarge", (d): number[] => [d, 50, 0.001]],
+  ["criticalSlope", (_d, q): number[] => [q, 0.013, 1, 9.81]],
+  ["manningRoughness", (d, q): number[] => [d, q, 0.001, 1]],
+  ["chezyCoefficient", (d, q): number[] => [d, q, 0.001]],
+  ["meanBoundaryShearStress", (d): number[] => [d, 0.001, 1000, 9.81]],
+  ["rectangularWeirDischarge", (d): number[] => [2, d, 0.62, 9.81]],
+  ["vNotchWeirDischarge", (d): number[] => [1.2, d, 0.58, 9.81]],
+  ["broadCrestedWeirDischarge", (d): number[] => [2, d, 0.85, 9.81]],
+  ["rectangularWeirHead", (_d, q): number[] => [2, q, 0.62, 9.81]],
+  ["trapezoidalWeirDischarge", (d): number[] => [2, 0.25, d, 0.62, 9.81]],
+  ["trapezoidalWeirHead", (_d, q): number[] => [2, 0.25, q, 0.62, 9.81]],
+  ["vNotchWeirHead", (_d, q): number[] => [1.2, q, 0.58, 9.81]],
 ];
 
 await test("the functions of part 3 equal the wrapper members bit for bit", (): void => {
@@ -47,8 +47,10 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
     for (const [member, args] of cases) {
       const name = snake(member);
       const weir = name.includes("weir");
-      const custom = (f as unknown as Record<string, Fn>)[name] as Fn;
-      const native = (w.f64 as unknown as Record<string, Fn>)[member] as Fn;
+      const custom = (f as unknown as Record<string, Fn>)[name];
+      assert.ok(custom, name);
+      const native = (w.f64 as unknown as Record<string, Fn>)[member];
+      assert.ok(native, member);
       same(
         custom(...(weir ? [] : [s]), ...args(d, q)),
         native(...(weir ? [] : [a]), ...args(d, q)),
@@ -70,22 +72,22 @@ await test("the functions of part 3 equal the wrapper members bit for bit", (): 
 await test("one error input per module gives its Excel error", (): void => {
   const bad = { code: "#NUM!" };
   for (const fn of [
-    () => f.gvf_slope(rect, -1, 2, ...nskg),
-    () => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN),
-    () => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1),
-    () => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
+    (): number => f.gvf_slope(rect, -1, 2, ...nskg),
+    (): number => f.standard_step_depth(rect, 2, ...nskg, 0.8, Number.NaN),
+    (): number => f.manning_discharge([[3, 0, 0, 0, 9]], 0.8, 0.013, 0.001, 1),
+    (): number => f.rectangular_weir_discharge(-2, 0.3, 0.62, 9.81),
   ])
     assert.throws(fn, bad);
 });
 
 await test("direct step rejects invalid counts and ranges before calling the wrapper", (): void => {
   for (const steps of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 32]) {
-    assert.throws(() => f.direct_step_length(rect, 2, ...nskg, [[0.8, 1]], steps), {
+    assert.throws((): number => f.direct_step_length(rect, 2, ...nskg, [[0.8, 1]], steps), {
       code: "#NUM!",
     });
   }
   for (const depths of [[], [[0.8]], [[0.8, 1, 2]]]) {
-    assert.throws(() => f.direct_step_length(rect, 2, ...nskg, depths, 4), {
+    assert.throws((): number => f.direct_step_length(rect, 2, ...nskg, depths, 4), {
       code: "#VALUE!",
     });
   }
@@ -100,7 +102,7 @@ await test("profile reach has exactly one row in field order", (): void => {
       [0.001, 1, 9.81],
     ],
   ]) {
-    assert.throws(() => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
+    assert.throws((): number[][] => f.standard_step_profile(rect, reach, 0.8, [[10]], [[0]]), {
       code: "#VALUE!",
     });
   }

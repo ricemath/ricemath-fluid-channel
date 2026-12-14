@@ -50,7 +50,7 @@ await test("every R line of a bound function gives the same bits or the mapped e
   for (const line of lines) {
     const name = wrapper.functionNames[line.id] ?? "";
     const fn = table[name];
-    assert.equal(typeof fn, "function", `no custom function for member ${name}`);
+    assert.ok(typeof fn === "function", `no custom function for member ${name}`);
     seen.add(name);
     const args = customArgs(name, line.args);
     const label = `${line.where} ${name}`;
