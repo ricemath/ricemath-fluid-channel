@@ -30,3 +30,4 @@ The gate rerun is active with writable cache and runtime directories. Awaiting i
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
 The gate rerun is active with writable cache and runtime directories. Awaiting its final result; the Ada code and nine passing AUnit tests are unchanged.
+The Wine harness still chose /run/user/1000 despite XDG_RUNTIME_DIR. Checking the declared gate's Wine invocation before reporting the environment limitation; all preceding checks passed again.
