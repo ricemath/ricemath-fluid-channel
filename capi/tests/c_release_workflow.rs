@@ -117,3 +117,55 @@ fn given_archive_docs_when_read_then_download_names_targets_and_verification_are
         assert!(page.contains(required), "missing {required}");
     }
 }
+
+#[test]
+fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeatable() {
+    let workflow = read(".github/workflows/c-release.yml");
+    let script = workflow
+        .split_once("          python - <<'PY'\n")
+        .and_then(|(_, tail)| tail.split_once("          PY\n"))
+        .map(|(body, _)| {
+            body.lines()
+                .map(|line| line.strip_prefix("          ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n")
+        })
+        .unwrap_or_default();
+    assert!(script.contains("Archive verification failed"));
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/c-release-pack-contract");
+    let root = directory.join("ricemath-fluid-channel-capi-test-target");
+    for folder in ["include", "lib"] {
+        assert!(fs::create_dir_all(root.join(folder)).is_ok());
+    }
+    assert!(fs::create_dir_all(directory.join("dist")).is_ok());
+    for name in [
+        "include/ricemath_fluidchannel.h",
+        "lib/test-library",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+    ] {
+        assert!(fs::write(root.join(name), name.as_bytes()).is_ok());
+    }
+    for (platform, suffix) in [("Linux", "tar.gz"), ("Windows", "zip")] {
+        let archive = directory.join(format!(
+            "dist/ricemath-fluid-channel-capi-test-target.{suffix}"
+        ));
+        let mut first = None;
+        for _ in 0..2 {
+            let result = std::process::Command::new("python3")
+                .args(["-I", "-c", &script])
+                .env("ARCHIVE_ROOT", "ricemath-fluid-channel-capi-test-target")
+                .env("RUNNER_OS", platform)
+                .current_dir(&directory)
+                .output();
+            assert!(result.is_ok_and(|output| output.status.success()));
+            let bytes = fs::read(&archive).unwrap_or_default();
+            assert!(!bytes.is_empty());
+            if let Some(previous) = &first {
+                assert_eq!(previous, &bytes);
+            }
+            first = Some(bytes);
+        }
+    }
+}
