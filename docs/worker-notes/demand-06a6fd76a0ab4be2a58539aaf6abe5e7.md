@@ -7,3 +7,4 @@ The new AUnit tests failed as expected without Fixtures. Added the TSV reader an
 - 2026-12-14T23:03:56Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: ada/tests/crate_tests.adb, ada/tests/fixtures.adb, ada/tests/fixtures.ads, docs/worker-notes/demand-06a6fd76a0ab4be2a58539aaf6abe5e7.md.
 Reader tests pass. Added numeric-field, exact float-helper and replay guard tests; no libm source was read because the provenance record is missing.
 Strict compilation passes. Numeric and exact helper tests pass, including NaN and signed zero. Replay guard selected no rows because the fixture uses a different function key; correcting selection next.
+The replay selection exposed retained Ada string bounds, not a fixture-key mismatch. Normalized parsed fields to index 1 and split replay routines to stay below 80 lines; the full gate is running separately.
