@@ -106,7 +106,6 @@ package body Energy_Tests is
       end Properties;
       --  Given invalid and extreme inputs, when called, then Rust errors and forms hold.
       procedure Edges is
-         use E.Shapes;
          S : constant E.Shapes.Section := (Rectangular, 3.0);
          procedure Bad (R : E.Result; Name, Reason : String) is
          begin

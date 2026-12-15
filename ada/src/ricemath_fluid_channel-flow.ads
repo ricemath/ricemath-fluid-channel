@@ -10,7 +10,8 @@ package Ricemath_Fluid_Channel.Flow with SPARK_Mode => Off is
    package Math renames Geometry.Math;
    package Solver is new Ricemath_Fluid_Channel.Solve (Real);
    subtype Result is Geometry.Result;
-   --  Finite x, optionally nonnegative or positive. Invalid_Input names the input.
+   --  Minimum 0 checks finite x; 1 also checks x>=0; 2 checks x>0.
+   --  Invalid_Input names the input.
    function Check (Name : String; X : Real; Minimum : Natural := 2) return Result;
    --  Preserve a finite scalar in its own units; otherwise return No_Value.
    function Value_Of (X : Real) return Result;
