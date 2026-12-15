@@ -32,3 +32,4 @@ The final gate rerun has passed Rust, Go, and WebAssembly again and is processin
 The runtime-adjusted gate passed Python packaging and Perl tests again and reached MATLAB. Waiting for its final XLL and Excel checks; all task code and Ada tests are complete.
 Runtime-adjusted full gate passed MATLAB replay again and is at XLL. Final Ada build, ten AUnit tests, and whitespace checks remain green.
 Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR. All checks through XLL lint passed; inspect tool resolution for a safe runtime workaround without changing the gate or protected files.
+Wine ignores the runtime override and still requires read-only /run/user/1000/wine; no permitted environment fix was found. Run the remaining Excel checks separately, then record this full-gate environment blocker with the completed Ada work.
