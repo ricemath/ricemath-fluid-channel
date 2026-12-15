@@ -139,6 +139,36 @@ package body Energy_Tests is
    end Checks;
    package E32 is new Checks (Float, "_f32");
    package E64 is new Checks (Long_Float, "");
+   --  Given identical Float inputs, when both types run, then the Rust 64-epsilon bound holds.
+   procedure Compare is
+      use E32.E.Shapes;
+      Small : constant array (1 .. 4) of E32.E.Shapes.Section :=
+        [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5), (Triangular, 0.75), (Circular, 1.2)];
+      Large : constant array (1 .. 4) of E64.E.Shapes.Section :=
+        [(E64.E.Shapes.Rectangular, 3.0), (E64.E.Shapes.Trapezoidal, 2.0, 1.5),
+         (E64.E.Shapes.Triangular, 0.75), (E64.E.Shapes.Circular, Long_Float (Float'(1.2)))];
+      G : constant Float := 9.80665;
+   begin
+      for I in Small'Range loop
+         for Y of E32.F.Arguments'[0.2, 0.4, 0.8] loop
+            for Alternate in Boolean loop
+               declare
+                  A : constant Float := (if Alternate then
+                    E32.E.Alternate_Depth (Small (I), Y, 0.1, G).Value else
+                    E32.E.Specific_Energy (Small (I), Y, 0.1, G).Value);
+                  B : constant Long_Float := (if Alternate then
+                    E64.E.Alternate_Depth (Large (I), Long_Float (Y),
+                      Long_Float (Float'(0.1)), Long_Float (G)).Value else
+                    E64.E.Specific_Energy (Large (I), Long_Float (Y),
+                      Long_Float (Float'(0.1)), Long_Float (G)).Value);
+               begin
+                  Assert (abs (Long_Float (A) - B) <=
+                    64.0 * Long_Float (Float'Model_Epsilon) * abs B, "equal input precision");
+               end;
+            end loop;
+         end loop;
+      end loop;
+   end Compare;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -148,5 +178,6 @@ package body Energy_Tests is
       E64.Properties;
       E32.Edges;
       E64.Edges;
+      Compare;
    end Properties;
 end Energy_Tests;
