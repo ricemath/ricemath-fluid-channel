@@ -5,12 +5,12 @@ package body Gvf_Tests is
       type Real is digits <>;
       Suffix : String;
    package Checks is
-      procedure Run;
-   end Checks;
-   package body Checks is
       package S is new Ricemath_Fluid_Channel.Step (Real);
       package V renames S.Gvf;
       package F is new Fixture_Support (Real);
+      procedure Run;
+   end Checks;
+   package body Checks is
       use V.Shapes;
       procedure Run is
          Which : Positive := 1;
@@ -108,9 +108,47 @@ package body Gvf_Tests is
    end Checks;
    package F32 is new Checks (Float, "_f32");
    package F64 is new Checks (Long_Float, "");
+   --  Given identical Float inputs, when both precisions run, then Rust bounds hold.
+   procedure Compare is
+      use F32.V.Shapes;
+      Small : constant array (1 .. 4) of F32.V.Shapes.Section :=
+        [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5), (Triangular, 0.75), (Circular, 3.0)];
+      Large : constant array (1 .. 4) of F64.V.Shapes.Section :=
+        [(F64.V.Shapes.Rectangular, 3.0), (F64.V.Shapes.Trapezoidal, 2.0, 1.5),
+         (F64.V.Shapes.Triangular, 0.75), (F64.V.Shapes.Circular, 3.0)];
+      N : constant Float := 0.013;
+      G : constant Float := 9.80665;
+      Slope : constant Float := 0.01;
+   begin
+      for I in Small'Range loop
+         for Y of F32.F.Arguments'[0.5, 1.0, 2.0] loop
+            declare
+               A : constant F32.F.Arguments :=
+                 [F32.V.Friction_Slope (Small (I), Y, 1.0, N, 1.0).Value,
+                  F32.V.Gvf_Slope (Small (I), Y, 1.0, N, Slope, 1.0, G).Value,
+                  F32.V.Direct_Step_Length (Small (I), 1.0, N, Slope, 1.0, G, 1.0, 2.0, 32).Value,
+                  F32.S.Standard_Step_Depth (Small (I), 1.0, N, Slope, 1.0, G, Y, 1.0).Value];
+               B : constant F64.F.Arguments :=
+                 [F64.V.Friction_Slope (Large (I), Long_Float (Y), 1.0, Long_Float (N), 1.0).Value,
+                  F64.V.Gvf_Slope (Large (I), Long_Float (Y), 1.0,
+                    Long_Float (N), Long_Float (Slope), 1.0, Long_Float (G)).Value,
+                  F64.V.Direct_Step_Length (Large (I), 1.0, Long_Float (N),
+                    Long_Float (Slope), 1.0, Long_Float (G), 1.0, 2.0, 32).Value,
+                  F64.S.Standard_Step_Depth (Large (I), 1.0, Long_Float (N),
+                    Long_Float (Slope), 1.0, Long_Float (G), Long_Float (Y), 1.0).Value];
+            begin
+               for J in A'Range loop
+                  Assert (abs (Long_Float (A (J)) - B (J)) <=
+                    (if J = 4 then 64.0 else 256.0) * Long_Float (Float'Model_Epsilon)
+                    * abs B (J), "Rust precision bound at identical inputs");
+               end loop;
+            end;
+         end loop;
+      end loop;
+   end Compare;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      F32.Run; F64.Run;
+      F32.Run; F64.Run; Compare;
    end Properties;
 end Gvf_Tests;
