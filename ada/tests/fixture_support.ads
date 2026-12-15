@@ -32,6 +32,7 @@ package Fixture_Support with SPARK_Mode => Off is
    type Report is record
       Rows, Error_Rows, X_Rows, Mono_Steps, Failures : Natural := 0;
       Worst : Long_Float := 0.0;
+      Messages : Texts.Vector;
    end record;
    type Evaluator is access function (Variant : String; Args : Arguments) return Result;
    function Replay (Data : Table; Name : String; Evaluate : not null access function

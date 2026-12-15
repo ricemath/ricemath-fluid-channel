@@ -4,7 +4,6 @@ with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
-with Ricemath_Fluid_Channel.Floats;
 
 package body Fixture_Support is
    --  Fixture NaN and infinity fields are valid IEEE values.
@@ -117,125 +116,146 @@ package body Fixture_Support is
       end case;
    end Matches;
 
-   function Replay (Data : Table; Name : String; Evaluate : not null access function
-     (Variant : String; Args : Arguments) return Result) return Report is
+   type Previous is record
+      Y, Bound : Long_Float;
+   end record;
+   package History is new Ada.Containers.Vectors (Positive, Previous);
+   type Replay_State is record
       R : Report;
       Keys : Texts.Vector;
-      type Previous is record
-         Y, Bound : Long_Float;
-      end record;
-      package History is new Ada.Containers.Vectors (Positive, Previous);
       Last : History.Vector;
+   end record;
 
-      procedure Check (OK : Boolean) is
-      begin
-         if not OK then
-            R.Failures := R.Failures + 1;
-         end if;
-      end Check;
+   procedure Check (State : in out Replay_State; OK : Boolean; Why : String) is
+   begin
+      if not OK then
+         State.R.Failures := State.R.Failures + 1;
+         State.R.Messages.Append (Why);
+      end if;
+   end Check;
 
-      procedure Value_Row (Item : Row; Y : Long_Float) is
-         function F (Name : String) return String is (Field (Data, Item, Name));
-         function N (Name : String) return Long_Float is (Number (F (Name)));
-         O : constant Long_Float := N ("o");
-         Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
-         Bound : constant Long_Float := N ("k") * Unit;
-         Key : Texts.Vector;
-         Joined : Texts.Vector;
-         Index : Natural := 0;
-      begin
-         if Unit > 0.0 then
-            R.Worst := Long_Float'Max (R.Worst, abs (Y - O) / Unit);
-         end if;
-         Check (abs (Y - O) <= Bound);
-         if F ("x") /= "-" then
-            R.X_Rows := R.X_Rows + 1;
-            Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O));
-         end if;
-         if F ("mono") /= "up" and F ("mono") /= "down" then
-            return;
-         end if;
-         Key.Append (F ("variant"));
-         for I in 2 .. 8 loop
-            Key.Append (F ("a" & Image (I)));
-         end loop;
-         --  Include each field length to preserve empty fields in the group key.
-         for Part of Key loop
-            Joined.Append (Image (Part'Length) & ":" & Part);
-         end loop;
-         --  Field text has no tab, so join the parts with tabs.
-         declare
-            function Join return String is
-               use Ada.Strings.Unbounded;
-               S : Unbounded_String;
-            begin
-               for Part of Joined loop
-                  Append (S, Part & ASCII.HT);
-               end loop;
-               return To_String (S);
-            end Join;
-            K : constant String := Join;
+   procedure Value_Row
+     (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State)
+   is
+      R : Report renames State.R;
+      Keys : Texts.Vector renames State.Keys;
+      Last : History.Vector renames State.Last;
+      At_Line : constant String := "line " & Image (Item.Line);
+      function F (Name : String) return String is (Field (Data, Item, Name));
+      function N (Name : String) return Long_Float is (Number (F (Name)));
+      O : constant Long_Float := N ("o");
+      Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
+      Bound : constant Long_Float := N ("k") * Unit;
+      Key : Texts.Vector;
+      Joined : Texts.Vector;
+      Index : Natural := 0;
+   begin
+      if Unit > 0.0 then
+         R.Worst := Long_Float'Max (R.Worst, abs (Y - O) / Unit);
+      end if;
+      Check (State, abs (Y - O) <= Bound, At_Line & ": route O");
+      if F ("x") /= "-" then
+         R.X_Rows := R.X_Rows + 1;
+         Check (State, abs (Y - N ("x")) <= Bound + abs (N ("x") - O),
+                At_Line & ": route X");
+      end if;
+      if F ("mono") /= "up" and F ("mono") /= "down" then
+         return;
+      end if;
+      Key.Append (F ("variant"));
+      for I in 2 .. 8 loop
+         Key.Append (F ("a" & Image (I)));
+      end loop;
+      --  Include each field length to preserve empty fields in the group key.
+      for Part of Key loop
+         Joined.Append (Image (Part'Length) & ":" & Part);
+      end loop;
+      --  Field text has no tab, so join the parts with tabs.
+      declare
+         function Join return String is
+            use Ada.Strings.Unbounded;
+            S : Unbounded_String;
          begin
-            for I in Keys.First_Index .. Keys.Last_Index loop
-               if Keys (I) = K then
-                  Index := I;
-                  exit;
-               end if;
+            for Part of Joined loop
+               Append (S, Part & ASCII.HT);
             end loop;
-            if Index = 0 then
-               Keys.Append (K);
-               Last.Append (Previous'(Y, Bound));
-            else
-               R.Mono_Steps := R.Mono_Steps + 1;
-               Check ((if F ("mono") = "up" then Last (Index).Y - Y
-                       else Y - Last (Index).Y)
-                      <= 2.0 * Long_Float'Max (Bound, Last (Index).Bound));
-               Last.Replace_Element (Index, Previous'(Y, Bound));
-            end if;
-         end;
-      end Value_Row;
-
-      procedure Replay_Row (Item : Row) is
-         Args : Arguments (1 .. 8);
-         Count : Natural := 0;
+            return To_String (S);
+         end Join;
+         K : constant String := Join;
       begin
-         for I in 1 .. 8 loop
-            declare
-               Text : constant String := Field (Data, Item, "a" & Image (I));
-            begin
-               if Text /= "-" then
-                  Count := Count + 1;
-                  Args (Count) := Real (Number (Text));
-               end if;
-            end;
+         for I in Keys.First_Index .. Keys.Last_Index loop
+            if Keys (I) = K then
+               Index := I;
+               exit;
+            end if;
          end loop;
+         if Index = 0 then
+            Keys.Append (K);
+            Last.Append (Previous'(Y, Bound));
+         else
+            R.Mono_Steps := R.Mono_Steps + 1;
+            Check (State, (if F ("mono") = "up" then Last (Index).Y - Y
+                    else Y - Last (Index).Y)
+                   <= 2.0 * Long_Float'Max (Bound, Last (Index).Bound),
+                   At_Line & ": route P");
+            Last.Replace_Element (Index, Previous'(Y, Bound));
+         end if;
+      end;
+   end Value_Row;
+
+   procedure Replay_Row
+     (Data : Table; Item : Row;
+   Evaluate : not null access function
+     (Variant : String; Args : Arguments) return Result;
+   State : in out Replay_State)
+   is
+      R : Report renames State.R;
+      Args : Arguments (1 .. 8);
+      Count : Natural := 0;
+   begin
+      for I in 1 .. 8 loop
          declare
-            Got : constant Result :=
-              Evaluate (Field (Data, Item, "variant"), Args (1 .. Count));
-            Want : constant String := Field (Data, Item, "error");
+            Text : constant String := Field (Data, Item, "a" & Image (I));
          begin
-            if Want /= "-" then
-               R.Error_Rows := R.Error_Rows + 1;
-               Check (Matches (Want, Got));
-            elsif not Got.Success then
-               Check (False);
-            else
-               Value_Row (Item, Long_Float (Got.Value));
+            if Text /= "-" then
+               Count := Count + 1;
+               Args (Count) := Real (Number (Text));
             end if;
          end;
-      exception
-         when E : Fixture_Error | Constraint_Error =>
-            raise Fixture_Error with "line " & Image (Item.Line) & ": "
-              & Ada.Exceptions.Exception_Message (E);
-      end Replay_Row;
+      end loop;
+      declare
+         Got : constant Result :=
+           Evaluate (Field (Data, Item, "variant"), Args (1 .. Count));
+         Want : constant String := Field (Data, Item, "error");
+      begin
+         if Want /= "-" then
+            R.Error_Rows := R.Error_Rows + 1;
+            Check (State, Matches (Want, Got), "line " & Image (Item.Line) & ": error kind");
+         elsif not Got.Success then
+            Check (State, False, "line " & Image (Item.Line) & ": expected value");
+         else
+            Value_Row (Data, Item, Long_Float (Got.Value), State);
+         end if;
+      end;
+   exception
+      when E : Fixture_Error | Constraint_Error =>
+         raise Fixture_Error with "line " & Image (Item.Line) & ": "
+           & Ada.Exceptions.Exception_Message (E);
+   end Replay_Row;
+
+   function Replay
+     (Data : Table; Name : String; Evaluate : not null access function
+        (Variant : String; Args : Arguments) return Result) return Report
+   is
+      State : Replay_State;
    begin
       for Item of Data.Rows loop
          if Field (Data, Item, "function") = Name then
-            R.Rows := R.Rows + 1;
-            Replay_Row (Item);
+            State.R.Rows := State.R.Rows + 1;
+            Replay_Row (Data, Item, Evaluate, State);
          end if;
       end loop;
-      Check (R.Rows > 0);
-      return R;
+      Check (State, State.R.Rows > 0, "no rows of " & Name);
+      return State.R;
    end Replay;
 end Fixture_Support;
