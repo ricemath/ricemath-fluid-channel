@@ -5,13 +5,13 @@ package body Energy_Tests is
       type Real is digits <>;
       Suffix : String;
    package Checks is
+      package E is new Ricemath_Fluid_Channel.Energy (Real);
+      package F is new Fixture_Support (Real);
       procedure Replay;
       procedure Properties;
       procedure Edges;
    end Checks;
    package body Checks is
-      package E is new Ricemath_Fluid_Channel.Energy (Real);
-      package F is new Fixture_Support (Real);
       use E.Shapes;
       procedure Replay is
       Which : Positive := 1;
