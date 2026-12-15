@@ -28,3 +28,4 @@ MATLAB replay passed with zero differences and the gate reached XLL. Fixture sup
 Final nested-helper Ada build and tests are green. Full gate passed through XLL lint, then Wine failed to create its runtime directory under read-only /run/user; rerun with XDG_RUNTIME_DIR in target/runtime as well.
 - 2026-12-15T03:15:46Z launcher: no commit for 60 s; 1035 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.adb, ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/crate_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c38a427aac1f4d81adece59ec71db37d.md.
 Implementation is stable and ten Ada tests pass. The full gate is running with writable cache and Wine runtime paths under target/; no repository gate changes are needed.
+The final gate rerun has passed Rust, Go, and WebAssembly again and is processing Python. No source changes are pending; waiting to confirm Wine with the writable runtime directory.
