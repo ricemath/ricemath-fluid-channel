@@ -56,18 +56,17 @@ is
          when Triangular =>
             U := Q / (Item.Tri_Slope * Math.Sqrt (G * 0.5));
             return (True, Math.Powf (U, Real (Exponent_64)));
-         when Trapezoidal =>
-            C := Math.Cbrt (Q / Item.Bottom_Width / Math.Sqrt (G));
-            Y0 := C * C;
+         when Trapezoidal | Circular =>
+            if Item.Kind = Trapezoidal then
+               C := Math.Cbrt (Q / Item.Bottom_Width / Math.Sqrt (G));
+               Y0 := C * C;
+            else
+               Y0 := Item.Diameter * 0.5;
+            end if;
             R := Froude_Squared (Y0);
             if not R.Success then return (False, R.Fault); end if;
             return (if R.Value < 1.0 then Root (Y0 * 0.5, Y0, Solver.Down)
-                    else Root (Y0, Y0 * 2.0, Solver.Up));
-         when Circular =>
-            Y0 := Item.Diameter * 0.5;
-            R := Froude_Squared (Y0);
-            if not R.Success then return (False, R.Fault); end if;
-            return (if R.Value < 1.0 then Root (Y0 * 0.5, Y0, Solver.Down)
+                    elsif Item.Kind = Trapezoidal then Root (Y0, Y0 * 2.0, Solver.Up)
                     else Root (Y0, Item.Diameter, Solver.No_Growth));
       end case;
    end Critical_Root;

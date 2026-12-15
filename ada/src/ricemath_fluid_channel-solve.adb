@@ -15,6 +15,7 @@ is
    is
       R : Result := F (B.Lo);
       Steps : Natural := 0;
+      X : Real;
    begin
       if not R.Success then return R; end if;
       B.F_Lo := R.Value;
@@ -29,18 +30,17 @@ is
             B.F_Lo := B.F_Hi;
             B.Hi := B.Hi * 2.0;
             if not Math.Is_Finite (B.Hi) then return Missing; end if;
-            R := F (B.Hi);
-            if not R.Success then return R; end if;
-            B.F_Hi := R.Value;
+            X := B.Hi;
          else
             B.Hi := B.Lo;
             B.F_Hi := B.F_Lo;
             B.Lo := B.Lo * 0.5;
             if B.Lo = 0.0 then return Missing; end if;
-            R := F (B.Lo);
-            if not R.Success then return R; end if;
-            B.F_Lo := R.Value;
+            X := B.Lo;
          end if;
+         R := F (X);
+         if not R.Success then return R; end if;
+         if Growth = Up then B.F_Hi := R.Value; else B.F_Lo := R.Value; end if;
       end loop;
       return (True, 0.0);
    end Grow_Bracket;
