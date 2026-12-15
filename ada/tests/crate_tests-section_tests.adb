@@ -104,10 +104,10 @@ package body Section_Tests is
             declare
                R : constant C.Result := Call (Op, (Rectangular, Real'Last), Real'Last);
             begin
-               Assert (if Op = Top then R.Success and then R.Value = Real'Last
+               Assert ((if Op = Top then R.Success and then R.Value = Real'Last
                        else not R.Success and then R.Fault.Kind = No_Value
                          and then Message (R.Fault) =
-                           "no value: the result is not a finite value of the type",
+                           "no value: the result is not a finite value of the type"),
                        "nonfinite result");
             end;
          end loop;
