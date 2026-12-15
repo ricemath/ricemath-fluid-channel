@@ -14,3 +14,4 @@ The full gate has passed MATLAB fixture replay and reached the XLL checks. Final
 The gate reached Wine, then failed because /run/user is read-only. Rerunning with a writable XDG_RUNTIME_DIR; gnatcheck is not installed.
 Removed duplicate monotonicity keys by comparing stored row fields directly. This leaves more budget margin; focused build and six AUnit checks pass.
 The final gate rerun has passed the Python wheel checks and all 6023 Perl checks. MATLAB and XLL checks remain.
+The gate rerun passed MATLAB with zero replay differences and is back at XLL checks. No further code changes are needed.
