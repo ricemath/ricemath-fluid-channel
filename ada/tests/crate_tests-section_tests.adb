@@ -1,9 +1,6 @@
 with Ricemath_Fluid_Channel.Section;
 separate (Crate_Tests)
 package body Section_Tests is
-   package L is new Ricemath_Fluid_Channel.Section (Long_Float);
-   package S is new Ricemath_Fluid_Channel.Section (Float);
-   use L.Shapes;
    type Operation is (Area, Perimeter, Top, Radius, Centroid);
    type Names is array (Operation) of Text;
    Labels : constant Names :=
@@ -115,6 +112,9 @@ package body Section_Tests is
    end Checks;
    package C32 is new Checks (Float, "_f32");
    package C64 is new Checks (Long_Float, "");
+   package L renames C64.C;
+   package S renames C32.C;
+   use L.Shapes;
    procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
