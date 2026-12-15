@@ -1,9 +1,10 @@
 // npm page test: node --test wasm/tests/readme.mjs
-// Runs the first "## Example (Node)" code block of wasm/js/README.md on the built package (packed with
+// Runs the Quick start programs and every function example of wasm/js/README.md on the built package (packed with
 // npm pack and installed offline into a temporary folder, as wasm/tests/package.mjs does) and compares
 // its output with the "// output:" comments. Also checks the section order and the links of the page.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -15,8 +16,8 @@ const packageDir = join(root, 'wasm', 'js');
 const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit']});
 const readme = await readFile(join(packageDir, 'README.md'), 'utf8');
 
-const sections = ['# @ricemath/fluid-channel', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const sections = ['# @ricemath/fluid-channel, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const oldName = 'ricemath-fluid-channel-rust';
 
 /** Heading lines of levels 1 and 2 outside fenced code blocks. */
@@ -41,13 +42,25 @@ const links = text => [
 let work = '';
 after(async () => { if (work) await rm(work, {recursive: true, force: true}); });
 
-test('the first Node example runs on the built package and prints the output of its comments', async () => {
-  const section = readme.split('\n## Example (Node)\n')[1]?.split('\n## ')[0];
-  assert(section, 'README has no "## Example (Node)" section');
-  const code = section.match(/^```js\n([\s\S]*?)^```$/mu)?.[1];
-  assert(code, '"## Example (Node)" has no js code block');
-  const expected = [...code.matchAll(/^\/\/ output: (.*)$/gmu)].map(match => match[1]);
-  assert(expected.length > 0, 'the example has no "// output:" comment');
+/** Pairs of a js block and the text block after it, for each "### " function section of "## Functions". */
+function functionExamples() {
+  const functions = readme.split('\n## Functions\n')[1].split('\n## ')[0];
+  return functions.split('\n### ').slice(1).map(part => {
+    const match = part.match(/^```js\n([\s\S]*?)^```\n\n```text\n([\s\S]*?)^```$/mu);
+    assert(match, `no example in the section ${part.split('\n')[0]}`);
+    return {name: part.split('\n')[0], code: match[1], expected: match[2]};
+  });
+}
+
+test('every Quick start program and every function example runs on the built package and prints the page output', async () => {
+  const quick = readme.split('\n## Quick start\n')[1].split('\n## ')[0];
+  const programs = [...quick.matchAll(/^```js\n([\s\S]*?)^```$/gmu)].map(match => match[1])
+    .filter(code => /^\s*\/\/ output: /mu.test(code));
+  assert.equal(programs.length, 2, 'Quick start needs the Node program and the error program');
+  const setup = readme.split('\n## Functions\n')[1].match(/^```js\n([\s\S]*?)^```$/mu)?.[1];
+  assert(setup, '"## Functions" has no set-up js block');
+  const examples = functionExamples();
+  assert(examples.length >= 40, `only ${examples.length} function examples`);
 
   run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
   work = await mkdtemp(join(tmpdir(), 'fluid-channel-readme-'));
@@ -59,19 +72,29 @@ test('the first Node example runs on the built package and prints the output of 
   await writeFile(join(consumer, 'package.json'), '{"name": "consumer", "private": true, "type": "module"}\n');
   run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock',
     join(packDir, packed.filename)], consumer);
-  await writeFile(join(consumer, 'example.mjs'), code);
-  const actual = run(process.execPath, ['example.mjs'], consumer).trimEnd().split('\n');
-  assert.deepEqual(actual, expected);
+
+  programs.forEach((code, index) => {
+    const expected = [...code.matchAll(/^\s*\/\/ output: (.*)$/gmu)].map(match => match[1]);
+    writeFileSync(join(consumer, `quick${index}.mjs`), code);
+    const actual = run(process.execPath, [`quick${index}.mjs`], consumer).trimEnd().split('\n');
+    assert.deepEqual(actual, expected);
+  });
+
+  const script = `${setup}${examples.map((example, index) => `console.log('@@${index}');\n${example.code}`).join('')}`;
+  writeFileSync(join(consumer, 'functions.mjs'), script);
+  const output = run(process.execPath, ['functions.mjs'], consumer).split(/^@@\d+\n/mu).slice(1);
+  assert.equal(output.length, examples.length);
+  examples.forEach((example, index) => assert.equal(output[index], example.expected, example.name));
 });
 
 test('the sections are in order', () => {
   assert.deepEqual(headings(readme), sections);
 });
 
-test('every link starts with https://', () => {
+test('every link starts with https:// or is a # link inside the page', () => {
   const found = links(readme);
   assert(found.length > 0, 'README has no link');
-  for (const link of found) assert(link.startsWith('https://'), `link does not start with https://: ${link}`);
+  for (const link of found) assert(link.startsWith('https://') || link.startsWith('#'), `link does not start with https:// or #: ${link}`);
   assert.deepEqual(links('[a](docs/wasm.md)\n<http://example.org>'), ['docs/wasm.md', 'http://example.org']);
 });
 
@@ -84,7 +107,6 @@ test('the Functions table names load and every member of the .d.ts Functions int
   const declarations = (await readFile(join(packageDir, 'fluid-channel.d.ts'), 'utf8'))
     .split('export interface Functions {')[1].split('\n}')[0];
   const members = [...declarations.matchAll(/^ {2}(\w+)\(/gmu)].map(match => match[1]);
-  const table = readme.split('\n## Functions\n')[1].split('\n## ')[0]
-    .split('\n').filter(line => line.startsWith('|')).join('\n');
-  for (const name of ['load', ...members]) assert(table.includes(`\`${name}\``), `Functions table has no ${name}`);
+  const table = readme.split('\n## Functions\n')[1].split('\n## ')[0];
+  for (const name of ['load', ...members]) assert(table.includes(`\`${name}`), `Functions section has no ${name}`);
 });

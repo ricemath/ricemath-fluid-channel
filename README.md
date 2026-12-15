@@ -1,10 +1,14 @@
 # ricemath-fluid-channel
 
-This crate calculates open-channel hydraulics in Rust: discharge (m³/s), depth (m) and water surface profiles.
-It is for engineers and scientists who design or check channels, weirs and culverts.
-It uses the Manning, Chezy, Froude and Belanger relations, and the direct step and standard step methods.
-It contains pure mechanics only: you supply the roughness and weir coefficients.
-It contains no design-code factors and no coefficient tables.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you calculate how water moves through a ditch, a stream or a pipe.
+It finds the water depth, the water speed and the amount of water that can pass.
+It also checks water that flows over a wall or through a pipe under a road.
+Engineers and scientists can use it when they check drains and channels.
+For example, you can find how much water a roadside ditch carries when it is one metre deep.
+You give the shape, the slope and a measure of how rough the wall is.
+The library gives a result that your program can use.
 
 - `no_std`: the crate works without the standard library.
 - No allocation: the crate allocates no memory.
@@ -12,8 +16,11 @@ It contains no design-code factors and no coefficient tables.
 - Every function works with `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 - One dependency: `libm`.
+- It contains pure mechanics only. You supply the roughness and weir coefficients. It has no design-code factors and no coefficient tables.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-fluid-channel
@@ -25,106 +32,2267 @@ Or add this line under `[dependencies]` in your Cargo.toml:
 ricemath-fluid-channel = "0.1"
 ```
 
-For `no_std`, set `default-features = false` on the dependency. This disables the `std` feature.
+- Versions: 0.1.0 and 0.1.1 (both released on 2026-12-08) and 0.1.2 (released on 2026-12-14) are on crates.io. The crate uses Rust edition 2024.
+- Platforms: the crate has no platform code. It gives the same results on every platform that Rust supports.
+- For `no_std`, set `default-features = false` on the dependency. This disables the `std` feature.
 
-## Example
+Import what you need from the crate root:
 
-This example calculates the uniform discharge with Manning's equation.
-Then it recovers the normal depth from that discharge.
-A copy of the example runs as a test in [tests/doc_examples.rs](tests/doc_examples.rs).
+```rust
+use ricemath_fluid_channel::{Error, Section, manning_discharge};
+```
+
+### The same library in other languages
+
+- Python: package `pyrmathfluidchannel` on PyPI (0.1.1, released 2026-12-11).
+- JavaScript and TypeScript: package `@ricemath/fluid-channel` on npm (0.1.1, released 2026-12-10). Use Node 22 or later. Run `npm install @ricemath/fluid-channel`.
+- Go: not released yet. `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) shows.
+- Perl: install with `cpanm Math::RiceMath::FluidChannel`. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md).
+- C, MATLAB and Octave, and Excel: these are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+This program calculates the uniform discharge with Manning's equation. Then it recovers the normal depth from that discharge. Depth and width are in metres. The slope is the rise over the run. The unit factor `k` is 1 for SI units.
 
 ```rust
 use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
 
-// SI inputs: width and depth in m; slope is rise/run; k = 1.
-let section = Section::Rectangular { width: 3.0_f64 };
-let depth = 1.0;
-let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
-let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
-assert!(discharge > 0.0); // Discharge is in m^3/s.
-assert!((recovered - depth).abs() < 1e-12);
-Ok::<(), Error>(())
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let depth = 1.0;
+    let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
+    let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
+    println!("discharge = {discharge} m^3/s");
+    println!("normal depth = {recovered} m");
+    Ok(())
+}
 ```
 
-## What you can calculate
+```text
+discharge = 2.249576847278282 m^3/s
+normal depth = 1 m
+```
 
-- [Channel area, wetted perimeter and hydraulic radius](docs/guide/channel-section-geometry.md) for rectangles, symmetric trapezoids, triangles and part-full circles.
-- [Froude number and critical depth](docs/guide/froude-number-and-critical-depth.md).
-- [Manning and Chezy discharge and normal depth](docs/guide/manning-chezy-discharge-and-normal-depth.md).
-- [Specific energy and alternate depth](docs/guide/specific-energy-and-alternate-depth.md).
-- [Hydraulic jump sequent depth and head loss](docs/guide/hydraulic-jump-sequent-depth-and-head-loss.md), with the momentum function and the rectangular Belanger relation.
-- [Gradually varied flow with direct and standard steps](docs/guide/gradually-varied-flow-direct-and-standard-step.md).
-- [Rectangular, V-notch and broad-crested weir flow](docs/guide/weir-discharge-and-head.md), with a discharge coefficient that you supply.
-- [Full-barrel culvert outlet-control headwater](docs/guide/culvert-outlet-control-headwater.md).
+This program gives an error. The slope is 0, so the water does not flow and there is no normal depth. The error names the input that is wrong.
 
-The [guide index and function map](docs/guide/index.md) helps you choose a calculation.
+```rust
+use ricemath_fluid_channel::{Error, Section, normal_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    match normal_depth(section, 3.0, 0.03, 0.0, 1.0) {
+        Ok(depth) => println!("normal depth = {depth} m"),
+        Err(error) => println!("error: {error}"),
+    }
+    Ok(())
+}
+```
+
+```text
+error: invalid input slope: must be greater than 0
+```
+
+A copy of each example in this page runs as a test in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-fluid-channel/blob/main/tests/doc_examples.rs).
 
 ## Functions
 
-The table below lists every calculation that [src/lib.rs](src/lib.rs) exports.
-Scalar calculations return `Result<T, Error>`.
-`profile_class` returns `Result<gvf::Profile, Error>`.
-`standard_step_profile` writes the depths into a slice that you supply, and returns `Result<(), Error>`.
+Every function works with `f32` and `f64`. In each call below, `T` stands for `f32` or `f64`. Use the same type for all inputs of one call. A call returns `Result<T, Error>`, unless the section says another type.
 
-The units in the table are SI examples. The crate accepts any consistent system of units.
+The units in the tables are SI units. The crate accepts any consistent system of units. A length is in metres, a time is in seconds and a mass is in kilograms. Manning calls use the roughness `n` and the unit factor `k`: 1 in SI, 1.486 in US customary units. Slopes, `cd` and entrance-loss coefficients have no unit. Angles are in radians.
 
-- `section` gives the dimensions in m. Side slopes are horizontal/vertical.
-- `y` is the depth above the invert (m). `Q` is the discharge (m³/s). `g` is the acceleration (m/s²).
-- Manning calls use the roughness `n` and the unit factor `k`: 1 in SI, 1.486 in US customary units.
-  See the convention in [src/uniform.rs](src/uniform.rs).
-- `C` is the Chezy coefficient (m½/s in SI).
-- `cd`, entrance-loss coefficients and slopes are dimensionless. Angles are in radians.
+These guides help you choose a calculation:
 
-| Function | Returns (SI units) | Main inputs (SI units) | Note |
-|---|---|---|---|
-| `flow_area` | Flow area (m²) | section, y (m) | Wetted cross-sectional area. |
-| `wetted_perimeter` | Wetted perimeter (m) | section, y (m) | Excludes the free surface. |
-| `top_width` | Free-surface width (m) | section, y (m) | Zero at a full circular section. |
-| `hydraulic_radius` | Hydraulic radius (m) | section, y (m) | Area divided by wetted perimeter. |
-| `centroid_depth` | Centroid depth (m) | section, y (m) | Measured below the free surface. |
-| `froude_number` | Froude number (dimensionless) | section, y (m), Q (m³/s), g (m/s²) | Uses hydraulic depth, area/top width. |
-| `critical_depth` | Critical depth (m) | section, Q (m³/s), g (m/s²) | Solves the critical-flow balance. |
-| `manning_discharge` | Uniform discharge (m³/s) | section, y (m), n, slope, k | Manning equation. |
-| `chezy_discharge` | Uniform discharge (m³/s) | section, y (m), C (m½/s), slope | Chezy equation. |
-| `critical_slope` | Critical bed slope (dimensionless) | section, Q (m³/s), n, k, g (m/s²) | Manning friction slope at critical depth. |
-| `manning_roughness` | Manning roughness n | section, y (m), Q (m³/s), slope, k | Inverts Manning discharge for positive discharge and slope. |
-| `chezy_coefficient` | Chezy coefficient (m½/s) | section, y (m), Q (m³/s), slope | Inverts Chezy discharge for positive discharge and slope. |
-| `mean_boundary_shear_stress` | Mean shear stress (Pa) | section, y (m), slope, density (kg/m³), g (m/s²) | Mean over the wetted perimeter. |
-| `normal_depth` | Normal depth (m) | section, Q (m³/s), n, slope, k | Manning inverse; smaller root for a circle. |
-| `chezy_normal_depth` | Normal depth (m) | section, Q (m³/s), C (m½/s), slope | Chezy inverse; smaller root for a circle. |
-| `specific_energy` | Specific energy head (m) | section, y (m), Q (m³/s), g (m/s²) | Depth plus velocity head. |
-| `alternate_depth` | Alternate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Other depth with equal specific energy. |
-| `minimum_specific_energy` | Minimum specific energy head (m) | section, Q (m³/s), g (m/s²) | Specific energy at critical flow. |
-| `energy_discharge` | Discharge (m³/s) | section, y (m), specific energy (m), g (m/s²) | Energy must be at least the depth. |
-| `max_discharge_at_energy` | Maximum discharge (m³/s) | section, specific energy (m), g (m/s²) | Critical discharge at the given energy. |
-| `specific_force` | Momentum function (m³) | section, y (m), Q (m³/s), g (m/s²) | Specific force, not force in newtons. |
-| `sequent_depth` | Sequent/conjugate depth (m) | section, y (m), Q (m³/s), g (m/s²) | Equal momentum; Belanger form for rectangles. |
-| `jump_head_loss` | Hydraulic jump head loss (m) | section, y (m), Q (m³/s), g (m/s²) | Energy difference between conjugate depths. |
-| `friction_slope` | Friction slope (dimensionless) | section, y (m), Q (m³/s), n, k | Manning friction relation. |
-| `gvf_slope` | Depth gradient dy/dx (dimensionless) | section, y (m), Q (m³/s), n, bed slope, k, g (m/s²) | x increases along the flow. |
-| `profile_class` | GVF profile class (`gvf::Profile`) | section, y (m), Q (m³/s), n, bed slope, k, g (m/s²) | Classifies depth relative to critical and normal depths; zone boundaries return an error. |
-| `direct_step_length` | Signed distance (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), depths (m), steps (count) | Discrete sum; positive downstream. |
-| `standard_step_depth` | Next station depth (m) | section, Q (m³/s), n, bed slope, k, g (m/s²), y and dx (m) | dx positive upstream for subcritical flow; negative downstream for supercritical flow. |
-| `standard_step_profile` | Depths in caller-provided slice (m) | section, step::Reach, initial depth (m), stations (m), output slice | Repeated standard steps; stations follow the standard-step sign convention. |
-| `rectangular_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Sharp-crested rectangular weir. |
-| `v_notch_weir_discharge` | Discharge (m³/s) | full notch angle (rad), head (m), cd, g (m/s²) | Sharp-crested triangular weir. |
-| `broad_crested_weir_discharge` | Discharge (m³/s) | width and head (m), cd, g (m/s²) | Critical flow over a broad crest. |
-| `rectangular_weir_head` | Head over crest (m) | width (m), Q (m³/s), cd, g (m/s²) | Inverse sharp-crested rectangular relation. |
-| `trapezoidal_weir_discharge` | Discharge (m³/s) | bottom width (m), side slope, head (m), cd, g (m/s²) | Sharp-crested trapezoidal weir; side slope is horizontal/vertical. |
-| `trapezoidal_weir_head` | Head over crest (m) | bottom width (m), side slope, Q (m³/s), cd, g (m/s²) | Inverse sharp-crested trapezoidal relation. |
-| `v_notch_weir_head` | Head above notch vertex (m) | full notch angle (rad), Q (m³/s), cd, g (m/s²) | Inverse sharp-crested triangular relation. |
-| `culvert_full_flow_loss` | Total head loss (m) | Culvert dimensions and length (m), n, entrance loss, Q (m³/s), k, g (m/s²) | Full circle or box; includes entrance, friction, and exit. |
-| `culvert_outlet_control_headwater` | Headwater above inlet invert (m) | Culvert, Q (m³/s), k, g (m/s²), outlet depth (m), bed slope | Full barrel; headwater may be negative. |
-| `culvert_full_flow_discharge` | Discharge (m³/s) | Culvert, total head loss (m), k, g (m/s²) | Inverts the full-barrel head-loss relation. |
-| `culvert_outlet_control_discharge` | Discharge (m³/s) | Culvert, headwater (m), k, g (m/s²), outlet depth (m), bed slope | Inverts outlet-control headwater for a full barrel. |
+- [Channel area, wetted perimeter and hydraulic radius](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/channel-section-geometry.md) for rectangles, symmetric trapezoids, triangles and part-full circles.
+- [Froude number and critical depth](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/froude-number-and-critical-depth.md).
+- [Manning and Chezy discharge and normal depth](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/manning-chezy-discharge-and-normal-depth.md).
+- [Specific energy and alternate depth](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/specific-energy-and-alternate-depth.md).
+- [Hydraulic jump sequent depth and head loss](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/hydraulic-jump-sequent-depth-and-head-loss.md), with the momentum function and the rectangular Belanger relation.
+- [Gradually varied flow with direct and standard steps](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/gradually-varied-flow-direct-and-standard-step.md).
+- [Rectangular, V-notch and broad-crested weir flow](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/weir-discharge-and-head.md), with a discharge coefficient that you supply.
+- [Full-barrel culvert outlet-control headwater](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/culvert-outlet-control-headwater.md).
+- The [guide index and function map](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/index.md).
 
-The crate root also exports `Section`, `Barrel`, `Culvert`, `Float`, `Error`, `VERSION`,
-`MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`.
-The two ratios mark the maximum discharge of a circular section.
+The index below lists every calculation. Each name links to its section.
 
-## Errors and number types
+| Function | What it does |
+|---|---|
+| [`flow_area`](#flow_area) | Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water. |
+| [`wetted_perimeter`](#wetted_perimeter) | Tells you how much of the channel wall the water touches, when you know the shape and the depth. |
+| [`top_width`](#top_width) | Tells you how wide the water surface is, when you know the shape and the depth. |
+| [`hydraulic_radius`](#hydraulic_radius) | Tells you how well the channel shape carries water at a given depth. |
+| [`centroid_depth`](#centroid_depth) | Tells you how far below the water surface the centre of the water area lies. |
+| [`froude_number`](#froude_number) | Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. |
+| [`critical_depth`](#critical_depth) | Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge. |
+| [`manning_discharge`](#manning_discharge) | Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness. |
+| [`chezy_discharge`](#chezy_discharge) | Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag. |
+| [`critical_slope`](#critical_slope) | Tells you the bed slope at which the water flows at the critical depth for a given discharge. |
+| [`manning_roughness`](#manning_roughness) | Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope. |
+| [`chezy_coefficient`](#chezy_coefficient) | Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope. |
+| [`mean_boundary_shear_stress`](#mean_boundary_shear_stress) | Tells you the average drag force of the water on the channel wall, for each unit of wall area. |
+| [`normal_depth`](#normal_depth) | Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness. |
+| [`chezy_normal_depth`](#chezy_normal_depth) | Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag. |
+| [`specific_energy`](#specific_energy) | Tells you how much energy the water has, as a height, when you know the depth and the discharge. |
+| [`alternate_depth`](#alternate_depth) | Tells you the second depth at which the water has the same energy. |
+| [`minimum_specific_energy`](#minimum_specific_energy) | Tells you the smallest energy at which a given discharge can flow in the channel. |
+| [`energy_discharge`](#energy_discharge) | Tells you how much water flows at a given depth, when the water has a given energy. |
+| [`max_discharge_at_energy`](#max_discharge_at_energy) | Tells you the largest discharge that a channel can pass at a given energy. |
+| [`specific_force`](#specific_force) | Tells you how hard the water pushes, at a given depth and discharge. |
+| [`sequent_depth`](#sequent_depth) | Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump. |
+| [`jump_head_loss`](#jump_head_loss) | Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump. |
+| [`friction_slope`](#friction_slope) | Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge. |
+| [`gvf_slope`](#gvf_slope) | Tells you how fast the depth of the water changes along the channel, at one place. |
+| [`direct_step_length`](#direct_step_length) | Tells you how far along the channel the water goes from one depth to another depth. |
+| [`profile_class`](#profile_class) | Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. |
+| [`standard_step_depth`](#standard_step_depth) | Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them. |
+| [`standard_step_profile`](#standard_step_profile) | Tells you the depth of the water at a list of places along the channel, when you know the depth at the start. |
+| [`rectangular_weir_discharge`](#rectangular_weir_discharge) | Tells you how much water flows over a rectangular weir, when you know its width and the water head. |
+| [`v_notch_weir_discharge`](#v_notch_weir_discharge) | Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head. |
+| [`rectangular_weir_discharge_batch`](#rectangular_weir_discharge_batch) | Tells you how much water flows over each sharp-crested rectangular weir in a list. |
+| [`broad_crested_weir_discharge_batch`](#broad_crested_weir_discharge_batch) | Tells you how much water flows over each broad-crested weir in a list. |
+| [`batch_kernel`](#batch_kernel) | Tells you which method the batch functions use. |
+| [`broad_crested_weir_discharge`](#broad_crested_weir_discharge) | Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head. |
+| [`trapezoidal_weir_discharge`](#trapezoidal_weir_discharge) | Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head. |
+| [`rectangular_weir_head`](#rectangular_weir_head) | Tells you how high the water rises over a rectangular weir, when you know the discharge and the width. |
+| [`v_notch_weir_head`](#v_notch_weir_head) | Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle. |
+| [`trapezoidal_weir_head`](#trapezoidal_weir_head) | Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope. |
+| [`culvert_full_flow_loss`](#culvert_full_flow_loss) | Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. |
+| [`culvert_outlet_control_headwater`](#culvert_outlet_control_headwater) | Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge. |
+| [`culvert_full_flow_discharge`](#culvert_full_flow_discharge) | Tells you how much water a full culvert carries, when you know how much head it loses. |
+| [`culvert_outlet_control_discharge`](#culvert_outlet_control_discharge) | Tells you how much water a culvert carries, when you know the headwater level and the outlet depth. |
 
-Input rules:
+The crate root also exports the types `Section`, `Barrel`, `Culvert`, `Reach` (in `step`), `Profile` (in `gvf`), `Float` and `Error`, the text constant `VERSION`, and the two numbers `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`. The two ratios mark the maximum discharge of a circular section. The sections below describe each type with the first function that uses it.
+
+### `flow_area`
+
+**In plain words:** Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water.
+
+**Call:**
+
+```rust
+pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+
+**Result:** `Result<T, Error>`. The area of the water, in length squared.
+
+**Errors:**
+
+- **When:** An input is not a finite number, a size is out of range, or the depth is 0, negative or above the diameter of a circle. It also fails when the result is too large for the number type.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, flow_area};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Trapezoidal {
+        bottom_width: 2.0_f64,
+        side_slope: 1.5,
+    };
+    let area = flow_area(section, 1.2)?;
+    println!("{area}");
+    Ok(())
+}
+```
+
+```text
+4.56
+```
+
+**Method:** The library uses the area formula of the shape.
+
+**The `Section` type.** `Section<T>` is the shape of the channel. It is a non-exhaustive enum with these variants:
+
+- `Section::Rectangular { width }`: a rectangle. `width` is a length above 0.
+- `Section::Trapezoidal { bottom_width, side_slope }`: a symmetric trapezoid. `bottom_width` is a length above 0. `side_slope` is horizontal over vertical, 0 or more. A value of 0 gives a rectangle.
+- `Section::Triangular { side_slope }`: a symmetric V with the point down. `side_slope` is horizontal over vertical, above 0.
+- `Section::Circular { diameter }`: a pipe that flows part full. `diameter` is a length above 0. The depth is at most the diameter.
+
+### `wetted_perimeter`
+
+**In plain words:** Tells you how much of the channel wall the water touches, when you know the shape and the depth.
+
+**Call:**
+
+```rust
+pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+
+**Result:** `Result<T, Error>`. The length of the wet wall, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, a size is out of range, or the depth is out of range.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, wetted_perimeter};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Trapezoidal {
+        bottom_width: 2.0_f64,
+        side_slope: 1.5,
+    };
+    let perimeter = wetted_perimeter(section, 1.2)?;
+    println!("{perimeter}");
+    Ok(())
+}
+```
+
+```text
+6.326661530556787
+```
+
+**Method:** The library uses the perimeter formula of the shape.
+
+### `top_width`
+
+**In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.
+
+**Call:**
+
+```rust
+pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+
+**Result:** `Result<T, Error>`. The width of the surface, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, a size is out of range, or the depth is out of range.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, top_width};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Trapezoidal {
+        bottom_width: 2.0_f64,
+        side_slope: 1.5,
+    };
+    let width = top_width(section, 1.2)?;
+    println!("{width}");
+    Ok(())
+}
+```
+
+```text
+5.6
+```
+
+**Method:** The library uses the surface width formula of the shape.
+
+### `hydraulic_radius`
+
+**In plain words:** Tells you how well the channel shape carries water at a given depth. You need it for flow calculations.
+
+**Call:**
+
+```rust
+pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+
+**Result:** `Result<T, Error>`. The hydraulic radius, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, a size is out of range, or the depth is out of range.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, hydraulic_radius};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Trapezoidal {
+        bottom_width: 2.0_f64,
+        side_slope: 1.5,
+    };
+    let radius = hydraulic_radius(section, 1.2)?;
+    println!("{radius}");
+    Ok(())
+}
+```
+
+```text
+0.7207592784877004
+```
+
+**Method:** The library divides the flow area by the wetted perimeter.
+
+### `centroid_depth`
+
+**In plain words:** Tells you how far below the water surface the centre of the water area lies. You need it to find the push of the water.
+
+**Call:**
+
+```rust
+pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+
+**Result:** `Result<T, Error>`. The depth of the centre of the water area below the surface, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, a size is out of range, or the depth is out of range.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, centroid_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Trapezoidal {
+        bottom_width: 2.0_f64,
+        side_slope: 1.5,
+    };
+    let centroid = centroid_depth(section, 1.2)?;
+    println!("{centroid}");
+    Ok(())
+}
+```
+
+```text
+0.5052631578947369
+```
+
+**Method:** The library uses the centroid formula of the shape.
+
+### `froude_number`
+
+**In plain words:** Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. A result below 1 means slow flow. A result above 1 means fast flow.
+
+**Call:**
+
+```rust
+pub fn froude_number<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume each unit of time, 0 or more |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The Froude number, a number without unit.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, froude_number};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let froude = froude_number(section, 1.0, 3.0, g)?;
+    println!("{froude}");
+    Ok(())
+}
+```
+
+```text
+0.31932995678105874
+```
+
+**Method:** The library divides the speed of the water by the speed of a small wave.
+
+### `critical_depth`
+
+**In plain words:** Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge.
+
+**Call:**
+
+```rust
+pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume each unit of time, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The critical depth, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, the discharge or `g` is 0 or negative, or the solver does not find an answer.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, critical_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let depth = critical_depth(section, 3.0, g)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+0.467189537239305
+```
+
+**Method:** The library solves the critical flow equation, with a closed form for a rectangle and a triangle and a search for other shapes.
+
+### `manning_discharge`
+
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness.
+
+**Call:**
+
+```rust
+pub fn manning_discharge<T: Float>(
+    section: Section<T>,
+    depth: T,
+    n: T,
+    slope: T,
+    k: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, 0 or more |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0; 1 for SI |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, `n` or `k` is 0 or negative, or the slope is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, manning_discharge};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let discharge = manning_discharge(section, 1.0, 0.03, 0.001, 1.0)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+2.249576847278282
+```
+
+**Method:** The library uses the Manning equation.
+
+### `chezy_discharge`
+
+**In plain words:** Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag.
+
+**Call:**
+
+```rust
+pub fn chezy_discharge<T: Float>(
+    section: Section<T>,
+    depth: T,
+    c: T,
+    slope: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `c` | `T` | m^(1/2)/s in SI | The Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, 0 or more |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, `c` is 0 or negative, or the slope is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, chezy_discharge};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let discharge = chezy_discharge(section, 1.0, 40.0, 0.001)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+2.9393876913398134
+```
+
+**Method:** The library uses the Chezy equation.
+
+### `critical_slope`
+
+**In plain words:** Tells you the bed slope at which the water flows at the critical depth for a given discharge. Use it to compare the bed slope with the slope for critical flow.
+
+**Call:**
+
+```rust
+pub fn critical_slope<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    n: T,
+    k: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The critical slope, a number without unit.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, or the discharge, `n`, `k` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, critical_slope};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let slope = critical_slope(section, 3.0, 0.03, 1.0, g)?;
+    println!("{slope}");
+    Ok(())
+}
+```
+
+```text
+0.01632821629593126
+```
+
+**Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
+
+### `manning_roughness`
+
+**In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+
+**Call:**
+
+```rust
+pub fn manning_roughness<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    slope: T,
+    k: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+
+**Result:** `Result<T, Error>`. The Manning roughness `n`, in s/m^(1/3) with SI inputs.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, or the discharge, the slope or `k` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, manning_roughness};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let n = manning_roughness(section, 1.0, 2.25, 0.001, 1.0)?;
+    println!("{n}");
+    Ok(())
+}
+```
+
+```text
+0.029994357963710423
+```
+
+**Method:** The library turns the Manning equation around to give `n`.
+
+### `chezy_coefficient`
+
+**In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
+
+**Call:**
+
+```rust
+pub fn chezy_coefficient<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    slope: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+
+**Result:** `Result<T, Error>`. The Chezy coefficient, in square root of length per time.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, or the discharge or the slope is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, chezy_coefficient};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let c = chezy_coefficient(section, 1.0, 3.0, 0.001)?;
+    println!("{c}");
+    Ok(())
+}
+```
+
+```text
+40.82482904638631
+```
+
+**Method:** The library turns the Chezy equation around to give the coefficient.
+
+### `mean_boundary_shear_stress`
+
+**In plain words:** Tells you the average drag force of the water on the channel wall, for each unit of wall area. You need it to check if the wall will wear away.
+
+**Call:**
+
+```rust
+pub fn mean_boundary_shear_stress<T: Float>(
+    section: Section<T>,
+    depth: T,
+    slope: T,
+    density: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `slope` | `T` | none | The bed slope. | no unit, 0 or more |
+| `density` | `T` | mass per volume (kg/m³) | The density of the water. | mass of water for each unit of volume, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The shear stress, in force for each unit of area.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the slope is negative, or the density or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, mean_boundary_shear_stress};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let stress = mean_boundary_shear_stress(section, 1.0, 0.001, 1000.0, g)?;
+    println!("{stress}");
+    Ok(())
+}
+```
+
+```text
+5.88399
+```
+
+**Method:** The library multiplies density, gravity, hydraulic radius and slope.
+
+### `normal_depth`
+
+**In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
+
+**Call:**
+
+```rust
+pub fn normal_depth<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+
+**Result:** `Result<T, Error>`. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoConvergence { reason }`: the search did not finish in its step limit. Change the inputs.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, normal_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let depth = normal_depth(section, 3.0, 0.03, 0.001, 1.0)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+1.2313696354049701
+```
+
+**Method:** The library solves the Manning equation for the depth with a bracketing search.
+
+### `chezy_normal_depth`
+
+**In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
+
+**Call:**
+
+```rust
+pub fn chezy_normal_depth<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    c: T,
+    slope: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `c` | `T` | m^(1/2)/s in SI | The Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
+| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+
+**Result:** `Result<T, Error>`. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, or the discharge, `c` or `slope` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoConvergence { reason }`: the search did not finish in its step limit. Change the inputs.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, chezy_normal_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let depth = chezy_normal_depth(section, 3.0, 40.0, 0.001)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+1.0158362582870248
+```
+
+**Method:** The library solves the Chezy equation for the depth with a bracketing search.
+
+### `specific_energy`
+
+**In plain words:** Tells you how much energy the water has, as a height, when you know the depth and the discharge.
+
+**Call:**
+
+```rust
+pub fn specific_energy<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The specific energy, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, specific_energy};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let energy = specific_energy(section, 1.0, 3.0, g)?;
+    println!("{energy}");
+    Ok(())
+}
+```
+
+```text
+1.0509858106488965
+```
+
+**Method:** The library adds the depth and the speed head.
+
+### `alternate_depth`
+
+**In plain words:** Tells you the second depth at which the water has the same energy. Water can flow slowly and deep, or fast and shallow, with the same energy.
+
+**Call:**
+
+```rust
+pub fn alternate_depth<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The alternate depth, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no other depth has this energy.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, alternate_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let depth = alternate_depth(section, 0.5, 3.0, g)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+0.4371877200279902
+```
+
+**Method:** The library searches for the second depth with the same specific energy, on the other side of the critical depth.
+
+### `minimum_specific_energy`
+
+**In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+
+**Call:**
+
+```rust
+pub fn minimum_specific_energy<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The minimum specific energy, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, minimum_specific_energy};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let energy = minimum_specific_energy(section, 3.0, g)?;
+    println!("{energy}");
+    Ok(())
+}
+```
+
+```text
+0.7007843058589573
+```
+
+**Method:** The library finds the critical depth and gives the energy there.
+
+### `energy_discharge`
+
+**In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
+
+**Call:**
+
+```rust
+pub fn energy_discharge<T: Float>(
+    section: Section<T>,
+    depth: T,
+    energy: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `energy` | `T` | length (m) | The specific energy. | length, above 0, and not below the depth |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the energy is below the depth, or `energy` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, energy_discharge};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let discharge = energy_discharge(section, 1.0, 1.5, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+9.394671362000908
+```
+
+**Method:** The library finds the speed from the energy left after the depth, and multiplies it by the flow area.
+
+### `max_discharge_at_energy`
+
+**In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
+
+**Call:**
+
+```rust
+pub fn max_discharge_at_energy<T: Float>(
+    section: Section<T>,
+    energy: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `energy` | `T` | length (m) | The specific energy. | length, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The largest discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the section is out of range, or `energy` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, max_discharge_at_energy};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let discharge = max_discharge_at_energy(section, 1.5, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+9.394671362000908
+```
+
+**Method:** The library finds the depth where the discharge is largest and gives the discharge there.
+
+### `specific_force`
+
+**In plain words:** Tells you how hard the water pushes, at a given depth and discharge. You use it to study a hydraulic jump.
+
+**Call:**
+
+```rust
+pub fn specific_force<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The specific force, in length cubed.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, specific_force};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let force = specific_force(section, 0.3, 3.0, g)?;
+    println!("{force}");
+    Ok(())
+}
+```
+
+```text
+1.1547162129779283
+```
+
+**Method:** The library adds the momentum term and the pressure term.
+
+### `sequent_depth`
+
+**In plain words:** Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump.
+
+**Call:**
+
+```rust
+pub fn sequent_depth<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The sequent depth, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no depth has the same specific force.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, sequent_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let depth = sequent_depth(section, 0.3, 3.0, g)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+0.6880398610161406
+```
+
+**Method:** The library finds the other depth that has the same specific force.
+
+### `jump_head_loss`
+
+**In plain words:** Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump.
+
+**Call:**
+
+```rust
+pub fn jump_head_loss<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The energy loss, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge or `g` is 0 or negative, or there is no sequent depth.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, jump_head_loss};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let loss = jump_head_loss(section, 0.3, 3.0, g)?;
+    println!("{loss}");
+    Ok(())
+}
+```
+
+```text
+0.07076755247108009
+```
+
+**Method:** The library uses the rectangular jump loss relation or the energy difference between the shallow and deep sides.
+
+### `friction_slope`
+
+**In plain words:** Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge.
+
+**Call:**
+
+```rust
+pub fn friction_slope<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    n: T,
+    k: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+
+**Result:** `Result<T, Error>`. The friction slope, a number without unit.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n` or `k` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, friction_slope};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let slope = friction_slope(section, 1.0, 3.0, 0.03, 1.0)?;
+    println!("{slope}");
+    Ok(())
+}
+```
+
+```text
+0.0017784466522450318
+```
+
+**Method:** The library uses the Manning equation to find the slope that gives this discharge.
+
+### `gvf_slope`
+
+**In plain words:** Tells you how fast the depth of the water changes along the channel, at one place.
+
+**Call:**
+
+```rust
+pub fn gvf_slope<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The change of depth for each unit of length, a number without unit.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n`, `k` or `g` is 0 or negative. It fails when the flow is exactly critical.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, gvf_slope};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let gradient = gvf_slope(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
+    println!("{gradient}");
+    Ok(())
+}
+```
+
+```text
+-0.0008668397020704514
+```
+
+**Method:** The library divides the difference between the bed slope and the friction slope by one minus the square of the Froude number.
+
+### `direct_step_length`
+
+**In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
+
+**Call:**
+
+```rust
+pub fn direct_step_length<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+    depths: [T; 2],
+    steps: u32,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+| `depths` | `[T; 2]` | length (m) | The start depth and the end depth. | the start depth and the end depth, each above 0 |
+| `steps` | `u32` | count | The number of equal depth steps. | number of equal depth steps, an integer from 1 to 4294967295; no unit |
+
+**Result:** `Result<T, Error>`. The distance along the channel, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or a depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, `steps` is 0, or the average friction slope equals the bed slope in a step.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, direct_step_length};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;
+    println!("{length}");
+    Ok(())
+}
+```
+
+```text
+-273.9722229651774
+```
+
+**Method:** The library adds up the length of each equal depth step with the direct step method.
+
+### `profile_class`
+
+**In plain words:** Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. The type shows if the water rises or falls along the channel.
+
+**Call:**
+
+```rust
+pub fn profile_class<T: Float>(
+    section: Section<T>,
+    depth: T,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+) -> Result<Profile, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, any finite number, negative for an adverse bed |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<Profile, Error>`. A `Profile` value, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, or the discharge, `n`, `k` or `g` is 0 or negative. It fails when the depth equals the normal depth or the critical depth exactly.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, profile_class};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let class = profile_class(section, 1.0, 3.0, 0.03, 0.001, 1.0, g)?;
+    println!("{class:?}");
+    Ok(())
+}
+```
+
+```text
+M2
+```
+
+**Method:** The library compares the depth with the normal depth and the critical depth.
+
+**The `Profile` type.** `gvf::Profile` is a plain enum with 12 values: `M1`, `M2`, `M3`, `S1`, `S2`, `S3`, `C1`, `C3`, `H2`, `H3`, `A2` and `A3`. Print it with `{:?}`.
+
+### `standard_step_depth`
+
+**In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
+
+**Call:**
+
+```rust
+pub fn standard_step_depth<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+    depth: T,
+    dx: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
+| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
+| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+| `depth` | `T` | length (m) | The depth of the water. | known depth, above 0 |
+| `dx` | `T` | length (m) | The distance to the next place. | distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow |
+
+**Result:** `Result<T, Error>`. The depth at the new place, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+- `Error::OutOfRange { name, reason }`: the inputs are valid, but the step has the wrong direction. Change the sign of `dx` or of the stations.
+- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. Change the inputs, or use `f64`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, standard_step_depth};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let g = 9.80665_f64;
+    let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;
+    println!("{depth}");
+    Ok(())
+}
+```
+
+```text
+1.038184187271502
+```
+
+**Method:** The library solves the energy balance between the two places with a bracketing search.
+
+### `standard_step_profile`
+
+**In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+
+**Call:**
+
+```rust
+pub fn standard_step_profile<T: Float>(
+    section: Section<T>,
+    reach: Reach<T>,
+    depth: T,
+    stations: &[T],
+    depths: &mut [T],
+) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
+| `reach` | `Reach<T>` | see `Reach` | The constants of the reach. | a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth` |
+| `depth` | `T` | length (m) | The depth of the water. | start depth, above 0 |
+| `stations` | `&[T]` | length (m) | The places along the channel. | distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow |
+| `depths` | `&mut [T]` | length (m), output | The output list of depths. | a writable output list as long as `stations`; initial values are unused; output values use length units |
+
+**Result:** `Result<(), Error>`. Nothing is returned. The function writes one depth for each station into `depths`.
+
+**Errors:**
+
+- **When:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Section, standard_step_profile, step::Reach};
+
+fn main() -> Result<(), Error> {
+    let section = Section::Rectangular { width: 3.0_f64 };
+    let reach = Reach {
+        discharge: 3.0,
+        n: 0.03,
+        slope: 0.001,
+        k: 1.0,
+        g: 9.80665,
+    };
+    let stations = [50.0, 100.0, 150.0];
+    let mut depths = [0.0; 3];
+    standard_step_profile(section, reach, 1.0, &stations, &mut depths)?;
+    println!("{depths:?}");
+    Ok(())
+}
+```
+
+```text
+[1.038184187271502, 1.0678390273472622, 1.0916156038783746]
+```
+
+**Method:** The library calls `standard_step_depth` for each station, one after the other.
+
+**The `Reach` type.** `step::Reach<T>` holds the constants of a reach. All fields are public:
+
+- `discharge`: the discharge, volume per time (m³/s).
+- `n`: the Manning roughness.
+- `slope`: the bed slope, no unit. It can be negative.
+- `k`: the Manning unit factor, 1 in SI and 1.486 in US customary units.
+- `g`: the acceleration of gravity (m/s²).
+
+### `rectangular_weir_discharge`
+
+**In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
+
+**Call:**
+
+```rust
+pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `T` | length (m) | The width. | length, above 0 |
+| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, rectangular_weir_discharge};
+
+fn main() -> Result<(), Error> {
+    let g = 9.80665_f64;
+    let discharge = rectangular_weir_discharge(2.0_f64, 0.3, 0.62, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+0.6015720413716048
+```
+
+**Method:** The library uses the weir equation with the head to the power 3/2.
+
+### `v_notch_weir_discharge`
+
+**In plain words:** Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head.
+
+**Call:**
+
+```rust
+pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | `T` | radians | The full angle of the notch. | the full angle of the notch, in radians, above 0 and below pi |
+| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `head` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, v_notch_weir_discharge};
+
+fn main() -> Result<(), Error> {
+    let angle = core::f64::consts::FRAC_PI_2;
+    let g = 9.80665_f64;
+    let discharge = v_notch_weir_discharge(angle, 0.25, 0.58, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+0.0428106753301349
+```
+
+**Method:** The library uses the V-notch equation with the head to the power 5/2.
+
+### `broad_crested_weir_discharge`
+
+**In plain words:** Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head.
+
+**Call:**
+
+```rust
+pub fn broad_crested_weir_discharge<T: Float>(
+    width: T,
+    head: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `T` | length (m) | The width. | length, above 0 |
+| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, broad_crested_weir_discharge};
+
+fn main() -> Result<(), Error> {
+    let g = 9.80665_f64;
+    let discharge = broad_crested_weir_discharge(2.0_f64, 0.4, 0.85, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+0.7330985450406654
+```
+
+**Method:** The library uses the equation for critical flow over the weir crest.
+
+### `trapezoidal_weir_discharge`
+
+**In plain words:** Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head.
+
+**Call:**
+
+```rust
+pub fn trapezoidal_weir_discharge<T: Float>(
+    width: T,
+    side_slope: T,
+    head: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `T` | length (m) | The width. | bottom width, length, above 0 |
+| `side_slope` | `T` | none | The side slope. | horizontal over vertical, 0 or more |
+| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `head` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, trapezoidal_weir_discharge};
+
+fn main() -> Result<(), Error> {
+    let g = 9.80665_f64;
+    let discharge = trapezoidal_weir_discharge(2.0_f64, 0.25, 0.3, 0.62, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+0.6196192026127529
+```
+
+**Method:** The library adds the flow of the rectangle and of the two side triangles.
+
+### `rectangular_weir_head`
+
+**In plain words:** Tells you how high the water rises over a rectangular weir, when you know the discharge and the width.
+
+**Call:**
+
+```rust
+pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `T` | length (m) | The width. | length, above 0 |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The head, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `discharge` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, rectangular_weir_head};
+
+fn main() -> Result<(), Error> {
+    let g = 9.80665_f64;
+    let head = rectangular_weir_head(2.0_f64, 0.3, 0.62, g)?;
+    println!("{head}");
+    Ok(())
+}
+```
+
+```text
+0.1886587685618594
+```
+
+**Method:** The library turns the rectangular weir equation around.
+
+### `v_notch_weir_head`
+
+**In plain words:** Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle.
+
+**Call:**
+
+```rust
+pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | `T` | radians | The full angle of the notch. | in radians, above 0 and below pi |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The head, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `discharge` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, v_notch_weir_head};
+
+fn main() -> Result<(), Error> {
+    let angle = core::f64::consts::FRAC_PI_2;
+    let g = 9.80665_f64;
+    let head = v_notch_weir_head(angle, 0.05, 0.58, g)?;
+    println!("{head}");
+    Ok(())
+}
+```
+
+```text
+0.26601564477565764
+```
+
+**Method:** The library turns the V-notch equation around.
+
+### `trapezoidal_weir_head`
+
+**In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
+
+**Call:**
+
+```rust
+pub fn trapezoidal_weir_head<T: Float>(
+    width: T,
+    side_slope: T,
+    discharge: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | `T` | length (m) | The width. | bottom width, length, above 0 |
+| `side_slope` | `T` | none | The side slope. | 0 or more |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The head, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `discharge` is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, trapezoidal_weir_head};
+
+fn main() -> Result<(), Error> {
+    let g = 9.80665_f64;
+    let head = trapezoidal_weir_head(2.0_f64, 0.25, 0.3, 0.62, g)?;
+    println!("{head}");
+    Ok(())
+}
+```
+
+```text
+0.186350792169021
+```
+
+**Method:** The library searches for the head that gives the discharge, starting from the rectangular head.
+
+### `culvert_full_flow_loss`
+
+**In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
+
+**Call:**
+
+```rust
+pub fn culvert_full_flow_loss<T: Float>(
+    culvert: Culvert<T>,
+    discharge: T,
+    k: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value, as above |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The head loss, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the culvert has a bad size, the discharge is negative, or `k` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_loss};
+
+fn main() -> Result<(), Error> {
+    let culvert = Culvert {
+        barrel: Barrel::Circular { diameter: 1.2_f64 },
+        length: 30.0,
+        n: 0.013,
+        entrance_loss: 0.5,
+    };
+    let g = 9.80665_f64;
+    let loss = culvert_full_flow_loss(culvert, 1.5, 1.0, g)?;
+    println!("{loss}");
+    Ok(())
+}
+```
+
+```text
+0.17893736643745797
+```
+
+**Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
+
+**The `Barrel` and `Culvert` types.** `Barrel<T>` is the pipe or box of a culvert. It is a non-exhaustive enum:
+
+- `Barrel::Circular { diameter }`: a circular barrel. `diameter` is a length above 0.
+- `Barrel::Box { span, rise }`: a rectangular box. `span` is the horizontal width and `rise` is the vertical height, both lengths above 0. The crown is wet, so the wetted perimeter is `2 (span + rise)`.
+
+`Culvert<T>` is a barrel with one length and one roughness. All fields are public:
+
+- `barrel`: a `Barrel<T>`.
+- `length`: the barrel length, 0 or more.
+- `n`: the Manning roughness, above 0.
+- `entrance_loss`: the entrance loss coefficient `ke`, 0 or more. The exit coefficient is 1.
+
+### `culvert_outlet_control_headwater`
+
+**In plain words:** Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge.
+
+**Call:**
+
+```rust
+pub fn culvert_outlet_control_headwater<T: Float>(
+    culvert: Culvert<T>,
+    discharge: T,
+    k: T,
+    g: T,
+    outlet_depth: T,
+    slope: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
+| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+| `outlet_depth` | `T` | length (m) | The water depth at the outlet. | water depth above the outlet floor, length, 0 or more |
+| `slope` | `T` | none | The bed slope. | barrel slope, any finite number |
+
+**Result:** `Result<T, Error>`. The headwater level, in length units.
+
+**Errors:**
+
+- **When:** An input is not finite, the culvert has a bad size, the discharge or the outlet depth is negative, or `k` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_headwater};
+
+fn main() -> Result<(), Error> {
+    let culvert = Culvert {
+        barrel: Barrel::Circular { diameter: 1.2_f64 },
+        length: 30.0,
+        n: 0.013,
+        entrance_loss: 0.5,
+    };
+    let g = 9.80665_f64;
+    let headwater = culvert_outlet_control_headwater(culvert, 1.5, 1.0, g, 0.6, 0.01)?;
+    println!("{headwater}");
+    Ok(())
+}
+```
+
+```text
+0.47893736643745793
+```
+
+**Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
+
+### `culvert_full_flow_discharge`
+
+**In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
+
+**Call:**
+
+```rust
+pub fn culvert_full_flow_discharge<T: Float>(
+    culvert: Culvert<T>,
+    loss: T,
+    k: T,
+    g: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
+| `loss` | `T` | length (m) | The total head loss. | head loss, length, 0 or more |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the culvert has a bad size, the loss is negative, or `k` or `g` is 0 or negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_discharge};
+
+fn main() -> Result<(), Error> {
+    let culvert = Culvert {
+        barrel: Barrel::Circular { diameter: 1.2_f64 },
+        length: 30.0,
+        n: 0.013,
+        entrance_loss: 0.5,
+    };
+    let g = 9.80665_f64;
+    let discharge = culvert_full_flow_discharge(culvert, 0.5, 1.0, g)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+2.507412234638618
+```
+
+**Method:** The library turns the full flow loss equation around.
+
+### `culvert_outlet_control_discharge`
+
+**In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
+
+**Call:**
+
+```rust
+pub fn culvert_outlet_control_discharge<T: Float>(
+    culvert: Culvert<T>,
+    headwater: T,
+    k: T,
+    g: T,
+    outlet_depth: T,
+    slope: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
+| `headwater` | `T` | length (m) | The headwater height. | water level above the inlet floor, length, any finite number |
+| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+| `outlet_depth` | `T` | length (m) | The water depth at the outlet. | length, 0 or more |
+| `slope` | `T` | none | The bed slope. | barrel slope, any finite number |
+
+**Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
+
+**Errors:**
+
+- **When:** An input is not finite, the culvert has a bad size, the outlet depth is negative, `k` or `g` is 0 or negative, or the available head is negative.
+- `Error::InvalidInput { name, reason }`: an input is not finite or is outside its limit. Correct the input that the error names.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_discharge};
+
+fn main() -> Result<(), Error> {
+    let culvert = Culvert {
+        barrel: Barrel::Circular { diameter: 1.2_f64 },
+        length: 30.0,
+        n: 0.013,
+        entrance_loss: 0.5,
+    };
+    let g = 9.80665_f64;
+    let discharge = culvert_outlet_control_discharge(culvert, 2.0, 1.0, g, 0.6, 0.01)?;
+    println!("{discharge}");
+    Ok(())
+}
+```
+
+```text
+4.623439714002169
+```
+
+**Method:** The library finds the available head and turns the loss equation around.
+
+### `rectangular_weir_discharge_batch`
+
+**In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **Errors:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Call:** `rectangular_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Example:** `rectangular_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut [Ok(0.0_f64)]).unwrap();`
+
+
+### `broad_crested_weir_discharge_batch`
+
+**In plain words:** Tells you how much water flows over each broad-crested weir in a list.
+
+- **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
+- **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
+- **Errors:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
+- **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+**Call:** `broad_crested_weir_discharge_batch<T: Float>(width: &[T], head: &[T], cd: &[T], g: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+**Example:** `broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut [Ok(0.0_f64)]).unwrap();`
+
+
+### `batch_kernel`
+
+**In plain words:** Tells you which method the batch functions use.
+
+- **Inputs:** No inputs.
+- **Result:** The text `scalar`.
+- **Errors:** This function does not fail.
+- **Method:** Returns the name of the current batch method.
+**Call:** `batch_kernel() -> &'static str`
+**Example:** `assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");`
+
+## Errors
+
+All functions that can fail return `Result<_, Error>`. These are the input rules:
 
 - All numeric inputs must be finite.
 - Section widths and diameters must be positive.
@@ -139,92 +2307,596 @@ Input rules:
 - GVF bed slopes and culvert bed slopes can be negative.
 - Direct steps need at least one step.
 
-The [specs](spec/) and the rustdoc of each function give the argument order and the full domains.
+The [specs](https://github.com/ricemath/ricemath-fluid-channel/blob/main/spec/) and the rustdoc of each function give the argument order and the full domains.
 
 The `Error` type is non-exhaustive. It implements `Display` and `core::error::Error`. It has these variants:
 
-- `InvalidInput { name, reason }`: a value is not finite, or an argument is outside its physical domain.
-  The checks run before the calculation, in the documented order. The error names the first argument that fails.
-- `OutOfRange { name, reason }`: the inputs are valid, but they are outside the range of the method.
-  An example is a standard step in the wrong direction for its critical-flow branch.
-- `NoValue { reason }`: there is no finite result. Examples are overflow, a circular discharge that cannot occur,
-  no alternate, sequent or standard-step root, and a zero GVF or direct-step denominator.
+- `InvalidInput { name, reason }`: a value is not finite, or an argument is outside its physical domain. The checks run before the calculation, in the documented order. The error names the first argument that fails.
+- `OutOfRange { name, reason }`: the inputs are valid, but they are outside the range of the method. An example is a standard step in the wrong direction for its critical-flow branch.
+- `NoValue { reason }`: there is no finite result. Examples are overflow, a circular discharge that cannot occur, no alternate, sequent or standard-step root, and a zero GVF or direct-step denominator.
 - `NoConvergence { reason }`: an inverse solver gets to its iteration limit.
 
-The functions are generic over the sealed `Float` trait. `Float` is implemented for `f32` and `f64`.
-Select the type with a suffix, for example `3.0_f32`. Use the same type for all inputs of a call.
-The crate allocates no memory. All transcendental math goes through `libm`.
+## Number types
 
-## Accuracy and validation
+The functions are generic over the sealed `Float` trait. `Float` is implemented for `f32` and `f64`. Select the type with a suffix, for example `3.0_f32`. Use the same type for all inputs of a call. The crate allocates no memory. All transcendental math goes through `libm`.
 
-- [The validation report](docs/validation-report.json) records 27 functions with 2,342 rows for each type.
-  Of these rows, 665 are error rows for `f64` and 666 for `f32`.
-- Route O compares the values with mpmath at 100 digits. Route S checks the oracle independently.
-  [PLAN.md](PLAN.md) describes the two routes.
-- Route X records 998 `f64` and 954 `f32` comparisons with numpy/scipy float64 textbook forms.
-  Some functions have no X rows.
-- Route P checks properties such as scaling, monotonicity, balances and inverse round trips. See [tests/](tests/).
-- The `worst` values of the report measure the error in units of `epsilon * scale`.
-  The fixtures give the bound of each row. The values are not percentages and not ULP counts.
-- These checks show agreement on the fixture rows only. They do not show accuracy for all inputs.
-  They do not show agreement with measured data or with an independent hydraulics package.
+The public `Float` trait also gives the methods below, for `f32` and `f64`. These methods accept special number values and return values directly, without an `Error`.
 
-## Other languages
+### `from_f64`
 
-### Python
+**In plain words:** Changes a number stored as `f64` to the number type used by your calculation.
 
-The repository of this crate also contains a binding for Python: the package `pyrmathfluidchannel` in `python/`.
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+**Call:**
 
-### C
-
-The repository of this crate also contains a C library over the Rust crate in `capi/`.
-It exposes the 40 functions in `f64` and `f32`. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
-
-### WebAssembly and JavaScript
-
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper in `wasm/`.
-The npm package is `@ricemath/fluid-channel`. Use Node 22 or later. Install it with this command:
-
-```sh
-npm install @ricemath/fluid-channel
+```rust
+fn from_f64(v: f64) -> Self
 ```
 
-Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
+**Inputs:**
 
-### Go
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `f64` | as given | An `f64` number. | any value, including infinity and NaN; units stay the same |
 
-The repository of this crate also contains a complete port for Go in `go/` (package `fluidchannel`).
-Status: complete, not yet published. Install: `go get ricemath.com/fluid-channel@latest`. Documentation: https://pkg.go.dev/ricemath.com/fluid-channel. See [docs/go.md](docs/go.md).
+**Result:** `Self`. The value as `f32` or `f64`; conversion to `f32` can round it.
 
-### Perl
+**Errors:**
 
-The repository of this crate also contains a binding over the C library for Perl in `perl/`.
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+- None. This function returns no `Error`. A value too large for `f32` becomes infinity.
 
-### Excel (XLL add-in)
+**Example:**
 
-The repository of this crate also contains a binding over the C library for Excel in `excel-xll/`.
-Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
+```rust
+use ricemath_fluid_channel::{Error, Float};
 
-### MATLAB and Octave
+fn main() -> Result<(), Error> {
+    let x: f32 = Float::from_f64(0.1);
+    println!("{x}");
+    Ok(())
+}
+```
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave in `matlab/`.
-Status: partial. See [docs/matlab.md](docs/matlab.md).
+```text
+0.1
+```
 
-## Citations and licence
+**Method:** The library uses a Rust number conversion.
 
-[The specs](spec/) record these citations. [PROVENANCE.md](PROVENANCE.md) records their permitted use.
+### `to_f64`
 
-- Textbook geometry, Froude and critical flow, Manning and Chezy relations, energy and momentum
-  (Belanger), GVF, step methods, weir relations, and full-barrel energy balance:
-  `read: none`, locator `missing`.
-- V. T. Chow, *Open-Channel Hydraulics*, McGraw-Hill, 1959: `read: none`, locator `missing`.
-- FHWA HDS-5 is named in the culvert citation but was not read: `read: none`, locator `missing`.
-  Its inlet-control equations and coefficient tables are outside this release.
-- numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause): `read: none`; the recorded locator is route X
-  values only, using numpy float64 textbook forms and scipy `brentq` for roots; source was not read.
-  The oracle uses mpmath 1.4.1 (BSD-3-Clause), as recorded in provenance.
+**In plain words:** Changes your number to `f64` so you can use it with other calculations.
 
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE)
-for the third-party material statement.
+**Call:**
+
+```rust
+fn to_f64(self) -> f64
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Any `f32` or `f64` value. | units stay the same |
+
+**Result:** `f64`. The same value as `f64`, with no rounding for finite input.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::to_f64(0.5_f32);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+0.5
+```
+
+**Method:** The library widens the number to `f64`.
+
+### `abs`
+
+**In plain words:** Gives the size of a number without its minus sign. Use it when only the distance from zero matters.
+
+**Call:**
+
+```rust
+fn abs(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Any number. | any unit |
+
+**Result:** `Self`. The size without a sign, in the same units.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::abs(-2.5_f64);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+2.5
+```
+
+**Method:** The library clears the sign bit.
+
+### `min`
+
+**In plain words:** Chooses the smaller of two numbers.
+
+**Call:**
+
+```rust
+fn min(self, other: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+
+**Result:** `Self`. The smaller value; it returns `other` if the values compare equal or either is NaN.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::min(2.0_f64, 3.0);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+2
+```
+
+**Method:** The library compares the two numbers.
+
+### `max`
+
+**In plain words:** Chooses the larger of two numbers.
+
+**Call:**
+
+```rust
+fn max(self, other: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+
+**Result:** `Self`. The larger value; it returns `other` if the values compare equal or either is NaN.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::max(2.0_f64, 3.0);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+3
+```
+
+**Method:** The library compares the two numbers.
+
+### `sqrt`
+
+**In plain words:** Finds the positive side length of a square from its area. You can also use it with numbers that have no unit.
+
+**Call:**
+
+```rust
+fn sqrt(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | 0 or more for a real result. | any number is accepted |
+
+**Result:** `Self`. The square root; its unit is the square root of the input unit.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::sqrt(2.0_f64);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+1.4142135623730951
+```
+
+**Method:** The library calls the square root function in `libm`.
+
+### `cbrt`
+
+**In plain words:** Finds the side length of a cube from its volume. Negative numbers are allowed too.
+
+**Call:**
+
+```rust
+fn cbrt(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Any number. | — |
+
+**Result:** `Self`. The cube root; its unit is the cube root of the input unit.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::cbrt(27.0_f64);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+3
+```
+
+**Method:** The library calls the cube root function in `libm`.
+
+### `powf`
+
+**In plain words:** Raises a number to a power. Use it when a relation needs a power that is not a whole number.
+
+**Call:**
+
+```rust
+fn powf(self, p: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | The base. | any number |
+| `p` | `Self` | none | The power. | any number without unit |
+
+**Result:** `Self`. The base raised to `p`; its unit is the input unit raised to `p`.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::powf(2.0_f64, 0.5);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+1.4142135623730951
+```
+
+**Method:** The library calls the power function in `libm`.
+
+### `asin`
+
+**In plain words:** Finds an angle when you know its sine. The sine is the opposite side divided by the longest side of a right triangle.
+
+**Call:**
+
+```rust
+fn asin(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | No unit. | from -1 to 1 for a real angle; any number is accepted |
+
+**Result:** `Self`. An angle in radians from -pi/2 to pi/2 for input in range.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::asin(0.5_f64);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+0.5235987755982989
+```
+
+**Method:** The library calls the inverse sine function in `libm`.
+
+### `tan`
+
+**In plain words:** Finds the rise divided by the horizontal reach for an angle.
+
+**Call:**
+
+```rust
+fn tan(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Angle in radians. | any number is accepted |
+
+**Result:** `Self`. The tangent, a number without unit.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::tan(0.5_f64);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+0.5463024898437905
+```
+
+**Method:** The library calls the tangent function in `libm`.
+
+### `hypot`
+
+**In plain words:** Finds the length of the longest side of a right triangle from the other two sides.
+
+**Call:**
+
+```rust
+fn hypot(self, other: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+
+**Result:** `Self`. The longest side length, in the same units.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::hypot(3.0_f64, 4.0);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+5
+```
+
+**Method:** The library calls the hypotenuse function in `libm` without first squaring both inputs.
+
+### `is_nan`
+
+**In plain words:** Checks if a calculation gave a value that is not a number.
+
+**Call:**
+
+```rust
+fn is_nan(self) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Any number. | any unit |
+
+**Result:** `bool`. `true` for NaN; `false` for all other values.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::is_nan(f64::NAN);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+true
+```
+
+**Method:** The library checks the number type for NaN.
+
+### `is_finite`
+
+**In plain words:** Checks if a number is usable as a finite value.
+
+**Call:**
+
+```rust
+fn is_finite(self) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | same as the value | Any number. | any unit |
+
+**Result:** `bool`. `true` if the value is neither infinity nor NaN; otherwise `false`.
+
+**Errors:**
+
+- None. This function returns no `Error`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_channel::{Error, Float};
+
+fn main() -> Result<(), Error> {
+    let x = Float::is_finite(f64::INFINITY);
+    println!("{x}");
+    Ok(())
+}
+```
+
+```text
+false
+```
+
+**Method:** The library checks whether the value is finite.
+
+## Accuracy
+
+We compared the results of the crate with results from a slow, exact calculation. That calculation uses 100 digits. A second, independent calculation checked the first one.
+
+- [The validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) lists 27 functions with 2,342 test rows for each number type. Of these rows, 665 are rows that must give an error for `f64`, and 666 for `f32`.
+- We also compared 998 `f64` rows and 954 `f32` rows with the textbook forms in the numpy and scipy packages. Some functions have no such rows.
+- Other tests check properties: scaling, steady growth, balances and inverse round trips. See [tests/](https://github.com/ricemath/ricemath-fluid-channel/blob/main/tests/).
+- The error is measured in units of machine epsilon times a scale of the row. It is not a percentage and not a count of last-place units.
+- The largest error in the report is 13.28 of these units.
+- These checks show agreement on the test rows only. They do not show accuracy for all inputs. They do not show agreement with measured data or with another hydraulics package.
+
+## Sources
+
+The formulas are the standard forms of open-channel hydraulics: the geometry of the section, the Froude number, the Manning and Chezy equations, specific energy and specific force, the Belanger relation, the gradually varied flow equation with the direct step and standard step methods, the weir equations and the energy balance of a full culvert barrel. The code was written new from these relations. No code of another library was ported.
+
+The crate has no design-code factor and no coefficient table. The inlet-control equations for culverts are not in this release. The text of V. T. Chow, *Open-Channel Hydraulics* (McGraw-Hill, 1959), and of the FHWA culvert manual HDS-5 was not read. Both are named as the sources of the relations only.
+
+[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.md) gives the sources, their licences and the citation table, with the column that says whether each source was read.
+
+## Release notes
+
+The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md) has the full list.
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch` compute many weirs in one call. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
+
+### 0.1.1 (2026-12-08)
+
+- The Rust crate has the same functions as 0.1.0.
+- The version number is now the same in the Rust, Python and JavaScript packages.
+
+### 0.1.0 (2026-12-08)
+
+The first release of the crate.
+
+- Sections: rectangle, symmetric trapezoid, triangle and part-full circle, with `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth`.
+- Critical flow: `froude_number` and `critical_depth`.
+- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`, `chezy_normal_depth`, `manning_roughness`, `chezy_coefficient` and `mean_boundary_shear_stress`.
+- Energy and hydraulic jump: `specific_energy`, `alternate_depth`, `minimum_specific_energy`, `energy_discharge`, `max_discharge_at_energy`, `specific_force`, `sequent_depth` and `jump_head_loss`.
+- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `profile_class`, `standard_step_depth` and `standard_step_profile`.
+- Weirs: rectangular, V-notch, broad-crested and trapezoidal discharge, and the head of each. You give the weir coefficient.
+- Culverts under outlet control with a full barrel: `culvert_full_flow_loss`, `culvert_outlet_control_headwater`, `culvert_full_flow_discharge` and `culvert_outlet_control_discharge`. There are no inlet-control equations and no coefficient tables.
+- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), allocates no memory, uses no `unsafe` code and has `libm` as its only dependency.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -2,15 +2,10 @@
 
 const README: &str = include_str!("../README.md");
 
-/// Byte offset of a heading line in the README, or `None` when the heading is absent.
+/// Byte offset of the README line that equals `name`, or `None` when no line equals it.
 fn heading(name: &str) -> Option<usize> {
-    position(README, name)
-}
-
-/// Byte offset of the line of `text` that equals `name`, or `None` when no line equals it.
-fn position(text: &str, name: &str) -> Option<usize> {
     let mut offset = 0;
-    for line in text.split_inclusive('\n') {
+    for line in README.split_inclusive('\n') {
         if line.trim_end() == name {
             return Some(offset);
         }
@@ -20,91 +15,107 @@ fn position(text: &str, name: &str) -> Option<usize> {
 }
 
 #[test]
-fn first_line_is_the_crate_name() {
+fn first_line_and_introduction() {
     // Given the README, when reading its first line, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-fluid-channel"));
-}
-
-#[test]
-fn an_introduction_comes_before_the_first_section() {
     // Given the README, when reading after the title, then a text paragraph comes before `## `.
     let body = README
         .split_once('\n')
         .map(|(_, rest)| rest)
         .unwrap_or_default();
     let intro = body.split("\n## ").next().unwrap_or_default();
-    let first = intro.lines().find(|line| !line.trim().is_empty());
+    let first = intro
+        .lines()
+        .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"));
     let first = first.expect("introduction paragraph");
     assert!(!first.starts_with('#') && !first.starts_with('-') && !first.starts_with('`'));
-    assert!(first.contains("calculates"), "introduction: {first}");
+    assert!(first.contains("calculate"), "introduction: {first}");
 }
 
 #[test]
-fn install_example_and_citations_are_in_order() {
+fn sections_in_page_order_and_release_notes_and_footer() {
     // Given the README, when finding the main headings, then they occur in this order.
+    let mut last = 0;
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(name).unwrap_or_else(|| panic!("missing {name}"));
+        assert!(at > last, "out of order: {name}");
+        last = at;
+    }
     let install = heading("## Install").expect("## Install");
-    let example = heading("## Example").expect("## Example");
-    let citations = heading("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
+    let quick = heading("## Quick start").expect("## Quick start");
     let command = README
         .find("cargo add ricemath-fluid-channel")
         .expect("cargo add line");
-    assert!(install < command && command < example);
+    assert!(install < command && command < quick);
     assert!(README.contains("ricemath-fluid-channel = \"0.1\""));
+    // Given the README, when reading its start, then the Languages line and the description precede Install.
+    let install = heading("## Install").expect("## Install");
+    let languages = README.find("**Languages:**").expect("Languages line");
+    let description = README.find("This library helps you").expect("description");
+    assert!(languages < description && description < install);
+    assert!(heading("## Other languages").is_none());
+    // Given the README, when searching it, then it has dated release notes and the footer.
+    let notes = &README[heading("## Release notes").expect("## Release notes")..];
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
+    assert!(notes.contains("### 0.1.1 (2026-12-08)"));
+    assert!(notes.contains("### 0.1.0 (2026-12-08)"));
+    assert!(notes.find("0.1.1").expect("0.1.1") < notes.find("0.1.0").expect("0.1.0"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert_eq!(README.lines().last(), Some("<!-- user-page -->"));
 }
 
 #[test]
-fn other_languages_come_after_the_example() {
-    // Given the README, when it has other languages, then that section follows the example.
-    if let Some(other) = heading("## Other languages") {
-        let example = heading("## Example").expect("## Example");
-        assert!(example < other);
+fn each_function_section_has_all_its_parts() {
+    // Given the README, when reading each function section, then it has all the required parts.
+    let functions = README
+        .split("\n### `")
+        .skip(1)
+        .filter(|part| !part.starts_with(char::is_uppercase));
+    let mut count = 0;
+    for part in functions {
+        let section = part.split("\n## ").next().unwrap_or_default();
+        let section = section.split("\n### ").next().unwrap_or_default();
+        for label in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            assert!(section.contains(label), "{label} missing in {section:.40}");
+        }
+        count += 1;
     }
+    assert!(count >= 52, "function sections: {count}");
 }
 
 #[test]
-fn each_language_has_a_header_status_and_document() {
-    // Given the README, when reading other languages, then each language has a status and a link.
-    let Some(start) = heading("## Other languages") else {
-        return;
-    };
-    let section = &README[start..];
-    let end = section[3..]
-        .find("\n## ")
-        .map_or(section.len(), |at| at + 3);
-    let section = &section[..end];
-    let mut last = 0;
-    for (title, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = position(section, title).unwrap_or_else(|| panic!("missing {title}"));
-        assert!(at >= last, "out of order: {title}");
-        last = at;
-        let part = section[at + title.len()..]
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
-        // Only the JavaScript package is on a package registry that the README names.
-        let published = title == "### WebAssembly and JavaScript"
-            && part.contains("Status: complete, published on npm.");
+fn links_are_absolute_and_no_repository_work_text() {
+    // Given the README, when reading every link, then it is absolute or a `#` link.
+    for link in README.split("](").skip(1) {
+        let target = link.split(')').next().unwrap_or_default();
         assert!(
-            published
-                || part.contains("Status: complete, not yet published.")
-                || part.contains("Status: partial."),
-            "status of {title}"
+            target.starts_with('#')
+                || target.starts_with("https://github.com/ricemath/ricemath-fluid-channel/")
+                || target.starts_with("https://justanyone.com")
+                || target.starts_with("https://pkg.go.dev/"),
+            "link {target}"
         );
-        assert!(part.contains(&format!("]({document})")), "link of {title}");
     }
-}
-
-#[test]
-fn no_repository_work_text() {
     // Given the README, when searching it, then no text about the work on the repository occurs.
     for text in [
         "factory-progress",

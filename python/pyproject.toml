@@ -5,8 +5,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidchannel"
-version = "0.1.1"
-description = "Calculate open-channel flow: depth, discharge, water surface profiles, hydraulic jumps, weirs and culverts."
+version = "0.1.2"
+description = "Calculate how water flows in channels, over weirs and through culverts: depth, discharge and jumps."
+keywords = ["hydraulics", "open channel", "manning", "chezy", "weir", "culvert", "hydraulic jump", "water surface profile", "discharge", "civil engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
@@ -21,6 +22,11 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Hydrology",
     "Topic :: Scientific/Engineering :: Physics",

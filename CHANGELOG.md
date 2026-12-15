@@ -1,32 +1,33 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new for a user of each release. The newest release is first.
 
-- Python package `ricemath_fluid_channel` through ctypes, fixture and thread replay, and a checked example in `docs/python.md`; not published, no wheel.
+## 0.1.2 (2026-12-14)
 
-- C library `capi/` (static and shared library, no_std static library, stateless error codes, optional caller-owned error details, generated header `capi/include/ricemath_fluidchannel.h`, 27 functions in f64 and f32, not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch` compute many weirs in one call. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
+- Python: the package `pyrmathfluidchannel` 0.1.2 has the new pages. No change to its functions or their results.
 
-- WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/`, a gate replay of every fixture row and a checked example in `docs/wasm.md`, not published.
+## 0.1.1 (2026-12-08)
 
-## 0.1.0 (not yet published)
+The Rust crate `ricemath-fluid-channel` 0.1.1 has the same functions as 0.1.0. The Python package and the JavaScript package use this version number.
 
-- Public types: sealed `Float` trait (`f32`, `f64`, `libm`), `Error`, `Section`
-  (rectangle, symmetric trapezoid, triangle, part-full circle), `Barrel` (circle, box) and `Culvert`.
-- Geometry and critical flow: `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius`,
-  `centroid_depth`, `froude_number`, `critical_depth`.
-- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`,
-  `chezy_normal_depth`; constants `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and
-  `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`.
-- Energy and momentum: `specific_energy`, `alternate_depth`, `specific_force`, `sequent_depth`,
-  `jump_head_loss`.
-- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `standard_step_depth`.
-- Weirs: `rectangular_weir_discharge`, `v_notch_weir_discharge`, `broad_crested_weir_discharge`,
-  `rectangular_weir_head`, with caller coefficients.
-- Culvert outlet control with a full barrel: `culvert_full_flow_loss`,
-  `culvert_outlet_control_headwater`. No inlet-control equations or coefficient tables.
-- All 27 functions and culvert types are re-exported at the crate root; `VERSION` reports the version.
-- [`docs/validation-report.json`](docs/validation-report.json) records fixture replay counts and
-  largest route O errors for every function in `f64` and `f32`. The gate compares regenerated output.
-  Validation includes mpmath at 100 digits, numpy/scipy and properties, including error and edge cases.
-- `no_std` without the default `std` feature, no allocation, no unsafe code, `libm` as the only
-  dependency, lint standard v1. Publication remains disabled until the owner's first publish.
+- Python: the package `pyrmathfluidchannel` is on PyPI (2026-12-11). It has a native module and type hints for the functions of the crate.
+- JavaScript and TypeScript: the package `@ricemath/fluid-channel` is on npm (2026-12-10). It has a README and TypeScript types.
+- The C library, the Perl, MATLAB and Octave support and the Excel add-in are in this repository. They are in no package registry. Build them from a checkout.
+- Go is in this repository. `go get` does not work yet. Build from a checkout, as `docs/go.md` shows.
+
+## 0.1.0 (2026-12-08)
+
+The first release of the Rust crate `ricemath-fluid-channel`.
+
+- Sections: rectangle, symmetric trapezoid, triangle and part-full circle (`Section`), with `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth`.
+- Critical flow: `froude_number` and `critical_depth`.
+- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`, `chezy_normal_depth`, `manning_roughness`, `chezy_coefficient` and `mean_boundary_shear_stress`.
+- Energy and hydraulic jump: `specific_energy`, `alternate_depth`, `minimum_specific_energy`, `energy_discharge`, `max_discharge_at_energy`, `specific_force`, `sequent_depth` and `jump_head_loss`.
+- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `profile_class`, `standard_step_depth` and `standard_step_profile`.
+- Weirs: rectangular, V-notch, broad-crested and trapezoidal discharge, and the head of each. You give the weir coefficient.
+- Culverts under outlet control with a full barrel: `culvert_full_flow_loss`, `culvert_outlet_control_headwater`, `culvert_full_flow_discharge` and `culvert_outlet_control_discharge`. There are no inlet-control equations and no coefficient tables.
+- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), allocates no memory, uses no `unsafe` code and has `libm` as its only dependency.
+- Roughness and weir coefficients are inputs. The crate has no table of values.

@@ -5,7 +5,7 @@ function test_docs(document)
         document = fileread('docs/matlab.md');
     end
     script = fileread('matlab/examples/example.m');
-    example = regexp(document, '## Example\s+```matlab\n(.*?)```', 'tokens', 'once');
+    example = regexp(document, '### Get a result\s+[^`]*```matlab\n(.*?)```', 'tokens', 'once');
     assert(~isempty(example), 'Missing documented example');
     compare_lines(example{1}, script, 'Example script');
     marker = '<!-- expected output of matlab/examples/example.m -->';
