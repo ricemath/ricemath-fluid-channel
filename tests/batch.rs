@@ -68,6 +68,41 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             assert_eq!(got.is_err(), i == 32);
         }
     }
+    // Given extreme and mixed inputs, when vector chunks run, then scalar bits and errors hold.
+    let edge = [
+        0.0,
+        -0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        f64::MAX,
+        f64::NEG_INFINITY,
+        f64::NAN,
+        1.0,
+        -1.0,
+    ];
+    let mut state = 1_u64;
+    let inputs: [Vec<T>; 4] = core::array::from_fn(|_| {
+        (0..4097)
+            .map(|i| {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                T::from_f64(if i < edge.len() {
+                    edge[i]
+                } else {
+                    f64::from_bits(state)
+                })
+            })
+            .collect()
+    });
+    let mut output = vec![Ok(T::ZERO); inputs[0].len()];
+    batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap();
+    for (i, got) in output.iter().enumerate() {
+        same(
+            *got,
+            scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
+        );
+    }
     // Given any wrong length, when called, then all output remains untouched.
     for field in 0..5 {
         for length in [0, 1, 3] {

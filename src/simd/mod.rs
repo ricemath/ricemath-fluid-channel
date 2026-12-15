@@ -1,7 +1,7 @@
 //! Optional batch dispatch. The environment switch is a scalar test hook.
 use crate::{Error, Float};
 
-#[cfg(all(target_arch = "x86_64", feature = "std"))]
+#[cfg(target_arch = "x86_64")]
 mod x86_64;
 
 pub(crate) fn available() -> bool {
@@ -20,7 +20,7 @@ pub(crate) fn run<T: Float>(
     broad: bool,
     scalar: fn(T, T, T, T) -> Result<T, Error>,
 ) {
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    #[cfg(target_arch = "x86_64")]
     if available() {
         // SAFETY: available checked AVX2 support, including operating system support.
         unsafe { x86_64::run(inputs, output, broad, scalar) };

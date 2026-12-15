@@ -67,7 +67,7 @@ pub(super) unsafe fn run<T: Float>(
                 products32(
                     factors.get(..if broad { 4 } else { 5 }).unwrap_or(&[]),
                     &mut results,
-                )
+                );
             };
         } else {
             // SAFETY: the other sealed type is f64, and AVX2 is enabled.
@@ -75,7 +75,7 @@ pub(super) unsafe fn run<T: Float>(
                 products64(
                     factors.get(..if broad { 4 } else { 5 }).unwrap_or(&[]),
                     &mut results,
-                )
+                );
             };
         }
         for (i, lane) in out.iter_mut().enumerate() {
