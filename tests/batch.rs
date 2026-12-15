@@ -163,6 +163,8 @@ fn fixture_bits_errors_and_lengths() {
     if std::is_x86_feature_detected!("avx2") {
         expected = "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = "neon";
     assert_eq!(batch_kernel(), expected);
     check_functions::<f64>();
     check_functions::<f32>();

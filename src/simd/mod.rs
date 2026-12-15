@@ -3,6 +3,8 @@ use crate::{Error, Float};
 
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 
 #[cfg(all(test, feature = "std"))]
 std::thread_local! {
@@ -11,15 +13,16 @@ std::thread_local! {
 
 pub(crate) fn available() -> bool {
     #[cfg(all(test, feature = "std"))]
-    if FORCE_SCALAR.get() {
-        return false;
-    }
+    let forced = FORCE_SCALAR.get();
+    #[cfg(not(all(test, feature = "std")))]
+    let forced = false;
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    {
-        std::is_x86_feature_detected!("avx2")
-    }
-    #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
-    false
+    let present = std::is_x86_feature_detected!("avx2");
+    #[cfg(target_arch = "aarch64")]
+    let present = true;
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let present = false;
+    present && !forced
 }
 
 pub(crate) fn run<T: Float>(
@@ -32,6 +35,12 @@ pub(crate) fn run<T: Float>(
     if available() {
         // SAFETY: available checked AVX2 support, including operating system support.
         unsafe { x86_64::run(inputs, output, broad, scalar) };
+        return;
+    }
+    #[cfg(target_arch = "aarch64")]
+    if available() {
+        // SAFETY: NEON is part of every ARM64 target.
+        unsafe { aarch64::run(inputs, output, broad, scalar) };
         return;
     }
     for (i, out) in output.iter_mut().enumerate() {
