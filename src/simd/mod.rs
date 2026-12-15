@@ -52,12 +52,12 @@ pub(crate) fn run<T: Float>(
 }
 
 #[cfg(test)]
-#[cfg(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
 #[path = "../../tests/batch.rs"]
 mod reference_tests;
 
 #[cfg(test)]
-#[cfg(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
 #[test]
 fn forced_scalar() {
     FORCE_SCALAR.set(true);
@@ -65,4 +65,52 @@ fn forced_scalar() {
     reference_tests::check_functions::<f64>();
     reference_tests::check_functions::<f32>();
     FORCE_SCALAR.set(false);
+}
+
+#[cfg(all(test, feature = "std", target_arch = "aarch64"))]
+#[test]
+fn forced_scalar() {
+    fn check<T: Float>() {
+        let mut heads = [T::ONE; 65];
+        for (head, value) in heads.iter_mut().zip([
+            T::ZERO,
+            -T::ZERO,
+            T::MIN_POSITIVE * T::EPSILON,
+            T::MAX,
+            T::from_f64(f64::NAN),
+            -T::ONE,
+        ]) {
+            *head = value;
+        }
+        let ones = [T::ONE; 65];
+        let mut output = [Ok(T::ZERO); 65];
+        for broad in [false, true] {
+            let scalar = if broad {
+                crate::broad_crested_weir_discharge
+            } else {
+                crate::rectangular_weir_discharge
+            };
+            if broad {
+                crate::broad_crested_weir_discharge_batch(&ones, &heads, &ones, &ones, &mut output)
+            } else {
+                crate::rectangular_weir_discharge_batch(&ones, &heads, &ones, &ones, &mut output)
+            }
+            .unwrap();
+            for (got, head) in output.iter().zip(heads) {
+                match (*got, scalar(T::ONE, head, T::ONE, T::ONE)) {
+                    (Ok(got), Ok(want)) => {
+                        assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits());
+                    }
+                    (got, want) => assert_eq!(got, want),
+                }
+            }
+        }
+    }
+    // Given ARM64, when scalar dispatch is forced, then bits and errors still match.
+    FORCE_SCALAR.set(true);
+    assert_eq!(crate::batch_kernel(), "scalar");
+    check::<f64>();
+    check::<f32>();
+    FORCE_SCALAR.set(false);
+    assert_eq!(crate::batch_kernel(), "neon");
 }
