@@ -13,11 +13,16 @@ package body Uniform_Weir_Tests is
    end Checks;
    package body Checks is
       use U.Shapes;
-      Names : constant array (1 .. 7) of Text :=
+      Names : constant array (1 .. 13) of Text :=
         [To_Text ("manning_discharge"), To_Text ("chezy_discharge"),
          To_Text ("critical_slope"), To_Text ("rectangular_weir_discharge"),
          To_Text ("v_notch_weir_discharge"), To_Text ("broad_crested_weir_discharge"),
-         To_Text ("rectangular_weir_head")];
+         To_Text ("rectangular_weir_head"), To_Text ("manning_roughness"),
+         To_Text ("chezy_coefficient"), To_Text ("mean_boundary_shear_stress"),
+         To_Text ("trapezoidal_weir_discharge"), To_Text ("trapezoidal_weir_head"),
+         To_Text ("v_notch_weir_head")];
+      Counts : constant array (Names'Range) of Natural :=
+        [131, 127, 55, 25, 32, 25, 23, 37, 33, 37, 11, 11, 11];
       Which : Positive := 1;
       function Evaluate (Variant : String; A : F.Arguments) return F.Result is
          Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
@@ -38,7 +43,13 @@ package body Uniform_Weir_Tests is
               when 4 => W.Rectangular_Weir_Discharge (A (1), A (2), A (3), A (4)),
               when 5 => W.V_Notch_Weir_Discharge (A (1), A (2), A (3), A (4)),
               when 6 => W.Broad_Crested_Weir_Discharge (A (1), A (2), A (3), A (4)),
-              when others => W.Rectangular_Weir_Head (A (1), A (2), A (3), A (4)));
+              when 7 => W.Rectangular_Weir_Head (A (1), A (2), A (3), A (4)),
+              when 8 => U.Manning_Roughness (S, A (1), A (2), A (3), A (4)),
+              when 9 => U.Chezy_Coefficient (S, A (1), A (2), A (3)),
+              when 10 => U.Mean_Boundary_Shear_Stress (S, A (1), A (2), A (3), A (4)),
+              when 11 => W.Trapezoidal_Weir_Discharge (A (1), A (2), A (3), A (4), A (5)),
+              when 12 => W.Trapezoidal_Weir_Head (A (1), A (2), A (3), A (4), A (5)),
+              when others => W.V_Notch_Weir_Head (A (1), A (2), A (3), A (4)));
       begin
          return (if R.Success then (True, R.Value) else (False, R.Fault));
       end Evaluate;
@@ -66,9 +77,13 @@ package body Uniform_Weir_Tests is
          for I in Names'Range loop
             Which := I;
             declare
-               Data : constant F.Table := F.Read ("tests/fixtures/values" & Suffix & ".tsv");
+               Path : constant String :=
+                 (if I <= 7 then "tests/fixtures/values"
+                  elsif I <= 10 then "tests/data/uniform_inverse"
+                  else "tests/data/weir_heads");
+               Data : constant F.Table := F.Read (Path & Suffix & ".tsv");
             begin
-               Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) > 0, "rows");
+               Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) = Counts (I), "rows: " & Image (Names (I)));
             end;
          end loop;
          --  Given Rust doc examples, when evaluated, then the Rust values hold.
