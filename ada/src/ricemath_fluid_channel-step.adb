@@ -20,7 +20,7 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
          Friction := N * Discharge / (K * Shape.Value.Area * (Root * Root));
          return (True, (Y + Velocity * Velocity / (G + G)) - Dx * (Friction * Friction) * 0.5);
       end F;
-      At_Critical : Solver.Result;
+      At_Critical, Root : Solver.Result;
    begin
       if R.Success then R := Check_Inputs (Discharge, N, Slope, K, G); end if;
       if not R.Success then return R; end if;
@@ -46,7 +46,11 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
       if At_Critical.Value > Rhs then
          return (False, No_Value_Error ("there is no root on the given critical-flow branch"));
       end if;
-      return Conjugate (Item, (if Subcritical then 0.0 else Yc.Value * 2.0),
-        Yc.Value, Rhs, F'Access, "the root would exceed the circular section diameter");
+      if not Subcritical then
+         Root := Solver.Solve_Monotone (F'Access, Yc.Value * 0.5, Yc.Value, Solver.Down, Rhs);
+         return (if Root.Success then Value_Of (Root.Value) else (False, Root.Fault));
+      end if;
+      return Conjugate (Item, 0.0, Yc.Value, Rhs, F'Access,
+                        "the root would exceed the circular section diameter");
    end Standard_Step_Depth;
 end Ricemath_Fluid_Channel.Step;

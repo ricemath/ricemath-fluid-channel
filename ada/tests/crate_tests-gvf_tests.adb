@@ -108,9 +108,28 @@ package body Gvf_Tests is
             end loop;
          end loop;
       end Properties;
+      --  Given conflicting invalid inputs, when called, then Rust checks and texts win.
+      procedure Errors is
+         Shape : constant V.Shapes.Section := (Rectangular, 3.0);
+         procedure Bad (R : V.Result; Want : String) is
+         begin
+            Assert (not R.Success and then Message (R.Fault) = Want, "Rust error text");
+         end Bad;
+      begin
+         Bad (V.Friction_Slope ((Rectangular, 0.0), 0.0, -1.0, 0.0, 0.0),
+              "invalid input width: must be greater than 0");
+         Bad (V.Gvf_Slope (Shape, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0),
+              "invalid input discharge: must be at least 0");
+         Bad (V.Direct_Step_Length (Shape, 1.0, 0.01, 0.001, 1.0, 9.81, 1.0, 2.0, 0),
+              "invalid input steps: must be at least 1");
+         Bad (S.Standard_Step_Depth (Shape, 1.0, 0.01, 0.001, 1.0, 9.81, 1.0, 0.0),
+              "invalid input dx: must not be zero");
+         Bad (V.Gvf_Slope ((Rectangular, 1.0), 1.0, 1.0, 0.01, 0.001, 1.0, 1.0),
+              "no value: the profile slope is singular at critical flow");
+      end Errors;
       procedure Run is
       begin
-         Replay; Properties;
+         Replay; Properties; Errors;
       end Run;
    end Checks;
    package F32 is new Checks (Float, "_f32");
