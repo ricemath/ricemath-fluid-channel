@@ -13,3 +13,4 @@ The gate rerun uses a writable XDG cache. Prerequisite checks, all host tests, a
 The writable cache resolved Go lint. Go staticcheck, golangci-lint, tests, and race checks passed. The gate is now running Go cross builds and the remaining bindings.
 Go cross builds and WebAssembly equal-bit fixture replay passed. The gate next stopped because npm pack tried its read-only default cache. Rerun with writable npm and pip cache environment variables as well as XDG_CACHE_HOME.
 The full gate rerun uses writable XDG, npm, and pip caches. No source changes were needed for these sandbox restrictions; monitoring the remaining binding checks.
+The npm cache override worked: WebAssembly package examples and 5,410 equal-bit replay rows pass. Python formatting passed; its native extension is compiling for the remaining gate tests.
