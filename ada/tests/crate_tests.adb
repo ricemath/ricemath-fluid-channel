@@ -176,6 +176,88 @@ package body Crate_Tests is
       Assert (R.Failures = 1 and R.Rows = 0, "missing function rejected");
    end Test_Replay;
 
+   --  Given exact O values, when X or P is wrong, then its route alone fails.
+   procedure Test_Replay_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Source : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
+      Data : Fixtures.Table;
+      Cursor : Positive := 1;
+      function Echo (Variant : String; Args : Fixtures.Arguments) return Fixtures.Result is
+         pragma Unreferenced (Variant, Args);
+         Item : constant Fixtures.Row := Data.Rows (Cursor);
+      begin
+         Cursor := Cursor + 1;
+         return (True, Fixtures.Number (Fixtures.Field (Data, Item, "o")));
+      end Echo;
+      procedure Set (Index : Positive; Name, Text : String) is
+         Item : Fixtures.Row := Data.Rows (Index);
+      begin
+         Item.Fields.Replace_Element (Fixtures.Col (Data, Name), Text);
+         Data.Rows.Replace_Element (Index, Item);
+      end Set;
+      R : Fixtures.Report;
+   begin
+      Data.Columns := Source.Columns;
+      Data.Rows.Append (Source.Rows (1));
+      Data.Rows.Append (Source.Rows (2));
+      Set (1, "scale", "0");
+      Set (2, "scale", "0");
+      Set (1, "x", "-");
+      Set (2, "x", "-");
+      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
+      Assert (R.Failures = 0, "zero bound accepts exact oracle");
+      Set (1, "o", "0");
+      Set (1, "x", "0");
+      Set (1, "scale", "0");
+      --  A negative k produces a negative bound; no finite error is within it.
+      Set (1, "scale", "1");
+      Set (1, "k", "-1");
+      Cursor := 1;
+      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
+      Assert (R.Failures >= 2, "O and X reject negative bounds");
+      Assert (Ada.Strings.Fixed.Index (R.Messages (1), "route O") > 0
+              and Ada.Strings.Fixed.Index (R.Messages (2), "route X") > 0,
+              "route diagnostics");
+      Set (1, "k", "0");
+      Set (1, "x", "-");
+      Set (1, "mono", "down");
+      Set (2, "mono", "down");
+      Cursor := 1;
+      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
+      Assert (R.Failures = 1 and R.Mono_Steps = 1, "P alone rejects wrong direction");
+      Assert (Ada.Strings.Fixed.Index (R.Messages (1), "route P") > 0, "P diagnostic");
+   end Test_Replay_Bounds;
+
+   --  Given f32 rows, when arithmetic replays, then its row bounds apply.
+   procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Small is new Fixture_Support (Float);
+      Source : constant Small.Table := Small.Read ("tests/fixtures/values_f32.tsv");
+      Data : Small.Table;
+      Wrong : Boolean := False;
+      function Area (Variant : String; Args : Small.Arguments) return Small.Result is
+         Width : constant Float := Float (Small.Number (Variant (6 .. Variant'Last)));
+      begin
+         return (True, Width * Args (1) + (if Wrong then 1.0 else 0.0));
+      end Area;
+      R : Small.Report;
+   begin
+      Data.Columns := Source.Columns;
+      for Item of Source.Rows loop
+         if Small.Field (Source, Item, "function") = "flow_area"
+           and Small.Field (Source, Item, "variant") = "rect/3"
+           and Small.Field (Source, Item, "error") = "-"
+         then
+            Data.Rows.Append (Item);
+         end if;
+      end loop;
+      R := Small.Replay (Data, "flow_area", Area'Access);
+      Assert (R.Failures = 0 and R.Rows > 0, "Float arithmetic within row bounds");
+      Wrong := True;
+      R := Small.Replay (Data, "flow_area", Area'Access);
+      Assert (R.Failures > 0, "Float replay rejects wrong result");
+   end Test_Replay_32;
+
    --  The text of the first line "version = "x"" of Cargo.toml.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
@@ -252,6 +334,8 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Test_Replay_Bounds'Access, "replay bound guards");
+      Register_Routine (T, Test_Replay_32'Access, "Float replay arithmetic");
       Register_Routine (T, Test_Numbers'Access, "fixture numeric fields");
       Register_Routine (T, Test_Replay'Access, "replay accepts and rejects results");
       Register_Routine (T, Test_Fixtures'Access, "fixture row counts equal Go");

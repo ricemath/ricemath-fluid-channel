@@ -32,12 +32,17 @@ package body Ricemath_Fluid_Channel.Floats is
 
    function Cbrt (X : Real) return Real is
       Third_64 : constant Long_Float := 1.0 / 3.0;
+      Y : Real;
    begin
       if X = 0.0 or else not Is_Finite (X) then
          return X;
       end if;
-      return (if X < 0.0 then -Powf (-X, Real (Third_64))
-              else Powf (X, Real (Third_64)));
+      Y := Powf (abs X, Real (Third_64));
+      --  Refine the exponent approximation without squaring a large root.
+      for I in 1 .. 2 loop
+         Y := (2.0 / 3.0) * Y + ((abs X / Y) / Y) / 3.0;
+      end loop;
+      return (if X < 0.0 then -Y else Y);
    end Cbrt;
 
    function Hypot (X, Y : Real) return Real is
