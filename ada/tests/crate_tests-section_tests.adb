@@ -34,22 +34,17 @@ package body Section_Tests is
          function Evaluate (Variant : String; Args : F.Arguments) return F.Result is
             Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
             Second : constant Natural := Ada.Strings.Fixed.Index (Variant, "/", Slash + 1);
-            Item : C.Shapes.Section;
-            R : C.Result;
+            Dimension : constant Real := Real (F.Number
+              (Variant (Slash + 1 .. (if Second = 0 then Variant'Last else Second - 1))));
+            Kind : constant String := Variant (Variant'First .. Slash - 1);
+            Item : constant C.Shapes.Section :=
+              (if Kind = "rect" then (Rectangular, Dimension)
+               elsif Kind = "tri" then (Triangular, Dimension)
+               elsif Kind = "circ" then (Circular, Dimension)
+               else (Trapezoidal, Dimension,
+                     Real (F.Number (Variant (Second + 1 .. Variant'Last)))));
+            R : constant C.Result := Call (Current, Item, Args (1));
          begin
-            declare
-               Dimension : constant Real := Real (F.Number
-                 (Variant (Slash + 1 .. (if Second = 0 then Variant'Last else Second - 1))));
-               Kind : constant String := Variant (Variant'First .. Slash - 1);
-            begin
-               if Kind = "rect" then Item := (Rectangular, Dimension);
-               elsif Kind = "tri" then Item := (Triangular, Dimension);
-               elsif Kind = "circ" then Item := (Circular, Dimension);
-               else Item := (Trapezoidal, Dimension,
-                             Real (F.Number (Variant (Second + 1 .. Variant'Last))));
-               end if;
-            end;
-            R := Call (Current, Item, Args (1));
             if not R.Success then Errors := Errors + 1; end if;
             return (if R.Success then (True, R.Value) else (False, R.Fault));
          end Evaluate;
@@ -105,12 +100,6 @@ package body Section_Tests is
    use L.Shapes;
    procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C32.Replay;
    procedure Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C64.Replay;
-   procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      C32.Errors;
-      C64.Errors;
-   end Errors;
    procedure Near (Got, Want, K : Long_Float) is
    begin
       Assert (abs (Got - Want) <= K * L.Math.Epsilon * abs Want, "geometry identity");
@@ -198,6 +187,8 @@ package body Section_Tests is
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      C32.Errors;
+      C64.Errors;
       Parts;
       Complements;
       Scaling;

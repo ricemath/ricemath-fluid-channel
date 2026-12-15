@@ -51,23 +51,17 @@ is
          else Math.Pi - 2.0 * Math.Asin (Math.Sqrt ((D - Y) / D)));
       Top : constant Real := 2.0 * Math.Sqrt (Y * (D - Y));
       R : constant Real := D * 0.5;
-      G, F : Real;
+      P2 : constant Real := Phi * Phi;
+      G, F, S, C : Real;
    begin
       if Phi < 1.0 then
-         declare
-            P2 : constant Real := Phi * Phi;
-         begin
-            G := Phi * P2 * Series (Coefficients (G_Series), P2);
-            F := Phi * P2 * P2 * Series (Coefficients (F_Series), P2);
-         end;
+         G := Phi * P2 * Series (Coefficients (G_Series), P2);
+         F := Phi * P2 * P2 * Series (Coefficients (F_Series), P2);
       else
-         declare
-            S : constant Real := Top / D;
-            C : constant Real := (D - (Y + Y)) / D;
-         begin
-            G := Phi - S * C;
-            F := 2.0 / Real (3.0) * (S * S * S) - C * G;
-         end;
+         S := Top / D;
+         C := (D - (Y + Y)) / D;
+         G := Phi - S * C;
+         F := 2.0 / Real (3.0) * (S * S * S) - C * G;
       end if;
       return ((R * R) * G, D * Phi, Top, (R * R * R) * F);
    end Circle;
