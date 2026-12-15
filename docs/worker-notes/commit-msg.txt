@@ -1,3 +1,0 @@
-FCHAN-EXCEL-4: functions.json generator, manifest, shared runtime page, add-in build
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
