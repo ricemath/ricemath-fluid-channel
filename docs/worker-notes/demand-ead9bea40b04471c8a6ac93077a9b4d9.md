@@ -19,3 +19,4 @@ The installed Python wheel passed all 16 checks. Perl lint, formatting, and 6,02
 MATLAB/Octave runtime checks passed; its fixture replay reported zero differences. The gate reached the Windows XLL and Excel checks. Source and tests remain unchanged since the validated SIMD implementation.
 XLL cross compilation and C lint passed. Wine could not create its server directory under the read-only default XDG runtime path. Rerun the full gate with XDG_RUNTIME_DIR pointing to a private writable target/gate-runtime directory.
 The final full gate rerun uses writable cache and runtime directories. Monitoring the cached checks and Wine runtime test; no code changes were required for the environment restrictions.
+The rerun passed SIMD and host no_std checks again. Continuing through cached bindings with the writable Wine runtime directory; no implementation or test changes remain.
