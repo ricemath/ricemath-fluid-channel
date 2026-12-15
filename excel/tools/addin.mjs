@@ -3,7 +3,14 @@
 //        node addin.mjs check-manifest [manifest.xml]
 //        node addin.mjs build <out-dir>
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -95,7 +102,9 @@ function functionsJson(args) {
     .reverse()
     .map((l) => /"id": "(\w+)"/.exec(l)?.[1])
     .find(Boolean);
-  fail(`${out} differs at line ${String(line + 1)} (function ${owner ?? "?"}): expected ${JSON.stringify(now[line])}, found ${JSON.stringify(old[line])}; run functions-json`);
+  fail(
+    `${out} differs at line ${String(line + 1)} (function ${owner ?? "?"}): expected ${JSON.stringify(now[line])}, found ${JSON.stringify(old[line])}; run functions-json`,
+  );
 }
 
 /** Returns the relative build paths named by the manifest URLs. */
@@ -109,8 +118,10 @@ function checkManifest(path) {
   }
   if (stack.length > 0) fail(`manifest is not well formed: <${stack.pop()}> is not closed`);
   const id = /<Id>([^<]*)<\/Id>/.exec(xml)?.[1] ?? "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) fail("manifest Id is not a GUID");
-  if (!/<bt:String id="Functions\.Namespace" DefaultValue="FLUIDCHANNEL"\s*\/>/.test(xml)) fail("manifest namespace is not FLUIDCHANNEL");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+    fail("manifest Id is not a GUID");
+  if (!/<bt:String id="Functions\.Namespace" DefaultValue="FLUIDCHANNEL"\s*\/>/.test(xml))
+    fail("manifest namespace is not FLUIDCHANNEL");
   const pkg = JSON.parse(readFileSync(join(excel, "package.json"), "utf8"));
   const version = /<Version>([^<]*)<\/Version>/.exec(xml)?.[1];
   if (version !== `${pkg.version}.0`) fail(`manifest Version ${version} is not ${pkg.version}.0`);
@@ -126,7 +137,11 @@ function checkManifest(path) {
 function build(out) {
   if (!out) fail("build needs an output directory");
   const dist = resolve(out);
-  const tsc = spawnSync("tsc", ["-p", join(excel, "tsconfig.json"), "--noEmit", "false", "--outDir", dist, "--rootDir", root], { stdio: "inherit" });
+  const tsc = spawnSync(
+    "tsc",
+    ["-p", join(excel, "tsconfig.json"), "--noEmit", "false", "--outDir", dist, "--rootDir", root],
+    { stdio: "inherit" },
+  );
   if (tsc.status !== 0) fail("tsc failed");
   const put = (from, to) => {
     mkdirSync(dirname(join(dist, to)), { recursive: true });
@@ -136,7 +151,10 @@ function build(out) {
   put(join(excel, "src/functions.html"), "excel/src/functions.html");
   put(join(excel, "generated/functions.json"), "excel/generated/functions.json");
   put(join(excel, "manifest.xml"), "excel/manifest.xml");
-  const wasm = [join(root, "target/wasm/fluid-channel.wasm"), join(root, "target/wasm32-unknown-unknown/release", WASM_NAME)].find(existsSync);
+  const wasm = [
+    join(root, "target/wasm/fluid-channel.wasm"),
+    join(root, "target/wasm32-unknown-unknown/release", WASM_NAME),
+  ].find(existsSync);
   if (wasm) put(wasm, `excel/src/${WASM_NAME}`);
   else console.log(`SKIPPED: ${WASM_NAME} is not built, so it is not copied`);
   for (const file of checkManifest(join(excel, "manifest.xml"))) {
