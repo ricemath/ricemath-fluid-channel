@@ -18,3 +18,4 @@ Python native clippy and 109 native tests passed. The ctypes package passed 239 
 The installed Python wheel passed all 16 checks. Perl lint, formatting, and 6,023 tests passed. MATLAB generated-file and style/lint checks also passed; its runtime checks and Excel checks remain.
 MATLAB/Octave runtime checks passed; its fixture replay reported zero differences. The gate reached the Windows XLL and Excel checks. Source and tests remain unchanged since the validated SIMD implementation.
 XLL cross compilation and C lint passed. Wine could not create its server directory under the read-only default XDG runtime path. Rerun the full gate with XDG_RUNTIME_DIR pointing to a private writable target/gate-runtime directory.
+The final full gate rerun uses writable cache and runtime directories. Monitoring the cached checks and Wine runtime test; no code changes were required for the environment restrictions.
