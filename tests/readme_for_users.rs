@@ -130,3 +130,27 @@ fn links_are_absolute_and_no_repository_work_text() {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }
+
+#[test]
+fn tables_fit_the_narrow_column() {
+    // Given the README, when its table separator lines are read, then none has four or more columns.
+    for line in README.lines().filter(|line| line.starts_with("|---")) {
+        assert!(line.matches('|').count() < 5, "wide table: {line}");
+    }
+    // Given each function section, when its inputs are read, then they are list items.
+    for part in README.split("\n**Inputs:**\n").skip(1) {
+        let inputs = part.split("\n**Result:**").next().unwrap_or_default();
+        assert!(inputs.trim_start().starts_with("- "), "{inputs:.60}");
+    }
+}
+
+#[test]
+fn rust_code_lines_are_at_most_72_characters() {
+    // Given each Rust block of the README, when its lines are measured, then none is longer than 72.
+    for block in README.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        for line in body.lines() {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}
