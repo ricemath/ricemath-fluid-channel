@@ -12,7 +12,7 @@ package body Gvf_Tests is
    end Checks;
    package body Checks is
       use V.Shapes;
-      procedure Run is
+      procedure Replay is
          Which : Positive := 1;
          Names : constant array (1 .. 4) of Text := [To_Text ("friction_slope"),
            To_Text ("gvf_slope"), To_Text ("direct_step_length"), To_Text ("standard_step_depth")];
@@ -42,6 +42,14 @@ package body Gvf_Tests is
          begin
             return (if R.Success then (True, R.Value) else (False, R.Fault));
          end Evaluate;
+      begin
+         --  Given every core fixture, when both types replay, then O/X/P and errors agree.
+         for I in Names'Range loop
+            Which := I;
+            Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) = Counts (I), "row count");
+         end loop;
+      end Replay;
+      procedure Properties is
          Shapes : constant array (1 .. 4) of V.Shapes.Section :=
            [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5), (Triangular, 0.75), (Circular, 3.0)];
          procedure Near (A, B, Tolerance : Real) is
@@ -53,11 +61,6 @@ package body Gvf_Tests is
          Forward, Reverse_Length, Previous, Sf, Coarse, Fine, Y, Half, E0, E1, F1 : Real;
          R : V.Result;
       begin
-         --  Given every core fixture, when both types replay, then O/X/P and errors agree.
-         for I in Names'Range loop
-            Which := I;
-            Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) = Counts (I), "row count");
-         end loop;
          --  Given all shapes, when depths reverse, then the signed length reverses.
          for Shape of Shapes loop
             Forward := V.Direct_Step_Length (Shape, 1.0, N, 0.001, 1.0, G, 1.0, 2.0, 32).Value;
@@ -104,6 +107,10 @@ package body Gvf_Tests is
                end;
             end loop;
          end loop;
+      end Properties;
+      procedure Run is
+      begin
+         Replay; Properties;
       end Run;
    end Checks;
    package F32 is new Checks (Float, "_f32");

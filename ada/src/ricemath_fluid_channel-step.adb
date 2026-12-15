@@ -16,7 +16,7 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
       begin
          if not Shape.Success then return (False, Shape.Fault); end if;
          Velocity := Discharge / Shape.Value.Area;
-         Root := Math.Cbrt (Shape.Value.Area / Shape.Value.Perimeter);
+         Root := Gvf.Math.Cbrt (Shape.Value.Area / Shape.Value.Perimeter);
          Friction := N * Discharge / (K * Shape.Value.Area * (Root * Root));
          return (True, (Y + Velocity * Velocity / (G + G)) - Dx * (Friction * Friction) * 0.5);
       end F;
@@ -37,7 +37,7 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
            "must be positive for subcritical flow and negative for supercritical flow"));
       end if;
       V := Discharge / Geo.Value.Area;
-      C := Math.Cbrt (Geo.Value.Area / Geo.Value.Perimeter);
+      C := Gvf.Math.Cbrt (Geo.Value.Area / Geo.Value.Perimeter);
       U := N * Discharge / (K * Geo.Value.Area * (C * C));
       E := Depth + V * V / (G + G); Sf := U * U;
       Rhs := E + Dx * Sf * 0.5 - Slope * Dx;
