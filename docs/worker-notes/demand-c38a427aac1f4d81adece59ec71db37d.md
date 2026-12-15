@@ -22,3 +22,5 @@ No code changes are pending. The full gate rerun uses writable caches and remain
 With writable caches, WebAssembly replay and README examples pass. Full gate is building the Python binding; implementation is complete and the Ada suite is green.
 Python binding tests pass (109 PyO3 tests). Added the explicit SPARK_Mode Off reason to the expanded AUnit test unit as required for float arithmetic; rebuild that annotation while the full gate continues.
 The gate passed 109 PyO3 and 239 ctypes tests (two existing skips) and is checking packaging and remaining bindings. No fixture changes or lint exceptions were needed.
+Packaging checks and all 6023 Perl checks passed. Rebuilt Ada tests with the explicit SPARK annotation and reran them; waiting for MATLAB, XLL, and Excel gate steps.
+Final file-count review found four new Ada files. Folded the reusable generic fixture package into the existing AUnit unit to respect the repository three-new-file cap, including the required notes file; rebuild and rerun the same tests.
