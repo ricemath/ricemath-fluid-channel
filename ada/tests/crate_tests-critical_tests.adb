@@ -7,14 +7,13 @@ package body Critical_Tests is
       Suffix : String;
    package Checks is
       package C is new Ricemath_Fluid_Channel.Critical (Real);
-      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Replay;
       procedure Properties;
    end Checks;
    package body Checks is
       use C.Shapes;
       --  Given every critical fixture, when evaluated, then O, X, P and errors agree.
-      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
+      procedure Replay is
          package F is new Fixture_Support (Real);
          Data : constant F.Table := F.Read ("tests/fixtures/values" & Suffix & ".tsv");
          Critical : Boolean := False;
@@ -92,8 +91,7 @@ package body Critical_Tests is
       begin
          Near (S.Solve_Monotone (Rising'Access, 0.0, 10.0, S.No_Growth, 6.0), 2.0);
          Near (S.Solve_Monotone (Falling'Access, 0.25, 4.0, S.No_Growth, 3.0), 1.0 / 3.0);
-         R := S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 0.0);
-         Assert (R.Success and then R.Value = 0.0, "lower endpoint");
+         Near (S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 0.0), 0.0);
          Near (S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 1.0), 1.0);
          Calls := 0;
          R := S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 2.0);
@@ -114,16 +112,16 @@ package body Critical_Tests is
            [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5),
             (Triangular, 0.75), (Circular, 1.2)];
          Flows : constant array (1 .. 5) of Real := [1.0e-3, 0.4, 0.5, 2.0, 3.0];
-         G64 : constant Long_Float := 9.80665;
-         G : constant Real := Real (G64);
+         G : constant Real := Real (Long_Float'(9.80665));
          Item : constant C.Shapes.Section := (Circular, Real (Long_Float'(0.6)));
-         Low : constant Real := C.Critical_Depth (Item, 0.01, 9.81).Value;
-         High : constant Real := C.Critical_Depth (Item, 0.1, 9.81).Value;
-         Moon : constant Real := C.Critical_Depth (Item, 0.01, 1.62).Value;
+
       begin
          Error_Order;
          Solver_Properties;
-         Assert (Low < High and then Low < Moon, "critical depth order");
+         Assert (C.Critical_Depth (Item, 0.01, 9.81).Value <
+                   C.Critical_Depth (Item, 0.1, 9.81).Value and then
+                 C.Critical_Depth (Item, 0.01, 9.81).Value <
+                   C.Critical_Depth (Item, 0.01, 1.62).Value, "critical depth order");
          for Item of Sections loop
             for Q of Flows loop
                declare
@@ -154,11 +152,11 @@ package body Critical_Tests is
    end Checks;
    package C32 is new Checks (Float, "_f32");
    package C64 is new Checks (Long_Float, "");
-   procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C32.Replay;
-   procedure Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C64.Replay;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      C32.Replay;
+      C64.Replay;
       C32.Properties;
       C64.Properties;
    end Properties;
