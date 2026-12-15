@@ -31,3 +31,4 @@ Implementation is stable and ten Ada tests pass. The full gate is running with w
 The final gate rerun has passed Rust, Go, and WebAssembly again and is processing Python. No source changes are pending; waiting to confirm Wine with the writable runtime directory.
 The runtime-adjusted gate passed Python packaging and Perl tests again and reached MATLAB. Waiting for its final XLL and Excel checks; all task code and Ada tests are complete.
 Runtime-adjusted full gate passed MATLAB replay again and is at XLL. Final Ada build, ten AUnit tests, and whitespace checks remain green.
+Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR. All checks through XLL lint passed; inspect tool resolution for a safe runtime workaround without changing the gate or protected files.
