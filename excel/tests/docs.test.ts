@@ -141,7 +141,7 @@ await test("the page has the user-page structure and no banned words", (): void 
   assert.ok(doc.trimEnd().endsWith("\n<!-- user-page -->"));
 });
 
-await test("every function has a section with the 7 fields and a checked example", (): void => {
+await test("every function has a section with the 7 fields and a checked example", async (): Promise<void> => {
   assert.ok(wasmPath, "RICEMATH_FLUID_CHANNEL_WASM must be set");
   const json = JSON.parse(readFileSync(path("../generated/functions.json"), "utf8")) as {
     functions: { id: string; parameters: { name: string }[] }[];
