@@ -8,3 +8,4 @@ Cross-target clippy found the shared unit-test fixture import relies on an x86-o
 The gate passed prerequisite regressions, formatting, host clippy, lint policy, and C/JavaScript/Python/shell lint. Workspace tests are compiling; focused ARM64 unit tests are waiting for the shared cargo build lock.
 Workspace tests passed. Host SIMD automatic/forced dispatch passed. The new ARM64 forced-scalar test passed under QEMU in 0.09 seconds; the gate now checks ARM64 clippy and batch replay.
 ARM64 clippy and both std/no_std QEMU batch tests passed, preserving scalar bits and errors. Forced scalar also passed. Validation report, host no_std tests, and Rust documentation passed; remaining language binding checks continue.
+The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. All SIMD checks passed. Rerun the same gate with XDG_CACHE_HOME directed to target/gate-cache; no repository configuration change is needed.
