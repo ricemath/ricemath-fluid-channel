@@ -24,6 +24,10 @@ publish = false
 [lib]
 name = "ricemath_fluid_channel"
 
+[[bench]]
+name = "batch"
+harness = false
+
 [features]
 default = ["std"]
 std = []
