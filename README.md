@@ -42,6 +42,18 @@ Import what you need from the crate root:
 use ricemath_fluid_channel::{Error, Section, manning_discharge};
 ```
 
+### The feature `simd`
+
+The feature `simd` is off by default. Without it, the crate has no `unsafe` code. Turn it on in your Cargo.toml:
+
+```toml
+ricemath-fluid-channel = { version = "0.1", features = ["simd"] }
+```
+
+- What it gives: SIMD kernels (AVX2 on x86-64, NEON on ARM64) for the batch weir functions. `batch_kernel()` names the kernel in use.
+- Results do not change. A batch result has the same bits as the scalar function for that element.
+- Speed: the gain depends on the processor. On the processor that we measured, the SIMD kernel was slower. See [docs/benchmarks.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/benchmarks.md) and measure on your own system.
+
 ### The same library in other languages
 
 - Python: package `pyrmathfluidchannel` on PyPI (0.1.1, released 2026-12-11).
