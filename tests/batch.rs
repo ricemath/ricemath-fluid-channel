@@ -141,7 +141,7 @@ fn check_extremes<T: Bits>(scalar: Scalar<T>, batch: Batch<T>) {
     }
 }
 
-fn check_functions<T: Bits>() {
+pub(crate) fn check_functions<T: Bits>() {
     check::<T>(
         "rectangular_weir_discharge",
         rectangular_weir_discharge,
@@ -160,9 +160,7 @@ fn fixture_bits_errors_and_lengths() {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let mut expected = expected;
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2")
-        && std::env::var_os("RICEMATH_FLUID_CHANNEL_FORCE_SCALAR").is_none()
-    {
+    if std::is_x86_feature_detected!("avx2") {
         expected = "avx2";
     }
     assert_eq!(batch_kernel(), expected);

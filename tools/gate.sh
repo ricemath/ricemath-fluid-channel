@@ -283,7 +283,7 @@ cargo test --offline --locked $J --workspace
 step "SIMD clippy and batch bit equality, automatic and forced scalar dispatch"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
-RICEMATH_FLUID_CHANNEL_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --features simd --lib simd::
 cargo test --offline --locked $J --no-default-features --features simd --test batch
 
 step "validation report matches committed output"

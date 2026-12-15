@@ -1,14 +1,22 @@
-//! Optional batch dispatch. The environment switch is a scalar test hook.
+//! Optional batch dispatch. A thread-local test hook can force scalar lanes.
 use crate::{Error, Float};
 
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
+#[cfg(all(test, feature = "std"))]
+std::thread_local! {
+    static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
 pub(crate) fn available() -> bool {
+    #[cfg(all(test, feature = "std"))]
+    if FORCE_SCALAR.get() {
+        return false;
+    }
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         std::is_x86_feature_detected!("avx2")
-            && std::env::var_os("RICEMATH_FLUID_CHANNEL_FORCE_SCALAR").is_none()
     }
     #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
     false
@@ -32,4 +40,18 @@ pub(crate) fn run<T: Float>(
         }
     }
     let _ = broad;
+}
+
+#[cfg(all(test, feature = "std", target_arch = "x86_64"))]
+#[path = "../../tests/batch.rs"]
+mod reference_tests;
+
+#[cfg(all(test, feature = "std", target_arch = "x86_64"))]
+#[test]
+fn forced_scalar() {
+    FORCE_SCALAR.set(true);
+    assert_eq!(crate::batch_kernel(), "scalar");
+    reference_tests::check_functions::<f64>();
+    reference_tests::check_functions::<f32>();
+    FORCE_SCALAR.set(false);
 }

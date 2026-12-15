@@ -46,4 +46,4 @@ batch_api:
   range_note: "All slices have the output length; empty slices succeed. First mismatch in width, head, cd, g order returns BatchError { input, expected: output length, actual: input length } before any write. Scalar errors are lane-local."
   storage: "No allocation; at most 64 Result lanes on the stack. Available in Rust only."
   validation: "Routes O, X and P above apply to both batch entry points through tests/batch.rs."
-  acceptance: "tests/batch.rs::fixture_bits_errors_and_lengths checks every fixture lane against scalar bits or errors in both types; counts 0, 1, 63, 64, 65, 200; isolated NaN, infinity and invalid input; each length mismatch leaves output untouched; the active kernel is reported. RICEMATH_FLUID_CHANNEL_FORCE_SCALAR forces scalar dispatch for tests."
+  acceptance: "tests/batch.rs::fixture_bits_errors_and_lengths checks every fixture lane against scalar bits or errors in both types; counts 0, 1, 63, 64, 65, 200; isolated NaN, infinity and invalid input; each length mismatch leaves output untouched; the active kernel is reported. The test-only thread-local hook in simd::forced_scalar runs these cases with scalar dispatch."
