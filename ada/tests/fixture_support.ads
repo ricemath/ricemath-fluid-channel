@@ -18,9 +18,12 @@ package Fixture_Support with SPARK_Mode => Off is
       Rows    : Row_Lists.Vector;
    end record;
    Fixture_Error : exception;
+   --  Paths are relative to the process directory. Comments start with '#'.
+   --  Empty fields stay empty; '-' is the absent-number marker in replay.
    function Read (Path : String) return Table;
    function Col (Data : Table; Name : String) return Positive;
    function Field (Data : Table; Item : Row; Name : String) return String;
+   --  Parse decimal fields and nan, inf, -inf. Invalid text raises Fixture_Error.
    function Number (Text : String) return Long_Float;
    type Arguments is array (Positive range <>) of Real;
    type Result (Success : Boolean := True) is record
@@ -34,6 +37,10 @@ package Fixture_Support with SPARK_Mode => Off is
       Worst : Long_Float := 0.0;
       Messages : Texts.Vector;
    end record;
+   --  O: error <= k * epsilon * scale; X adds abs (x - o).
+   --  P: steps against mono <= 2 * max (current bound, previous bound).
+   --  Error rows match the error kind and input name. No matching rows fails.
+   --  Failure messages name the source line and route.
    function Replay (Data : Table; Name : String; Evaluate : not null access function
      (Variant : String; Args : Arguments) return Result) return Report;
    package Floats is new Ricemath_Fluid_Channel.Floats (Real);

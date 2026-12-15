@@ -11,3 +11,4 @@ Refactored replay routines to keep each below 80 lines and report failing source
 The strict Ada rebuild is still compiling the expanded generic tests. The unchanged full gate has passed standard and no_std Rust replay checks so far; waiting for its remaining binding checks.
 All ten expanded AUnit tests pass in less than one second. Make the existing AUnit runner return failure status for failed assertions, then rebuild and rerun; no fixture or task-plan changes.
 Full gate stopped at staticcheck because its default cache is read-only. Rerun the same gate with XDG_CACHE_HOME in target/cache; no gate or lint configuration changes.
+The status-aware runner builds and all ten tests pass in 0.4 seconds. Added extreme cube-root and tiny-hypot checks; the cache-adjusted gate is progressing without repository configuration changes.

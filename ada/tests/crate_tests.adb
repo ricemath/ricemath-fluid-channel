@@ -76,6 +76,9 @@ package body Crate_Tests is
          Near (F.Sqrt (9.0), 3.0);
          Near (F.Cbrt (8.0), 2.0);
          Near (F.Cbrt (-27.0), -3.0);
+         Near (F.Cbrt (Real'Last / 8.0) ** 3, Real'Last / 8.0);
+         Near (F.Cbrt (F.Min_Positive) ** 3, F.Min_Positive);
+         Near (F.Hypot (F.Min_Positive, F.Min_Positive) / F.Min_Positive, F.Sqrt (2.0));
          Near (F.Powf (2.0, 3.0), 8.0);
          Near (F.Asin (0.0), 0.0);
          Near (F.Tan (0.0), 0.0);
