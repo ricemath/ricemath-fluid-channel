@@ -20,7 +20,7 @@ package body Culvert_Tests is
       Main : constant F.Table := F.Read ("tests/fixtures/values" & Suffix & ".tsv");
       Inverse : constant F.Table := F.Read ("tests/data/culvert_inverse" & Suffix & ".tsv");
       --  circ/<diameter> or box/<span>/<rise>, parsed as Long_Float then converted.
-      function Item_Of (Variant : String; A : F.Arguments) return Culvert is
+      function Item_Of (Variant : String; A : F.Arguments) return C.Shapes.Culvert is
          Slash : Natural := 0;
          Second : Natural := 0;
       begin
@@ -62,7 +62,9 @@ package body Culvert_Tests is
    Circle : constant Barrel := (Circular_Barrel, 1.2);
    Box    : constant Barrel := (Box_Barrel, 2.0, 1.5);
 
-   function Loss_At (B : Barrel; Length, Q : Long_Float) return Long_Float is
+   Barrels : constant array (1 .. 2) of Barrel := [Circle, Box];
+
+   function Loss_At(B : Barrel; Length, Q : Long_Float) return Long_Float is
      (L.Culvert_Full_Flow_Loss ((B, Length, 0.013, 0.5), Q, 1.0, 9.80665).Value);
 
    --  Given two barrels, when discharge or length grows, then the loss rises (route P).
@@ -71,7 +73,7 @@ package body Culvert_Tests is
       Discharges : constant array (1 .. 3) of Long_Float := [0.5, 1.0, 5.0];
       Lengths    : constant array (1 .. 3) of Long_Float := [0.0, 30.0, 100.0];
    begin
-      for B of [Circle, Box] loop
+      for B of Barrels loop
          for Len of Lengths loop
             Assert (Loss_At (B, Len, Discharges (1)) < Loss_At (B, Len, Discharges (2))
                     and Loss_At (B, Len, Discharges (2)) < Loss_At (B, Len, Discharges (3)),
@@ -106,9 +108,9 @@ package body Culvert_Tests is
    procedure Test_Slope (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      for B of [Circle, Box] loop
+      for B of Barrels loop
          declare
-            Item : constant Culvert := (B, 30.0, 0.013, 0.5);
+            Item : constant L.Shapes.Culvert := (B, 30.0, 0.013, 0.5);
             Flat : constant L.Result := L.Culvert_Outlet_Control_Headwater (Item, 1.0, 1.0, 9.80665, 1.0, 0.0);
             Down : constant L.Result := L.Culvert_Outlet_Control_Headwater (Item, 1.0, 1.0, 9.80665, 1.0, 0.01);
          begin
