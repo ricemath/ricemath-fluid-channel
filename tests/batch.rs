@@ -41,7 +41,7 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     });
     let table = common::Table::read::<T>();
     let rows: Vec<_> = table.rows.iter().filter(|r| r[0] == name).collect();
-    for count in [0, 1, 63, 64, 65, 200] {
+    for count in [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200] {
         let inputs: [Vec<T>; 4] = core::array::from_fn(|column| {
             (0..count)
                 .map(|i| common::args::<T>(&table, rows[i % rows.len()])[column])
@@ -105,7 +105,16 @@ fn check_functions<T: Bits>() {
 
 #[test]
 fn fixture_bits_errors_and_lengths() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RICEMATH_FLUID_CHANNEL_FORCE_SCALAR").is_none()
+    {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
     check_functions::<f64>();
     check_functions::<f32>();
 }
