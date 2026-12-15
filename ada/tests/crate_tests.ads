@@ -36,17 +36,12 @@ package Crate_Tests with SPARK_Mode => Off is
             when False => Fault : Ricemath_Fluid_Channel.Error;
          end case;
       end record;
-      type Report is record
-         Rows, Error_Rows, X_Rows, Mono_Steps, Failures : Natural := 0;
-         Worst : Long_Float := 0.0;
-         Messages : Texts.Vector;
-      end record;
       --  O: error <= k * epsilon * scale; X adds abs (x - o).
       --  P: steps against mono <= 2 * max (current bound, previous bound).
       --  Error rows match the error kind and input name. No matching rows fails.
-      --  Failure messages name the source line and route.
+      --  Failures raise Fixture_Error with the line and route. Return the row count.
       function Replay (Data : Table; Name : String; Evaluate : not null access function
-        (Variant : String; Args : Arguments) return Result) return Report;
+        (Variant : String; Args : Arguments) return Result) return Natural;
       package Floats is new Ricemath_Fluid_Channel.Floats (Real);
    end Fixture_Support;
 
