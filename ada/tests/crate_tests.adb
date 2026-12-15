@@ -330,6 +330,11 @@ package body Crate_Tests is
    end Section_Tests;
    package body Section_Tests is separate;
 
+   package Critical_Tests is
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Critical_Tests;
+   package body Critical_Tests is separate;
+
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -338,6 +343,7 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Critical_Tests.Properties'Access, "critical fixtures f32/f64, balance and error order");
       Register_Routine (T, Section_Tests.Replay_32'Access, "section fixture replay f32");
       Register_Routine (T, Section_Tests.Replay_64'Access, "section fixture replay f64");
       Register_Routine (T, Section_Tests.Properties'Access, "section properties, validation and overflow");
