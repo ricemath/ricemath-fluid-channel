@@ -68,6 +68,25 @@ package body Critical_Tests is
               "must be at most the diameter of a circular section", False);
          Bad ((Rectangular, 1.0), 0.0, -1.0, 0.0, "depth", "must be greater than 0", False);
       end Error_Order;
+      --  Given finite extreme inputs, when arithmetic fails, then errors remain values.
+      procedure Arithmetic_Edges is
+         procedure No_Value (R : C.Result; Reason : String) is
+         begin
+            Assert (not R.Success and then R.Fault.Kind = Ricemath_Fluid_Channel.No_Value
+                    and then Message (R.Fault) = "no value: " & Reason,
+                    "critical arithmetic error: " & Reason);
+         end No_Value;
+         Tiny : constant Real := C.Math.Min_Positive;
+      begin
+         No_Value (C.Froude_Number ((Rectangular, 1.0), Tiny, Real'Last, 1.0),
+                   "the result is not a finite value of the type");
+         No_Value (C.Critical_Depth ((Rectangular, Real'Last), Tiny, 1.0),
+                   "the critical depth is below the smallest value of the type");
+         No_Value (C.Critical_Depth ((Rectangular, Tiny), Real'Last, 1.0),
+                   "the result is not a finite value of the type");
+         No_Value (C.Critical_Depth ((Triangular, Tiny), Real'Last, 1.0),
+                   "the result is not a finite value of the type");
+      end Arithmetic_Edges;
       --  Given the four shapes, when critical depth is found, then balance and Fr hold.
       procedure Properties is
          Sections : constant array (1 .. 4) of C.Shapes.Section :=
@@ -79,6 +98,7 @@ package body Critical_Tests is
 
       begin
          Error_Order;
+         Arithmetic_Edges;
          Assert (C.Critical_Depth (Item, 0.01, 9.81).Value <
                    C.Critical_Depth (Item, 0.1, 9.81).Value and then
                  C.Critical_Depth (Item, 0.01, 9.81).Value <
