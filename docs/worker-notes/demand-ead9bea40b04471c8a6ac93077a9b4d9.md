@@ -7,3 +7,4 @@ All 135 gate prerequisite tests now pass without changing the protected workflow
 Cross-target clippy found the shared unit-test fixture import relies on an x86-only crate alias. Kept the protected root unchanged and added a local ARM64 forced-scalar test. The full gate is running.
 The gate passed prerequisite regressions, formatting, host clippy, lint policy, and C/JavaScript/Python/shell lint. Workspace tests are compiling; focused ARM64 unit tests are waiting for the shared cargo build lock.
 Workspace tests passed. Host SIMD automatic/forced dispatch passed. The new ARM64 forced-scalar test passed under QEMU in 0.09 seconds; the gate now checks ARM64 clippy and batch replay.
+ARM64 clippy and both std/no_std QEMU batch tests passed, preserving scalar bits and errors. Forced scalar also passed. Validation report, host no_std tests, and Rust documentation passed; remaining language binding checks continue.
