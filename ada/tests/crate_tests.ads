@@ -19,7 +19,6 @@ package Crate_Tests with SPARK_Mode => Off is
          Rows    : Row_Lists.Vector;
       end record;
       Fixture_Error : exception;
-      --  Empty fields stay empty; '-' is the absent-number marker in replay.
       function Read (Path : String) return Table;
       function Col (Data : Table; Name : String) return Positive;
       function Field (Data : Table; Item : Row; Name : String) return String;
@@ -33,7 +32,6 @@ package Crate_Tests with SPARK_Mode => Off is
       end record;
       --  O: error <= k * epsilon * scale; X adds abs (x - o).
       --  P: steps against mono <= 2 * max (current bound, previous bound).
-      --  Error rows match the error kind and input name. No matching rows fails.
       --  Failures raise Fixture_Error with the line and route. Return the row count.
       function Replay (Data : Table; Name : String; Evaluate : not null access function
         (Variant : String; Args : Arguments) return Result) return Natural;

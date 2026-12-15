@@ -7,7 +7,6 @@ with AUnit.Assertions;
 with Ricemath_Fluid_Channel.Types;
 package body Crate_Tests is
    package body Fixture_Support is
-      --  Fixture NaN and infinity fields are valid IEEE values.
       pragma Suppress (Validity_Check);
       use Ricemath_Fluid_Channel;
       package Wide is new Ricemath_Fluid_Channel.Floats (Long_Float);
@@ -50,9 +49,7 @@ package body Crate_Tests is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         if Data.Columns.Is_Empty then
-            raise Fixture_Error with Path & ":" & Image (Line_Number) & ": missing header";
-         end if;
+         if Data.Columns.Is_Empty then raise Fixture_Error with Path & ": missing header"; end if;
          return Data;
       exception
          when others =>
@@ -202,8 +199,8 @@ package body Crate_Tests is
       begin
          declare
             Data : constant Fixtures.Table := Fixtures.Read ("target/ada/bad.tsv");
+            pragma Unreferenced (Data);
          begin
-            Assert (Data.Rows.Is_Empty, "bad row must raise");
             Assert (False, "bad row accepted");
          end;
       exception

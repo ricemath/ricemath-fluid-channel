@@ -9,14 +9,12 @@ package body Ricemath_Fluid_Channel.Floats is
    function Special (Quiet : Boolean) return Real is
       type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8;
       function Decode is new Ada.Unchecked_Conversion (Bytes, Real);
-      Bits : Interfaces.Unsigned_64 :=
+      Bits : constant Interfaces.Unsigned_64 :=
         Interfaces.Shift_Left (1, Real'Size - 1)
-        - Interfaces.Shift_Left (1, Real'Machine_Mantissa - 1);
+        - Interfaces.Shift_Left (1, Real'Machine_Mantissa - 1)
+        + (if Quiet then Interfaces.Shift_Left (1, Real'Machine_Mantissa - 2) else 0);
       Data : Bytes;
    begin
-      if Quiet then
-         Bits := Bits + Interfaces.Shift_Left (1, Real'Machine_Mantissa - 2);
-      end if;
       for I in Data'Range loop
          Data (if System.Default_Bit_Order = System.Low_Order_First
                then I else Data'Last + 1 - I) :=
