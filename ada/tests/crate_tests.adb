@@ -56,10 +56,8 @@ package body Crate_Tests is
             if Ada.Text_IO.Is_Open (File) then Ada.Text_IO.Close (File); end if;
             raise;
       end Read;
-      function Col (Data : Table; Name : String) return Positive is
-        (Positive (Data.Columns.Find_Index (Name)));
       function Field (Data : Table; Item : Row; Name : String) return String is
-        (Item.Fields (Col (Data, Name)));
+        (Item.Fields (Positive (Data.Columns.Find_Index (Name))));
       function Number (Text : String) return Long_Float is
          Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       begin
@@ -180,15 +178,14 @@ package body Crate_Tests is
    use Ricemath_Fluid_Channel;
    package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
    package Long_Types is new Ricemath_Fluid_Channel.Types (Long_Float);
-   package F64 is new Ricemath_Fluid_Channel.Floats (Long_Float);
    package Fixtures is new Fixture_Support (Long_Float);
    --  Given malformed TSV, when parsed, then the error names its line.
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       File : Ada.Text_IO.File_Type;
    begin
-      Assert (F64.Is_Nan (Fixtures.Number ("nan")), "NaN field");
-      Assert (not F64.Is_Finite (Fixtures.Number ("inf")), "infinity field");
+      Assert (Fixtures.Floats.Is_Nan (Fixtures.Number ("nan")), "NaN field");
+      Assert (not Fixtures.Floats.Is_Finite (Fixtures.Number ("inf")), "infinity field");
       Assert (Fixtures.Number ("-inf") < 0.0, "negative infinity");
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
       Ada.Text_IO.Put_Line (File, "# comment");
@@ -252,7 +249,7 @@ package body Crate_Tests is
               and M.Max (3.0, 2.0) = 3.0 and M.From_F64 (0.5) = 0.5
               and M.To_F64 (0.5) = 0.5 and not M.Is_Finite (M.Infinity)
               and M.Is_Nan (M.Nan), "basic helpers");
-      Assert (Natural (Data.Rows.Length) = 2342 and F.Col (Data, "mono") = 17, "Go counts");
+      Assert (Natural (Data.Rows.Length) = 2342 and Data.Columns (17) = "mono", "Go counts");
       for Item of Data.Rows loop
          if F.Field (Data, Item, "function") = "flow_area" then Selected.Append (Item); end if;
       end loop;

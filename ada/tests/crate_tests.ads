@@ -1,6 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-with Ricemath_Fluid_Channel;
 with Ricemath_Fluid_Channel.Floats;
 with AUnit.Test_Cases;
 --  SPARK_Mode is Off: tests compare floating-point results and parse fixtures.
@@ -20,7 +19,6 @@ package Crate_Tests with SPARK_Mode => Off is
       end record;
       Fixture_Error : exception;
       function Read (Path : String) return Table;
-      function Col (Data : Table; Name : String) return Positive;
       function Field (Data : Table; Item : Row; Name : String) return String;
       function Number (Text : String) return Long_Float;
       type Arguments is array (Positive range <>) of Real;
@@ -32,7 +30,6 @@ package Crate_Tests with SPARK_Mode => Off is
       end record;
       --  O: error <= k * epsilon * scale; X adds abs (x - o).
       --  P: steps against mono <= 2 * max (current bound, previous bound).
-      --  Failures raise Fixture_Error with the line and route. Return the row count.
       function Replay (Data : Table; Name : String; Evaluate : not null access function
         (Variant : String; Args : Arguments) return Result) return Natural;
       package Floats is new Ricemath_Fluid_Channel.Floats (Real);

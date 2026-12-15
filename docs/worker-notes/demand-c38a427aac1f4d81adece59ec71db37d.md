@@ -8,3 +8,4 @@ The consolidated AUnit suite passes all 8 tests. I am reducing the remaining hel
 The gate reached Go lint, then failed on a read-only staticcheck cache. I will rerun with writable caches; consolidated Ada tests retain both precisions and line diagnostics.
 Replay now returns its checked row count and raises a line-specific error at failure; removed unused report metrics. The final focused build is running.
 The gate now passes Go and reaches wasm checks; npm also needs a writable cache. I am finishing the budget reduction and rerunning the final suite.
+All six AUnit tests pass. Ada additions are below 400 lines; the full gate has passed Go, wasm, and Python tests and continues.
