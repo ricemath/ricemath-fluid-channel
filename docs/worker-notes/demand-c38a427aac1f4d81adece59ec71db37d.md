@@ -24,3 +24,5 @@ Python binding tests pass (109 PyO3 tests). Added the explicit SPARK_Mode Off re
 The gate passed 109 PyO3 and 239 ctypes tests (two existing skips) and is checking packaging and remaining bindings. No fixture changes or lint exceptions were needed.
 Packaging checks and all 6023 Perl checks passed. Rebuilt Ada tests with the explicit SPARK annotation and reran them; waiting for MATLAB, XLL, and Excel gate steps.
 Final file-count review found four new Ada files. Folded the reusable generic fixture package into the existing AUnit unit to respect the repository three-new-file cap, including the required notes file; rebuild and rerun the same tests.
+MATLAB replay passed with zero differences and the gate reached XLL. Fixture support now lives in the existing AUnit package, keeping only two new Ada source files plus the required notes file.
+Final nested-helper Ada build and tests are green. Full gate passed through XLL lint, then Wine failed to create its runtime directory under read-only /run/user; rerun with XDG_RUNTIME_DIR in target/runtime as well.
