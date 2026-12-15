@@ -15,3 +15,5 @@ The status-aware runner builds and all ten tests pass in 0.4 seconds. Added extr
 - 2026-12-15T03:07:40Z launcher: no commit for 60 s; 549 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.adb, ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/fixture_support.adb, ada/tests/fixture_support.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c38a427aac1f4d81adece59ec71db37d.md.
 Implementation and ten tests are written. Waiting for the final extreme-value Ada rebuild and the full gate; no additional scope changes are needed.
 The cache-adjusted gate passed Go staticcheck, golangci-lint, and race tests. The final Ada build completed; now run its expanded extreme-value tests and wait for the remaining binding checks.
+Final strict Ada build and all ten AUnit tests pass, including extreme cube-root and tiny-hypot cases. Waiting for binding checks of the full gate; fixtures remain unchanged.
+Gate reached WebAssembly (5410 equal-bit fixture rows), then npm pack failed on its read-only default cache. Rerun with both XDG_CACHE_HOME and npm_config_cache under target/ and npm offline; Ada tests remain green.
