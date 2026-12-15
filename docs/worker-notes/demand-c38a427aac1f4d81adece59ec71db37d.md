@@ -21,3 +21,4 @@ Gate reached WebAssembly (5410 equal-bit fixture rows), then npm pack failed on 
 No code changes are pending. The full gate rerun uses writable caches and remains offline; waiting for its result.
 With writable caches, WebAssembly replay and README examples pass. Full gate is building the Python binding; implementation is complete and the Ada suite is green.
 Python binding tests pass (109 PyO3 tests). Added the explicit SPARK_Mode Off reason to the expanded AUnit test unit as required for float arithmetic; rebuild that annotation while the full gate continues.
+The gate passed 109 PyO3 and 239 ctypes tests (two existing skips) and is checking packaging and remaining bindings. No fixture changes or lint exceptions were needed.
