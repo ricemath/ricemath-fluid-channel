@@ -61,6 +61,7 @@ package body Gvf_Tests is
          Forward, Reverse_Length, Previous, Sf, Coarse, Fine, Y, Half, E0, E1, F1 : Real;
          R : V.Result;
       begin
+         --  Given all shapes, when depths reverse, then the signed length reverses.
          for Shape of Shapes loop
             Forward := V.Direct_Step_Length (Shape, 1.0, N, 0.001, 1.0, G, 1.0, 2.0, 32).Value;
             Reverse_Length := V.Direct_Step_Length
@@ -69,6 +70,7 @@ package body Gvf_Tests is
          end loop;
          for Shape of Shapes (1 .. 2) loop
             Previous := Real'Last;
+            --  Given increasing depth, when friction is evaluated, then it falls.
             for Depth of F.Arguments'[0.1, 0.5, 1.0, 2.0] loop
                Sf := V.Friction_Slope (Shape, Depth, 1.0, N, 1.0).Value;
                Assert (Sf < Previous, "falling friction"); Previous := Sf;
@@ -82,6 +84,7 @@ package body Gvf_Tests is
             Assert (not R.Success and then R.Fault.Kind = No_Value, "zero denominator");
             Assert (V.Direct_Step_Length
               (Shape, 1.0, N, 0.001, 1.0, G, 1.0, 1.0, 8).Value = 0.0, "equal depths");
+            --  Given either flow branch, when stepped, then energy and branch are preserved.
             for Depth of F.Arguments'[1.0, 0.1] loop
                declare
                   Dx : constant Real := (if Depth = 1.0 then 10.0 else -1.0);
@@ -124,10 +127,14 @@ package body Gvf_Tests is
          Bad (V.Gvf_Slope ((Rectangular, 1.0), 1.0, 1.0, 0.01, 0.001, 1.0, 1.0),
               "no value: the profile slope is singular at critical flow");
       end Errors;
-      procedure Run is begin Replay; Properties; Errors; end Run;
+      procedure Run is
+      begin
+         Replay; Properties; Errors;
+      end Run;
    end Checks;
    package F32 is new Checks (Float, "_f32");
    package F64 is new Checks (Long_Float, "");
+   --  Given identical Float inputs, when both precisions run, then Rust bounds hold.
    procedure Compare is
       use F32.V.Shapes;
       Small : constant array (1 .. 4) of F32.V.Shapes.Section :=
