@@ -345,6 +345,11 @@ package body Crate_Tests is
    end Gvf_Tests;
    package body Gvf_Tests is separate;
 
+   package Uniform_Weir_Tests is
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Uniform_Weir_Tests;
+   package body Uniform_Weir_Tests is separate;
+
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -354,6 +359,7 @@ package body Crate_Tests is
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
       Register_Routine (T, Gvf_Tests.Properties'Access, "GVF and step fixtures and properties");
+      Register_Routine (T, Uniform_Weir_Tests.Properties'Access, "uniform and weir fixtures and edges");
       Register_Routine (T, Energy_Tests.Properties'Access, "energy fixtures and properties");
       Register_Routine (T, Critical_Tests.Properties'Access, "critical fixtures f32/f64, balance and error order");
       Register_Routine (T, Section_Tests.Replay_32'Access, "section fixture replay f32");
