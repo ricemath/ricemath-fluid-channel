@@ -5,3 +5,4 @@ Run focused tests and the project gate, and record any unavailable checks.
 The inherited NEON implementation is present. Added failing ARM64 prerequisite tests; the existing gate mocks do not include ARM64 tools. Keep that protected test unchanged and isolate the new required checks after general checks.
 All 135 gate prerequisite tests now pass without changing the protected workflow test. Baseline ARM64 batch replay passed under QEMU. Added ARM64 forced-scalar and no_std gate runs, NEON boundary lengths, and f32 extreme inputs.
 Cross-target clippy found the shared unit-test fixture import relies on an x86-only crate alias. Kept the protected root unchanged and added a local ARM64 forced-scalar test. The full gate is running.
+The gate passed prerequisite regressions, formatting, host clippy, lint policy, and C/JavaScript/Python/shell lint. Workspace tests are compiling; focused ARM64 unit tests are waiting for the shared cargo build lock.
