@@ -47,7 +47,7 @@ package body Energy_Tests is
          Which := I;
          declare
             Path : constant String :=
-              (if I <= 2 then "tests/fixtures/values" else "../data/energy_curve");
+              (if I <= 2 then "tests/fixtures/values" else "tests/data/energy_curve");
             Data : constant F.Table := F.Read (Path & Suffix & ".tsv");
          begin
             Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) > 0, "energy rows");
