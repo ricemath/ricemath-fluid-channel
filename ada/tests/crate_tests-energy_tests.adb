@@ -7,6 +7,7 @@ package body Energy_Tests is
    package Checks is
       procedure Replay;
       procedure Properties;
+      procedure Edges;
    end Checks;
    package body Checks is
       package E is new Ricemath_Fluid_Channel.Energy (Real);
@@ -103,6 +104,38 @@ package body Energy_Tests is
          end loop;
       end loop;
       end Properties;
+      --  Given invalid and extreme inputs, when called, then Rust errors and forms hold.
+      procedure Edges is
+         use E.Shapes;
+         S : constant E.Shapes.Section := (Rectangular, 3.0);
+         procedure Bad (R : E.Result; Name, Reason : String) is
+         begin
+            Assert (not R.Success and then Message (R.Fault) =
+              "invalid input " & Name & ": " & Reason, "error order and text");
+         end Bad;
+      begin
+         Bad (E.Specific_Energy ((Rectangular, 0.0), 0.0, -1.0, 0.0),
+              "width", "must be greater than 0");
+         Bad (E.Alternate_Depth (S, 1.0, 0.0, 0.0), "discharge", "must be greater than 0");
+         Bad (E.Energy_Discharge (S, 1.0, 0.5, 0.0), "energy", "must be at least the depth");
+         Bad (E.Max_Discharge_At_Energy (S, 0.0, 0.0), "energy", "must be greater than 0");
+         Assert (E.Energy_Discharge (S, 1.0, 1.0, 8.0).Value = 0.0, "zero velocity");
+         Assert (not E.Alternate_Depth ((Circular, 1.2), 0.01, 0.1, 9.80665).Success,
+                 "no circular alternate");
+         Assert (E.Specific_Energy (S, 1.0, 5.0e19, 9.80665).Success, "velocity form");
+         if Real'Digits <= 6 then
+            Assert (not E.Specific_Energy (S, 1.0e-4, 5.0e19, 9.80665).Success, "overflow");
+         end if;
+         for En of F.Arguments'[0.1, 1.0, 7.5] loop
+            declare
+               Y : constant Real := 2.0 * En / 3.0;
+               Want : constant Real := 3.0 * E.Math.Sqrt (9.80665) * Y * E.Math.Sqrt (Y);
+            begin
+               Assert (abs (E.Max_Discharge_At_Energy (S, En, 9.80665).Value - Want)
+                       <= 64.0 * E.Math.Epsilon * Want, "rectangular maximum");
+            end;
+         end loop;
+      end Edges;
    end Checks;
    package E32 is new Checks (Float, "_f32");
    package E64 is new Checks (Long_Float, "");
@@ -113,5 +146,7 @@ package body Energy_Tests is
       E64.Replay;
       E32.Properties;
       E64.Properties;
+      E32.Edges;
+      E64.Edges;
    end Properties;
 end Energy_Tests;
