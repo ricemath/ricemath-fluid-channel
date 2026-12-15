@@ -10,8 +10,10 @@ is
    package Math renames Geometry.Math;
    subtype Result is Geometry.Result;
    --  Fr = (Q/A)*sqrt(T/(g*A)), dimensionless. Units: consistent lengths, Q, g.
-   --  Invalid_Input: dimensions, depth, discharge (finite and nonnegative), g
-   --  (finite and positive), in that order. No_Value: nonfinite result.
+   --  Use lengths in m, discharge in m^3/s and g in m/s^2, or consistent units.
+   --  Invalid_Input: dimensions, depth (finite, positive, at most a circle diameter),
+   --  discharge (finite and nonnegative), g (finite and positive), in that order.
+   --  No_Value: nonfinite result. A full circle or zero discharge returns zero.
    function Froude_Number
      (Item : Shapes.Section; Depth, Discharge, G : Real) return Result;
    --  Q^2*T=g*A^3 at critical depth. Rectangle: c=cbrt(Q/b/sqrt(g)), y=c*c.
