@@ -177,9 +177,8 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/")
-# The extra paths of the include list of Cargo.toml (empty: the tests of the crate's functions
-# read only files under tests/). A path that ends in "/" is a folder.
-EXTRA = ()
+# The benchmark is included by Cargo.toml. A path that ends in "/" is a folder.
+EXTRA = ("benches/batch.rs",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
