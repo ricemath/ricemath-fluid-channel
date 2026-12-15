@@ -30,3 +30,4 @@ Final nested-helper Ada build and tests are green. Full gate passed through XLL 
 Implementation is stable and ten Ada tests pass. The full gate is running with writable cache and Wine runtime paths under target/; no repository gate changes are needed.
 The final gate rerun has passed Rust, Go, and WebAssembly again and is processing Python. No source changes are pending; waiting to confirm Wine with the writable runtime directory.
 The runtime-adjusted gate passed Python packaging and Perl tests again and reached MATLAB. Waiting for its final XLL and Excel checks; all task code and Ada tests are complete.
+Runtime-adjusted full gate passed MATLAB replay again and is at XLL. Final Ada build, ten AUnit tests, and whitespace checks remain green.
