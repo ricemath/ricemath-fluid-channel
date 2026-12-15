@@ -20,3 +20,4 @@ MATLAB/Octave runtime checks passed; its fixture replay reported zero difference
 XLL cross compilation and C lint passed. Wine could not create its server directory under the read-only default XDG runtime path. Rerun the full gate with XDG_RUNTIME_DIR pointing to a private writable target/gate-runtime directory.
 The final full gate rerun uses writable cache and runtime directories. Monitoring the cached checks and Wine runtime test; no code changes were required for the environment restrictions.
 The rerun passed SIMD and host no_std checks again. Continuing through cached bindings with the writable Wine runtime directory; no implementation or test changes remain.
+The gate continues through Python and Perl on the final environment-adjusted run. ARM64 std/no_std tests, forced scalar dispatch, and prerequisite failures are all validated.
