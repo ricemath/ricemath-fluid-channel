@@ -12,3 +12,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 The gate rerun uses a writable XDG cache. Prerequisite checks, all host tests, and SIMD checks pass again. No fixture, dependency, protected workflow test, or lint policy was changed.
 The writable cache resolved Go lint. Go staticcheck, golangci-lint, tests, and race checks passed. The gate is now running Go cross builds and the remaining bindings.
 Go cross builds and WebAssembly equal-bit fixture replay passed. The gate next stopped because npm pack tried its read-only default cache. Rerun with writable npm and pip cache environment variables as well as XDG_CACHE_HOME.
+The full gate rerun uses writable XDG, npm, and pip caches. No source changes were needed for these sandbox restrictions; monitoring the remaining binding checks.
