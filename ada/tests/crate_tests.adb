@@ -95,8 +95,86 @@ package body Crate_Tests is
    begin
       Check_32;
       Check_64;
-      Assert (F32.Mantissa_Digits = 24 and F64.Mantissa_Digits = 53, "mantissa");
+      Assert (Integer'Image (F32.Mantissa_Digits) = " 24"
+              and Integer'Image (F64.Mantissa_Digits) = " 53", "mantissa");
    end Test_Floats;
+
+   --  Given fixture numbers, when parsed, then IEEE and missing fields stay distinct.
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+   begin
+      Assert (F64.Is_Nan (Fixtures.Number ("nan")), "NaN field");
+      Assert (not F64.Is_Finite (Fixtures.Number ("inf")), "infinity field");
+      Assert (Fixtures.Number ("-inf") < 0.0, "negative infinity");
+      begin
+         declare
+            N : constant Long_Float := Fixtures.Number ("bad");
+         begin
+            Assert (N = 0.0, "bad number accepted");
+            Assert (False, "bad number must raise");
+         end;
+      exception
+         when Fixtures.Fixture_Error => null;
+      end;
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/empty.tsv");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, ASCII.HT & "");
+      Ada.Text_IO.Close (File);
+      declare
+         Data : constant Fixtures.Table := Fixtures.Read ("target/ada/empty.tsv");
+      begin
+         Assert (Fixtures.Field (Data, Data.Rows (1), "a") = ""
+                 and Fixtures.Field (Data, Data.Rows (1), "b") = "", "empty fields");
+      end;
+   end Test_Numbers;
+
+   --  Given generated rows, when replayed, then O, X, P and errors are checked.
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Source : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
+      Data : Fixtures.Table;
+      Cursor : Positive := 1;
+      Wrong : Boolean := False;
+      function Echo (Variant : String; Args : Fixtures.Arguments) return Fixtures.Result is
+         pragma Unreferenced (Variant, Args);
+         Item : constant Fixtures.Row := Data.Rows (Cursor);
+         Want : constant String := Fixtures.Field (Data, Item, "error");
+      begin
+         Cursor := Cursor + 1;
+         if Wrong then
+            return (Success => True, Value => F64.Nan);
+         elsif Want = "-" then
+            return (Success => True, Value => Fixtures.Number
+                    (Fixtures.Field (Data, Item, "o")));
+         elsif Want = "NoValue" then
+            return (Success => False, Fault => No_Value_Error ("test"));
+         elsif Want (Want'First .. Want'First + 12) = "InvalidInput:" then
+            return (Success => False, Fault => Invalid_Input_Error
+                    (Want (Want'First + 13 .. Want'Last), "test"));
+         else
+            return (Success => False, Fault => Out_Of_Range_Error
+                    (Want (Want'First + 11 .. Want'Last), "test"));
+         end if;
+      end Echo;
+      R : Fixtures.Report;
+   begin
+      Data.Columns := Source.Columns;
+      for Item of Source.Rows loop
+         if Fixtures.Field (Source, Item, "function") = "flow_area" then
+            Data.Rows.Append (Item);
+         end if;
+      end loop;
+      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
+      Assert (R.Failures = 0 and R.Error_Rows > 0 and R.X_Rows > 0
+              and R.Mono_Steps > 0, "oracle replay and routes");
+      Wrong := True;
+      Cursor := 1;
+      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
+      Assert (R.Failures > 0, "NaN and incorrect errors rejected");
+      R := Fixtures.Replay (Data, "absent", Echo'Access);
+      Assert (R.Failures = 1 and R.Rows = 0, "missing function rejected");
+   end Test_Replay;
 
    --  The text of the first line "version = "x"" of Cargo.toml.
    function Cargo_Version return String is
@@ -174,6 +252,8 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Test_Numbers'Access, "fixture numeric fields");
+      Register_Routine (T, Test_Replay'Access, "replay accepts and rejects results");
       Register_Routine (T, Test_Fixtures'Access, "fixture row counts equal Go");
       Register_Routine (T, Test_Bad_Row'Access, "bad fixture row names line");
       Register_Routine (T, Test_Floats'Access, "float helpers, both types");
