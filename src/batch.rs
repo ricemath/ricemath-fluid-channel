@@ -70,7 +70,12 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run([width, head, cd, g], output, rectangular_weir_discharge, false)
+    kernel::run(
+        [width, head, cd, g],
+        output,
+        rectangular_weir_discharge,
+        false,
+    )
 }
 
 /// Broad-crested weir discharge for each lane.
@@ -95,5 +100,10 @@ pub fn broad_crested_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run([width, head, cd, g], output, broad_crested_weir_discharge, true)
+    kernel::run(
+        [width, head, cd, g],
+        output,
+        broad_crested_weir_discharge,
+        true,
+    )
 }
