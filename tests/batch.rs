@@ -104,6 +104,18 @@ fn check_extremes<T: Bits>(scalar: Scalar<T>, batch: Batch<T>) {
         1.0,
         -1.0,
     ];
+    for field in 0..4 {
+        let mut inputs: [Vec<T>; 4] = core::array::from_fn(|_| vec![T::ONE; edge.len()]);
+        inputs[field] = edge.map(T::from_f64).to_vec();
+        let mut output = vec![Ok(T::ZERO); edge.len()];
+        batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap();
+        for (i, got) in output.iter().enumerate() {
+            same(
+                *got,
+                scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
+            );
+        }
+    }
     let mut state = 1_u64;
     let inputs: [Vec<T>; 4] = core::array::from_fn(|_| {
         (0..4097)
