@@ -15,3 +15,4 @@ The gate reached Wine, then failed because /run/user is read-only. Rerunning wit
 Removed duplicate monotonicity keys by comparing stored row fields directly. This leaves more budget margin; focused build and six AUnit checks pass.
 The final gate rerun has passed the Python wheel checks and all 6023 Perl checks. MATLAB and XLL checks remain.
 The gate rerun passed MATLAB with zero replay differences and is back at XLL checks. No further code changes are needed.
+Finished: 376 added Ada lines and six passing AUnit tests. Full gate is blocked at Wine by read-only /run/user/1000 even with XDG_RUNTIME_DIR set; gnatcheck is unavailable. No gate or unrelated source was changed.
