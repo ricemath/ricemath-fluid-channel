@@ -30,41 +30,33 @@ package body Crate_Tests is
          File : Ada.Text_IO.File_Type;
          Data : Table;
          Line_Number : Natural := 0;
-         Header : Boolean := False;
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
             Line_Number := Line_Number + 1;
             declare
                Text : constant String := Ada.Text_IO.Get_Line (File);
+               Fields : constant Texts.Vector := Split (Text);
             begin
                if Text'Length = 0 or else Text (Text'First) /= '#' then
-                  declare
-                     Fields : constant Texts.Vector := Split (Text);
-                  begin
-                     if not Header then
-                        Data.Columns := Fields;
-                        Header := True;
-                     elsif Natural (Fields.Length) /= Natural (Data.Columns.Length) then
-                        raise Fixture_Error with Path & ":" & Image (Line_Number)
-                          & ": wrong field count";
-                     else
-                        Data.Rows.Append (Row'(Fields, Line_Number));
-                     end if;
-                  end;
+                  if Data.Columns.Is_Empty then
+                     Data.Columns := Fields;
+                  elsif Natural (Fields.Length) /= Natural (Data.Columns.Length) then
+                     raise Fixture_Error with Path & ":" & Image (Line_Number) & ": wrong field count";
+                  else
+                     Data.Rows.Append (Row'(Fields, Line_Number));
+                  end if;
                end if;
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         if not Header then
+         if Data.Columns.Is_Empty then
             raise Fixture_Error with Path & ":" & Image (Line_Number) & ": missing header";
          end if;
          return Data;
       exception
          when others =>
-            if Ada.Text_IO.Is_Open (File) then
-               Ada.Text_IO.Close (File);
-            end if;
+            if Ada.Text_IO.Is_Open (File) then Ada.Text_IO.Close (File); end if;
             raise;
       end Read;
       function Col (Data : Table; Name : String) return Positive is
@@ -98,50 +90,46 @@ package body Crate_Tests is
          end loop;
          return To_String (Key);
       end Group_Key;
-         type Previous is record
-            Y, Bound : Long_Float;
-         end record;
-         package History is new Ada.Containers.Vectors (Positive, Previous);
-         type Replay_State is record
-            Keys : Texts.Vector;
-            Last : History.Vector;
-         end record;
-         procedure Check (OK : Boolean; Why : String) is
-         begin
-            if not OK then
-               raise Fixture_Error with Why;
-            end if;
-         end Check;
-         procedure Value_Row
-           (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State) is
-            Keys : Texts.Vector renames State.Keys;
-            Last : History.Vector renames State.Last;
-            function F (Name : String) return String is (Field (Data, Item, Name));
-            function N (Name : String) return Long_Float is (Number (F (Name)));
-            O : constant Long_Float := N ("o");
-            Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
-            Bound : constant Long_Float := N ("k") * Unit;
-            K : constant String := Group_Key (Data, Item);
-            At_Line : constant String := "line " & Image (Item.Line);
-         begin
-            Check (abs (Y - O) <= Bound, At_Line & ": route O");
-            if F ("x") /= "-" then
-               Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), At_Line & ": route X");
-            end if;
-            if F ("mono") /= "up" and F ("mono") /= "down" then
+      type Previous is record
+         Y, Bound : Long_Float;
+      end record;
+      package History is new Ada.Containers.Vectors (Positive, Previous);
+      type Replay_State is record
+         Keys : Texts.Vector;
+         Last : History.Vector;
+      end record;
+      procedure Check (OK : Boolean; Why : String) is
+      begin
+         if not OK then raise Fixture_Error with Why; end if;
+      end Check;
+      procedure Value_Row
+        (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State) is
+         Keys : Texts.Vector renames State.Keys;
+         Last : History.Vector renames State.Last;
+         function F (Name : String) return String is (Field (Data, Item, Name));
+         function N (Name : String) return Long_Float is (Number (F (Name)));
+         O : constant Long_Float := N ("o");
+         Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
+         Bound : constant Long_Float := N ("k") * Unit;
+         K : constant String := Group_Key (Data, Item);
+         At_Line : constant String := "line " & Image (Item.Line);
+      begin
+         Check (abs (Y - O) <= Bound, At_Line & ": route O");
+         if F ("x") /= "-" then
+            Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), At_Line & ": route X");
+         end if;
+         if F ("mono") /= "up" and F ("mono") /= "down" then return; end if;
+         for I in Keys.First_Index .. Keys.Last_Index loop
+            if Keys (I) = K then
+               Check ((if F ("mono") = "up" then Last (I).Y - Y else Y - Last (I).Y)
+                      <= 2.0 * Long_Float'Max (Bound, Last (I).Bound), At_Line & ": route P");
+               Last.Replace_Element (I, Previous'(Y, Bound));
                return;
             end if;
-            for I in Keys.First_Index .. Keys.Last_Index loop
-               if Keys (I) = K then
-                  Check ((if F ("mono") = "up" then Last (I).Y - Y else Y - Last (I).Y)
-                         <= 2.0 * Long_Float'Max (Bound, Last (I).Bound), At_Line & ": route P");
-                  Last.Replace_Element (I, Previous'(Y, Bound));
-                  return;
-               end if;
-            end loop;
-            Keys.Append (K);
-            Last.Append (Previous'(Y, Bound));
-         end Value_Row;
+         end loop;
+         Keys.Append (K);
+         Last.Append (Previous'(Y, Bound));
+      end Value_Row;
       function Replay
         (Data : Table; Name : String; Evaluate : not null access function
            (Variant : String; Args : Arguments) return Result) return Natural
@@ -195,7 +183,6 @@ package body Crate_Tests is
    use Ricemath_Fluid_Channel;
    package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
    package Long_Types is new Ricemath_Fluid_Channel.Types (Long_Float);
-   package F32 is new Ricemath_Fluid_Channel.Floats (Float);
    package F64 is new Ricemath_Fluid_Channel.Floats (Long_Float);
    package Fixtures is new Fixture_Support (Long_Float);
    --  Given malformed TSV, when parsed, then the error names its line.
@@ -212,13 +199,11 @@ package body Crate_Tests is
       Ada.Text_IO.Put_Line (File, ASCII.HT & "");
       Ada.Text_IO.Put_Line (File, "only-one");
       Ada.Text_IO.Close (File);
+      declare
+         Data : constant Fixtures.Table := Fixtures.Read ("target/ada/bad.tsv");
       begin
-         declare
-            Data : constant Fixtures.Table := Fixtures.Read ("target/ada/bad.tsv");
-         begin
-            Assert (Data.Rows.Is_Empty, "bad row must raise");
-            Assert (False, "bad row accepted");
-         end;
+         Assert (Data.Rows.Is_Empty, "bad row must raise");
+         Assert (False, "bad row accepted");
       exception
          when E : Fixtures.Fixture_Error =>
             Assert (Ada.Strings.Fixed.Index
@@ -226,47 +211,6 @@ package body Crate_Tests is
                     "line number in error");
       end;
    end Test_Bad_Row;
-   --  Given Go helper test inputs, when evaluated, then both types agree.
-   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      generic
-         type Real is digits <>;
-      procedure Check;
-      procedure Check is
-         package F is new Ricemath_Fluid_Channel.Floats (Real);
-         procedure Near (Got, Want : Real) is
-         begin
-            Assert (abs (Got - Want) <= 16.0 * F.Epsilon * abs Want, "math helper");
-         end Near;
-      begin
-         Near (F.Sqrt (9.0), 3.0);
-         Near (F.Cbrt (8.0), 2.0);
-         Near (F.Cbrt (-27.0), -3.0);
-         Near (F.Cbrt (Real'Last / 8.0) ** 3, Real'Last / 8.0);
-         Near (F.Cbrt (F.Min_Positive) ** 3, F.Min_Positive);
-         Near (F.Hypot (F.Min_Positive, F.Min_Positive) / F.Min_Positive, F.Sqrt (2.0));
-         Near (F.Powf (2.0, 3.0), 8.0);
-         Near (F.Asin (0.0), 0.0);
-         Near (F.Tan (0.0), 0.0);
-         Near (F.Hypot (3.0, 4.0), 5.0);
-         Near (F.Hypot (Real'Last / 4.0, Real'Last / 4.0),
-               Real'Last / 4.0 * F.Sqrt (2.0));
-         Near (F.Abs_Value (-2.0), 2.0);
-         Assert (F.Min (1.0, 2.0) = 1.0 and F.Max (3.0, 2.0) = 3.0,
-                 "min and max");
-         Assert (F.From_F64 (0.5) = 0.5 and F.To_F64 (0.5) = 0.5, "conversions");
-         Assert (not F.Is_Finite (F.Infinity) and F.Is_Nan (F.Nan), "IEEE flags");
-         Assert (F.Min (F.Nan, 2.0) = 2.0 and F.Is_Nan (F.Max (1.0, F.Nan)),
-                 "NaN comparisons");
-      end Check;
-      procedure Check_32 is new Check (Float);
-      procedure Check_64 is new Check (Long_Float);
-   begin
-      Check_32;
-      Check_64;
-      Assert (Integer'Image (F32.Mantissa_Digits) = " 24"
-              and Integer'Image (F64.Mantissa_Digits) = " 53", "mantissa");
-   end Test_Floats;
    --  Given each precision, when replayed, then O, X, P and error guards apply.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -299,7 +243,31 @@ package body Crate_Tests is
             end if;
          end Echo;
          Count : Natural;
+         package Math renames F.Floats;
+         procedure Near (Got, Want : Real) is
+         begin
+            Assert (abs (Got - Want) <= 16.0 * Math.Epsilon * abs Want, "math helper");
+         end Near;
       begin
+         Near (Math.Sqrt (9.0), 3.0);
+         Near (Math.Cbrt (8.0), 2.0);
+         Near (Math.Cbrt (-27.0), -3.0);
+         Near (Math.Cbrt (Real'Last / 8.0) ** 3, Real'Last / 8.0);
+         Near (Math.Cbrt (Math.Min_Positive) ** 3, Math.Min_Positive);
+         Near (Math.Hypot (Math.Min_Positive, Math.Min_Positive) / Math.Min_Positive, Math.Sqrt (2.0));
+         Near (Math.Powf (2.0, 3.0), 8.0);
+         Near (Math.Asin (0.0), 0.0);
+         Near (Math.Tan (0.0), 0.0);
+         Near (Math.Hypot (3.0, 4.0), 5.0);
+         Near (Math.Hypot (Real'Last / 4.0, Real'Last / 4.0),
+               Real'Last / 4.0 * Math.Sqrt (2.0));
+         Near (Math.Abs_Value (-2.0), 2.0);
+         Assert (Math.Min (1.0, 2.0) = 1.0 and Math.Max (3.0, 2.0) = 3.0,
+                 "min and max");
+         Assert (Math.From_F64 (0.5) = 0.5 and Math.To_F64 (0.5) = 0.5, "conversions");
+         Assert (not Math.Is_Finite (Math.Infinity) and Math.Is_Nan (Math.Nan), "IEEE flags");
+         Assert (Math.Min (Math.Nan, 2.0) = 2.0 and Math.Is_Nan (Math.Max (1.0, Math.Nan)),
+                 "NaN comparisons");
          Assert (Natural (Source.Rows.Length) = 2342, "row count equals Go");
          Assert (Natural (Source.Columns.Length) = 17 and F.Col (Source, "mono") = 17,
                  "columns equal Go");
@@ -410,7 +378,6 @@ package body Crate_Tests is
    begin
       Register_Routine (T, Test_Replay'Access, "replay accepts and rejects results");
       Register_Routine (T, Test_Bad_Row'Access, "bad fixture row names line");
-      Register_Routine (T, Test_Floats'Access, "float helpers, both types");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Constants'Access, "constants, both types");

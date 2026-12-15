@@ -2,12 +2,9 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Fluid_Channel;
 with Ricemath_Fluid_Channel.Floats;
-
 with AUnit.Test_Cases;
-
 --  SPARK_Mode is Off: tests compare floating-point results and parse fixtures.
 package Crate_Tests with SPARK_Mode => Off is
-   --  SPARK_Mode is Off: test replay uses float arithmetic and dynamic tables.
    generic
       type Real is digits <>;
    package Fixture_Support with SPARK_Mode => Off is
@@ -22,12 +19,10 @@ package Crate_Tests with SPARK_Mode => Off is
          Rows    : Row_Lists.Vector;
       end record;
       Fixture_Error : exception;
-      --  Paths are relative to the process directory. Comments start with '#'.
       --  Empty fields stay empty; '-' is the absent-number marker in replay.
       function Read (Path : String) return Table;
       function Col (Data : Table; Name : String) return Positive;
       function Field (Data : Table; Item : Row; Name : String) return String;
-      --  Parse decimal fields and nan, inf, -inf. Invalid text raises Fixture_Error.
       function Number (Text : String) return Long_Float;
       type Arguments is array (Positive range <>) of Real;
       type Result (Success : Boolean := True) is record
@@ -44,9 +39,7 @@ package Crate_Tests with SPARK_Mode => Off is
         (Variant : String; Args : Arguments) return Result) return Natural;
       package Floats is new Ricemath_Fluid_Channel.Floats (Real);
    end Fixture_Support;
-
    type Crate_Test_Case is new AUnit.Test_Cases.Test_Case with null record;
-
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String;
    overriding procedure Register_Tests (T : in out Crate_Test_Case);
 end Crate_Tests;

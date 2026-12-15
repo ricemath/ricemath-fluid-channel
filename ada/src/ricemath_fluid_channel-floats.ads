@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-
 --  SPARK_Mode is Off: elementary functions and IEEE special values are not proved.
 generic
    type Real is digits <>;
@@ -16,7 +15,6 @@ is
    Max_Value : constant Real := Real'Last;
    Min_Positive : constant Real := Real (Real'Machine_Radix) ** (Real'Model_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-
    function From_F64 (X : Long_Float) return Real is (Real (X));
    function To_F64 (X : Real) return Long_Float is (Long_Float (X));
    function Abs_Value (X : Real) return Real is (abs X);
@@ -27,7 +25,6 @@ is
      (X >= Real'First and then X <= Real'Last);
    function Infinity return Real;
    function Nan return Real;
-
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Sqrt (X : Real) return Real renames Math.Sqrt;
    function Asin (X : Real) return Real renames Math.Arcsin;
