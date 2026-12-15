@@ -5,3 +5,4 @@ I will run focused Ada tests and tools/gate.sh before handing in the result.
 - 2026-12-15T03:23:27Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.adb, ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/crate_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c38a427aac1f4d81adece59ec71db37d.md.
 Consolidated replay tests across both precisions and simplified replay state; focused build is running. Next I will check the remaining line budget.
 The consolidated AUnit suite passes all 8 tests. I am reducing the remaining helper scaffolding to meet the total addition budget.
+The gate reached Go lint, then failed on a read-only staticcheck cache. I will rerun with writable caches; consolidated Ada tests retain both precisions and line diagnostics.
