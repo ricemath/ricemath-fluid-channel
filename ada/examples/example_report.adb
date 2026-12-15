@@ -1,13 +1,12 @@
 with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with Ricemath_Fluid_Channel.Critical;
 with Ricemath_Fluid_Channel.Uniform;
 
 package body Example_Report is
 
    package Uniform is new Ricemath_Fluid_Channel.Uniform (Long_Float);
-   package Critical is new Ricemath_Fluid_Channel.Critical (Long_Float);
+   package Critical renames Uniform.Flow.Critical_Flow;
    package Float_Text is new Ada.Text_IO.Float_IO (Long_Float);
 
    function Show (X : Long_Float) return String is
