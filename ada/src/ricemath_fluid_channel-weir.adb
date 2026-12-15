@@ -2,16 +2,6 @@
 package body Ricemath_Fluid_Channel.Weir with SPARK_Mode => Off is
    use Flow;
    Pi_Name : constant String := "angle";
-   --  Check up to four inputs in order; Minimum as in Flow.Check.
-   function Check_All (Names : String; A, B, C, D : Real;
-                       Minima : String) return Result is
-      pragma Unreferenced (Names);
-      R : Result;
-   begin
-      R := Check ("width", A, Natural'Value (Minima (Minima'First .. Minima'First)));
-      return R;
-   end Check_All;
-   pragma Unreferenced (Check_All);
    function Check_Angle (Angle : Real) return Result is
      (if not Math.Is_Finite (Angle) then
          (False, Invalid_Input_Error (Pi_Name, "must be finite"))
@@ -104,6 +94,7 @@ package body Ricemath_Fluid_Channel.Weir with SPARK_Mode => Off is
       if R.Success then R := Check_Tail ("discharge", Discharge, 1, Cd, G); end if;
       if not R.Success then return R; end if;
       return Value_Of (Math.Powf (15.0 * Discharge
-        / (8.0 * Cd * Math.Tan (Angle * 0.5) * Math.Sqrt (G + G)), 0.4));
+        / (8.0 * Cd * Math.Tan (Angle * 0.5) * Math.Sqrt (G + G)),
+        Real (Long_Float'(0.4))));
    end V_Notch_Weir_Head;
 end Ricemath_Fluid_Channel.Weir;
