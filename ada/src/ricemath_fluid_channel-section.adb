@@ -4,21 +4,17 @@ package body Ricemath_Fluid_Channel.Section
 is
    use Shapes;
    Passed : constant Result := (True, 0.0);
-
    function Invalid (Name, Reason : String) return Result is
      ((False, Invalid_Input_Error (Name, Reason)));
-
    function Check_Non_Negative (Name : String; V : Real) return Result is
      (if not Math.Is_Finite (V) then Invalid (Name, "must be finite")
       elsif V < 0.0 then Invalid (Name, "must be at least 0") else Passed);
-
    function Check_Positive (Name : String; V : Real) return Result is
       Step : constant Result := Check_Non_Negative (Name, V);
    begin
       return (if not Step.Success then Step
               elsif V = 0.0 then Invalid (Name, "must be greater than 0") else Passed);
    end Check_Positive;
-
    function Check_Section (Item : Shapes.Section) return Result is
       Step : Result := Passed;
    begin
@@ -32,7 +28,6 @@ is
          when Circular => return Check_Positive ("diameter", Item.Diameter);
       end case;
    end Check_Section;
-
    --  Horner sums in phi^2; each coefficient is converted from its f64 value.
    type Coefficients is array (Positive range <>) of Long_Float;
    function Series (Coef : Coefficients; X2 : Real) return Real is
@@ -43,7 +38,6 @@ is
       end loop;
       return Acc;
    end Series;
-
    --  Stable half angle and shallow-segment series preserve small depths.
    function Circle (D, Y : Real) return Geometry is
       Phi : constant Real :=
@@ -65,7 +59,6 @@ is
       end if;
       return ((R * R) * G, D * Phi, Top, (R * R * R) * F);
    end Circle;
-
    function Get_Geometry (Item : Shapes.Section; Depth : Real) return Geometry_Result is
       Step : Result := Check_Section (Item);
       Y : constant Real := Depth;
@@ -98,9 +91,7 @@ is
             return (True, Circle (Item.Diameter, Y));
       end case;
    end Get_Geometry;
-
    type Quantity is (Area, Perimeter, Top, Radius, Centroid);
-
    function Evaluate (Item : Shapes.Section; Depth : Real; Field : Quantity) return Result is
       G : constant Geometry_Result := Get_Geometry (Item, Depth);
       V : Real;
@@ -115,7 +106,6 @@ is
       return (if Math.Is_Finite (V) then (True, V)
               else (False, No_Value_Error ("the result is not a finite value of the type")));
    end Evaluate;
-
    function Flow_Area (Item : Shapes.Section; Depth : Real) return Result is
      (Evaluate (Item, Depth, Area));
    function Wetted_Perimeter (Item : Shapes.Section; Depth : Real) return Result is
