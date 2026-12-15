@@ -3,7 +3,7 @@
 //! The kind `loop` is a loop over the scalar function. The kind `batch` is the batch function.
 //! The batch kernel is `scalar` by default and `avx2` or `neon` with `--features simd`.
 
-use std::hint::black_box;
+use core::hint::black_box;
 use std::io::Write;
 use std::time::Instant;
 
@@ -13,7 +13,13 @@ use ricemath_fluid_channel::{
 };
 
 type Scalar = fn(f64, f64, f64, f64) -> Result<f64, Error>;
-type Batch = fn(&[f64], &[f64], &[f64], &[f64], &mut [Result<f64, Error>]) -> Result<(), ricemath_fluid_channel::BatchError>;
+type Batch = fn(
+    &[f64],
+    &[f64],
+    &[f64],
+    &[f64],
+    &mut [Result<f64, Error>],
+) -> Result<(), ricemath_fluid_channel::BatchError>;
 
 /// Time `work` and return the best of five runs, in nanoseconds per element.
 fn measure(elements: usize, mut work: impl FnMut()) -> f64 {
@@ -26,7 +32,8 @@ fn measure(elements: usize, mut work: impl FnMut()) -> f64 {
             work();
         }
         let seconds = start.elapsed().as_secs_f64();
-        best = best.min(seconds * 1e9 / (calls * elements) as f64);
+        best = best
+            .min(seconds * 1e9 / f64::from(u32::try_from(calls * elements).unwrap_or(u32::MAX)));
     }
     best
 }
@@ -34,23 +41,37 @@ fn measure(elements: usize, mut work: impl FnMut()) -> f64 {
 fn main() {
     let mut out = std::io::stdout().lock();
     let functions: [(&str, Scalar, Batch); 2] = [
-        ("rectangular_weir_discharge", rectangular_weir_discharge, rectangular_weir_discharge_batch),
-        ("broad_crested_weir_discharge", broad_crested_weir_discharge, broad_crested_weir_discharge_batch),
+        (
+            "rectangular_weir_discharge",
+            rectangular_weir_discharge,
+            rectangular_weir_discharge_batch,
+        ),
+        (
+            "broad_crested_weir_discharge",
+            broad_crested_weir_discharge,
+            broad_crested_weir_discharge_batch,
+        ),
     ];
     let _ = writeln!(out, "kernel {}", batch_kernel());
     for (name, scalar, batch) in functions {
         for elements in [64_usize, 1_000, 100_000] {
             let ramp = |base: f64, step: f64| -> Vec<f64> {
-                (0..elements).map(|i| base + step * (i % 97) as f64).collect()
+                (0..elements)
+                    .map(|i| base + step * f64::from(u8::try_from(i % 97).unwrap_or(0)))
+                    .collect()
             };
             let (width, head) = (ramp(1.0, 0.05), ramp(0.1, 0.01));
             let (cd, g) = (ramp(0.55, 0.002), vec![9.81; elements]);
             let mut output = vec![Ok(0.0); elements];
             let looped = measure(elements, || {
                 for i in 0..elements {
-                    if let (Some(&w), Some(&h), Some(&c), Some(&gv), Some(slot)) =
-                        (width.get(i), head.get(i), cd.get(i), g.get(i), output.get_mut(i))
-                    {
+                    if let (Some(&w), Some(&h), Some(&c), Some(&gv), Some(slot)) = (
+                        width.get(i),
+                        head.get(i),
+                        cd.get(i),
+                        g.get(i),
+                        output.get_mut(i),
+                    ) {
                         *slot = scalar(black_box(w), h, c, gv);
                     }
                 }
