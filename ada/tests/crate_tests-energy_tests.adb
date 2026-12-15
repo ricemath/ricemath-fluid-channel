@@ -171,12 +171,9 @@ package body Energy_Tests is
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      E32.Replay;
-      E64.Replay;
-      E32.Properties;
-      E64.Properties;
-      E32.Edges;
-      E64.Edges;
+      E32.Replay; E64.Replay;
+      E32.Properties; E64.Properties;
+      E32.Edges; E64.Edges;
       Compare;
    end Properties;
 end Energy_Tests;
