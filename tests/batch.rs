@@ -156,15 +156,17 @@ pub(crate) fn check_functions<T: Bits>() {
 
 #[test]
 fn fixture_bits_errors_and_lengths() {
-    let expected = "scalar";
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else {
+        "scalar"
+    };
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let mut expected = expected;
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if std::is_x86_feature_detected!("avx2") {
         expected = "avx2";
     }
-    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
-    let expected = "neon";
     assert_eq!(batch_kernel(), expected);
     check_functions::<f64>();
     check_functions::<f32>();
