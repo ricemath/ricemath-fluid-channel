@@ -17,3 +17,4 @@ The npm cache override worked: WebAssembly package examples and 5,410 equal-bit 
 Python native clippy and 109 native tests passed. The ctypes package passed 239 tests with its two existing skips. The gate now builds and checks the Python wheel before the remaining bindings.
 The installed Python wheel passed all 16 checks. Perl lint, formatting, and 6,023 tests passed. MATLAB generated-file and style/lint checks also passed; its runtime checks and Excel checks remain.
 MATLAB/Octave runtime checks passed; its fixture replay reported zero differences. The gate reached the Windows XLL and Excel checks. Source and tests remain unchanged since the validated SIMD implementation.
+XLL cross compilation and C lint passed. Wine could not create its server directory under the read-only default XDG runtime path. Rerun the full gate with XDG_RUNTIME_DIR pointing to a private writable target/gate-runtime directory.
