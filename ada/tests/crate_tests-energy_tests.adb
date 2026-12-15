@@ -4,11 +4,15 @@ package body Energy_Tests is
    generic
       type Real is digits <>;
       Suffix : String;
-   procedure Run;
-   procedure Run is
+   package Checks is
+      procedure Replay;
+      procedure Properties;
+   end Checks;
+   package body Checks is
       package E is new Ricemath_Fluid_Channel.Energy (Real);
       package F is new Fixture_Support (Real);
       use E.Shapes;
+      procedure Replay is
       Which : Positive := 1;
       Names : constant array (1 .. 5) of Text :=
         [To_Text ("specific_energy"), To_Text ("alternate_depth"),
@@ -34,14 +38,7 @@ package body Energy_Tests is
       begin
          return (if R.Success then (True, R.Value) else (False, R.Fault));
       end Evaluate;
-      procedure Near (A, B : Real; Factor : Real := 256.0) is
       begin
-         Assert (abs (A - B) <= Factor * E.Math.Epsilon * abs B, "energy balance");
-      end Near;
-      Sections : constant array (1 .. 4) of E.Shapes.Section :=
-        [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5), (Triangular, 0.75), (Circular, 1.2)];
-      G : constant Real := Real (Long_Float'(9.80665));
-   begin
       --  Given all energy fixtures, when replayed, then O/X/P and named errors agree.
       for I in Names'Range loop
          Which := I;
@@ -53,6 +50,16 @@ package body Energy_Tests is
             Assert (F.Replay (Data, Image (Names (I)), Evaluate'Access) > 0, "energy rows");
          end;
       end loop;
+      end Replay;
+      procedure Properties is
+      procedure Near (A, B : Real; Factor : Real := 256.0) is
+      begin
+         Assert (abs (A - B) <= Factor * E.Math.Epsilon * abs B, "energy balance");
+      end Near;
+      Sections : constant array (1 .. 4) of E.Shapes.Section :=
+        [(Rectangular, 3.0), (Trapezoidal, 2.0, 1.5), (Triangular, 0.75), (Circular, 1.2)];
+      G : constant Real := Real (Long_Float'(9.80665));
+   begin
       --  Given all shapes, when inverted, then critical minima and energy balance hold.
       for S of Sections loop
          for Q of F.Arguments'[0.1, 2.0] loop
@@ -95,13 +102,16 @@ package body Energy_Tests is
             end;
          end loop;
       end loop;
-   end Run;
-   procedure Run_32 is new Run (Float, "_f32");
-   procedure Run_64 is new Run (Long_Float, "");
+      end Properties;
+   end Checks;
+   package E32 is new Checks (Float, "_f32");
+   package E64 is new Checks (Long_Float, "");
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Run_32;
-      Run_64;
+      E32.Replay;
+      E64.Replay;
+      E32.Properties;
+      E64.Properties;
    end Properties;
 end Energy_Tests;
