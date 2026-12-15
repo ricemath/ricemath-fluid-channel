@@ -134,6 +134,16 @@ package body Fixture_Support is
       end if;
    end Check;
 
+   function Group_Key (Data : Table; Item : Row) return String is
+      use Ada.Strings.Unbounded;
+      Key : Unbounded_String := To_Unbounded_String (Field (Data, Item, "variant"));
+   begin
+      for I in 2 .. 8 loop
+         Append (Key, ASCII.HT & Field (Data, Item, "a" & Image (I)));
+      end loop;
+      return To_String (Key);
+   end Group_Key;
+
    procedure Value_Row
      (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State)
    is
@@ -146,8 +156,7 @@ package body Fixture_Support is
       O : constant Long_Float := N ("o");
       Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
       Bound : constant Long_Float := N ("k") * Unit;
-      Key : Texts.Vector;
-      Joined : Texts.Vector;
+      K : constant String := Group_Key (Data, Item);
       Index : Natural := 0;
    begin
       if Unit > 0.0 then
@@ -162,45 +171,23 @@ package body Fixture_Support is
       if F ("mono") /= "up" and F ("mono") /= "down" then
          return;
       end if;
-      Key.Append (F ("variant"));
-      for I in 2 .. 8 loop
-         Key.Append (F ("a" & Image (I)));
-      end loop;
-      --  Include each field length to preserve empty fields in the group key.
-      for Part of Key loop
-         Joined.Append (Image (Part'Length) & ":" & Part);
-      end loop;
-      --  Field text has no tab, so join the parts with tabs.
-      declare
-         function Join return String is
-            use Ada.Strings.Unbounded;
-            S : Unbounded_String;
-         begin
-            for Part of Joined loop
-               Append (S, Part & ASCII.HT);
-            end loop;
-            return To_String (S);
-         end Join;
-         K : constant String := Join;
-      begin
-         for I in Keys.First_Index .. Keys.Last_Index loop
-            if Keys (I) = K then
-               Index := I;
-               exit;
-            end if;
-         end loop;
-         if Index = 0 then
-            Keys.Append (K);
-            Last.Append (Previous'(Y, Bound));
-         else
-            R.Mono_Steps := R.Mono_Steps + 1;
-            Check (State, (if F ("mono") = "up" then Last (Index).Y - Y
-                    else Y - Last (Index).Y)
-                   <= 2.0 * Long_Float'Max (Bound, Last (Index).Bound),
-                   At_Line & ": route P");
-            Last.Replace_Element (Index, Previous'(Y, Bound));
+      for I in Keys.First_Index .. Keys.Last_Index loop
+         if Keys (I) = K then
+            Index := I;
+            exit;
          end if;
-      end;
+      end loop;
+      if Index = 0 then
+         Keys.Append (K);
+         Last.Append (Previous'(Y, Bound));
+      else
+         R.Mono_Steps := R.Mono_Steps + 1;
+         Check (State, (if F ("mono") = "up" then Last (Index).Y - Y
+                 else Y - Last (Index).Y)
+                <= 2.0 * Long_Float'Max (Bound, Last (Index).Bound),
+                At_Line & ": route P");
+         Last.Replace_Element (Index, Previous'(Y, Bound));
+      end if;
    end Value_Row;
 
    procedure Replay_Row

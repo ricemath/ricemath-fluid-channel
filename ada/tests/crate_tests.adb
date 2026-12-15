@@ -236,7 +236,7 @@ package body Crate_Tests is
       Data : Small.Table;
       Wrong : Boolean := False;
       function Area (Variant : String; Args : Small.Arguments) return Small.Result is
-         Width : constant Float := Float (Small.Number (Variant (6 .. Variant'Last)));
+         Width : constant Float := Float (Small.Number (Variant (Variant'First + 5 .. Variant'Last)));
       begin
          return (True, Width * Args (1) + (if Wrong then 1.0 else 0.0));
       end Area;

@@ -34,7 +34,6 @@ package Fixture_Support with SPARK_Mode => Off is
       Worst : Long_Float := 0.0;
       Messages : Texts.Vector;
    end record;
-   type Evaluator is access function (Variant : String; Args : Arguments) return Result;
    function Replay (Data : Table; Name : String; Evaluate : not null access function
      (Variant : String; Args : Arguments) return Result) return Report;
    package Floats is new Ricemath_Fluid_Channel.Floats (Real);
