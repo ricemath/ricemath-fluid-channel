@@ -41,7 +41,7 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     });
     let table = common::Table::read::<T>();
     let rows: Vec<_> = table.rows.iter().filter(|r| r[0] == name).collect();
-    for count in [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200] {
+    for count in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let inputs: [Vec<T>; 4] = core::array::from_fn(|column| {
             (0..count)
                 .map(|i| common::args::<T>(&table, rows[i % rows.len()])[column])
@@ -98,6 +98,9 @@ fn check_extremes<T: Bits>(scalar: Scalar<T>, batch: Batch<T>) {
         -0.0,
         f64::from_bits(1),
         f64::MIN_POSITIVE,
+        f64::from(f32::from_bits(1)),
+        f64::from(f32::MIN_POSITIVE),
+        f64::from(f32::MAX),
         f64::MAX,
         f64::NEG_INFINITY,
         f64::NAN,
@@ -156,7 +159,11 @@ pub(crate) fn check_functions<T: Bits>() {
 
 #[test]
 fn fixture_bits_errors_and_lengths() {
-    let expected = "scalar";
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else {
+        "scalar"
+    };
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let mut expected = expected;
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]

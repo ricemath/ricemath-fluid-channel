@@ -5,6 +5,7 @@ This file lists what is new for a user of each release. The newest release is fi
 ## Unreleased
 
 - Rust: add rectangular and broad-crested weir batch discharge, typed length errors, and the scalar kernel name. Batch lanes preserve scalar bits and errors.
+- Rust: add NEON kernels for ARM64 behind the `simd` feature. Results keep the bits of the scalar kernels.
 
 ## 0.1.1 (2026-12-08)
 
