@@ -25,11 +25,9 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
-  aarch64-linux-gnu-gcc; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
@@ -243,6 +241,15 @@ python3 -I tools/check_pages.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "ARM64 SIMD prerequisites"
+for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+require_target aarch64-unknown-linux-gnu
+
+step "ARM64 prerequisite regression tests"
+node --test tests/gate_neon.mjs
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
@@ -288,9 +295,11 @@ cargo test --offline --locked $J --features simd --test batch
 cargo test --offline --locked $J --features simd --lib simd::
 cargo test --offline --locked $J --no-default-features --features simd --test batch
 cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --lib simd::
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json

@@ -1,4 +1,5 @@
-//! NEON products (separate multiply, never fused) in scalar order. Square roots still use the Float libm path.
+//! NEON products in scalar order, with separate multiplies and no fused operations.
+//! Square roots use the Float libm path. Vectors hold two f64 or four f32 lanes.
 use crate::error::{check_non_negative, check_positive, value};
 use crate::{Error, Float};
 use core::arch::aarch64::{vld1q_f32, vld1q_f64, vmulq_f32, vmulq_f64, vst1q_f32, vst1q_f64};
@@ -7,16 +8,16 @@ use core::arch::aarch64::{vld1q_f32, vld1q_f64, vmulq_f32, vmulq_f64, vst1q_f32,
 macro_rules! products {
     ($name:ident, $load:ident, $mul:ident, $store:ident) => {
         #[target_feature(enable = "neon")]
-        unsafe fn $name<T: Float>(factors: &[[T; 8]], result: &mut [T; 8]) {
+        unsafe fn $name<T: Float>(factors: &[[T; 4]], result: &mut [T; 4]) {
             let mut vectors = factors.iter().map(|a| {
-                // SAFETY: each array has eight T values, at least one vector.
+                // SAFETY: four T values fit a vector; the caller selects T's layout.
                 unsafe { $load(a.as_ptr().cast()) }
             });
             if let Some(mut product) = vectors.next() {
                 for factor in vectors {
                     product = $mul(product, factor);
                 }
-                // SAFETY: result holds eight T values, at least one vector.
+                // SAFETY: result holds four T values, at least one vector.
                 unsafe { $store(result.as_mut_ptr().cast(), product) };
             }
         }
@@ -37,7 +38,7 @@ pub(super) unsafe fn run<T: Float>(
     let mut out_chunks = output.chunks_exact_mut(size);
     for out in &mut out_chunks {
         let [w, h, c, g] = chunks.each_mut().map(|s| s.next().unwrap_or(&[]));
-        let mut factors = [[T::ONE; 8]; 5];
+        let mut factors = [[T::ONE; 4]; 5];
         for (i, (((&w, &h), &c), &g)) in w.iter().zip(h).zip(c).zip(g).enumerate() {
             let terms = if broad {
                 let depth = h * T::TWO / T::from_f64(3.0);
@@ -57,7 +58,7 @@ pub(super) unsafe fn run<T: Float>(
                 }
             }
         }
-        let mut results = [T::ZERO; 8];
+        let mut results = [T::ZERO; 4];
         if T::MANTISSA_DIGITS == 24 {
             // SAFETY: Float is sealed; 24 mantissa bits selects f32, and NEON is enabled.
             unsafe {

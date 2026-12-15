@@ -28,7 +28,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The active batch kernel: `"scalar"` or `"avx2"`.
+/// The active batch kernel: `"scalar"`, `"avx2"` or `"neon"`.
 /// # Usage
 /// Identify the active batch implementation.
 /// # Errors
