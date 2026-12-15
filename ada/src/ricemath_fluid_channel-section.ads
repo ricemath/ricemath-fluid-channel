@@ -40,15 +40,12 @@ is
    --  A=b*y, (b+z*y)*y, z*y^2, or the circular segment area. Units: length^2.
    --  Invalid_Input: bad dimensions or depth. No_Value: nonfinite result.
    function Flow_Area (Item : Shapes.Section; Depth : Real) return Result;
-
    --  P=b+2*y, b+2*y*hypot(1,z), 2*y*hypot(1,z), or D*phi. Units: length.
    --  Invalid_Input: bad dimensions or depth. No_Value: nonfinite result.
    function Wetted_Perimeter (Item : Shapes.Section; Depth : Real) return Result;
-
    --  T=b, b+2*z*y, 2*z*y, or 2*sqrt(y*(D-y)). Units: length; 0 at a full circle.
    --  Invalid_Input: bad dimensions or depth. No_Value: nonfinite result.
    function Top_Width (Item : Shapes.Section; Depth : Real) return Result;
-
    --  R=A/P. Units: length.
    --  Invalid_Input: bad dimensions or depth. No_Value: nonfinite result.
    function Hydraulic_Radius (Item : Shapes.Section; Depth : Real) return Result;
