@@ -323,6 +323,14 @@ package body Crate_Tests is
       Assert (Profile'Pos (Profile'Last) = 11, "twelve profiles");
    end Test_Constants;
 
+   package Section_Tests is
+      procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Section_Tests;
+   package body Section_Tests is separate;
+
    overriding function Name (T : Crate_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -331,6 +339,10 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
+      Register_Routine (T, Section_Tests.Replay_32'Access, "section fixture replay f32");
+      Register_Routine (T, Section_Tests.Replay_64'Access, "section fixture replay f64");
+      Register_Routine (T, Section_Tests.Properties'Access, "section geometry properties");
+      Register_Routine (T, Section_Tests.Errors'Access, "section validation and overflow");
       Register_Routine (T, Replay_32'Access, "Float helpers and replay");
       Register_Routine (T, Replay_64'Access, "Long_Float helpers and replay");
       Register_Routine (T, Test_Bad_Row'Access, "bad fixture row names line");
