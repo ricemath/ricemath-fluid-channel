@@ -53,7 +53,7 @@ package body Ricemath_Fluid_Channel.Gvf with SPARK_Mode => Off is
       return (True, Depth + V * V / (G + G));
    end Energy;
    function Direct_Step_Length (Item : Shapes.Section; Discharge, N, Slope, K, G,
-      Depth_Start, Depth_End : Real; Steps : Natural) return Result is
+      Depth_Start, Depth_End : Real; Steps : Step_Count) return Result is
       R : Result := Geometry.Check_Section (Item);
       E0, E1, F0, F1 : Result;
       Y, Den, Total : Real := 0.0;

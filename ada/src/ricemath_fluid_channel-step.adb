@@ -6,17 +6,19 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
       Discharge, N, Slope, K, G, Depth, Dx : Real) return Result is
       R : Result := Geometry.Check_Section (Item);
       Geo : Geometry.Geometry_Result;
-      Yc, E, Sf : Result;
+      Yc : Result;
+      E, Sf, V, C, U : Real;
       Rhs : Real;
       Subcritical : Boolean;
       function F (Y : Real) return Solver.Result is
-         Ey : constant Result := Energy (Item, Y, Discharge, G);
-         Fy : Result;
+         Shape : constant Geometry.Geometry_Result := Geometry.Get_Geometry (Item, Y);
+         Velocity, Root, Friction : Real;
       begin
-         if not Ey.Success then return (False, Ey.Fault); end if;
-         Fy := Friction_Slope (Item, Y, Discharge, N, K);
-         if not Fy.Success then return (False, Fy.Fault); end if;
-         return (True, Ey.Value - Dx * Fy.Value * 0.5);
+         if not Shape.Success then return (False, Shape.Fault); end if;
+         Velocity := Discharge / Shape.Value.Area;
+         Root := Math.Cbrt (Shape.Value.Area / Shape.Value.Perimeter);
+         Friction := N * Discharge / (K * Shape.Value.Area * (Root * Root));
+         return (True, (Y + Velocity * Velocity / (G + G)) - Dx * (Friction * Friction) * 0.5);
       end F;
       At_Critical : Solver.Result;
    begin
@@ -34,11 +36,11 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
          return (False, Out_Of_Range_Error ("dx",
            "must be positive for subcritical flow and negative for supercritical flow"));
       end if;
-      E := Energy (Item, Depth, Discharge, G);
-      if not E.Success then return E; end if;
-      Sf := Friction_Slope (Item, Depth, Discharge, N, K);
-      if not Sf.Success then return Sf; end if;
-      Rhs := E.Value + Dx * Sf.Value * 0.5 - Slope * Dx;
+      V := Discharge / Geo.Value.Area;
+      C := Math.Cbrt (Geo.Value.Area / Geo.Value.Perimeter);
+      U := N * Discharge / (K * Geo.Value.Area * (C * C));
+      E := Depth + V * V / (G + G); Sf := U * U;
+      Rhs := E + Dx * Sf * 0.5 - Slope * Dx;
       At_Critical := F (Yc.Value);
       if not At_Critical.Success then return (False, At_Critical.Fault); end if;
       if At_Critical.Value > Rhs then

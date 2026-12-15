@@ -18,8 +18,9 @@ package Ricemath_Fluid_Channel.Gvf with SPARK_Mode => Off is
    --  Sum (E1-E0)/(slope-(Sf0+Sf1)/2) over equal depth increments; signed length.
    --  Invalid_Input: section, Q/n/k/g>0, finite slope, positive finite depths,
    --  steps>=1, circular depth<=diameter. No_Value: zero denominator or nonfinite result.
+   subtype Step_Count is Long_Long_Integer range 0 .. 2 ** 32 - 1;
    function Direct_Step_Length (Item : Shapes.Section; Discharge, N, Slope, K, G,
-      Depth_Start, Depth_End : Real; Steps : Natural) return Result;
+      Depth_Start, Depth_End : Real; Steps : Step_Count) return Result;
    --  Shared checks in Rust order: Q, n, slope, k, g; Invalid_Input names the input.
    --  Q is volume/time, g is length/time^2; n/k must match the length and time units.
    function Check_Inputs (Discharge, N, Slope, K, G : Real;

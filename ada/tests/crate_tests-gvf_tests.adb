@@ -30,8 +30,8 @@ package body Gvf_Tests is
               (if Kind = "rect" then (Rectangular, D) elsif Kind = "tri" then (Triangular, D)
                elsif Kind = "circ" then (Circular, D) else
                  (Trapezoidal, D, Real (F.Number (Variant (Second + 1 .. Last)))));
-            Steps : constant Natural := (if At_Sign = 0 then 1 else
-              Natural'Value (Variant (At_Sign + 1 .. Variant'Last)));
+            Steps : constant V.Step_Count := (if At_Sign = 0 then 1 else
+              V.Step_Count'Value (Variant (At_Sign + 1 .. Variant'Last)));
             R : constant V.Result := (case Which is
               when 1 => V.Friction_Slope (Shape, A (1), A (2), A (3), A (4)),
               when 2 => V.Gvf_Slope (Shape, A (1), A (2), A (3), A (4), A (5), A (6)),
