@@ -22,3 +22,5 @@ The final full gate rerun uses writable cache and runtime directories. Monitorin
 The rerun passed SIMD and host no_std checks again. Continuing through cached bindings with the writable Wine runtime directory; no implementation or test changes remain.
 The gate continues through Python and Perl on the final environment-adjusted run. ARM64 std/no_std tests, forced scalar dispatch, and prerequisite failures are all validated.
 Python wheel and Perl checks passed again. MATLAB/Octave replay is running before the XLL runtime retry. No further source edits are necessary.
+The final rerun reached XLL lint after MATLAB/Octave passed with zero replay differences. Waiting for Wine runtime and Excel add-in checks.
+Wine ignores the writable XDG runtime override and still requires read-only /run/user/1000/wine. The full gate is environment-blocked at the XLL runtime harness. SIMD and all preceding checks pass; run the remaining Excel checks separately and report this limit explicitly.
