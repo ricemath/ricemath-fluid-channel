@@ -10,3 +10,5 @@ Replay now returns its checked row count and raises a line-specific error at fai
 The gate now passes Go and reaches wasm checks; npm also needs a writable cache. I am finishing the budget reduction and rerunning the final suite.
 All six AUnit tests pass. Ada additions are below 400 lines; the full gate has passed Go, wasm, and Python tests and continues.
 Final AUnit run passes all six tests. The gate has passed Perl and is checking MATLAB; code remains within the line budget.
+The full gate has passed MATLAB fixture replay and reached the XLL checks. Final Ada verification: six tests pass, 388 added Ada lines, and no whitespace errors.
+The gate reached Wine, then failed because /run/user is read-only. Rerunning with a writable XDG_RUNTIME_DIR; gnatcheck is not installed.
