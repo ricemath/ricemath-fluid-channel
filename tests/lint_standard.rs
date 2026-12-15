@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Make a minimal repository with the standard's configuration and no exceptions.
+/// Make a minimal repository with the standard configuration and its SIMD exception.
 fn repository(name: &str) -> PathBuf {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -22,8 +22,8 @@ fn repository(name: &str) -> PathBuf {
     ] {
         std::fs::copy(source.join(file), root.join(file)).unwrap();
     }
-    std::fs::write(root.join("src/lib.rs"), "#![forbid(unsafe_code)]\n").unwrap();
-    std::fs::write(root.join("tools/lint/baseline.txt"), "").unwrap();
+    std::fs::copy(source.join("src/lib.rs"), root.join("src/lib.rs")).unwrap();
+    std::fs::write(root.join("tools/lint/baseline.txt"), "src/lib.rs 1\n").unwrap();
     root
 }
 
@@ -51,7 +51,7 @@ fn check(root: &Path, self_test: bool) -> (bool, String) {
 fn standard_configuration_and_mutation_self_test_pass() {
     let root = repository("lint-standard-valid");
     let (ok, output) = check(&root, false);
-    assert!(ok && output.contains("0 baseline exceptions"), "{output}");
+    assert!(ok && output.contains("1 baseline exceptions"), "{output}");
     let (ok, output) = check(&root, true);
     assert!(ok && output.contains("3 mutations rejected"), "{output}");
 }
@@ -103,11 +103,11 @@ fn exception_counts_include_each_lint_and_suppression_marker() {
     .unwrap();
     std::fs::write(
         root.join("tools/lint/baseline.txt"),
-        "src/extra.rs 2\ntests/extra.c 3\ntests/extra.go 1\n",
+        "src/lib.rs 1\nsrc/extra.rs 2\ntests/extra.c 3\ntests/extra.go 1\n",
     )
     .unwrap();
     let (ok, output) = check(&root, false);
-    assert!(ok && output.contains("6 baseline exceptions"), "{output}");
+    assert!(ok && output.contains("7 baseline exceptions"), "{output}");
     std::fs::write(root.join("tools/lint/baseline.txt"), "src/extra.rs 1\n").unwrap();
     let (ok, output) = check(&root, false);
     assert!(!ok && output.contains("2 lint exceptions"), "{output}");
@@ -129,6 +129,36 @@ fn duplicate_baseline_entries_fail() {
     let (ok, output) = check(&root, false);
     assert!(
         !ok && output.contains("duplicate baseline entry"),
+        "{output}"
+    );
+}
+
+#[test]
+fn unsafe_policy_is_limited_to_the_feature_module() {
+    let root = repository("lint-standard-simd");
+    let path = root.join("src/lib.rs");
+    let original = std::fs::read_to_string(&path).unwrap();
+    for (old, new) in [
+        (
+            "#![cfg_attr(feature = \"simd\", deny(unsafe_code))]",
+            "#![deny(unsafe_code)]",
+        ),
+        ("#[cfg(feature = \"simd\")]", ""),
+        ("#![cfg_attr(feature = \"simd\", deny(unsafe_code))]", ""),
+    ] {
+        std::fs::write(&path, original.replace(old, new)).unwrap();
+        let (ok, output) = check(&root, false);
+        assert!(!ok && output.contains("src/lib.rs"), "{output}");
+    }
+    std::fs::write(&path, original).unwrap();
+    std::fs::write(
+        root.join("src/extra.rs"),
+        concat!("#", "[expect(unsafe_code, reason = \"test\")]"),
+    )
+    .unwrap();
+    let (ok, output) = check(&root, false);
+    assert!(
+        !ok && output.contains("unexpected unsafe_code exception"),
         "{output}"
     );
 }

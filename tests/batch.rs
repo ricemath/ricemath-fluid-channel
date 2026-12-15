@@ -10,7 +10,7 @@ use ricemath_fluid_channel::{
 type Scalar<T> = fn(T, T, T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-trait Bits: Float {
+pub(crate) trait Bits: Float {
     fn bits(self) -> u64;
 }
 impl Bits for f64 {
@@ -41,7 +41,7 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     });
     let table = common::Table::read::<T>();
     let rows: Vec<_> = table.rows.iter().filter(|r| r[0] == name).collect();
-    for count in [0, 1, 63, 64, 65, 200] {
+    for count in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let inputs: [Vec<T>; 4] = core::array::from_fn(|column| {
             (0..count)
                 .map(|i| common::args::<T>(&table, rows[i % rows.len()])[column])
@@ -68,6 +68,7 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             assert_eq!(got.is_err(), i == 32);
         }
     }
+    check_extremes(scalar, batch);
     // Given any wrong length, when called, then all output remains untouched.
     for field in 0..5 {
         for length in [0, 1, 3] {
@@ -90,7 +91,60 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     }
 }
 
-fn check_functions<T: Bits>() {
+fn check_extremes<T: Bits>(scalar: Scalar<T>, batch: Batch<T>) {
+    // Given extreme and mixed inputs, when vector chunks run, then scalar bits and errors hold.
+    let edge = [
+        0.0,
+        -0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        f64::from(f32::from_bits(1)),
+        f64::from(f32::MIN_POSITIVE),
+        f64::from(f32::MAX),
+        f64::MAX,
+        f64::NEG_INFINITY,
+        f64::NAN,
+        1.0,
+        -1.0,
+    ];
+    for field in 0..4 {
+        let mut inputs: [Vec<T>; 4] = core::array::from_fn(|_| vec![T::ONE; edge.len()]);
+        inputs[field] = edge.map(T::from_f64).to_vec();
+        let mut output = vec![Ok(T::ZERO); edge.len()];
+        batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap();
+        for (i, got) in output.iter().enumerate() {
+            same(
+                *got,
+                scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
+            );
+        }
+    }
+    let mut state = 1_u64;
+    let inputs: [Vec<T>; 4] = core::array::from_fn(|_| {
+        (0..4097)
+            .map(|i| {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                T::from_f64(if i < edge.len() {
+                    edge[i]
+                } else {
+                    f64::from_bits(state)
+                })
+            })
+            .collect()
+    });
+    let mut output = vec![Ok(T::ZERO); inputs[0].len()];
+    batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap();
+    for (i, got) in output.iter().enumerate() {
+        same(
+            *got,
+            scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
+        );
+    }
+}
+
+pub(crate) fn check_functions<T: Bits>() {
     check::<T>(
         "rectangular_weir_discharge",
         rectangular_weir_discharge,
@@ -105,7 +159,18 @@ fn check_functions<T: Bits>() {
 
 #[test]
 fn fixture_bits_errors_and_lengths() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else {
+        "scalar"
+    };
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
     check_functions::<f64>();
     check_functions::<f32>();
 }
