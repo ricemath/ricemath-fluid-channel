@@ -61,6 +61,7 @@ ricemath-fluid-channel = { version = "0.1", features = ["simd"] }
 - Go: not released yet. `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) shows.
 - Perl: install with `cpanm Math::RiceMath::FluidChannel`. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: these are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md).
+- [Excel add-in](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel.md)
 
 ## Quick start
 
