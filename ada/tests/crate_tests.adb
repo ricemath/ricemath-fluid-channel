@@ -7,7 +7,6 @@ with AUnit.Assertions;
 with Ricemath_Fluid_Channel.Types;
 package body Crate_Tests is
    package body Fixture_Support is
-      --  Fixture NaN and infinity fields are valid IEEE values.
       pragma Suppress (Validity_Check);
       use Ricemath_Fluid_Channel;
       package Wide is new Ricemath_Fluid_Channel.Floats (Long_Float);
@@ -101,206 +100,9 @@ package body Crate_Tests is
       procedure Check (OK : Boolean; Why : String) is
       begin
          if not OK then raise Fixture_Error with Why; end if;
-      end Check;
-      procedure Value_Row
-        (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State) is
-         Keys : Texts.Vector renames State.Keys;
-         Last : History.Vector renames State.Last;
-         function F (Name : String) return String is (Field (Data, Item, Name));
-         function N (Name : String) return Long_Float is (Number (F (Name)));
-         O : constant Long_Float := N ("o");
-         Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
-         Bound : constant Long_Float := N ("k") * Unit;
-         K : constant String := Group_Key (Data, Item);
-         At_Line : constant String := "line " & Image (Item.Line);
-      begin
-         Check (abs (Y - O) <= Bound, At_Line & ": route O");
-         if F ("x") /= "-" then
-            Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), At_Line & ": route X");
-         end if;
-         if F ("mono") /= "up" and F ("mono") /= "down" then return; end if;
-         for I in Keys.First_Index .. Keys.Last_Index loop
-            if Keys (I) = K then
-               Check ((if F ("mono") = "up" then Last (I).Y - Y else Y - Last (I).Y)
-                      <= 2.0 * Long_Float'Max (Bound, Last (I).Bound), At_Line & ": route P");
-               Last.Replace_Element (I, Previous'(Y, Bound));
-               return;
-            end if;
-         end loop;
-         Keys.Append (K);
-         Last.Append (Previous'(Y, Bound));
-      end Value_Row;
-      function Replay
-        (Data : Table; Name : String; Evaluate : not null access function
-           (Variant : String; Args : Arguments) return Result) return Natural
-      is
-         Counted : Natural := 0;
-         State : Replay_State;
-         procedure Replay_Row (Item : Row) is
-            Args : Arguments (1 .. 8);
-            Count : Natural := 0;
-            Want : constant String := Field (Data, Item, "error");
-         begin
-            for I in 1 .. 8 loop
-               declare
-                  Text : constant String := Field (Data, Item, "a" & Image (I));
-               begin
-                  if Text /= "-" then
-                     Count := Count + 1;
-                     Args (Count) := Real (Number (Text));
-                  end if;
-               end;
-            end loop;
-            declare
-               Got : constant Result := Evaluate (Field (Data, Item, "variant"), Args (1 .. Count));
-            begin
-               if Want /= "-" then
-                  Check (Matches (Want, Got), "line " & Image (Item.Line) & ": error kind");
-               elsif Got.Success then
-                  Value_Row (Data, Item, Long_Float (Got.Value), State);
-               else
-                  Check (False, "line " & Image (Item.Line) & ": expected value");
-               end if;
-            end;
-         exception
-            when E : Fixture_Error | Constraint_Error =>
-               raise Fixture_Error with "line " & Image (Item.Line) & ": "
-                 & Ada.Exceptions.Exception_Message (E);
-         end Replay_Row;
-      begin
-         for Item of Data.Rows loop
-            if Field (Data, Item, "function") = Name then
-               Counted := Counted + 1;
-               Replay_Row (Item);
-            end if;
-         end loop;
-         Check (Counted > 0, "no rows of " & Name);
-         return Counted;
-      end Replay;
-   end Fixture_Support;
-   use AUnit.Assertions;
-   use AUnit.Test_Cases.Registration;
-   use Ricemath_Fluid_Channel;
-   package Float_Types is new Ricemath_Fluid_Channel.Types (Float);
-   package Long_Types is new Ricemath_Fluid_Channel.Types (Long_Float);
-   package F64 is new Ricemath_Fluid_Channel.Floats (Long_Float);
-   package Fixtures is new Fixture_Support (Long_Float);
-   --  Given malformed TSV, when parsed, then the error names its line.
-   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
-   begin
-      Assert (F64.Is_Nan (Fixtures.Number ("nan")), "NaN field");
-      Assert (not F64.Is_Finite (Fixtures.Number ("inf")), "infinity field");
-      Assert (Fixtures.Number ("-inf") < 0.0, "negative infinity");
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
-      Ada.Text_IO.Put_Line (File, "# comment");
-      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
-      Ada.Text_IO.Put_Line (File, ASCII.HT & "");
-      Ada.Text_IO.Put_Line (File, "only-one");
-      Ada.Text_IO.Close (File);
-      declare
-         Data : constant Fixtures.Table := Fixtures.Read ("target/ada/bad.tsv");
-      begin
-         Assert (Data.Rows.Is_Empty, "bad row must raise");
-         Assert (False, "bad row accepted");
-      exception
-         when E : Fixtures.Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), ":4:") > 0,
-                    "line number in error");
-      end;
-   end Test_Bad_Row;
-   --  Given each precision, when replayed, then O, X, P and error guards apply.
-   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      generic
-         type Real is digits <>;
-         Path : String;
-      procedure Check;
-      procedure Check is
-         package F is new Fixture_Support (Real);
-         Source : constant F.Table := F.Read (Path);
-         Data : F.Table;
-         Cursor : Positive := 1;
-         Wrong : Boolean := False;
-         function Echo (Variant : String; Args : F.Arguments) return F.Result is
-            pragma Unreferenced (Variant, Args);
-            Item : constant F.Row := Data.Rows (Cursor);
-            Want : constant String := F.Field (Data, Item, "error");
-         begin
-            Cursor := Cursor + 1;
-            if Wrong then
-               return (True, F.Floats.Nan);
-            elsif Want = "-" then
-               return (True, Real (F.Number (F.Field (Data, Item, "o"))));
-            elsif Want = "NoValue" then
-               return (False, No_Value_Error ("test"));
-            elsif Want (Want'First .. Want'First + 12) = "InvalidInput:" then
-               return (False, Invalid_Input_Error (Want (Want'First + 13 .. Want'Last), "test"));
-            else
-               return (False, Out_Of_Range_Error (Want (Want'First + 11 .. Want'Last), "test"));
-            end if;
-         end Echo;
-         Count : Natural;
-         procedure Rejected (Name : String) is
-         begin
-            Count := F.Replay (Data, Name, Echo'Access);
-            Assert (False, "bad replay accepted");
-         exception
-            when F.Fixture_Error => null;
-         end Rejected;
-         procedure Check_Math is
-            package Math renames F.Floats;
-            procedure Near (Got, Want : Real) is
-         begin
-            Assert (abs (Got - Want) <= 16.0 * Math.Epsilon * abs Want, "math helper");
-            end Near;
-      begin
-         Near (Math.Sqrt (9.0), 3.0);
-         Near (Math.Cbrt (8.0), 2.0);
-         Near (Math.Cbrt (-27.0), -3.0);
-         Near (Math.Cbrt (Real'Last / 8.0) ** 3, Real'Last / 8.0);
-         Near (Math.Cbrt (Math.Min_Positive) ** 3, Math.Min_Positive);
-         Near (Math.Hypot (Math.Min_Positive, Math.Min_Positive) / Math.Min_Positive, Math.Sqrt (2.0));
-         Near (Math.Powf (2.0, 3.0), 8.0);
-         Near (Math.Asin (0.0), 0.0);
-         Near (Math.Tan (0.0), 0.0);
-         Near (Math.Hypot (3.0, 4.0), 5.0);
-         Near (Math.Hypot (Real'Last / 4.0, Real'Last / 4.0),
-               Real'Last / 4.0 * Math.Sqrt (2.0));
-         Near (Math.Abs_Value (-2.0), 2.0);
-         Assert (Math.Min (1.0, 2.0) = 1.0 and Math.Max (3.0, 2.0) = 3.0,
-                 "min and max");
-         Assert (Math.From_F64 (0.5) = 0.5 and Math.To_F64 (0.5) = 0.5, "conversions");
-         Assert (not Math.Is_Finite (Math.Infinity) and Math.Is_Nan (Math.Nan), "IEEE flags");
-         Assert (Math.Min (Math.Nan, 2.0) = 2.0 and Math.Is_Nan (Math.Max (1.0, Math.Nan)),
-                 "NaN comparisons");
-         end Check_Math;
-      begin
-         Check_Math;
-         Data.Columns := Source.Columns;
-         for Item of Source.Rows loop
-            if F.Field (Source, Item, "function") = "flow_area" then
-               Data.Rows.Append (Item);
-            end if;
-         end loop;
-         Assert (Natural (Source.Rows.Length) = 2342, "row count equals Go");
-         Assert (Natural (Source.Columns.Length) = 17 and F.Col (Source, "mono") = 17,
-                 "columns equal Go");
-         Count := F.Replay (Data, "flow_area", Echo'Access);
-         Assert (Count = Natural (Data.Rows.Length), "all rows replayed");
-         Wrong := True;
-         Cursor := 1;
-         Rejected ("flow_area");
-         Rejected ("absent");
-      end Check;
-      procedure Check_32 is new Check (Float, "tests/fixtures/values_f32.tsv");
-      procedure Check_64 is new Check (Long_Float, "tests/fixtures/values.tsv");
-   begin
-      Check_32;
-      Check_64;
    end Test_Replay;
+   procedure Replay_32 is new Test_Replay (Float, "tests/fixtures/values_f32.tsv");
+   procedure Replay_64 is new Test_Replay (Long_Float, "tests/fixtures/values.tsv");
    --  The text of the first line "version = "x"" of Cargo.toml.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
@@ -377,7 +179,8 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
-      Register_Routine (T, Test_Replay'Access, "replay accepts and rejects results");
+      Register_Routine (T, Replay_32'Access, "Float helpers and replay");
+      Register_Routine (T, Replay_64'Access, "Long_Float helpers and replay");
       Register_Routine (T, Test_Bad_Row'Access, "bad fixture row names line");
       Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Texts'Access, "error texts equal Rust");
