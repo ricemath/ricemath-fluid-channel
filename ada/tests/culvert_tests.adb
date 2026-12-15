@@ -127,7 +127,7 @@ package body Culvert_Tests is
         L.Culvert_Full_Flow_Loss (((Box_Barrel, 2.0, 0.0), 30.0, 0.013, 0.5), 1.0, 1.0, 9.80665);
       Negative : constant L.Result := L.Culvert_Full_Flow_Loss ((Box, -1.0, 0.013, 0.5), 1.0, 1.0, 9.80665);
       Dry : constant L.Result := L.Culvert_Outlet_Control_Discharge
-        (((Circular_Barrel, 1.2), 8.0, 0.013, 0.5), 1.0, 1.0, 9.81, 2.0, 0.125);
+        (((Circular_Barrel, 1.2), 8.0, 0.013, 0.5), 1.0, 1.0, 9.81, 2.0, 0.0);
    begin
       Assert (Loss_At (Box, 30.0, 0.0) = 0.0, "zero discharge");
       Assert (not Flat.Success and then Flat.Fault.Kind = Invalid_Input
