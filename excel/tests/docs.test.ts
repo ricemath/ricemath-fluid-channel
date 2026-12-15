@@ -38,13 +38,21 @@ function block(language: string, from: number): string {
   return doc.slice(start + open.length, end);
 }
 
+/** Returns the value, or throws when it is missing. */
+function need<T>(value: T | undefined): T {
+  if (value === undefined) {
+    throw new Error("missing value");
+  }
+  return value;
+}
+
 /** Splits the sections of the function part of the page, keyed by function id. */
 function functionSections(): Map<string, string> {
   const map = new Map<string, string>();
   const parts = doc.split(/^### `FLUIDCHANNEL\.(\w+)`$/m);
   for (let i = 1; i < parts.length; i += 2) {
-    const id = parts[i]!;
-    const body = parts[i + 1]!.split(/^## /m)[0]!;
+    const id = need(parts[i]);
+    const body = need(need(parts[i + 1]).split(/^## /m)[0]);
     map.set(id, body);
   }
   return map;
@@ -165,9 +173,9 @@ await test("every function has a section with the 7 fields and a checked example
     }
     const example = new RegExp(`^=FLUIDCHANNEL\\.${f.id}\\((.*)\\) -> (.*)$`, "m").exec(body);
     assert.ok(example, `${f.id}: no example line`);
-    const args = splitArguments(example[1]!).map(argument);
+    const args = splitArguments(need(example[1])).map(argument);
     assert.equal(args.length, f.parameters.length, `${f.id}: wrong number of arguments`);
-    const call = exports[f.id.toLowerCase()]!;
+    const call = need(exports[f.id.toLowerCase()]);
     const value = call(...args);
     const text = Array.isArray(value)
       ? `{${value.map((row) => row.map(show).join(",")).join(";")}}`
