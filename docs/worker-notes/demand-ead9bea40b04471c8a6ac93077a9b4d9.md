@@ -1,0 +1,1 @@
+Added src/simd/aarch64.rs (NEON, vmulq only), dispatch, gate steps (clippy + qemu test, required tools). Tests pass under qemu. Gate DoD 'SKIPPED' conflicts with rule R9; followed R9 (fail with tool name).
