@@ -8,7 +8,7 @@ type ErrorCode = "invalidNumber" | "notAvailable" | "invalidValue";
 interface HostError extends Error {
   readonly code: ErrorCode;
 }
-declare const Office: { onReady: (callback: () => void) => Promise<unknown> };
+declare const Office: { onReady: () => Promise<unknown> };
 declare const CustomFunctions: {
   associate: (id: string, fn: (...args: never[]) => unknown) => void;
   Error: new (code: ErrorCode, message?: string) => HostError;
@@ -67,13 +67,12 @@ const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
   V_NOTCH_WEIR_HEAD: f.v_notch_weir_head,
 };
 
-await Office.onReady(async () => {
-  const response = await fetch(MODULE_URL);
-  setEngine(await load(await response.arrayBuffer()));
-  setErrorFactory(
-    (code, message) => new CustomFunctions.Error(CustomFunctions.ErrorCode[CODES[code]], message),
-  );
-  for (const [id, fn] of Object.entries(FUNCTIONS)) {
-    CustomFunctions.associate(id, fn);
-  }
-});
+await Office.onReady();
+const response = await fetch(MODULE_URL);
+setEngine(await load(await response.arrayBuffer()));
+setErrorFactory(
+  (code, message) => new CustomFunctions.Error(CustomFunctions.ErrorCode[CODES[code]], message),
+);
+for (const [id, fn] of Object.entries(FUNCTIONS)) {
+  CustomFunctions.associate(id, fn);
+}
