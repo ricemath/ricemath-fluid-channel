@@ -42,11 +42,13 @@ pub(crate) fn run<T: Float>(
     let _ = broad;
 }
 
-#[cfg(all(test, feature = "std", target_arch = "x86_64"))]
+#[cfg(test)]
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
 #[path = "../../tests/batch.rs"]
 mod reference_tests;
 
-#[cfg(all(test, feature = "std", target_arch = "x86_64"))]
+#[cfg(test)]
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
 #[test]
 fn forced_scalar() {
     FORCE_SCALAR.set(true);

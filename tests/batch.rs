@@ -10,7 +10,7 @@ use ricemath_fluid_channel::{
 type Scalar<T> = fn(T, T, T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-trait Bits: Float {
+pub(crate) trait Bits: Float {
     fn bits(self) -> u64;
 }
 impl Bits for f64 {
