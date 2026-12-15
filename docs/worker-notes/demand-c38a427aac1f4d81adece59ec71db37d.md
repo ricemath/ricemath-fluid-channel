@@ -12,3 +12,4 @@ All six AUnit tests pass. Ada additions are below 400 lines; the full gate has p
 Final AUnit run passes all six tests. The gate has passed Perl and is checking MATLAB; code remains within the line budget.
 The full gate has passed MATLAB fixture replay and reached the XLL checks. Final Ada verification: six tests pass, 388 added Ada lines, and no whitespace errors.
 The gate reached Wine, then failed because /run/user is read-only. Rerunning with a writable XDG_RUNTIME_DIR; gnatcheck is not installed.
+Removed duplicate monotonicity keys by comparing stored row fields directly. This leaves more budget margin; focused build and six AUnit checks pass.

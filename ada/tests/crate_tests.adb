@@ -1,5 +1,4 @@
 with Ada.Characters.Handling;
-with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -76,37 +75,24 @@ package body Crate_Tests is
             when Out_Of_Range => Want = "OutOfRange:" & Image (Got.Fault.Name),
             when No_Value => Want = "NoValue",
             when No_Convergence => False));
-      function Group_Key (Data : Table; Item : Row) return String is
-         use Ada.Strings.Unbounded;
-         Key : Unbounded_String := To_Unbounded_String (Field (Data, Item, "variant"));
-      begin
-         for I in 2 .. 8 loop
-            Append (Key, ASCII.HT & Field (Data, Item, "a" & Image (I)));
-         end loop;
-         return To_String (Key);
-      end Group_Key;
       type Previous is record
+         Item : Row;
          Y, Bound : Long_Float;
       end record;
       package History is new Ada.Containers.Vectors (Positive, Previous);
-      type Replay_State is record
-         Keys : Texts.Vector;
-         Last : History.Vector;
-      end record;
+      subtype Replay_State is History.Vector;
       procedure Check (OK : Boolean; Why : String) is
       begin
          if not OK then raise Fixture_Error with Why; end if;
       end Check;
       procedure Value_Row
         (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State) is
-         Keys : Texts.Vector renames State.Keys;
-         Last : History.Vector renames State.Last;
+         Last : History.Vector renames State;
          function F (Name : String) return String is (Field (Data, Item, Name));
          function N (Name : String) return Long_Float is (Number (F (Name)));
          O : constant Long_Float := N ("o");
          Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
          Bound : constant Long_Float := N ("k") * Unit;
-         K : constant String := Group_Key (Data, Item);
          At_Line : constant String := "line " & Image (Item.Line);
       begin
          Check (abs (Y - O) <= Bound, At_Line & ": route O");
@@ -114,16 +100,18 @@ package body Crate_Tests is
             Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), At_Line & ": route X");
          end if;
          if F ("mono") /= "up" and F ("mono") /= "down" then return; end if;
-         for I in Keys.First_Index .. Keys.Last_Index loop
-            if Keys (I) = K then
+         for I in Last.First_Index .. Last.Last_Index loop
+            if Field (Data, Last (I).Item, "variant") = F ("variant") and then
+              (for all J in 2 .. 8 =>
+                 Field (Data, Last (I).Item, "a" & Image (J)) = F ("a" & Image (J)))
+            then
                Check ((if F ("mono") = "up" then Last (I).Y - Y else Y - Last (I).Y)
                       <= 2.0 * Long_Float'Max (Bound, Last (I).Bound), At_Line & ": route P");
-               Last.Replace_Element (I, Previous'(Y, Bound));
+               Last.Replace_Element (I, Previous'(Item, Y, Bound));
                return;
             end if;
          end loop;
-         Keys.Append (K);
-         Last.Append (Previous'(Y, Bound));
+         Last.Append (Previous'(Item, Y, Bound));
       end Value_Row;
       function Replay
         (Data : Table; Name : String; Evaluate : not null access function
