@@ -10,3 +10,4 @@ Workspace tests passed. Host SIMD automatic/forced dispatch passed. The new ARM6
 ARM64 clippy and both std/no_std QEMU batch tests passed, preserving scalar bits and errors. Forced scalar also passed. Validation report, host no_std tests, and Rust documentation passed; remaining language binding checks continue.
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. All SIMD checks passed. Rerun the same gate with XDG_CACHE_HOME directed to target/gate-cache; no repository configuration change is needed.
 The gate rerun uses a writable XDG cache. Prerequisite checks, all host tests, and SIMD checks pass again. No fixture, dependency, protected workflow test, or lint policy was changed.
+The writable cache resolved Go lint. Go staticcheck, golangci-lint, tests, and race checks passed. The gate is now running Go cross builds and the remaining bindings.
