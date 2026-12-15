@@ -4,7 +4,7 @@ The rules R1 to R6 of the ricemath lint standard v1 (plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every workspace
    Cargo.toml has `[lints]` with `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   the feature-gated unsafe policy and the sole SIMD module exception.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    below (blank and `#` lines are not compared); the compilerOptions of
    tools/lint/tsconfig.lint.json are equal (as JSON).
@@ -145,8 +145,16 @@ def table(text: str, name: str) -> list[str]:
     return out
 
 
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = ('#[cfg(feature = "simd")]'
+               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+               'scalar kernels are the reference"))]mod simd;')
+
+
 def rule1(root: pathlib.Path) -> list[str]:
-    """R1: the workspace lint tables, the member [lints] tables, forbid(unsafe_code)."""
+    """R1: the lint tables and the feature-gated SIMD unsafe policy."""
     cargo = root / "Cargo.toml"
     text = cargo.read_text(encoding="utf-8") if cargo.is_file() else ""
     faults = [f"Cargo.toml: [{name}] differs from lint standard v1"
@@ -162,8 +170,18 @@ def rule1(root: pathlib.Path) -> list[str]:
         if any(s.startswith("[lints.") for s in lines):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    compact = re.sub(r"\s+", "", text)
+    if UNSAFE_POLICY not in text or "#![deny(unsafe_code)]" in text:
+        faults.append("src/lib.rs: needs the exact feature-gated unsafe policy")
+    if compact.count(re.sub(r"\s+", "", SIMD_MODULE)) != 1:
+        faults.append("src/lib.rs: needs the sole feature-gated SIMD module exception")
+    for path in files(root / "src", ".rs"):
+        content = path.read_text(encoding="utf-8")
+        count = sum(bool(re.search(r"\bunsafe_code\b", attribute_body(content, m.end() - 1)))
+                    for m in EXPECT_ATTR.finditer(content))
+        if count != (1 if path == lib else 0):
+            faults.append(f"{path.relative_to(root)}: unexpected unsafe_code exception")
     return faults
 
 
@@ -311,11 +329,11 @@ def self_test(root: pathlib.Path) -> list[str]:
     """R6: a copy passes, and each of three mutations of the copy fails."""
     faults = []
     mutations = [
-        ("src/lib.rs", "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]"),
+        ("src/lib.rs", UNSAFE_POLICY, UNSAFE_POLICY + "\n#[allow(dead_code)]"),
         ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }',
          'pedantic = { level = "warn", priority = -1 }'),
-        ("src/lib.rs", "#![forbid(unsafe_code)]",
-         '#![forbid(unsafe_code)]\n#[expect(clippy::unwrap_used, reason = "x")]'),
+        ("src/lib.rs", UNSAFE_POLICY,
+         UNSAFE_POLICY + '\n#[expect(clippy::unwrap_used, reason = "x")]'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "copy"

@@ -280,6 +280,12 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD clippy and batch bit equality, automatic and forced scalar dispatch"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --features simd --lib simd::
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json

@@ -28,19 +28,23 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The kernel used by the batch functions: `"scalar"`.
+/// The active batch kernel: `"scalar"` or `"avx2"`.
 /// # Usage
 /// Identify the active batch implementation.
 /// # Errors
 /// This function does not fail.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_fluid_channel::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_channel::batch_kernel()));
 /// ```
 /// # See also
 /// [`rectangular_weir_discharge_batch`].
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
@@ -66,7 +70,12 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run([width, head, cd, g], output, rectangular_weir_discharge)
+    kernel::run(
+        [width, head, cd, g],
+        output,
+        rectangular_weir_discharge,
+        false,
+    )
 }
 
 /// Broad-crested weir discharge for each lane.
@@ -91,5 +100,10 @@ pub fn broad_crested_weir_discharge_batch<T: Float>(
     g: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run([width, head, cd, g], output, broad_crested_weir_discharge)
+    kernel::run(
+        [width, head, cd, g],
+        output,
+        broad_crested_weir_discharge,
+        true,
+    )
 }
