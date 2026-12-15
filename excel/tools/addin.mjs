@@ -106,7 +106,6 @@ function functionsJson(args) {
     `${out} differs at line ${String(line + 1)} (function ${owner ?? "?"}): expected ${JSON.stringify(now[line])}, found ${JSON.stringify(old[line])}; run functions-json`,
   );
 }
-
 /** Returns the relative build paths named by the manifest URLs. */
 function checkManifest(path) {
   const xml = readFileSync(path, "utf8");
@@ -133,7 +132,6 @@ function checkManifest(path) {
   }
   return files;
 }
-
 function build(out) {
   if (!out) fail("build needs an output directory");
   const dist = resolve(out);
@@ -161,7 +159,6 @@ function build(out) {
     if (!existsSync(join(dist, file))) fail(`the build did not write ${file}`);
   }
 }
-
 const [command, ...rest] = process.argv.slice(2);
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (command === "functions-json") functionsJson(rest);
