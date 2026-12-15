@@ -20,3 +20,4 @@ Gate reached WebAssembly (5410 equal-bit fixture rows), then npm pack failed on 
 - 2026-12-15T03:10:12Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.adb, ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/fixture_support.adb, ada/tests/fixture_support.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c38a427aac1f4d81adece59ec71db37d.md.
 No code changes are pending. The full gate rerun uses writable caches and remains offline; waiting for its result.
 With writable caches, WebAssembly replay and README examples pass. Full gate is building the Python binding; implementation is complete and the Ada suite is green.
+Python binding tests pass (109 PyO3 tests). Added the explicit SPARK_Mode Off reason to the expanded AUnit test unit as required for float arithmetic; rebuild that annotation while the full gate continues.
