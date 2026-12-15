@@ -34,3 +34,4 @@ Runtime-adjusted full gate passed MATLAB replay again and is at XLL. Final Ada b
 Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR. All checks through XLL lint passed; inspect tool resolution for a safe runtime workaround without changing the gate or protected files.
 Wine ignores the runtime override and still requires read-only /run/user/1000/wine; no permitted environment fix was found. Run the remaining Excel checks separately, then record this full-gate environment blocker with the completed Ada work.
 Run the exact Excel tail of tools/gate.sh (without its final success marker), preserving its optional-script checks. Full gate remains blocked only by Wine runtime permissions; no success marker is claimed.
+Corrected the standalone Excel selection to use the last JS_TOOLS block; the first selection also captured an earlier JavaScript block. Running the exact final Excel checks without printing a full-gate success marker.
