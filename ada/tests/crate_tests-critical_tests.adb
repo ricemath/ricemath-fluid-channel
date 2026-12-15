@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Channel.Critical;
+with Ricemath_Fluid_Channel.Solve;
 separate (Crate_Tests)
 package body Critical_Tests is
    generic
@@ -69,6 +70,44 @@ package body Critical_Tests is
               "must be at most the diameter of a circular section", False);
          Bad ((Rectangular, 1.0), 0.0, -1.0, 0.0, "depth", "must be greater than 0", False);
       end Error_Order;
+      --  Given monotone functions, when solved, then endpoints, growth and errors match Rust.
+      procedure Solver_Properties is
+         package S is new Ricemath_Fluid_Channel.Solve (Real);
+         Calls : Natural := 0;
+         function Identity (X : Real) return S.Result is
+         begin
+            Calls := Calls + 1;
+            return (True, X);
+         end Identity;
+         function Falling (X : Real) return S.Result is ((True, 1.0 / X));
+         function Rising (X : Real) return S.Result is ((True, X * X + X));
+         function Broken (X : Real) return S.Result is
+           (if X > 0.5 then (False, No_Convergence_Error ("test")) else (True, X));
+         R : S.Result;
+         procedure Near (Got : S.Result; Want : Real) is
+         begin
+            Assert (Got.Success and then abs (Got.Value - Want) <=
+                      4.0 * C.Math.Epsilon * abs Want, "solver root");
+         end Near;
+      begin
+         Near (S.Solve_Monotone (Rising'Access, 0.0, 10.0, S.No_Growth, 6.0), 2.0);
+         Near (S.Solve_Monotone (Falling'Access, 0.25, 4.0, S.No_Growth, 3.0), 1.0 / 3.0);
+         R := S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 0.0);
+         Assert (R.Success and then R.Value = 0.0, "lower endpoint");
+         Near (S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 1.0), 1.0);
+         Calls := 0;
+         R := S.Solve_Monotone (Identity'Access, 0.0, 1.0, S.No_Growth, 2.0);
+         Assert (not R.Success and then Message (R.Fault) =
+                   "no value: no value of the branch gives the target" and then Calls = 2,
+                 "growth stops before evaluation");
+         Near (S.Solve_Monotone (Identity'Access, 1.0, 2.0, S.Up, 1.0e30), 1.0e30);
+         Near (S.Solve_Monotone (Falling'Access, 0.5, 1.0, S.Down, 1.0e30), 1.0e-30);
+         R := S.Solve_Monotone (Identity'Access, 0.5, 1.0, S.Down, -1.0);
+         Assert (not R.Success and then R.Fault.Kind = No_Value, "down growth limit");
+         R := S.Solve_Monotone (Broken'Access, 0.0, 1.0, S.No_Growth, 0.25);
+         Assert (not R.Success and then Message (R.Fault) = "no convergence: test",
+                 "solver error passes through");
+      end Solver_Properties;
       --  Given the four shapes, when critical depth is found, then balance and Fr hold.
       procedure Properties is
          Sections : constant array (1 .. 4) of C.Shapes.Section :=
@@ -83,6 +122,7 @@ package body Critical_Tests is
          Moon : constant Real := C.Critical_Depth (Item, 0.01, 1.62).Value;
       begin
          Error_Order;
+         Solver_Properties;
          Assert (Low < High and then Low < Moon, "critical depth order");
          for Item of Sections loop
             for Q of Flows loop
