@@ -69,6 +69,10 @@ A record input (`section`, `culvert` or `reach`) is a range of one row. The fiel
 
 Lengths are in the unit that you use. The constant `k` is 1 in SI units and 1.486 in US customary units. You give every roughness and weir coefficient.
 
+Not in this language: from_f64, to_f64, abs, min, max, sqrt, cbrt, powf, asin, tan, hypot, is_nan, is_finite, rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
+
+Excel does not need the number methods and the batch functions. Excel has its own number type and its own functions for these jobs.
+
 Every example below uses an array constant, such as `{0,2,1.5,0,1}`, in place of a range of cells. An array constant works the same as a range, and you can copy the formula into a cell as it is.
 
 | Function | What it does |
@@ -903,7 +907,7 @@ Every example below uses an array constant, such as `{0,2,1.5,0,1}`, in place of
 - **Example:** Type this formula in a cell. The line after `->` is the result.
 
 ```text
-=FLUIDCHANNEL.DIRECT_STEP_LENGTH({0,2,1.5,0,1}, 6, 0.014, 0.001, 1, 9.81, {1.2,1}, 10) -> -487.816580066
+=FLUIDCHANNEL.DIRECT_STEP_LENGTH({0,2,1.5,0,1}, 6, 0.014, 0.001, 1, 9.81, {1,1.2}, 10) -> 487.816580066
 ```
 
 - **Method:** The library adds up the length of each equal depth step with the direct step method.
