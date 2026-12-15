@@ -28,8 +28,7 @@ package Crate_Tests with SPARK_Mode => Off is
             when False => Fault : Ricemath_Fluid_Channel.Error;
          end case;
       end record;
-      --  O: error <= k * epsilon * scale; X adds abs (x - o).
-      --  P: steps against mono <= 2 * max (current bound, previous bound).
+      --  O bound: k*epsilon*scale. X adds abs(x-o). P bound: 2*max(current, previous).
       function Replay (Data : Table; Name : String; Evaluate : not null access function
         (Variant : String; Args : Arguments) return Result) return Natural;
       package Floats is new Ricemath_Fluid_Channel.Floats (Real);
