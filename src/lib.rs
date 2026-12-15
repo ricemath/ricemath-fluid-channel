@@ -55,7 +55,7 @@
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
-#[cfg(test)]
+#[cfg(all(test, feature = "simd", feature = "std", target_arch = "x86_64"))]
 extern crate self as ricemath_fluid_channel;
 
 mod error;
