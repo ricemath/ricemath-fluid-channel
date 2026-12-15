@@ -1,4 +1,4 @@
-//! Scalar lane kernel. Calling the scalar definition preserves operation order.
+//! Batch dispatch and scalar lanes. Scalar calls preserve the reference operation order.
 use super::BatchError;
 use crate::{Error, Float};
 
