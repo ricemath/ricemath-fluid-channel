@@ -1,10 +1,10 @@
 //! Optional batch dispatch. A thread-local test hook can force scalar lanes.
 use crate::{Error, Float};
 
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
+#[cfg(target_arch = "x86_64")]
+mod x86_64;
 
 #[cfg(all(test, feature = "std"))]
 std::thread_local! {
