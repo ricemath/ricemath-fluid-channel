@@ -124,10 +124,7 @@ package body Gvf_Tests is
          Bad (V.Gvf_Slope ((Rectangular, 1.0), 1.0, 1.0, 0.01, 0.001, 1.0, 1.0),
               "no value: the profile slope is singular at critical flow");
       end Errors;
-      procedure Run is
-      begin
-         Replay; Properties; Errors;
-      end Run;
+      procedure Run is begin Replay; Properties; Errors; end Run;
    end Checks;
    package F32 is new Checks (Float, "_f32");
    package F64 is new Checks (Long_Float, "");
