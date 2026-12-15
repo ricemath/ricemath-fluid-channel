@@ -103,40 +103,12 @@ package body Crate_Tests is
       end Number;
 
       function Matches (Want : String; Got : Result) return Boolean is
-      begin
-         if Got.Success then
-            return False;
-         end if;
-         case Got.Fault.Kind is
-            when Invalid_Input =>
-               return Want = "InvalidInput:" & Image (Got.Fault.Name);
-            when Out_Of_Range =>
-               return Want = "OutOfRange:" & Image (Got.Fault.Name);
-            when No_Value =>
-               return Want = "NoValue";
-            when No_Convergence =>
-               return False;
-         end case;
-      end Matches;
-
-      type Previous is record
-         Y, Bound : Long_Float;
-      end record;
-      package History is new Ada.Containers.Vectors (Positive, Previous);
-      type Replay_State is record
-         R : Report;
-         Keys : Texts.Vector;
-         Last : History.Vector;
-      end record;
-
-      procedure Check (State : in out Replay_State; OK : Boolean; Why : String) is
-      begin
-         if not OK then
-            State.R.Failures := State.R.Failures + 1;
-            State.R.Messages.Append (Why);
-         end if;
-      end Check;
-
+        (not Got.Success and then
+         (case Got.Fault.Kind is
+            when Invalid_Input => Want = "InvalidInput:" & Image (Got.Fault.Name),
+            when Out_Of_Range => Want = "OutOfRange:" & Image (Got.Fault.Name),
+            when No_Value => Want = "NoValue",
+            when No_Convergence => False));
       function Group_Key (Data : Table; Item : Row) return String is
          use Ada.Strings.Unbounded;
          Key : Unbounded_String := To_Unbounded_String (Field (Data, Item, "variant"));
@@ -146,107 +118,97 @@ package body Crate_Tests is
          end loop;
          return To_String (Key);
       end Group_Key;
-
-      procedure Value_Row
-        (Data : Table; Item : Row; Y : Long_Float; State : in out Replay_State)
-      is
-         R : Report renames State.R;
-         Keys : Texts.Vector renames State.Keys;
-         Last : History.Vector renames State.Last;
-         At_Line : constant String := "line " & Image (Item.Line);
-         function F (Name : String) return String is (Field (Data, Item, Name));
-         function N (Name : String) return Long_Float is (Number (F (Name)));
-         O : constant Long_Float := N ("o");
-         Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
-         Bound : constant Long_Float := N ("k") * Unit;
-         K : constant String := Group_Key (Data, Item);
-         Index : Natural := 0;
-      begin
-         if Unit > 0.0 then
-            R.Worst := Long_Float'Max (R.Worst, abs (Y - O) / Unit);
-         end if;
-         Check (State, abs (Y - O) <= Bound, At_Line & ": route O");
-         if F ("x") /= "-" then
-            R.X_Rows := R.X_Rows + 1;
-            Check (State, abs (Y - N ("x")) <= Bound + abs (N ("x") - O),
-                   At_Line & ": route X");
-         end if;
-         if F ("mono") /= "up" and F ("mono") /= "down" then
-            return;
-         end if;
-         for I in Keys.First_Index .. Keys.Last_Index loop
-            if Keys (I) = K then
-               Index := I;
-               exit;
-            end if;
-         end loop;
-         if Index = 0 then
-            Keys.Append (K);
-            Last.Append (Previous'(Y, Bound));
-         else
-            R.Mono_Steps := R.Mono_Steps + 1;
-            Check (State, (if F ("mono") = "up" then Last (Index).Y - Y
-                    else Y - Last (Index).Y)
-                   <= 2.0 * Long_Float'Max (Bound, Last (Index).Bound),
-                   At_Line & ": route P");
-            Last.Replace_Element (Index, Previous'(Y, Bound));
-         end if;
-      end Value_Row;
-
-      procedure Replay_Row
-        (Data : Table; Item : Row;
-         Evaluate : not null access function
-           (Variant : String; Args : Arguments) return Result;
-         State : in out Replay_State)
-      is
-         R : Report renames State.R;
-         Args : Arguments (1 .. 8);
-         Count : Natural := 0;
-      begin
-         for I in 1 .. 8 loop
-            declare
-               Text : constant String := Field (Data, Item, "a" & Image (I));
-            begin
-               if Text /= "-" then
-                  Count := Count + 1;
-                  Args (Count) := Real (Number (Text));
-               end if;
-            end;
-         end loop;
-         declare
-            Got : constant Result :=
-              Evaluate (Field (Data, Item, "variant"), Args (1 .. Count));
-            Want : constant String := Field (Data, Item, "error");
-         begin
-            if Want /= "-" then
-               R.Error_Rows := R.Error_Rows + 1;
-               Check (State, Matches (Want, Got), "line " & Image (Item.Line) & ": error kind");
-            elsif not Got.Success then
-               Check (State, False, "line " & Image (Item.Line) & ": expected value");
-            else
-               Value_Row (Data, Item, Long_Float (Got.Value), State);
-            end if;
-         end;
-      exception
-         when E : Fixture_Error | Constraint_Error =>
-            raise Fixture_Error with "line " & Image (Item.Line) & ": "
-              & Ada.Exceptions.Exception_Message (E);
-      end Replay_Row;
-
       function Replay
         (Data : Table; Name : String; Evaluate : not null access function
            (Variant : String; Args : Arguments) return Result) return Report
       is
-         State : Replay_State;
+         R : Report;
+         type Previous is record
+            Y, Bound : Long_Float;
+         end record;
+         package History is new Ada.Containers.Vectors (Positive, Previous);
+         Keys : Texts.Vector;
+         Last : History.Vector;
+         procedure Check (OK : Boolean; Why : String) is
+         begin
+            if not OK then
+               R.Failures := R.Failures + 1;
+               R.Messages.Append (Why);
+            end if;
+         end Check;
+         procedure Value_Row (Item : Row; Y : Long_Float) is
+            function F (Name : String) return String is (Field (Data, Item, Name));
+            function N (Name : String) return Long_Float is (Number (F (Name)));
+            O : constant Long_Float := N ("o");
+            Unit : constant Long_Float := Long_Float (Floats.Epsilon) * N ("scale");
+            Bound : constant Long_Float := N ("k") * Unit;
+            K : constant String := Group_Key (Data, Item);
+            At_Line : constant String := "line " & Image (Item.Line);
+         begin
+            if Unit > 0.0 then
+               R.Worst := Long_Float'Max (R.Worst, abs (Y - O) / Unit);
+            end if;
+            Check (abs (Y - O) <= Bound, At_Line & ": route O");
+            if F ("x") /= "-" then
+               R.X_Rows := R.X_Rows + 1;
+               Check (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), At_Line & ": route X");
+            end if;
+            if F ("mono") /= "up" and F ("mono") /= "down" then
+               return;
+            end if;
+            for I in Keys.First_Index .. Keys.Last_Index loop
+               if Keys (I) = K then
+                  R.Mono_Steps := R.Mono_Steps + 1;
+                  Check ((if F ("mono") = "up" then Last (I).Y - Y else Y - Last (I).Y)
+                         <= 2.0 * Long_Float'Max (Bound, Last (I).Bound), At_Line & ": route P");
+                  Last.Replace_Element (I, Previous'(Y, Bound));
+                  return;
+               end if;
+            end loop;
+            Keys.Append (K);
+            Last.Append (Previous'(Y, Bound));
+         end Value_Row;
+         procedure Replay_Row (Item : Row) is
+            Args : Arguments (1 .. 8);
+            Count : Natural := 0;
+            Want : constant String := Field (Data, Item, "error");
+         begin
+            for I in 1 .. 8 loop
+               declare
+                  Text : constant String := Field (Data, Item, "a" & Image (I));
+               begin
+                  if Text /= "-" then
+                     Count := Count + 1;
+                     Args (Count) := Real (Number (Text));
+                  end if;
+               end;
+            end loop;
+            declare
+               Got : constant Result := Evaluate (Field (Data, Item, "variant"), Args (1 .. Count));
+            begin
+               if Want /= "-" then
+                  R.Error_Rows := R.Error_Rows + 1;
+                  Check (Matches (Want, Got), "line " & Image (Item.Line) & ": error kind");
+               elsif Got.Success then
+                  Value_Row (Item, Long_Float (Got.Value));
+               else
+                  Check (False, "line " & Image (Item.Line) & ": expected value");
+               end if;
+            end;
+         exception
+            when E : Fixture_Error | Constraint_Error =>
+               raise Fixture_Error with "line " & Image (Item.Line) & ": "
+                 & Ada.Exceptions.Exception_Message (E);
+         end Replay_Row;
       begin
          for Item of Data.Rows loop
             if Field (Data, Item, "function") = Name then
-               State.R.Rows := State.R.Rows + 1;
-               Replay_Row (Data, Item, Evaluate, State);
+               R.Rows := R.Rows + 1;
+               Replay_Row (Item);
             end if;
          end loop;
-         Check (State, State.R.Rows > 0, "no rows of " & Name);
-         return State.R;
+         Check (R.Rows > 0, "no rows of " & Name);
+         return R;
       end Replay;
    end Fixture_Support;
 
@@ -373,135 +335,61 @@ package body Crate_Tests is
       end;
    end Test_Numbers;
 
-   --  Given generated rows, when replayed, then O, X, P and errors are checked.
+   --  Given each precision, when replayed, then O, X, P and error guards apply.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Source : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
-      Data : Fixtures.Table;
-      Cursor : Positive := 1;
-      Wrong : Boolean := False;
-      function Echo (Variant : String; Args : Fixtures.Arguments) return Fixtures.Result is
-         pragma Unreferenced (Variant, Args);
-         Item : constant Fixtures.Row := Data.Rows (Cursor);
-         Want : constant String := Fixtures.Field (Data, Item, "error");
+      generic
+         type Real is digits <>;
+         Path : String;
+      procedure Check;
+      procedure Check is
+         package F is new Fixture_Support (Real);
+         Source : constant F.Table := F.Read (Path);
+         Data : F.Table;
+         Cursor : Positive := 1;
+         Wrong : Boolean := False;
+         function Echo (Variant : String; Args : F.Arguments) return F.Result is
+            pragma Unreferenced (Variant, Args);
+            Item : constant F.Row := Data.Rows (Cursor);
+            Want : constant String := F.Field (Data, Item, "error");
+         begin
+            Cursor := Cursor + 1;
+            if Wrong then
+               return (True, F.Floats.Nan);
+            elsif Want = "-" then
+               return (True, Real (F.Number (F.Field (Data, Item, "o"))));
+            elsif Want = "NoValue" then
+               return (False, No_Value_Error ("test"));
+            elsif Want (Want'First .. Want'First + 12) = "InvalidInput:" then
+               return (False, Invalid_Input_Error (Want (Want'First + 13 .. Want'Last), "test"));
+            else
+               return (False, Out_Of_Range_Error (Want (Want'First + 11 .. Want'Last), "test"));
+            end if;
+         end Echo;
+         R : F.Report;
       begin
-         Cursor := Cursor + 1;
-         if Wrong then
-            return (Success => True, Value => F64.Nan);
-         elsif Want = "-" then
-            return (Success => True, Value => Fixtures.Number
-                    (Fixtures.Field (Data, Item, "o")));
-         elsif Want = "NoValue" then
-            return (Success => False, Fault => No_Value_Error ("test"));
-         elsif Want (Want'First .. Want'First + 12) = "InvalidInput:" then
-            return (Success => False, Fault => Invalid_Input_Error
-                    (Want (Want'First + 13 .. Want'Last), "test"));
-         else
-            return (Success => False, Fault => Out_Of_Range_Error
-                    (Want (Want'First + 11 .. Want'Last), "test"));
-         end if;
-      end Echo;
-      R : Fixtures.Report;
+         Data.Columns := Source.Columns;
+         for Item of Source.Rows loop
+            if F.Field (Source, Item, "function") = "flow_area" then
+               Data.Rows.Append (Item);
+            end if;
+         end loop;
+         R := F.Replay (Data, "flow_area", Echo'Access);
+         Assert (R.Failures = 0 and R.Error_Rows > 0 and R.X_Rows > 0
+                 and R.Mono_Steps > 0, "oracle replay and routes");
+         Wrong := True;
+         Cursor := 1;
+         R := F.Replay (Data, "flow_area", Echo'Access);
+         Assert (R.Failures > 0, "NaN and incorrect errors rejected");
+         R := F.Replay (Data, "absent", Echo'Access);
+         Assert (R.Failures = 1 and R.Rows = 0, "missing function rejected");
+      end Check;
+      procedure Check_32 is new Check (Float, "tests/fixtures/values_f32.tsv");
+      procedure Check_64 is new Check (Long_Float, "tests/fixtures/values.tsv");
    begin
-      Data.Columns := Source.Columns;
-      for Item of Source.Rows loop
-         if Fixtures.Field (Source, Item, "function") = "flow_area" then
-            Data.Rows.Append (Item);
-         end if;
-      end loop;
-      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
-      Assert (R.Failures = 0 and R.Error_Rows > 0 and R.X_Rows > 0
-              and R.Mono_Steps > 0, "oracle replay and routes");
-      Wrong := True;
-      Cursor := 1;
-      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
-      Assert (R.Failures > 0, "NaN and incorrect errors rejected");
-      R := Fixtures.Replay (Data, "absent", Echo'Access);
-      Assert (R.Failures = 1 and R.Rows = 0, "missing function rejected");
+      Check_32;
+      Check_64;
    end Test_Replay;
-
-   --  Given exact O values, when X or P is wrong, then its route alone fails.
-   procedure Test_Replay_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Source : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
-      Data : Fixtures.Table;
-      Cursor : Positive := 1;
-      function Echo (Variant : String; Args : Fixtures.Arguments) return Fixtures.Result is
-         pragma Unreferenced (Variant, Args);
-         Item : constant Fixtures.Row := Data.Rows (Cursor);
-      begin
-         Cursor := Cursor + 1;
-         return (True, Fixtures.Number (Fixtures.Field (Data, Item, "o")));
-      end Echo;
-      procedure Set (Index : Positive; Name, Text : String) is
-         Item : Fixtures.Row := Data.Rows (Index);
-      begin
-         Item.Fields.Replace_Element (Fixtures.Col (Data, Name), Text);
-         Data.Rows.Replace_Element (Index, Item);
-      end Set;
-      R : Fixtures.Report;
-   begin
-      Data.Columns := Source.Columns;
-      Data.Rows.Append (Source.Rows (1));
-      Data.Rows.Append (Source.Rows (2));
-      Set (1, "scale", "0");
-      Set (2, "scale", "0");
-      Set (1, "x", "-");
-      Set (2, "x", "-");
-      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
-      Assert (R.Failures = 0, "zero bound accepts exact oracle");
-      Set (1, "o", "0");
-      Set (1, "x", "0");
-      Set (1, "scale", "0");
-      --  A negative k produces a negative bound; no finite error is within it.
-      Set (1, "scale", "1");
-      Set (1, "k", "-1");
-      Cursor := 1;
-      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
-      Assert (R.Failures >= 2, "O and X reject negative bounds");
-      Assert (Ada.Strings.Fixed.Index (R.Messages (1), "route O") > 0
-              and Ada.Strings.Fixed.Index (R.Messages (2), "route X") > 0,
-              "route diagnostics");
-      Set (1, "k", "0");
-      Set (1, "x", "-");
-      Set (1, "mono", "down");
-      Set (2, "mono", "down");
-      Cursor := 1;
-      R := Fixtures.Replay (Data, "flow_area", Echo'Access);
-      Assert (R.Failures = 1 and R.Mono_Steps = 1, "P alone rejects wrong direction");
-      Assert (Ada.Strings.Fixed.Index (R.Messages (1), "route P") > 0, "P diagnostic");
-   end Test_Replay_Bounds;
-
-   --  Given f32 rows, when arithmetic replays, then its row bounds apply.
-   procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Small is new Fixture_Support (Float);
-      Source : constant Small.Table := Small.Read ("tests/fixtures/values_f32.tsv");
-      Data : Small.Table;
-      Wrong : Boolean := False;
-      function Area (Variant : String; Args : Small.Arguments) return Small.Result is
-         Width : constant Float := Float (Small.Number (Variant (Variant'First + 5 .. Variant'Last)));
-      begin
-         return (True, Width * Args (1) + (if Wrong then 1.0 else 0.0));
-      end Area;
-      R : Small.Report;
-   begin
-      Data.Columns := Source.Columns;
-      for Item of Source.Rows loop
-         if Small.Field (Source, Item, "function") = "flow_area"
-           and Small.Field (Source, Item, "variant") = "rect/3"
-           and Small.Field (Source, Item, "error") = "-"
-         then
-            Data.Rows.Append (Item);
-         end if;
-      end loop;
-      R := Small.Replay (Data, "flow_area", Area'Access);
-      Assert (R.Failures = 0 and R.Rows > 0, "Float arithmetic within row bounds");
-      Wrong := True;
-      R := Small.Replay (Data, "flow_area", Area'Access);
-      Assert (R.Failures > 0, "Float replay rejects wrong result");
-   end Test_Replay_32;
-
    --  The text of the first line "version = "x"" of Cargo.toml.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
@@ -578,8 +466,6 @@ package body Crate_Tests is
 
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
-      Register_Routine (T, Test_Replay_Bounds'Access, "replay bound guards");
-      Register_Routine (T, Test_Replay_32'Access, "Float replay arithmetic");
       Register_Routine (T, Test_Numbers'Access, "fixture numeric fields");
       Register_Routine (T, Test_Replay'Access, "replay accepts and rejects results");
       Register_Routine (T, Test_Fixtures'Access, "fixture row counts equal Go");

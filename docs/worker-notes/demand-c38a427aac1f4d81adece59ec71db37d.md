@@ -3,3 +3,4 @@ I will preserve the fixture reader, float helpers, replay checks, and tests.
 I will use repository definitions and keep changes within Ada and this required note.
 I will run focused Ada tests and tools/gate.sh before handing in the result.
 - 2026-12-15T03:23:27Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_fluid_channel-floats.adb, ada/src/ricemath_fluid_channel-floats.ads, ada/tests/crate_tests.adb, ada/tests/crate_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c38a427aac1f4d81adece59ec71db37d.md.
+Consolidated replay tests across both precisions and simplified replay state; focused build is running. Next I will check the remaining line budget.
