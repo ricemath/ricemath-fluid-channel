@@ -117,7 +117,8 @@ package body Fixture_Support is
       end case;
    end Matches;
 
-   function Replay (Data : Table; Name : String; Evaluate : Evaluator) return Report is
+   function Replay (Data : Table; Name : String; Evaluate : not null access function
+     (Variant : String; Args : Arguments) return Result) return Report is
       R : Report;
       Keys : Texts.Vector;
       type Previous is record

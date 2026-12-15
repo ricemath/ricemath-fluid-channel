@@ -6,6 +6,7 @@ package body Ricemath_Fluid_Channel.Floats is
    --  NaN and infinity are valid IEEE inputs, including validation fixtures.
    pragma Suppress (Validity_Check);
    use type Interfaces.Unsigned_64;
+   use type System.Bit_Order;
 
    function Special (Quiet : Boolean) return Real is
       type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8;
