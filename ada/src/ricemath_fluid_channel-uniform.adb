@@ -1,7 +1,6 @@
 --  SPARK_Mode is Off: uniform-flow functions use floating-point arithmetic.
 package body Ricemath_Fluid_Channel.Uniform with SPARK_Mode => Off is
    use Flow;
-   use Shapes;
    function Fail (R : Result) return Boolean is (not R.Success);
    function Manning_Discharge (Item : Shapes.Section; Depth, N, Slope, K : Real)
      return Result is
