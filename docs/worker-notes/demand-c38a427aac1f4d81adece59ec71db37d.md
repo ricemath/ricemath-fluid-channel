@@ -9,3 +9,4 @@ Added replay acceptance and rejection tests from generated oracle rows, numeric 
 Eight AUnit tests pass. Added route-specific replay diagnostics, Float replay arithmetic, and guarded cube-root refinement for extreme inputs; checking the expanded suite next.
 Refactored replay routines to keep each below 80 lines and report failing source lines and routes. Expanded tests cover zero and negative bounds, wrong monotonic direction, and Float arithmetic; fixing strict compiler diagnostics before rerun.
 The strict Ada rebuild is still compiling the expanded generic tests. The unchanged full gate has passed standard and no_std Rust replay checks so far; waiting for its remaining binding checks.
+All ten expanded AUnit tests pass in less than one second. Make the existing AUnit runner return failure status for failed assertions, then rebuild and rerun; no fixture or task-plan changes.

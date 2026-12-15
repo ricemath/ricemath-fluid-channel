@@ -192,9 +192,9 @@ package body Fixture_Support is
 
    procedure Replay_Row
      (Data : Table; Item : Row;
-   Evaluate : not null access function
-     (Variant : String; Args : Arguments) return Result;
-   State : in out Replay_State)
+      Evaluate : not null access function
+        (Variant : String; Args : Arguments) return Result;
+      State : in out Replay_State)
    is
       R : Report renames State.R;
       Args : Arguments (1 .. 8);
