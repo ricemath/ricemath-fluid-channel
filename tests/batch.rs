@@ -68,6 +68,30 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             assert_eq!(got.is_err(), i == 32);
         }
     }
+    check_extremes(scalar, batch);
+    // Given any wrong length, when called, then all output remains untouched.
+    for field in 0..5 {
+        for length in [0, 1, 3] {
+            let mut inputs = core::array::from_fn::<_, 4, _>(|_| vec![T::ONE; 2]);
+            let mut output = vec![Ok(T::from_f64(-7.0)); 2];
+            if field == 4 {
+                output.resize(length, Ok(T::from_f64(-7.0)));
+            } else {
+                inputs[field].resize(length, T::ONE);
+            }
+            let before = output.clone();
+            let err =
+                batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap_err();
+            assert_eq!(err.input, ["width", "head", "cd", "g", "width"][field]);
+            assert_eq!(err.expected, output.len());
+            assert_eq!(err.actual, inputs[if field == 4 { 0 } else { field }].len());
+            assert_eq!(output, before);
+            assert!(err.to_string().contains(err.input));
+        }
+    }
+}
+
+fn check_extremes<T: Bits>(scalar: Scalar<T>, batch: Batch<T>) {
     // Given extreme and mixed inputs, when vector chunks run, then scalar bits and errors hold.
     let edge = [
         0.0,
@@ -102,26 +126,6 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             *got,
             scalar(inputs[0][i], inputs[1][i], inputs[2][i], inputs[3][i]),
         );
-    }
-    // Given any wrong length, when called, then all output remains untouched.
-    for field in 0..5 {
-        for length in [0, 1, 3] {
-            let mut inputs = core::array::from_fn::<_, 4, _>(|_| vec![T::ONE; 2]);
-            let mut output = vec![Ok(T::from_f64(-7.0)); 2];
-            if field == 4 {
-                output.resize(length, Ok(T::from_f64(-7.0)));
-            } else {
-                inputs[field].resize(length, T::ONE);
-            }
-            let before = output.clone();
-            let err =
-                batch(&inputs[0], &inputs[1], &inputs[2], &inputs[3], &mut output).unwrap_err();
-            assert_eq!(err.input, ["width", "head", "cd", "g", "width"][field]);
-            assert_eq!(err.expected, output.len());
-            assert_eq!(err.actual, inputs[if field == 4 { 0 } else { field }].len());
-            assert_eq!(output, before);
-            assert!(err.to_string().contains(err.input));
-        }
     }
 }
 
