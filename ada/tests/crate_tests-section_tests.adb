@@ -12,7 +12,7 @@ package body Section_Tests is
    package Checks is
       package C is new Ricemath_Fluid_Channel.Section (Real);
       function Call (Op : Operation; Item : C.Shapes.Section; Y : Real) return C.Result;
-      procedure Replay;
+      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Errors;
    end Checks;
    package body Checks is
@@ -25,19 +25,18 @@ package body Section_Tests is
            when Radius => C.Hydraulic_Radius (Item, Y),
            when Centroid => C.Centroid_Depth (Item, Y));
       --  Given all section fixture rows, when replayed, then O, X and P pass.
-      procedure Replay is
+      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
          package F is new Fixture_Support (Real);
          Data : constant F.Table := F.Read ("tests/fixtures/values" & Suffix & ".tsv");
          Current : Operation := Area;
+         Errors : Natural := 0;
          function Evaluate (Variant : String; Args : F.Arguments) return F.Result is
-            Slash, Second : Natural := 0;
+            Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+            Second : constant Natural := Ada.Strings.Fixed.Index (Variant, "/", Slash + 1);
             Item : C.Shapes.Section;
+            R : C.Result;
          begin
-            for I in Variant'Range loop
-               if Variant (I) = '/' then
-                  if Slash = 0 then Slash := I; else Second := I; end if;
-               end if;
-            end loop;
             declare
                Dimension : constant Real := Real (F.Number
                  (Variant (Slash + 1 .. (if Second = 0 then Variant'Last else Second - 1))));
@@ -50,28 +49,17 @@ package body Section_Tests is
                              Real (F.Number (Variant (Second + 1 .. Variant'Last))));
                end if;
             end;
-            declare
-               R : constant C.Result := Call (Current, Item, Args (1));
-            begin
-               return (if R.Success then (True, R.Value) else (False, R.Fault));
-            end;
+            R := Call (Current, Item, Args (1));
+            if not R.Success then Errors := Errors + 1; end if;
+            return (if R.Success then (True, R.Value) else (False, R.Fault));
          end Evaluate;
       begin
          for Op in Operation loop
             Current := Op;
+            Errors := 0;
             Assert (F.Replay (Data, Image (Labels (Op)), Evaluate'Access) = 79,
                     "all section rows: " & Image (Labels (Op)));
-            declare
-               Errors : Natural := 0;
-            begin
-               for Row of Data.Rows loop
-                  if F.Field (Data, Row, "function") = Image (Labels (Op))
-                    and then F.Field (Data, Row, "error") /= "-"
-                  then Errors := Errors + 1;
-                  end if;
-               end loop;
-               Assert (Errors = 17, "all section error rows");
-            end;
+            Assert (Errors = 17, "all section error rows");
          end loop;
       end Replay;
       --  Given bad dimensions and depths, when called, then the first Rust error wins.
@@ -115,16 +103,8 @@ package body Section_Tests is
    package L renames C64.C;
    package S renames C32.C;
    use L.Shapes;
-   procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      C32.Replay;
-   end Replay_32;
-   procedure Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      C64.Replay;
-   end Replay_64;
+   procedure Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C32.Replay;
+   procedure Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) renames C64.Replay;
    procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin

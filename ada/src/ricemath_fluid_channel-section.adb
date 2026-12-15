@@ -34,18 +34,13 @@ is
    end Check_Section;
 
    --  Horner sums in phi^2; each coefficient is converted from its f64 value.
-   function Series (Moment : Boolean; X2 : Real) return Real is
+   type Coefficients is array (Positive range <>) of Long_Float;
+   function Series (Coef : Coefficients; X2 : Real) return Real is
       Acc : Real := 0.0;
    begin
-      if Moment then
-         for I in reverse F_Series'Range loop
-            Acc := Acc * X2 + Real (F_Series (I));
-         end loop;
-      else
-         for I in reverse G_Series'Range loop
-            Acc := Acc * X2 + Real (G_Series (I));
-         end loop;
-      end if;
+      for I in reverse Coef'Range loop
+         Acc := Acc * X2 + Real (Coef (I));
+      end loop;
       return Acc;
    end Series;
 
@@ -62,8 +57,8 @@ is
          declare
             P2 : constant Real := Phi * Phi;
          begin
-            G := Phi * P2 * Series (False, P2);
-            F := Phi * P2 * P2 * Series (True, P2);
+            G := Phi * P2 * Series (Coefficients (G_Series), P2);
+            F := Phi * P2 * P2 * Series (Coefficients (F_Series), P2);
          end;
       else
          declare
