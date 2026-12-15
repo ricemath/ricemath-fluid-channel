@@ -130,11 +130,13 @@ package body Gvf_Tests is
       for I in Small'Range loop
          for Y of F32.F.Arguments'[0.5, 1.0, 2.0] loop
             declare
+               Dx : constant Float := (if Y > F32.V.Flow.Critical_Flow.Critical_Depth
+                 (Small (I), 1.0, G).Value then 1.0 else -1.0);
                A : constant F32.F.Arguments :=
                  [F32.V.Friction_Slope (Small (I), Y, 1.0, N, 1.0).Value,
                   F32.V.Gvf_Slope (Small (I), Y, 1.0, N, Slope, 1.0, G).Value,
                   F32.V.Direct_Step_Length (Small (I), 1.0, N, Slope, 1.0, G, 1.0, 2.0, 32).Value,
-                  F32.S.Standard_Step_Depth (Small (I), 1.0, N, Slope, 1.0, G, Y, 1.0).Value];
+                  F32.S.Standard_Step_Depth (Small (I), 1.0, N, Slope, 1.0, G, Y, Dx).Value];
                B : constant F64.F.Arguments :=
                  [F64.V.Friction_Slope (Large (I), Long_Float (Y), 1.0, Long_Float (N), 1.0).Value,
                   F64.V.Gvf_Slope (Large (I), Long_Float (Y), 1.0,
@@ -142,7 +144,7 @@ package body Gvf_Tests is
                   F64.V.Direct_Step_Length (Large (I), 1.0, Long_Float (N),
                     Long_Float (Slope), 1.0, Long_Float (G), 1.0, 2.0, 32).Value,
                   F64.S.Standard_Step_Depth (Large (I), 1.0, Long_Float (N),
-                    Long_Float (Slope), 1.0, Long_Float (G), Long_Float (Y), 1.0).Value];
+                    Long_Float (Slope), 1.0, Long_Float (G), Long_Float (Y), Long_Float (Dx)).Value];
             begin
                for J in A'Range loop
                   Assert (abs (Long_Float (A (J)) - B (J)) <=
