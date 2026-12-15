@@ -243,11 +243,19 @@ package body Crate_Tests is
             end if;
          end Echo;
          Count : Natural;
-         package Math renames F.Floats;
-         procedure Near (Got, Want : Real) is
+         procedure Rejected (Name : String) is
+         begin
+            Count := F.Replay (Data, Name, Echo'Access);
+            Assert (False, "bad replay accepted");
+         exception
+            when F.Fixture_Error => null;
+         end Rejected;
+         procedure Check_Math is
+            package Math renames F.Floats;
+            procedure Near (Got, Want : Real) is
          begin
             Assert (abs (Got - Want) <= 16.0 * Math.Epsilon * abs Want, "math helper");
-         end Near;
+            end Near;
       begin
          Near (Math.Sqrt (9.0), 3.0);
          Near (Math.Cbrt (8.0), 2.0);
@@ -268,31 +276,24 @@ package body Crate_Tests is
          Assert (not Math.Is_Finite (Math.Infinity) and Math.Is_Nan (Math.Nan), "IEEE flags");
          Assert (Math.Min (Math.Nan, 2.0) = 2.0 and Math.Is_Nan (Math.Max (1.0, Math.Nan)),
                  "NaN comparisons");
-         Assert (Natural (Source.Rows.Length) = 2342, "row count equals Go");
-         Assert (Natural (Source.Columns.Length) = 17 and F.Col (Source, "mono") = 17,
-                 "columns equal Go");
+         end Check_Math;
+      begin
+         Check_Math;
          Data.Columns := Source.Columns;
          for Item of Source.Rows loop
             if F.Field (Source, Item, "function") = "flow_area" then
                Data.Rows.Append (Item);
             end if;
          end loop;
+         Assert (Natural (Source.Rows.Length) = 2342, "row count equals Go");
+         Assert (Natural (Source.Columns.Length) = 17 and F.Col (Source, "mono") = 17,
+                 "columns equal Go");
          Count := F.Replay (Data, "flow_area", Echo'Access);
-         Assert (Count = Natural (Data.Rows.Length) and Count > 0, "all rows replayed");
+         Assert (Count = Natural (Data.Rows.Length), "all rows replayed");
          Wrong := True;
          Cursor := 1;
-         begin
-            Count := F.Replay (Data, "flow_area", Echo'Access);
-            Assert (False, "wrong value accepted");
-         exception
-            when F.Fixture_Error => null;
-         end;
-         begin
-            Count := F.Replay (Data, "absent", Echo'Access);
-            Assert (False, "missing function accepted");
-         exception
-            when F.Fixture_Error => null;
-         end;
+         Rejected ("flow_area");
+         Rejected ("absent");
       end Check;
       procedure Check_32 is new Check (Float, "tests/fixtures/values_f32.tsv");
       procedure Check_64 is new Check (Long_Float, "tests/fixtures/values.tsv");

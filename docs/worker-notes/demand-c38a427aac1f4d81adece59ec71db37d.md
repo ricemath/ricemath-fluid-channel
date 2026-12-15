@@ -6,3 +6,4 @@ I will run focused Ada tests and tools/gate.sh before handing in the result.
 Consolidated replay tests across both precisions and simplified replay state; focused build is running. Next I will check the remaining line budget.
 The consolidated AUnit suite passes all 8 tests. I am reducing the remaining helper scaffolding to meet the total addition budget.
 The gate reached Go lint, then failed on a read-only staticcheck cache. I will rerun with writable caches; consolidated Ada tests retain both precisions and line diagnostics.
+Replay now returns its checked row count and raises a line-specific error at failure; removed unused report metrics. The final focused build is running.
