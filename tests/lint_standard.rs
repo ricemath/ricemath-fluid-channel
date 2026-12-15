@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Make a minimal repository with the standard's configuration and no exceptions.
+/// Make a minimal repository with the standard configuration and its SIMD exception.
 fn repository(name: &str) -> PathBuf {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
