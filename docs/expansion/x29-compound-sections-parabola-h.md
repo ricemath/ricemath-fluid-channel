@@ -4,14 +4,16 @@ Search of `src/` and `spec/` by name (2026-12-15): no function for these shapes 
 
 | Function | Status | Reason |
 |---|---|---|
-| parabola: area, perimeter, top width, hydraulic radius | not built yet | blocked, see below |
-| horseshoe: same four | not built yet | blocked |
-| egg: same four | not built yet | blocked |
-| compound section geometry | not built yet | blocked |
-| compound conveyance, DCM and SCM | not built yet | blocked |
+| parabola: area, perimeter, top width, hydraulic radius | left out for now | waits for the oracle row |
+| horseshoe: same four | left out for now | waits for the oracle row |
+| egg: same four | left out for now | waits for the oracle row |
+| compound section geometry | left out for now | waits for the oracle row |
+| compound conveyance, DCM and SCM | left out for now | waits for the oracle row |
 
 No signatures are fixed yet, because no public function is added.
 
-## Blocker
+## Why nothing is built yet
 
-AGENTS.md section 3.1 says a function row adds nothing to `src/lib.rs` or `src/section.rs`, so a new module cannot be registered. Section 2.2 says a row may not change `tests/fixtures/` or `tools/`, so the oracle reference values (mpmath) cannot be added. Nothing was left out for a licence or a recorded decision. The owner has been asked how to proceed (`NEEDS_OWNER.json`).
+The owner decided to split the work: first a row for the oracle formulas and fixtures (`tools/oracle/`, `tests/fixtures/`), then a row for the module and its registration in `src/lib.rs`.
+
+The oracle row has not landed on this branch. The scope of this task does not include `tools/` or `tests/fixtures/`, and `AGENTS.md` section 2.2 does not let a function row change them. Nothing was left out for a licence or a recorded decision.
