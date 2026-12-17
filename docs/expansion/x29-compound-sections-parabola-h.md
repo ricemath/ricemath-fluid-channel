@@ -94,3 +94,12 @@ in `capi/include/ricemath_fluidchannel_expansion.h`; a compound section is passe
 JavaScript and TypeScript: `loadExpansion()` in `wasm/js/fluid-channel.js`, members in camelCase.
 They are kept out of the main header and the main wasm number table, which the other language
 bindings mirror in full; this part adds nothing to those bindings.
+
+## MATLAB/Octave and Excel
+
+Every function listed as built above is also callable from MATLAB/Octave
+(`ricemath.fluidchannel.<name>`), the Excel add-in and the XLL (`FLUIDCHANNEL.<NAME>`), with the
+arguments in the order of the C header. The MEX gateway and the XLL call the C functions; the
+add-in calls `loadExpansion`. They are kept in their own lists (`matlab/tests/test_expansion.m`,
+`excel/src/expansion.ts`, `excel-xll/src/expansion_list.h`), so the per-language user pages, which
+cover the main functions, do not name them.
