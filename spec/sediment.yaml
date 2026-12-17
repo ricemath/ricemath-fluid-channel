@@ -1,0 +1,25 @@
+name: sediment
+module: sediment
+status: implemented
+row: FCHAN-X29-COMPOUND-SECTIONS-PARABOLA-H-RS-3
+functions: [shields_parameter, critical_shear_stress, bedload_mpm, bedload_eb]
+signatures: "pub fn shields_parameter<T: Float>(shear_stress: T, sediment_density: T, water_density: T, grain_diameter: T, g: T) -> Result<T, Error>; pub fn critical_shear_stress<T: Float>(critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T) -> Result<T, Error>; pub fn bedload_mpm<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T) -> Result<T, Error>; pub fn bedload_eb<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T, viscosity: T) -> Result<T, Error>"
+summary: "Shields parameter, shear stress at incipient motion, and bed-load rate by Meyer-Peter Mueller and by Einstein-Brown"
+fixture: ../data/sediment.tsv shields_parameter
+formula: "theta = tau / ((rho_s - rho) g d); tau_c = theta_c (rho_s - rho) g d; MPM Phi = 8 (theta - theta_c)^(3/2); EB Phi = 40 K theta^3, K = sqrt(2/3 + a) - sqrt(a), a = 36 nu^2 / (g d^3 (s - 1)); q = Phi sqrt((s - 1) g d^3)"
+range_note: "Finite shear_stress >= 0, critical_shields >= 0, sediment_density > water_density > 0, d > 0, g > 0, viscosity > 0; rate 0 at or below theta_c. EB is the cubic strong-transport relation (theta about 0.2 and above)"
+citations:
+  - source: "Textbook forms of Shields (1936), Meyer-Peter and Mueller (1948), Brown (1950) with the Rubey fall velocity; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 100 digits; six cases per function, K in the unrationalised form"
+    test: tests/sediment.rs
+  - route: X
+    what: "Closed forms by hand in the rustdoc examples (theta 0.1, critical stress 8.25 Pa)"
+    test: tests/sediment.rs
+  - route: P
+    what: "No transport at or below the threshold, the two methods differ, error rows, both float types"
+    test: tests/sediment.rs
+types: [f32, f64]
