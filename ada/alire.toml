@@ -1,6 +1,6 @@
 name = "ricemath_fluid_channel"
 description = "Open-channel hydraulics: pure mechanics, errors as values, generic over the float type"
-version = "0.1.2"
+version = "0.1.1"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_fluid_channel.gpr"]
 maintainers = ["Kevin J. Rice"]
