@@ -6,7 +6,6 @@ static int32_t w_manning_discharge(const void *p1, const void *p2, const double 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -24,7 +23,6 @@ static int32_t w_manning_discharge_f32(const void *p1, const void *p2, const dou
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -42,7 +40,6 @@ static int32_t w_chezy_discharge(const void *p1, const void *p2, const double *a
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -60,7 +57,6 @@ static int32_t w_chezy_discharge_f32(const void *p1, const void *p2, const doubl
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -78,7 +74,6 @@ static int32_t w_critical_slope(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -96,7 +91,6 @@ static int32_t w_critical_slope_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -114,7 +108,6 @@ static int32_t w_normal_depth(const void *p1, const void *p2, const double *a, s
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -132,7 +125,6 @@ static int32_t w_normal_depth_f32(const void *p1, const void *p2, const double *
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -150,7 +142,6 @@ static int32_t w_chezy_normal_depth(const void *p1, const void *p2, const double
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -168,7 +159,6 @@ static int32_t w_chezy_normal_depth_f32(const void *p1, const void *p2, const do
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -186,7 +176,6 @@ static int32_t w_friction_slope(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -204,7 +193,6 @@ static int32_t w_friction_slope_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -222,7 +210,6 @@ static int32_t w_gvf_slope(const void *p1, const void *p2, const double *a, size
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -240,7 +227,6 @@ static int32_t w_gvf_slope_f32(const void *p1, const void *p2, const double *a, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -258,7 +244,6 @@ static int32_t w_standard_step_depth(const void *p1, const void *p2, const doubl
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -276,7 +261,6 @@ static int32_t w_standard_step_depth_f32(const void *p1, const void *p2, const d
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -294,7 +278,6 @@ static int32_t w_direct_step_length(const void *p1, const void *p2, const double
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -312,7 +295,6 @@ static int32_t w_direct_step_length_f32(const void *p1, const void *p2, const do
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -330,7 +312,6 @@ static int32_t w_culvert_full_flow_loss(const void *p1, const void *p2, const do
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -348,7 +329,6 @@ static int32_t w_culvert_full_flow_loss_f32(const void *p1, const void *p2, cons
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -366,7 +346,6 @@ static int32_t w_culvert_outlet_control_headwater(const void *p1, const void *p2
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -384,7 +363,6 @@ static int32_t w_culvert_outlet_control_headwater_f32(const void *p1, const void
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -402,7 +380,6 @@ static int32_t w_flow_area(const void *p1, const void *p2, const double *a, size
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -420,7 +397,6 @@ static int32_t w_flow_area_f32(const void *p1, const void *p2, const double *a, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -438,7 +414,6 @@ static int32_t w_wetted_perimeter(const void *p1, const void *p2, const double *
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -456,7 +431,6 @@ static int32_t w_wetted_perimeter_f32(const void *p1, const void *p2, const doub
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -474,7 +448,6 @@ static int32_t w_top_width(const void *p1, const void *p2, const double *a, size
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -492,7 +465,6 @@ static int32_t w_top_width_f32(const void *p1, const void *p2, const double *a, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -510,7 +482,6 @@ static int32_t w_hydraulic_radius(const void *p1, const void *p2, const double *
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -528,7 +499,6 @@ static int32_t w_hydraulic_radius_f32(const void *p1, const void *p2, const doub
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -546,7 +516,6 @@ static int32_t w_centroid_depth(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -564,7 +533,6 @@ static int32_t w_centroid_depth_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -582,7 +550,6 @@ static int32_t w_froude_number(const void *p1, const void *p2, const double *a, 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -600,7 +567,6 @@ static int32_t w_froude_number_f32(const void *p1, const void *p2, const double 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -618,7 +584,6 @@ static int32_t w_critical_depth(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -636,7 +601,6 @@ static int32_t w_critical_depth_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -654,7 +618,6 @@ static int32_t w_specific_energy(const void *p1, const void *p2, const double *a
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -672,7 +635,6 @@ static int32_t w_specific_energy_f32(const void *p1, const void *p2, const doubl
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -690,7 +652,6 @@ static int32_t w_alternate_depth(const void *p1, const void *p2, const double *a
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -708,7 +669,6 @@ static int32_t w_alternate_depth_f32(const void *p1, const void *p2, const doubl
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -726,7 +686,6 @@ static int32_t w_specific_force(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -744,7 +703,6 @@ static int32_t w_specific_force_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -762,7 +720,6 @@ static int32_t w_sequent_depth(const void *p1, const void *p2, const double *a, 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -780,7 +737,6 @@ static int32_t w_sequent_depth_f32(const void *p1, const void *p2, const double 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -798,7 +754,6 @@ static int32_t w_jump_head_loss(const void *p1, const void *p2, const double *a,
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -816,7 +771,6 @@ static int32_t w_jump_head_loss_f32(const void *p1, const void *p2, const double
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -834,7 +788,6 @@ static int32_t w_rectangular_weir_discharge(const void *p1, const void *p2, cons
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -852,7 +805,6 @@ static int32_t w_rectangular_weir_discharge_f32(const void *p1, const void *p2, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -870,7 +822,6 @@ static int32_t w_v_notch_weir_discharge(const void *p1, const void *p2, const do
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -888,7 +839,6 @@ static int32_t w_v_notch_weir_discharge_f32(const void *p1, const void *p2, cons
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -906,7 +856,6 @@ static int32_t w_broad_crested_weir_discharge(const void *p1, const void *p2, co
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -924,7 +873,6 @@ static int32_t w_broad_crested_weir_discharge_f32(const void *p1, const void *p2
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -942,7 +890,6 @@ static int32_t w_rectangular_weir_head(const void *p1, const void *p2, const dou
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -960,7 +907,6 @@ static int32_t w_rectangular_weir_head_f32(const void *p1, const void *p2, const
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -978,7 +924,6 @@ static int32_t w_culvert_full_flow_discharge(const void *p1, const void *p2, con
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -996,7 +941,6 @@ static int32_t w_culvert_full_flow_discharge_f32(const void *p1, const void *p2,
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1014,7 +958,6 @@ static int32_t w_culvert_outlet_control_discharge(const void *p1, const void *p2
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1032,7 +975,6 @@ static int32_t w_culvert_outlet_control_discharge_f32(const void *p1, const void
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1050,7 +992,6 @@ static int32_t w_minimum_specific_energy(const void *p1, const void *p2, const d
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1068,7 +1009,6 @@ static int32_t w_minimum_specific_energy_f32(const void *p1, const void *p2, con
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1086,7 +1026,6 @@ static int32_t w_energy_discharge(const void *p1, const void *p2, const double *
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1104,7 +1043,6 @@ static int32_t w_energy_discharge_f32(const void *p1, const void *p2, const doub
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1122,7 +1060,6 @@ static int32_t w_max_discharge_at_energy(const void *p1, const void *p2, const d
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1140,7 +1077,6 @@ static int32_t w_max_discharge_at_energy_f32(const void *p1, const void *p2, con
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1157,7 +1093,6 @@ static int32_t w_max_discharge_at_energy_f32(const void *p1, const void *p2, con
 static int32_t w_profile_class(const void *p1, const void *p2, const double *a, size_t n, double *out, rm_fluidchannel_error_detail *d)
 {
     double v[FC_MAX_IN];
-    double buf[FC_MAX_OUT];
     int32_t iout = 0;
     int32_t code;
     size_t k;
@@ -1175,7 +1110,6 @@ static int32_t w_profile_class(const void *p1, const void *p2, const double *a, 
 static int32_t w_profile_class_f32(const void *p1, const void *p2, const double *a, size_t n, double *out, rm_fluidchannel_error_detail *d)
 {
     float v[FC_MAX_IN];
-    float buf[FC_MAX_OUT];
     int32_t iout = 0;
     int32_t code;
     size_t k;
@@ -1194,7 +1128,6 @@ static int32_t w_standard_step_profile(const void *p1, const void *p2, const dou
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1212,7 +1145,6 @@ static int32_t w_standard_step_profile_f32(const void *p1, const void *p2, const
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1230,7 +1162,6 @@ static int32_t w_manning_roughness(const void *p1, const void *p2, const double 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1248,7 +1179,6 @@ static int32_t w_manning_roughness_f32(const void *p1, const void *p2, const dou
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1266,7 +1196,6 @@ static int32_t w_chezy_coefficient(const void *p1, const void *p2, const double 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1284,7 +1213,6 @@ static int32_t w_chezy_coefficient_f32(const void *p1, const void *p2, const dou
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1302,7 +1230,6 @@ static int32_t w_mean_boundary_shear_stress(const void *p1, const void *p2, cons
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1320,7 +1247,6 @@ static int32_t w_mean_boundary_shear_stress_f32(const void *p1, const void *p2, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1338,7 +1264,6 @@ static int32_t w_trapezoidal_weir_discharge(const void *p1, const void *p2, cons
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1356,7 +1281,6 @@ static int32_t w_trapezoidal_weir_discharge_f32(const void *p1, const void *p2, 
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1374,7 +1298,6 @@ static int32_t w_trapezoidal_weir_head(const void *p1, const void *p2, const dou
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1392,7 +1315,6 @@ static int32_t w_trapezoidal_weir_head_f32(const void *p1, const void *p2, const
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1410,7 +1332,6 @@ static int32_t w_v_notch_weir_head(const void *p1, const void *p2, const double 
 {
     double v[FC_MAX_IN];
     double buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;
@@ -1428,7 +1349,6 @@ static int32_t w_v_notch_weir_head_f32(const void *p1, const void *p2, const dou
 {
     float v[FC_MAX_IN];
     float buf[FC_MAX_OUT];
-    int32_t iout = 0;
     int32_t code;
     size_t k;
     (void)p1;

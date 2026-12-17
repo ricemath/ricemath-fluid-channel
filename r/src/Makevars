@@ -1,0 +1,10 @@
+# The C library of capi/ is linked in as a static library. Build it first with
+#   cargo build --release -p ricemath-fluid-channel-capi
+# RICEMATH_FLUID_CHANNEL_CAPI names the folder that holds libricemath_fluid_channel_capi.a
+# (default: target/release of this repository).
+# RICEMATH_FLUID_CHANNEL_INCLUDE names the folder of ricemath_fluidchannel.h
+# (default: capi/include of this repository).
+FC_CAPI = $(or $(RICEMATH_FLUID_CHANNEL_CAPI),../../target/release)
+FC_INCLUDE = $(or $(RICEMATH_FLUID_CHANNEL_INCLUDE),../../capi/include)
+PKG_CPPFLAGS = -I"$(FC_INCLUDE)"
+PKG_LIBS = "$(FC_CAPI)/libricemath_fluid_channel_capi.a" -lpthread -ldl -lm
