@@ -48,16 +48,17 @@ macro_rules! compound_fn {
                     args.len()
                 )));
             }
+            let mut rest = args.iter().copied();
+            let mut next = || rest.next().unwrap_or_default();
             let c = Compound {
-                bottom_width: args[0],
-                side_slope: args[1],
-                bank_height: args[2],
-                left_width: args[3],
-                right_width: args[4],
+                bottom_width: next(),
+                side_slope: next(),
+                bank_height: next(),
+                left_width: next(),
+                right_width: next(),
             };
-            let mut rest = args.iter().copied().skip(5);
-            let depth = rest.next().unwrap_or_default();
-            $(let $arg = rest.next().unwrap_or_default();)*
+            let depth = next();
+            $(let $arg = next();)*
             py.detach(|| shapes::$core(&c, depth $(, $arg)*))
                 .map_err(|e| to_pyerr(py, &e, NAMES))
         }
