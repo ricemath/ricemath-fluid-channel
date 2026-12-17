@@ -62,16 +62,18 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          K : constant Real := 2.0 / (C * C);
          U : constant Real := K * Span;
       begin Span * Math.Sqrt (1.0 + U * U) + Real (Wide.Math.Arcsinh (Long_Float (U))) / K);
+   type Sums is record Area, Perimeter : Real; end record;
+   function Total (P : Parts) return Sums is
+     ((P.Main_Area + P.Plain_Area, P.Main_Perimeter + P.Plain_Perimeter));
    function Dcm (P : Parts; N_Main, N_Plain, K : Real) return Real is
      (Manning_Part (K, N_Main, P.Main_Area, P.Main_Perimeter)
       + Manning_Part (K, N_Plain, P.Plain_Area, P.Plain_Perimeter));
    function Scm (P : Parts; N_Main, N_Plain, K : Real) return Real is
      (declare
-         Perimeter : constant Real := P.Main_Perimeter + P.Plain_Perimeter;
          N : constant Real := Math.Powf
            ((P.Main_Perimeter * Math.Powf (N_Main, 1.5)
-             + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / Perimeter, Two_Thirds);
-      begin Manning_Part (K, N, P.Main_Area + P.Plain_Area, Perimeter));
+             + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / Total (P).Perimeter, Two_Thirds);
+      begin Manning_Part (K, N, Total (P).Area, Total (P).Perimeter));
    function Parabola_Area (C, Depth : Real) return Result is
      (declare R : constant Result := Check_Parabola (C, Depth);
       begin (if not R.Success then R else Value_Of
@@ -88,12 +90,10 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
                 (Parabola_Area (C, Depth), Parabola_Wetted_Perimeter (C, Depth))));
    function Compound_Flow_Area (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
-      begin (if not R.Success then R else Value_Of
-                (Split (C, Depth).Main_Area + Split (C, Depth).Plain_Area)));
+      begin (if R.Success then Value_Of (Total (Split (C, Depth)).Area) else R));
    function Compound_Wetted_Perimeter (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
-      begin (if not R.Success then R else Value_Of
-                (Split (C, Depth).Main_Perimeter + Split (C, Depth).Plain_Perimeter)));
+      begin (if R.Success then Value_Of (Total (Split (C, Depth)).Perimeter) else R));
    function Compound_Top_Width (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
       begin (if not R.Success then R else Value_Of (Split (C, Depth).Top)));
