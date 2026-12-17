@@ -1,0 +1,23 @@
+      *> Status kinds, section kinds, barrel codes, detail flags and
+      *> constants of capi/include/ricemath_fluidchannel.h.
+       78 RM-FC-OK                   VALUE 0.
+       78 RM-FC-INVALID-INPUT        VALUE 1.
+       78 RM-FC-OUT-OF-RANGE         VALUE 2.
+       78 RM-FC-NO-VALUE             VALUE 3.
+       78 RM-FC-NO-CONVERGENCE       VALUE 4.
+       78 RM-FC-NULL-POINTER         VALUE 5.
+       78 RM-FC-PANIC                VALUE 6.
+       78 RM-FC-UNKNOWN-ERROR        VALUE 7.
+       78 RM-FC-SECTION-RECTANGULAR  VALUE 0.
+       78 RM-FC-SECTION-TRAPEZOIDAL  VALUE 1.
+       78 RM-FC-SECTION-TRIANGULAR   VALUE 2.
+       78 RM-FC-SECTION-CIRCULAR     VALUE 3.
+       78 RM-FC-BARREL-CIRCULAR      VALUE 0.
+       78 RM-FC-BARREL-BOX           VALUE 1.
+       78 RM-FC-DETAIL-EXPECTED      VALUE 1.
+       78 RM-FC-DETAIL-FOUND         VALUE 2.
+       78 RM-FC-DETAIL-INDEX         VALUE 4.
+       78 RM-FC-DETAIL-EXPECTED-VALUE VALUE 8.
+       78 RM-FC-DETAIL-FOUND-VALUE   VALUE 16.
+       78 RM-FC-MANNING-MAX-RATIO    VALUE 0.9381812161606071.
+       78 RM-FC-CHEZY-MAX-RATIO      VALUE 0.9497138452372379.
