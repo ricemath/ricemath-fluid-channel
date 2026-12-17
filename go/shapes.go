@@ -20,8 +20,7 @@ func checkCompound[T Float](c Compound[T], depth T) error {
 type compoundParts[T Float] struct{ mainA, mainP, plainA, plainP, top T }
 
 func partsOf[T Float](c Compound[T], y T) compoundParts[T] {
-	z, low := c.SideSlope, fmin(y, c.BankHeight)
-	over := fmax(y-c.BankHeight, 0)
+	z, low, over := c.SideSlope, fmin(y, c.BankHeight), fmax(y-c.BankHeight, 0)
 	wide := c.BottomWidth + 2*z*c.BankHeight
 	p := compoundParts[T]{
 		mainA: (c.BottomWidth+z*low)*low + wide*over,
@@ -146,8 +145,7 @@ func CompoundConveyanceSCM[T Float](c Compound[T], depth, nMain, nPlain, k T) (T
 	if e != nil {
 		return 0, e
 	}
-	per := p.mainP + p.plainP
-	h := fromF64[T](1.5)
+	per, h := p.mainP+p.plainP, fromF64[T](1.5)
 	ne := powf((p.mainP*powf(nMain, h)+p.plainP*powf(nPlain, h))/per, fromF64[T](2.0/3.0))
 	return value(manningPart(k, ne, p.mainA+p.plainA, per))
 }
