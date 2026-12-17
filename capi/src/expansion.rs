@@ -4,7 +4,7 @@
 //! so the function set that the other bindings mirror is unchanged. Errors follow the main header.
 //! A compound section is given as five scalars, so no new C struct is needed.
 
-use super::{Fail, RmFluidchannelErrorDetail, finish, not_null, run};
+use super::{RmFluidchannelErrorDetail, finish, not_null, run};
 use ricemath_fluid_channel::{sediment, shapes};
 
 /// The compound functions with the section given as scalars.
