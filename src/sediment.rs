@@ -11,7 +11,10 @@
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 
-fn check_grains<T: Float>(rho_s: T, rho: T, d: T, g: T) -> Result<(), Error> {
+/// The arguments `[sediment_density, water_density, grain_diameter, g]`.
+type Grains<T> = [T; 4];
+
+fn check_grains<T: Float>([rho_s, rho, d, g]: Grains<T>) -> Result<(), Error> {
     check_positive("sediment_density", rho_s)?;
     check_positive("water_density", rho)?;
     if rho_s <= rho {
@@ -25,48 +28,36 @@ fn check_grains<T: Float>(rho_s: T, rho: T, d: T, g: T) -> Result<(), Error> {
 }
 
 /// `theta` of checked inputs; the divisions are one by one so that no product overflows.
-fn theta<T: Float>(tau: T, rho_s: T, rho: T, d: T, g: T) -> T {
+fn theta<T: Float>(tau: T, [rho_s, rho, d, g]: Grains<T>) -> T {
     tau / (rho_s - rho) / g / d
 }
 
 /// The volume rate of the dimensionless rate `phi`.
-fn rate<T: Float>(phi: T, rho_s: T, rho: T, d: T, g: T) -> Result<T, Error> {
+fn rate<T: Float>(phi: T, [rho_s, rho, d, g]: Grains<T>) -> Result<T, Error> {
     value(phi * d * ((rho_s - rho) / rho * g * d).sqrt())
 }
 
 /// `theta` of checked inputs when it is above `critical_shields`, else `None`.
-fn moving<T: Float>(
-    tau: T,
-    critical_shields: T,
-    rho_s: T,
-    rho: T,
-    d: T,
-    g: T,
-) -> Result<Option<T>, Error> {
+fn moving<T: Float>(tau: T, critical_shields: T, grains: Grains<T>) -> Result<Option<T>, Error> {
     check_non_negative("shear_stress", tau)?;
     check_non_negative("critical_shields", critical_shields)?;
-    check_grains(rho_s, rho, d, g)?;
-    let t = theta(tau, rho_s, rho, d, g);
-    Ok((t > critical_shields).then_some(t))
+    check_grains(grains)?;
+    Ok(Some(theta(tau, grains)).filter(|&t| t > critical_shields))
 }
 
 /// Shields parameter `tau / ((rho_s - rho) g d)`, dimensionless.
 ///
-/// Units: `shear_stress` in Pa, densities in kg/m^3, `grain_diameter` in m, `g` in m/s^2 (or
-/// another consistent set). Valid range: `shear_stress >= 0`, `sediment_density >
-/// water_density > 0`, `grain_diameter > 0`, `g > 0`.
+/// Units: Pa, kg/m^3, m and m/s^2 (or another consistent set). Valid range:
+/// `shear_stress >= 0`, `sediment_density > water_density > 0`, `grain_diameter > 0`, `g > 0`.
 /// Citation: Shields (1936), textbook form; locator missing; read: none.
 ///
 /// # Usage
-///
 /// Compare the result with a critical value of the caller.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a non-finite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_fluid_channel::sediment::shields_parameter;
 /// let t = shields_parameter(16.5_f64, 2650.0, 1000.0, 0.01, 10.0).unwrap();
@@ -74,7 +65,6 @@ fn moving<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`critical_shear_stress`].
 pub fn shields_parameter<T: Float>(
     shear_stress: T,
@@ -84,33 +74,24 @@ pub fn shields_parameter<T: Float>(
     g: T,
 ) -> Result<T, Error> {
     check_non_negative("shear_stress", shear_stress)?;
-    check_grains(sediment_density, water_density, grain_diameter, g)?;
-    value(theta(
-        shear_stress,
-        sediment_density,
-        water_density,
-        grain_diameter,
-        g,
-    ))
+    let grains = [sediment_density, water_density, grain_diameter, g];
+    check_grains(grains)?;
+    value(theta(shear_stress, grains))
 }
 
 /// Bed shear stress at incipient motion, `theta_c (rho_s - rho) g d`.
 ///
 /// Units: Pa for densities in kg/m^3, `grain_diameter` in m and `g` in m/s^2. Valid range:
-/// `critical_shields >= 0` (dimensionless, chosen by the caller for the grain and flow),
-/// `sediment_density > water_density > 0`, `grain_diameter > 0`, `g > 0`.
+/// `critical_shields >= 0` (dimensionless, chosen by the caller), `sediment_density > water_density > 0`, `grain_diameter > 0`, `g > 0`.
 /// Citation: Shields (1936), textbook form; locator missing; read: none.
 ///
 /// # Usage
-///
 /// The bed moves when the shear stress is above the result.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a non-finite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_fluid_channel::sediment::critical_shear_stress;
 /// let tau = critical_shear_stress(0.05_f64, 2650.0, 1000.0, 0.01, 10.0).unwrap();
@@ -118,7 +99,6 @@ pub fn shields_parameter<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`shields_parameter`].
 pub fn critical_shear_stress<T: Float>(
     critical_shields: T,
@@ -128,29 +108,25 @@ pub fn critical_shear_stress<T: Float>(
     g: T,
 ) -> Result<T, Error> {
     check_non_negative("critical_shields", critical_shields)?;
-    check_grains(sediment_density, water_density, grain_diameter, g)?;
+    check_grains([sediment_density, water_density, grain_diameter, g])?;
     value(critical_shields * (sediment_density - water_density) * g * grain_diameter)
 }
 
 /// Bed load by Meyer-Peter and Mueller (MPM), volume of solids per unit width and time.
 ///
-/// Units: m^2/s for `shear_stress` in Pa, densities in kg/m^3, `grain_diameter` in m and `g`
-/// in m/s^2. The result is 0 when the Shields parameter is at most `critical_shields` (0.047
+/// Units: m^2/s for inputs as [`shields_parameter`]. The result is 0 when the Shields parameter is at most `critical_shields` (0.047
 /// in the original method). Valid range: inputs as [`shields_parameter`] with
 /// `critical_shields >= 0`; the method is an empirical fit for coarse, nearly uniform grains
 /// (coarse sand and gravel), and `shear_stress` is the part that acts on the grains.
 /// Citation: Meyer-Peter and Mueller (1948), textbook form; locator missing; read: none.
 ///
 /// # Usage
-///
 /// Finite inputs in one consistent unit set.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a non-finite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_fluid_channel::sediment::bedload_mpm;
 /// assert_eq!(bedload_mpm(1.0_f64, 0.047, 2650.0, 1000.0, 0.01, 9.81), Ok(0.0));
@@ -158,7 +134,6 @@ pub fn critical_shear_stress<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`bedload_eb`].
 pub fn bedload_mpm<T: Float>(
     shear_stress: T,
@@ -168,18 +143,17 @@ pub fn bedload_mpm<T: Float>(
     grain_diameter: T,
     g: T,
 ) -> Result<T, Error> {
-    let (rs, r, d) = (sediment_density, water_density, grain_diameter);
-    let Some(t) = moving(shear_stress, critical_shields, rs, r, d, g)? else {
+    let grains = [sediment_density, water_density, grain_diameter, g];
+    let Some(t) = moving(shear_stress, critical_shields, grains)? else {
         return Ok(T::ZERO);
     };
     let excess = t - critical_shields;
-    rate(T::from_f64(8.0) * excess * excess.sqrt(), rs, r, d, g)
+    rate(T::from_f64(8.0) * excess * excess.sqrt(), grains)
 }
 
 /// Bed load by Einstein-Brown (EB), volume of solids per unit width and time.
 ///
-/// Units: m^2/s for `shear_stress` in Pa, densities in kg/m^3, `grain_diameter` in m, `g` in
-/// m/s^2 and the kinematic `viscosity` in m^2/s. Valid range: inputs as
+/// Units: m^2/s; inputs as [`shields_parameter`], kinematic `viscosity` in m^2/s. Valid range: inputs as
 /// [`shields_parameter`] with `viscosity > 0` and `critical_shields >= 0`. This is the cubic
 /// relation of Brown for strong transport (Shields parameter of about 0.2 and above); the
 /// curve of Einstein for weak transport is not modelled. The original relation has no
@@ -188,15 +162,12 @@ pub fn bedload_mpm<T: Float>(
 /// Citation: Brown (1950), textbook form; locator missing; read: none.
 ///
 /// # Usage
-///
 /// Finite inputs in one consistent unit set.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a non-finite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_fluid_channel::sediment::bedload_eb;
 /// let q = bedload_eb(25.0_f64, 0.047, 2650.0, 1000.0, 0.01, 9.81, 1e-6).unwrap();
@@ -205,7 +176,6 @@ pub fn bedload_mpm<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`bedload_mpm`].
 pub fn bedload_eb<T: Float>(
     shear_stress: T,
@@ -217,14 +187,15 @@ pub fn bedload_eb<T: Float>(
     viscosity: T,
 ) -> Result<T, Error> {
     check_positive("viscosity", viscosity)?;
-    let (rs, r, d) = (sediment_density, water_density, grain_diameter);
-    let Some(t) = moving(shear_stress, critical_shields, rs, r, d, g)? else {
+    let grains = [sediment_density, water_density, grain_diameter, g];
+    let Some(t) = moving(shear_stress, critical_shields, grains)? else {
         return Ok(T::ZERO);
     };
+    let [rs, r, d, g] = grains;
     let nu_d = viscosity / d;
     let a = T::from_f64(36.0) * nu_d * nu_d / (g * d * ((rs - r) / r));
     let two_thirds = T::TWO / T::from_f64(3.0);
     // Rubey's factor, written without the difference of two near-equal roots.
     let fall = two_thirds / ((two_thirds + a).sqrt() + a.sqrt());
-    rate(T::from_f64(40.0) * fall * t * t * t, rs, r, d, g)
+    rate(T::from_f64(40.0) * fall * t * t * t, grains)
 }

@@ -41,11 +41,11 @@ def main() -> None:
     with mp.workdps(100):
         for case in CASES:
             rows += [[name, *case, mp.nstr(v, 40)] for name, v in values(case).items()]
-    folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "sediment.tsv"
     head = ["function", *[f"a{i}" for i in range(1, 8)], "o"]
     text = ["# gen_sediment.py v1.0; mpmath at 100 digits, 40 digits written", "\t".join(head)]
     text += ["\t".join(r) for r in rows]
-    (folder / "sediment.tsv").write_text("\n".join(text) + "\n", encoding="utf-8")
+    path.write_text("\n".join(text) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
