@@ -86,7 +86,8 @@ jobs:
           $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
           $env:PATH = "$env:GITHUB_WORKSPACE\$env:ARCHIVE_ROOT\lib;$env:PATH"
           $compile = "cl /nologo /std:c11 /W4 /WX /I `"$env:ARCHIVE_ROOT\include`" capi\tests\smoke.c `"$env:ARCHIVE_ROOT\lib\$env:STATIC`" /Fe:smoke.exe"
-          & cmd /d /s /c "`"`"$devcmd`" -arch=x64 -host_arch=x64 && $compile && smoke.exe`""
+          $full = "`"$devcmd`" -arch=x64 -host_arch=x64 && $compile && smoke.exe"
+          & cmd /d /s /c $full
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack and verify archive contents
         # Sorted files and fixed metadata make packaging repeatable for identical build outputs.
