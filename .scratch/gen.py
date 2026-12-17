@@ -177,18 +177,6 @@ MEAN = {
 }
 
 
-def param_types(p: str) -> dict[str, str]:
-    """Map each parameter name to its Rust type."""
-    types = {}
-    for x in split_params(p):
-        if ":" in x:
-            a, b = x.split(":", 1)
-            types[a.strip()] = b.strip()
-        else:
-            types[x.strip()] = "Self"
-    return types
-
-
 def unit_of(nm: str, name: str) -> str:
     """Return the unit text of an input."""
     unit = UNIT.get(nm, "—")
@@ -222,7 +210,10 @@ def table(name: str) -> str:
     """Return the input table of a function."""
     ent = parse_inputs(funcs[name]["inputs"])
     _gen, p, _ret = sigs[name]
-    types = param_types(p)
+    types = {}
+    for x in split_params(p):
+        a, sep, b = x.partition(":")
+        types[a.strip()] = b.strip() if sep else "Self"
     rows = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
     fa = dict(parse_inputs(funcs["flow_area"]["inputs"]))
     for nm, raw in ent:
@@ -235,7 +226,7 @@ def table(name: str) -> str:
         rows.append(
             f"| `{nm}` | `{ty}` | {unit_of(nm, name)} | {meaning} | {limits.replace('|', '/')} |"
         )
-    if len(ent) == 0:
+    if not ent:
         rows.append("| — | — | — | — | — |")
     return "\n".join(rows)
 
@@ -284,11 +275,6 @@ CULV = (
     "    length: 30.0,\n    n: 0.013,\n    entrance_loss: 0.5,\n};"
 )
 ANG = "let angle = core::f64::consts::FRAC_PI_2;"
-
-
-def pr(v: str, fmt: str = "{%s}") -> str:
-    """Return a println line."""
-    return f'println!("{fmt % v}");'
 
 
 EX = {}
@@ -593,8 +579,15 @@ ex("is_finite", FL, ["let x = Float::is_finite(f64::INFINITY);", 'println!("{x}"
 PROGS = []  # (program_text)
 
 
-def rustfmt(text: str) -> str:
-    """Format Rust text with rustfmt."""
+def program(imports: list[str], lines: list[str]) -> str:
+    """Build and format a full example program."""
+    imps = sorted({*imports, "Error"}, key=lambda x: (not x[0].isupper(), x))
+    ims = ", ".join(imps)
+    body = "\n".join(lines)
+    text = (
+        f"use ricemath_fluid_channel::{{{ims}}};\n\n"
+        f"fn main() -> Result<(), Error> {{\n{body}\nOk(())\n}}\n"
+    )
     r = subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
@@ -607,18 +600,6 @@ def rustfmt(text: str) -> str:
     out = r.stdout
     out = re.sub(r"^.*?stdout:?\n", "", out) if out.startswith("stdin") else out
     return out.strip("\n") + "\n"
-
-
-def program(imports: list[str], lines: list[str]) -> str:
-    """Build and format a full example program."""
-    imps = sorted({*imports, "Error"}, key=lambda x: (not x[0].isupper(), x))
-    ims = ", ".join(imps)
-    body = "\n".join(lines)
-    text = (
-        f"use ricemath_fluid_channel::{{{ims}}};\n\n"
-        f"fn main() -> Result<(), Error> {{\n{body}\nOk(())\n}}\n"
-    )
-    return rustfmt(text)
 
 
 def example_blocks(prog: str) -> str:
