@@ -7,7 +7,7 @@ from typing import Any
 mp = importlib.import_module("mpmath")
 Num = Any
 
-# tau (Pa), theta_c, rho_s, rho (kg/m^3), d (m), g (m/s^2), nu (m^2/s)
+# Columns of a case: shear stress, critical Shields, two densities, diameter, gravity, viscosity (SI).
 CASES = (
     ("5.0", "0.047", "2650", "1000", "0.002", "9.81", "1.0e-6"),
     ("25.0", "0.047", "2650", "1000", "0.01", "9.81", "1.0e-6"),
