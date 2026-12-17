@@ -16,6 +16,9 @@ validation:
   - route: O
     what: "mpmath 100 digits; quadrature of the arc length and of the strip width; both conveyance definitions; four cases per function"
     test: tests/shapes.rs
+  - route: X
+    what: "Closed forms by hand in the rustdoc examples and in the DCM and SCM comparison test (area 16, top width 6, area 14, perimeter 23)"
+    test: tests/shapes.rs
   - route: P
     what: "Error rows, DCM and SCM differ on a wide floodplain and agree without one, both float types"
     test: tests/shapes.rs

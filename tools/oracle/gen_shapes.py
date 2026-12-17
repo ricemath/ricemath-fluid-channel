@@ -6,7 +6,7 @@ import pathlib
 mp = importlib.import_module("mpmath")
 
 
-def parabola(c, y):
+def parabola(c: float, y: float) -> tuple:
     """Area and perimeter by quadrature (no closed form); top width and radius."""
     c, y = mp.mpf(c), mp.mpf(y)
     area = mp.quad(lambda t: 2 * c * mp.sqrt(t), [0, y])
@@ -16,12 +16,12 @@ def parabola(c, y):
     return area, perim, top, area / perim
 
 
-def part(k, n, a, p):
+def part(k: object, n: object, a: object, p: object) -> object:
     """Manning conveyance of one part."""
     return k / n * a * (a / p) ** (mp.mpf(2) / 3) if a > 0 else mp.mpf(0)
 
 
-def compound(args, n1, n2, k):
+def compound(args: tuple, n1: str, n2: str, k: str) -> tuple:
     """Strip integration of the section, then the two conveyance definitions."""
     b, z, h, wl, wr, y = map(mp.mpf, args)
     n1, n2, k = map(mp.mpf, (n1, n2, k))
@@ -38,21 +38,21 @@ def compound(args, n1, n2, k):
     return area, perim, top, area / perim, dcm, part(k, ne, area, perim)
 
 
-def main():
+def main() -> None:
     """Write tests/data/shapes.tsv: function, a1..a9, expected value."""
     rows = []
     with mp.workdps(100):
         names = ["parabola_area", "parabola_wetted_perimeter", "parabola_top_width",
                  "parabola_hydraulic_radius"]
         for c, y in [(1.5, 4.0), (0.7, 0.3), (2.0, 9.0), (0.25, 0.01)]:
-            for name, v in zip(names, parabola(c, y)):
+            for name, v in zip(names, parabola(c, y), strict=True):
                 rows.append([name, repr(c), repr(y), *["-"] * 7, mp.nstr(v, 60)])
         names = ["compound_flow_area", "compound_wetted_perimeter", "compound_top_width",
                  "compound_hydraulic_radius", "compound_conveyance_dcm",
                  "compound_conveyance_scm"]
         for args in [(4.0, 0.0, 1.0, 10.0, 6.0, 1.5), (3.0, 1.5, 1.2, 25.0, 40.0, 2.0),
                      (5.0, 2.0, 1.0, 0.0, 30.0, 1.1), (4.0, 1.0, 1.0, 8.0, 8.0, 0.6)]:
-            for name, v in zip(names, compound(args, "0.03", "0.06", "1.0")):
+            for name, v in zip(names, compound(args, "0.03", "0.06", "1.0"), strict=True):
                 rows.append([name, *map(repr, args), "0.03", "0.06", "1.0", mp.nstr(v, 60)])
     folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     folder.mkdir(parents=True, exist_ok=True)
