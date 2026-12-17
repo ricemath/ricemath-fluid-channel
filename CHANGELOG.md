@@ -8,6 +8,8 @@ This file lists what is new for a user of each release. The newest release is fi
 - Rust: new batch functions `rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch` compute many weirs in one call. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
 - No change to the other functions or their results.
 - Python: the package `pyrmathfluidchannel` 0.1.2 has the new pages. No change to its functions or their results.
+- Rust: add rectangular and broad-crested weir batch discharge, typed length errors, and the scalar kernel name. Batch lanes preserve scalar bits and errors.
+- Rust: add NEON kernels for ARM64 behind the `simd` feature. Results keep the bits of the scalar kernels.
 
 ## 0.1.1 (2026-12-08)
 

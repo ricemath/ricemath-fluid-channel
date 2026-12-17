@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -25,7 +25,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -33,6 +33,7 @@ require_target wasm32-unknown-unknown
 require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
@@ -177,9 +178,8 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/")
-# The extra paths of the include list of Cargo.toml (empty: the tests of the crate's functions
-# read only files under tests/). A path that ends in "/" is a folder.
-EXTRA = ()
+# The benchmark is included by Cargo.toml. A path that ends in "/" is a folder.
+EXTRA = ("benches/batch.rs",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
@@ -241,6 +241,15 @@ python3 -I tools/check_pages.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "ARM64 SIMD prerequisites"
+for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+require_target aarch64-unknown-linux-gnu
+
+step "ARM64 prerequisite regression tests"
+node --test tests/gate_neon.mjs
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
@@ -279,6 +288,18 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "SIMD clippy and batch bit equality, automatic and forced scalar dispatch"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --features simd --lib simd::
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --lib simd::
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
@@ -506,6 +527,17 @@ cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "R: install the package from r/ and run testthat against the fixture results"
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+mkdir -p target/perl target/r/library
+cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example fixture_results > target/perl/fixture_results.tsv
+python3 -I r/tools/gen_wrappers.py
+git diff --quiet -- r/src/table.h r/R/functions.R r/NAMESPACE r/man || fail "r/ generated files differ from the C header"
+RICEMATH_FLUID_CHANNEL_CAPI="$PWD/target/release" RICEMATH_FLUID_CHANNEL_INCLUDE="$PWD/capi/include" \
+  R CMD INSTALL --no-docs --library=target/r/library r
+R_LIBS="$PWD/target/r/library" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

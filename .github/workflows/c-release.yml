@@ -35,7 +35,7 @@ jobs:
       run:
         shell: bash
     env:
-      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+      PYTHON: ${{ matrix.target == 'x86_64-pc-windows-msvc' && 'python' || 'python3' }}
       TARGET: ${{ matrix.target }}
       SHARED: ${{ matrix.shared }}
       STATIC: ${{ matrix.static || 'libricemath_fluid_channel_capi.a' }}
@@ -51,7 +51,7 @@ jobs:
         run: |
           priority=()
           if [ "$RUNNER_OS" != Windows ]; then priority=(nice -n 10); fi
-          "${priority[@]}" cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-channel-capi
+          ${priority[@]+"${priority[@]}"} cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-channel-capi
       - name: Stage libraries, header and licences
         run: |
           version=$("$PYTHON" -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
@@ -72,8 +72,8 @@ jobs:
           arch=()
           if [ "$RUNNER_OS" = Linux ]; then extra=(-ldl -lpthread -lm); fi
           if [ "$TARGET" = x86_64-apple-darwin ]; then arch=(-arch x86_64); fi
-          cc "${arch[@]}" -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" "${extra[@]}" -o smoke-static
-          cc "${arch[@]}" -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" -lricemath_fluid_channel_capi "${extra[@]}" -o smoke-shared
+          cc ${arch[@]+"${arch[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" ${extra[@]+"${extra[@]}"} -o smoke-static
+          cc ${arch[@]+"${arch[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" -lricemath_fluid_channel_capi ${extra[@]+"${extra[@]}"} -o smoke-shared
           ./smoke-static
           LD_LIBRARY_PATH="$PWD/$ARCHIVE_ROOT/lib" DYLD_LIBRARY_PATH="$PWD/$ARCHIVE_ROOT/lib" ./smoke-shared
       - name: C compile and import library smoke check on Windows
@@ -86,7 +86,8 @@ jobs:
           $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
           $env:PATH = "$env:GITHUB_WORKSPACE\$env:ARCHIVE_ROOT\lib;$env:PATH"
           $compile = "cl /nologo /std:c11 /W4 /WX /I `"$env:ARCHIVE_ROOT\include`" capi\tests\smoke.c `"$env:ARCHIVE_ROOT\lib\$env:STATIC`" /Fe:smoke.exe"
-          & cmd /d /s /c "`"`"$devcmd`" -arch=x64 -host_arch=x64 && $compile && smoke.exe`""
+          $full = "`"$devcmd`" -arch=x64 -host_arch=x64 && $compile && smoke.exe"
+          & cmd /d /s /c $full
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack and verify archive contents
         # Sorted files and fixed metadata make packaging repeatable for identical build outputs.

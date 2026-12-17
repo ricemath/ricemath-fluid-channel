@@ -1,0 +1,25 @@
+name: shapes
+module: shapes
+status: implemented
+row: FCHAN-X29-COMPOUND-SECTIONS-PARABOLA-H-RS-1
+functions: [parabola_area, parabola_wetted_perimeter, parabola_top_width, parabola_hydraulic_radius, compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius, compound_conveyance_dcm, compound_conveyance_scm]
+signatures: "pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error>; pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error>; pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error>; pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error>; pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error>; pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error>; pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error>; pub fn compound_hydraulic_radius<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error>; pub fn compound_conveyance_dcm<T: Float>(c: &Compound<T>, depth: T, n_main: T, n_plain: T, k: T) -> Result<T, Error>; pub fn compound_conveyance_scm<T: Float>(c: &Compound<T>, depth: T, n_main: T, n_plain: T, k: T) -> Result<T, Error>"
+summary: "Parabolic section and trapezoidal compound section geometry, with divided-channel and single-channel conveyance"
+fixture: ../data/shapes.tsv parabola_area
+formula: "A = 4/3 c y^(3/2); T = 2 c sqrt(y); P = arc length of x = c sqrt(y); K_dcm = sum (k/n_i) A_i R_i^(2/3); K_scm = (k/n_e) A R^(2/3) with n_e = (sum P_i n_i^1.5 / P)^(2/3)"
+range_note: "Finite c > 0, depth >= 0 (hydraulic radius and conveyance: depth > 0); compound widths >= 0, bottom width and bank height > 0, side slope >= 0; roughness and k > 0. Horseshoe and egg left out; see docs/expansion/x29-compound-sections-parabola-h.md"
+citations:
+  - source: "Textbook arc length of a parabola, Manning equation, divided-channel method and equivalent roughness; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 100 digits; quadrature of the arc length and of the strip width; both conveyance definitions; four cases per function"
+    test: tests/shapes.rs
+  - route: X
+    what: "Closed forms by hand in the rustdoc examples and in the DCM and SCM comparison test (area 16, top width 6, area 14, perimeter 23)"
+    test: tests/shapes.rs
+  - route: P
+    what: "Error rows, DCM and SCM differ on a wide floodplain and agree without one, both float types"
+    test: tests/shapes.rs
+types: [f32, f64]

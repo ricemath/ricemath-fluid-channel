@@ -1,0 +1,1488 @@
+{
+  "functions": [
+    {
+      "id": "CULVERT_FULL_FLOW_LOSS",
+      "name": "CULVERT_FULL_FLOW_LOSS",
+      "description": "Reads a culvert from a one-row range in field order; checks the barrel enum. */ function toCulvert(range: number[][]): Culvert { const row = range[0]; if (range.length !== 1 || row?.length !== CULVERT_FIELDS) { throw new ExcelError(\"#VALUE!\", `culvert: expected one row of ${String(CULVERT_FIELDS)} cells`); } const [diameter, span, rise, length, n, entranceLoss, barrel] = row as [ number, number, number, number, number, number, number, ]; if (barrel !== 0 && barrel !== 1) { throw new ExcelError(\"#NUM!\", \"barrel: must be 0 (circle) or 1 (box)\"); } return { diameter, span, rise, length, n, entrance_loss: entranceLoss, barrel }; }  /** Head loss of a barrel that flows full.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CULVERT_OUTLET_CONTROL_HEADWATER",
+      "name": "CULVERT_OUTLET_CONTROL_HEADWATER",
+      "description": "Headwater depth of a culvert under outlet control.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth",
+          "description": "Depth at the outlet, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Barrel slope, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CULVERT_FULL_FLOW_DISCHARGE",
+      "name": "CULVERT_FULL_FLOW_DISCHARGE",
+      "description": "Discharge of a barrel that flows full, from a head loss.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loss",
+          "description": "Head loss, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CULVERT_OUTLET_CONTROL_DISCHARGE",
+      "name": "CULVERT_OUTLET_CONTROL_DISCHARGE",
+      "description": "Discharge of a culvert under outlet control, from a headwater depth.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "headwater",
+          "description": "Headwater depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth",
+          "description": "Depth at the outlet, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Barrel slope, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLOW_AREA",
+      "name": "FLOW_AREA",
+      "description": "Reads a section from a one-row range in field order; checks the kind enum. */ function toSection(range: Grid): Section { const row = range[0]; if (range.length !== 1 || row?.length !== SECTION_FIELDS) { throw new ExcelError(\"#VALUE!\", `section: expected one row of ${String(SECTION_FIELDS)} cells`); } const [width, bottomWidth, sideSlope, diameter, kind] = row as [N, N, N, N, N]; if (!Number.isInteger(kind) || kind < 0 || kind > 3) { throw new ExcelError( \"#NUM!\", \"kind: must be 0 (rectangle), 1 (trapezoid), 2 (triangle) or 3 (circle)\", ); } return { width, bottom_width: bottomWidth, side_slope: sideSlope, diameter, kind }; }  /** Area of flow.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WETTED_PERIMETER",
+      "name": "WETTED_PERIMETER",
+      "description": "Wetted perimeter.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TOP_WIDTH",
+      "name": "TOP_WIDTH",
+      "description": "Top width of the water surface.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYDRAULIC_RADIUS",
+      "name": "HYDRAULIC_RADIUS",
+      "description": "Hydraulic radius.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CENTROID_DEPTH",
+      "name": "CENTROID_DEPTH",
+      "description": "Depth of the centroid of the flow area.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FROUDE_NUMBER",
+      "name": "FROUDE_NUMBER",
+      "description": "Froude number.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_DEPTH",
+      "name": "CRITICAL_DEPTH",
+      "description": "Critical depth.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECIFIC_ENERGY",
+      "name": "SPECIFIC_ENERGY",
+      "description": "Specific energy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALTERNATE_DEPTH",
+      "name": "ALTERNATE_DEPTH",
+      "description": "Alternate depth with the same specific energy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MINIMUM_SPECIFIC_ENERGY",
+      "name": "MINIMUM_SPECIFIC_ENERGY",
+      "description": "Minimum specific energy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENERGY_DISCHARGE",
+      "name": "ENERGY_DISCHARGE",
+      "description": "Discharge at a depth and a specific energy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy",
+          "description": "Specific energy, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAX_DISCHARGE_AT_ENERGY",
+      "name": "MAX_DISCHARGE_AT_ENERGY",
+      "description": "Largest discharge at a specific energy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "energy",
+          "description": "Specific energy, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECIFIC_FORCE",
+      "name": "SPECIFIC_FORCE",
+      "description": "Specific force.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEQUENT_DEPTH",
+      "name": "SEQUENT_DEPTH",
+      "description": "Sequent depth of a hydraulic jump.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JUMP_HEAD_LOSS",
+      "name": "JUMP_HEAD_LOSS",
+      "description": "Head loss of a hydraulic jump.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_DEPTH",
+      "name": "NORMAL_DEPTH",
+      "description": "Normal depth by Manning.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEZY_NORMAL_DEPTH",
+      "name": "CHEZY_NORMAL_DEPTH",
+      "description": "Normal depth by Chezy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chezy coefficient, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRICTION_SLOPE",
+      "name": "FRICTION_SLOPE",
+      "description": "Friction slope by Manning.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GVF_SLOPE",
+      "name": "GVF_SLOPE",
+      "description": "Slope of the water surface of gradually varied flow.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRECT_STEP_LENGTH",
+      "name": "DIRECT_STEP_LENGTH",
+      "description": "Reach length between two depths by the direct step method.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depths",
+          "description": "Exactly two cells, read row by row: positive first and last depths, lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "steps",
+          "description": "Number of steps, a whole number from 1 to 4294967295, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROFILE_CLASS",
+      "name": "PROFILE_CLASS",
+      "description": "Class of the water surface profile (the number of the engine's profile table).",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANDARD_STEP_DEPTH",
+      "name": "STANDARD_STEP_DEPTH",
+      "description": "Depth at the next station by the standard step method.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Known depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Step length, finite and nonzero, a length; positive upstream for subcritical flow, negative downstream for supercritical flow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANDARD_STEP_PROFILE",
+      "name": "STANDARD_STEP_PROFILE",
+      "description": "Depths at a list of stations by the standard step method.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reach",
+          "description": "One row: discharge, n, slope, k, g (units as in STANDARD_STEP_DEPTH).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Known depth at the start, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stations",
+          "description": "Station positions, read row by row, finite nonzero lengths of one sign with increasing magnitude; same direction as STANDARD_STEP_DEPTH.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depths",
+          "description": "Initial depth buffer, read row by row, as many cells as stations; values are replaced by the wrapper.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MANNING_DISCHARGE",
+      "name": "MANNING_DISCHARGE",
+      "description": "Discharge by Manning.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEZY_DISCHARGE",
+      "name": "CHEZY_DISCHARGE",
+      "description": "Discharge by Chezy.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chezy coefficient, greater than 0, in length to the power one half per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_SLOPE",
+      "name": "CRITICAL_SLOPE",
+      "description": "Critical slope of a section.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MANNING_ROUGHNESS",
+      "name": "MANNING_ROUGHNESS",
+      "description": "Manning roughness from a known flow.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEZY_COEFFICIENT",
+      "name": "CHEZY_COEFFICIENT",
+      "description": "Chezy coefficient from a known flow.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_BOUNDARY_SHEAR_STRESS",
+      "name": "MEAN_BOUNDARY_SHEAR_STRESS",
+      "description": "Mean shear stress on the boundary.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Fluid density, greater than 0, in mass per volume.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECTANGULAR_WEIR_DISCHARGE",
+      "name": "RECTANGULAR_WEIR_DISCHARGE",
+      "description": "Discharge over a rectangular weir.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "V_NOTCH_WEIR_DISCHARGE",
+      "name": "V_NOTCH_WEIR_DISCHARGE",
+      "description": "Discharge over a V-notch weir.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Full notch angle, greater than 0 and less than pi, in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the notch, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BROAD_CRESTED_WEIR_DISCHARGE",
+      "name": "BROAD_CRESTED_WEIR_DISCHARGE",
+      "description": "Discharge over a broad-crested weir.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECTANGULAR_WEIR_HEAD",
+      "name": "RECTANGULAR_WEIR_HEAD",
+      "description": "Head over a rectangular weir from a discharge.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRAPEZOIDAL_WEIR_DISCHARGE",
+      "name": "TRAPEZOIDAL_WEIR_DISCHARGE",
+      "description": "Discharge over a trapezoidal weir.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope, horizontal per vertical, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRAPEZOIDAL_WEIR_HEAD",
+      "name": "TRAPEZOIDAL_WEIR_HEAD",
+      "description": "Head over a trapezoidal weir from a discharge.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope, horizontal per vertical, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "V_NOTCH_WEIR_HEAD",
+      "name": "V_NOTCH_WEIR_HEAD",
+      "description": "Head over a V-notch weir from a discharge.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Full notch angle, greater than 0 and less than pi, in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}

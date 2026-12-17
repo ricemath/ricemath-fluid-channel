@@ -446,13 +446,22 @@ mod readme_programs {
         after.split("```").next().unwrap_or_default().to_string()
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p0 {
-        use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
+        use ricemath_fluid_channel::{
+            Error, Section, manning_discharge, normal_depth,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let depth = 1.0;
-            let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
+            let discharge = manning_discharge(
+                section,
+                depth,
+                0.03,
+                0.001,
+                1.0,
+            )?;
             let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
             println!("discharge = {discharge} m^3/s");
             println!("normal depth = {recovered} m");
@@ -622,13 +631,22 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p14 {
-        use ricemath_fluid_channel::{Error, Section, mean_boundary_shear_stress};
+        use ricemath_fluid_channel::{
+            Error, Section, mean_boundary_shear_stress,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
-            let stress = mean_boundary_shear_stress(section, 1.0, 0.001, 1000.0, g)?;
+            let stress = mean_boundary_shear_stress(
+                section,
+                1.0,
+                0.001,
+                1000.0,
+                g,
+            )?;
             println!("{stress}");
             Ok(())
         }
@@ -775,13 +793,23 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p27 {
         use ricemath_fluid_channel::{Error, Section, direct_step_length};
 
         pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
-            let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;
+            let length = direct_step_length(
+                section,
+                3.0,
+                0.03,
+                0.001,
+                1.0,
+                g,
+                [1.5, 1.4],
+                5,
+            )?;
             println!("{length}");
             Ok(())
         }
@@ -799,20 +827,33 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p29 {
         use ricemath_fluid_channel::{Error, Section, standard_step_depth};
 
         pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
             let g = 9.80665_f64;
-            let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;
+            let depth = standard_step_depth(
+                section,
+                3.0,
+                0.03,
+                0.001,
+                1.0,
+                g,
+                1.0,
+                50.0,
+            )?;
             println!("{depth}");
             Ok(())
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p30 {
-        use ricemath_fluid_channel::{Error, Section, standard_step_profile, step::Reach};
+        use ricemath_fluid_channel::{
+            Error, Section, standard_step_profile, step::Reach,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let section = Section::Rectangular { width: 3.0_f64 };
@@ -854,23 +895,36 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p33 {
         use ricemath_fluid_channel::{Error, broad_crested_weir_discharge};
 
         pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
-            let discharge = broad_crested_weir_discharge(2.0_f64, 0.4, 0.85, g)?;
+            let discharge = broad_crested_weir_discharge(
+                2.0_f64,
+                0.4,
+                0.85,
+                g,
+            )?;
             println!("{discharge}");
             Ok(())
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p34 {
         use ricemath_fluid_channel::{Error, trapezoidal_weir_discharge};
 
         pub(crate) fn main() -> Result<(), Error> {
             let g = 9.80665_f64;
-            let discharge = trapezoidal_weir_discharge(2.0_f64, 0.25, 0.3, 0.62, g)?;
+            let discharge = trapezoidal_weir_discharge(
+                2.0_f64,
+                0.25,
+                0.3,
+                0.62,
+                g,
+            )?;
             println!("{discharge}");
             Ok(())
         }
@@ -910,8 +964,11 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p38 {
-        use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_loss};
+        use ricemath_fluid_channel::{
+            Barrel, Culvert, Error, culvert_full_flow_loss,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
@@ -927,8 +984,11 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p39 {
-        use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_headwater};
+        use ricemath_fluid_channel::{
+            Barrel, Culvert, Error, culvert_outlet_control_headwater,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
@@ -938,14 +998,24 @@ mod readme_programs {
                 entrance_loss: 0.5,
             };
             let g = 9.80665_f64;
-            let headwater = culvert_outlet_control_headwater(culvert, 1.5, 1.0, g, 0.6, 0.01)?;
+            let headwater = culvert_outlet_control_headwater(
+                culvert,
+                1.5,
+                1.0,
+                g,
+                0.6,
+                0.01,
+            )?;
             println!("{headwater}");
             Ok(())
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p40 {
-        use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_discharge};
+        use ricemath_fluid_channel::{
+            Barrel, Culvert, Error, culvert_full_flow_discharge,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
@@ -961,8 +1031,11 @@ mod readme_programs {
         }
     }
 
+    #[rustfmt::skip] // keeps the README line breaks
     pub(crate) mod p41 {
-        use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_discharge};
+        use ricemath_fluid_channel::{
+            Barrel, Culvert, Error, culvert_outlet_control_discharge,
+        };
 
         pub(crate) fn main() -> Result<(), Error> {
             let culvert = Culvert {
@@ -972,7 +1045,14 @@ mod readme_programs {
                 entrance_loss: 0.5,
             };
             let g = 9.80665_f64;
-            let discharge = culvert_outlet_control_discharge(culvert, 2.0, 1.0, g, 0.6, 0.01)?;
+            let discharge = culvert_outlet_control_discharge(
+                culvert,
+                2.0,
+                1.0,
+                g,
+                0.6,
+                0.01,
+            )?;
             println!("{discharge}");
             Ok(())
         }

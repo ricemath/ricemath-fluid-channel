@@ -16,6 +16,7 @@ The library gives a result that your program can use.
 - Every function works with `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 - One dependency: `libm`.
+- The Rust crate exposes the 50 functions of its 17 specs; the other languages offer the first 40.
 - It contains pure mechanics only. You supply the roughness and weir coefficients. It has no design-code factors and no coefficient tables.
 
 ## Install
@@ -42,6 +43,18 @@ Import what you need from the crate root:
 use ricemath_fluid_channel::{Error, Section, manning_discharge};
 ```
 
+### The feature `simd`
+
+The feature `simd` is off by default. Without it, the crate has no `unsafe` code. Turn it on in your Cargo.toml:
+
+```toml
+ricemath-fluid-channel = { version = "0.1", features = ["simd"] }
+```
+
+- What it gives: SIMD kernels (AVX2 on x86-64, NEON on ARM64) for the batch weir functions. `batch_kernel()` names the kernel in use.
+- Results do not change. A batch result has the same bits as the scalar function for that element.
+- Speed: the gain depends on the processor. On the processor that we measured, the SIMD kernel was slower. See [docs/benchmarks.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/benchmarks.md) and measure on your own system.
+
 ### The same library in other languages
 
 - Python: package `pyrmathfluidchannel` on PyPI (0.1.1, released 2026-12-11).
@@ -49,18 +62,27 @@ use ricemath_fluid_channel::{Error, Section, manning_discharge};
 - Go: not released yet. `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) shows.
 - Perl: install with `cpanm Math::RiceMath::FluidChannel`. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: these are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md).
+- [Excel add-in](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel.md)
 
 ## Quick start
 
 This program calculates the uniform discharge with Manning's equation. Then it recovers the normal depth from that discharge. Depth and width are in metres. The slope is the rise over the run. The unit factor `k` is 1 for SI units.
 
 ```rust
-use ricemath_fluid_channel::{Error, Section, manning_discharge, normal_depth};
+use ricemath_fluid_channel::{
+    Error, Section, manning_discharge, normal_depth,
+};
 
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
     let depth = 1.0;
-    let discharge = manning_discharge(section, depth, 0.03, 0.001, 1.0)?;
+    let discharge = manning_discharge(
+        section,
+        depth,
+        0.03,
+        0.001,
+        1.0,
+    )?;
     let recovered = normal_depth(section, discharge, 0.03, 0.001, 1.0)?;
     println!("discharge = {discharge} m^3/s");
     println!("normal depth = {recovered} m");
@@ -169,15 +191,16 @@ The crate root also exports the types `Section`, `Barrel`, `Culvert`, `Reach` (i
 **Call:**
 
 ```rust
-pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+pub fn flow_area<T: Float>(
+    section: Section<T>,
+    depth: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0; for a circle at most the diameter.
 
 **Result:** `Result<T, Error>`. The area of the water, in length squared.
 
@@ -223,15 +246,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+pub fn wetted_perimeter<T: Float>(
+    section: Section<T>,
+    depth: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0; for a circle at most the diameter.
 
 **Result:** `Result<T, Error>`. The length of the wet wall, in length units.
 
@@ -269,15 +293,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+pub fn top_width<T: Float>(
+    section: Section<T>,
+    depth: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0; for a circle at most the diameter.
 
 **Result:** `Result<T, Error>`. The width of the surface, in length units.
 
@@ -315,15 +340,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+pub fn hydraulic_radius<T: Float>(
+    section: Section<T>,
+    depth: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0; for a circle at most the diameter.
 
 **Result:** `Result<T, Error>`. The hydraulic radius, in length units.
 
@@ -361,15 +387,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Error>
+pub fn centroid_depth<T: Float>(
+    section: Section<T>,
+    depth: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0; for a circle at most the diameter |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0; for a circle at most the diameter.
 
 **Result:** `Result<T, Error>`. The depth of the centre of the water area below the surface, in length units.
 
@@ -417,12 +444,10 @@ pub fn froude_number<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume each unit of time, 0 or more |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume each unit of time, 0 or more.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The Froude number, a number without unit.
 
@@ -458,16 +483,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error>
+pub fn critical_depth<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    g: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume each unit of time, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume each unit of time, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The critical depth, in length units.
 
@@ -514,13 +541,11 @@ pub fn manning_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, 0 or more |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0; 1 for SI |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, 0 or more.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0; 1 for SI.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -565,12 +590,10 @@ pub fn chezy_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `c` | `T` | m^(1/2)/s in SI | The Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, 0 or more |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `c`: type `T`; unit m^(1/2)/s in SI. The Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, 0 or more.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -616,13 +639,11 @@ pub fn critical_slope<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The critical slope, a number without unit.
 
@@ -669,13 +690,11 @@ pub fn manning_roughness<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `slope` | `T` | none | The bed slope. | no unit, above 0 |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: no unit, above 0.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
 
 **Result:** `Result<T, Error>`. The Manning roughness `n`, in s/m^(1/3) with SI inputs.
 
@@ -720,12 +739,10 @@ pub fn chezy_coefficient<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: no unit, above 0.
 
 **Result:** `Result<T, Error>`. The Chezy coefficient, in square root of length per time.
 
@@ -771,13 +788,11 @@ pub fn mean_boundary_shear_stress<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `slope` | `T` | none | The bed slope. | no unit, 0 or more |
-| `density` | `T` | mass per volume (kg/m³) | The density of the water. | mass of water for each unit of volume, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: no unit, 0 or more.
+- `density`: type `T`; unit mass per volume (kg/m³). The density of the water. Limits: mass of water for each unit of volume, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The shear stress, in force for each unit of area.
 
@@ -789,12 +804,20 @@ pub fn mean_boundary_shear_stress<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Error, Section, mean_boundary_shear_stress};
+use ricemath_fluid_channel::{
+    Error, Section, mean_boundary_shear_stress,
+};
 
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
     let g = 9.80665_f64;
-    let stress = mean_boundary_shear_stress(section, 1.0, 0.001, 1000.0, g)?;
+    let stress = mean_boundary_shear_stress(
+        section,
+        1.0,
+        0.001,
+        1000.0,
+        g,
+    )?;
     println!("{stress}");
     Ok(())
 }
@@ -824,13 +847,11 @@ pub fn normal_depth<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | no unit, above 0 |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: no unit, above 0.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
 
 **Result:** `Result<T, Error>`. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 
@@ -876,12 +897,10 @@ pub fn chezy_normal_depth<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `c` | `T` | m^(1/2)/s in SI | The Chezy coefficient. | Chezy coefficient, square root of length per time, above 0 |
-| `slope` | `T` | none | The bed slope. | no unit, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `c`: type `T`; unit m^(1/2)/s in SI. The Chezy coefficient. Limits: Chezy coefficient, square root of length per time, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: no unit, above 0.
 
 **Result:** `Result<T, Error>`. The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 
@@ -927,12 +946,10 @@ pub fn specific_energy<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The specific energy, in length units.
 
@@ -978,12 +995,10 @@ pub fn alternate_depth<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The alternate depth, in length units.
 
@@ -1028,11 +1043,9 @@ pub fn minimum_specific_energy<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The minimum specific energy, in length units.
 
@@ -1078,12 +1091,10 @@ pub fn energy_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `energy` | `T` | length (m) | The specific energy. | length, above 0, and not below the depth |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `energy`: type `T`; unit length (m). The specific energy. Limits: length, above 0, and not below the depth.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -1128,11 +1139,9 @@ pub fn max_discharge_at_energy<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `energy` | `T` | length (m) | The specific energy. | length, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `energy`: type `T`; unit length (m). The specific energy. Limits: length, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The largest discharge, in volume each unit of time.
 
@@ -1178,12 +1187,10 @@ pub fn specific_force<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The specific force, in length cubed.
 
@@ -1229,12 +1236,10 @@ pub fn sequent_depth<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The sequent depth, in length units.
 
@@ -1281,12 +1286,10 @@ pub fn jump_head_loss<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The energy loss, in length units.
 
@@ -1334,13 +1337,11 @@ pub fn friction_slope<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
 
 **Result:** `Result<T, Error>`. The friction slope, a number without unit.
 
@@ -1388,15 +1389,13 @@ pub fn gvf_slope<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, any finite number.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The change of depth for each unit of length, a number without unit.
 
@@ -1446,16 +1445,14 @@ pub fn direct_step_length<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
-| `depths` | `[T; 2]` | length (m) | The start depth and the end depth. | the start depth and the end depth, each above 0 |
-| `steps` | `u32` | count | The number of equal depth steps. | number of equal depth steps, an integer from 1 to 4294967295; no unit |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, any finite number.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
+- `depths`: type `[T; 2]`; unit length (m). The start depth and the end depth. Limits: the start depth and the end depth, each above 0.
+- `steps`: type `u32`; unit count. The number of equal depth steps. Limits: number of equal depth steps, an integer from 1 to 4294967295; no unit.
 
 **Result:** `Result<T, Error>`. The distance along the channel, in length units.
 
@@ -1473,7 +1470,16 @@ use ricemath_fluid_channel::{Error, Section, direct_step_length};
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
     let g = 9.80665_f64;
-    let length = direct_step_length(section, 3.0, 0.03, 0.001, 1.0, g, [1.5, 1.4], 5)?;
+    let length = direct_step_length(
+        section,
+        3.0,
+        0.03,
+        0.001,
+        1.0,
+        g,
+        [1.5, 1.4],
+        5,
+    )?;
     println!("{length}");
     Ok(())
 }
@@ -1505,15 +1511,13 @@ pub fn profile_class<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `depth` | `T` | length (m) | The depth of the water. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, any finite number, negative for an adverse bed |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, any finite number, negative for an adverse bed.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<Profile, Error>`. A `Profile` value, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
 
@@ -1566,16 +1570,14 @@ pub fn standard_step_depth<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, above 0 |
-| `n` | `T` | s/m^(1/3) in SI | The Manning roughness. | Manning roughness, above 0 |
-| `slope` | `T` | none | The bed slope. | bed slope, any finite number |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
-| `depth` | `T` | length (m) | The depth of the water. | known depth, above 0 |
-| `dx` | `T` | length (m) | The distance to the next place. | distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, above 0.
+- `n`: type `T`; unit s/m^(1/3) in SI. The Manning roughness. Limits: Manning roughness, above 0.
+- `slope`: type `T`; unit none. The bed slope. Limits: bed slope, any finite number.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: known depth, above 0.
+- `dx`: type `T`; unit length (m). The distance to the next place. Limits: distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow.
 
 **Result:** `Result<T, Error>`. The depth at the new place, in length units.
 
@@ -1594,7 +1596,16 @@ use ricemath_fluid_channel::{Error, Section, standard_step_depth};
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
     let g = 9.80665_f64;
-    let depth = standard_step_depth(section, 3.0, 0.03, 0.001, 1.0, g, 1.0, 50.0)?;
+    let depth = standard_step_depth(
+        section,
+        3.0,
+        0.03,
+        0.001,
+        1.0,
+        g,
+        1.0,
+        50.0,
+    )?;
     println!("{depth}");
     Ok(())
 }
@@ -1624,13 +1635,11 @@ pub fn standard_step_profile<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `section` | `Section<T>` | see `Section` | The channel shape. | the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle |
-| `reach` | `Reach<T>` | see `Reach` | The constants of the reach. | a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth` |
-| `depth` | `T` | length (m) | The depth of the water. | start depth, above 0 |
-| `stations` | `&[T]` | length (m) | The places along the channel. | distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow |
-| `depths` | `&mut [T]` | length (m), output | The output list of depths. | a writable output list as long as `stations`; initial values are unused; output values use length units |
+- `section`: type `Section<T>`; unit see `Section`. The channel shape. Limits: the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle.
+- `reach`: type `Reach<T>`; unit see `Reach`. The constants of the reach. Limits: a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth`.
+- `depth`: type `T`; unit length (m). The depth of the water. Limits: start depth, above 0.
+- `stations`: type `&[T]`; unit length (m). The places along the channel. Limits: distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow.
+- `depths`: type `&mut [T]`; unit length (m), output. The output list of depths. Limits: a writable output list as long as `stations`; initial values are unused; output values use length units.
 
 **Result:** `Result<(), Error>`. Nothing is returned. The function writes one depth for each station into `depths`.
 
@@ -1642,7 +1651,9 @@ pub fn standard_step_profile<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Error, Section, standard_step_profile, step::Reach};
+use ricemath_fluid_channel::{
+    Error, Section, standard_step_profile, step::Reach,
+};
 
 fn main() -> Result<(), Error> {
     let section = Section::Rectangular { width: 3.0_f64 };
@@ -1682,17 +1693,20 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error>
+pub fn rectangular_weir_discharge<T: Float>(
+    width: T,
+    head: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `T` | length (m) | The width. | length, above 0 |
-| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `width`: type `T`; unit length (m). The width. Limits: length, above 0.
+- `head`: type `T`; unit length (m). The head over the crest. Limits: length, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -1727,17 +1741,20 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error>
+pub fn v_notch_weir_discharge<T: Float>(
+    angle: T,
+    head: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | `T` | radians | The full angle of the notch. | the full angle of the notch, in radians, above 0 and below pi |
-| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `angle`: type `T`; unit radians. The full angle of the notch. Limits: the full angle of the notch, in radians, above 0 and below pi.
+- `head`: type `T`; unit length (m). The head over the crest. Limits: length, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -1783,12 +1800,10 @@ pub fn broad_crested_weir_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `T` | length (m) | The width. | length, above 0 |
-| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `width`: type `T`; unit length (m). The width. Limits: length, above 0.
+- `head`: type `T`; unit length (m). The head over the crest. Limits: length, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -1804,7 +1819,12 @@ use ricemath_fluid_channel::{Error, broad_crested_weir_discharge};
 
 fn main() -> Result<(), Error> {
     let g = 9.80665_f64;
-    let discharge = broad_crested_weir_discharge(2.0_f64, 0.4, 0.85, g)?;
+    let discharge = broad_crested_weir_discharge(
+        2.0_f64,
+        0.4,
+        0.85,
+        g,
+    )?;
     println!("{discharge}");
     Ok(())
 }
@@ -1834,13 +1854,11 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `T` | length (m) | The width. | bottom width, length, above 0 |
-| `side_slope` | `T` | none | The side slope. | horizontal over vertical, 0 or more |
-| `head` | `T` | length (m) | The head over the crest. | length, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `width`: type `T`; unit length (m). The width. Limits: bottom width, length, above 0.
+- `side_slope`: type `T`; unit none. The side slope. Limits: horizontal over vertical, 0 or more.
+- `head`: type `T`; unit length (m). The head over the crest. Limits: length, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -1856,7 +1874,13 @@ use ricemath_fluid_channel::{Error, trapezoidal_weir_discharge};
 
 fn main() -> Result<(), Error> {
     let g = 9.80665_f64;
-    let discharge = trapezoidal_weir_discharge(2.0_f64, 0.25, 0.3, 0.62, g)?;
+    let discharge = trapezoidal_weir_discharge(
+        2.0_f64,
+        0.25,
+        0.3,
+        0.62,
+        g,
+    )?;
     println!("{discharge}");
     Ok(())
 }
@@ -1875,17 +1899,20 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+pub fn rectangular_weir_head<T: Float>(
+    width: T,
+    discharge: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `T` | length (m) | The width. | length, above 0 |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `width`: type `T`; unit length (m). The width. Limits: length, above 0.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The head, in length units.
 
@@ -1920,17 +1947,20 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```rust
-pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error>
+pub fn v_notch_weir_head<T: Float>(
+    angle: T,
+    discharge: T,
+    cd: T,
+    g: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | `T` | radians | The full angle of the notch. | in radians, above 0 and below pi |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `angle`: type `T`; unit radians. The full angle of the notch. Limits: in radians, above 0 and below pi.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The head, in length units.
 
@@ -1977,13 +2007,11 @@ pub fn trapezoidal_weir_head<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `T` | length (m) | The width. | bottom width, length, above 0 |
-| `side_slope` | `T` | none | The side slope. | 0 or more |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `cd` | `T` | none | The weir coefficient. | weir coefficient, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `width`: type `T`; unit length (m). The width. Limits: bottom width, length, above 0.
+- `side_slope`: type `T`; unit none. The side slope. Limits: 0 or more.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `cd`: type `T`; unit none. The weir coefficient. Limits: weir coefficient, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The head, in length units.
 
@@ -2028,12 +2056,10 @@ pub fn culvert_full_flow_loss<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value, as above |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `culvert`: type `Culvert<T>`; unit see `Culvert`. The culvert. Limits: a `Culvert` value, as above.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The head loss, in length units.
 
@@ -2045,7 +2071,9 @@ pub fn culvert_full_flow_loss<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_loss};
+use ricemath_fluid_channel::{
+    Barrel, Culvert, Error, culvert_full_flow_loss,
+};
 
 fn main() -> Result<(), Error> {
     let culvert = Culvert {
@@ -2098,14 +2126,12 @@ pub fn culvert_outlet_control_headwater<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
-| `discharge` | `T` | volume per time (m³/s) | The discharge. | volume per time, 0 or more |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
-| `outlet_depth` | `T` | length (m) | The water depth at the outlet. | water depth above the outlet floor, length, 0 or more |
-| `slope` | `T` | none | The bed slope. | barrel slope, any finite number |
+- `culvert`: type `Culvert<T>`; unit see `Culvert`. The culvert. Limits: a `Culvert` value.
+- `discharge`: type `T`; unit volume per time (m³/s). The discharge. Limits: volume per time, 0 or more.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
+- `outlet_depth`: type `T`; unit length (m). The water depth at the outlet. Limits: water depth above the outlet floor, length, 0 or more.
+- `slope`: type `T`; unit none. The bed slope. Limits: barrel slope, any finite number.
 
 **Result:** `Result<T, Error>`. The headwater level, in length units.
 
@@ -2117,7 +2143,9 @@ pub fn culvert_outlet_control_headwater<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_headwater};
+use ricemath_fluid_channel::{
+    Barrel, Culvert, Error, culvert_outlet_control_headwater,
+};
 
 fn main() -> Result<(), Error> {
     let culvert = Culvert {
@@ -2127,7 +2155,14 @@ fn main() -> Result<(), Error> {
         entrance_loss: 0.5,
     };
     let g = 9.80665_f64;
-    let headwater = culvert_outlet_control_headwater(culvert, 1.5, 1.0, g, 0.6, 0.01)?;
+    let headwater = culvert_outlet_control_headwater(
+        culvert,
+        1.5,
+        1.0,
+        g,
+        0.6,
+        0.01,
+    )?;
     println!("{headwater}");
     Ok(())
 }
@@ -2156,12 +2191,10 @@ pub fn culvert_full_flow_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
-| `loss` | `T` | length (m) | The total head loss. | head loss, length, 0 or more |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
+- `culvert`: type `Culvert<T>`; unit see `Culvert`. The culvert. Limits: a `Culvert` value.
+- `loss`: type `T`; unit length (m). The total head loss. Limits: head loss, length, 0 or more.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -2173,7 +2206,9 @@ pub fn culvert_full_flow_discharge<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_full_flow_discharge};
+use ricemath_fluid_channel::{
+    Barrel, Culvert, Error, culvert_full_flow_discharge,
+};
 
 fn main() -> Result<(), Error> {
     let culvert = Culvert {
@@ -2214,14 +2249,12 @@ pub fn culvert_outlet_control_discharge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `culvert` | `Culvert<T>` | see `Culvert` | The culvert. | a `Culvert` value |
-| `headwater` | `T` | length (m) | The headwater height. | water level above the inlet floor, length, any finite number |
-| `k` | `T` | none | The Manning unit factor. | unit factor, above 0 |
-| `g` | `T` | length per time squared (m/s²) | The acceleration of gravity. | gravity, above 0 |
-| `outlet_depth` | `T` | length (m) | The water depth at the outlet. | length, 0 or more |
-| `slope` | `T` | none | The bed slope. | barrel slope, any finite number |
+- `culvert`: type `Culvert<T>`; unit see `Culvert`. The culvert. Limits: a `Culvert` value.
+- `headwater`: type `T`; unit length (m). The headwater height. Limits: water level above the inlet floor, length, any finite number.
+- `k`: type `T`; unit none. The Manning unit factor. Limits: unit factor, above 0.
+- `g`: type `T`; unit length per time squared (m/s²). The acceleration of gravity. Limits: gravity, above 0.
+- `outlet_depth`: type `T`; unit length (m). The water depth at the outlet. Limits: length, 0 or more.
+- `slope`: type `T`; unit none. The bed slope. Limits: barrel slope, any finite number.
 
 **Result:** `Result<T, Error>`. The discharge, in volume each unit of time.
 
@@ -2233,7 +2266,9 @@ pub fn culvert_outlet_control_discharge<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_channel::{Barrel, Culvert, Error, culvert_outlet_control_discharge};
+use ricemath_fluid_channel::{
+    Barrel, Culvert, Error, culvert_outlet_control_discharge,
+};
 
 fn main() -> Result<(), Error> {
     let culvert = Culvert {
@@ -2243,7 +2278,14 @@ fn main() -> Result<(), Error> {
         entrance_loss: 0.5,
     };
     let g = 9.80665_f64;
-    let discharge = culvert_outlet_control_discharge(culvert, 2.0, 1.0, g, 0.6, 0.01)?;
+    let discharge = culvert_outlet_control_discharge(
+        culvert,
+        2.0,
+        1.0,
+        g,
+        0.6,
+        0.01,
+    )?;
     println!("{discharge}");
     Ok(())
 }
@@ -2334,9 +2376,7 @@ fn from_f64(v: f64) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `f64` | as given | An `f64` number. | any value, including infinity and NaN; units stay the same |
+- `v`: type `f64`; unit as given. An `f64` number. Limits: any value, including infinity and NaN; units stay the same.
 
 **Result:** `Self`. The value as `f32` or `f64`; conversion to `f32` can round it.
 
@@ -2374,9 +2414,7 @@ fn to_f64(self) -> f64
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Any `f32` or `f64` value. | units stay the same |
+- `self`: type `Self`; unit same as the value. Any `f32` or `f64` value. Limits: units stay the same.
 
 **Result:** `f64`. The same value as `f64`, with no rounding for finite input.
 
@@ -2414,9 +2452,7 @@ fn abs(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Any number. | any unit |
+- `self`: type `Self`; unit same as the value. Any number. Limits: any unit.
 
 **Result:** `Self`. The size without a sign, in the same units.
 
@@ -2454,9 +2490,7 @@ fn min(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+- `other`: type `Self`; unit same as the value. Any numbers with the same units.
 
 **Result:** `Self`. The smaller value; it returns `other` if the values compare equal or either is NaN.
 
@@ -2494,9 +2528,7 @@ fn max(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+- `other`: type `Self`; unit same as the value. Any numbers with the same units.
 
 **Result:** `Self`. The larger value; it returns `other` if the values compare equal or either is NaN.
 
@@ -2534,9 +2566,7 @@ fn sqrt(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | 0 or more for a real result. | any number is accepted |
+- `self`: type `Self`; unit same as the value. 0 or more for a real result. Limits: any number is accepted.
 
 **Result:** `Self`. The square root; its unit is the square root of the input unit.
 
@@ -2574,9 +2604,7 @@ fn cbrt(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Any number. | — |
+- `self`: type `Self`; unit same as the value. Any number.
 
 **Result:** `Self`. The cube root; its unit is the cube root of the input unit.
 
@@ -2614,10 +2642,8 @@ fn powf(self, p: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | The base. | any number |
-| `p` | `Self` | none | The power. | any number without unit |
+- `self`: type `Self`; unit same as the value. The base. Limits: any number.
+- `p`: type `Self`; unit none. The power. Limits: any number without unit.
 
 **Result:** `Self`. The base raised to `p`; its unit is the input unit raised to `p`.
 
@@ -2655,9 +2681,7 @@ fn asin(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | No unit. | from -1 to 1 for a real angle; any number is accepted |
+- `self`: type `Self`; unit same as the value. No unit. Limits: from -1 to 1 for a real angle; any number is accepted.
 
 **Result:** `Self`. An angle in radians from -pi/2 to pi/2 for input in range.
 
@@ -2695,9 +2719,7 @@ fn tan(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Angle in radians. | any number is accepted |
+- `self`: type `Self`; unit same as the value. Angle in radians. Limits: any number is accepted.
 
 **Result:** `Self`. The tangent, a number without unit.
 
@@ -2735,9 +2757,7 @@ fn hypot(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `other` | `Self` | same as the value | Any numbers with the same units. | — |
+- `other`: type `Self`; unit same as the value. Any numbers with the same units.
 
 **Result:** `Self`. The longest side length, in the same units.
 
@@ -2775,9 +2795,7 @@ fn is_nan(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Any number. | any unit |
+- `self`: type `Self`; unit same as the value. Any number. Limits: any unit.
 
 **Result:** `bool`. `true` for NaN; `false` for all other values.
 
@@ -2815,9 +2833,7 @@ fn is_finite(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same as the value | Any number. | any unit |
+- `self`: type `Self`; unit same as the value. Any number. Limits: any unit.
 
 **Result:** `bool`. `true` if the value is neither infinity nor NaN; otherwise `false`.
 
