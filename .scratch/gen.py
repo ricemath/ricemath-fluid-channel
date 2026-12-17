@@ -645,7 +645,9 @@ use ricemath_fluid_channel::{Error, Section, manning_discharge};
 )
 w("## Quick start\n")
 w(
-    "This program calculates the uniform discharge with Manning's equation. Then it recovers the normal depth from that discharge. Depth and width are in metres. The slope is the rise over the run. The unit factor `k` is 1 for SI units.\n"
+    "This program calculates the uniform discharge with Manning's equation. Then it recovers the "
+    "normal depth from that discharge. Depth and width are in metres. The slope is the rise over "
+    "the run. The unit factor `k` is 1 for SI units.\n"
 )
 w(
     example_blocks(
@@ -663,7 +665,8 @@ w(
     )
 )
 w(
-    "This program gives an error. The slope is 0, so the water does not flow and there is no normal depth. The error names the input that is wrong.\n"
+    "This program gives an error. The slope is 0, so the water does not flow and there is no "
+    "normal depth. The error names the input that is wrong.\n"
 )
 w(
     example_blocks(
@@ -680,8 +683,8 @@ w(
     )
 )
 w(
-    "A copy of each example in this page runs as a test in [tests/doc_examples.rs](%stests/doc_examples.rs).\n"
-    % HOME
+    "A copy of each example in this page runs as a test in "
+    "[tests/doc_examples.rs](%stests/doc_examples.rs).\n" % HOME
 )
 
 w("## Functions\n")
@@ -715,7 +718,11 @@ for n in rust_funcs:
     w(f"| [`{n}`](#{n}) | {descr[n]} |")
 w("")
 w(
-    "The crate root also exports the types `Section`, `Barrel`, `Culvert`, `Reach` (in `step`), `Profile` (in `gvf`), `Float` and `Error`, the text constant `VERSION`, and the two numbers `MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`. The two ratios mark the maximum discharge of a circular section. The sections below describe each type with the first function that uses it.\n"
+    "The crate root also exports the types `Section`, `Barrel`, `Culvert`, `Reach` (in `step`), "
+    "`Profile` (in `gvf`), `Float` and `Error`, the text constant `VERSION`, and the two numbers "
+    "`MANNING_MAX_DISCHARGE_DEPTH_RATIO` and `CHEZY_MAX_DISCHARGE_DEPTH_RATIO`. The two ratios "
+    "mark the maximum discharge of a circular section. The sections below describe each type "
+    "with the first function that uses it.\n"
 )
 
 TYPES = {
