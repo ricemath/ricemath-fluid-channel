@@ -93,4 +93,11 @@ Every function listed as built above is exported. C: `rm_fluidchannel_<name>` an
 in `capi/include/ricemath_fluidchannel_expansion.h`; a compound section is passed as five scalars.
 JavaScript and TypeScript: `loadExpansion()` in `wasm/js/fluid-channel.js`, members in camelCase.
 They are kept out of the main header and the main wasm number table, which the other language
-bindings mirror in full; this part adds nothing to those bindings.
+bindings mirror in full; this part adds nothing to the other modules of those bindings.
+
+## Ada and Perl
+
+Every function listed as built above is also in Ada (native port: generic packages
+`Ricemath_Fluid_Channel.Compound_Sections` and `.Sediment`; tests `ada/tests/expansion_tests.adb`)
+and in Perl (`Math::RiceMath::FluidChannel::Expansion`, over the C exports, with `_f32` twins;
+test `perl/t/04-expansion.t`). Both replay `tests/data/shapes.tsv` and `sediment.tsv`.

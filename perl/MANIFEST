@@ -18,3 +18,5 @@ Changes
 LICENSE
 README.md
 t/01-smoke.t
+lib/Math/RiceMath/FluidChannel/Expansion.pm
+t/04-expansion.t
