@@ -20,7 +20,7 @@ mpmath at 100 digits (`tools/oracle/gen_shapes.py` writes `tests/data/shapes.tsv
 | horseshoe section | left out | see below |
 | egg section | left out | see below |
 
-Go port (2026-12-17): the ten functions built above exist in `go/shapes.go` and are tested in `go/shapes_test.go` against `tests/data/shapes.tsv` with the Rust tolerances. The sediment functions are Rust only.
+Go port (2026-12-17): the ten functions built above exist in `go/shapes.go` and are tested in `go/shapes_test.go` against `tests/data/shapes.tsv` with the Rust tolerances. The four sediment functions built below exist in `go/sediment.go` and are tested in `go/sediment_test.go` against `tests/data/sediment.tsv` in the same way.
 
 The parabola is `x = c sqrt(y)` (`c` in length^(1/2)). `Compound` is a trapezoidal main channel
 with a flat floodplain at the bank height on each side (outer wall vertical). DCM and SCM differ
@@ -75,7 +75,7 @@ until a source is read.
 
 No hit for shields, sediment, bed load, incipient, meyer or einstein: no function was present
 (`mean_boundary_shear_stress` can give a bed shear stress). `PLAN.md` and `docs/sverif/expansion.md`
-(A3) deferred it; the owner request of 2026-12-15 asks for it. New: `src/sediment.rs` (Rust only),
+(A3) deferred it; the owner request of 2026-12-15 asks for it. New: `src/sediment.rs` (Go port: `go/sediment.go`),
 SI units, `Result<T, Error>`, bed load 0 at or below `critical_shields`. No source text was read
 (`read: none`); tests use mpmath; no data table and no code of another library.
 
