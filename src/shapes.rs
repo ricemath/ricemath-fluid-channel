@@ -91,6 +91,10 @@ fn parts<T: Float>(c: &Compound<T>, y: T) -> Parts<T> {
 /// Units: `c` in length^(1/2), `depth` in length; the result is an area. Valid range:
 /// `c > 0`, `depth >= 0`, both finite. Citation: textbook form; locator missing; read: none.
 ///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad `c` or `depth`; [`Error::NoValue`] for a result that is
@@ -103,6 +107,10 @@ fn parts<T: Float>(c: &Compound<T>, y: T) -> Parts<T> {
 /// // c = 1.5, depth 4: (4/3) * 1.5 * 8 = 16.
 /// assert!((parabola_area(1.5_f64, 4.0).unwrap() - 16.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -113,6 +121,10 @@ pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error> {
 ///
 /// Units: length. Valid range: `c > 0`, `depth >= 0`. Citation: textbook form; locator
 /// missing; read: none.
+///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
 ///
 /// # Errors
 ///
@@ -125,6 +137,10 @@ pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// use ricemath_fluid_channel::shapes::parabola_top_width;
 /// assert!((parabola_top_width(1.5_f64, 4.0).unwrap() - 6.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -136,6 +152,10 @@ pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error> {
 ///
 /// Units: length. Valid range: `c > 0`, `depth >= 0`. The `asinh` is evaluated in `f64`
 /// through `libm`. Citation: textbook form; locator missing; read: none.
+///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
 ///
 /// # Errors
 ///
@@ -149,6 +169,10 @@ pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// // No depth: no wetted boundary.
 /// assert_eq!(parabola_wetted_perimeter(1.0_f64, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -164,6 +188,10 @@ pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// Units: length. Valid range: `c > 0`, `depth > 0`. Citation: textbook form; locator
 /// missing; read: none.
 ///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad `c` or a `depth` that is not greater than 0.
@@ -174,6 +202,10 @@ pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// use ricemath_fluid_channel::shapes::parabola_hydraulic_radius;
 /// assert!(parabola_hydraulic_radius(1.5_f64, 4.0).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("depth", depth)?;
     let a = parabola_area(c, depth)?;
@@ -185,6 +217,10 @@ pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error> {
 ///
 /// Units: area. Valid range: valid [`Compound`] and `depth >= 0`. Citation: textbook form;
 /// locator missing; read: none.
+///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
 ///
 /// # Errors
 ///
@@ -200,6 +236,10 @@ pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// // 4 * 1 main channel, plus 20 wide for 0.5 above the banks.
 /// assert!((compound_flow_area(&c, 1.5).unwrap() - 14.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c)?;
     check_non_negative("depth", depth)?;
@@ -214,6 +254,10 @@ pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 /// Units: length. Valid range as [`compound_flow_area`]. Citation: textbook form; locator
 /// missing; read: none.
 ///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
+///
 /// # Errors
 ///
 /// As [`compound_flow_area`].
@@ -227,6 +271,10 @@ pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 /// // main 4 + 2 * 1, floodplains (10 + 0.5) + (6 + 0.5).
 /// assert!((compound_wetted_perimeter(&c, 1.5).unwrap() - 23.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c)?;
     check_non_negative("depth", depth)?;
@@ -238,6 +286,10 @@ pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<
 ///
 /// Units: length. Valid range as [`compound_flow_area`]. Citation: textbook form; locator
 /// missing; read: none.
+///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
 ///
 /// # Errors
 ///
@@ -251,6 +303,10 @@ pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<
 ///     left_width: 10.0, right_width: 6.0 };
 /// assert!((compound_top_width(&c, 1.5).unwrap() - 20.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c)?;
     check_non_negative("depth", depth)?;
@@ -261,6 +317,10 @@ pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 ///
 /// Units: length. Valid range: valid [`Compound`] and `depth > 0`. Citation: textbook form;
 /// locator missing; read: none.
+///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
 ///
 /// # Errors
 ///
@@ -274,6 +334,10 @@ pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 ///     left_width: 10.0, right_width: 6.0 };
 /// assert!((compound_hydraulic_radius(&c, 1.5).unwrap() - 14.0 / 23.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_hydraulic_radius<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_positive("depth", depth)?;
     let a = compound_flow_area(c, depth)?;
@@ -312,6 +376,10 @@ fn check_conveyance<T: Float>(
 /// `n_main > 0`, `n_plain > 0`, `k > 0`. Citation: textbook divided-channel method; locator
 /// missing; read: none.
 ///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a result that is not
@@ -326,6 +394,10 @@ fn check_conveyance<T: Float>(
 /// let k = compound_conveyance_dcm(&c, 1.5, 0.03, 0.06, 1.0).unwrap();
 /// assert!(k > 0.0);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_conveyance_dcm<T: Float>(
     c: &Compound<T>,
     depth: T,
@@ -346,6 +418,10 @@ pub fn compound_conveyance_dcm<T: Float>(
 ///
 /// Units, valid range and citation as [`compound_conveyance_dcm`].
 ///
+/// # Usage
+///
+/// Call it with finite inputs in one consistent unit set; see the valid range above.
+///
 /// # Errors
 ///
 /// As [`compound_conveyance_dcm`].
@@ -359,6 +435,10 @@ pub fn compound_conveyance_dcm<T: Float>(
 /// let k = compound_conveyance_scm(&c, 1.5, 0.03, 0.06, 1.0).unwrap();
 /// assert!(k > 0.0);
 /// ```
+///
+/// # See also
+///
+/// The other functions of [`crate::shapes`] for the same section.
 pub fn compound_conveyance_scm<T: Float>(
     c: &Compound<T>,
     depth: T,
