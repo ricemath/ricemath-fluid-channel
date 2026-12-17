@@ -871,22 +871,38 @@ worst = max(x["worst"] for x in rep)
 w(
     f"""## Accuracy
 
-We compared the results of the crate with results from a slow, exact calculation. That calculation uses 100 digits. A second, independent calculation checked the first one.
+We compared the results of the crate with results from a slow, exact calculation. That \
+calculation uses 100 digits. A second, independent calculation checked the first one.
 
-- [The validation report]({HOME}docs/validation-report.json) lists {len({x["name"] for x in rep})} functions with {tot("f64", "rows"):,} test rows for each number type. Of these rows, {tot("f64", "error_rows")} are rows that must give an error for `f64`, and {tot("f32", "error_rows")} for `f32`.
-- We also compared {tot("f64", "x_rows")} `f64` rows and {tot("f32", "x_rows")} `f32` rows with the textbook forms in the numpy and scipy packages. Some functions have no such rows.
-- Other tests check properties: scaling, steady growth, balances and inverse round trips. See [tests/]({HOME}tests/).
-- The error is measured in units of machine epsilon times a scale of the row. It is not a percentage and not a count of last-place units.
+- [The validation report]({HOME}docs/validation-report.json) lists \
+{len({x["name"] for x in rep})} functions with {tot("f64", "rows"):,} test rows for each number \
+type. Of these rows, {tot("f64", "error_rows")} are rows that must give an error for `f64`, and \
+{tot("f32", "error_rows")} for `f32`.
+- We also compared {tot("f64", "x_rows")} `f64` rows and {tot("f32", "x_rows")} `f32` rows with \
+the textbook forms in the numpy and scipy packages. Some functions have no such rows.
+- Other tests check properties: scaling, steady growth, balances and inverse round trips. See \
+[tests/]({HOME}tests/).
+- The error is measured in units of machine epsilon times a scale of the row. It is not a \
+percentage and not a count of last-place units.
 - The largest error in the report is {worst} of these units.
-- These checks show agreement on the test rows only. They do not show accuracy for all inputs. They do not show agreement with measured data or with another hydraulics package.
+- These checks show agreement on the test rows only. They do not show accuracy for all inputs. \
+They do not show agreement with measured data or with another hydraulics package.
 
 ## Sources
 
-The formulas are the standard forms of open-channel hydraulics: the geometry of the section, the Froude number, the Manning and Chezy equations, specific energy and specific force, the Belanger relation, the gradually varied flow equation with the direct step and standard step methods, the weir equations and the energy balance of a full culvert barrel. The code was written new from these relations. No code of another library was ported.
+The formulas are the standard forms of open-channel hydraulics: the geometry of the section, the \
+Froude number, the Manning and Chezy equations, specific energy and specific force, the Belanger \
+relation, the gradually varied flow equation with the direct step and standard step methods, the \
+weir equations and the energy balance of a full culvert barrel. The code was written new from \
+these relations. No code of another library was ported.
 
-The crate has no design-code factor and no coefficient table. The inlet-control equations for culverts are not in this release. The text of V. T. Chow, *Open-Channel Hydraulics* (McGraw-Hill, 1959), and of the FHWA culvert manual HDS-5 was not read. Both are named as the sources of the relations only.
+The crate has no design-code factor and no coefficient table. The inlet-control equations for \
+culverts are not in this release. The text of V. T. Chow, *Open-Channel Hydraulics* (McGraw-Hill, \
+1959), and of the FHWA culvert manual HDS-5 was not read. Both are named as the sources of the \
+relations only.
 
-[PROVENANCE.md]({HOME}PROVENANCE.md) gives the sources, their licences and the citation table, with the column that says whether each source was read.
+[PROVENANCE.md]({HOME}PROVENANCE.md) gives the sources, their licences and the citation table, \
+with the column that says whether each source was read.
 
 ## Release notes
 
@@ -901,18 +917,28 @@ The newest release is first. [CHANGELOG.md]({HOME}CHANGELOG.md) has the full lis
 
 The first release of the crate.
 
-- Sections: rectangle, symmetric trapezoid, triangle and part-full circle, with `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth`.
+- Sections: rectangle, symmetric trapezoid, triangle and part-full circle, with `flow_area`, \
+`wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth`.
 - Critical flow: `froude_number` and `critical_depth`.
-- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`, `chezy_normal_depth`, `manning_roughness`, `chezy_coefficient` and `mean_boundary_shear_stress`.
-- Energy and hydraulic jump: `specific_energy`, `alternate_depth`, `minimum_specific_energy`, `energy_discharge`, `max_discharge_at_energy`, `specific_force`, `sequent_depth` and `jump_head_loss`.
-- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `profile_class`, `standard_step_depth` and `standard_step_profile`.
-- Weirs: rectangular, V-notch, broad-crested and trapezoidal discharge, and the head of each. You give the weir coefficient.
-- Culverts under outlet control with a full barrel: `culvert_full_flow_loss`, `culvert_outlet_control_headwater`, `culvert_full_flow_discharge` and `culvert_outlet_control_discharge`. There are no inlet-control equations and no coefficient tables.
-- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), allocates no memory, uses no `unsafe` code and has `libm` as its only dependency.
+- Uniform flow: `manning_discharge`, `chezy_discharge`, `critical_slope`, `normal_depth`, \
+`chezy_normal_depth`, `manning_roughness`, `chezy_coefficient` and `mean_boundary_shear_stress`.
+- Energy and hydraulic jump: `specific_energy`, `alternate_depth`, `minimum_specific_energy`, \
+`energy_discharge`, `max_discharge_at_energy`, `specific_force`, `sequent_depth` and \
+`jump_head_loss`.
+- Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `profile_class`, \
+`standard_step_depth` and `standard_step_profile`.
+- Weirs: rectangular, V-notch, broad-crested and trapezoidal discharge, and the head of each. You \
+give the weir coefficient.
+- Culverts under outlet control with a full barrel: `culvert_full_flow_loss`, \
+`culvert_outlet_control_headwater`, `culvert_full_flow_discharge` and \
+`culvert_outlet_control_discharge`. There are no inlet-control equations and no coefficient tables.
+- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), \
+allocates no memory, uses no `unsafe` code and has `libm` as its only dependency.
 
 ## Help
 
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
+Ask a question or report a fault on the [issues \
+page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
 """
     + cp.FOOTER
