@@ -20,6 +20,8 @@ mpmath at 100 digits (`tools/oracle/gen_shapes.py` writes `tests/data/shapes.tsv
 | horseshoe section | left out | see below |
 | egg section | left out | see below |
 
+Go port (2026-12-17): the ten functions built above exist in `go/shapes.go` and are tested in `go/shapes_test.go` against `tests/data/shapes.tsv` with the Rust tolerances. The sediment functions are Rust only.
+
 The parabola is `x = c sqrt(y)` (`c` in length^(1/2)). `Compound` is a trapezoidal main channel
 with a flat floodplain at the bank height on each side (outer wall vertical). DCM and SCM differ
 by more than 2 % on a wide floodplain (a test checks this), so both exist.
