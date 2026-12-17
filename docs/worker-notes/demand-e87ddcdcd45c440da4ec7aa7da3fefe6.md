@@ -1,1 +1,0 @@
-- Plan: ruff --fix + format .scratch/gen.py (721 findings), then hand-fix rest; gen.py not in any baseline. 721->136 after autofix.
