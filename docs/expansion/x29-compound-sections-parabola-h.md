@@ -71,20 +71,11 @@ until a source is read.
 
 ## Sediment transport (search of `src/` by name, 2026-12-17)
 
-Search terms: shields, sediment, bed load, bedload, incipient, meyer, einstein. No hit in `src/`:
-no sediment function was present. `mean_boundary_shear_stress` (`src/uniform.rs`) is already
-present and can give a bed shear stress (a cross-section mean). `PLAN.md` lists sediment transport
-as not in release 0.1, and `docs/sverif/expansion.md` (row A3) proposed a separate catalog crate;
-the owner request of 2026-12-15 asks for it here, and neither record is a licence or a ban.
-
-The new module is `src/sediment.rs` (Rust crate only). Arguments: shear stress in Pa, densities in
-kg/m^3, grain diameter in m, `g` in m/s^2, kinematic viscosity in m^2/s; rates in m^2/s (volume of
-solids per unit width). All return `Result<T, Error>`; a bad input (for example a grain diameter
-of 0 or less) is `Error::InvalidInput`; at or below `critical_shields` the bed load is 0.
-
-Sources: no text was read; every citation is `read: none`, locator missing. The tests use mpmath
-at 100 digits (`tools/oracle/gen_sediment.py` writes `tests/data/sediment.tsv`). No data table and
-no code of another library was used.
+No hit for shields, sediment, bed load, incipient, meyer or einstein: no function was present
+(`mean_boundary_shear_stress` can give a bed shear stress). `PLAN.md` and `docs/sverif/expansion.md`
+(A3) deferred it; the owner request of 2026-12-15 asks for it. New: `src/sediment.rs` (Rust only),
+SI units, `Result<T, Error>`, bed load 0 at or below `critical_shields`. No source text was read
+(`read: none`); tests use mpmath; no data table and no code of another library.
 
 | Function | Status | Signature |
 |---|---|---|

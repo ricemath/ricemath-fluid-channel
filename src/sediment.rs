@@ -1,18 +1,12 @@
 //! Incipient motion (Shields parameter) and bed-load transport, as free functions.
 //!
-//! Shields parameter `theta = tau / ((rho_s - rho) g d)`. Motion starts above a critical value
-//! `theta_c`, which the caller gives: the crate holds no Shields curve and no table. Two
-//! bed-load methods that differ significantly are given, each as the volume of solids (without
-//! pores) per unit width and time:
+//! `theta = tau / ((rho_s - rho) g d)`; the caller gives the critical value `theta_c` (no curve,
+//! no table). Bed load `q = Phi sqrt((s - 1) g d^3)`, `s = rho_s / rho`, is the volume of solids
+//! per unit width and time, by MPM `Phi = 8 (theta - theta_c)^(3/2)` or by EB
+//! `Phi = 40 K theta^3`, `K = sqrt(2/3 + a) - sqrt(a)` (Rubey), `a = 36 nu^2 / (g d^3 (s - 1))`.
 //!
-//! - MPM (Meyer-Peter and Mueller, 1948): `Phi = 8 (theta - theta_c)^(3/2)`;
-//! - EB (Einstein-Brown, Brown 1950): `Phi = 40 K theta^3`, with the fall velocity factor of
-//!   Rubey `K = sqrt(2/3 + a) - sqrt(a)`, `a = 36 nu^2 / (g d^3 (s - 1))`;
-//!
-//! where `q = Phi sqrt((s - 1) g d^3)` and `s = rho_s / rho`.
-//!
-//! Citation: textbook forms of the published methods; locator missing; read: none (checks are
-//! mpmath evaluations in `tools/oracle/gen_sediment.py`).
+//! Citations are textbook forms (locator missing, read: none); the references of the tests are
+//! mpmath values from `tools/oracle/gen_sediment.py`.
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
@@ -38,6 +32,22 @@ fn theta<T: Float>(tau: T, rho_s: T, rho: T, d: T, g: T) -> T {
 /// The volume rate of the dimensionless rate `phi`.
 fn rate<T: Float>(phi: T, rho_s: T, rho: T, d: T, g: T) -> Result<T, Error> {
     value(phi * d * ((rho_s - rho) / rho * g * d).sqrt())
+}
+
+/// `theta` of checked inputs when it is above `critical_shields`, else `None`.
+fn moving<T: Float>(
+    tau: T,
+    critical_shields: T,
+    rho_s: T,
+    rho: T,
+    d: T,
+    g: T,
+) -> Result<Option<T>, Error> {
+    check_non_negative("shear_stress", tau)?;
+    check_non_negative("critical_shields", critical_shields)?;
+    check_grains(rho_s, rho, d, g)?;
+    let t = theta(tau, rho_s, rho, d, g);
+    Ok((t > critical_shields).then_some(t))
 }
 
 /// Shields parameter `tau / ((rho_s - rho) g d)`, dimensionless.
@@ -158,14 +168,11 @@ pub fn bedload_mpm<T: Float>(
     grain_diameter: T,
     g: T,
 ) -> Result<T, Error> {
-    check_non_negative("shear_stress", shear_stress)?;
-    check_non_negative("critical_shields", critical_shields)?;
-    check_grains(sediment_density, water_density, grain_diameter, g)?;
     let (rs, r, d) = (sediment_density, water_density, grain_diameter);
-    let excess = theta(shear_stress, rs, r, d, g) - critical_shields;
-    if excess <= T::ZERO {
+    let Some(t) = moving(shear_stress, critical_shields, rs, r, d, g)? else {
         return Ok(T::ZERO);
-    }
+    };
+    let excess = t - critical_shields;
     rate(T::from_f64(8.0) * excess * excess.sqrt(), rs, r, d, g)
 }
 
@@ -209,15 +216,11 @@ pub fn bedload_eb<T: Float>(
     g: T,
     viscosity: T,
 ) -> Result<T, Error> {
-    check_non_negative("shear_stress", shear_stress)?;
-    check_non_negative("critical_shields", critical_shields)?;
-    check_grains(sediment_density, water_density, grain_diameter, g)?;
     check_positive("viscosity", viscosity)?;
     let (rs, r, d) = (sediment_density, water_density, grain_diameter);
-    let t = theta(shear_stress, rs, r, d, g);
-    if t <= critical_shields {
+    let Some(t) = moving(shear_stress, critical_shields, rs, r, d, g)? else {
         return Ok(T::ZERO);
-    }
+    };
     let nu_d = viscosity / d;
     let a = T::from_f64(36.0) * nu_d * nu_d / (g * d * ((rs - r) / r));
     let two_thirds = T::TWO / T::from_f64(3.0);
