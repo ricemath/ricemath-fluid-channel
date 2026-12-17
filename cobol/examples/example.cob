@@ -1,0 +1,54 @@
+      *> Two results and then an error.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXAMPLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY FCCONST.
+       COPY FCSTRUCT.
+       01 DEPTH COMP-2 VALUE 1.0.
+       01 ROUGHNESS COMP-2 VALUE 0.03.
+       01 SLOPE COMP-2 VALUE 0.001.
+       01 FACTOR COMP-2 VALUE 1.0.
+       01 AREA-OUT COMP-2.
+       01 DISCHARGE COMP-2.
+       01 STATUS-V BINARY-LONG.
+       01 KIND-NAME-PTR USAGE POINTER.
+       01 KIND-NAME PIC X(40) BASED.
+       01 SHOWN PIC Z(5)9.999.
+       01 SHOWN-STATUS PIC 9.
+       PROCEDURE DIVISION.
+           MOVE 3.0 TO FC-SECTION-WIDTH
+           MOVE RM-FC-SECTION-RECTANGULAR TO FC-SECTION-KIND
+           CALL "rm_fluidchannel_flow_area" USING
+               BY REFERENCE FC-SECTION BY VALUE DEPTH
+               BY REFERENCE AREA-OUT BY REFERENCE FC-ERROR-DETAIL
+               RETURNING STATUS-V
+           MOVE AREA-OUT TO SHOWN
+           MOVE STATUS-V TO SHOWN-STATUS
+           DISPLAY "area =" SHOWN " m^2, status = " SHOWN-STATUS
+           CALL "rm_fluidchannel_manning_discharge" USING
+               BY REFERENCE FC-SECTION BY VALUE DEPTH BY VALUE ROUGHNESS
+               BY VALUE SLOPE BY VALUE FACTOR
+               BY REFERENCE DISCHARGE BY REFERENCE FC-ERROR-DETAIL
+               RETURNING STATUS-V
+           MOVE DISCHARGE TO SHOWN
+           MOVE STATUS-V TO SHOWN-STATUS
+           DISPLAY "discharge =" SHOWN " m^3/s, status = "
+               SHOWN-STATUS
+           INITIALIZE FC-SECTION
+           MOVE 1.2 TO FC-SECTION-DIAMETER
+           MOVE RM-FC-SECTION-CIRCULAR TO FC-SECTION-KIND
+           MOVE 1.7999999999999998 TO DEPTH
+           CALL "rm_fluidchannel_flow_area" USING
+               BY REFERENCE FC-SECTION BY VALUE DEPTH
+               BY REFERENCE AREA-OUT BY REFERENCE FC-ERROR-DETAIL
+               RETURNING STATUS-V
+           CALL "rm_fluidchannel_error_kind_name" USING
+               BY VALUE STATUS-V RETURNING KIND-NAME-PTR
+           SET ADDRESS OF KIND-NAME TO KIND-NAME-PTR
+           MOVE STATUS-V TO SHOWN-STATUS
+           DISPLAY "status = " SHOWN-STATUS ", kind = "
+               FUNCTION TRIM(KIND-NAME(1:20))
+           DISPLAY "argument " FUNCTION TRIM(FC-DETAIL-FIELD(1:20))
+               ": " FUNCTION TRIM(FC-DETAIL-REASON(1:80))
+           STOP RUN.
