@@ -65,6 +65,8 @@ replay_stream <- function(path) {
     field <- if (length(f) >= 8) f[8] else ""
     id <- as.integer(f[3])
     got <- replay_row(id, f[2], f[5])
+    # The result stream holds the profile code as a zero-based index; C gives 1 to 12.
+    if (.names[id + 1L] == "profile_class" && got$status == 0L) got$value <- got$value - 1
     got_bits <- if (length(got$value)) {
       paste(vapply(got$value, to_bits, ""), collapse = ",")
     } else {

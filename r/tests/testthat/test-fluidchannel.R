@@ -45,7 +45,7 @@ test_that("a malformed call stops with a plain R error", {
 test_that("a profile returns one depth for each station", {
   section <- section_rectangular(width = 3)
   profile <- standard_step_profile(section, reach(2.5, 0.03, 0.001, 1, 9.81), 1.0,
-                                   c(0, 10, 20))
+                                   c(10, 20, 30))
   expect_length(profile, 3)
   expect_error(standard_step_profile(section, reach(2.5, 0.03, 0.001, 1, 9.81), 1.0, numeric(0)))
 })
