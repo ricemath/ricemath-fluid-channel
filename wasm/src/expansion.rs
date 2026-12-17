@@ -13,30 +13,12 @@ const TABLE: [(&str, &str); 14] = [
     ("parabola_wetted_perimeter", "c depth"),
     ("parabola_top_width", "c depth"),
     ("parabola_hydraulic_radius", "c depth"),
-    (
-        "compound_flow_area",
-        "bottom_width side_slope bank_height left_width right_width depth",
-    ),
-    (
-        "compound_wetted_perimeter",
-        "bottom_width side_slope bank_height left_width right_width depth",
-    ),
-    (
-        "compound_top_width",
-        "bottom_width side_slope bank_height left_width right_width depth",
-    ),
-    (
-        "compound_hydraulic_radius",
-        "bottom_width side_slope bank_height left_width right_width depth",
-    ),
-    (
-        "compound_conveyance_dcm",
-        "bottom_width side_slope bank_height left_width right_width depth n_main n_plain k",
-    ),
-    (
-        "compound_conveyance_scm",
-        "bottom_width side_slope bank_height left_width right_width depth n_main n_plain k",
-    ),
+    ("compound_flow_area", section!("")),
+    ("compound_wetted_perimeter", section!("")),
+    ("compound_top_width", section!("")),
+    ("compound_hydraulic_radius", section!("")),
+    ("compound_conveyance_dcm", section!(" n_main n_plain k")),
+    ("compound_conveyance_scm", section!(" n_main n_plain k")),
     (
         "shields_parameter",
         "shear_stress sediment_density water_density grain_diameter g",
@@ -55,23 +37,26 @@ const TABLE: [(&str, &str); 14] = [
     ),
 ];
 
-fn compound<T: Float>(
-    a: [T; 5],
-    f: impl FnOnce(&Compound<T>) -> Result<T, Error>,
-) -> Result<T, Error> {
-    let [
-        bottom_width,
-        side_slope,
-        bank_height,
-        left_width,
-        right_width,
-    ] = a;
-    f(&Compound {
-        bottom_width,
-        side_slope,
-        bank_height,
-        left_width,
-        right_width,
+/// Functions 4 to 9: five section values, the depth, then the rest.
+fn compound<T: Float>(function: u32, a: &[T]) -> Option<Result<T, Error>> {
+    let &[b, s, h, l, r, y, ref rest @ ..] = a else {
+        return None;
+    };
+    let c = Compound {
+        bottom_width: b,
+        side_slope: s,
+        bank_height: h,
+        left_width: l,
+        right_width: r,
+    };
+    Some(match (function, rest) {
+        (4, &[]) => shapes::compound_flow_area(&c, y),
+        (5, &[]) => shapes::compound_wetted_perimeter(&c, y),
+        (6, &[]) => shapes::compound_top_width(&c, y),
+        (7, &[]) => shapes::compound_hydraulic_radius(&c, y),
+        (8, &[m, p, k]) => shapes::compound_conveyance_dcm(&c, y, m, p, k),
+        (9, &[m, p, k]) => shapes::compound_conveyance_scm(&c, y, m, p, k),
+        _ => return None,
     })
 }
 
@@ -82,20 +67,7 @@ fn core_call<T: Float>(function: u32, a: &[T]) -> Option<Result<T, Error>> {
         (1, &[c, y]) => shapes::parabola_wetted_perimeter(c, y),
         (2, &[c, y]) => shapes::parabola_top_width(c, y),
         (3, &[c, y]) => shapes::parabola_hydraulic_radius(c, y),
-        (4, &[b, s, h, l, r, y]) => compound([b, s, h, l, r], |c| shapes::compound_flow_area(c, y)),
-        (5, &[b, s, h, l, r, y]) => {
-            compound([b, s, h, l, r], |c| shapes::compound_wetted_perimeter(c, y))
-        }
-        (6, &[b, s, h, l, r, y]) => compound([b, s, h, l, r], |c| shapes::compound_top_width(c, y)),
-        (7, &[b, s, h, l, r, y]) => {
-            compound([b, s, h, l, r], |c| shapes::compound_hydraulic_radius(c, y))
-        }
-        (8, &[b, s, h, l, r, y, m, p, k]) => compound([b, s, h, l, r], |c| {
-            shapes::compound_conveyance_dcm(c, y, m, p, k)
-        }),
-        (9, &[b, s, h, l, r, y, m, p, k]) => compound([b, s, h, l, r], |c| {
-            shapes::compound_conveyance_scm(c, y, m, p, k)
-        }),
+        (4..=9, _) => return compound(function, a),
         (10, &[t, rs, rw, d, g]) => sediment::shields_parameter(t, rs, rw, d, g),
         (11, &[th, rs, rw, d, g]) => sediment::critical_shear_stress(th, rs, rw, d, g),
         (12, &[t, th, rs, rw, d, g]) => sediment::bedload_mpm(t, th, rs, rw, d, g),
