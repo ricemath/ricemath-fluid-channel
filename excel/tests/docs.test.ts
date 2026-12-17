@@ -154,12 +154,14 @@ await test("every function has a section with the 7 fields and a checked example
   const json = JSON.parse(readFileSync(path("../generated/functions.json"), "utf8")) as {
     functions: { id: string; parameters: { name: string }[] }[];
   };
-  assert.equal(json.functions.length, 40);
+  // The expansion functions (expansion.ts) are outside this page; expansion.test.ts checks them.
+  const main = json.functions.filter((f) => f.id.toLowerCase() in functions);
+  assert.equal(main.length, 40);
   setEngine(await load(readFileSync(wasmPath)));
   const sections = functionSections();
   assert.equal(sections.size, 40);
   const exports = functions as unknown as Record<string, Call>;
-  for (const f of json.functions) {
+  for (const f of main) {
     const body = sections.get(f.id);
     assert.ok(body !== undefined, `docs/excel.md has no section for ${f.id}`);
     assert.ok(doc.includes(`FLUIDCHANNEL.${f.id}\``), `the index does not name ${f.id}`);

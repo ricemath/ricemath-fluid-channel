@@ -42,6 +42,11 @@ function archive = build_pkg(out_dir, mex_file)
     for entry = strsplit(strtrim(names))
         fprintf(stream, ' ricemath.fluidchannel.%s\n', entry{1});
     end
+    [status, names] = system(['python3 -I ', quoted, ' --list-expansion']);
+    assert(status == 0, 'Cannot list expansion functions');
+    for entry = strsplit(strtrim(names))
+        fprintf(stream, ' ricemath.fluidchannel.%s\n', entry{1});
+    end
     clear close_index;
     archive = fullfile(out_dir, [name, '.tar.gz']);
     tar(archive, {name}, staging);

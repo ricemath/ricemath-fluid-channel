@@ -1,7 +1,8 @@
-import { load } from "../../wasm/js/fluid-channel.js";
+import { load, loadExpansion } from "../../wasm/js/fluid-channel.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
-import * as f from "./functions.ts";
+import * as core from "./functions.ts";
+import * as extra from "./expansion.ts";
 
 // The few parts of the host objects that this page uses; there is no typings package.
 type ErrorCode = "invalidNumber" | "notAvailable" | "invalidValue";
@@ -22,6 +23,8 @@ const CODES: Readonly<Record<ExcelErrorCode, ErrorCode>> = {
   "#N/A": "notAvailable",
   "#VALUE!": "invalidValue",
 };
+
+const f = { ...core, ...extra };
 
 // One map: the id in functions.json -> the function. The test keeps the two lists equal.
 const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
@@ -65,11 +68,27 @@ const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
   TRAPEZOIDAL_WEIR_DISCHARGE: f.trapezoidal_weir_discharge,
   TRAPEZOIDAL_WEIR_HEAD: f.trapezoidal_weir_head,
   V_NOTCH_WEIR_HEAD: f.v_notch_weir_head,
+  PARABOLA_AREA: f.parabola_area,
+  PARABOLA_WETTED_PERIMETER: f.parabola_wetted_perimeter,
+  PARABOLA_TOP_WIDTH: f.parabola_top_width,
+  PARABOLA_HYDRAULIC_RADIUS: f.parabola_hydraulic_radius,
+  COMPOUND_FLOW_AREA: f.compound_flow_area,
+  COMPOUND_WETTED_PERIMETER: f.compound_wetted_perimeter,
+  COMPOUND_TOP_WIDTH: f.compound_top_width,
+  COMPOUND_HYDRAULIC_RADIUS: f.compound_hydraulic_radius,
+  COMPOUND_CONVEYANCE_DCM: f.compound_conveyance_dcm,
+  COMPOUND_CONVEYANCE_SCM: f.compound_conveyance_scm,
+  SHIELDS_PARAMETER: f.shields_parameter,
+  CRITICAL_SHEAR_STRESS: f.critical_shear_stress,
+  BEDLOAD_MPM: f.bedload_mpm,
+  BEDLOAD_EB: f.bedload_eb,
 };
 
 await Office.onReady();
 const response = await fetch(MODULE_URL);
-setEngine(await load(await response.arrayBuffer()));
+const bytes = await response.arrayBuffer();
+setEngine(await load(bytes));
+extra.setExpansion(await loadExpansion(bytes));
 setErrorFactory(
   (code, message) => new CustomFunctions.Error(CustomFunctions.ErrorCode[CODES[code]], message),
 );

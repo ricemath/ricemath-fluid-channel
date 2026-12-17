@@ -811,6 +811,236 @@ static int32_t call_v_notch_weir_head_f32(const mxArray **a, mwIndex i, const mx
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_v_notch_weir_head_f32(angle, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
 }
+static int32_t call_parabola_area(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double c = number(a[0], i);
+    const double depth = number(a[1], i);
+    return rm_fluidchannel_parabola_area(c, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_area_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float c = (float)number(a[0], i);
+    const float depth = (float)number(a[1], i);
+    return rm_fluidchannel_parabola_area_f32(c, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_wetted_perimeter(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double c = number(a[0], i);
+    const double depth = number(a[1], i);
+    return rm_fluidchannel_parabola_wetted_perimeter(c, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_wetted_perimeter_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float c = (float)number(a[0], i);
+    const float depth = (float)number(a[1], i);
+    return rm_fluidchannel_parabola_wetted_perimeter_f32(c, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_top_width(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double c = number(a[0], i);
+    const double depth = number(a[1], i);
+    return rm_fluidchannel_parabola_top_width(c, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_top_width_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float c = (float)number(a[0], i);
+    const float depth = (float)number(a[1], i);
+    return rm_fluidchannel_parabola_top_width_f32(c, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_hydraulic_radius(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double c = number(a[0], i);
+    const double depth = number(a[1], i);
+    return rm_fluidchannel_parabola_hydraulic_radius(c, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_parabola_hydraulic_radius_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float c = (float)number(a[0], i);
+    const float depth = (float)number(a[1], i);
+    return rm_fluidchannel_parabola_hydraulic_radius_f32(c, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_flow_area(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    return rm_fluidchannel_compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_flow_area_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    return rm_fluidchannel_compound_flow_area_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_wetted_perimeter(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    return rm_fluidchannel_compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_wetted_perimeter_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    return rm_fluidchannel_compound_wetted_perimeter_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_top_width(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    return rm_fluidchannel_compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_top_width_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    return rm_fluidchannel_compound_top_width_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_hydraulic_radius(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    return rm_fluidchannel_compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_hydraulic_radius_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    return rm_fluidchannel_compound_hydraulic_radius_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_conveyance_dcm(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    const double n_main = number(a[6], i);
+    const double n_plain = number(a[7], i);
+    const double k = number(a[8], i);
+    return rm_fluidchannel_compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_conveyance_dcm_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    const float n_main = (float)number(a[6], i);
+    const float n_plain = (float)number(a[7], i);
+    const float k = (float)number(a[8], i);
+    return rm_fluidchannel_compound_conveyance_dcm_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_conveyance_scm(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = number(a[0], i);
+    const double side_slope = number(a[1], i);
+    const double bank_height = number(a[2], i);
+    const double left_width = number(a[3], i);
+    const double right_width = number(a[4], i);
+    const double depth = number(a[5], i);
+    const double n_main = number(a[6], i);
+    const double n_plain = number(a[7], i);
+    const double k = number(a[8], i);
+    return rm_fluidchannel_compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_compound_conveyance_scm_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float bottom_width = (float)number(a[0], i);
+    const float side_slope = (float)number(a[1], i);
+    const float bank_height = (float)number(a[2], i);
+    const float left_width = (float)number(a[3], i);
+    const float right_width = (float)number(a[4], i);
+    const float depth = (float)number(a[5], i);
+    const float n_main = (float)number(a[6], i);
+    const float n_plain = (float)number(a[7], i);
+    const float k = (float)number(a[8], i);
+    return rm_fluidchannel_compound_conveyance_scm_f32(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_shields_parameter(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = number(a[0], i);
+    const double sediment_density = number(a[1], i);
+    const double water_density = number(a[2], i);
+    const double grain_diameter = number(a[3], i);
+    const double g = number(a[4], i);
+    return rm_fluidchannel_shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_shields_parameter_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float shear_stress = (float)number(a[0], i);
+    const float sediment_density = (float)number(a[1], i);
+    const float water_density = (float)number(a[2], i);
+    const float grain_diameter = (float)number(a[3], i);
+    const float g = (float)number(a[4], i);
+    return rm_fluidchannel_shields_parameter_f32(shear_stress, sediment_density, water_density, grain_diameter, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_critical_shear_stress(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double critical_shields = number(a[0], i);
+    const double sediment_density = number(a[1], i);
+    const double water_density = number(a[2], i);
+    const double grain_diameter = number(a[3], i);
+    const double g = number(a[4], i);
+    return rm_fluidchannel_critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_critical_shear_stress_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float critical_shields = (float)number(a[0], i);
+    const float sediment_density = (float)number(a[1], i);
+    const float water_density = (float)number(a[2], i);
+    const float grain_diameter = (float)number(a[3], i);
+    const float g = (float)number(a[4], i);
+    return rm_fluidchannel_critical_shear_stress_f32(critical_shields, sediment_density, water_density, grain_diameter, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_bedload_mpm(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = number(a[0], i);
+    const double critical_shields = number(a[1], i);
+    const double sediment_density = number(a[2], i);
+    const double water_density = number(a[3], i);
+    const double grain_diameter = number(a[4], i);
+    const double g = number(a[5], i);
+    return rm_fluidchannel_bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_bedload_mpm_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float shear_stress = (float)number(a[0], i);
+    const float critical_shields = (float)number(a[1], i);
+    const float sediment_density = (float)number(a[2], i);
+    const float water_density = (float)number(a[3], i);
+    const float grain_diameter = (float)number(a[4], i);
+    const float g = (float)number(a[5], i);
+    return rm_fluidchannel_bedload_mpm_f32(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_bedload_eb(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = number(a[0], i);
+    const double critical_shields = number(a[1], i);
+    const double sediment_density = number(a[2], i);
+    const double water_density = number(a[3], i);
+    const double grain_diameter = number(a[4], i);
+    const double g = number(a[5], i);
+    const double viscosity = number(a[6], i);
+    return rm_fluidchannel_bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_bedload_eb_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const float shear_stress = (float)number(a[0], i);
+    const float critical_shields = (float)number(a[1], i);
+    const float sediment_density = (float)number(a[2], i);
+    const float water_density = (float)number(a[3], i);
+    const float grain_diameter = (float)number(a[4], i);
+    const float g = (float)number(a[5], i);
+    const float viscosity = (float)number(a[6], i);
+    return rm_fluidchannel_bedload_eb_f32(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, &((float *)mxGetData(out))[i], detail);
+}
 static const Entry entries[] = {
     {"manning_discharge", 5, call_manning_discharge, call_manning_discharge_f32},
     {"chezy_discharge", 4, call_chezy_discharge, call_chezy_discharge_f32},
@@ -845,4 +1075,20 @@ static const Entry entries[] = {
     {"trapezoidal_weir_discharge", 5, call_trapezoidal_weir_discharge, call_trapezoidal_weir_discharge_f32},
     {"trapezoidal_weir_head", 5, call_trapezoidal_weir_head, call_trapezoidal_weir_head_f32},
     {"v_notch_weir_head", 4, call_v_notch_weir_head, call_v_notch_weir_head_f32},
+};
+static const Entry expansion_entries[] = {
+    {"parabola_area", 2, call_parabola_area, call_parabola_area_f32},
+    {"parabola_wetted_perimeter", 2, call_parabola_wetted_perimeter, call_parabola_wetted_perimeter_f32},
+    {"parabola_top_width", 2, call_parabola_top_width, call_parabola_top_width_f32},
+    {"parabola_hydraulic_radius", 2, call_parabola_hydraulic_radius, call_parabola_hydraulic_radius_f32},
+    {"compound_flow_area", 6, call_compound_flow_area, call_compound_flow_area_f32},
+    {"compound_wetted_perimeter", 6, call_compound_wetted_perimeter, call_compound_wetted_perimeter_f32},
+    {"compound_top_width", 6, call_compound_top_width, call_compound_top_width_f32},
+    {"compound_hydraulic_radius", 6, call_compound_hydraulic_radius, call_compound_hydraulic_radius_f32},
+    {"compound_conveyance_dcm", 9, call_compound_conveyance_dcm, call_compound_conveyance_dcm_f32},
+    {"compound_conveyance_scm", 9, call_compound_conveyance_scm, call_compound_conveyance_scm_f32},
+    {"shields_parameter", 5, call_shields_parameter, call_shields_parameter_f32},
+    {"critical_shear_stress", 5, call_critical_shear_stress, call_critical_shear_stress_f32},
+    {"bedload_mpm", 6, call_bedload_mpm, call_bedload_mpm_f32},
+    {"bedload_eb", 7, call_bedload_eb, call_bedload_eb_f32},
 };

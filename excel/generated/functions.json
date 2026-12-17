@@ -1483,6 +1483,598 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "PARABOLA_AREA",
+      "name": "PARABOLA_AREA",
+      "description": "Flow area of a parabolic channel.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLA_WETTED_PERIMETER",
+      "name": "PARABOLA_WETTED_PERIMETER",
+      "description": "Wetted perimeter of a parabolic channel.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLA_TOP_WIDTH",
+      "name": "PARABOLA_TOP_WIDTH",
+      "description": "Top width of a parabolic channel.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLA_HYDRAULIC_RADIUS",
+      "name": "PARABOLA_HYDRAULIC_RADIUS",
+      "description": "Hydraulic radius of a parabolic channel.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_FLOW_AREA",
+      "name": "COMPOUND_FLOW_AREA",
+      "description": "Flow area of a compound section.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_WETTED_PERIMETER",
+      "name": "COMPOUND_WETTED_PERIMETER",
+      "description": "Wetted perimeter of a compound section.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_TOP_WIDTH",
+      "name": "COMPOUND_TOP_WIDTH",
+      "description": "Top width of a compound section.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_HYDRAULIC_RADIUS",
+      "name": "COMPOUND_HYDRAULIC_RADIUS",
+      "description": "Hydraulic radius of a compound section.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_CONVEYANCE_DCM",
+      "name": "COMPOUND_CONVEYANCE_DCM",
+      "description": "Conveyance of a compound section, divided-channel method.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main",
+          "description": "Manning n of the main channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain",
+          "description": "Manning n of the floodplains.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Manning unit factor (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_CONVEYANCE_SCM",
+      "name": "COMPOUND_CONVEYANCE_SCM",
+      "description": "Conveyance of a compound section, single-channel method.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main",
+          "description": "Manning n of the main channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain",
+          "description": "Manning n of the floodplains.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Manning unit factor (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHIELDS_PARAMETER",
+      "name": "SHIELDS_PARAMETER",
+      "description": "Shields parameter.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_SHEAR_STRESS",
+      "name": "CRITICAL_SHEAR_STRESS",
+      "description": "Bed shear stress at incipient motion, Pa.",
+      "parameters": [
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEDLOAD_MPM",
+      "name": "BEDLOAD_MPM",
+      "description": "Bed load by Meyer-Peter Mueller.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEDLOAD_EB",
+      "name": "BEDLOAD_EB",
+      "description": "Bed load by Einstein-Brown.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "Kinematic viscosity of the water, m^2/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
