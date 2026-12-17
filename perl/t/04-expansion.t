@@ -10,13 +10,14 @@ require Test2::V0;
 Test2::V0->import;
 
 if ( !-f "$Bin/../../tests/data/shapes.tsv" ) { plan( skip_all => 'repository checkout required' ) }
-my %last = ( parabola => 1, compound => 8, shields => 5, critical => 5, bedload => 6 );
+my %upto = ( parabola => 1, compound => 8, shields => 5, critical => 5, bedload => 6 );
 my @rows;
 for my $table (qw(shapes sediment)) {
     open my $stream, '<', "$Bin/../../tests/data/$table.tsv" or croak "$table: $OS_ERROR";
     my ( undef, @lines ) = grep { !/\A\#/xms } <$stream>;
     close $stream or croak "$table: $OS_ERROR";
-    push @rows, map { chomp; [ split /\t/xms ] } @lines;
+    chomp @lines;
+    push @rows, map { [ split /\t/xms ] } @lines;
 }
 is( scalar @rows, 64, 'row count' );
 
@@ -26,7 +27,7 @@ for my $precision ( [ q{}, 1e-13 ], [ '_f32', 2e-5 ] ) {
     for my $row (@rows) {
         my ( $name, @values ) = @{$row};
         my $want = pop @values;
-        my @args = @values[ 0 .. $last{ ( split /_/xms, $name )[0] } ];
+        my @args = @values[ 0 .. $upto{ ( split /_/xms, $name )[0] } ];
 
         if ( $name =~ /\Acompound_(?!conveyance)/xms ) { splice @args, 6 }
         if ( $name eq 'bedload_mpm' )                  { pop @args }
