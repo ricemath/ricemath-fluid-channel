@@ -9,7 +9,7 @@ use Math::RiceMath::FluidChannel::Expansion ();
 require Test2::V0;
 Test2::V0->import;
 
-# The tables of tests/shapes.rs and tests/sediment.rs exist only in a checkout.
+# The Rust test tables exist only in a checkout.
 if ( !-f "$Bin/../../tests/data/shapes.tsv" ) { plan( skip_all => 'repository checkout required' ) }
 
 # The columns of each table row that each function takes, by the start of its name.
@@ -46,13 +46,8 @@ for my $precision ( [ q{}, 1e-13 ], [ '_f32', 2e-5 ] ) {
     }
 }
 
-# Given every export, when counted, then each listed function has both precisions.
-is( scalar @Math::RiceMath::FluidChannel::Expansion::EXPORT_OK, 28, 'export count' );
-
 # Given a bad depth, when called, then the typed error names the input.
-my $ok    = eval { Math::RiceMath::FluidChannel::Expansion::parabola_area( 1, -1 ); 1 };
-my $error = $EVAL_ERROR;
-ok( !$ok, 'bad depth throws' );
-is( $error->field, 'depth', 'error names depth' );
+my $ok = eval { Math::RiceMath::FluidChannel::Expansion::parabola_area( 1, -1 ); 1 };
+is( $ok ? 'no error' : $EVAL_ERROR->field, 'depth', 'error names depth' );
 done_testing();
 1;

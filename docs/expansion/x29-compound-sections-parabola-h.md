@@ -97,7 +97,4 @@ bindings mirror in full; this part adds nothing to the other modules of those bi
 
 ## Ada and Perl
 
-Every function listed as built above is also in Ada (native port: generic packages
-`Ricemath_Fluid_Channel.Compound_Sections` and `.Sediment`; tests `ada/tests/expansion_tests.adb`)
-and in Perl (`Math::RiceMath::FluidChannel::Expansion`, over the C exports, with `_f32` twins;
-test `perl/t/04-expansion.t`). Both replay `tests/data/shapes.tsv` and `sediment.tsv`.
+All built functions are also in Ada (`Ricemath_Fluid_Channel.Expansion`) and Perl (`Math::RiceMath::FluidChannel::Expansion`, with `_f32` twins).

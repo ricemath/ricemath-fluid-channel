@@ -1,7 +1,6 @@
 with AUnit.Assertions;
 with Crate_Tests;
-with Ricemath_Fluid_Channel.Compound_Sections;
-with Ricemath_Fluid_Channel.Sediment;
+with Ricemath_Fluid_Channel.Expansion;
 package body Expansion_Tests is
    use AUnit.Assertions;
    use Ricemath_Fluid_Channel;
@@ -15,11 +14,9 @@ package body Expansion_Tests is
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package F is new Crate_Tests.Fixture_Support (Real);
-      package S is new Ricemath_Fluid_Channel.Compound_Sections (Real);
-      package B is new Ricemath_Fluid_Channel.Sediment (Real);
+      package S is new Ricemath_Fluid_Channel.Expansion (Real);
       --  A failed result raises on the Value component, which fails the test.
       function V (R : S.Result) return Long_Float is (Long_Float (R.Value));
-      function V (R : B.Result) return Long_Float is (Long_Float (R.Value));
       Paths : constant array (1 .. 2) of access constant String :=
         [new String'("tests/data/shapes.tsv"), new String'("tests/data/sediment.tsv")];
       Count : Natural := 0;
@@ -55,13 +52,13 @@ package body Expansion_Tests is
                      elsif Is_A ("compound_conveyance_scm")
                      then V (S.Compound_Conveyance_Scm (C, A (6), A (7), A (8), A (9)))
                      elsif Is_A ("shields_parameter")
-                     then V (B.Shields_Parameter (A (1), A (3), A (4), A (5), A (6)))
+                     then V (S.Shields_Parameter (A (1), A (3), A (4), A (5), A (6)))
                      elsif Is_A ("critical_shear_stress")
-                     then V (B.Critical_Shear_Stress (A (2), A (3), A (4), A (5), A (6)))
+                     then V (S.Critical_Shear_Stress (A (2), A (3), A (4), A (5), A (6)))
                      elsif Is_A ("bedload_mpm")
-                     then V (B.Bedload_Mpm (A (1), A (2), A (3), A (4), A (5), A (6)))
+                     then V (S.Bedload_Mpm (A (1), A (2), A (3), A (4), A (5), A (6)))
                      elsif Is_A ("bedload_eb")
-                     then V (B.Bedload_Eb (A (1), A (2), A (3), A (4), A (5), A (6), A (7)))
+                     then V (S.Bedload_Eb (A (1), A (2), A (3), A (4), A (5), A (6), A (7)))
                      else raise Program_Error with "unknown " & Name);
                begin
                   Assert (abs (Got - Want) <= Relative * abs Want, Name);
@@ -80,13 +77,12 @@ package body Expansion_Tests is
    --  as in Rust, or the bed load is 0.
    procedure Test_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package S is new Ricemath_Fluid_Channel.Compound_Sections (Long_Float);
-      package B is new Ricemath_Fluid_Channel.Sediment (Long_Float);
+      package S is new Ricemath_Fluid_Channel.Expansion (Long_Float);
       Depth : constant S.Result := S.Compound_Flow_Area ((4.0, 1.0, 1.0, 10.0, 6.0), -1.0);
       Radius : constant S.Result := S.Parabola_Hydraulic_Radius (1.0, 0.0);
-      Light : constant B.Result := B.Shields_Parameter (1.0, 1000.0, 1000.0, 0.002, 9.81);
-      Rest : constant B.Result := B.Bedload_Mpm (0.4, 0.047, 2650.0, 1000.0, 0.002, 9.81);
-      Huge : constant B.Result := B.Bedload_Mpm (1.0e300, 0.047, 2650.0, 1000.0, 0.002, 9.81);
+      Light : constant S.Result := S.Shields_Parameter (1.0, 1000.0, 1000.0, 0.002, 9.81);
+      Rest : constant S.Result := S.Bedload_Mpm (0.4, 0.047, 2650.0, 1000.0, 0.002, 9.81);
+      Huge : constant S.Result := S.Bedload_Mpm (1.0e300, 0.047, 2650.0, 1000.0, 0.002, 9.81);
    begin
       Assert (not Depth.Success and then Image (Depth.Fault.Name) = "depth", "depth");
       Assert (not Radius.Success and then Image (Radius.Fault.Name) = "depth", "radius");

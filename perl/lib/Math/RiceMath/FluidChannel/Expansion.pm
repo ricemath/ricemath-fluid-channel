@@ -42,14 +42,10 @@ Math::RiceMath::FluidChannel::Expansion - Parabolic and compound sections and be
 
 =head1 DESCRIPTION
 
-This module calls the expansion functions of the C library. Arguments are
-positional numbers in one consistent unit set (SI for the sediment functions).
-C<@s> is bottom width, side slope, bank height, left and right floodplain width.
-C<@g> is sediment density, water density, grain diameter and g. Nothing is
-exported by default. Each function has a C<_f32> twin. Errors are thrown as the
-objects of L<Math::RiceMath::FluidChannel::Error>.
-
-=head1 FUNCTIONS
+The expansion functions of the C library, with positional arguments in consistent
+units. C<@s> is bottom width, side slope, bank height, left and right floodplain
+width; C<@g> is sediment density, water density, grain diameter and g. Each has a
+C<_f32> twin. Errors are L<Math::RiceMath::FluidChannel::Error> objects.
 
     parabola_area($c, $depth)              parabola_top_width($c, $depth)
     parabola_wetted_perimeter($c, $depth)  parabola_hydraulic_radius($c, $depth)
@@ -57,8 +53,7 @@ objects of L<Math::RiceMath::FluidChannel::Error>.
     compound_wetted_perimeter(@s, $depth)  compound_hydraulic_radius(@s, $depth)
     compound_conveyance_dcm(@s, $depth, $n_main, $n_plain, $k)
     compound_conveyance_scm(@s, $depth, $n_main, $n_plain, $k)
-    shields_parameter($shear_stress, @g)
-    critical_shear_stress($critical_shields, @g)
+    shields_parameter($shear_stress, @g)   critical_shear_stress($critical_shields, @g)
     bedload_mpm($shear_stress, $critical_shields, @g)
     bedload_eb($shear_stress, $critical_shields, @g, $viscosity)
 
