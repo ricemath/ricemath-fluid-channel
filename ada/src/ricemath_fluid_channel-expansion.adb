@@ -4,12 +4,10 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    package Math renames Flow.Math;
    package Wide is new Ricemath_Fluid_Channel.Floats (Long_Float);
    Two_Thirds : constant Real := Real (Long_Float (2.0) / 3.0);
-
    --  Area and perimeter of the main part and of the floodplains, and the top width.
    type Parts is record
       Main_Area, Main_Perimeter, Plain_Area, Plain_Perimeter, Top : Real;
    end record;
-
    function Split (C : Compound; Y : Real) return Parts is
       Z : constant Real := C.Side_Slope;
       Low : constant Real := Math.Min (Y, C.Bank_Height);
@@ -26,13 +24,11 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          Top => (if Over > 0.0 then Wide_Top + C.Left_Width + C.Right_Width
                  else C.Bottom_Width + 2.0 * Z * Low));
    end Split;
-
    --  Keep the first failure; otherwise check the next input.
    procedure Also (R : in out Result; Name : String; X : Real; Minimum : Natural := 2) is
    begin
       if R.Success then R := Check (Name, X, Minimum); end if;
    end Also;
-
    function Check_Compound (C : Compound; Depth : Real) return Result is
       R : Result := Check ("bottom_width", C.Bottom_Width);
    begin
@@ -66,6 +62,9 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          K : constant Real := 2.0 / (C * C);
          U : constant Real := K * Span;
       begin Span * Math.Sqrt (1.0 + U * U) + Real (Wide.Math.Arcsinh (Long_Float (U))) / K);
+   function Dcm (P : Parts; N_Main, N_Plain, K : Real) return Real is
+     (Manning_Part (K, N_Main, P.Main_Area, P.Main_Perimeter)
+      + Manning_Part (K, N_Plain, P.Plain_Area, P.Plain_Perimeter));
    function Scm (P : Parts; N_Main, N_Plain, K : Real) return Real is
      (declare
          Perimeter : constant Real := P.Main_Perimeter + P.Plain_Perimeter;
@@ -73,7 +72,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
            ((P.Main_Perimeter * Math.Powf (N_Main, 1.5)
              + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / Perimeter, Two_Thirds);
       begin Manning_Part (K, N, P.Main_Area + P.Plain_Area, Perimeter));
-
    function Parabola_Area (C, Depth : Real) return Result is
      (declare R : constant Result := Check_Parabola (C, Depth);
       begin (if not R.Success then R else Value_Of
@@ -105,10 +103,7 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
                 (Compound_Flow_Area (C, Depth), Compound_Wetted_Perimeter (C, Depth))));
    function Compound_Conveyance_Dcm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
      (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
-      begin (if not R.Success then R else Value_Of
-                (Manning_Part (K, N_Main, Split (C, Depth).Main_Area, Split (C, Depth).Main_Perimeter)
-                 + Manning_Part
-                   (K, N_Plain, Split (C, Depth).Plain_Area, Split (C, Depth).Plain_Perimeter))));
+      begin (if not R.Success then R else Value_Of (Dcm (Split (C, Depth), N_Main, N_Plain, K))));
    function Compound_Conveyance_Scm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
      (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
       begin (if not R.Success then R else Value_Of (Scm (Split (C, Depth), N_Main, N_Plain, K))));
@@ -135,7 +130,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    function Theta (Tau, Rho_S, Rho, D, G : Real) return Real is (Tau / (Rho_S - Rho) / G / D);
    function Rate (Phi, Rho_S, Rho, D, G : Real) return Result is
      (Value_Of (Phi * D * Math.Sqrt ((Rho_S - Rho) / Rho * G * D)));
-
    --  Einstein-Brown: 40 F theta^3, with Rubey's F free of the difference of two near-equal roots.
    function Brown (T, Rho_S, Rho, D, G, Viscosity : Real) return Real is
      (declare
@@ -143,7 +137,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          A : constant Real := 36.0 * Nu_D * Nu_D / (G * D * ((Rho_S - Rho) / Rho));
          K : constant Real := 2.0 / 3.0;
       begin 40.0 * (K / (Math.Sqrt (K + A) + Math.Sqrt (A))) * T * T * T);
-
    function Shields_Parameter (Tau, Rho_S, Rho, D, G : Real) return Result is
      (declare R : constant Result := Grains (Check ("shear_stress", Tau, 1), Rho_S, Rho, D, G);
       begin (if not R.Success then R else Value_Of (Theta (Tau, Rho_S, Rho, D, G))));
@@ -160,9 +153,8 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    function Bedload_Eb (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Real) return Result is
      (declare
          V : constant Result := Check ("viscosity", Viscosity);
-      begin (if not V.Success then V
-             elsif not Moving (Tau, Theta_C, Rho_S, Rho, D, G).Success
-             then Moving (Tau, Theta_C, Rho_S, Rho, D, G)
+         M : constant Result := (if V.Success then Moving (Tau, Theta_C, Rho_S, Rho, D, G) else V);
+      begin (if not M.Success then M
              elsif not (Theta (Tau, Rho_S, Rho, D, G) > Theta_C) then (True, 0.0)
              else Rate (Brown (Theta (Tau, Rho_S, Rho, D, G), Rho_S, Rho, D, G, Viscosity),
                         Rho_S, Rho, D, G)));

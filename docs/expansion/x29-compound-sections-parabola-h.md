@@ -95,6 +95,4 @@ JavaScript and TypeScript: `loadExpansion()` in `wasm/js/fluid-channel.js`, memb
 They are kept out of the main header and the main wasm number table, which the other language
 bindings mirror in full; this part adds nothing to the other modules of those bindings.
 
-## Ada and Perl
-
-All built functions are also in Ada (`Ricemath_Fluid_Channel.Expansion`) and Perl (`Math::RiceMath::FluidChannel::Expansion`, with `_f32` twins).
+Also built in Ada (`Ricemath_Fluid_Channel.Expansion`) and Perl (`Math::RiceMath::FluidChannel::Expansion`).

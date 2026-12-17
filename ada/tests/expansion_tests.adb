@@ -17,13 +17,12 @@ package body Expansion_Tests is
       package S is new Ricemath_Fluid_Channel.Expansion (Real);
       --  A failed result raises on the Value component, which fails the test.
       function V (R : S.Result) return Long_Float is (Long_Float (R.Value));
-      Paths : constant array (1 .. 2) of access constant String :=
-        [new String'("tests/data/shapes.tsv"), new String'("tests/data/sediment.tsv")];
       Count : Natural := 0;
    begin
-      for Path of Paths loop
+      for Path in 1 .. 2 loop
          declare
-            Data : constant F.Table := F.Read (Path.all);
+            Data : constant F.Table :=
+              F.Read ("tests/data/" & (if Path = 1 then "shapes" else "sediment") & ".tsv");
          begin
             for Item of Data.Rows loop
                declare
@@ -73,8 +72,7 @@ package body Expansion_Tests is
    procedure Replay_32 is new Replay (Float, 2.0e-5);
    procedure Replay_64 is new Replay (Long_Float, 1.0e-13);
 
-   --  Given bad inputs, or a shear stress at rest, then the error names the input
-   --  as in Rust, or the bed load is 0.
+   --  Given bad inputs or a bed at rest, then the input is named as in Rust, or the load is 0.
    procedure Test_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package S is new Ricemath_Fluid_Channel.Expansion (Long_Float);

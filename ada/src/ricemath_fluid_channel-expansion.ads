@@ -16,17 +16,13 @@ package Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    function Parabola_Top_Width (C, Depth : Real) return Result;
    function Parabola_Wetted_Perimeter (C, Depth : Real) return Result;
    function Parabola_Hydraulic_Radius (C, Depth : Real) return Result;
-   --  Depth is from the main-channel invert.
    function Compound_Flow_Area (C : Compound; Depth : Real) return Result;
    function Compound_Wetted_Perimeter (C : Compound; Depth : Real) return Result;
    function Compound_Top_Width (C : Compound; Depth : Real) return Result;
    function Compound_Hydraulic_Radius (C : Compound; Depth : Real) return Result;
-   --  Conveyance by the divided-channel (DCM) and single-channel (SCM) methods.
    function Compound_Conveyance_Dcm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result;
    function Compound_Conveyance_Scm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result;
-   --  theta = tau / ((rho_s - rho) g d).
    function Shields_Parameter (Tau, Rho_S, Rho, D, G : Real) return Result;
-   --  theta_c (rho_s - rho) g d.
    function Critical_Shear_Stress (Theta_C, Rho_S, Rho, D, G : Real) return Result;
    --  Meyer-Peter and Mueller, and Einstein-Brown, bed load; 0 at or below Theta_C.
    function Bedload_Mpm (Tau, Theta_C, Rho_S, Rho, D, G : Real) return Result;
