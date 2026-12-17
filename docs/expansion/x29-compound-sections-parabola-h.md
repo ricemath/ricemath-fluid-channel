@@ -95,7 +95,8 @@ Every function listed as built above is exported. C: `rm_fluidchannel_<name>` an
 in `capi/include/ricemath_fluidchannel_expansion.h`; a compound section is passed as five scalars.
 JavaScript and TypeScript: `loadExpansion()` in `wasm/js/fluid-channel.js`, members in camelCase.
 They are kept out of the main header and the main wasm number table, which the other language
-bindings mirror in full; this part adds nothing to those bindings.
+bindings mirror in full; this part adds nothing to the other modules of those bindings.
+Also built in Ada (`Ricemath_Fluid_Channel.Expansion`) and Perl (`Math::RiceMath::FluidChannel::Expansion`).
 
 ## Python
 

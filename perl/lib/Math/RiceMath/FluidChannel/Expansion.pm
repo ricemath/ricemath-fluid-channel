@@ -1,0 +1,59 @@
+package Math::RiceMath::FluidChannel::Expansion;
+use 5.020;
+use strict;
+use warnings;
+use Exporter                          qw(import);
+use Math::RiceMath::FluidChannel      ();
+use Math::RiceMath::FluidChannel::FFI ();
+
+our $VERSION = 'v0.1.1';
+our @EXPORT_OK;
+
+my @section = qw(bottom_width side_slope bank_height left_width right_width depth);
+my @grains  = qw(sediment_density water_density grain_diameter g);
+my @moving  = ( qw(shear_stress critical_shields), @grains );
+my %args    = (
+    (   map { ( "parabola_$_" => [qw(c depth)] ) }
+            qw(area wetted_perimeter top_width hydraulic_radius)
+    ),
+    (   map { ( "compound_$_" => \@section ) }
+            qw(flow_area wetted_perimeter top_width hydraulic_radius)
+    ),
+    ( map { ( "compound_conveyance_$_" => [ @section, qw(n_main n_plain k) ] ) } qw(dcm scm) ),
+    shields_parameter     => [ 'shear_stress',     @grains ],
+    critical_shear_stress => [ 'critical_shields', @grains ],
+    bedload_mpm           => \@moving,
+    bedload_eb            => [ @moving, 'viscosity' ],
+);
+
+for my $base ( sort keys %args ) {
+    for my $suffix ( q{}, '_f32' ) {
+        push @EXPORT_OK, my $name = $base . $suffix;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.
+        *{ __PACKAGE__ . "::$name" }
+            = Math::RiceMath::FluidChannel::FFI::make_function( "rm_fluidchannel_$name",
+            $args{$base}, $suffix );
+    }
+}
+1;
+__END__
+
+=head1 NAME
+
+Math::RiceMath::FluidChannel::Expansion - Parabolic and compound sections and bed load
+
+=head1 DESCRIPTION
+
+The expansion functions of the C library. C<@s> is bottom width, side slope, bank
+height and the two floodplain widths; C<@g> is the two densities, grain size and g.
+
+    parabola_area, parabola_top_width, parabola_wetted_perimeter,
+    parabola_hydraulic_radius ($c, $depth)
+    compound_flow_area, compound_top_width, compound_wetted_perimeter,
+    compound_hydraulic_radius (@s, $depth)
+    compound_conveyance_dcm, compound_conveyance_scm (@s, $depth, $n_main, $n_plain, $k)
+    shields_parameter($shear_stress, @g)   critical_shear_stress($critical_shields, @g)
+    bedload_mpm($shear_stress, $critical_shields, @g)
+    bedload_eb($shear_stress, $critical_shields, @g, $viscosity)
+
+=cut
