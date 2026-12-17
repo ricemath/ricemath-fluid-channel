@@ -40,8 +40,12 @@ func partsOf[T Float](c Compound[T], y T) compoundParts[T] {
 	return p
 }
 
-func checkParabola[T Float](c, depth T) error {
-	return cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth))
+// parabolaValue checks the parabola inputs, then the result v.
+func parabolaValue[T Float](c, depth, v T) (T, error) {
+	if e := cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth)); e != nil {
+		return 0, e
+	}
+	return value(v)
 }
 
 // radius returns area over wetted perimeter of the shape s at a depth > 0.
@@ -62,29 +66,20 @@ func radius[T Float, S any](s S, depth T, area, perimeter func(S, T) (T, error))
 
 // ParabolaArea returns (4/3) c y^(3/2) for x = c sqrt(y); c > 0 in length^(1/2), depth >= 0; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaArea[T Float](c, depth T) (T, error) {
-	if e := checkParabola(c, depth); e != nil {
-		return 0, e
-	}
-	return value(fromF64[T](4.0/3.0) * c * depth * sqrt(depth))
+	return parabolaValue(c, depth, fromF64[T](4.0/3.0)*c*depth*sqrt(depth))
 }
 
 // ParabolaTopWidth returns 2 c sqrt(y) in length units; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaTopWidth[T Float](c, depth T) (T, error) {
-	if e := checkParabola(c, depth); e != nil {
-		return 0, e
-	}
-	return value(2 * c * sqrt(depth))
+	return parabolaValue(c, depth, 2*c*sqrt(depth))
 }
 
 // ParabolaWettedPerimeter returns the arc length of x = c sqrt(y) on both sides in length units; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaWettedPerimeter[T Float](c, depth T) (T, error) {
-	if e := checkParabola(c, depth); e != nil {
-		return 0, e
-	}
 	half := c * sqrt(depth)
 	k := 2 / (c * c)
 	u := k * half
-	return value(half*sqrt(1+u*u) + T(math.Asinh(float64(u)))/k)
+	return parabolaValue(c, depth, half*sqrt(1+u*u)+T(math.Asinh(float64(u)))/k)
 }
 
 // ParabolaHydraulicRadius returns area over wetted perimeter in length units; depth > 0; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
