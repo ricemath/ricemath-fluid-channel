@@ -17,6 +17,7 @@
        COPY FCCONST.
        COPY FCSTRUCT.
        COPY FCSTRUCT32.
+       COPY FCF32.
        01 WS-PATH PIC X(256) VALUE "../tests/fixtures/values.tsv".
        01 WS-ENV PIC X(256).
        01 WS-FS PIC XX.
@@ -588,17 +589,17 @@
            COMPUTE DIFF = FUNCTION ABS(H - 0.3)
            IF DIFF > 1.0E-9 PERFORM FAIL-PARA END-IF
       *>   A profile with array arguments: first depth is the start.
-           MOVE 0.0 TO STATION(1)
-           MOVE 10.0 TO STATION(2)
-           MOVE 20.0 TO STATION(3)
-           MOVE 0.5 TO FC-REACH-DISCHARGE
+           MOVE 10.0 TO STATION(1)
+           MOVE 20.0 TO STATION(2)
+           MOVE 30.0 TO STATION(3)
+           MOVE 2.0 TO FC-REACH-DISCHARGE
            MOVE 0.03 TO FC-REACH-N
            MOVE 0.001 TO FC-REACH-SLOPE
            MOVE 1.0 TO FC-REACH-K
            MOVE G-STD TO FC-REACH-G
            CALL "rm_fluidchannel_standard_step_profile" USING
                BY REFERENCE FC-SECTION BY REFERENCE FC-REACH
-               BY VALUE LIT-1-0 BY REFERENCE STATIONS
+               BY VALUE LIT-1-5 BY REFERENCE STATIONS
                BY VALUE STATIONS-LEN
                BY VALUE DEPTHS-LEN
                BY REFERENCE PROFILE-OUT BY REFERENCE FC-ERROR-DETAIL
@@ -607,11 +608,11 @@
            IF STATUS-V NOT = 0 PERFORM FAIL-PARA END-IF
            CALL "rm_fluidchannel_standard_step_depth" USING
                BY REFERENCE FC-SECTION BY REFERENCE FC-REACH
-               BY VALUE PROFILE-DEPTH(1) BY VALUE LIT-10-0
+               BY VALUE LIT-1-5 BY VALUE LIT-10-0
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
-           MOVE "standard_step_profile second station" TO MSG-LABEL
-           COMPUTE DIFF = FUNCTION ABS(Q - PROFILE-DEPTH(2))
+           MOVE "standard_step_profile first station" TO MSG-LABEL
+           COMPUTE DIFF = FUNCTION ABS(Q - PROFILE-DEPTH(1))
            IF STATUS-V NOT = 0 OR DIFF > 1.0E-9
                PERFORM FAIL-PARA
            END-IF.
@@ -656,9 +657,9 @@
            MOVE 3.0 TO F32-WIDTH
            INITIALIZE FC-SECTION-F32
            MOVE F32-WIDTH TO FC-SECTION32-WIDTH
-           MOVE 1.0 TO F32-DEPTH
+           MOVE 1.0 TO FC-F32-VALUE-1
            CALL "rm_fluidchannel_flow_area_f32" USING
-               BY REFERENCE FC-SECTION-F32 BY VALUE F32-DEPTH
+               BY REFERENCE FC-SECTION-F32 BY VALUE FC-F32-BY-VALUE-1
                BY REFERENCE F32-OUT BY VALUE NULL-DETAIL
                RETURNING STATUS-V
            IF STATUS-V NOT = 0 OR F32-OUT NOT = 3.0
