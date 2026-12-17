@@ -33,4 +33,20 @@ typedef int (WINAPI *Excel12v)(int, int, XLOPER12 **, XLOPER12 *);
 #define TYPE_SECTION "QQB$"
 #define TYPE_LOSS "QQBBB$"
 #define TYPE_HEAD "QQBBBBB$"
+/* Argument lists and Excel type texts of the expansion UDFs (all scalar doubles). */
+#define ARGS_E2 double a, double b
+#define PASS_E2 a, b
+#define TYPE_E2 "QBB$"
+#define ARGS_E5 double a, double b, double c, double d, double e
+#define PASS_E5 a, b, c, d, e
+#define TYPE_E5 "QBBBBB$"
+#define ARGS_E6 double a, double b, double c, double d, double e, double f
+#define PASS_E6 a, b, c, d, e, f
+#define TYPE_E6 "QBBBBBB$"
+#define ARGS_E7 double a, double b, double c, double d, double e, double f, double g
+#define PASS_E7 a, b, c, d, e, f, g
+#define TYPE_E7 "QBBBBBBB$"
+#define ARGS_E9 double a, double b, double c, double d, double e, double f, double g, double h, double i
+#define PASS_E9 a, b, c, d, e, f, g, h, i
+#define TYPE_E9 "QBBBBBBBBB$"
 #endif

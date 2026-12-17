@@ -1,5 +1,5 @@
 #include "xll_abi.h"
-#include "ricemath_fluidchannel.h"
+#include "ricemath_fluidchannel_expansion.h"
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -118,6 +118,12 @@ static XLOPER12 *direct_result(DirectFn call, ARGS_DIRECT) {
     XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return HELPER_##shape(rm_fluidchannel_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#define XUDF(fn, id, count, help) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_E##count); \
+    XLOPER12 *WINAPI xll_##fn(ARGS_E##count) { double value = 0; \
+        int32_t code = rm_fluidchannel_##fn(PASS_E##count, &value, NULL); return finish(code, value); }
+#include "expansion_list.h"
+#undef XUDF
 static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     size_t length = strlen(source);
     if (length > 255) { length = 255; }
@@ -146,6 +152,9 @@ int WINAPI xlAutoOpen(void) {
 #define UDF(fn, id, shape, help) ok &= register_udf(&module, "xll_" #fn, TYPE_##shape, "FLUIDCHANNEL." #id, help);
 #include "udf_list.h"
 #undef UDF
+#define XUDF(fn, id, count, help) ok &= register_udf(&module, "xll_" #fn, TYPE_E##count, "FLUIDCHANNEL." #id, help);
+#include "expansion_list.h"
+#undef XUDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);

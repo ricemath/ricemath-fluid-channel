@@ -1,0 +1,16 @@
+/* Copyright (c) 2026 Kevin J. Rice */
+/* Parabola, compound-section and sediment UDFs; the number is the count of scalar arguments. */
+XUDF(parabola_area, PARABOLA_AREA, 2, "Parabola x = c sqrt(y) area; c (length^(1/2)),depth.")
+XUDF(parabola_wetted_perimeter, PARABOLA_WETTED_PERIMETER, 2, "Parabola wetted perimeter; c (length^(1/2)),depth.")
+XUDF(parabola_top_width, PARABOLA_TOP_WIDTH, 2, "Parabola top width; c (length^(1/2)),depth.")
+XUDF(parabola_hydraulic_radius, PARABOLA_HYDRAULIC_RADIUS, 2, "Parabola hydraulic radius; c (length^(1/2)),depth.")
+XUDF(compound_flow_area, COMPOUND_FLOW_AREA, 6, "Compound area; bottom_width,side_slope,bank_height,left_width,right_width,depth.")
+XUDF(compound_wetted_perimeter, COMPOUND_WETTED_PERIMETER, 6, "Compound wetted perimeter; bottom_width,side_slope,bank_height,left_width,right_width,depth.")
+XUDF(compound_top_width, COMPOUND_TOP_WIDTH, 6, "Compound top width; bottom_width,side_slope,bank_height,left_width,right_width,depth.")
+XUDF(compound_hydraulic_radius, COMPOUND_HYDRAULIC_RADIUS, 6, "Compound hydraulic radius; bottom_width,side_slope,bank_height,left_width,right_width,depth.")
+XUDF(compound_conveyance_dcm, COMPOUND_CONVEYANCE_DCM, 9, "Divided-channel conveyance; bottom_width,side_slope,bank_height,left_width,right_width,depth,n_main,n_plain,k.")
+XUDF(compound_conveyance_scm, COMPOUND_CONVEYANCE_SCM, 9, "Single-channel conveyance; bottom_width,side_slope,bank_height,left_width,right_width,depth,n_main,n_plain,k.")
+XUDF(shields_parameter, SHIELDS_PARAMETER, 5, "Shields parameter; shear_stress,sediment_density,water_density,grain_diameter,g (SI).")
+XUDF(critical_shear_stress, CRITICAL_SHEAR_STRESS, 5, "Shear stress at incipient motion; critical_shields,sediment_density,water_density,grain_diameter,g (SI).")
+XUDF(bedload_mpm, BEDLOAD_MPM, 6, "Bed load (MPM); shear_stress,critical_shields,sediment_density,water_density,grain_diameter,g (SI).")
+XUDF(bedload_eb, BEDLOAD_EB, 7, "Bed load (Einstein-Brown); shear_stress,critical_shields,sediment_density,water_density,grain_diameter,g,viscosity (SI).")
