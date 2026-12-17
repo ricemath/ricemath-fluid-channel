@@ -5,7 +5,7 @@ use ricemath_fluid_channel::sediment::{
 };
 use ricemath_fluid_channel::{Error, Float};
 
-/// Call `name` with the columns of the table: tau, theta_c, rho_s, rho, d, g, nu.
+/// Call `name` with the columns of the table: `tau`, `theta_c`, `rho_s`, `rho`, `d`, `g`, `nu`.
 fn call<T: Float>(name: &str, a: [f64; 7]) -> Result<T, Error> {
     let [tau, tc, rs, r, d, g, nu] = a.map(T::from_f64);
     match name {
