@@ -177,10 +177,8 @@ MEAN = {
 }
 
 
-def table(name):
-    f = funcs[name]
-    ent = parse_inputs(f["inputs"])
-    _gen, p, _ret = sigs[name]
+def param_types(p: str) -> dict[str, str]:
+    """Map each parameter name to its Rust type."""
     types = {}
     for x in split_params(p):
         if ":" in x:
@@ -188,6 +186,43 @@ def table(name):
             types[a.strip()] = b.strip()
         else:
             types[x.strip()] = "Self"
+    return types
+
+
+def unit_of(nm: str, name: str) -> str:
+    """Return the unit text of an input."""
+    unit = UNIT.get(nm, "—")
+    if name == "from_f64":
+        unit = "as given"
+    if name == "to_f64":
+        unit = "same as the value"
+    if nm == "depths" and name == "standard_step_profile":
+        unit = "length (m), output"
+    if nm == "depths" and name == "direct_step_length":
+        unit = "length (m)"
+    return unit
+
+
+def meaning_limits(nm: str, name: str, txt: str) -> tuple[str, str]:
+    """Return the meaning and the limits of an input."""
+    if nm in MEAN and nm != "depths":
+        return MEAN[nm], txt
+    if nm == "depths" and name == "direct_step_length":
+        return "The start depth and the end depth.", txt
+    if nm == "depths" and name == "standard_step_profile":
+        return "The output list of depths.", txt
+    parts = re.split(r"[;,] ", txt, maxsplit=1)
+    return (
+        parts[0][0].upper() + parts[0][1:] + ".",
+        (parts[1] if len(parts) > 1 else "—"),
+    )
+
+
+def table(name: str) -> str:
+    """Return the input table of a function."""
+    ent = parse_inputs(funcs[name]["inputs"])
+    _gen, p, _ret = sigs[name]
+    types = param_types(p)
     rows = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
     fa = dict(parse_inputs(funcs["flow_area"]["inputs"]))
     for nm, raw in ent:
@@ -195,32 +230,13 @@ def table(name):
         ty = types.get(nm) or types.get("&" + nm) or "?"
         if nm == "section" and txt.startswith("as for"):
             txt = fa["section"]
-        unit = UNIT.get(nm, "—")
-        if name == "from_f64":
-            unit = "as given"
-        if name == "to_f64":
-            unit = "same as the value"
-        if nm == "depths" and name == "standard_step_profile":
-            unit = "length (m), output"
-        if nm == "depths" and name == "direct_step_length":
-            unit = "length (m)"
-        if nm in MEAN and nm != "depths":
-            meaning, limits = MEAN[nm], txt
-        else:
-            parts = re.split(r"[;,] ", txt, maxsplit=1)
-            meaning, limits = (
-                parts[0][0].upper() + parts[0][1:] + ".",
-                (parts[1] if len(parts) > 1 else "—"),
-            )
-            if nm == "depths" and name == "direct_step_length":
-                meaning, limits = "The start depth and the end depth.", txt
-            if nm == "depths" and name == "standard_step_profile":
-                meaning, limits = "The output list of depths.", txt
+        meaning, limits = meaning_limits(nm, name, txt)
         ty = ty.replace("|", "\\|")
-        rows.append(f"| `{nm}` | `{ty}` | {unit} | {meaning} | {limits.replace('|', '/')} |")
+        rows.append(
+            f"| `{nm}` | `{ty}` | {unit_of(nm, name)} | {meaning} | {limits.replace('|', '/')} |"
+        )
     if len(ent) == 0:
         rows.append("| — | — | — | — | — |")
-    # self for Float methods
     return "\n".join(rows)
 
 
@@ -848,7 +864,8 @@ positive discharge.
 - GVF bed slopes and culvert bed slopes can be negative.
 - Direct steps need at least one step.
 
-The [specs]({HOME}spec/) and the rustdoc of each function give the argument order and the full domains.
+The [specs]({HOME}spec/) and the rustdoc of each function give the argument order and \
+the full domains.
 
 The `Error` type is non-exhaustive. It implements `Display` and `core::error::Error`. It has \
 these variants:
@@ -1008,19 +1025,22 @@ mod readme_programs {
 ]
 for i, p in enumerate(PROGS):
     ind = "".join(
-        ("    " + l if l else l) + "\n"
-        for l in p.replace("fn main()", "pub(crate) fn main()").rstrip("\n").split("\n")
+        ("    " + ln if ln else ln) + "\n"
+        for ln in p.replace("fn main()", "pub(crate) fn main()").rstrip("\n").split("\n")
     )
     gen.append(
         f"    pub(crate) mod p{i} {{\n"
-        + "".join(("    " + l if l else l) + "\n" for l in ind.rstrip("\n").split("\n"))
+        + "".join(("    " + ln if ln else ln) + "\n" for ln in ind.rstrip("\n").split("\n"))
         + "    }\n"
     )
 gen.append("}\n")
-for i, p in enumerate(PROGS):
+for i in range(len(PROGS)):
     dump = ""
     if STAGE == "pass1":
-        dump = f'    let tmp = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));\n    std::fs::write(tmp.join("readme_out_{i}.txt"), &printed).expect("write");\n'
+        dump = (
+            '    let tmp = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));\n'
+            f'    std::fs::write(tmp.join("readme_out_{i}.txt"), &printed).expect("write");\n'
+        )
     gen.append(f"""#[test]
 fn readme_example_{i}_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {{
     // Given README example {i}, when it runs, then it prints the block that follows it.
