@@ -15,15 +15,20 @@ my @functions = (
     [qw(parabola_top_width c depth)],
     [qw(parabola_hydraulic_radius c depth)],
     [qw(compound_flow_area bottom_width side_slope bank_height left_width right_width depth)],
-    [qw(compound_wetted_perimeter bottom_width side_slope bank_height left_width right_width depth)],
+    [   qw(compound_wetted_perimeter bottom_width side_slope bank_height left_width right_width depth)
+    ],
     [qw(compound_top_width bottom_width side_slope bank_height left_width right_width depth)],
-    [qw(compound_hydraulic_radius bottom_width side_slope bank_height left_width right_width depth)],
-    [qw(compound_conveyance_dcm bottom_width side_slope bank_height left_width right_width depth n_main n_plain k)],
-    [qw(compound_conveyance_scm bottom_width side_slope bank_height left_width right_width depth n_main n_plain k)],
+    [   qw(compound_hydraulic_radius bottom_width side_slope bank_height left_width right_width depth)
+    ],
+    [   qw(compound_conveyance_dcm bottom_width side_slope bank_height left_width right_width depth n_main n_plain k)
+    ],
+    [   qw(compound_conveyance_scm bottom_width side_slope bank_height left_width right_width depth n_main n_plain k)
+    ],
     [qw(shields_parameter shear_stress sediment_density water_density grain_diameter g)],
     [qw(critical_shear_stress critical_shields sediment_density water_density grain_diameter g)],
     [qw(bedload_mpm shear_stress critical_shields sediment_density water_density grain_diameter g)],
-    [qw(bedload_eb shear_stress critical_shields sediment_density water_density grain_diameter g viscosity)],
+    [   qw(bedload_eb shear_stress critical_shields sediment_density water_density grain_diameter g viscosity)
+    ],
 );
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.

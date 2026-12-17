@@ -11,7 +11,9 @@ require Test2::V0;
 Test2::V0->import;
 
 # The tables of tests/shapes.rs and tests/sediment.rs exist only in a checkout.
-if ( !-f "$Bin/../../tests/data/shapes.tsv" ) { plan( skip_all => 'repository checkout required' ); }
+if ( !-f "$Bin/../../tests/data/shapes.tsv" ) {
+    plan( skip_all => 'repository checkout required' );
+}
 
 # The columns of the sediment table that each function takes.
 my %columns = (
@@ -39,10 +41,13 @@ for my $precision ( [ q{}, 1e-13 ], [ '_f32', 2e-5 ] ) {
     for my $row ( rows('shapes'), rows('sediment') ) {
         my ( $name, @values ) = @{$row};
         my $want = pop @values;
+
+        # The shapes table pads each row; take the inputs that the function has.
         my @args
-            = $columns{$name}
-            ? @values[ @{ $columns{$name} } ]
-            : grep { $_ ne q{-} } @values;
+            = $columns{$name}          ? @values[ @{ $columns{$name} } ]
+            : $name =~ /\Aparabola/xms ? @values[ 0, 1 ]
+            : $name =~ /conveyance/xms ? @values[ 0 .. 8 ]
+            :                            @values[ 0 .. 5 ];
         my $code = Math::RiceMath::FluidChannel::Expansion->can("$name$suffix");
         my $got  = $code->(@args);
         ok( abs( $got - $want ) <= $bound * abs $want, "$name$suffix @args" );
