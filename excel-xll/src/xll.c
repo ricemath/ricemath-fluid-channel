@@ -1,5 +1,6 @@
 #include "xll_abi.h"
-#include "ricemath_fluidchannel_expansion.h"
+#include "ricemath_fluidchannel.h"
+#include "ricemath_fluidchannel_expansion.h" // IWYU pragma: keep
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>

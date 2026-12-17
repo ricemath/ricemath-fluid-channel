@@ -2,7 +2,8 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include "xll_abi.h"
-#include "ricemath_fluidchannel_expansion.h"
+#include "ricemath_fluidchannel.h"
+#include "ricemath_fluidchannel_expansion.h" // IWYU pragma: keep
 #include <stdio.h>
 #include <string.h>
 #include <minwindef.h>
