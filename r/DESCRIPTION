@@ -2,7 +2,7 @@ Package: ricemathfluidchannel
 Type: Package
 Title: Open-Channel Water Depth and Flow
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cph"))
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "info@ricemath.com")
 Description: Finds water depth, flow and the shape of the water surface in open channels
     and culverts. It calls the ricemath fluid channel C library.
 License: MIT + file LICENSE | Apache License 2.0
