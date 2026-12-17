@@ -68,3 +68,30 @@ for `pub mod routing`. Planned names, one per published method, with the abbrevi
 `route_kinematic_wave_kw` and `route_muskingum_cunge_mc`. The two differ significantly (KW has no
 attenuation of the peak by diffusion; MC does), so both are to be provided. Signatures are not fixed
 until a source is read.
+
+## Sediment transport (search of `src/` by name, 2026-12-17)
+
+Search terms: shields, sediment, bed load, bedload, incipient, meyer, einstein. No hit in `src/`:
+no sediment function was present. `mean_boundary_shear_stress` (`src/uniform.rs`) is already
+present and can give a bed shear stress (a cross-section mean). `PLAN.md` lists sediment transport
+as not in release 0.1, and `docs/sverif/expansion.md` (row A3) proposed a separate catalog crate;
+the owner request of 2026-12-15 asks for it here, and neither record is a licence or a ban.
+
+The new module is `src/sediment.rs` (Rust crate only). Arguments: shear stress in Pa, densities in
+kg/m^3, grain diameter in m, `g` in m/s^2, kinematic viscosity in m^2/s; rates in m^2/s (volume of
+solids per unit width). All return `Result<T, Error>`; a bad input (for example a grain diameter
+of 0 or less) is `Error::InvalidInput`; at or below `critical_shields` the bed load is 0.
+
+Sources: no text was read; every citation is `read: none`, locator missing. The tests use mpmath
+at 100 digits (`tools/oracle/gen_sediment.py` writes `tests/data/sediment.tsv`). No data table and
+no code of another library was used.
+
+| Function | Status | Signature |
+|---|---|---|
+| Shields parameter | built | `shields_parameter<T: Float>(shear_stress: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| shear stress at incipient motion | built | `critical_shear_stress<T: Float>(critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| bed load, Meyer-Peter Mueller (MPM) | built | `bedload_mpm<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| bed load, Einstein-Brown (EB) | built | `bedload_eb<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T, viscosity: T)` |
+| critical Shields parameter from grain size (a Shields curve) | left out | an empirical fit with no source read; `critical_shields` is a caller input (owner decision D13) |
+| weak-transport curve of Einstein | left out | no source read; `bedload_eb` is the cubic relation of Brown only |
+| suspended load, total load | left out | not asked for (the task names incipient motion and bed load) |
