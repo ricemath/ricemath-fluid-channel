@@ -5,7 +5,7 @@ mod tests {
     use super::*;
     #[test]
     fn bad_calls_clear_results() {
-        for function in [0, 50, u32::MAX] {
+        for function in [0, 40, u32::MAX] {
             let mut out = vec![9.0];
             assert!(matches!(call::<f64>(function, &[], &mut out), Err(Fault::BadCall(_))));
             assert_eq!(out.len(), 0);
@@ -55,7 +55,7 @@ mod tests {
         if let Some(first) = bad.first_mut() { *first = 0.0; }
         STATE.with(|s| s.borrow_mut().args = bad);
         assert_eq!(run::<T>(i), 257);
-        let field = match i { 9 | 10 | 27 | 28 => "diameter", 24 | 39 => "angle", 40..=43 => "c", 44..=49 => "bottom_width", _ => "width" };
+        let field = match i { 9 | 10 | 27 | 28 => "diameter", 24 | 39 => "angle", _ => "width" };
         STATE.with(|s| {
             let d = s.borrow().detail.unwrap_or(EMPTY);
             let text: Vec<_> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
@@ -169,15 +169,13 @@ fn series<T: Float>(
 macro_rules! invoke {
     (scalar, $m:ident::$f:ident, $($a:ident),*) => { ricemath_fluid_channel::$m::$f($($a),*).map(|v| vec![v.to_f64()]) };
     (profile, $m:ident::$f:ident, $($a:ident),*) => { ricemath_fluid_channel::$m::$f($($a),*).map(|v| vec![profile_number(v)]) };
-    (compound, $m:ident::$f:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $d:ident) => { ricemath_fluid_channel::$m::$f(&ricemath_fluid_channel::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $d).map(|v| vec![v.to_f64()]) };
-    (conveyance, $m:ident::$f:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $d:ident, $nm:ident, $np:ident, $k:ident) => { ricemath_fluid_channel::$m::$f(&ricemath_fluid_channel::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $d, $nm, $np, $k).map(|v| vec![v.to_f64()]) };
     (series, $m:ident::$f:ident, $s:ident, $r:ident, $d:ident, $stations:ident, $depths:ident) => { series($s, $r, $d, &$stations, $depths) };
 }
 macro_rules! calls {
     ($t:ident; $($i:literal, $name:literal, $m:ident::$f:ident, $out:ident, [$($p:literal),*], $($a:ident:$kind:ident),* => $args:expr, $expected:expr;)*) => {
         native_tests! { $t; $($i, $args, $expected;)* }
         /// Names indexed by function number; the first 27 preserve C export order.
-        pub const FUNCTION_NAMES: [&CStr; 50] = [$($name),*];
+        pub const FUNCTION_NAMES: [&CStr; 40] = [$($name),*];
         /// Call the core, rounding float inputs to `T`; clear results on every error.
         /// # Errors
         /// Returns `BadCall` for malformed lists, otherwise the C fault of the core error.
@@ -238,16 +236,6 @@ calls! { T;
     37, c"trapezoidal_weir_discharge", weir::trapezoidal_weir_discharge, scalar, ["width", "side_slope", "head", "cd", "g"], width:float, side_slope:float, head:float, cd:float, g:float => [3.0, 1.5, 0.3, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_discharge(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(0.3), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
     38, c"trapezoidal_weir_head", weir::trapezoidal_weir_head, scalar, ["width", "side_slope", "discharge", "cd", "g"], width:float, side_slope:float, discharge:float, cd:float, g:float => [3.0, 1.5, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::trapezoidal_weir_head(T::from_f64(3.0), T::from_f64(1.5), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
     39, c"v_notch_weir_head", weir::v_notch_weir_head, scalar, ["angle", "discharge", "cd", "g"], angle:float, discharge:float, cd:float, g:float => [1.0, 1.0, 0.6, 9.81], vec![ok(ricemath_fluid_channel::weir::v_notch_weir_head(T::from_f64(1.0), T::from_f64(1.0), T::from_f64(0.6), T::from_f64(9.81))).to_f64()];
-    40, c"parabola_area", shapes::parabola_area, scalar, ["c", "depth"], c:float, depth:float => [1.5, 4.0], vec![ok(ricemath_fluid_channel::shapes::parabola_area(T::from_f64(1.5), T::from_f64(4.0))).to_f64()];
-    41, c"parabola_wetted_perimeter", shapes::parabola_wetted_perimeter, scalar, ["c", "depth"], c:float, depth:float => [1.5, 4.0], vec![ok(ricemath_fluid_channel::shapes::parabola_wetted_perimeter(T::from_f64(1.5), T::from_f64(4.0))).to_f64()];
-    42, c"parabola_top_width", shapes::parabola_top_width, scalar, ["c", "depth"], c:float, depth:float => [1.5, 4.0], vec![ok(ricemath_fluid_channel::shapes::parabola_top_width(T::from_f64(1.5), T::from_f64(4.0))).to_f64()];
-    43, c"parabola_hydraulic_radius", shapes::parabola_hydraulic_radius, scalar, ["c", "depth"], c:float, depth:float => [1.5, 4.0], vec![ok(ricemath_fluid_channel::shapes::parabola_hydraulic_radius(T::from_f64(1.5), T::from_f64(4.0))).to_f64()];
-    44, c"compound_flow_area", shapes::compound_flow_area, compound, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5], vec![ok(ricemath_fluid_channel::shapes::compound_flow_area(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5))).to_f64()];
-    45, c"compound_wetted_perimeter", shapes::compound_wetted_perimeter, compound, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5], vec![ok(ricemath_fluid_channel::shapes::compound_wetted_perimeter(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5))).to_f64()];
-    46, c"compound_top_width", shapes::compound_top_width, compound, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5], vec![ok(ricemath_fluid_channel::shapes::compound_top_width(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5))).to_f64()];
-    47, c"compound_hydraulic_radius", shapes::compound_hydraulic_radius, compound, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5], vec![ok(ricemath_fluid_channel::shapes::compound_hydraulic_radius(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5))).to_f64()];
-    48, c"compound_conveyance_dcm", shapes::compound_conveyance_dcm, conveyance, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float, n_main:float, n_plain:float, k:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5, 0.03, 0.06, 1.0], vec![ok(ricemath_fluid_channel::shapes::compound_conveyance_dcm(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5), T::from_f64(0.03), T::from_f64(0.06), T::from_f64(1.0))).to_f64()];
-    49, c"compound_conveyance_scm", shapes::compound_conveyance_scm, conveyance, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"], bottom_width:float, side_slope:float, bank_height:float, left_width:float, right_width:float, depth:float, n_main:float, n_plain:float, k:float => [4.0, 1.0, 1.5, 10.0, 8.0, 2.5, 0.03, 0.06, 1.0], vec![ok(ricemath_fluid_channel::shapes::compound_conveyance_scm(&ricemath_fluid_channel::shapes::Compound { bottom_width: T::from_f64(4.0), side_slope: T::from_f64(1.0), bank_height: T::from_f64(1.5), left_width: T::from_f64(10.0), right_width: T::from_f64(8.0) }, T::from_f64(2.5), T::from_f64(0.03), T::from_f64(0.06), T::from_f64(1.0))).to_f64()];
 }
 #[derive(Default)]
 struct State {
@@ -315,7 +303,7 @@ export! { rm_fluidchannel_wasm_call_f32(function:u32) -> i32 { run::<f32>(functi
 export! { rm_fluidchannel_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) } }
 export! { rm_fluidchannel_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) } }
 export! { rm_fluidchannel_wasm_error_ptr() -> u32 { STATE.with(|s| { let mut s = s.borrow_mut(); address(core::ptr::from_ref(s.detail.get_or_insert(EMPTY))) }) } }
-export! { rm_fluidchannel_wasm_function_count() -> u32 { 50 } }
+export! { rm_fluidchannel_wasm_function_count() -> u32 { 40 } }
 export! { rm_fluidchannel_wasm_function_name(function:u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())) } }
 export! { rm_fluidchannel_wasm_status_name(status:i32) -> u32 { if status == RM_FLUIDCHANNEL_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_fluidchannel_error_kind_name(status)) } } }
 export! { rm_fluidchannel_wasm_version() -> u32 { address(capi::rm_fluidchannel_version()) } }

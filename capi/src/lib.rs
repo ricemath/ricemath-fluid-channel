@@ -3,7 +3,7 @@
 use core::ffi::c_char;
 use ricemath_fluid_channel::{
     Barrel, Culvert, Error, Float, Section, critical, culvert, energy, gvf, jump, normal, section,
-    shapes, step, uniform, weir,
+    step, uniform, weir,
 };
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -142,19 +142,6 @@ pub fn section_of<T: Float>(s: &RmFluidchannelSection<T>) -> Result<Section<T>, 
             reason: "must be 0 to 3 (an RM_FLUIDCHANNEL_SECTION_* code)",
         }),
     }
-}
-/// Calls the core with the compound fields given as separate scalars (no new C struct).
-pub mod flat {
-    macro_rules! core_call {
-        (flat::$core:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $depth:ident, $nm:ident, $np:ident, $k:ident) => {
-            $crate::shapes::$core(&$crate::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $depth, $nm, $np, $k)
-        };
-        (flat::$core:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $depth:ident) => {
-            $crate::shapes::$core(&$crate::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $depth)
-        };
-        ($module:ident::$core:ident, $($arg:ident),+) => { $module::$core($($arg),+) };
-    }
-    pub(crate) use core_call;
 }
 fn fields(parameter: &str) -> &'static [&'static str] {
     match parameter {
@@ -474,7 +461,7 @@ macro_rules! numbers {
         pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $t, detail: *mut RmFluidchannelErrorDetail) -> i32 {
             finish(run(&[$(stringify!($arg),)+ "out"], || {
                 not_null("out", out)?;
-                let value = flat::core_call!($module::$core, $($arg),+)?;
+                let value = $module::$core($($arg),+)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked first.
                 unsafe { out.write(value) };
                 Ok(())
@@ -658,16 +645,6 @@ section! { "Mean boundary shear stress.", rm_fluidchannel_mean_boundary_shear_st
 numbers! { "Trapezoidal weir discharge.", rm_fluidchannel_trapezoidal_weir_discharge, rm_fluidchannel_trapezoidal_weir_discharge_f32, weir::trapezoidal_weir_discharge, width, side_slope, head, cd, g }
 numbers! { "Trapezoidal weir head.", rm_fluidchannel_trapezoidal_weir_head, rm_fluidchannel_trapezoidal_weir_head_f32, weir::trapezoidal_weir_head, width, side_slope, discharge, cd, g }
 numbers! { "V-notch weir head.", rm_fluidchannel_v_notch_weir_head, rm_fluidchannel_v_notch_weir_head_f32, weir::v_notch_weir_head, angle, discharge, cd, g }
-numbers! { "Parabola flow area.", rm_fluidchannel_parabola_area, rm_fluidchannel_parabola_area_f32, shapes::parabola_area, c, depth }
-numbers! { "Parabola wetted perimeter.", rm_fluidchannel_parabola_wetted_perimeter, rm_fluidchannel_parabola_wetted_perimeter_f32, shapes::parabola_wetted_perimeter, c, depth }
-numbers! { "Parabola top width.", rm_fluidchannel_parabola_top_width, rm_fluidchannel_parabola_top_width_f32, shapes::parabola_top_width, c, depth }
-numbers! { "Parabola hydraulic radius.", rm_fluidchannel_parabola_hydraulic_radius, rm_fluidchannel_parabola_hydraulic_radius_f32, shapes::parabola_hydraulic_radius, c, depth }
-numbers! { "Compound flow area.", rm_fluidchannel_compound_flow_area, rm_fluidchannel_compound_flow_area_f32, flat::compound_flow_area, bottom_width, side_slope, bank_height, left_width, right_width, depth }
-numbers! { "Compound wetted perimeter.", rm_fluidchannel_compound_wetted_perimeter, rm_fluidchannel_compound_wetted_perimeter_f32, flat::compound_wetted_perimeter, bottom_width, side_slope, bank_height, left_width, right_width, depth }
-numbers! { "Compound top width.", rm_fluidchannel_compound_top_width, rm_fluidchannel_compound_top_width_f32, flat::compound_top_width, bottom_width, side_slope, bank_height, left_width, right_width, depth }
-numbers! { "Compound hydraulic radius.", rm_fluidchannel_compound_hydraulic_radius, rm_fluidchannel_compound_hydraulic_radius_f32, flat::compound_hydraulic_radius, bottom_width, side_slope, bank_height, left_width, right_width, depth }
-numbers! { "Compound conveyance by the divided-channel method.", rm_fluidchannel_compound_conveyance_dcm, rm_fluidchannel_compound_conveyance_dcm_f32, flat::compound_conveyance_dcm, bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k }
-numbers! { "Compound conveyance by the single-channel method.", rm_fluidchannel_compound_conveyance_scm, rm_fluidchannel_compound_conveyance_scm_f32, flat::compound_conveyance_scm, bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k }
 /// Return the low-byte error kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]
