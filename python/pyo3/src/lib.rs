@@ -9,6 +9,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyTuple, PyType};
 use ricemath_fluid_channel::Error;
 
+mod expansion;
 mod functions;
 
 /// Name of the module that holds the classes.
@@ -187,5 +188,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("ERRORS", errors)?;
     module.add_function(wrap_pyfunction!(raise_sample, module)?)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    expansion::register(module)?;
     functions::register(module)
 }
