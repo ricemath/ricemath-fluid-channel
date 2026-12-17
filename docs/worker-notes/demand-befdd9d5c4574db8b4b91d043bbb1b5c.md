@@ -1,0 +1,1 @@
+- FURB115 fixed; removed unused pr, inlined param_types and rustfmt so gen.py has 12 functions; ruff and check_lints pass.
