@@ -54,6 +54,20 @@
        01 EXP-KIND PIC X(20).
        01 EXP-FIELD PIC X(40).
        01 GOT-FIELD PIC X(40).
+       01 LIT-0-001 COMP-2 VALUE 0.001.
+       01 LIT-0-03 COMP-2 VALUE 0.03.
+       01 LIT-0-3 COMP-2 VALUE 0.3.
+       01 LIT-0-5 COMP-2 VALUE 0.5.
+       01 LIT-0-58 COMP-2 VALUE 0.58.
+       01 LIT-0-62 COMP-2 VALUE 0.62.
+       01 LIT-1-0 COMP-2 VALUE 1.0.
+       01 LIT-1-2 COMP-2 VALUE 1.2.
+       01 LIT-1-5 COMP-2 VALUE 1.5.
+       01 LIT-10-0 COMP-2 VALUE 10.0.
+       01 LIT-1000-0 COMP-2 VALUE 1000.0.
+       01 LIT-4-0 COMP-2 VALUE 4.0.
+       01 LIT-40-0 COMP-2 VALUE 40.0.
+       01 LIT-5-0 COMP-2 VALUE 5.0.
        01 NULL-DETAIL BINARY-DOUBLE VALUE 0.
        01 Q COMP-2.
        01 H COMP-2.
@@ -459,15 +473,15 @@
            MOVE RM-FC-SECTION-RECTANGULAR TO FC-SECTION-KIND
       *>   Manning roughness inverts Manning discharge.
            CALL "rm_fluidchannel_manning_discharge" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0 BY VALUE 0.03
-               BY VALUE 0.001 BY VALUE 1.0
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0 BY VALUE LIT-0-03
+               BY VALUE LIT-0-001 BY VALUE LIT-1-0
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "manning_discharge" TO MSG-LABEL
            IF STATUS-V NOT = 0 PERFORM FAIL-PARA END-IF
            CALL "rm_fluidchannel_manning_roughness" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0 BY VALUE Q
-               BY VALUE 0.001 BY VALUE 1.0
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0 BY VALUE Q
+               BY VALUE LIT-0-001 BY VALUE LIT-1-0
                BY REFERENCE R BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "manning_roughness" TO MSG-LABEL
@@ -476,13 +490,13 @@
            IF DIFF > 1.0E-9 PERFORM FAIL-PARA END-IF
       *>   Chezy coefficient inverts Chezy discharge.
            CALL "rm_fluidchannel_chezy_discharge" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0 BY VALUE 40.0
-               BY VALUE 0.001
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0 BY VALUE LIT-40-0
+               BY VALUE LIT-0-001
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_chezy_coefficient" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0 BY VALUE Q
-               BY VALUE 0.001
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0 BY VALUE Q
+               BY VALUE LIT-0-001
                BY REFERENCE R BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "chezy_coefficient" TO MSG-LABEL
@@ -491,16 +505,16 @@
            IF DIFF > 1.0E-7 PERFORM FAIL-PARA END-IF
       *>   Minimum specific energy is the energy at critical depth.
            CALL "rm_fluidchannel_critical_depth" USING
-               BY REFERENCE FC-SECTION BY VALUE 4.0 BY VALUE G-STD
+               BY REFERENCE FC-SECTION BY VALUE LIT-4-0 BY VALUE G-STD
                BY REFERENCE YC BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_specific_energy" USING
-               BY REFERENCE FC-SECTION BY VALUE YC BY VALUE 4.0
+               BY REFERENCE FC-SECTION BY VALUE YC BY VALUE LIT-4-0
                BY VALUE G-STD
                BY REFERENCE E BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_minimum_specific_energy" USING
-               BY REFERENCE FC-SECTION BY VALUE 4.0 BY VALUE G-STD
+               BY REFERENCE FC-SECTION BY VALUE LIT-4-0 BY VALUE G-STD
                BY REFERENCE H BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "minimum_specific_energy" TO MSG-LABEL
@@ -509,12 +523,12 @@
            IF DIFF > 1.0E-7 PERFORM FAIL-PARA END-IF
       *>   Discharge at a depth and its energy returns the discharge.
            CALL "rm_fluidchannel_specific_energy" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.2 BY VALUE 5.0
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-2 BY VALUE LIT-5-0
                BY VALUE G-STD
                BY REFERENCE E BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_energy_discharge" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.2 BY VALUE E
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-2 BY VALUE E
                BY VALUE G-STD
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
@@ -531,12 +545,12 @@
            IF Q < 4.9999999 PERFORM FAIL-PARA END-IF
       *>   Shear stress is density * g * hydraulic radius * slope.
            CALL "rm_fluidchannel_hydraulic_radius" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0
                BY REFERENCE R BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_mean_boundary_shear_stress" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0 BY VALUE 0.001
-               BY VALUE 1000.0 BY VALUE G-STD
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0 BY VALUE LIT-0-001
+               BY VALUE LIT-1000-0 BY VALUE G-STD
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "mean_boundary_shear_stress" TO MSG-LABEL
@@ -546,14 +560,14 @@
            IF DIFF > 1.0E-8 PERFORM FAIL-PARA END-IF
       *>   Weir head functions invert the discharge functions.
            CALL "rm_fluidchannel_trapezoidal_weir_discharge" USING
-               BY VALUE 1.0 BY VALUE 0.5 BY VALUE 0.3 BY VALUE 0.62
+               BY VALUE LIT-1-0 BY VALUE LIT-0-5 BY VALUE LIT-0-3 BY VALUE LIT-0-62
                BY VALUE G-STD
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "trapezoidal_weir_discharge" TO MSG-LABEL
            IF STATUS-V NOT = 0 PERFORM FAIL-PARA END-IF
            CALL "rm_fluidchannel_trapezoidal_weir_head" USING
-               BY VALUE 1.0 BY VALUE 0.5 BY VALUE Q BY VALUE 0.62
+               BY VALUE LIT-1-0 BY VALUE LIT-0-5 BY VALUE Q BY VALUE LIT-0-62
                BY VALUE G-STD
                BY REFERENCE H BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
@@ -562,11 +576,11 @@
            COMPUTE DIFF = FUNCTION ABS(H - 0.3)
            IF DIFF > 1.0E-9 PERFORM FAIL-PARA END-IF
            CALL "rm_fluidchannel_v_notch_weir_discharge" USING
-               BY VALUE 1.5 BY VALUE 0.3 BY VALUE 0.58 BY VALUE G-STD
+               BY VALUE LIT-1-5 BY VALUE LIT-0-3 BY VALUE LIT-0-58 BY VALUE G-STD
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            CALL "rm_fluidchannel_v_notch_weir_head" USING
-               BY VALUE 1.5 BY VALUE Q BY VALUE 0.58 BY VALUE G-STD
+               BY VALUE LIT-1-5 BY VALUE Q BY VALUE LIT-0-58 BY VALUE G-STD
                BY REFERENCE H BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "v_notch_weir_head" TO MSG-LABEL
@@ -584,7 +598,7 @@
            MOVE G-STD TO FC-REACH-G
            CALL "rm_fluidchannel_standard_step_profile" USING
                BY REFERENCE FC-SECTION BY REFERENCE FC-REACH
-               BY VALUE 1.0 BY REFERENCE STATIONS
+               BY VALUE LIT-1-0 BY REFERENCE STATIONS
                BY VALUE STATIONS-LEN
                BY VALUE DEPTHS-LEN
                BY REFERENCE PROFILE-OUT BY REFERENCE FC-ERROR-DETAIL
@@ -593,7 +607,7 @@
            IF STATUS-V NOT = 0 PERFORM FAIL-PARA END-IF
            CALL "rm_fluidchannel_standard_step_depth" USING
                BY REFERENCE FC-SECTION BY REFERENCE FC-REACH
-               BY VALUE PROFILE-DEPTH(1) BY VALUE 10.0
+               BY VALUE PROFILE-DEPTH(1) BY VALUE LIT-10-0
                BY REFERENCE Q BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "standard_step_profile second station" TO MSG-LABEL
@@ -620,7 +634,7 @@
            END-IF
       *>   A null section pointer gives the status null_pointer.
            CALL "rm_fluidchannel_flow_area" USING
-               BY VALUE NULL-DETAIL BY VALUE 1.0
+               BY VALUE NULL-DETAIL BY VALUE LIT-1-0
                BY REFERENCE Y BY VALUE NULL-DETAIL
                RETURNING STATUS-V
            MOVE "null section gives null_pointer" TO MSG-LABEL
@@ -630,7 +644,7 @@
       *>   An unknown section kind gives a status.
            MOVE 9 TO FC-SECTION-KIND
            CALL "rm_fluidchannel_flow_area" USING
-               BY REFERENCE FC-SECTION BY VALUE 1.0
+               BY REFERENCE FC-SECTION BY VALUE LIT-1-0
                BY REFERENCE Y BY REFERENCE FC-ERROR-DETAIL
                RETURNING STATUS-V
            MOVE "unknown section kind gives a status" TO MSG-LABEL
