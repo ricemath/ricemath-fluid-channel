@@ -162,7 +162,7 @@ pub mod flat {
             /// Core function with the compound fields as separate arguments.
             /// # Errors
             /// The core error.
-            pub fn $f<T: Float>(bottom_width: T, side_slope: T, bank_height: T, left_width: T, right_width: T, depth: T, n_main: T, n_plain: T, k: T) -> Result<T, Error> {
+            pub extern "C" fn $f<T: Float>(bottom_width: T, side_slope: T, bank_height: T, left_width: T, right_width: T, depth: T, n_main: T, n_plain: T, k: T) -> Result<T, Error> {
                 shapes::$f(&shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width }, depth, n_main, n_plain, k)
             }
         )+};
