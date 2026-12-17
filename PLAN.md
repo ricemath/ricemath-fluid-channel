@@ -51,6 +51,9 @@ Adjustments to the plan row (2026-12-01):
    correlation (Rehbock, Kindsvater-Carter and others are later, after a source is read).
 3. The direct step method is the discrete method with a stated number of steps (its fixture is the
    exact value of the discrete sum), not an adaptive integral.
+   Later row FCHAN-X29-COMPOUND-SECTIONS-PARABOLA-H-RS-1 added the parabola and a compound section
+   (`src/shapes.rs`), which brings the count to the 50 functions of the 17 specs; the C library, the
+   bindings and the WebAssembly module still export the first 40. Horseshoe and egg are not built.
 4. Not in 0.1: compound sections, other section shapes (parabola, horseshoe, egg), part-full
    culvert flow and hydraulic tables, unsteady flow,
    sediment transport, design codes (owner decision D13), units, bindings, the Python package.
