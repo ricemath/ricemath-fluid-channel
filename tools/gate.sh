@@ -37,6 +37,8 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+require_tool gfortran
+require_tool fpm
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -633,5 +635,18 @@ if [ -f excel/tools/addin.mjs ]; then
   command -v tsc >/dev/null 2>&1 || fail "tsc is missing"
   node excel/tools/addin.mjs build target/excel/dist
 else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
+step "Fortran: fpm build and test (fortran/)"
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+mkdir -p target/fortran
+export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
+(
+  cd fortran
+  FPM_FC=gfortran fpm test -j 2 --build-dir "$OLDPWD/target/fortran" \
+    --link-flag "-L$OLDPWD/target/release -Wl,-rpath,$OLDPWD/target/release"
+  FPM_FC=gfortran fpm run -j 2 --example example --build-dir "$OLDPWD/target/fortran" \
+    --link-flag "-L$OLDPWD/target/release -Wl,-rpath,$OLDPWD/target/release"
+)
 
 printf '\nGATE GREEN\n'
