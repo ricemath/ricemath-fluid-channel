@@ -143,31 +143,18 @@ pub fn section_of<T: Float>(s: &RmFluidchannelSection<T>) -> Result<Section<T>, 
         }),
     }
 }
-/// Flat-argument forms of the compound functions, so the C boundary needs no new struct.
+/// Calls the core with the compound fields given as separate scalars (no new C struct).
 pub mod flat {
-    use super::{Error, Float, shapes};
-    macro_rules! compound {
-        ($($f:ident),+) => {$(
-            /// Core function with the compound fields as separate arguments.
-            /// # Errors
-            /// The core error.
-            pub fn $f<T: Float>(bottom_width: T, side_slope: T, bank_height: T, left_width: T, right_width: T, depth: T) -> Result<T, Error> {
-                shapes::$f(&shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width }, depth)
-            }
-        )+};
+    macro_rules! core_call {
+        (flat::$core:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $depth:ident, $nm:ident, $np:ident, $k:ident) => {
+            $crate::shapes::$core(&$crate::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $depth, $nm, $np, $k)
+        };
+        (flat::$core:ident, $bw:ident, $ss:ident, $bh:ident, $lw:ident, $rw:ident, $depth:ident) => {
+            $crate::shapes::$core(&$crate::shapes::Compound { bottom_width: $bw, side_slope: $ss, bank_height: $bh, left_width: $lw, right_width: $rw }, $depth)
+        };
+        ($module:ident::$core:ident, $($arg:ident),+) => { $module::$core($($arg),+) };
     }
-    compound! { compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius }
-    macro_rules! conveyance {
-        ($($f:ident),+) => {$(
-            /// Core function with the compound fields as separate arguments.
-            /// # Errors
-            /// The core error.
-            pub extern "C" fn $f<T: Float>(bottom_width: T, side_slope: T, bank_height: T, left_width: T, right_width: T, depth: T, n_main: T, n_plain: T, k: T) -> Result<T, Error> {
-                shapes::$f(&shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width }, depth, n_main, n_plain, k)
-            }
-        )+};
-    }
-    conveyance! { compound_conveyance_dcm, compound_conveyance_scm }
+    pub(crate) use core_call;
 }
 fn fields(parameter: &str) -> &'static [&'static str] {
     match parameter {
@@ -487,7 +474,7 @@ macro_rules! numbers {
         pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $t, detail: *mut RmFluidchannelErrorDetail) -> i32 {
             finish(run(&[$(stringify!($arg),)+ "out"], || {
                 not_null("out", out)?;
-                let value = $module::$core($($arg),+)?;
+                let value = flat::core_call!($module::$core, $($arg),+)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked first.
                 unsafe { out.write(value) };
                 Ok(())

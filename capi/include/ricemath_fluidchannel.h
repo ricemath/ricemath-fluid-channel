@@ -184,6 +184,36 @@ int32_t rm_fluidchannel_trapezoidal_weir_head_f32(float width, float side_slope,
 /* V-notch weir head. */
 int32_t rm_fluidchannel_v_notch_weir_head(double angle, double discharge, double cd, double g, double *out, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_v_notch_weir_head_f32(float angle, float discharge, float cd, float g, float *out, rm_fluidchannel_error_detail *detail);
+/* Parabola flow area. */
+int32_t rm_fluidchannel_parabola_area(double c, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_area_f32(float c, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Parabola wetted perimeter. */
+int32_t rm_fluidchannel_parabola_wetted_perimeter(double c, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_wetted_perimeter_f32(float c, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Parabola top width. */
+int32_t rm_fluidchannel_parabola_top_width(double c, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_top_width_f32(float c, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Parabola hydraulic radius. */
+int32_t rm_fluidchannel_parabola_hydraulic_radius(double c, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_hydraulic_radius_f32(float c, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound flow area. */
+int32_t rm_fluidchannel_compound_flow_area(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_flow_area_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound wetted perimeter. */
+int32_t rm_fluidchannel_compound_wetted_perimeter(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_wetted_perimeter_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound top width. */
+int32_t rm_fluidchannel_compound_top_width(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_top_width_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound hydraulic radius. */
+int32_t rm_fluidchannel_compound_hydraulic_radius(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_hydraulic_radius_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound conveyance by the divided-channel method. */
+int32_t rm_fluidchannel_compound_conveyance_dcm(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double n_main, double n_plain, double k, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_dcm_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float n_main, float n_plain, float k, float *out, rm_fluidchannel_error_detail *detail);
+/* Compound conveyance by the single-channel method. */
+int32_t rm_fluidchannel_compound_conveyance_scm(double bottom_width, double side_slope, double bank_height, double left_width, double right_width, double depth, double n_main, double n_plain, double k, double *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_scm_f32(float bottom_width, float side_slope, float bank_height, float left_width, float right_width, float depth, float n_main, float n_plain, float k, float *out, rm_fluidchannel_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
