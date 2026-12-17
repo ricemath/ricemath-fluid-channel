@@ -43,10 +43,10 @@ replay_row <- function(id, precision, args) {
     a <- a[-(1:5)]
   }
   if (name == "standard_step_profile") {
-    reach <- a[2:6]
+    reach <- a[1:5]
     count <- a[7]
     if (length(a) != 7 + 2 * count) stop("Profile array length mismatch")
-    a <- c(a[1], a[8:(7 + count)])
+    a <- c(a[6], a[8:(7 + count)])
   }
   ricemathfluidchannel:::.fc_call(name, prefix, reach, a, precision == "f32")
 }
