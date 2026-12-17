@@ -51,7 +51,7 @@ jobs:
         run: |
           priority=()
           if [ "$RUNNER_OS" != Windows ]; then priority=(nice -n 10); fi
-          "${priority[@]}" cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-channel-capi
+          ${priority[@]+"${priority[@]}"} cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-channel-capi
       - name: Stage libraries, header and licences
         run: |
           version=$("$PYTHON" -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
@@ -72,8 +72,8 @@ jobs:
           arch=()
           if [ "$RUNNER_OS" = Linux ]; then extra=(-ldl -lpthread -lm); fi
           if [ "$TARGET" = x86_64-apple-darwin ]; then arch=(-arch x86_64); fi
-          cc "${arch[@]}" -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" "${extra[@]}" -o smoke-static
-          cc "${arch[@]}" -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" -lricemath_fluid_channel_capi "${extra[@]}" -o smoke-shared
+          cc ${arch[@]+"${arch[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" ${extra[@]+"${extra[@]}"} -o smoke-static
+          cc ${arch[@]+"${arch[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" -lricemath_fluid_channel_capi ${extra[@]+"${extra[@]}"} -o smoke-shared
           ./smoke-static
           LD_LIBRARY_PATH="$PWD/$ARCHIVE_ROOT/lib" DYLD_LIBRARY_PATH="$PWD/$ARCHIVE_ROOT/lib" ./smoke-shared
       - name: C compile and import library smoke check on Windows
