@@ -33,9 +33,10 @@ EXPANSION_FUNCTIONS = {
 def _bind(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     scalar = ct.c_float if suffix else ct.c_double
     names = parameters.split()
-    native = getattr(LIB, "rm_fluidchannel_" + name + suffix)
-    native.argtypes = [*([scalar] * len(names)), ct.POINTER(scalar), ct.POINTER(Detail)]
-    native.restype = ct.c_int32
+    prototype = ct.CFUNCTYPE(
+        ct.c_int32, *([scalar] * len(names)), ct.POINTER(scalar), ct.POINTER(Detail)
+    )
+    native = prototype(("rm_fluidchannel_" + name + suffix, LIB))
 
     def function(*args: float, **kwargs: float) -> float:
         values = dict(zip(names, args, strict=False)) | kwargs
@@ -45,8 +46,6 @@ def _bind(name: str, parameters: str, suffix: str) -> Callable[..., float]:
         check(native(*(values[arg] for arg in names), ct.byref(output), ct.byref(detail)), detail)
         return output.value
 
-    function.__name__ = name + suffix
-    function.__doc__ = "Compute " + name.replace("_", " ") + " from (" + ", ".join(names) + ")."
     return function
 
 
