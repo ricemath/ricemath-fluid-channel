@@ -97,4 +97,4 @@ bindings mirror in full; this part adds nothing to those bindings.
 
 ## Python
 
-Every function listed as built above (parabola, compound, sediment) is callable from Python through ctypes in `python/pyrmathfluidchannel/_expansion.py` (plain float arguments, `_f32` twins); `python/tests/test_expansion.py` replays `tests/data/shapes.tsv` and `tests/data/sediment.tsv` at the Rust tolerances (1e-13, 2e-5). The pyo3 module is not extended in this part.
+Every function listed as built above (parabola, compound, sediment) is callable from Python through ctypes in `python/pyrmathfluidchannel/_expansion.py` (plain float arguments, `_f32` twins); `python/tests/test_expansion.py` replays `tests/data/shapes.tsv` and `tests/data/sediment.tsv` at the Rust tolerances (1e-13, 2e-5). The pyo3 module (`python/pyo3/src/expansion.rs`) exports the same names, with `_f32` twins and the same argument order; it compiles (`cargo check`), but the extension was not built or run against the replay here.
