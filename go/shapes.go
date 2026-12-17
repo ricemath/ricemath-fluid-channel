@@ -40,9 +40,29 @@ func partsOf[T Float](c Compound[T], y T) compoundParts[T] {
 	return p
 }
 
+func checkParabola[T Float](c, depth T) error {
+	return cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth))
+}
+
+// radius returns area over wetted perimeter of the shape s at a depth > 0.
+func radius[T Float, S any](s S, depth T, area, perimeter func(S, T) (T, error)) (T, error) {
+	if e := checkPositive("depth", depth); e != nil {
+		return 0, e
+	}
+	a, e := area(s, depth)
+	if e != nil {
+		return 0, e
+	}
+	p, e := perimeter(s, depth)
+	if e != nil {
+		return 0, e
+	}
+	return value(a / p)
+}
+
 // ParabolaArea returns (4/3) c y^(3/2) for x = c sqrt(y); c > 0 in length^(1/2), depth >= 0; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaArea[T Float](c, depth T) (T, error) {
-	if e := cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth)); e != nil {
+	if e := checkParabola(c, depth); e != nil {
 		return 0, e
 	}
 	return value(fromF64[T](4.0/3.0) * c * depth * sqrt(depth))
@@ -50,7 +70,7 @@ func ParabolaArea[T Float](c, depth T) (T, error) {
 
 // ParabolaTopWidth returns 2 c sqrt(y) in length units; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaTopWidth[T Float](c, depth T) (T, error) {
-	if e := cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth)); e != nil {
+	if e := checkParabola(c, depth); e != nil {
 		return 0, e
 	}
 	return value(2 * c * sqrt(depth))
@@ -58,7 +78,7 @@ func ParabolaTopWidth[T Float](c, depth T) (T, error) {
 
 // ParabolaWettedPerimeter returns the arc length of x = c sqrt(y) on both sides in length units; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaWettedPerimeter[T Float](c, depth T) (T, error) {
-	if e := cmp.Or(checkPositive("c", c), checkNonNegative("depth", depth)); e != nil {
+	if e := checkParabola(c, depth); e != nil {
 		return 0, e
 	}
 	half := c * sqrt(depth)
@@ -69,18 +89,7 @@ func ParabolaWettedPerimeter[T Float](c, depth T) (T, error) {
 
 // ParabolaHydraulicRadius returns area over wetted perimeter in length units; depth > 0; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func ParabolaHydraulicRadius[T Float](c, depth T) (T, error) {
-	if e := checkPositive("depth", depth); e != nil {
-		return 0, e
-	}
-	a, e := ParabolaArea(c, depth)
-	if e != nil {
-		return 0, e
-	}
-	p, e := ParabolaWettedPerimeter(c, depth)
-	if e != nil {
-		return 0, e
-	}
-	return value(a / p)
+	return radius(c, depth, ParabolaArea[T], ParabolaWettedPerimeter[T])
 }
 
 func compoundPart[T Float](c Compound[T], depth T, f func(compoundParts[T]) T) (T, error) {
@@ -107,18 +116,7 @@ func CompoundTopWidth[T Float](c Compound[T], depth T) (T, error) {
 
 // CompoundHydraulicRadius returns area over wetted perimeter in length units; depth > 0; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func CompoundHydraulicRadius[T Float](c Compound[T], depth T) (T, error) {
-	if e := checkPositive("depth", depth); e != nil {
-		return 0, e
-	}
-	a, e := CompoundFlowArea(c, depth)
-	if e != nil {
-		return 0, e
-	}
-	p, e := CompoundWettedPerimeter(c, depth)
-	if e != nil {
-		return 0, e
-	}
-	return value(a / p)
+	return radius(c, depth, CompoundFlowArea[T], CompoundWettedPerimeter[T])
 }
 
 func manningPart[T Float](k, n, area, perimeter T) T {
@@ -128,26 +126,31 @@ func manningPart[T Float](k, n, area, perimeter T) T {
 	return 0
 }
 
-func checkConveyance[T Float](c Compound[T], depth, nMain, nPlain, k T) error {
-	return cmp.Or(checkCompound(c, depth), checkPositive("depth", depth), checkPositive("n_main", nMain),
+// conveyanceParts checks the conveyance inputs and returns the parts of the section.
+func conveyanceParts[T Float](c Compound[T], depth, nMain, nPlain, k T) (compoundParts[T], error) {
+	e := cmp.Or(checkCompound(c, depth), checkPositive("depth", depth), checkPositive("n_main", nMain),
 		checkPositive("n_plain", nPlain), checkPositive("k", k))
+	if e != nil {
+		return compoundParts[T]{}, e
+	}
+	return partsOf(c, depth), nil
 }
 
 // CompoundConveyanceDCM returns K=Q/sqrt(S) by the divided-channel method, in length³/time; k is the Manning unit factor; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func CompoundConveyanceDCM[T Float](c Compound[T], depth, nMain, nPlain, k T) (T, error) {
-	if e := checkConveyance(c, depth, nMain, nPlain, k); e != nil {
+	p, e := conveyanceParts(c, depth, nMain, nPlain, k)
+	if e != nil {
 		return 0, e
 	}
-	p := partsOf(c, depth)
 	return value(manningPart(k, nMain, p.mainA, p.mainP) + manningPart(k, nPlain, p.plainA, p.plainP))
 }
 
 // CompoundConveyanceSCM returns K=Q/sqrt(S) by the single-channel method with n_e=(sum(P_i n_i^1.5)/P)^(2/3), in length³/time; InvalidInputError rejects bad inputs; NoValueError rejects nonfinite output.
 func CompoundConveyanceSCM[T Float](c Compound[T], depth, nMain, nPlain, k T) (T, error) {
-	if e := checkConveyance(c, depth, nMain, nPlain, k); e != nil {
+	p, e := conveyanceParts(c, depth, nMain, nPlain, k)
+	if e != nil {
 		return 0, e
 	}
-	p := partsOf(c, depth)
 	per := p.mainP + p.plainP
 	h := fromF64[T](1.5)
 	ne := powf((p.mainP*powf(nMain, h)+p.plainP*powf(nPlain, h))/per, fromF64[T](2.0/3.0))

@@ -3,9 +3,6 @@ package fluidchannel
 import (
 	"errors"
 	"math"
-	"os"
-	"strconv"
-	"strings"
 	"testing"
 )
 
@@ -31,25 +28,13 @@ func sedimentCall[T Float](t *testing.T, name string, a [7]T) (T, error) {
 
 // sedimentReplay applies the Rust rule: relative error at most rel against tests/data/sediment.tsv.
 func sedimentReplay[T Float](t *testing.T, rel float64) {
-	data, err := os.ReadFile(repoPath(t, "tests/data/sediment.tsv"))
-	require(t, err == nil, err)
-	count := 0
-	for _, line := range strings.Split(string(data), "\n") {
-		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function") {
-			continue
-		}
-		f := strings.Split(line, "\t")
+	tableReplay(t, "tests/data/sediment.tsv", 24, 8, rel, func(f []string) (T, error) {
 		var a [7]T
 		for i := range a {
-			a[i] = fromF64[T](must(strconv.ParseFloat(f[i+1], 64)))
+			a[i] = fromF64[T](num(f[i+1]))
 		}
-		got, e := sedimentCall(t, f[0], a)
-		require(t, e == nil, line, e)
-		o := must(strconv.ParseFloat(f[8], 64))
-		require(t, math.Abs(float64(got)-o) <= rel*math.Abs(o), line, got)
-		count++
-	}
-	require(t, count == 24, "row count", count)
+		return sedimentCall(t, f[0], a)
+	})
 }
 
 var sedimentBase = [7]float64{1, 0.047, 2650, 1000, 0.002, 9.81, 1e-6}
