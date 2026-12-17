@@ -1,109 +1,76 @@
---  SPARK_Mode is Off: the functions use float arithmetic.
 package body Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
    use Flow;
    package Math renames Flow.Math;
 
-   function Check_Grains (
-      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-      R : Result := Check ("sediment_density", Sediment_Density);
+   --  Keep an earlier failure; otherwise check the grain and fluid inputs.
+   function Grains (Earlier : Result; Rho_S, Rho, D, G : Real) return Result is
+      R : Result := Earlier;
    begin
-      if R.Success then R := Check ("water_density", Water_Density); end if;
-      if R.Success and then Sediment_Density <= Water_Density then
+      if R.Success then R := Check ("sediment_density", Rho_S); end if;
+      if R.Success then R := Check ("water_density", Rho); end if;
+      if R.Success and then Rho_S <= Rho then
          R := (False, Invalid_Input_Error
            ("sediment_density", "must be greater than the water density"));
       end if;
-      if R.Success then R := Check ("grain_diameter", Grain_Diameter); end if;
+      if R.Success then R := Check ("grain_diameter", D); end if;
       if R.Success then R := Check ("g", G); end if;
       return R;
-   end Check_Grains;
+   end Grains;
 
-   function Theta (Tau, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Real is
-     (Tau / (Sediment_Density - Water_Density) / G / Grain_Diameter);
-
-   function Rate (Phi, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-     (Value_Of (Phi * Grain_Diameter * Math.Sqrt
-        ((Sediment_Density - Water_Density) / Water_Density * G * Grain_Diameter)));
-
-   function Check_Moving
-     (Shear_Stress, Critical_Shields,
-      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-      R : Result := Check ("shear_stress", Shear_Stress, 1);
+   function Moving (Tau, Theta_C, Rho_S, Rho, D, G : Real) return Result is
+      R : Result := Check ("shear_stress", Tau, 1);
    begin
-      if R.Success then R := Check ("critical_shields", Critical_Shields, 1); end if;
-      if R.Success then
-         R := Check_Grains (Sediment_Density, Water_Density, Grain_Diameter, G);
-      end if;
-      return R;
-   end Check_Moving;
+      if R.Success then R := Check ("critical_shields", Theta_C, 1); end if;
+      return Grains (R, Rho_S, Rho, D, G);
+   end Moving;
 
-   function Shields_Parameter
-     (Shear_Stress, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-      R : Result := Check ("shear_stress", Shear_Stress, 1);
+   function Theta (Tau, Rho_S, Rho, D, G : Real) return Real is (Tau / (Rho_S - Rho) / G / D);
+
+   function Rate (Phi, Rho_S, Rho, D, G : Real) return Result is
+     (Value_Of (Phi * D * Math.Sqrt ((Rho_S - Rho) / Rho * G * D)));
+
+   function Shields_Parameter (Tau, Rho_S, Rho, D, G : Real) return Result is
+      R : constant Result := Grains (Check ("shear_stress", Tau, 1), Rho_S, Rho, D, G);
    begin
-      if R.Success then
-         R := Check_Grains (Sediment_Density, Water_Density, Grain_Diameter, G);
-      end if;
-      if not R.Success then return R; end if;
-      return Value_Of (Theta
-        (Shear_Stress, Sediment_Density, Water_Density, Grain_Diameter, G));
+      return (if not R.Success then R else Value_Of (Theta (Tau, Rho_S, Rho, D, G)));
    end Shields_Parameter;
 
-   function Critical_Shear_Stress
-     (Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-      R : Result := Check ("critical_shields", Critical_Shields, 1);
+   function Critical_Shear_Stress (Theta_C, Rho_S, Rho, D, G : Real) return Result is
+      R : constant Result := Grains (Check ("critical_shields", Theta_C, 1), Rho_S, Rho, D, G);
    begin
-      if R.Success then
-         R := Check_Grains (Sediment_Density, Water_Density, Grain_Diameter, G);
-      end if;
-      if not R.Success then return R; end if;
-      return Value_Of (Critical_Shields
-        * (Sediment_Density - Water_Density) * G * Grain_Diameter);
+      return (if not R.Success then R else Value_Of (Theta_C * (Rho_S - Rho) * G * D));
    end Critical_Shear_Stress;
 
-   function Bedload_Mpm
-     (Shear_Stress, Critical_Shields,
-      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
-      R : constant Result := Check_Moving (Shear_Stress, Critical_Shields,
-        Sediment_Density, Water_Density, Grain_Diameter, G);
+   function Bedload_Mpm (Tau, Theta_C, Rho_S, Rho, D, G : Real) return Result is
+      R : constant Result := Moving (Tau, Theta_C, Rho_S, Rho, D, G);
    begin
       if not R.Success then return R; end if;
       declare
-         T : constant Real := Theta
-           (Shear_Stress, Sediment_Density, Water_Density, Grain_Diameter, G);
-         Excess : constant Real := T - Critical_Shields;
+         T : constant Real := Theta (Tau, Rho_S, Rho, D, G);
+         Excess : constant Real := T - Theta_C;
       begin
-         if not (T > Critical_Shields) then return (True, 0.0); end if;
-         return Rate (8.0 * Excess * Math.Sqrt (Excess),
-           Sediment_Density, Water_Density, Grain_Diameter, G);
+         if not (T > Theta_C) then return (True, 0.0); end if;
+         return Rate (8.0 * Excess * Math.Sqrt (Excess), Rho_S, Rho, D, G);
       end;
    end Bedload_Mpm;
 
-   function Bedload_Eb
-     (Shear_Stress, Critical_Shields,
-      Sediment_Density, Water_Density, Grain_Diameter, G : Real; Viscosity : Real) return Result is
+   function Bedload_Eb (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Real) return Result is
       R : Result := Check ("viscosity", Viscosity);
    begin
-      if R.Success then
-         R := Check_Moving (Shear_Stress, Critical_Shields,
-           Sediment_Density, Water_Density, Grain_Diameter, G);
-      end if;
+      if R.Success then R := Moving (Tau, Theta_C, Rho_S, Rho, D, G); end if;
       if not R.Success then return R; end if;
       declare
-         T : constant Real := Theta
-           (Shear_Stress, Sediment_Density, Water_Density, Grain_Diameter, G);
+         T : constant Real := Theta (Tau, Rho_S, Rho, D, G);
       begin
-         if not (T > Critical_Shields) then return (True, 0.0); end if;
+         if not (T > Theta_C) then return (True, 0.0); end if;
          declare
-            Nu_D : constant Real := Viscosity / Grain_Diameter;
-            A : constant Real := 36.0 * Nu_D * Nu_D / (G * Grain_Diameter
-              * ((Sediment_Density - Water_Density) / Water_Density));
-            Two_Thirds : constant Real := 2.0 / 3.0;
+            Nu_D : constant Real := Viscosity / D;
+            A : constant Real := 36.0 * Nu_D * Nu_D / (G * D * ((Rho_S - Rho) / Rho));
+            K : constant Real := 2.0 / 3.0;
             --  Rubey's factor, without the difference of two near-equal roots.
-            Fall : constant Real :=
-              Two_Thirds / (Math.Sqrt (Two_Thirds + A) + Math.Sqrt (A));
+            Fall : constant Real := K / (Math.Sqrt (K + A) + Math.Sqrt (A));
          begin
-            return Rate (40.0 * Fall * T * T * T,
-              Sediment_Density, Water_Density, Grain_Diameter, G);
+            return Rate (40.0 * Fall * T * T * T, Rho_S, Rho, D, G);
          end;
       end;
    end Bedload_Eb;
