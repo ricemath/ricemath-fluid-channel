@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expansionSource } from "./gen_expansion.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const excel = join(root, "excel");
@@ -79,11 +80,20 @@ export function parseSource(text) {
 
 function functionsJson(args) {
   const opt = (flag, fallback) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : fallback);
+  const gen = join(excel, "generated/expansion.ts");
+  if (!args.includes("--src") && args.includes("--check")) {
+    if (!existsSync(gen) || readFileSync(gen, "utf8") !== expansionSource()) {
+      fail("excel/generated/expansion.ts is stale; run functions-json");
+    }
+  } else if (!args.includes("--src")) {
+    writeFileSync(gen, expansionSource());
+  }
   const srcs = args.includes("--src")
     ? [opt("--src")]
     : readdirSync(join(excel, "src"))
         .filter((f) => f.endsWith(".ts"))
-        .map((f) => join(excel, "src", f));
+        .map((f) => join(excel, "src", f))
+        .concat(gen);
   const functions = srcs.flatMap((f) => parseSource(readFileSync(f, "utf8")));
   const text = `${JSON.stringify({ functions }, null, 2)}\n`;
   const out = opt("--out", join(excel, "generated/functions.json"));
