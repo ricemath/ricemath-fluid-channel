@@ -443,7 +443,7 @@ const installedBySetup = {
   mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
   perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
   tsc: 'typescript', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
+  R: 'r-base-core', Rscript: 'r-base-core', maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
 };
 const gateNeeds = [...tools, 'maturin', 'yaml', 'pytest', 'FFI::Platypus', 'Test2::V0'];
 installedBySetup['FFI::Platypus'] = 'libffi-platypus-perl';
