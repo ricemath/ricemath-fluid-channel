@@ -34,26 +34,32 @@ macro_rules! compound_fn {
     (@one $f:ident, $t:ty, $core:ident, $($arg:ident),*) => {
         #[doc = concat!("Compute `", stringify!($core), "` in caller-supplied consistent units.")]
         #[pyfunction]
-        #[pyo3(signature = (bottom_width, side_slope, bank_height, left_width, right_width, depth $(, $arg)*))]
-        fn $f(
-            py: Python<'_>,
-            bottom_width: $t,
-            side_slope: $t,
-            bank_height: $t,
-            left_width: $t,
-            right_width: $t,
-            depth: $t
-            $(, $arg: $t)*
-        ) -> PyResult<$t> {
-            let c = Compound { bottom_width, side_slope, bank_height, left_width, right_width };
-            py.detach(|| shapes::$core(&c, depth $(, $arg)*)).map_err(|e| {
-                to_pyerr(
-                    py,
-                    &e,
-                    &["bottom_width", "side_slope", "bank_height", "left_width", "right_width",
-                      "depth", $(stringify!($arg),)* "out"],
-                )
-            })
+        #[pyo3(signature = (*args))]
+        fn $f(py: Python<'_>, args: Vec<$t>) -> PyResult<$t> {
+            const NAMES: &[&str] = &[
+                "bottom_width", "side_slope", "bank_height", "left_width", "right_width",
+                "depth", $(stringify!($arg),)* "out",
+            ];
+            if args.len() + 1 != NAMES.len() {
+                return Err(pyo3::exceptions::PyTypeError::new_err(format!(
+                    "{} takes {} arguments ({} given)",
+                    stringify!($f),
+                    NAMES.len() - 1,
+                    args.len()
+                )));
+            }
+            let c = Compound {
+                bottom_width: args[0],
+                side_slope: args[1],
+                bank_height: args[2],
+                left_width: args[3],
+                right_width: args[4],
+            };
+            let mut rest = args.iter().copied().skip(5);
+            let depth = rest.next().unwrap_or_default();
+            $(let $arg = rest.next().unwrap_or_default();)*
+            py.detach(|| shapes::$core(&c, depth $(, $arg)*))
+                .map_err(|e| to_pyerr(py, &e, NAMES))
         }
     };
 }
