@@ -16,6 +16,7 @@ The library gives a result that your program can use.
 - Every function works with `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 - One dependency: `libm`.
+- The Rust crate exposes the 50 functions of its 17 specs; the other languages offer the first 40.
 - It contains pure mechanics only. You supply the roughness and weir coefficients. It has no design-code factors and no coefficient tables.
 
 ## Install
