@@ -14,6 +14,51 @@ EXPANSION = ROOT / "capi/include/ricemath_fluidchannel_expansion.h"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
+def bind_expansion(files: dict[str, str], table: list[str]) -> list[str]:
+    """Add the wrappers and calls of the expansion header; return their names."""
+    extra = []
+    for name, signature in expansion_declarations():
+        inputs = [p.rsplit(" ", 1) for p in signature.split(", ")][:-2]
+        args = ", ".join(n for _, n in inputs)
+        extra.append(name)
+        files[f"+ricemath/+fluidchannel/{name}.m"] = (
+            f"function varargout = {name}({args})\n"
+            f"% {name.upper()} {name.replace('_', ' ')} (C library expansion header).\n"
+            f"% Usage: result = ricemath.fluidchannel.{name}({args})\n"
+            "% Parabola x = c sqrt(y); a compound section has a floodplain on each side.\n"
+            "% Sediment functions use SI units.\n"
+            "% Output: real array, input broadcast shape; single inputs select f32.\n"
+            "% Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.\n"
+            + COPYRIGHT
+            + "    [varargout{1:max(1, nargout)}] = "
+            + f"ricemath_fluidchannel_call('{name}', {args});\nend\n"
+        )
+        for suffix, real in (("", "double"), ("_f32", "float")):
+            table.append(
+                f"static int32_t call_{name}{suffix}(const mxArray **a, mwIndex i, "
+                "const mxArray *out, rm_fluidchannel_error_detail *detail) {\n"
+            )
+            for index, (_, arg) in enumerate(inputs):
+                cast = "(float)" if suffix else ""
+                table.append(f"    const {real} {arg} = {cast}number(a[{index}], i);\n")
+            call = [n for _, n in inputs] + [f"&(({real} *)mxGetData(out))[i]", "detail"]
+            table.append(f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n")
+    return extra
+
+
+def add_tables(
+    files: dict[str, str], table: list[str], entries: list[str], extra: list[str]
+) -> None:
+    """Append the two dispatch arrays of the MEX table."""
+    for array, names in (("entries", entries), ("expansion_entries", extra)):
+        table.append(f"static const Entry {array}[] = {{\n")
+        for name in names:
+            wrapper = files[f"+ricemath/+fluidchannel/{name}.m"]
+            count = wrapper.splitlines()[0].count(",") + 1
+            table.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32}},\n')
+        table.append("};\n")
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Derive wrappers, struct conversions, and dispatch from header declarations."""
     header = (ROOT / "capi/include/ricemath_fluidchannel.h").read_text()
@@ -75,40 +120,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                     call.append(arg)
             call.extend([f"&(({real} *)mxGetData(out))[i]", "detail"])
             table.append(f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n")
-    extra = []
-    for name, signature in expansion_declarations():
-        inputs = [p.rsplit(" ", 1) for p in signature.split(", ")][:-2]
-        args = ", ".join(n for _, n in inputs)
-        extra.append(name)
-        files[f"+ricemath/+fluidchannel/{name}.m"] = (
-            f"function varargout = {name}({args})\n"
-            f"% {name.upper()} {name.replace('_', ' ')} (C library expansion header).\n"
-            f"% Usage: result = ricemath.fluidchannel.{name}({args})\n"
-            "% Parabola x = c sqrt(y); a compound section has a floodplain on each side.\n"
-            "% Sediment functions use SI units.\n"
-            "% Output: real array, input broadcast shape; single inputs select f32.\n"
-            "% Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.\n"
-            + COPYRIGHT
-            + "    [varargout{1:max(1, nargout)}] = "
-            + f"ricemath_fluidchannel_call('{name}', {args});\nend\n"
-        )
-        for suffix, real in (("", "double"), ("_f32", "float")):
-            table.append(
-                f"static int32_t call_{name}{suffix}(const mxArray **a, mwIndex i, "
-                "const mxArray *out, rm_fluidchannel_error_detail *detail) {\n"
-            )
-            for index, (_, arg) in enumerate(inputs):
-                cast = "(float)" if suffix else ""
-                table.append(f"    const {real} {arg} = {cast}number(a[{index}], i);\n")
-            call = [n for _, n in inputs] + [f"&(({real} *)mxGetData(out))[i]", "detail"]
-            table.append(f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n")
-    for array, names in (("entries", entries), ("expansion_entries", extra)):
-        table.append(f"static const Entry {array}[] = {{\n")
-        for name in names:
-            wrapper = files[f"+ricemath/+fluidchannel/{name}.m"]
-            count = wrapper.splitlines()[0].count(",") + 1
-            table.append(f'    {{"{name}", {count}, call_{name}, call_{name}_f32}},\n')
-        table.append("};\n")
+    extra = bind_expansion(files, table)
+    add_tables(files, table, entries, extra)
     code = "".join(table)
     code = re.sub(r"\(int32_t\)(field_value\([^;]+?\))",
                   r"(int32_t)integer(\1, INT32_MIN, INT32_MAX)", code)
