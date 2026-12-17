@@ -10,7 +10,7 @@ const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+  'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(t) {
@@ -443,7 +443,7 @@ const installedBySetup = {
   mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
   perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
   tsc: 'typescript', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
+  R: 'r-base-core', Rscript: 'r-base-core', maturin: 'maturin==', yaml: 'PyYAML==', pytest: 'pytest==',
 };
 const gateNeeds = [...tools, 'maturin', 'yaml', 'pytest', 'FFI::Platypus', 'Test2::V0'];
 installedBySetup['FFI::Platypus'] = 'libffi-platypus-perl';
