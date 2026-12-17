@@ -80,6 +80,7 @@ pub mod gvf;
 pub mod jump;
 pub mod normal;
 pub mod section;
+pub mod sediment;
 pub mod shapes;
 pub mod step;
 pub mod uniform;
