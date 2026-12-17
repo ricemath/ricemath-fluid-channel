@@ -14,11 +14,11 @@ if ( !-f "$Bin/../../tests/data/shapes.tsv" ) { plan( skip_all => 'repository ch
 
 # The columns of each table row that each function takes, by the start of its name.
 my %columns = (
-    parabola  => [ 0, 1 ],
-    compound  => [ 0 .. 8 ],
-    shields   => [ 0, 2 .. 5 ],
-    critical  => [ 1 .. 5 ],
-    bedload   => [ 0 .. 6 ],
+    parabola => [ 0, 1 ],
+    compound => [ 0 .. 8 ],
+    shields  => [ 0, 2 .. 5 ],
+    critical => [ 1 .. 5 ],
+    bedload  => [ 0 .. 6 ],
 );
 my @rows;
 for my $table (qw(shapes sediment)) {

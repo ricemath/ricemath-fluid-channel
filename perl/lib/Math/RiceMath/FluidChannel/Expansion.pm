@@ -18,11 +18,12 @@ my %args    = (
             qw(flow_area wetted_perimeter top_width hydraulic_radius)
     ),
     ( map { ( "compound_conveyance_$_" => [ @section, qw(n_main n_plain k) ] ) } qw(dcm scm) ),
-    shields_parameter     => [ 'shear_stress',     @grains ],
-    critical_shear_stress => [ 'critical_shields', @grains ],
+    shields_parameter     => [ 'shear_stress',                    @grains ],
+    critical_shear_stress => [ 'critical_shields',                @grains ],
     bedload_mpm           => [ qw(shear_stress critical_shields), @grains ],
     bedload_eb            => [ qw(shear_stress critical_shields), @grains, 'viscosity' ],
 );
+
 for my $base ( sort keys %args ) {
     for my $suffix ( q{}, '_f32' ) {
         push @EXPORT_OK, my $name = $base . $suffix;
