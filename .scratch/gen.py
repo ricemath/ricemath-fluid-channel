@@ -1,4 +1,5 @@
-import glob
+"""Generate README and doc example programs from the function pages."""
+
 import importlib.util
 import json
 import re
@@ -6,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PASS = sys.argv[1]  # pass1 or pass2
+STAGE = sys.argv[1]  # pass1 or pass2
 ROOT = Path.cwd()
 spec = importlib.util.spec_from_file_location("cp", ROOT / "tools/check_pages.py")
 cp = importlib.util.module_from_spec(spec)
@@ -34,7 +35,8 @@ for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} |\Z)", ftext, re.MULTILINE | 
     order.append(name)
 
 
-def parse_inputs(text):
+def parse_inputs(text: str) -> list[tuple[str, str]]:
+    """Return the (name, description) pairs of an Inputs line."""
     out = []
     pos = 0
     for m in re.finditer(r"`(\w+)` \(", text):
@@ -53,8 +55,8 @@ def parse_inputs(text):
 
 # ---------- signatures ----------
 sigs = {}
-for fpath in glob.glob("src/*.rs"):
-    t = open(fpath).read()
+for fpath in Path("src").glob("*.rs"):
+    t = fpath.read_text()
     for m in re.finditer(
         r"^( *)pub (?:const )?fn (\w+)(<[^>]*>)?\((.*?)\)\s*(->\s*[^{;]*)?[{;]",
         t,
@@ -66,12 +68,13 @@ for fpath in glob.glob("src/*.rs"):
                 " ".join(m.group(4).split()).rstrip(","),
                 " ".join((m.group(5) or "").split()),
             )
-ft = open("src/float.rs").read()
+ft = Path("src/float.rs").read_text()
 for m in re.finditer(r"^    fn (\w+)\((.*?)\)( -> \w+)?;", ft, re.MULTILINE):
     sigs[m.group(1)] = ("", " ".join(m.group(2).split()), (m.group(3) or "").strip())
 
 
-def split_params(p):
+def split_params(p: str) -> list[str]:
+    """Split a parameter list at the commas outside brackets."""
     out, d, cur = [], 0, ""
     for c in p:
         if c in "<[(":
@@ -88,7 +91,8 @@ def split_params(p):
     return out
 
 
-def call_block(name):
+def call_block(name: str) -> str:
+    """Return the signature block of a function."""
     gen, p, ret = sigs[name]
     is_float = name in FLOAT
     prefix = "" if is_float else "pub fn "
@@ -186,7 +190,8 @@ def table(name):
             types[x.strip()] = "Self"
     rows = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
     fa = dict(parse_inputs(funcs["flow_area"]["inputs"]))
-    for nm, txt in ent:
+    for nm, raw in ent:
+        txt = raw
         ty = types.get(nm) or types.get("&" + nm) or "?"
         if nm == "section" and txt.startswith("as for"):
             txt = fa["section"]
@@ -202,7 +207,7 @@ def table(name):
         if nm in MEAN and nm != "depths":
             meaning, limits = MEAN[nm], txt
         else:
-            parts = re.split(r"[;,] ", txt, 1)
+            parts = re.split(r"[;,] ", txt, maxsplit=1)
             meaning, limits = (
                 parts[0][0].upper() + parts[0][1:] + ".",
                 (parts[1] if len(parts) > 1 else "—"),
@@ -219,7 +224,8 @@ def table(name):
     return "\n".join(rows)
 
 
-def errors(name):
+def errors(name: str) -> str:
+    """Return the Errors text of a function."""
     f = funcs[name]
     t = f["fails"]
     if name in FLOAT:
@@ -257,18 +263,23 @@ def errors(name):
 S = "let section = Section::Rectangular { width: 3.0_f64 };"
 GRAV = "let g = 9.80665_f64;"
 TRAP = "let section = Section::Trapezoidal { bottom_width: 2.0_f64, side_slope: 1.5 };"
-CULV = "let culvert = Culvert {\n    barrel: Barrel::Circular { diameter: 1.2_f64 },\n    length: 30.0,\n    n: 0.013,\n    entrance_loss: 0.5,\n};"
+CULV = (
+    "let culvert = Culvert {\n    barrel: Barrel::Circular { diameter: 1.2_f64 },\n"
+    "    length: 30.0,\n    n: 0.013,\n    entrance_loss: 0.5,\n};"
+)
 ANG = "let angle = core::f64::consts::FRAC_PI_2;"
 
 
-def pr(v, fmt="{%s}") -> str:
+def pr(v: str, fmt: str = "{%s}") -> str:
+    """Return a println line."""
     return f'println!("{fmt % v}");'
 
 
 EX = {}
 
 
-def ex(name, imports, lines, var="result") -> None:
+def ex(name: str, imports: list[str], lines: list[str]) -> None:
+    """Store the example of a function."""
     EX[name] = (imports, lines)
 
 
@@ -566,12 +577,14 @@ ex("is_finite", FL, ["let x = Float::is_finite(f64::INFINITY);", 'println!("{x}"
 PROGS = []  # (program_text)
 
 
-def rustfmt(text):
+def rustfmt(text: str) -> str:
+    """Format Rust text with rustfmt."""
     r = subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
         capture_output=True,
         text=True,
+        check=False,
     )
     if r.returncode:
         raise SystemExit(r.stderr + text)
@@ -580,19 +593,24 @@ def rustfmt(text):
     return out.strip("\n") + "\n"
 
 
-def program(imports, lines, fallible=True):
+def program(imports: list[str], lines: list[str]) -> str:
+    """Build and format a full example program."""
     imps = sorted({*imports, "Error"}, key=lambda x: (not x[0].isupper(), x))
     ims = ", ".join(imps)
     body = "\n".join(lines)
-    text = f"use ricemath_fluid_channel::{{{ims}}};\n\nfn main() -> Result<(), Error> {{\n{body}\nOk(())\n}}\n"
+    text = (
+        f"use ricemath_fluid_channel::{{{ims}}};\n\n"
+        f"fn main() -> Result<(), Error> {{\n{body}\nOk(())\n}}\n"
+    )
     return rustfmt(text)
 
 
-def example_blocks(prog) -> str:
+def example_blocks(prog: str) -> str:
+    """Return the example and its output as Markdown."""
     idx = len(PROGS)
     PROGS.append(prog)
     outp = ""
-    if PASS == "pass2":
+    if STAGE == "pass2":
         outp = Path(f"target/tmp/readme_out_{idx}.txt").read_text()
     return f"```rust\n{prog}```\n\n```text\n{outp}```\n"
 
@@ -789,7 +807,8 @@ the vertical height, both lengths above 0. The crown is wet, so the wetted perim
 }
 
 
-def fn_section(n) -> None:
+def fn_section(n: str) -> None:
+    """Write the section of one function."""
     f = funcs[n]
     w(f"### `{n}`\n")
     w(f"**In plain words:** {f['plain']}\n")
@@ -858,10 +877,11 @@ for n in order:
     if n in FLOAT:
         fn_section(n)
 
-rep = json.load(open("docs/validation-report.json"))
+rep = json.loads(Path("docs/validation-report.json").read_text())
 
 
-def tot(t, k):
+def tot(t: str, k: str) -> int:
+    """Sum a key over the report rows of one type."""
     return sum(x[k] for x in rep if x["type"] == t)
 
 
@@ -999,7 +1019,7 @@ for i, p in enumerate(PROGS):
 gen.append("}\n")
 for i, p in enumerate(PROGS):
     dump = ""
-    if PASS == "pass1":
+    if STAGE == "pass1":
         dump = f'    let tmp = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));\n    std::fs::write(tmp.join("readme_out_{i}.txt"), &printed).expect("write");\n'
     gen.append(f"""#[test]
 fn readme_example_{i}_runs_and_prints_its_result() -> Result<(), ricemath_fluid_channel::Error> {{
