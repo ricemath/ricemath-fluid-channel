@@ -5,7 +5,7 @@ from pathlib import Path
 
 PATTERN = re.compile(
     r"^\s*pub (?:const )?fn (\w+)(<[^>]*>)?\((.*?)\)\s*(->\s*[^{;]*)?[{;]",
-    re.M | re.S,
+    re.MULTILINE | re.DOTALL,
 )
 out = {}
 for f in Path("src").glob("*.rs"):
