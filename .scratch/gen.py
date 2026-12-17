@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 PASS = sys.argv[1]  # pass1 or pass2
-ROOT = Path().resolve()
+ROOT = Path.cwd()
 spec = importlib.util.spec_from_file_location("cp", ROOT / "tools/check_pages.py")
 cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
@@ -176,7 +176,7 @@ MEAN = {
 def table(name):
     f = funcs[name]
     ent = parse_inputs(f["inputs"])
-    gen, p, ret = sigs[name]
+    _gen, p, _ret = sigs[name]
     types = {}
     for x in split_params(p):
         if ":" in x:
@@ -187,16 +187,15 @@ def table(name):
     rows = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
     fa = dict(parse_inputs(funcs["flow_area"]["inputs"]))
     for nm, txt in ent:
-        key = nm
         ty = types.get(nm) or types.get("&" + nm) or "?"
         if nm == "section" and txt.startswith("as for"):
             txt = fa["section"]
         unit = UNIT.get(nm, "—")
-        if name in ("from_f64",):
+        if name == "from_f64":
             unit = "as given"
-        if name in ("to_f64",):
+        if name == "to_f64":
             unit = "same as the value"
-        if nm in ("depths",) and name in ("standard_step_profile",):
+        if nm == "depths" and name == "standard_step_profile":
             unit = "length (m), output"
         if nm == "depths" and name == "direct_step_length":
             unit = "length (m)"
@@ -262,14 +261,14 @@ CULV = "let culvert = Culvert {\n    barrel: Barrel::Circular { diameter: 1.2_f6
 ANG = "let angle = core::f64::consts::FRAC_PI_2;"
 
 
-def pr(v, fmt="{%s}"):
+def pr(v, fmt="{%s}") -> str:
     return f'println!("{fmt % v}");'
 
 
 EX = {}
 
 
-def ex(name, imports, lines, var="result"):
+def ex(name, imports, lines, var="result") -> None:
     EX[name] = (imports, lines)
 
 
@@ -444,8 +443,8 @@ ex(
     ["step::Reach", "Section", "standard_step_profile"],
     [
         S,
-        "let reach = Reach {\n    discharge: 3.0,\n    n: 0.03,\n    slope: 0.001,\n    k: 1.0,\n "
-        "   g: 9.80665,\n};",
+        ("let reach = Reach {\n    discharge: 3.0,\n    n: 0.03,\n    slope: 0.001,\n    k: 1.0,\n "
+        "   g: 9.80665,\n};"),
         "let stations = [50.0, 100.0, 150.0];",
         "let mut depths = [0.0; 3];",
         "standard_step_profile(section, reach, 1.0, &stations, &mut depths)?;",
@@ -511,7 +510,7 @@ ex(
 CI = ["Barrel", "Culvert"]
 ex(
     "culvert_full_flow_loss",
-    CI + ["culvert_full_flow_loss"],
+    [*CI, "culvert_full_flow_loss"],
     [
         CULV,
         GRAV,
@@ -521,7 +520,7 @@ ex(
 )
 ex(
     "culvert_outlet_control_headwater",
-    CI + ["culvert_outlet_control_headwater"],
+    [*CI, "culvert_outlet_control_headwater"],
     [
         CULV,
         GRAV,
@@ -531,7 +530,7 @@ ex(
 )
 ex(
     "culvert_full_flow_discharge",
-    CI + ["culvert_full_flow_discharge"],
+    [*CI, "culvert_full_flow_discharge"],
     [
         CULV,
         GRAV,
@@ -541,7 +540,7 @@ ex(
 )
 ex(
     "culvert_outlet_control_discharge",
-    CI + ["culvert_outlet_control_discharge"],
+    [*CI, "culvert_outlet_control_discharge"],
     [
         CULV,
         GRAV,
@@ -582,14 +581,14 @@ def rustfmt(text):
 
 
 def program(imports, lines, fallible=True):
-    imps = sorted(set(imports + ["Error"]), key=lambda x: (not x[0].isupper(), x))
+    imps = sorted({*imports, "Error"}, key=lambda x: (not x[0].isupper(), x))
     ims = ", ".join(imps)
     body = "\n".join(lines)
     text = f"use ricemath_fluid_channel::{{{ims}}};\n\nfn main() -> Result<(), Error> {{\n{body}\nOk(())\n}}\n"
     return rustfmt(text)
 
 
-def example_blocks(prog):
+def example_blocks(prog) -> str:
     idx = len(PROGS)
     PROGS.append(prog)
     outp = ""
@@ -695,7 +694,7 @@ w(
 )
 w(
     "A copy of each example in this page runs as a test in "
-    "[tests/doc_examples.rs](%stests/doc_examples.rs).\n" % HOME
+    f"[tests/doc_examples.rs]({HOME}tests/doc_examples.rs).\n"
 )
 
 w("## Functions\n")
@@ -790,7 +789,7 @@ the vertical height, both lengths above 0. The crown is wet, so the wetted perim
 }
 
 
-def fn_section(n):
+def fn_section(n) -> None:
     f = funcs[n]
     w(f"### `{n}`\n")
     w(f"**In plain words:** {f['plain']}\n")
@@ -811,7 +810,7 @@ for n in rust_funcs:
     fn_section(n)
 
 w(
-    """## Errors
+    f"""## Errors
 
 All functions that can fail return `Result<_, Error>`. These are the input rules:
 
@@ -830,20 +829,20 @@ positive discharge.
 - GVF bed slopes and culvert bed slopes can be negative.
 - Direct steps need at least one step.
 
-The [specs](%sspec/) and the rustdoc of each function give the argument order and the full domains.
+The [specs]({HOME}spec/) and the rustdoc of each function give the argument order and the full domains.
 
 The `Error` type is non-exhaustive. It implements `Display` and `core::error::Error`. It has \
 these variants:
 
-- `InvalidInput { name, reason }`: a value is not finite, or an argument is outside its physical \
+- `InvalidInput {{ name, reason }}`: a value is not finite, or an argument is outside its physical \
 domain. The checks run before the calculation, in the documented order. The error names the first \
 argument that fails.
-- `OutOfRange { name, reason }`: the inputs are valid, but they are outside the range of the \
+- `OutOfRange {{ name, reason }}`: the inputs are valid, but they are outside the range of the \
 method. An example is a standard step in the wrong direction for its critical-flow branch.
-- `NoValue { reason }`: there is no finite result. Examples are overflow, a circular discharge \
+- `NoValue {{ reason }}`: there is no finite result. Examples are overflow, a circular discharge \
 that cannot occur, no alternate, sequent or standard-step root, and a zero GVF or direct-step \
 denominator.
-- `NoConvergence { reason }`: an inverse solver gets to its iteration limit.
+- `NoConvergence {{ reason }}`: an inverse solver gets to its iteration limit.
 
 ## Number types
 
@@ -854,7 +853,6 @@ a call. The crate allocates no memory. All transcendental math goes through `lib
 The public `Float` trait also gives the methods below, for `f32` and `f64`. These methods accept \
 special number values and return values directly, without an `Error`.
 """
-    % HOME
 )
 for n in order:
     if n in FLOAT:
