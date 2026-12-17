@@ -234,19 +234,22 @@ def errors(name):
     )
     if "wrong sign" in t:
         lines.append(
-            "- `Error::OutOfRange { name, reason }`: the inputs are valid, but the step has the wrong direction. "
+            "- `Error::OutOfRange { name, reason }`: the inputs are valid, but the step has the "
+            "wrong direction. "
             "Change the sign of `dx` or of the stations."
         )
     if re.search(
         r"too large|no depth|no head|no alternate|no sequent|equals|cannot|no value|not exist", t
     ):
         lines.append(
-            "- `Error::NoValue { reason }`: the result is not a finite number, or no answer exists. "
+            "- `Error::NoValue { reason }`: the result is not a finite number, or no answer "
+            "exists. "
             "Change the inputs, or use `f64`."
         )
     if re.search(r"step limit|search reach", t) or name in ("normal_depth", "chezy_normal_depth"):
         lines.append(
-            "- `Error::NoConvergence { reason }`: the search did not finish in its step limit. Change the inputs."
+            "- `Error::NoConvergence { reason }`: the search did not finish in its step limit. "
+            "Change the inputs."
         )
     return "\n".join(lines)
 
@@ -441,7 +444,8 @@ ex(
     ["step::Reach", "Section", "standard_step_profile"],
     [
         S,
-        "let reach = Reach {\n    discharge: 3.0,\n    n: 0.03,\n    slope: 0.001,\n    k: 1.0,\n    g: 9.80665,\n};",
+        "let reach = Reach {\n    discharge: 3.0,\n    n: 0.03,\n    slope: 0.001,\n    k: 1.0,\n "
+        "   g: 9.80665,\n};",
         "let stations = [50.0, 100.0, 150.0];",
         "let mut depths = [0.0; 3];",
         "standard_step_profile(section, reach, 1.0, &stations, &mut depths)?;",
@@ -607,7 +611,8 @@ w("""- `no_std`: the crate works without the standard library.
 - Every function works with `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
 - One dependency: `libm`.
-- It contains pure mechanics only. You supply the roughness and weir coefficients. It has no design-code factors and no coefficient tables.
+- It contains pure mechanics only. You supply the roughness and weir coefficients. It has no \
+design-code factors and no coefficient tables.
 """)
 w(
     """## Install
@@ -624,8 +629,10 @@ Or add this line under `[dependencies]` in your Cargo.toml:
 ricemath-fluid-channel = "0.1"
 ```
 
-- Versions: 0.1.0 and 0.1.1 are on crates.io (both released on 2026-12-08). The crate uses Rust edition 2024.
-- Platforms: the crate has no platform code. It gives the same results on every platform that Rust supports.
+- Versions: 0.1.0 and 0.1.1 are on crates.io (both released on 2026-12-08). The crate uses Rust \
+edition 2024.
+- Platforms: the crate has no platform code. It gives the same results on every platform that \
+Rust supports.
 - For `no_std`, set `default-features = false` on the dependency. This disables the `std` feature.
 
 Import what you need from the crate root:
@@ -637,9 +644,13 @@ use ricemath_fluid_channel::{Error, Section, manning_discharge};
 ### The same library in other languages
 
 - Python: package `pyrmathfluidchannel` on PyPI (0.1.1, released 2026-12-11).
-- JavaScript and TypeScript: package `@ricemath/fluid-channel` on npm (0.1.1, released 2026-12-10). Use Node 22 or later. Run `npm install @ricemath/fluid-channel`.
-- Go: not released yet. `go get` does not work yet. Build from a checkout, as [docs/go.md](%sdocs/go.md) shows.
-- C, Perl, MATLAB and Octave, and Excel: these are in the repository. They are in no package registry. Build them from a checkout. See [C](%sdocs/c-api.md), [Perl](%sdocs/perl.md), [MATLAB and Octave](%sdocs/matlab.md) and [Excel](%sdocs/excel-xll.md).
+- JavaScript and TypeScript: package `@ricemath/fluid-channel` on npm (0.1.1, released \
+2026-12-10). Use Node 22 or later. Run `npm install @ricemath/fluid-channel`.
+- Go: not released yet. `go get` does not work yet. Build from a checkout, as \
+[docs/go.md](%sdocs/go.md) shows.
+- C, Perl, MATLAB and Octave, and Excel: these are in the repository. They are in no package \
+registry. Build them from a checkout. See [C](%sdocs/c-api.md), [Perl](%sdocs/perl.md), [MATLAB \
+and Octave](%sdocs/matlab.md) and [Excel](%sdocs/excel-xll.md).
 """
     % ((HOME,) * 5)
 )
@@ -689,19 +700,30 @@ w(
 
 w("## Functions\n")
 w(
-    """Every function works with `f32` and `f64`. In each call below, `T` stands for `f32` or `f64`. Use the same type for all inputs of one call. A call returns `Result<T, Error>`, unless the section says another type.
+    """Every function works with `f32` and `f64`. In each call below, `T` stands for `f32` or \
+`f64`. Use the same type for all inputs of one call. A call returns `Result<T, Error>`, unless \
+the section says another type.
 
-The units in the tables are SI units. The crate accepts any consistent system of units. A length is in metres, a time is in seconds and a mass is in kilograms. Manning calls use the roughness `n` and the unit factor `k`: 1 in SI, 1.486 in US customary units. Slopes, `cd` and entrance-loss coefficients have no unit. Angles are in radians.
+The units in the tables are SI units. The crate accepts any consistent system of units. A length \
+is in metres, a time is in seconds and a mass is in kilograms. Manning calls use the roughness \
+`n` and the unit factor `k`: 1 in SI, 1.486 in US customary units. Slopes, `cd` and entrance-loss \
+coefficients have no unit. Angles are in radians.
 
 These guides help you choose a calculation:
 
-- [Channel area, wetted perimeter and hydraulic radius](%sdocs/guide/channel-section-geometry.md) for rectangles, symmetric trapezoids, triangles and part-full circles.
+- [Channel area, wetted perimeter and hydraulic radius](%sdocs/guide/channel-section-geometry.md) \
+for rectangles, symmetric trapezoids, triangles and part-full circles.
 - [Froude number and critical depth](%sdocs/guide/froude-number-and-critical-depth.md).
-- [Manning and Chezy discharge and normal depth](%sdocs/guide/manning-chezy-discharge-and-normal-depth.md).
+- [Manning and Chezy discharge and normal \
+depth](%sdocs/guide/manning-chezy-discharge-and-normal-depth.md).
 - [Specific energy and alternate depth](%sdocs/guide/specific-energy-and-alternate-depth.md).
-- [Hydraulic jump sequent depth and head loss](%sdocs/guide/hydraulic-jump-sequent-depth-and-head-loss.md), with the momentum function and the rectangular Belanger relation.
-- [Gradually varied flow with direct and standard steps](%sdocs/guide/gradually-varied-flow-direct-and-standard-step.md).
-- [Rectangular, V-notch and broad-crested weir flow](%sdocs/guide/weir-discharge-and-head.md), with a discharge coefficient that you supply.
+- [Hydraulic jump sequent depth and head \
+loss](%sdocs/guide/hydraulic-jump-sequent-depth-and-head-loss.md), with the momentum function and \
+the rectangular Belanger relation.
+- [Gradually varied flow with direct and standard \
+steps](%sdocs/guide/gradually-varied-flow-direct-and-standard-step.md).
+- [Rectangular, V-notch and broad-crested weir flow](%sdocs/guide/weir-discharge-and-head.md), \
+with a discharge coefficient that you supply.
 - [Full-barrel culvert outlet-control headwater](%sdocs/guide/culvert-outlet-control-headwater.md).
 - The [guide index and function map](%sdocs/guide/index.md).
 
@@ -726,16 +748,23 @@ w(
 )
 
 TYPES = {
-    "flow_area": """**The `Section` type.** `Section<T>` is the shape of the channel. It is a non-exhaustive enum with these variants:
+    "flow_area": """**The `Section` type.** `Section<T>` is the shape of the channel. It is a \
+non-exhaustive enum with these variants:
 
 - `Section::Rectangular { width }`: a rectangle. `width` is a length above 0.
-- `Section::Trapezoidal { bottom_width, side_slope }`: a symmetric trapezoid. `bottom_width` is a length above 0. `side_slope` is horizontal over vertical, 0 or more. A value of 0 gives a rectangle.
-- `Section::Triangular { side_slope }`: a symmetric V with the point down. `side_slope` is horizontal over vertical, above 0.
-- `Section::Circular { diameter }`: a pipe that flows part full. `diameter` is a length above 0. The depth is at most the diameter.
+- `Section::Trapezoidal { bottom_width, side_slope }`: a symmetric trapezoid. `bottom_width` is a \
+length above 0. `side_slope` is horizontal over vertical, 0 or more. A value of 0 gives a \
+rectangle.
+- `Section::Triangular { side_slope }`: a symmetric V with the point down. `side_slope` is \
+horizontal over vertical, above 0.
+- `Section::Circular { diameter }`: a pipe that flows part full. `diameter` is a length above 0. \
+The depth is at most the diameter.
 """,
-    "profile_class": """**The `Profile` type.** `gvf::Profile` is a plain enum with 12 values: `M1`, `M2`, `M3`, `S1`, `S2`, `S3`, `C1`, `C3`, `H2`, `H3`, `A2` and `A3`. Print it with `{:?}`.
+    "profile_class": """**The `Profile` type.** `gvf::Profile` is a plain enum with 12 values: \
+`M1`, `M2`, `M3`, `S1`, `S2`, `S3`, `C1`, `C3`, `H2`, `H3`, `A2` and `A3`. Print it with `{:?}`.
 """,
-    "standard_step_profile": """**The `Reach` type.** `step::Reach<T>` holds the constants of a reach. All fields are public:
+    "standard_step_profile": """**The `Reach` type.** `step::Reach<T>` holds the constants of a \
+reach. All fields are public:
 
 - `discharge`: the discharge, volume per time (m³/s).
 - `n`: the Manning roughness.
@@ -743,10 +772,13 @@ TYPES = {
 - `k`: the Manning unit factor, 1 in SI and 1.486 in US customary units.
 - `g`: the acceleration of gravity (m/s²).
 """,
-    "culvert_full_flow_loss": """**The `Barrel` and `Culvert` types.** `Barrel<T>` is the pipe or box of a culvert. It is a non-exhaustive enum:
+    "culvert_full_flow_loss": """**The `Barrel` and `Culvert` types.** `Barrel<T>` is the pipe or \
+box of a culvert. It is a non-exhaustive enum:
 
 - `Barrel::Circular { diameter }`: a circular barrel. `diameter` is a length above 0.
-- `Barrel::Box { span, rise }`: a rectangular box. `span` is the horizontal width and `rise` is the vertical height, both lengths above 0. The crown is wet, so the wetted perimeter is `2 (span + rise)`.
+- `Barrel::Box { span, rise }`: a rectangular box. `span` is the horizontal width and `rise` is \
+the vertical height, both lengths above 0. The crown is wet, so the wetted perimeter is `2 (span \
++ rise)`.
 
 `Culvert<T>` is a barrel with one length and one roughness. All fields are public:
 
@@ -787,10 +819,12 @@ All functions that can fail return `Result<_, Error>`. These are the input rules
 - Section widths and diameters must be positive.
 - Trapezoid side slopes can be zero. Triangle side slopes must be positive.
 - Depth must be positive. Depth must not be more than the diameter of a circle.
-- Gravity, roughness, Chezy coefficients, Manning unit factors and weir discharge coefficients must be positive.
+- Gravity, roughness, Chezy coefficients, Manning unit factors and weir discharge coefficients \
+must be positive.
 - Weir head and culvert discharge can be zero.
 - V-notch angles must be between zero and π.
-- Uniform discharge calls accept a zero bed slope. Normal-depth calls need a positive slope and a positive discharge.
+- Uniform discharge calls accept a zero bed slope. Normal-depth calls need a positive slope and a \
+positive discharge.
 - Energy, momentum, Froude, friction-slope and GVF-slope calls accept a zero discharge.
 - Critical, alternate, sequent, jump-loss and step calculations need a positive discharge.
 - GVF bed slopes and culvert bed slopes can be negative.
@@ -798,18 +832,27 @@ All functions that can fail return `Result<_, Error>`. These are the input rules
 
 The [specs](%sspec/) and the rustdoc of each function give the argument order and the full domains.
 
-The `Error` type is non-exhaustive. It implements `Display` and `core::error::Error`. It has these variants:
+The `Error` type is non-exhaustive. It implements `Display` and `core::error::Error`. It has \
+these variants:
 
-- `InvalidInput { name, reason }`: a value is not finite, or an argument is outside its physical domain. The checks run before the calculation, in the documented order. The error names the first argument that fails.
-- `OutOfRange { name, reason }`: the inputs are valid, but they are outside the range of the method. An example is a standard step in the wrong direction for its critical-flow branch.
-- `NoValue { reason }`: there is no finite result. Examples are overflow, a circular discharge that cannot occur, no alternate, sequent or standard-step root, and a zero GVF or direct-step denominator.
+- `InvalidInput { name, reason }`: a value is not finite, or an argument is outside its physical \
+domain. The checks run before the calculation, in the documented order. The error names the first \
+argument that fails.
+- `OutOfRange { name, reason }`: the inputs are valid, but they are outside the range of the \
+method. An example is a standard step in the wrong direction for its critical-flow branch.
+- `NoValue { reason }`: there is no finite result. Examples are overflow, a circular discharge \
+that cannot occur, no alternate, sequent or standard-step root, and a zero GVF or direct-step \
+denominator.
 - `NoConvergence { reason }`: an inverse solver gets to its iteration limit.
 
 ## Number types
 
-The functions are generic over the sealed `Float` trait. `Float` is implemented for `f32` and `f64`. Select the type with a suffix, for example `3.0_f32`. Use the same type for all inputs of a call. The crate allocates no memory. All transcendental math goes through `libm`.
+The functions are generic over the sealed `Float` trait. `Float` is implemented for `f32` and \
+`f64`. Select the type with a suffix, for example `3.0_f32`. Use the same type for all inputs of \
+a call. The crate allocates no memory. All transcendental math goes through `libm`.
 
-The public `Float` trait also gives the methods below, for `f32` and `f64`. These methods accept special number values and return values directly, without an `Error`.
+The public `Float` trait also gives the methods below, for `f32` and `f64`. These methods accept \
+special number values and return values directly, without an `Error`.
 """
     % HOME
 )
