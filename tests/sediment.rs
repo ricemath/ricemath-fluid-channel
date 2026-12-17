@@ -40,11 +40,20 @@ fn reference_values_f32() {
 #[test]
 fn no_transport_at_or_below_the_critical_value() {
     // theta of 0.4 Pa on 2 mm quartz is about 0.012, below 0.047.
-    assert_eq!(bedload_mpm(0.4_f64, 0.047, 2650.0, 1000.0, 0.002, 9.81), Ok(0.0));
-    assert_eq!(bedload_eb(0.4_f64, 0.047, 2650.0, 1000.0, 0.002, 9.81, 1e-6), Ok(0.0));
+    assert_eq!(
+        bedload_mpm(0.4_f64, 0.047, 2650.0, 1000.0, 0.002, 9.81),
+        Ok(0.0)
+    );
+    assert_eq!(
+        bedload_eb(0.4_f64, 0.047, 2650.0, 1000.0, 0.002, 9.81, 1e-6),
+        Ok(0.0)
+    );
     let tau = critical_shear_stress(0.047_f64, 2650.0, 1000.0, 0.002, 9.81).expect("value");
     let theta = shields_parameter(tau, 2650.0, 1000.0, 0.002, 9.81).expect("value");
-    assert_eq!(bedload_mpm(tau, theta, 2650.0, 1000.0, 0.002, 9.81), Ok(0.0));
+    assert_eq!(
+        bedload_mpm(tau, theta, 2650.0, 1000.0, 0.002, 9.81),
+        Ok(0.0)
+    );
 }
 
 #[test]
@@ -55,24 +64,57 @@ fn the_two_methods_differ() {
 }
 
 fn invalid(r: Result<f64, Error>, want: &str) {
-    assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == want), "{want}: {r:?}");
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name, .. }) if name == want),
+        "{want}: {r:?}"
+    );
 }
 
 #[test]
 fn bad_inputs_are_errors() {
     for bad in [0.0, -0.002, f64::NAN, f64::INFINITY] {
-        invalid(shields_parameter(1.0, 2650.0, 1000.0, bad, 9.81), "grain_diameter");
-        invalid(critical_shear_stress(0.047, 2650.0, 1000.0, bad, 9.81), "grain_diameter");
-        invalid(bedload_mpm(1.0, 0.047, 2650.0, 1000.0, bad, 9.81), "grain_diameter");
-        invalid(bedload_eb(1.0, 0.047, 2650.0, 1000.0, bad, 9.81, 1e-6), "grain_diameter");
+        invalid(
+            shields_parameter(1.0, 2650.0, 1000.0, bad, 9.81),
+            "grain_diameter",
+        );
+        invalid(
+            critical_shear_stress(0.047, 2650.0, 1000.0, bad, 9.81),
+            "grain_diameter",
+        );
+        invalid(
+            bedload_mpm(1.0, 0.047, 2650.0, 1000.0, bad, 9.81),
+            "grain_diameter",
+        );
+        invalid(
+            bedload_eb(1.0, 0.047, 2650.0, 1000.0, bad, 9.81, 1e-6),
+            "grain_diameter",
+        );
     }
-    invalid(shields_parameter(-1.0, 2650.0, 1000.0, 0.002, 9.81), "shear_stress");
-    invalid(critical_shear_stress(-0.1, 2650.0, 1000.0, 0.002, 9.81), "critical_shields");
-    invalid(bedload_mpm(1.0, f64::NAN, 2650.0, 1000.0, 0.002, 9.81), "critical_shields");
-    invalid(shields_parameter(1.0, 1000.0, 1000.0, 0.002, 9.81), "sediment_density");
-    invalid(shields_parameter(1.0, 2650.0, 0.0, 0.002, 9.81), "water_density");
+    invalid(
+        shields_parameter(-1.0, 2650.0, 1000.0, 0.002, 9.81),
+        "shear_stress",
+    );
+    invalid(
+        critical_shear_stress(-0.1, 2650.0, 1000.0, 0.002, 9.81),
+        "critical_shields",
+    );
+    invalid(
+        bedload_mpm(1.0, f64::NAN, 2650.0, 1000.0, 0.002, 9.81),
+        "critical_shields",
+    );
+    invalid(
+        shields_parameter(1.0, 1000.0, 1000.0, 0.002, 9.81),
+        "sediment_density",
+    );
+    invalid(
+        shields_parameter(1.0, 2650.0, 0.0, 0.002, 9.81),
+        "water_density",
+    );
     invalid(shields_parameter(1.0, 2650.0, 1000.0, 0.002, 0.0), "g");
-    invalid(bedload_eb(1.0, 0.047, 2650.0, 1000.0, 0.002, 9.81, 0.0), "viscosity");
+    invalid(
+        bedload_eb(1.0, 0.047, 2650.0, 1000.0, 0.002, 9.81, 0.0),
+        "viscosity",
+    );
     assert!(matches!(
         bedload_mpm(1e300, 0.047, 2650.0, 1000.0, 0.002, 9.81),
         Err(Error::NoValue { .. })
