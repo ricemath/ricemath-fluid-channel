@@ -94,6 +94,42 @@ async function packagedBytes() {
   return response.arrayBuffer();
 }
 
+/** The calls shared by `load` and `loadExpansion` on one instance.
+ * @param {WebAssembly.Exports} exports
+ */
+function bind(exports) {
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const invoke = (name, ...args) => {
+    const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_fluidchannel_wasm_${name}`]);
+    return fn(...args) >>> 0;
+  };
+  const decoder = new TextDecoder();
+  /** @param {number} pointer @param {number} [limit] */
+  const text = (pointer, limit = memory.buffer.byteLength - pointer) => {
+    const bytes = new Uint8Array(memory.buffer, pointer, limit);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  /** Write the numbers, run the call and throw its error.
+   * @param {string} callExport @param {number} index @param {readonly unknown[]} values
+   */
+  const send = (callExport, index, values) => {
+    if (values.some(value => typeof value !== 'number')) badCall('expected numbers');
+    const pointer = invoke('args', values.length);
+    if (!pointer) badCall('invalid allocation');
+    const view = new DataView(memory.buffer);
+    values.forEach((value, i) => view.setFloat64(pointer + 8 * i, /** @type {number} */ (value), true));
+    const status = invoke(callExport, index);
+    if (status !== STATUS.OK) {
+      const detail = invoke('error_ptr');
+      const code = text(invoke('status_name', status));
+      throw new FluidChannelError(status, code, text(detail + 48, 32), text(detail + 80, 128));
+    }
+  };
+  return {memory, invoke, text, send};
+}
+
 /** Instantiate supplied bytes or a compiled module, without imports. With no argument, read the
  * module packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
@@ -109,19 +145,7 @@ export async function load(source) {
       : input));
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
-  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
-  /** @param {string} name @param {...number} args @returns {number} */
-  const invoke = (name, ...args) => {
-    const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_fluidchannel_wasm_${name}`]);
-    return fn(...args) >>> 0;
-  };
-  const decoder = new TextDecoder();
-  /** @param {number} pointer @param {number} [limit] */
-  const text = (pointer, limit = memory.buffer.byteLength - pointer) => {
-    const bytes = new Uint8Array(memory.buffer, pointer, limit);
-    const end = bytes.indexOf(0);
-    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
-  };
+  const {memory, invoke, text, send} = bind(exports);
   const version = text(invoke('version'));
   const functionNames = Object.freeze(Array.from({length: invoke('function_count')},
     (_, index) => text(invoke('function_name', index))));
@@ -134,20 +158,10 @@ export async function load(source) {
       if (!args || !Number.isInteger(args.length) || args.length < 0 || args.length > 16777216) badCall('invalid argument list');
       // Snapshot inputs before allocation can detach a caller's memory view.
       const values = Array.from(args);
-      if (values.some(value => typeof value !== 'number')) badCall('expected numbers');
-      const pointer = invoke('args', values.length);
-      if (!pointer) badCall('invalid allocation');
-      let view = new DataView(memory.buffer);
-      values.forEach((value, i) => view.setFloat64(pointer + 8 * i, value, true));
-      const status = invoke(callExport, index);
-      if (status !== STATUS.OK) {
-        const detail = invoke('error_ptr');
-        const code = text(invoke('status_name', status));
-        throw new FluidChannelError(status, code, text(detail + 48, 32), text(detail + 80, 128));
-      }
+      send(callExport, index, values);
       const start = invoke('result_ptr');
       const length = invoke('result_len');
-      view = new DataView(memory.buffer);
+      const view = new DataView(memory.buffer);
       const result = Array.from({length}, (_, i) => view.getFloat64(start + 8 * i, true));
       return name === 'standard_step_profile' ? Object.freeze(result) : result[0];
     };
@@ -198,36 +212,12 @@ const expansion = [
  * @returns {Promise<{f64: Expansion, f32: Expansion}>}
  */
 export async function loadExpansion(source) {
-  const {exports} = await load(source);
-  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
-  /** @param {string} name @param {...number} args @returns {number} */
-  const invoke = (name, ...args) => {
-    const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_fluidchannel_wasm_${name}`]);
-    return fn(...args) >>> 0;
-  };
-  const decoder = new TextDecoder();
-  /** @param {number} pointer @param {number} limit */
-  const text = (pointer, limit) => {
-    const bytes = new Uint8Array(memory.buffer, pointer, limit);
-    const end = bytes.indexOf(0);
-    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
-  };
+  const {memory, invoke, send} = bind((await load(source)).exports);
   /** @param {string} callExport @returns {Expansion} */
   const precision = (callExport) => Object.freeze(/** @type {Expansion} */ (Object.fromEntries(
     expansion.map(([member, count], index) => [member, (/** @type {number[]} */ ...args) => {
       if (args.length !== count) badCall(`wrong argument count: ${member}`);
-      if (args.some(value => typeof value !== 'number')) badCall('expected numbers');
-      const pointer = invoke('args', count);
-      if (!pointer) badCall('invalid allocation');
-      const input = new DataView(memory.buffer);
-      args.forEach((value, i) => input.setFloat64(pointer + 8 * i, value, true));
-      const status = invoke(callExport, index);
-      if (status !== STATUS.OK) {
-        const detail = invoke('error_ptr');
-        const name = invoke('status_name', status);
-        throw new FluidChannelError(status, text(name, memory.buffer.byteLength - name),
-          text(detail + 48, 32), text(detail + 80, 128));
-      }
+      send(callExport, index, args);
       return new DataView(memory.buffer).getFloat64(invoke('result_ptr'), true);
     }]))));
   return Object.freeze({f64: precision('expansion_call'), f32: precision('expansion_call_f32')});

@@ -7,6 +7,16 @@ use super::{Fault, capi, run_with};
 use ricemath_fluid_channel::shapes::{self, Compound};
 use ricemath_fluid_channel::{Error, Float, sediment};
 
+/// The parameter names of a compound function.
+macro_rules! section {
+    ($rest:literal) => {
+        concat!(
+            "bottom_width side_slope bank_height left_width right_width depth",
+            $rest
+        )
+    };
+}
+
 /// Function names and C parameter names, indexed by expansion function number.
 const TABLE: [(&str, &str); 14] = [
     ("parabola_area", "c depth"),
