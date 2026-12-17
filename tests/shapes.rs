@@ -62,17 +62,18 @@ fn reference_values_f32() {
     assert_eq!(replay::<f32>(2e-5), 40);
 }
 
+const C: Compound<f64> = Compound {
+    bottom_width: 4.0,
+    side_slope: 1.0,
+    bank_height: 1.0,
+    left_width: 10.0,
+    right_width: 6.0,
+};
+
 #[test]
 fn methods_differ_on_a_wide_floodplain() {
-    let c = Compound {
-        bottom_width: 4.0_f64,
-        side_slope: 0.0,
-        bank_height: 1.0,
-        left_width: 10.0,
-        right_width: 6.0,
-    };
-    let dcm = compound_conveyance_dcm(&c, 1.5, 0.03, 0.06, 1.0).unwrap();
-    let scm = compound_conveyance_scm(&c, 1.5, 0.03, 0.06, 1.0).unwrap();
+    let dcm = compound_conveyance_dcm(&C, 1.5, 0.03, 0.06, 1.0).unwrap();
+    let scm = compound_conveyance_scm(&C, 1.5, 0.03, 0.06, 1.0).unwrap();
     assert!((dcm - scm).abs() > 0.02 * dcm);
 }
 
@@ -87,37 +88,28 @@ fn bad_inputs_return_errors() {
     }
     assert!(bad(parabola_area(0.0, 1.0)));
     assert!(bad(parabola_hydraulic_radius(1.0, 0.0)));
-    let c = Compound {
-        bottom_width: 4.0_f64,
-        side_slope: 1.0,
-        bank_height: 1.0,
-        left_width: 3.0,
-        right_width: 3.0,
-    };
     for d in [-1.0, f64::NAN] {
-        assert!(bad(compound_flow_area(&c, d)));
-        assert!(bad(compound_wetted_perimeter(&c, d)));
-        assert!(bad(compound_top_width(&c, d)));
-        assert!(bad(compound_hydraulic_radius(&c, d)));
-        assert!(bad(compound_conveyance_dcm(&c, d, 0.03, 0.06, 1.0)));
-        assert!(bad(compound_conveyance_scm(&c, d, 0.03, 0.06, 1.0)));
+        assert!(bad(compound_flow_area(&C, d)));
+        assert!(bad(compound_wetted_perimeter(&C, d)));
+        assert!(bad(compound_top_width(&C, d)));
+        assert!(bad(compound_hydraulic_radius(&C, d)));
+        assert!(bad(compound_conveyance_dcm(&C, d, 0.03, 0.06, 1.0)));
+        assert!(bad(compound_conveyance_scm(&C, d, 0.03, 0.06, 1.0)));
     }
-    assert!(bad(compound_conveyance_dcm(&c, 1.5, 0.0, 0.06, 1.0)));
+    assert!(bad(compound_conveyance_dcm(&C, 1.5, 0.0, 0.06, 1.0)));
     let wrong = Compound {
         left_width: -1.0,
-        ..c
+        ..C
     };
     assert!(bad(compound_flow_area(&wrong, 1.0)));
 }
 
 #[test]
-fn single_channel_equals_division_for_equal_roughness_without_floodplain() {
+fn single_channel_equals_division_without_floodplain() {
     let c = Compound {
-        bottom_width: 4.0_f64,
-        side_slope: 1.0,
-        bank_height: 1.0,
         left_width: 0.0,
         right_width: 0.0,
+        ..C
     };
     let d = compound_conveyance_dcm(&c, 0.8, 0.03, 0.06, 1.0).unwrap();
     let s = compound_conveyance_scm(&c, 0.8, 0.03, 0.06, 1.0).unwrap();

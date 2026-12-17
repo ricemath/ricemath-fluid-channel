@@ -5,6 +5,7 @@ import pathlib
 from typing import Any
 
 mp = importlib.import_module("mpmath")
+Num = Any
 
 
 def parabola(c: float, y: float) -> tuple:
@@ -17,7 +18,7 @@ def parabola(c: float, y: float) -> tuple:
     return area, perim, top, area / perim
 
 
-def part(k: Any, n: Any, a: Any, p: Any) -> Any:
+def part(k: Num, n: Num, a: Num, p: Num) -> Num:
     """Manning conveyance of one part."""
     return k / n * a * (a / p) ** (mp.mpf(2) / 3) if a > 0 else mp.mpf(0)
 
