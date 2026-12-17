@@ -3,8 +3,8 @@
 //! five floats. Each name has an `_f32` twin; the GIL is released around the core call.
 
 use pyo3::prelude::*;
-use ricemath_fluid_channel::shapes::{self, Compound};
 use ricemath_fluid_channel::sediment;
+use ricemath_fluid_channel::shapes::{self, Compound};
 
 use crate::to_pyerr;
 
@@ -95,14 +95,33 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
         )+};
     }
     add!(
-        parabola_area, parabola_area_f32, parabola_wetted_perimeter, parabola_wetted_perimeter_f32,
-        parabola_top_width, parabola_top_width_f32, parabola_hydraulic_radius,
-        parabola_hydraulic_radius_f32, shields_parameter, shields_parameter_f32,
-        critical_shear_stress, critical_shear_stress_f32, bedload_mpm, bedload_mpm_f32,
-        bedload_eb, bedload_eb_f32, compound_flow_area, compound_flow_area_f32,
-        compound_wetted_perimeter, compound_wetted_perimeter_f32, compound_top_width,
-        compound_top_width_f32, compound_hydraulic_radius, compound_hydraulic_radius_f32,
-        compound_conveyance_dcm, compound_conveyance_dcm_f32, compound_conveyance_scm,
+        parabola_area,
+        parabola_area_f32,
+        parabola_wetted_perimeter,
+        parabola_wetted_perimeter_f32,
+        parabola_top_width,
+        parabola_top_width_f32,
+        parabola_hydraulic_radius,
+        parabola_hydraulic_radius_f32,
+        shields_parameter,
+        shields_parameter_f32,
+        critical_shear_stress,
+        critical_shear_stress_f32,
+        bedload_mpm,
+        bedload_mpm_f32,
+        bedload_eb,
+        bedload_eb_f32,
+        compound_flow_area,
+        compound_flow_area_f32,
+        compound_wetted_perimeter,
+        compound_wetted_perimeter_f32,
+        compound_top_width,
+        compound_top_width_f32,
+        compound_hydraulic_radius,
+        compound_hydraulic_radius_f32,
+        compound_conveyance_dcm,
+        compound_conveyance_dcm_f32,
+        compound_conveyance_scm,
         compound_conveyance_scm_f32,
     );
     Ok(())
