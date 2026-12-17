@@ -14,8 +14,10 @@ package Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
      (Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result;
    --  Meyer-Peter and Mueller bed load; 0 at or below Critical_Shields.
    function Bedload_Mpm
-     (Shear_Stress, Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result;
+     (Shear_Stress, Critical_Shields,
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result;
    --  Einstein-Brown bed load; 0 at or below Critical_Shields.
    function Bedload_Eb
-     (Shear_Stress, Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real; Viscosity : Real) return Result;
+     (Shear_Stress, Critical_Shields,
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real; Viscosity : Real) return Result;
 end Ricemath_Fluid_Channel.Sediment;

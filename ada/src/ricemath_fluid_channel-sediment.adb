@@ -3,7 +3,8 @@ package body Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
    use Flow;
    package Math renames Flow.Math;
 
-   function Check_Grains (Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
+   function Check_Grains (
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
       R : Result := Check ("sediment_density", Sediment_Density);
    begin
       if R.Success then R := Check ("water_density", Water_Density); end if;
@@ -24,7 +25,8 @@ package body Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
         ((Sediment_Density - Water_Density) / Water_Density * G * Grain_Diameter)));
 
    function Check_Moving
-     (Shear_Stress, Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
+     (Shear_Stress, Critical_Shields,
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
       R : Result := Check ("shear_stress", Shear_Stress, 1);
    begin
       if R.Success then R := Check ("critical_shields", Critical_Shields, 1); end if;
@@ -59,7 +61,8 @@ package body Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
    end Critical_Shear_Stress;
 
    function Bedload_Mpm
-     (Shear_Stress, Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
+     (Shear_Stress, Critical_Shields,
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real) return Result is
       R : constant Result := Check_Moving (Shear_Stress, Critical_Shields,
         Sediment_Density, Water_Density, Grain_Diameter, G);
    begin
@@ -76,7 +79,8 @@ package body Ricemath_Fluid_Channel.Sediment with SPARK_Mode => Off is
    end Bedload_Mpm;
 
    function Bedload_Eb
-     (Shear_Stress, Critical_Shields, Sediment_Density, Water_Density, Grain_Diameter, G : Real; Viscosity : Real) return Result is
+     (Shear_Stress, Critical_Shields,
+      Sediment_Density, Water_Density, Grain_Diameter, G : Real; Viscosity : Real) return Result is
       R : Result := Check ("viscosity", Viscosity);
    begin
       if R.Success then
