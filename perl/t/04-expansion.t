@@ -9,7 +9,6 @@ use Math::RiceMath::FluidChannel::Expansion ();
 require Test2::V0;
 Test2::V0->import;
 
-# The Rust test tables exist only in a checkout.
 if ( !-f "$Bin/../../tests/data/shapes.tsv" ) { plan( skip_all => 'repository checkout required' ) }
 my %last = ( parabola => 1, compound => 8, shields => 5, critical => 5, bedload => 6 );
 my @rows;
@@ -29,7 +28,6 @@ for my $precision ( [ q{}, 1e-13 ], [ '_f32', 2e-5 ] ) {
         my $want = pop @values;
         my @args = @values[ 0 .. $last{ ( split /_/xms, $name )[0] } ];
 
-        # The tables pad rows; Shields and critical rows have a column that is not an input.
         if ( $name =~ /\Acompound_(?!conveyance)/xms ) { splice @args, 6 }
         if ( $name eq 'bedload_mpm' )                  { pop @args }
         if ( $name eq 'shields_parameter' )            { splice @args, 1, 1 }

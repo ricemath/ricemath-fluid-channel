@@ -4,7 +4,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    package Math renames Flow.Math;
    package Wide is new Ricemath_Fluid_Channel.Floats (Long_Float);
    Two_Thirds : constant Real := Real (Long_Float (2.0) / 3.0);
-   --  Area and perimeter of the main part and of the floodplains, and the top width.
    type Parts is record
       Main_Area, Main_Perimeter, Plain_Area, Plain_Perimeter, Area, Perimeter, Top : Real;
    end record;
@@ -25,7 +24,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          Top => (if Over > 0.0 then Wide_Top + C.Left_Width + C.Right_Width
                  else C.Bottom_Width + 2.0 * Z * Low));
    end Split;
-   --  Keep the first failure; otherwise check the next input.
    procedure Also (R : in out Result; Name : String; X : Real; Minimum : Natural := 2) is
    begin
       if R.Success then R := Check (Name, X, Minimum); end if;
@@ -107,7 +105,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
      (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
      (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
       begin (if not R.Success then R else Value_Of (Scm (Split (C, Depth), N_Main, N_Plain, K))));
-   --  Keep an earlier failure; otherwise check the grain and fluid inputs.
    function Grains (Earlier : Result; Rho_S, Rho, D, G : Real) return Result is
       R : Result := Earlier;
    begin

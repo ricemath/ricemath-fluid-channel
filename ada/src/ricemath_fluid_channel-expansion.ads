@@ -1,6 +1,5 @@
 with Ricemath_Fluid_Channel.Flow;
---  Port of src/shapes.rs and src/sediment.rs: parabolic and compound sections and bed load,
---  in SI units or another consistent set. Tau is the bed shear stress.
+--  Port of src/shapes.rs (half width C*sqrt(y)) and src/sediment.rs, in consistent units.
 --  SPARK_Mode is Off: the functions use float arithmetic.
 generic
    type Real is digits <>;
@@ -10,7 +9,6 @@ package Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    type Compound is record
       Bottom_Width, Side_Slope, Bank_Height, Left_Width, Right_Width : Real := 0.0;
    end record;
-   --  Parabola: half width C*sqrt(y). C > 0, Depth >= 0 (> 0 for the radius).
    function Parabola_Area (C, Depth : Real) return Result;
    function Parabola_Top_Width (C, Depth : Real) return Result;
    function Parabola_Wetted_Perimeter (C, Depth : Real) return Result;
