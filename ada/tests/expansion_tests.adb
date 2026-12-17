@@ -36,30 +36,31 @@ package body Expansion_Tests is
                     (if Item.Fields (I + 1) = "-" then 0.0
                      else Real (F.Number (Item.Fields (I + 1))));
                   function C return S.Compound is (A (1), A (2), A (3), A (4), A (5));
+                  function Is_A (Text : String) return Boolean is (Name = Text);
                   Got : constant Long_Float :=
-                    (if Name = "parabola_area" then V (S.Parabola_Area (A (1), A (2)))
-                     elsif Name = "parabola_wetted_perimeter"
+                    (if Is_A ("parabola_area") then V (S.Parabola_Area (A (1), A (2)))
+                     elsif Is_A ("parabola_wetted_perimeter")
                      then V (S.Parabola_Wetted_Perimeter (A (1), A (2)))
-                     elsif Name = "parabola_top_width" then V (S.Parabola_Top_Width (A (1), A (2)))
-                     elsif Name = "parabola_hydraulic_radius"
+                     elsif Is_A ("parabola_top_width") then V (S.Parabola_Top_Width (A (1), A (2)))
+                     elsif Is_A ("parabola_hydraulic_radius")
                      then V (S.Parabola_Hydraulic_Radius (A (1), A (2)))
-                     elsif Name = "compound_flow_area" then V (S.Compound_Flow_Area (C, A (6)))
-                     elsif Name = "compound_wetted_perimeter"
+                     elsif Is_A ("compound_flow_area") then V (S.Compound_Flow_Area (C, A (6)))
+                     elsif Is_A ("compound_wetted_perimeter")
                      then V (S.Compound_Wetted_Perimeter (C, A (6)))
-                     elsif Name = "compound_top_width" then V (S.Compound_Top_Width (C, A (6)))
-                     elsif Name = "compound_hydraulic_radius"
+                     elsif Is_A ("compound_top_width") then V (S.Compound_Top_Width (C, A (6)))
+                     elsif Is_A ("compound_hydraulic_radius")
                      then V (S.Compound_Hydraulic_Radius (C, A (6)))
-                     elsif Name = "compound_conveyance_dcm"
+                     elsif Is_A ("compound_conveyance_dcm")
                      then V (S.Compound_Conveyance_Dcm (C, A (6), A (7), A (8), A (9)))
-                     elsif Name = "compound_conveyance_scm"
+                     elsif Is_A ("compound_conveyance_scm")
                      then V (S.Compound_Conveyance_Scm (C, A (6), A (7), A (8), A (9)))
-                     elsif Name = "shields_parameter"
+                     elsif Is_A ("shields_parameter")
                      then V (B.Shields_Parameter (A (1), A (3), A (4), A (5), A (6)))
-                     elsif Name = "critical_shear_stress"
+                     elsif Is_A ("critical_shear_stress")
                      then V (B.Critical_Shear_Stress (A (2), A (3), A (4), A (5), A (6)))
-                     elsif Name = "bedload_mpm"
+                     elsif Is_A ("bedload_mpm")
                      then V (B.Bedload_Mpm (A (1), A (2), A (3), A (4), A (5), A (6)))
-                     elsif Name = "bedload_eb"
+                     elsif Is_A ("bedload_eb")
                      then V (B.Bedload_Eb (A (1), A (2), A (3), A (4), A (5), A (6), A (7)))
                      else raise Program_Error with "unknown " & Name);
                begin

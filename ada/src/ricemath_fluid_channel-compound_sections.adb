@@ -43,82 +43,6 @@ package body Ricemath_Fluid_Channel.Compound_Sections with SPARK_Mode => Off is
       Also (R, "depth", Depth, 1);
       return R;
    end Check_Compound;
-
-   function Check_Parabola (C, Depth : Real) return Result is
-      R : Result := Check ("c", C);
-   begin
-      Also (R, "depth", Depth, 1);
-      return R;
-   end Check_Parabola;
-
-   function Parabola_Area (C, Depth : Real) return Result is
-      R : constant Result := Check_Parabola (C, Depth);
-   begin
-      return (if not R.Success then R else Value_Of
-                (Real (Long_Float (4.0) / 3.0) * C * Depth * Math.Sqrt (Depth)));
-   end Parabola_Area;
-
-   function Parabola_Top_Width (C, Depth : Real) return Result is
-      R : constant Result := Check_Parabola (C, Depth);
-   begin
-      return (if not R.Success then R else Value_Of (2.0 * C * Math.Sqrt (Depth)));
-   end Parabola_Top_Width;
-
-   function Parabola_Wetted_Perimeter (C, Depth : Real) return Result is
-      R : constant Result := Check_Parabola (C, Depth);
-   begin
-      if not R.Success then return R; end if;
-      declare
-         Span : constant Real := C * Math.Sqrt (Depth);
-         K : constant Real := 2.0 / (C * C);
-         U : constant Real := K * Span;
-         A : constant Real := Real (Wide.Math.Arcsinh (Long_Float (U)));
-      begin
-         return Value_Of (Span * Math.Sqrt (1.0 + U * U) + A / K);
-      end;
-   end Parabola_Wetted_Perimeter;
-
-   function Ratio (Area, Perimeter : Result) return Result is
-     (if not Area.Success then Area elsif not Perimeter.Success then Perimeter
-      else Value_Of (Area.Value / Perimeter.Value));
-
-   function Parabola_Hydraulic_Radius (C, Depth : Real) return Result is
-      R : constant Result := Check ("depth", Depth);
-   begin
-      return (if not R.Success then R
-              else Ratio (Parabola_Area (C, Depth), Parabola_Wetted_Perimeter (C, Depth)));
-   end Parabola_Hydraulic_Radius;
-
-   function Compound_Flow_Area (C : Compound; Depth : Real) return Result is
-      R : constant Result := Check_Compound (C, Depth);
-   begin
-      if not R.Success then return R; end if;
-      return Value_Of (Split (C, Depth).Main_Area + Split (C, Depth).Plain_Area);
-   end Compound_Flow_Area;
-
-   function Compound_Wetted_Perimeter (C : Compound; Depth : Real) return Result is
-      R : constant Result := Check_Compound (C, Depth);
-   begin
-      if not R.Success then return R; end if;
-      return Value_Of (Split (C, Depth).Main_Perimeter + Split (C, Depth).Plain_Perimeter);
-   end Compound_Wetted_Perimeter;
-
-   function Compound_Top_Width (C : Compound; Depth : Real) return Result is
-      R : constant Result := Check_Compound (C, Depth);
-   begin
-      return (if not R.Success then R else Value_Of (Split (C, Depth).Top));
-   end Compound_Top_Width;
-
-   function Compound_Hydraulic_Radius (C : Compound; Depth : Real) return Result is
-      R : constant Result := Check ("depth", Depth);
-   begin
-      return (if not R.Success then R
-              else Ratio (Compound_Flow_Area (C, Depth), Compound_Wetted_Perimeter (C, Depth)));
-   end Compound_Hydraulic_Radius;
-
-   function Manning_Part (K, N, Area, Perimeter : Real) return Real is
-     (if Area > 0.0 then K / N * Area * Math.Powf (Area / Perimeter, Two_Thirds) else 0.0);
-
    function Check_Conveyance (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
       R : Result := Check_Compound (C, Depth);
    begin
@@ -128,35 +52,64 @@ package body Ricemath_Fluid_Channel.Compound_Sections with SPARK_Mode => Off is
       Also (R, "k", K);
       return R;
    end Check_Conveyance;
-
-   function Compound_Conveyance_Dcm
-     (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result
-   is
-      R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
-   begin
-      if not R.Success then return R; end if;
-      declare
-         P : constant Parts := Split (C, Depth);
-      begin
-         return Value_Of (Manning_Part (K, N_Main, P.Main_Area, P.Main_Perimeter)
-                          + Manning_Part (K, N_Plain, P.Plain_Area, P.Plain_Perimeter));
-      end;
-   end Compound_Conveyance_Dcm;
-
-   function Compound_Conveyance_Scm
-     (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result
-   is
-      R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
-   begin
-      if not R.Success then return R; end if;
-      declare
-         P : constant Parts := Split (C, Depth);
+   function Check_Parabola (C, Depth : Real) return Result is
+     (declare R : constant Result := Check ("c", C);
+      begin (if R.Success then Check ("depth", Depth, 1) else R));
+   function Ratio (Area, Perimeter : Result) return Result is
+     (if not Area.Success then Area elsif not Perimeter.Success then Perimeter
+      else Value_Of (Area.Value / Perimeter.Value));
+   function Manning_Part (K, N, Area, Perimeter : Real) return Real is
+     (if Area > 0.0 then K / N * Area * Math.Powf (Area / Perimeter, Two_Thirds) else 0.0);
+   function Arc (C, Depth : Real) return Real is
+     (declare
+         Span : constant Real := C * Math.Sqrt (Depth);
+         K : constant Real := 2.0 / (C * C);
+         U : constant Real := K * Span;
+      begin Span * Math.Sqrt (1.0 + U * U) + Real (Wide.Math.Arcsinh (Long_Float (U))) / K);
+   function Scm (P : Parts; N_Main, N_Plain, K : Real) return Real is
+     (declare
          Perimeter : constant Real := P.Main_Perimeter + P.Plain_Perimeter;
-         Equivalent : constant Real := Math.Powf
+         N : constant Real := Math.Powf
            ((P.Main_Perimeter * Math.Powf (N_Main, 1.5)
              + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / Perimeter, Two_Thirds);
-      begin
-         return Value_Of (Manning_Part (K, Equivalent, P.Main_Area + P.Plain_Area, Perimeter));
-      end;
-   end Compound_Conveyance_Scm;
+      begin Manning_Part (K, N, P.Main_Area + P.Plain_Area, Perimeter));
+
+   function Parabola_Area (C, Depth : Real) return Result is
+     (declare R : constant Result := Check_Parabola (C, Depth);
+      begin (if not R.Success then R else Value_Of
+                (Real (Long_Float (4.0) / 3.0) * C * Depth * Math.Sqrt (Depth))));
+   function Parabola_Top_Width (C, Depth : Real) return Result is
+     (declare R : constant Result := Check_Parabola (C, Depth);
+      begin (if not R.Success then R else Value_Of (2.0 * C * Math.Sqrt (Depth))));
+   function Parabola_Wetted_Perimeter (C, Depth : Real) return Result is
+     (declare R : constant Result := Check_Parabola (C, Depth);
+      begin (if not R.Success then R else Value_Of (Arc (C, Depth))));
+   function Parabola_Hydraulic_Radius (C, Depth : Real) return Result is
+     (declare R : constant Result := Check ("depth", Depth);
+      begin (if not R.Success then R else Ratio
+                (Parabola_Area (C, Depth), Parabola_Wetted_Perimeter (C, Depth))));
+   function Compound_Flow_Area (C : Compound; Depth : Real) return Result is
+     (declare R : constant Result := Check_Compound (C, Depth);
+      begin (if not R.Success then R else Value_Of
+                (Split (C, Depth).Main_Area + Split (C, Depth).Plain_Area)));
+   function Compound_Wetted_Perimeter (C : Compound; Depth : Real) return Result is
+     (declare R : constant Result := Check_Compound (C, Depth);
+      begin (if not R.Success then R else Value_Of
+                (Split (C, Depth).Main_Perimeter + Split (C, Depth).Plain_Perimeter)));
+   function Compound_Top_Width (C : Compound; Depth : Real) return Result is
+     (declare R : constant Result := Check_Compound (C, Depth);
+      begin (if not R.Success then R else Value_Of (Split (C, Depth).Top)));
+   function Compound_Hydraulic_Radius (C : Compound; Depth : Real) return Result is
+     (declare R : constant Result := Check ("depth", Depth);
+      begin (if not R.Success then R else Ratio
+                (Compound_Flow_Area (C, Depth), Compound_Wetted_Perimeter (C, Depth))));
+   function Compound_Conveyance_Dcm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
+     (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
+      begin (if not R.Success then R else Value_Of
+                (Manning_Part (K, N_Main, Split (C, Depth).Main_Area, Split (C, Depth).Main_Perimeter)
+                 + Manning_Part
+                   (K, N_Plain, Split (C, Depth).Plain_Area, Split (C, Depth).Plain_Perimeter))));
+   function Compound_Conveyance_Scm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
+     (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
+      begin (if not R.Success then R else Value_Of (Scm (Split (C, Depth), N_Main, N_Plain, K))));
 end Ricemath_Fluid_Channel.Compound_Sections;
