@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ricemath_fluidchannel.h"
+#include "ricemath_fluidchannel_expansion.h"
 typedef int32_t (*Call)(const mxArray **, mwIndex, const mxArray *, rm_fluidchannel_error_detail *);
 typedef struct { const char *name; int count; Call wide; Call narrow; } Entry;
 static void invalid(const char *reason) {
@@ -71,6 +71,10 @@ static void shape(const mxArray *a, int *single) {
 static const Entry *find_entry(const char *command) {
     for (mwIndex j = 0; j < (mwIndex)(sizeof(entries) / sizeof(entries[0])); ++j) {
         if (strcmp(command, entries[j].name) == 0) { return &entries[j]; }
+    }
+    const mwIndex extra = sizeof(expansion_entries) / sizeof(expansion_entries[0]);
+    for (mwIndex j = 0; j < extra; ++j) {
+        if (strcmp(command, expansion_entries[j].name) == 0) { return &expansion_entries[j]; }
     }
     return NULL;
 }
