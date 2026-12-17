@@ -1,0 +1,25 @@
+name = "ricemath-fluidchannel"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of the ricemath fluid channel C library"
+homepage = "https://github.com/ricemath/ricemath-fluid-channel/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+link = ["ricemath_fluid_channel_capi"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "example"
+source-dir = "example"
+main = "example.f90"
