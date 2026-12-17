@@ -1,3 +1,0 @@
-Add batch benchmark, benchmarks document and README lines on feature simd
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
