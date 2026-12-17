@@ -133,21 +133,27 @@ static void test_direct_inputs(HMODULE module) {
         check(rm_fluidchannel_##fn(__VA_ARGS__, &expected, NULL) == 0, "C " #fn); \
         check(same_bits(call(__VA_ARGS__), expected), "bits " #fn); } \
 } while (0)
-static void test_expansion(HMODULE module) {
+static void test_parabola(HMODULE module) {
     TEST_EXPANSION(parabola_area, 2, 1.5, 4);
     TEST_EXPANSION(parabola_wetted_perimeter, 2, 1.5, 4);
     TEST_EXPANSION(parabola_top_width, 2, 1.5, 4);
     TEST_EXPANSION(parabola_hydraulic_radius, 2, 1.5, 4);
+}
+static void test_compound(HMODULE module) {
     TEST_EXPANSION(compound_flow_area, 6, 4, 1, 1, 10, 6, 1.5);
     TEST_EXPANSION(compound_wetted_perimeter, 6, 4, 1, 1, 10, 6, 1.5);
     TEST_EXPANSION(compound_top_width, 6, 4, 1, 1, 10, 6, 1.5);
     TEST_EXPANSION(compound_hydraulic_radius, 6, 4, 1, 1, 10, 6, 1.5);
     TEST_EXPANSION(compound_conveyance_dcm, 9, 4, 1, 1, 10, 6, 1.5, .03, .06, 1);
     TEST_EXPANSION(compound_conveyance_scm, 9, 4, 1, 1, 10, 6, 1.5, .03, .06, 1);
+}
+static void test_sediment(HMODULE module) {
     TEST_EXPANSION(shields_parameter, 5, 3, 2650, 1000, .002, 9.81);
     TEST_EXPANSION(critical_shear_stress, 5, .047, 2650, 1000, .002, 9.81);
     TEST_EXPANSION(bedload_mpm, 6, 3, .047, 2650, 1000, .002, 9.81);
     TEST_EXPANSION(bedload_eb, 7, 3, .047, 2650, 1000, .002, 9.81, .000001);
+}
+static void test_expansion_invalid(HMODULE module) {
     XLOPER12 *(*bad)(double, double) = NULL; FARPROC address = GetProcAddress(module, "xll_parabola_area");
     memcpy((void *)&bad, (const void *)&address, sizeof(bad));
     if (bad != NULL) { const XLOPER12 *answer = bad(0, 4); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "invalid parabola"); }
@@ -163,7 +169,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module); test_expansion(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
+    test_sections(module); test_culverts(module); test_parabola(module); test_compound(module); test_sediment(module); test_expansion_invalid(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(xll_docs(module) == 0, "document check");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
