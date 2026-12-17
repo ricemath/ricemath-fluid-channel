@@ -1,10 +1,6 @@
-/*
- * Parabola, compound-section and sediment functions of ricemath fluid channel.
- * Result codes, detail struct and pointer rules are those of ricemath_fluidchannel.h.
- * The parabola is x = c * sqrt(y). A compound section is a trapezoidal main channel
- * (bottom_width, side_slope, bank_height) with a flat floodplain on each side
- * (left_width, right_width). k is the Manning factor. Sediment values use SI units.
- */
+/* Parabola (x = c * sqrt(y)), compound-section and sediment (SI units) functions.
+ * Codes and pointer rules: ricemath_fluidchannel.h. A compound section is a trapezoidal main
+ * channel with a flat floodplain on each side; k is the Manning factor. */
 #ifndef RICEMATH_FLUIDCHANNEL_EXPANSION_H
 #define RICEMATH_FLUIDCHANNEL_EXPANSION_H
 #include "ricemath_fluidchannel.h"
