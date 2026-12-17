@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {FluidChannelError, load} from '../js/fluid-channel.js';
+import {FluidChannelError, load, loadExpansion} from '../js/fluid-channel.js';
 
 const module = await WebAssembly.compile(await readFile(process.argv[3] ?? 'target/wasm/fluid-channel.wasm'));
 assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
@@ -76,5 +76,32 @@ for (const precision of ['f64', 'f32']) {
     assert.deepEqual(encoded(member()), encoded(f.call(named, args)), `${precision} ${named} member`);
   }
 }
+// Expansion functions against the mpmath tables that the Rust tests use.
+const extra = await loadExpansion(module);
+const camel = name => name.replace(/_([a-z])/gu, (_, letter) => letter.toUpperCase());
+let checked = 0;
+for (const [file, columns] of [
+  ['tests/data/shapes.tsv', name => name.startsWith('parabola') ? [1, 2]
+    : name.includes('conveyance') ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6]],
+  ['tests/data/sediment.tsv', name => name === 'shields_parameter' ? [1, 3, 4, 5, 6]
+    : name === 'critical_shear_stress' ? [2, 3, 4, 5, 6]
+      : name === 'bedload_mpm' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7]],
+]) {
+  const rows = (await readFile(file, 'utf8')).trimEnd().split('\n')
+    .filter(line => !line.startsWith('#')).slice(1);
+  for (const line of rows) {
+    const fields = line.split('\t');
+    const name = fields[0];
+    const call = /** @type {Record<string, (...args: number[]) => number>} */ (extra.f64)[camel(name)];
+    const actual = call(...columns(name).map(i => Number(fields[i])));
+    const expected = Number(fields.at(-1));
+    assert(Math.abs(actual - expected) <= 1e-12 * Math.abs(expected), `${line}: ${actual}`);
+    checked++;
+  }
+}
+assert(checked > 40, `only ${checked} expansion rows`);
+assert.throws(() => extra.f64.parabolaArea(0, 1), FluidChannelError);
+assert.equal(extra.f32.parabolaArea(1.5, 4), 16);
+console.log(`wasm expansion replay: ${checked} reference rows agree`);
 if (differences) process.exitCode = 1;
 else console.log(`wasm replay: ${count} fixture rows with equal bits`);

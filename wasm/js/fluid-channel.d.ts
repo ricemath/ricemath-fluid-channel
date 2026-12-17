@@ -65,3 +65,24 @@ export interface FluidChannel {
 }
 /** With no argument, loads the fluid-channel.wasm file packaged next to the JavaScript file. */
 export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Readonly<FluidChannel>>;
+
+/** Parabola, compound-section and sediment functions. Each throws `FluidChannelError`. */
+export interface Expansion {
+  parabolaArea(c: number, depth: number): number;
+  parabolaWettedPerimeter(c: number, depth: number): number;
+  parabolaTopWidth(c: number, depth: number): number;
+  parabolaHydraulicRadius(c: number, depth: number): number;
+  compoundFlowArea(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundWettedPerimeter(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundTopWidth(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundHydraulicRadius(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundConveyanceDcm(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number, nMain: number, nPlain: number, k: number): number;
+  compoundConveyanceScm(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number, nMain: number, nPlain: number, k: number): number;
+  shieldsParameter(shearStress: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  criticalShearStress(criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  bedloadMpm(shearStress: number, criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  bedloadEb(shearStress: number, criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number, viscosity: number): number;
+}
+
+/** Load the parabola, compound-section and sediment functions; `source` is as for `load`. */
+export declare function loadExpansion(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{f64: Expansion; f32: Expansion}>;

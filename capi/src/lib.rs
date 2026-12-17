@@ -469,6 +469,7 @@ macro_rules! numbers {
         }
     };
 }
+pub mod expansion;
 macro_rules! culvert {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
         culvert! { @one $doc, $f, f64, $module::$core, $($arg),+ }

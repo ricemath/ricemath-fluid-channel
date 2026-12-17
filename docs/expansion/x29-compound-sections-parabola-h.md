@@ -86,3 +86,11 @@ SI units, `Result<T, Error>`, bed load 0 at or below `critical_shields`. No sour
 | critical Shields parameter from grain size (a Shields curve) | left out | an empirical fit with no source read; `critical_shields` is a caller input (owner decision D13) |
 | weak-transport curve of Einstein | left out | no source read; `bedload_eb` is the cubic relation of Brown only |
 | suspended load, total load | left out | not asked for (the task names incipient motion and bed load) |
+
+## C and WebAssembly exports
+
+Every function listed as built above is exported. C: `rm_fluidchannel_<name>` and `..._f32`, declared
+in `capi/include/ricemath_fluidchannel_expansion.h`; a compound section is passed as five scalars.
+JavaScript and TypeScript: `loadExpansion()` in `wasm/js/fluid-channel.js`, members in camelCase.
+They are kept out of the main header and the main wasm number table, which the other language
+bindings mirror in full; this part adds nothing to those bindings.
