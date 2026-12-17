@@ -1,4 +1,4 @@
-#include "ricemath_fluidchannel.h"
+#include "ricemath_fluidchannel_expansion.h"
 #include <float.h>
 #include <math.h>
 #include <stddef.h>
@@ -272,8 +272,22 @@ static void strings(void)
     CHECK(rm_fluidchannel_version()[0] != '\0');
 }
 
+static void expansion(void)
+{
+    rm_fluidchannel_error_detail d;
+    double out = 0;
+    float out_f = 0;
+    CHECK(rm_fluidchannel_parabola_area(1.5, 4.0, &out, &d) == 0 && out > 15.999 && out < 16.001);
+    CHECK(rm_fluidchannel_parabola_top_width_f32(1.5F, 4.0F, &out_f, &d) == 0 && out_f > 5.999F);
+    CHECK(rm_fluidchannel_compound_flow_area(4, 0, 1, 10, 6, 1.5, &out, &d) == 0 && out > 13.999);
+    CHECK(rm_fluidchannel_critical_shear_stress(0.047, 2650, 1000, 0.002, 9.81, &out, &d) == 0 && out > 1.52);
+    CHECK(rm_fluidchannel_parabola_area(0, 4.0, &out, &d) == 257 && strcmp(d.field, "c") == 0);
+    CHECK(rm_fluidchannel_parabola_area(1.5, 4.0, NULL, &d) == 5 + 256 * 3);
+}
+
 int main(void)
 {
+    expansion();
     layout();
     layout_f32();
     geometry();

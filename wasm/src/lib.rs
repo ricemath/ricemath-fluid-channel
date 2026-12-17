@@ -246,6 +246,10 @@ struct State {
 }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 fn run<T: Float>(function: u32) -> i32 {
+    run_with(function, call::<T>)
+}
+type Call = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
+fn run_with(function: u32, call: Call) -> i32 {
     STATE.with(|s| {
         let mut state = s.borrow_mut();
         let State {
@@ -255,7 +259,7 @@ fn run<T: Float>(function: u32) -> i32 {
         let result = if *invalid {
             Err(Fault::BadCall("invalid allocation"))
         } else {
-            call::<T>(function, args, out)
+            call(function, args, out)
         };
         let detail = match result {
             Ok(()) => EMPTY,
@@ -285,6 +289,7 @@ macro_rules! export {
         pub extern "C" fn $name($($a:$t),*) -> $r $body
     };
 }
+pub mod expansion;
 export! { rm_fluidchannel_wasm_args(count:u32) -> u32 {
     STATE.with(|s| {
         let mut state = s.borrow_mut();

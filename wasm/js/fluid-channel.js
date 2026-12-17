@@ -181,3 +181,54 @@ export async function load(source) {
   };
   return Object.freeze({version, exports, functionNames, f64: precision('call'), f32: precision('call_f32')});
 }
+
+// Parabola, compound-section and sediment functions, in the order of the module's numbers.
+/** @type {readonly (readonly [string, number])[]} */
+const expansion = [
+  ['parabolaArea', 2], ['parabolaWettedPerimeter', 2], ['parabolaTopWidth', 2],
+  ['parabolaHydraulicRadius', 2], ['compoundFlowArea', 6], ['compoundWettedPerimeter', 6],
+  ['compoundTopWidth', 6], ['compoundHydraulicRadius', 6], ['compoundConveyanceDcm', 9],
+  ['compoundConveyanceScm', 9], ['shieldsParameter', 5], ['criticalShearStress', 5],
+  ['bedloadMpm', 6], ['bedloadEb', 7],
+];
+
+/** Load the parabola, compound-section and sediment functions; `source` is as for `load`.
+ * Each takes its numbers in the order of the C header ricemath_fluidchannel_expansion.h.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
+ * @returns {Promise<{f64: Expansion, f32: Expansion}>}
+ */
+export async function loadExpansion(source) {
+  const {exports} = await load(source);
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const invoke = (name, ...args) => {
+    const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_fluidchannel_wasm_${name}`]);
+    return fn(...args) >>> 0;
+  };
+  const decoder = new TextDecoder();
+  /** @param {number} pointer @param {number} limit */
+  const text = (pointer, limit) => {
+    const bytes = new Uint8Array(memory.buffer, pointer, limit);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  /** @param {string} callExport @returns {Expansion} */
+  const precision = (callExport) => Object.freeze(/** @type {Expansion} */ (Object.fromEntries(
+    expansion.map(([member, count], index) => [member, (/** @type {number[]} */ ...args) => {
+      if (args.length !== count) badCall(`wrong argument count: ${member}`);
+      if (args.some(value => typeof value !== 'number')) badCall('expected numbers');
+      const pointer = invoke('args', count);
+      if (!pointer) badCall('invalid allocation');
+      const input = new DataView(memory.buffer);
+      args.forEach((value, i) => input.setFloat64(pointer + 8 * i, value, true));
+      const status = invoke(callExport, index);
+      if (status !== STATUS.OK) {
+        const detail = invoke('error_ptr');
+        const name = invoke('status_name', status);
+        throw new FluidChannelError(status, text(name, memory.buffer.byteLength - name),
+          text(detail + 48, 32), text(detail + 80, 128));
+      }
+      return new DataView(memory.buffer).getFloat64(invoke('result_ptr'), true);
+    }]))));
+  return Object.freeze({f64: precision('expansion_call'), f32: precision('expansion_call_f32')});
+}
