@@ -68,3 +68,21 @@ for `pub mod routing`. Planned names, one per published method, with the abbrevi
 `route_kinematic_wave_kw` and `route_muskingum_cunge_mc`. The two differ significantly (KW has no
 attenuation of the peak by diffusion; MC does), so both are to be provided. Signatures are not fixed
 until a source is read.
+
+## Sediment transport (search of `src/` by name, 2026-12-17)
+
+No hit for shields, sediment, bed load, incipient, meyer or einstein: no function was present
+(`mean_boundary_shear_stress` can give a bed shear stress). `PLAN.md` and `docs/sverif/expansion.md`
+(A3) deferred it; the owner request of 2026-12-15 asks for it. New: `src/sediment.rs` (Rust only),
+SI units, `Result<T, Error>`, bed load 0 at or below `critical_shields`. No source text was read
+(`read: none`); tests use mpmath; no data table and no code of another library.
+
+| Function | Status | Signature |
+|---|---|---|
+| Shields parameter | built | `shields_parameter<T: Float>(shear_stress: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| shear stress at incipient motion | built | `critical_shear_stress<T: Float>(critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| bed load, Meyer-Peter Mueller (MPM) | built | `bedload_mpm<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T)` |
+| bed load, Einstein-Brown (EB) | built | `bedload_eb<T: Float>(shear_stress: T, critical_shields: T, sediment_density: T, water_density: T, grain_diameter: T, g: T, viscosity: T)` |
+| critical Shields parameter from grain size (a Shields curve) | left out | an empirical fit with no source read; `critical_shields` is a caller input (owner decision D13) |
+| weak-transport curve of Einstein | left out | no source read; `bedload_eb` is the cubic relation of Brown only |
+| suspended load, total load | left out | not asked for (the task names incipient motion and bed load) |
