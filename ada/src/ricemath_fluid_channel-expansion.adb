@@ -6,7 +6,7 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    Two_Thirds : constant Real := Real (Long_Float (2.0) / 3.0);
    --  Area and perimeter of the main part and of the floodplains, and the top width.
    type Parts is record
-      Main_Area, Main_Perimeter, Plain_Area, Plain_Perimeter, Top : Real;
+      Main_Area, Main_Perimeter, Plain_Area, Plain_Perimeter, Area, Perimeter, Top : Real;
    end record;
    function Split (C : Compound; Y : Real) return Parts is
       Z : constant Real := C.Side_Slope;
@@ -14,13 +14,14 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
       Over : constant Real := Math.Max (Y - C.Bank_Height, 0.0);
       Wide_Top : constant Real := C.Bottom_Width + 2.0 * Z * C.Bank_Height;
       function Plain (Width : Real) return Real is
-        (if Over > 0.0 and Width > 0.0 then Width + Over else 0.0);
+        (if Over > 0.0 and then Width > 0.0 then Width + Over else 0.0);
+      Main_Area : constant Real := (C.Bottom_Width + Z * Low) * Low + Wide_Top * Over;
+      Main : constant Real := C.Bottom_Width + 2.0 * Low * Math.Sqrt (1.0 + Z * Z);
+      Flats : constant Real := Plain (C.Left_Width) + Plain (C.Right_Width);
+      Plain_Area : constant Real := (C.Left_Width + C.Right_Width) * Over;
    begin
       return
-        (Main_Area => (C.Bottom_Width + Z * Low) * Low + Wide_Top * Over,
-         Main_Perimeter => C.Bottom_Width + 2.0 * Low * Math.Sqrt (1.0 + Z * Z),
-         Plain_Area => (C.Left_Width + C.Right_Width) * Over,
-         Plain_Perimeter => Plain (C.Left_Width) + Plain (C.Right_Width),
+        (Main_Area, Main, Plain_Area, Flats, Main_Area + Plain_Area, Main + Flats,
          Top => (if Over > 0.0 then Wide_Top + C.Left_Width + C.Right_Width
                  else C.Bottom_Width + 2.0 * Z * Low));
    end Split;
@@ -62,9 +63,6 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
          K : constant Real := 2.0 / (C * C);
          U : constant Real := K * Span;
       begin Span * Math.Sqrt (1.0 + U * U) + Real (Wide.Math.Arcsinh (Long_Float (U))) / K);
-   type Sums is record Area, Perimeter : Real; end record;
-   function Total (P : Parts) return Sums is
-     ((P.Main_Area + P.Plain_Area, P.Main_Perimeter + P.Plain_Perimeter));
    function Dcm (P : Parts; N_Main, N_Plain, K : Real) return Real is
      (Manning_Part (K, N_Main, P.Main_Area, P.Main_Perimeter)
       + Manning_Part (K, N_Plain, P.Plain_Area, P.Plain_Perimeter));
@@ -72,8 +70,8 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
      (declare
          N : constant Real := Math.Powf
            ((P.Main_Perimeter * Math.Powf (N_Main, 1.5)
-             + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / Total (P).Perimeter, Two_Thirds);
-      begin Manning_Part (K, N, Total (P).Area, Total (P).Perimeter));
+             + P.Plain_Perimeter * Math.Powf (N_Plain, 1.5)) / P.Perimeter, Two_Thirds);
+      begin Manning_Part (K, N, P.Area, P.Perimeter));
    function Parabola_Area (C, Depth : Real) return Result is
      (declare R : constant Result := Check_Parabola (C, Depth);
       begin (if not R.Success then R else Value_Of
@@ -90,10 +88,10 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
                 (Parabola_Area (C, Depth), Parabola_Wetted_Perimeter (C, Depth))));
    function Compound_Flow_Area (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
-      begin (if R.Success then Value_Of (Total (Split (C, Depth)).Area) else R));
+      begin (if R.Success then Value_Of (Split (C, Depth).Area) else R));
    function Compound_Wetted_Perimeter (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
-      begin (if R.Success then Value_Of (Total (Split (C, Depth)).Perimeter) else R));
+      begin (if R.Success then Value_Of (Split (C, Depth).Perimeter) else R));
    function Compound_Top_Width (C : Compound; Depth : Real) return Result is
      (declare R : constant Result := Check_Compound (C, Depth);
       begin (if not R.Success then R else Value_Of (Split (C, Depth).Top)));
@@ -101,10 +99,12 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
      (declare R : constant Result := Check ("depth", Depth);
       begin (if not R.Success then R else Ratio
                 (Compound_Flow_Area (C, Depth), Compound_Wetted_Perimeter (C, Depth))));
-   function Compound_Conveyance_Dcm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
+   function Compound_Conveyance_Dcm
+     (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
      (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
       begin (if not R.Success then R else Value_Of (Dcm (Split (C, Depth), N_Main, N_Plain, K))));
-   function Compound_Conveyance_Scm (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
+   function Compound_Conveyance_Scm
+     (C : Compound; Depth, N_Main, N_Plain, K : Real) return Result is
      (declare R : constant Result := Check_Conveyance (C, Depth, N_Main, N_Plain, K);
       begin (if not R.Success then R else Value_Of (Scm (Split (C, Depth), N_Main, N_Plain, K))));
    --  Keep an earlier failure; otherwise check the grain and fluid inputs.
@@ -141,7 +141,8 @@ package body Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
      (declare R : constant Result := Grains (Check ("shear_stress", Tau, 1), Rho_S, Rho, D, G);
       begin (if not R.Success then R else Value_Of (Theta (Tau, Rho_S, Rho, D, G))));
    function Critical_Shear_Stress (Theta_C, Rho_S, Rho, D, G : Real) return Result is
-     (declare R : constant Result := Grains (Check ("critical_shields", Theta_C, 1), Rho_S, Rho, D, G);
+     (declare
+         R : constant Result := Grains (Check ("critical_shields", Theta_C, 1), Rho_S, Rho, D, G);
       begin (if not R.Success then R else Value_Of (Theta_C * (Rho_S - Rho) * G * D)));
    function Bedload_Mpm (Tau, Theta_C, Rho_S, Rho, D, G : Real) return Result is
      (declare

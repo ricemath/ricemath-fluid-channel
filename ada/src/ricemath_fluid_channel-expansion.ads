@@ -7,7 +7,6 @@ generic
 package Ricemath_Fluid_Channel.Expansion with SPARK_Mode => Off is
    package Flow is new Ricemath_Fluid_Channel.Flow (Real);
    subtype Result is Flow.Result;
-   --  Trapezoidal main channel plus a flat floodplain on each side at Bank_Height.
    type Compound is record
       Bottom_Width, Side_Slope, Bank_Height, Left_Width, Right_Width : Real := 0.0;
    end record;

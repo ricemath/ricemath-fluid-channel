@@ -16,6 +16,12 @@ package body Expansion_Tests is
       package F is new Crate_Tests.Fixture_Support (Real);
       package S is new Ricemath_Fluid_Channel.Expansion (Real);
       function V (R : S.Result) return Long_Float is (Long_Float (R.Value));
+      type Kind is
+        (Parabola_Area, Parabola_Wetted_Perimeter, Parabola_Top_Width, Parabola_Hydraulic_Radius,
+         Compound_Flow_Area, Compound_Wetted_Perimeter, Compound_Top_Width, Compound_Hydraulic_Radius,
+         Compound_Conveyance_Dcm, Compound_Conveyance_Scm, Shields_Parameter,
+         Critical_Shear_Stress, Bedload_Mpm, Bedload_Eb);
+      use S;
       Count : Natural := 0;
    begin
       for Path in 1 .. 2 loop
@@ -31,33 +37,22 @@ package body Expansion_Tests is
                     (if Item.Fields (I + 1) = "-" then 0.0
                      else Real (F.Number (Item.Fields (I + 1))));
                   function C return S.Compound is (A (1), A (2), A (3), A (4), A (5));
-                  function Is_A (Text : String) return Boolean is (Name = Text);
                   Got : constant Long_Float :=
-                    (if Is_A ("parabola_area") then V (S.Parabola_Area (A (1), A (2)))
-                     elsif Is_A ("parabola_wetted_perimeter")
-                     then V (S.Parabola_Wetted_Perimeter (A (1), A (2)))
-                     elsif Is_A ("parabola_top_width") then V (S.Parabola_Top_Width (A (1), A (2)))
-                     elsif Is_A ("parabola_hydraulic_radius")
-                     then V (S.Parabola_Hydraulic_Radius (A (1), A (2)))
-                     elsif Is_A ("compound_flow_area") then V (S.Compound_Flow_Area (C, A (6)))
-                     elsif Is_A ("compound_wetted_perimeter")
-                     then V (S.Compound_Wetted_Perimeter (C, A (6)))
-                     elsif Is_A ("compound_top_width") then V (S.Compound_Top_Width (C, A (6)))
-                     elsif Is_A ("compound_hydraulic_radius")
-                     then V (S.Compound_Hydraulic_Radius (C, A (6)))
-                     elsif Is_A ("compound_conveyance_dcm")
-                     then V (S.Compound_Conveyance_Dcm (C, A (6), A (7), A (8), A (9)))
-                     elsif Is_A ("compound_conveyance_scm")
-                     then V (S.Compound_Conveyance_Scm (C, A (6), A (7), A (8), A (9)))
-                     elsif Is_A ("shields_parameter")
-                     then V (S.Shields_Parameter (A (1), A (3), A (4), A (5), A (6)))
-                     elsif Is_A ("critical_shear_stress")
-                     then V (S.Critical_Shear_Stress (A (2), A (3), A (4), A (5), A (6)))
-                     elsif Is_A ("bedload_mpm")
-                     then V (S.Bedload_Mpm (A (1), A (2), A (3), A (4), A (5), A (6)))
-                     elsif Is_A ("bedload_eb")
-                     then V (S.Bedload_Eb (A (1), A (2), A (3), A (4), A (5), A (6), A (7)))
-                     else raise Program_Error with "unknown " & Name);
+                    (case Kind'Value (Name) is
+        when Parabola_Area => V (Parabola_Area (A (1), A (2))),
+        when Parabola_Wetted_Perimeter => V (Parabola_Wetted_Perimeter (A (1), A (2))),
+        when Parabola_Top_Width => V (Parabola_Top_Width (A (1), A (2))),
+        when Parabola_Hydraulic_Radius => V (Parabola_Hydraulic_Radius (A (1), A (2))),
+        when Compound_Flow_Area => V (Compound_Flow_Area (C, A (6))),
+        when Compound_Wetted_Perimeter => V (Compound_Wetted_Perimeter (C, A (6))),
+        when Compound_Top_Width => V (Compound_Top_Width (C, A (6))),
+        when Compound_Hydraulic_Radius => V (Compound_Hydraulic_Radius (C, A (6))),
+        when Compound_Conveyance_Dcm => V (Compound_Conveyance_Dcm (C, A (6), A (7), A (8), A (9))),
+        when Compound_Conveyance_Scm => V (Compound_Conveyance_Scm (C, A (6), A (7), A (8), A (9))),
+        when Shields_Parameter => V (Shields_Parameter (A (1), A (3), A (4), A (5), A (6))),
+        when Critical_Shear_Stress => V (Critical_Shear_Stress (A (2), A (3), A (4), A (5), A (6))),
+        when Bedload_Mpm => V (Bedload_Mpm (A (1), A (2), A (3), A (4), A (5), A (6))),
+        when Bedload_Eb => V (Bedload_Eb (A (1), A (2), A (3), A (4), A (5), A (6), A (7))));
                begin
                   Assert (abs (Got - Want) <= Relative * abs Want, Name);
                   Count := Count + 1;
