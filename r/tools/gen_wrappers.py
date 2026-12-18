@@ -31,10 +31,8 @@ def _call_arg(p: str, index: int, tag: str) -> tuple[str, str, int]:
             return text, kind, index
     if re.match(r"(double|float) \*out", p):
         return "buf", "plain", index
-    if "stations_len" in p:
-        return f"n - {index}", "profile", index
-    if "depths_len" in p:
-        return f"n - {index}", "plain", index
+    if "stations_len" in p or "depths_len" in p:
+        return f"n - {index}", ("profile" if "stations_len" in p else "plain"), index
     if "*stations" in p:
         return f"v + {index}", "plain", index
     if p.startswith("uint32_t"):
@@ -42,7 +40,7 @@ def _call_arg(p: str, index: int, tag: str) -> tuple[str, str, int]:
     return f"v[{index}]", "plain", index + 1
 
 
-def wrapper(name: str, params: list[str], single: bool) -> tuple[str, tuple[int, int, bool]]:
+def wrapper(name: str, params: list[str], *, single: bool) -> tuple[str, tuple[int, int, bool]]:
     """Return the C wrapper of one function in one precision."""
     suffix = "_f32" if single else ""
     real = "float" if single else "double"
@@ -171,10 +169,12 @@ RDF = ["\\name{fluidchannel-functions}", "\\alias{fluidchannel-functions}"]
 RDF += [f"\\alias{{{n}}}" for n, _ in RD]
 RDF += [
     "\\title{Open-channel water functions}",
-    "\\description{Each function calls the ricemath fluid channel C library. "
-    "Every function takes the argument \\code{single}: when \\code{TRUE} the C library "
-    "works in single precision. The plain words, inputs, units and result of each function "
-    "are on the R page of the library.}",
+    (
+        "\\description{Each function calls the ricemath fluid channel C library. "
+        "Every function takes the argument \\code{single}: when \\code{TRUE} the C library "
+        "works in single precision. The plain words, inputs, units and result of each function "
+        "are on the R page of the library.}"
+    ),
     "\\usage{",
 ]
 for n, f in RD:
