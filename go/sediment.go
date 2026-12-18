@@ -24,7 +24,7 @@ func (s grains[T]) rate(phi T) (T, error) {
 }
 
 // moving returns theta and whether it is above criticalShields.
-func (s grains[T]) moving(tau, criticalShields T) (T, bool, error) {
+func (s grains[T]) moving(tau, criticalShields T) (theta T, above bool, err error) {
 	if e := cmp.Or(checkNonNegative("shear_stress", tau),
 		checkNonNegative("critical_shields", criticalShields), checkGrains(s)); e != nil {
 		return 0, false, e
