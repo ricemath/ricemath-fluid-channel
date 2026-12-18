@@ -90,7 +90,9 @@ static int xll_docs(HMODULE module) {
     if (document == NULL) { (void)fprintf(stderr, "document check: cannot open docs/excel-xll.md\n"); return 1; }
     char line[2048];
     while (fgets(line, sizeof(line), document) != NULL) {
-        ++block.number; line[strcspn(line, "\r\n")] = '\0';
+        ++block.number;
+        size_t len = strcspn(line, "\r\n");
+        if (len < sizeof(line)) { line[len] = '\0'; }
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
             if (strncmp(line, "| `FLUIDCHANNEL.", 15) == 0 && strstr(line, names[i]) != NULL) { ++found[i]; }
         }
