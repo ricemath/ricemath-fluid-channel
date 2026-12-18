@@ -197,6 +197,7 @@ export async function load(source) {
 }
 
 // Parabola, compound-section and sediment functions, in the order of the module's numbers.
+/** @typedef {Record<string, (...args: number[]) => number>} Expansion */
 /** @type {readonly (readonly [string, number])[]} */
 const expansion = [
   ['parabolaArea', 2], ['parabolaWettedPerimeter', 2], ['parabolaTopWidth', 2],
