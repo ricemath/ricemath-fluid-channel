@@ -8,7 +8,7 @@
         clippy::panic,
         clippy::indexing_slicing,
         clippy::print_stderr,
-        reason = "shared test helper reused by the validation report example"
+        reason = "stays: the shared helper tests/common/mod.rs is read-only for rows and holds the panics, indexing and unused items"
     )
 )]
 #[path = "../tests/common/mod.rs"]
