@@ -4,9 +4,10 @@ Run from the repository root: python3 -I r/tools/gen_wrappers.py
 """
 
 import re
+from pathlib import Path
 
-HEADER = open("capi/include/ricemath_fluidchannel.h", encoding="utf-8").read()
-PROTOS = re.findall(r"^int32_t rm_fluidchannel_(\w+)\(([^)]*)\);", HEADER, re.M)
+HEADER = Path("capi/include/ricemath_fluidchannel.h").read_text(encoding="utf-8")
+PROTOS = re.findall(r"^int32_t rm_fluidchannel_(\w+)\(([^)]*)\);", HEADER, re.MULTILINE)
 FUNCS = {}
 for name, params in PROTOS:
     if name.endswith("_f32") or name.startswith("error_kind"):
@@ -16,7 +17,32 @@ for name, params in PROTOS:
     FUNCS[name] = [p.strip() for p in params.split(",")]
 
 
-def wrapper(name, params, single):
+def _call_arg(p: str, index: int, tag: str) -> tuple[str, str, int]:
+    """Return the C call argument of one parameter, its kind and the next value index."""
+    kinds = [
+        ("rm_fluidchannel_section", f"(const rm_fluidchannel_section{tag} *)p1", "section"),
+        ("rm_fluidchannel_culvert", f"(const rm_fluidchannel_culvert{tag} *)p1", "culvert"),
+        ("rm_fluidchannel_reach", f"(const rm_fluidchannel_reach{tag} *)p2", "reach"),
+        ("error_detail", "d", "plain"),
+        ("int32_t *out", "&iout", "int_out"),
+    ]
+    for key, text, kind in kinds:
+        if key in p:
+            return text, kind, index
+    if re.match(r"(double|float) \*out", p):
+        return "buf", "plain", index
+    if "stations_len" in p:
+        return f"n - {index}", "profile", index
+    if "depths_len" in p:
+        return f"n - {index}", "plain", index
+    if "*stations" in p:
+        return f"v + {index}", "plain", index
+    if p.startswith("uint32_t"):
+        return f"(uint32_t)v[{index}]", "plain", index + 1
+    return f"v[{index}]", "plain", index + 1
+
+
+def wrapper(name: str, params: list[str], single: bool) -> tuple[str, tuple[int, int, bool]]:
     """Return the C wrapper of one function in one precision."""
     suffix = "_f32" if single else ""
     real = "float" if single else "double"
@@ -26,39 +52,24 @@ def wrapper(name, params, single):
     prefix = reach = 0
     profile = int_out = False
     for p in params:
-        if "rm_fluidchannel_section" in p:
-            call.append(f"(const rm_fluidchannel_section{tag} *)p1")
+        text, kind, index = _call_arg(p, index, tag)
+        call.append(text)
+        if kind == "section":
             prefix = 1
-        elif "rm_fluidchannel_culvert" in p:
-            call.append(f"(const rm_fluidchannel_culvert{tag} *)p1")
+        elif kind == "culvert":
             prefix = 2
-        elif "rm_fluidchannel_reach" in p:
-            call.append(f"(const rm_fluidchannel_reach{tag} *)p2")
+        elif kind == "reach":
             reach = 1
-        elif "error_detail" in p:
-            call.append("d")
-        elif "int32_t *out" in p:
-            call.append("&iout")
+        elif kind == "int_out":
             int_out = True
-        elif re.match(r"(double|float) \*out", p):
-            call.append("buf")
-        elif "stations_len" in p:
-            call.append(f"n - {index}")
+        elif kind == "profile":
             profile = True
-        elif "depths_len" in p:
-            call.append(f"n - {index}")
-        elif "*stations" in p:
-            call.append(f"v + {index}")
-        elif p.startswith("uint32_t"):
-            call.append(f"(uint32_t)v[{index}]")
-            index += 1
-        else:
-            call.append(f"v[{index}]")
-            index += 1
     count = "n - 1" if profile else "1"
     lines = [
-        f"static int32_t w_{name}{suffix}(const void *p1, const void *p2, const double *a,"
-        " size_t n, double *out, rm_fluidchannel_error_detail *d)",
+        (
+            f"static int32_t w_{name}{suffix}(const void *p1, const void *p2, const double *a,"
+            " size_t n, double *out, rm_fluidchannel_error_detail *d)"
+        ),
         "{",
         f"    {real} v[FC_MAX_IN];",
         f"    {real} buf[FC_MAX_OUT];" if not int_out else "    int32_t iout = 0;",
@@ -88,21 +99,25 @@ C = [
 ]
 TABLE = []
 for fname, fparams in FUNCS.items():
-    text64, info = wrapper(fname, fparams, False)
-    text32, _ = wrapper(fname, fparams, True)
+    text64, info = wrapper(fname, fparams, single=False)
+    text32, _ = wrapper(fname, fparams, single=True)
     C += [text64, text32]
     TABLE.append((fname, info))
 C += [
-    "typedef int32_t (*fc_wrap)(const void *, const void *, const double *, size_t, double *,"
-    " rm_fluidchannel_error_detail *);",
-    "typedef struct { const char *name; int prefix; int reach; int profile;"
-    " fc_wrap w64; fc_wrap w32; } fc_entry;",
+    (
+        "typedef int32_t (*fc_wrap)(const void *, const void *, const double *, size_t, double *,"
+        " rm_fluidchannel_error_detail *);"
+    ),
+    (
+        "typedef struct { const char *name; int prefix; int reach; int profile;"
+        " fc_wrap w64; fc_wrap w32; } fc_entry;"
+    ),
     "static const fc_entry fc_table[] = {",
 ]
 for fname, (prefix, reach, profile) in TABLE:
     C.append(f'    {{"{fname}", {prefix}, {reach}, {int(profile)}, w_{fname}, w_{fname}_f32}},')
 C.append("};")
-open("r/src/table.h", "w", encoding="utf-8").write("\n".join(C) + "\n")
+Path("r/src/table.h").write_text("\n".join(C) + "\n", encoding="utf-8")
 
 R = ["# Generated by r/tools/gen_wrappers.py from the C header. Do not edit by hand.", ""]
 RD = []
@@ -136,12 +151,12 @@ for fname, params in FUNCS.items():
     pre = {0: "NULL", 1: ".section_vector(section)", 2: ".culvert_vector(culvert)"}[prefix]
     rch = ".reach_vector(reach)" if reach else "NULL"
     vec = "as.numeric(c(" + ", ".join(values) + "))" if values else "numeric(0)"
-    sig = ", ".join(formals + ["single = FALSE"])
+    sig = ", ".join([*formals, "single = FALSE"])
     R.append(f"{fname} <- function({sig}) {{")
     R.append(f'  .fc_run("{fname}", {pre}, {rch}, {vec}, single)')
     R += ["}", ""]
     RD.append((fname, formals))
-open("r/R/functions.R", "w", encoding="utf-8").write("\n".join(R))
+Path("r/R/functions.R").write_text("\n".join(R), encoding="utf-8")
 
 NS = ["# Generated by r/tools/gen_wrappers.py."]
 NS += [f"export({n})" for n, _ in RD]
@@ -150,7 +165,7 @@ NS += [
     "export(reach, culvert_circular, culvert_box, fluidchannel_version)",
     'useDynLib(ricemathfluidchannel, .registration = TRUE, .fixes = "C_")',
 ]
-open("r/NAMESPACE", "w", encoding="utf-8").write("\n".join(NS) + "\n")
+Path("r/NAMESPACE").write_text("\n".join(NS) + "\n", encoding="utf-8")
 
 RDF = ["\\name{fluidchannel-functions}", "\\alias{fluidchannel-functions}"]
 RDF += [f"\\alias{{{n}}}" for n, _ in RD]
@@ -163,7 +178,7 @@ RDF += [
     "\\usage{",
 ]
 for n, f in RD:
-    RDF.append(f"{n}({', '.join(f + ['single = FALSE'])})")
+    RDF.append(f"{n}({', '.join([*f, 'single = FALSE'])})")
 RDF.append("}")
 args = sorted({a for _, f in RD for a in f} | {"single"})
 RDF.append("\\arguments{")
@@ -178,10 +193,12 @@ for a in args:
         text = "A number; see the R page of the library for its unit."
     RDF.append(f"  \\item{{{a}}}{{{text}}}")
 RDF.append("}")
-RDF.append("\\value{A number (a vector for \\code{standard_step_profile}). "
-           "A function stops with an error of class \\code{fluidchannel_error} when "
-           "the C library rejects the input.}")
+RDF.append(
+    "\\value{A number (a vector for \\code{standard_step_profile}). "
+    "A function stops with an error of class \\code{fluidchannel_error} when "
+    "the C library rejects the input.}"
+)
 RDF.append("\\examples{")
 RDF.append("flow_area(section_rectangular(width = 3), depth = 1)")
 RDF.append("}")
-open("r/man/fluidchannel-functions.Rd", "w", encoding="utf-8").write("\n".join(RDF) + "\n")
+Path("r/man/fluidchannel-functions.Rd").write_text("\n".join(RDF) + "\n", encoding="utf-8")
