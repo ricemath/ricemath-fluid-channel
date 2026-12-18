@@ -43,9 +43,12 @@ mod common {
                 .collect();
             let text = fs::read_to_string(&path)?;
             let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-            let header = lines
-                .next()
-                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, format!("{name}: no column line")))?;
+            let header = lines.next().ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("{name}: no column line"),
+                )
+            })?;
             let columns: Vec<String> = header.split('\t').map(str::to_string).collect();
             let mut rows = Vec::new();
             for line in lines {
