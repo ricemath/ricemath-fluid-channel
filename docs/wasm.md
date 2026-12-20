@@ -148,7 +148,7 @@ import { load } from './wasm/js/fluid-channel.js';
 const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_fluid_channel_wasm.wasm'));
 const section = { width: 3, bottom_width: 0, side_slope: 0, diameter: 0, kind: 0 };
 console.log(m.version, m.f64.flowArea(section, 1), m.f64.wettedPerimeter(section, 1));
-// 0.1.1 3 5
+// 0.1.2 3 5
 ```
 
 The following Node script checks both precisions, full error codes, an unknown
@@ -250,7 +250,7 @@ The gate runs the example and compares its output with this block.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.1
+version 0.1.2
 flowArea 3
 manningDischarge 5.1913311860268045
 criticalDepth 0.46713635126797376

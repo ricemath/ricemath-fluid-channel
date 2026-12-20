@@ -10,7 +10,7 @@ For example, you can find how much water a roadside ditch carries when it is one
 You give the shape, the slope and a measure of how rough the wall is.
 The library gives a result that your program can use.
 
-This is the Perl module `Math::RiceMath::FluidChannel`, version 0.1.1. It calls the C library of this repository, which wraps the Rust crate `ricemath-fluid-channel`.
+This is the Perl module `Math::RiceMath::FluidChannel`, version 0.1.2. It calls the C library of this repository, which wraps the Rust crate `ricemath-fluid-channel`.
 
 ## Install
 

@@ -58,7 +58,7 @@ for my $command (
 # Given the tarball, when inspected, then the checked example and tests ship with the module.
 my @archives = glob '*.tar.gz';
 is( \@archives,
-    ['Math-RiceMath-FluidChannel-v0.1.1.tar.gz'],
+    ['Math-RiceMath-FluidChannel-v0.1.2.tar.gz'],
     'strict-version distribution tarball'
 );
 if (@archives) {
@@ -97,7 +97,7 @@ if (@archives) {
     my $unpack = tempdir( CLEANUP => 1 );
     chdir $unpack                             or croak "Cannot enter unpack directory: $OS_ERROR";
     $archive->extract()                       or croak 'Cannot extract distribution';
-    chdir 'Math-RiceMath-FluidChannel-v0.1.1' or croak "Cannot enter distribution: $OS_ERROR";
+    chdir 'Math-RiceMath-FluidChannel-v0.1.2' or croak "Cannot enter distribution: $OS_ERROR";
     local $ENV{RICEMATH_FLUID_CHANNEL_RESULTS} = undef;
     local $ENV{PERL5OPT}                       = undef;
     for my $command ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, '-j2', 'test' ] ) {

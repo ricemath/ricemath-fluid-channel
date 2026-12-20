@@ -458,7 +458,7 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --release --offline --locked --target-dir ../target/pyo3 -o ../target/wheels -i python3 --auditwheel skip --quiet)
   rm -rf python/pyrmathfluidchannel/_lib python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidchannel-0.1.1-cp311-abi3-*.whl' | sort)
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidchannel-0.1.2-cp311-abi3-*.whl' | sort)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one abi3 pyrmathfluidchannel wheel, found ${#WHEELS[@]}"
   [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "more than one wheel in target/wheels"
   # Consume the full listing so zipfile cannot fail with a broken pipe after a match.

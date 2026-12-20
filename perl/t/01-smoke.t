@@ -14,7 +14,7 @@ Test2::V0->import;
 
 # Given the CPAN release, when parsed, then its version uses strict dotted syntax.
 ok( version::is_strict($Math::RiceMath::FluidChannel::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::FluidChannel::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::FluidChannel::VERSION, 'v0.1.2', 'release version' );
 
 # Given each system, when named, then the native filenames match.
 for my $case (

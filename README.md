@@ -33,7 +33,7 @@ Or add this line under `[dependencies]` in your Cargo.toml:
 ricemath-fluid-channel = "0.1"
 ```
 
-- Versions: 0.1.0 and 0.1.1 are on crates.io (both released on 2026-12-08). The crate uses Rust edition 2024.
+- Versions: 0.1.0 and 0.1.1 (both released on 2026-12-08) and 0.1.2 (released on 2026-12-14) are on crates.io. The crate uses Rust edition 2024.
 - Platforms: the crate has no platform code. It gives the same results on every platform that Rust supports.
 - For `no_std`, set `default-features = false` on the dependency. This disables the `std` feature.
 
@@ -2881,6 +2881,12 @@ The crate has no design-code factor and no coefficient table. The inlet-control 
 ## Release notes
 
 The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md) has the full list.
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch` compute many weirs in one call. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
 
 ### 0.1.1 (2026-12-08)
 

@@ -1397,7 +1397,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 - The Go functions take the steps of the Rust code. The package has no cgo and no module dependency.
 - Products that feed a sum are written `T(x*y) + z`, so no architecture fuses them into an FMA.
 - The sub-package `ricemath.com/fluid-channel/cgo` (package `fluidchannelcgo`) gives Rust results through the C library. Build the C library first. [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) describes it.
-- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no stability promise.
+- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version 0 makes no stability promise.
 - The Go tests replay the reference files of the Rust tests. The function `TestDocsPageExamples` runs each example of this page and compares its output with the block after it.
 - [docs/go.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/go.md) lists the Rust name of each Go function and the steps of the gate for Go.
 
