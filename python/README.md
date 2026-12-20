@@ -1752,6 +1752,11 @@ These checks apply to the tested rows only, not to all inputs or to measured dat
 
 The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### 0.1.1 (2026-12-08)
 
 - The package `pyrmathfluidchannel` is on PyPI (2026-12-11). It has a native module and type hints for the functions.

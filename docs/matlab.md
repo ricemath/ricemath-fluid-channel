@@ -43,7 +43,7 @@ pkg('load', 'ricemath-fluidchannel');
 ```
 
 In a fresh Octave session, use `pkg load ricemath-fluidchannel`; uninstall with `pkg uninstall -local ricemath-fluidchannel`. `build_pkg(out_dir, mex_file)` returns the absolute
-`ricemath-fluidchannel-0.1.1.tar.gz` path outside the checkout. It includes wrappers, dispatch helper, gateway source, MEX, generated INDEX, DESCRIPTION, and both licences (MIT
+`ricemath-fluidchannel-0.1.2.tar.gz` path outside the checkout. It includes wrappers, dispatch helper, gateway source, MEX, generated INDEX, DESCRIPTION, and both licences (MIT
 also as COPYING). `onCleanup` removes staging; only the archive remains. The builder never writes into the checkout.
 ### Build with MATLAB
 MATLAB is not run by the gate, and this project supplies no MATLAB licence. With a configured C compiler, build the release C library as above, then on Linux run this from MATLAB
@@ -1214,7 +1214,7 @@ fprintf('%s\n', ricemath.fluidchannel.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** The call returns the version text of the C library.

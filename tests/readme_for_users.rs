@@ -66,6 +66,7 @@ fn sections_in_page_order_and_release_notes_and_footer() {
     assert!(heading("## Other languages").is_none());
     // Given the README, when searching it, then it has dated release notes and the footer.
     let notes = &README[heading("## Release notes").expect("## Release notes")..];
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### 0.1.0 (2026-12-08)"));
     assert!(notes.find("0.1.1").expect("0.1.1") < notes.find("0.1.0").expect("0.1.0"));

@@ -16,7 +16,7 @@ go get ricemath.com/fluid-channel@latest
 Or get a fixed version:
 
 ```text
-go get ricemath.com/fluid-channel@v0.1.1
+go get ricemath.com/fluid-channel@v0.1.2
 ```
 
 Import the package:

@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter                          qw(import);
 use Math::RiceMath::FluidChannel::FFI ();
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 use File::Basename qw(dirname);
 use File::Spec     ();
 my $root = File::Spec->rel2abs(__FILE__);
@@ -155,7 +155,7 @@ Math::RiceMath::FluidChannel - Open-channel hydraulics (section geometry, unifor
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
