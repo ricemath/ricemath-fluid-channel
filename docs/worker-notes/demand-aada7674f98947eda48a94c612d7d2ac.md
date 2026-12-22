@@ -28,3 +28,5 @@ Go static analysis and tests pass with temporary caches. Gate continues through 
 Gate reached the WebAssembly package examples, where npm pack hit its read-only default cache. Rerunning with npm_config_cache under /tmp as well; no source fix is needed for these sandbox cache errors.
 
 Final gate rerun is using writable Go and npm caches. Waiting for all language-binding checks to finish.
+
+Gate has passed the Go cross builds. Source changes are complete; remaining checks are validation only.
