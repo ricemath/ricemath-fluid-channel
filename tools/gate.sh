@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -542,6 +542,9 @@ R_LIBS="$PWD/target/r/library" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/
   Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
 step "Java: javac -Xlint:all -Werror, tests with the C library, javadoc -Xdoclint:all"
+for tool in java javac javadoc; do
+  require_tool "$tool"
+done
 java_major=$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')
 [ "${java_major:-0}" -ge 22 ] || fail "javac 22 or later is required for the Foreign Function and Memory API"
 cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
