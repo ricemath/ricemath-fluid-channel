@@ -1,21 +1,21 @@
 # CI template
 
 This repository holds its own full workflow files. No workflow calls a workflow of another repository.
-The files in `.github/workflows/` are the template for the other libraries.
+The files in `.github/workflows/` use the pinned template in `docs/sources/ci-template/`.
 
 ## Values to change
 
 Each file has one `env` block at the top. Change only these values for another library.
 
-| Name | Meaning | Files |
+| Name | Value | Files |
 | --- | --- | --- |
-| `LIB_CRATE` | Name of the main crate | `release-ci.yml` |
-| `LIB_CAPI_PACKAGE` | Cargo package of the C library | all three |
-| `LIB_CAPI_FILE` | File stem of the C library | `release-ci.yml`, `c-release.yml` |
-| `LIB_HEADER` | Name of the C header | `c-release.yml` |
-| `LIB_WASM_PACKAGE` | Cargo package of the wasm crate | `release-ci.yml`, `wheels.yml` |
-| `LIB_PYTHON_PACKAGE` | Name of the Python package | `release-ci.yml`, `wheels.yml` |
-| `LIB_REPLAY_EXAMPLE` | Example that writes the fixture replay | `release-ci.yml`, `wheels.yml` |
+| `LIB_CRATE` | `ricemath-fluid-channel` | `release-ci.yml` |
+| `LIB_CAPI_PACKAGE` | `ricemath-fluid-channel-capi` | all three |
+| `LIB_CAPI_FILE` | `ricemath_fluid_channel_capi` | `release-ci.yml`, `c-release.yml` |
+| `LIB_HEADER` | `ricemath_fluidchannel.h` | `c-release.yml` |
+| `LIB_WASM_PACKAGE` | `ricemath-fluid-channel-wasm` | `release-ci.yml`, `wheels.yml` |
+| `LIB_PYTHON_PACKAGE` | `pyrmathfluidchannel` | `release-ci.yml`, `wheels.yml` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.

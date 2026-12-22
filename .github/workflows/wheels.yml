@@ -8,9 +8,6 @@ on:
     tags: ["py-v*"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 env:
   LIB_CAPI_PACKAGE: ricemath-fluid-channel-capi
   LIB_WASM_PACKAGE: ricemath-fluid-channel-wasm
@@ -23,6 +20,8 @@ env:
   GIT_CONFIG_KEY_1: core.eol
   GIT_CONFIG_VALUE_1: lf
 
+permissions:
+  contents: read
 jobs:
   wheels:
     name: ${{ matrix.name }}

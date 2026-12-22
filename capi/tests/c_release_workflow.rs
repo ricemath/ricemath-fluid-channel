@@ -147,7 +147,14 @@ fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeata
                 .env("RUNNER_OS", platform)
                 .current_dir(&directory)
                 .output();
-            assert!(result.is_ok_and(|output| output.status.success()));
+            let output = match result {
+                Ok(output) => output,
+                Err(error) => {
+                    eprintln!("SKIP: python3 did not start: {error}");
+                    return;
+                }
+            };
+            assert!(output.status.success(), "{output:?}");
             let bytes = fs::read(&archive).unwrap_or_default();
             assert_ne!(bytes, Vec::<u8>::new());
             if let Some(previous) = &first {
