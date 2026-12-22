@@ -18,3 +18,5 @@ Rebuilt C archive tests: 4 pass. Missing-Python execution also passes with the r
 Gate passed the workspace tests and validation-report comparison, then proceeded to no_std and binding checks. All focused checks remain green.
 
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with temporary XDG and golangci-lint cache directories under /tmp.
+
+Gate rerun uses writable temporary caches. No repository gate or lint settings were changed.
