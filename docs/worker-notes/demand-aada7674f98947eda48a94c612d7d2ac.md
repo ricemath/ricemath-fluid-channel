@@ -38,3 +38,5 @@ Gate found one Python workflow test tied to the removed maturin-action and old m
 Updated workflow test passes in isolation. Full gate rerun is in progress after this final test compatibility change.
 
 Final gate rerun continues after the focused Python workflow test passed. No additional source changes are planned.
+
+Final gate passed Python and proceeded through Perl validation. No further failures have appeared.
