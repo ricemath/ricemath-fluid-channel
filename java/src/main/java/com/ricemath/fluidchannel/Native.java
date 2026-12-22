@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The calls into the C library. Each call has its own confined arena, so no memory outlives a call. */
+@SuppressWarnings("restricted")
 final class Native {
     /** The name of the system property that names the library file. */
     static final String PROPERTY = "ricemath.fluid-channel.lib";
