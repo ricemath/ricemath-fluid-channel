@@ -27,13 +27,13 @@ FEATURE = Path(__file__).parent / "features" / "pyo3_wheel.feature"
 STUBS = REPO / "python" / "pyrmathfluidchannel" / "__init__.pyi"
 WORKFLOW = REPO / ".github" / "workflows" / "wheels.yml"
 DOCS = REPO / "docs" / "python.md"
-# The platforms of the cibuildwheel workflow that maturin-action replaces.
+# The required native platforms of the template workflow.
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "aarch64"),
-    ("windows-2022", "x64"),
+    ("ubuntu-24.04", "linux-x86_64"),
+    ("ubuntu-24.04-arm", "linux-aarch64"),
+    ("macos-15-intel", "macos-x86_64"),
+    ("macos-15", "macos-arm64"),
+    ("windows-2025", "windows-x64"),
 }
 FUNCTIONS = [
     name + suffix
@@ -145,11 +145,10 @@ def test_workflow_builds_without_publish() -> None:
     workflow = yaml.safe_load(text)
     jobs = workflow["jobs"]
     steps = [step for job in jobs.values() for step in job["steps"]]
-    uses = [step.get("uses", "") for step in steps]
     matrix = jobs["wheels"]["strategy"]["matrix"]["include"]
-    # Then it builds with maturin-action for the same platforms as before
-    assert any(use.startswith("PyO3/maturin-action@") for use in uses)
-    assert {(row["os"], row["target"]) for row in matrix} >= PLATFORMS
+    # Then the template builds with the maturin module for the required platforms
+    assert sum("-m maturin build --release --locked" in step.get("run", "") for step in steps) == 2
+    assert {(row["os"], row["name"]) for row in matrix} >= PLATFORMS
     # with no secrets, and the only publish step is the trusted-publishing step of the publish job
     assert "secrets" not in text
     assert "publish" not in " ".join(

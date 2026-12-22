@@ -32,3 +32,5 @@ Final gate rerun is using writable Go and npm caches. Waiting for all language-b
 Gate has passed the Go cross builds. Source changes are complete; remaining checks are validation only.
 
 WebAssembly package checks passed with the temporary npm cache. Gate moved to building and checking the Python bindings.
+
+Gate found one Python workflow test tied to the removed maturin-action and old matrix layout. Updated only those obsolete assertions for the template module builds and named matrix rows; publish-safety assertions stay in place.
