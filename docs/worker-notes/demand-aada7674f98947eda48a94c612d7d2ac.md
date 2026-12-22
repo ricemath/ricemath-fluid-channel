@@ -22,3 +22,7 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Gate rerun uses writable temporary caches. No repository gate or lint settings were changed.
 
 Gate rerun passed Rust, C, WebAssembly and Python checks and reached Go static analysis with writable caches.
+
+Go static analysis and tests pass with temporary caches. Gate continues through cross builds and the remaining binding checks.
+
+Gate reached the WebAssembly package examples, where npm pack hit its read-only default cache. Rerunning with npm_config_cache under /tmp as well; no source fix is needed for these sandbox cache errors.
