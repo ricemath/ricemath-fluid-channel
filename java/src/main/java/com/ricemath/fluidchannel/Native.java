@@ -1,0 +1,299 @@
+package com.ricemath.fluidchannel;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** The calls into the C library. Each call has its own confined arena, so no memory outlives a call. */
+@SuppressWarnings("restricted")
+final class Native {
+    /** The name of the system property that names the library file. */
+    static final String PROPERTY = "ricemath.fluid-channel.lib";
+    /** The name of the environment variable that names the library file. */
+    static final String ENVIRONMENT = "RICEMATH_FLUID_CHANNEL_LIB";
+    private static final String LIBRARY = "ricemath_fluid_channel_capi";
+    private static final String PREFIX = "rm_fluidchannel_";
+    private static final long DETAIL_SIZE = 208;
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    private Native() {
+    }
+
+    private static SymbolLookup library;
+
+    /** Loads the library on first use; a failed load is tried again on the next call. */
+    private static synchronized SymbolLookup lookup() {
+        if (library == null) {
+            library = load();
+        }
+        return library;
+    }
+
+    static String fileName() {
+        return System.mapLibraryName(LIBRARY);
+    }
+
+    private static SymbolLookup open(Path file) {
+        return SymbolLookup.libraryLookup(file, Arena.global());
+    }
+
+    private static SymbolLookup load() {
+        String name = fileName();
+        String named = System.getProperty(PROPERTY);
+        String source = "the system property " + PROPERTY;
+        if (named == null || named.isEmpty()) {
+            named = System.getenv(ENVIRONMENT);
+            source = "the environment variable " + ENVIRONMENT;
+        }
+        if (named != null && !named.isEmpty()) {
+            try {
+                return open(Path.of(named));
+            } catch (IllegalArgumentException | UnsatisfiedLinkError e) {
+                throw FluidChannelException.of(ErrorKind.LIBRARY_NOT_FOUND,
+                        "cannot load " + named + " named by " + source + "; the expected file is " + name);
+            }
+        }
+        SymbolLookup packed = packed(name);
+        if (packed != null) {
+            return packed;
+        }
+        try {
+            return SymbolLookup.libraryLookup(name, Arena.global());
+        } catch (IllegalArgumentException | UnsatisfiedLinkError e) {
+            throw FluidChannelException.of(ErrorKind.LIBRARY_NOT_FOUND,
+                    "cannot find the library " + name + " in the jar or on the system library path; set the system property "
+                    + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + name);
+        }
+    }
+
+    private static SymbolLookup packed(String name) {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String resource = "/com/ricemath/fluidchannel/native/" + os + "-" + arch + "/" + name;
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                return null;
+            }
+            Path dir = Files.createTempDirectory("ricemath-fluid-channel");
+            Path file = dir.resolve(name);
+            Files.copy(in, file);
+            file.toFile().deleteOnExit();
+            dir.toFile().deleteOnExit();
+            return open(file);
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) {
+            return null;
+        }
+    }
+
+    private static MethodHandle handle(String name, FunctionDescriptor descriptor, String key) {
+        return HANDLES.computeIfAbsent(key, k -> {
+            MemorySegment symbol = lookup().find(PREFIX + name).orElseThrow(() -> FluidChannelException.of(
+                    ErrorKind.LIBRARY_NOT_FOUND, "the library has no function " + PREFIX + name));
+            return LINKER.downcallHandle(symbol, descriptor);
+        });
+    }
+
+    private static ValueLayout scalar(boolean f32) {
+        return f32 ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+    }
+
+    private static Object box(boolean f32, double value) {
+        return f32 ? (Object) Float.valueOf((float) value) : (Object) Double.valueOf(value);
+    }
+
+    private static MemorySegment[] copyStructs(Arena arena, boolean f32, NativeStruct[] structs) {
+        MemorySegment[] out = new MemorySegment[structs.length];
+        for (int i = 0; i < structs.length; i++) {
+            MemorySegment seg = arena.allocate(structs[i].size(f32), 8);
+            structs[i].write(seg, f32);
+            out[i] = seg;
+        }
+        return out;
+    }
+
+    private static int invoke(MethodHandle h, List<Object> args) {
+        try {
+            return (int) h.invokeWithArguments(args);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException("the call into the C library failed", e);
+        }
+    }
+
+    /**
+     * Calls a function that returns one number.
+     *
+     * @param f32 true for the binary32 function
+     * @param name the function name without prefix and without the f32 suffix
+     * @param structs the struct arguments in order
+     * @param a the number arguments in order
+     * @param steps the unsigned step count that follows the numbers, or -1 for none
+     * @return the result as a double
+     */
+    static double call(boolean f32, String name, NativeStruct[] structs, double[] a, int steps) {
+        boolean integer = name.equals("profile_class");
+        List<MemoryLayout> types = new ArrayList<>();
+        for (int i = 0; i < structs.length; i++) {
+            types.add(ValueLayout.ADDRESS);
+        }
+        for (int i = 0; i < a.length; i++) {
+            types.add(scalar(f32));
+        }
+        if (steps >= 0) {
+            types.add(ValueLayout.JAVA_INT);
+        }
+        types.add(ValueLayout.ADDRESS);
+        types.add(ValueLayout.ADDRESS);
+        String symbol = name + (f32 ? "_f32" : "");
+        MethodHandle h = handle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, types.toArray(new MemoryLayout[0])),
+                symbol);
+        try (Arena arena = Arena.ofConfined()) {
+            List<Object> args = new ArrayList<>();
+            for (MemorySegment s : copyStructs(arena, f32, structs)) {
+                args.add(s);
+            }
+            for (double v : a) {
+                args.add(box(f32, v));
+            }
+            if (steps >= 0) {
+                args.add(steps);
+            }
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            args.add(out);
+            args.add(detail);
+            int code = invoke(h, args);
+            if (code != 0) {
+                throw error(code, detail);
+            }
+            if (integer) {
+                return out.get(ValueLayout.JAVA_INT, 0);
+            }
+            return f32 ? out.get(ValueLayout.JAVA_FLOAT, 0) : out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Calls the standard-step profile function.
+     *
+     * @param f32 true for the binary32 function
+     * @param structs the section and the reach
+     * @param depth the start depth
+     * @param stations the stations
+     * @return the depths at the stations
+     */
+    static double[] profile(boolean f32, NativeStruct[] structs, double depth, double[] stations) {
+        String symbol = "standard_step_profile" + (f32 ? "_f32" : "");
+        MethodHandle h = handle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
+                ValueLayout.ADDRESS, scalar(f32), ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG,
+                ValueLayout.ADDRESS, ValueLayout.ADDRESS), symbol);
+        int width = f32 ? 4 : 8;
+        try (Arena arena = Arena.ofConfined()) {
+            List<Object> args = new ArrayList<>();
+            for (MemorySegment s : copyStructs(arena, f32, structs)) {
+                args.add(s);
+            }
+            args.add(box(f32, depth));
+            MemorySegment in = arena.allocate(Math.max(1, stations.length) * (long) width, 8);
+            MemorySegment out = arena.allocate(Math.max(1, stations.length) * (long) width, 8);
+            for (int i = 0; i < stations.length; i++) {
+                if (f32) {
+                    in.setAtIndex(ValueLayout.JAVA_FLOAT, i, (float) stations[i]);
+                } else {
+                    in.setAtIndex(ValueLayout.JAVA_DOUBLE, i, stations[i]);
+                }
+            }
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            args.add(in);
+            args.add((long) stations.length);
+            args.add((long) stations.length);
+            args.add(out);
+            args.add(detail);
+            int code = invoke(h, args);
+            if (code != 0) {
+                throw error(code, detail);
+            }
+            double[] result = new double[stations.length];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = f32 ? out.getAtIndex(ValueLayout.JAVA_FLOAT, i) : out.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+            }
+            return result;
+        }
+    }
+
+    /**
+     * Returns the version of the library.
+     *
+     * @return the version text
+     */
+    static String version() {
+        MethodHandle h = handle("version", FunctionDescriptor.of(ValueLayout.ADDRESS), "version");
+        try {
+            MemorySegment text = (MemorySegment) h.invokeWithArguments();
+            return text.reinterpret(Long.MAX_VALUE).getString(0);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException("the call into the C library failed", e);
+        }
+    }
+
+    private static FluidChannelException error(int code, MemorySegment detail) {
+        int kindNumber = code & 255;
+        int position = (code >> 8) - 1;
+        int set = detail.get(ValueLayout.JAVA_INT, 4);
+        String field = detail.getString(48);
+        String reason = detail.getString(80);
+        Long expected = (set & 1) != 0 ? detail.get(ValueLayout.JAVA_LONG, 8) : null;
+        Long found = (set & 2) != 0 ? detail.get(ValueLayout.JAVA_LONG, 16) : null;
+        Long index = (set & 4) != 0 ? detail.get(ValueLayout.JAVA_LONG, 24) : null;
+        Double expectedValue = (set & 8) != 0 ? detail.get(ValueLayout.JAVA_DOUBLE, 32) : null;
+        Double foundValue = (set & 16) != 0 ? detail.get(ValueLayout.JAVA_DOUBLE, 40) : null;
+        return new FluidChannelException(ErrorKind.ofNumber(kindNumber), field, reason, position, expected, found,
+                index, expectedValue, foundValue);
+    }
+
+    /**
+     * Widens binary32 numbers.
+     *
+     * @param a the numbers
+     * @return the same numbers as doubles
+     */
+    static double[] widen(float[] a) {
+        double[] r = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = a[i];
+        }
+        return r;
+    }
+
+    /**
+     * Narrows doubles that hold binary32 values.
+     *
+     * @param a the numbers
+     * @return the same numbers as floats
+     */
+    static float[] narrow(double[] a) {
+        float[] r = new float[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = (float) a[i];
+        }
+        return r;
+    }
+}
