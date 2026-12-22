@@ -2,16 +2,26 @@ package com.ricemath.fluidchannel;
 
 /** The error of a failed call, with the fields of the error detail of the C library. */
 public final class FluidChannelException extends RuntimeException {
+    /** The serial version. */
     private static final long serialVersionUID = 1L;
 
+    /** The kind of the error. */
     private final ErrorKind kind;
+    /** The field of the error. */
     private final String field;
+    /** The reason of the error. */
     private final String reason;
+    /** The position of the error. */
     private final int position;
+    /** The expected of the error. */
     private final Long expected;
+    /** The found of the error. */
     private final Long found;
+    /** The index of the error. */
     private final Long index;
+    /** The expectedValue of the error. */
     private final Double expectedValue;
+    /** The foundValue of the error. */
     private final Double foundValue;
 
     FluidChannelException(ErrorKind kind, String field, String reason, int position, Long expected,
