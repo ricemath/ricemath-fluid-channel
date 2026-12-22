@@ -30,3 +30,5 @@ Gate reached the WebAssembly package examples, where npm pack hit its read-only 
 Final gate rerun is using writable Go and npm caches. Waiting for all language-binding checks to finish.
 
 Gate has passed the Go cross builds. Source changes are complete; remaining checks are validation only.
+
+WebAssembly package checks passed with the temporary npm cache. Gate moved to building and checking the Python bindings.
