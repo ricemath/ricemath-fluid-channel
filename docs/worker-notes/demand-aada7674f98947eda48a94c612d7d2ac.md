@@ -12,3 +12,5 @@ Verified provenance has no diff from the pre-task base and the publish job is un
 Found that git show output was shortened by the command wrapper. Restored provenance with git cat-file instead; direct git diff now proves there is no base difference.
 
 Full gate passed the workflow, documentation, formatting, Clippy and lint checks. Workspace tests are compiling. No changes to test assertions or to the wheel publish job were needed.
+
+Rebuilt C archive tests: 4 pass. Missing-Python execution also passes with the required SKIP reason. The gate continues through cross-platform checks.
