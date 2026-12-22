@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
+  java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -540,6 +540,21 @@ RICEMATH_FLUID_CHANNEL_CAPI="$PWD/target/release" RICEMATH_FLUID_CHANNEL_INCLUDE
   R CMD INSTALL --no-docs --library=target/r/library r
 R_LIBS="$PWD/target/r/library" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" \
   Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+
+step "Java: javac -Xlint:all -Werror, tests with the C library, javadoc -Xdoclint:all"
+java_major=$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')
+[ "${java_major:-0}" -ge 22 ] || fail "javac 22 or later is required for the Foreign Function and Memory API"
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+rm -rf target/java
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src -name '*.java' | sort)
+for t in Coverage Replay Error Thread; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \
+    -cp target/java/classes "com.ricemath.fluidchannel.${t}Test"
+done
+javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc -sourcepath java/src/main/java \
+  -subpackages com.ricemath.fluidchannel > target/java/javadoc.txt 2>&1 || { cat target/java/javadoc.txt; fail "javadoc failed"; }
+if grep -qiE 'warning|error' target/java/javadoc.txt; then cat target/java/javadoc.txt; fail "javadoc printed a warning"; fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
