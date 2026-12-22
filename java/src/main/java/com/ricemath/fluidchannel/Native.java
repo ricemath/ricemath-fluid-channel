@@ -34,9 +34,14 @@ final class Native {
     private Native() {
     }
 
-    /** Holds the loaded library; loading is done once, on first use. */
-    private static final class Loaded {
-        static final SymbolLookup LOOKUP = load();
+    private static SymbolLookup library;
+
+    /** Loads the library on first use; a failed load is tried again on the next call. */
+    private static synchronized SymbolLookup lookup() {
+        if (library == null) {
+            library = load();
+        }
+        return library;
     }
 
     static String fileName() {
@@ -97,7 +102,7 @@ final class Native {
 
     private static MethodHandle handle(String name, FunctionDescriptor descriptor, String key) {
         return HANDLES.computeIfAbsent(key, k -> {
-            MemorySegment symbol = Loaded.LOOKUP.find(PREFIX + name).orElseThrow(() -> FluidChannelException.of(
+            MemorySegment symbol = lookup().find(PREFIX + name).orElseThrow(() -> FluidChannelException.of(
                     ErrorKind.LIBRARY_NOT_FOUND, "the library has no function " + PREFIX + name));
             return LINKER.downcallHandle(symbol, descriptor);
         });
