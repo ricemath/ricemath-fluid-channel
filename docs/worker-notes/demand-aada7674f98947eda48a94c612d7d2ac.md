@@ -40,3 +40,5 @@ Updated workflow test passes in isolation. Full gate rerun is in progress after 
 Final gate rerun continues after the focused Python workflow test passed. No additional source changes are planned.
 
 Final gate passed Python and proceeded through Perl validation. No further failures have appeared.
+
+Perl checks passed. Gate is running MATLAB/Octave fixture replay and the remaining integration checks.
