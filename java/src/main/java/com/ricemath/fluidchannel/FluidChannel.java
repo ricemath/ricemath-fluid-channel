@@ -973,7 +973,7 @@ public final class FluidChannel {
      * @throws FluidChannelException when the library rejects an input
      */
     public static float[] standardStepProfile(Section section, Reach reach, float depth, float[] stations) {
-        return Native.profile(true, new NativeStruct[] {section, reach}, depth, stations);
+        return Native.narrow(Native.profile(true, new NativeStruct[] {section, reach}, depth, Native.widen(stations)));
     }
 
     /**
