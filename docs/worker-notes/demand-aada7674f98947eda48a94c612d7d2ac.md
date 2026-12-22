@@ -42,3 +42,7 @@ Final gate rerun continues after the focused Python workflow test passed. No add
 Final gate passed Python and proceeded through Perl validation. No further failures have appeared.
 
 Perl checks passed. Gate is running MATLAB/Octave fixture replay and the remaining integration checks.
+
+MATLAB/Octave checks passed. Gate reached Excel XLL cross builds and static analysis.
+
+COMPLETE: Full tools/gate.sh exited 0 and ended with GATE GREEN using temporary Go/npm caches. Final git diff confirms PROVENANCE.md matches the pre-task base; git diff --check passes. Workflow compatibility, documentation values and missing-Python skips are complete.
