@@ -8,3 +8,7 @@ Restored provenance to the pre-task base. C archive contracts pass. Fixed wheel 
 Wheel checker: 14 tests pass. Rust docs: 15 pass. Lint standard: 5 pass. Full gate is running after the header correction.
 
 Verified provenance has no diff from the pre-task base and the publish job is unchanged. Missing-Python checks pass for docs and lint tests. The C archive check used an old binary; rebuild it before retrying.
+
+Found that git show output was shortened by the command wrapper. Restored provenance with git cat-file instead; direct git diff now proves there is no base difference.
+
+Full gate passed the workflow, documentation, formatting, Clippy and lint checks. Workspace tests are compiling. No changes to test assertions or to the wheel publish job were needed.
