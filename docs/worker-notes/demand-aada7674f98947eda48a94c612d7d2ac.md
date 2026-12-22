@@ -20,3 +20,5 @@ Gate passed the workspace tests and validation-report comparison, then proceeded
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with temporary XDG and golangci-lint cache directories under /tmp.
 
 Gate rerun uses writable temporary caches. No repository gate or lint settings were changed.
+
+Gate rerun passed Rust, C, WebAssembly and Python checks and reached Go static analysis with writable caches.
