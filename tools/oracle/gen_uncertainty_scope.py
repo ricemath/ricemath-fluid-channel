@@ -2,6 +2,7 @@
 
 import importlib
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 mp = importlib.import_module("mpmath")
@@ -128,9 +129,9 @@ def seam_ids(name: str) -> str:
     return result
 
 
-def circle(y: object, *, series: bool) -> tuple:
+def circle(depth: object, *, series: bool) -> tuple:
     """D=2 circle; source polynomial coefficients interpreted as exact binary64 constants."""
-    y = mp.mpf(y)
+    y = mp.mpf(depth)
     phi = 2 * mp.asin(mp.sqrt(y / 2))
     top = 2 * mp.sqrt(y * (2 - y))
     if series:
@@ -154,10 +155,10 @@ def circle(y: object, *, series: bool) -> tuple:
     return area, 2 * phi, top, moment
 
 
-def derived(y: object, *, series: bool) -> dict:
+def derived(depth: object, *, series: bool) -> dict:
     """Propagate the circle representation seam to the direct scalar relations."""
-    area, perimeter, top, moment = circle(y, series=series)
-    y = mp.mpf(y)
+    area, perimeter, top, moment = circle(depth, series=series)
+    y = mp.mpf(depth)
     g, n, slope = mp.mpf("9.81"), mp.mpf("0.03"), mp.mpf("0.001")
     radius = area / perimeter
     fr = mp.sqrt(top / (g * area)) / area
@@ -182,9 +183,9 @@ def derived(y: object, *, series: bool) -> dict:
     }
 
 
-def compound(y: object, *, over: bool) -> dict:
+def compound(depth: object, *, over: bool) -> dict:
     """One-sided continuations at bank height 1, b=3,z=1,left=4,right=2."""
-    y = mp.mpf(y)
+    y = mp.mpf(depth)
     low = mp.mpf(1) if over else y
     excess = y - 1 if over else mp.mpf(0)
     am = (3 + low) * low + 5 * excess
@@ -208,7 +209,12 @@ def compound(y: object, *, over: bool) -> dict:
     }
 
 
-def seam_rows(label: str, x: object, left: object, right: object) -> list[str]:
+def seam_rows(
+    label: str,
+    x: object,
+    left: Callable[[object], dict],
+    right: Callable[[object], dict],
+) -> list[str]:
     """Differentiate one-sided analytic continuations, report steps and classify by output sigma."""
     rows = []
     for name in left(x):
@@ -240,7 +246,6 @@ def seam_rows(label: str, x: object, left: object, right: object) -> list[str]:
 
 def main() -> None:
     """Write the inventory and seam report; never call the Rust library."""
-    mp.mp.dps = 50
     lines = [
         "# Scope of uncertain numbers",
         "",
@@ -498,4 +503,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
