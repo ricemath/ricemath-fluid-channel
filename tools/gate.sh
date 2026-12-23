@@ -567,6 +567,15 @@ javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc -sourcepath java/sr
   -subpackages com.ricemath.fluidchannel > target/java/javadoc.txt 2>&1 || { cat target/java/javadoc.txt; fail "javadoc failed"; }
 if grep -qiE 'warning|error' target/java/javadoc.txt; then cat target/java/javadoc.txt; fail "javadoc printed a warning"; fi
 
+step "C#: dotnet build (no package source), dotnet format, console tests with the C library"
+require_tool dotnet
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+rm -rf target/csharp
+dotnet build csharp/tests/Tests.csproj -c Release --nologo -v q
+dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" \
+  dotnet target/csharp/bin/Tests/Release/net10.0/RiceMath.FluidChannel.Tests.dll
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

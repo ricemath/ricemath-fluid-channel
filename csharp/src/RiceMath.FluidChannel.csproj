@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.FluidChannel</AssemblyName>
+    <RootNamespace>RiceMath.FluidChannel</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Open channel hydraulics for .NET over the ricemath fluid channel C library.</Description>
+  </PropertyGroup>
+</Project>
