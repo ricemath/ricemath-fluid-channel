@@ -234,3 +234,38 @@ func TestUncertainCriticalSeam(t *testing.T) {
 		t.Fatalf("U %v Propagate %v", f, p)
 	}
 }
+
+// Given the implicit-root functions, then the propagated gradient equals a central
+// difference of the plain call and the value has the plain bits.
+func TestUncertainRootGradientsMatchDifferences(t *testing.T) {
+	s := NewSectionTrapezoidal(2.0, 1.5)
+	sd := []float64{0, 0, 0, 0}
+	cases := []struct {
+		name  string
+		plain func(q, g float64) float64
+		prop  Result[float64]
+		q, g  float64
+	}{
+		{"critical", func(q, g float64) float64 { return must(CriticalDepth(s, q, g)) }, CriticalDepthPropagate(s, 1.7, 9.81, sd, nil), 1.7, 9.81},
+		{"minenergy", func(q, g float64) float64 { return must(MinimumSpecificEnergy(s, q, g)) }, MinimumSpecificEnergyPropagate(s, 1.7, 9.81, sd, nil), 1.7, 9.81},
+		{"maxq", func(e, g float64) float64 { return must(MaxDischargeAtEnergy(s, e, g)) }, MaxDischargeAtEnergyPropagate(s, 1.7, 9.81, sd, nil), 1.7, 9.81},
+	}
+	for _, c := range cases {
+		if c.prop.Err != nil {
+			t.Fatalf("%s: %v", c.name, c.prop.Err)
+		}
+		if math.Float64bits(c.prop.Value) != math.Float64bits(c.plain(c.q, c.g)) {
+			t.Errorf("%s: value bits", c.name)
+		}
+		h := 1e-6
+		dq := (c.plain(c.q+h, c.g) - c.plain(c.q-h, c.g)) / (2 * h)
+		dg := (c.plain(c.q, c.g+h) - c.plain(c.q, c.g-h)) / (2 * h)
+		if math.Abs(c.prop.Gradient[2]-dq) > 1e-6*(1+math.Abs(dq)) || math.Abs(c.prop.Gradient[3]-dg) > 1e-6*(1+math.Abs(dg)) {
+			t.Errorf("%s: gradient %v vs %v %v", c.name, c.prop.Gradient, dq, dg)
+		}
+	}
+	u := CriticalDepthU(SectionU[float64]{Kind: SectionRectangular, Width: Measured[float64]{2, 1.5}}, ExactMeasured(1.5), ExactMeasured(9.81))
+	if u.Err != nil || u.Warning != NearLimitWarning("width") {
+		t.Fatalf("near limit width: %v", u)
+	}
+}
