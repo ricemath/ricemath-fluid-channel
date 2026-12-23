@@ -363,7 +363,11 @@ fn area_radius(g: &Geo) -> (f64, [f64; 3], f64, [f64; 3]) {
 
 /// The slope of a result `p` that has `sqrt(S)` as a factor; infinite at `S = 0`.
 fn d_sqrt(p: f64, s: f64) -> f64 {
-    if s == 0.0 { f64::INFINITY } else { p / (2.0 * s) }
+    if s == 0.0 {
+        f64::INFINITY
+    } else {
+        p / (2.0 * s)
+    }
 }
 
 fn manning_q_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
@@ -397,7 +401,14 @@ fn shear_grad(v: &[f64; 6], _p: f64, g: &Geo) -> [f64; 6] {
     let (_, _, r, rg) = area_radius(g);
     let (s, rho, gr) = (v[3], v[4], v[5]);
     let k = rho * gr * s;
-    [k * rg[0], k * rg[1], k * rg[2], rho * gr * r, gr * r * s, rho * r * s]
+    [
+        k * rg[0],
+        k * rg[1],
+        k * rg[2],
+        rho * gr * r,
+        gr * r * s,
+        rho * r * s,
+    ]
 }
 
 /// Slots: section, discharge, n, k, g. `y` is the critical depth.
@@ -623,11 +634,7 @@ uniform_u!(
     5,
     true,
     chezy_q_grad,
-    [
-        ("depth", Rng::Pos),
-        ("c", Rng::Pos),
-        ("slope", Rng::NonNeg)
-    ],
+    [("depth", Rng::Pos), ("c", Rng::Pos), ("slope", Rng::NonNeg)],
     (depth, c, slope),
     "depth, c, slope",
     "let r = chezy_discharge_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(60.0, 3.0).unwrap(), Measured::new(0.001, 0.0001).unwrap()).unwrap();",
