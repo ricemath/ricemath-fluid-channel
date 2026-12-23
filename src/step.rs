@@ -317,7 +317,8 @@ fn energy_friction(section: Section<f64>, yy: f64, p: [f64; 4]) -> Result<Energy
     let r = a / per;
     let rg = [0, 1, 2].map(|i| (ag[i] - r * pg[i]) / per);
     let e = yy + q * q / (2.0 * g * a * a);
-    let sf = (n * q / (k * a * libm::cbrt(r * r))).powi(2);
+    let sq = n * q / (k * a * libm::cbrt(r * r));
+    let sf = sq * sq;
     let de = |i: usize| -q * q / (g * a * a * a) * ag[i];
     let ds = |i: usize| sf * (-2.0 * ag[i] / a - 4.0 / 3.0 * rg[i] / r);
     let mut e_slot = [0.0; 9];
