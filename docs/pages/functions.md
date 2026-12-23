@@ -700,6 +700,14 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **It fails when:** An input is not finite, the culvert has a bad size, the outlet depth is negative, `k` or `g` is 0 or negative, or the available head is negative.
 - **Method:** The library finds the available head and turns the loss equation around.
 
+## Numbers with an uncertainty
+
+Each function below has a second form with the suffix `_u`, and a form with the suffix `_propagate`. The plain call stays as it is. The `_u` form takes one measured number (value and standard deviation) for each input, in the order of the plain function, and gives a value with its standard deviation. The value has the same bits as the plain result. A standard deviation of 0 means an exact input. The standard deviation comes from exact derivatives, not from small steps. A result that comes from a root search uses the derivative of the equation that is solved.
+
+A warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range. The result is complete. A function whose slope with respect to an input that has a standard deviation is infinite or has no single value gives an error that names the input (the energy equal to the depth in `energy_discharge_u`, a loss of 0 in the culvert discharge forms). `alternate_depth_u` gives this error when the depth is within 2 standard deviations of the critical depth.
+
+Functions with this form: `culvert_full_flow_loss_u`, `culvert_outlet_control_headwater_u`, `culvert_full_flow_discharge_u`, `culvert_outlet_control_discharge_u`, `froude_number_u`, `critical_depth_u`, `specific_energy_u`, `alternate_depth_u`, `minimum_specific_energy_u`, `energy_discharge_u`, `max_discharge_at_energy_u`, `specific_force_u`. Each is in the module `uncertain_flow`.
+
 ## Number methods
 
 The public `Float` trait supplies these methods for `f32` and `f64`.
