@@ -505,43 +505,49 @@ fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
 
 fn infinite_slope(name: &'static str) -> Unavailable {
     Unavailable {
-        reason: match name.as_bytes().first() {
-            Some(b'd') if name.len() == 5 => "the slope with respect to depth is infinite here",
-            Some(b'd') => "the slope with respect to diameter is infinite here",
+        reason: match name {
+            "depth" => "the slope with respect to depth is infinite here",
+            "diameter" => "the slope with respect to diameter is infinite here",
             _ => "the slope with respect to an input is infinite here",
         },
     }
 }
 
+/// True when `v` minus 2 standard deviations leaves the lower limit 0 (open or closed).
+fn below_zero(v: f64, sd: f64, open: bool) -> bool {
+    let low = v - 2.0 * sd;
+    if open { low <= 0.0 } else { low < 0.0 }
+}
+
 /// The first input whose nominal value plus or minus 2 standard deviations leaves its range.
 fn near_limit(section: Section<f64>, y: f64, sd: [f64; 3]) -> Option<&'static str> {
-    let names = slot_names(&section);
-    let (p, lower_open): ([f64; 2], [bool; 2]) = match section {
-        Section::Rectangular { width } => ([width, 0.0], [true, true]),
+    let [n0, n1, _] = slot_names(&section);
+    let [s0, s1, sy] = sd;
+    match section {
+        Section::Rectangular { width } if below_zero(width, s0, true) => return Some(n0),
         Section::Trapezoidal {
             bottom_width,
             side_slope,
-        } => ([bottom_width, side_slope], [true, false]),
-        Section::Triangular { side_slope } => ([side_slope, 0.0], [true, true]),
-        Section::Circular { diameter } => ([diameter, 0.0], [true, true]),
-    };
-    for k in 0..2 {
-        if names[k].is_empty() {
-            continue;
+        } => {
+            if below_zero(bottom_width, s0, true) {
+                return Some(n0);
+            }
+            if below_zero(side_slope, s1, false) {
+                return Some(n1);
+            }
         }
-        let low = p[k] - 2.0 * sd[k];
-        if (lower_open[k] && low <= 0.0) || (!lower_open[k] && low < 0.0) {
-            return Some(names[k]);
-        }
+        Section::Triangular { side_slope } if below_zero(side_slope, s0, true) => return Some(n0),
+        Section::Circular { diameter } if below_zero(diameter, s0, true) => return Some(n0),
+        _ => {}
     }
-    if y - 2.0 * sd[2] <= 0.0 {
+    if below_zero(y, sy, true) {
         return Some("depth");
     }
     if let Section::Circular { diameter } = section {
-        if y + 2.0 * sd[2] > diameter {
+        if y + 2.0 * sy > diameter {
             return Some("depth");
         }
-        if diameter - 2.0 * sd[0] < y {
+        if diameter - 2.0 * s0 < y {
             return Some("diameter");
         }
     }
@@ -605,6 +611,13 @@ fn split<T: Float>(s: Section<Measured<T>>) -> (Section<T>, [T; 2]) {
     }
 }
 
+/// Combines two gradients slot by slot.
+fn combine(a: [f64; 3], b: [f64; 3], f: impl Fn(f64, f64) -> f64) -> [f64; 3] {
+    let [a0, a1, a2] = a;
+    let [b0, b1, b2] = b;
+    [f(a0, b0), f(a1, b1), f(a2, b2)]
+}
+
 /// The common body. `only_used` is true for `_u` (an exact input's slope is not used) and
 /// false for `_propagate` (the full gradient is promised).
 fn section_run<T: Float>(
@@ -623,48 +636,40 @@ fn section_run<T: Float>(
         Out::Centroid => centroid_depth(section, depth),
     }?;
     let names = slot_names(&section);
-    let mut sd = [0.0_f64; 3];
-    for k in 0..3 {
-        let u = std_dev[k].to_f64();
-        if !(u.is_finite() && u >= 0.0) {
-            return Err(UncertainError::BadStdDev { input: names[k] });
+    let sd = std_dev.map(Float::to_f64);
+    for (u, name) in sd.iter().zip(names) {
+        if !(u.is_finite() && *u >= 0.0) {
+            return Err(UncertainError::BadStdDev { input: name });
         }
-        sd[k] = u;
     }
-    let mut r = [[0.0_f64; 3]; 3];
-    if let Some(m) = corr {
-        for i in 0..3 {
-            for j in 0..3 {
-                r[i][j] = m[i][j].to_f64();
-            }
-        }
-        check_correlation(&r)?;
+    let r = corr.map(|m| m.map(|row| row.map(Float::to_f64)));
+    if let Some(r) = &r {
+        check_correlation(r)?;
     }
     let s64 = section_f64(section);
     let y = depth.to_f64();
-    let [(av, ag), (pv, pg), (tv, tg), (mv, mg)] = geometry_grad(s64, y)?;
+    let [(av, ag), (pv, pg), (_, tg), (mv, mg)] = geometry_grad(s64, y)?;
     let mut grad = match out {
         Out::Area => ag,
         Out::Perimeter => pg,
         Out::Top => tg,
         Out::Radius => {
             let v = av / pv;
-            [0, 1, 2].map(|k| (ag[k] - v * pg[k]) / pv)
+            combine(ag, pg, |a, p| (a - v * p) / pv)
         }
         Out::Centroid => {
             let v = mv / av;
-            [0, 1, 2].map(|k| (mg[k] - v * ag[k]) / av)
+            combine(mg, ag, |m, a| (m - v * a) / av)
         }
     };
-    let _ = tv;
-    for k in 0..3 {
-        if names[k].is_empty() {
-            grad[k] = 0.0;
-        } else if !grad[k].is_finite() && (!only_used || sd[k] > 0.0) {
-            return Err(UncertainError::Unavailable(infinite_slope(names[k])));
+    for ((g, name), u) in grad.iter_mut().zip(names).zip(sd) {
+        if name.is_empty() {
+            *g = 0.0;
+        } else if !g.is_finite() && (!only_used || u > 0.0) {
+            return Err(UncertainError::Unavailable(infinite_slope(name)));
         }
     }
-    let std = std_dev_of(&grad, &sd, corr.map(|_| &r));
+    let std = std_dev_of(&grad, &sd, r.as_ref());
     if !std.is_finite() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the standard deviation is not finite here",

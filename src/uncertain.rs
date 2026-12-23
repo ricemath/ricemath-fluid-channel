@@ -152,7 +152,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -183,46 +183,61 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
+/// The entry `(i, j)` of a matrix (NaN outside it).
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// Sets the entry `(i, j)` of a matrix.
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(cell) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *cell = v;
+    }
+}
+
 /// Checks a correlation matrix: finite, symmetric, unit diagonal, positive semidefinite.
 pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     const TOL: f64 = 1e-12;
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
         for j in 0..N {
-            if !r[i][j].is_finite() {
+            if !at(r, i, j).is_finite() {
                 return bad("is not finite");
             }
-            if (r[i][j] - r[j][i]).abs() > TOL {
+            if (at(r, i, j) - at(r, j, i)).abs() > TOL {
                 return bad("is not symmetric");
             }
         }
-        if (r[i][i] - 1.0).abs() > TOL {
+        if (at(r, i, i) - 1.0).abs() > TOL {
             return bad("has a diagonal other than 1");
         }
     }
-    // Cholesky with a zero pivot allowed (semidefinite).
+    // Cholesky factor with a zero pivot allowed (semidefinite).
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut d = r[j][j];
+        let mut d = at(r, j, j);
         for k in 0..j {
-            d -= l[j][k] * l[j][k];
+            d -= at(&l, j, k) * at(&l, j, k);
         }
         if d < -1e-9 {
             return bad("is not positive semidefinite");
         }
         let pivot = if d > 1e-9 { d.sqrt() } else { 0.0 };
-        l[j][j] = pivot;
+        put(&mut l, j, j, pivot);
         for i in (j + 1)..N {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
             if pivot == 0.0 {
                 if s.abs() > 1e-9 {
                     return bad("is not positive semidefinite");
                 }
             } else {
-                l[i][j] = s / pivot;
+                put(&mut l, i, j, s / pivot);
             }
         }
     }
@@ -237,17 +252,17 @@ pub(crate) fn std_dev_of<const N: usize>(
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
     let mut var = 0.0_f64;
-    for i in 0..N {
-        if std_dev[i] == 0.0 {
+    for (i, (gi, ui)) in gradient.iter().zip(std_dev).enumerate() {
+        if *ui == 0.0 {
             continue;
         }
-        let gi = gradient[i] * std_dev[i];
+        let a = gi * ui;
         match r {
-            None => var += gi * gi,
+            None => var += a * a,
             Some(r) => {
-                for j in 0..N {
-                    if std_dev[j] != 0.0 {
-                        var += gi * gradient[j] * std_dev[j] * r[i][j];
+                for (j, (gj, uj)) in gradient.iter().zip(std_dev).enumerate() {
+                    if *uj != 0.0 {
+                        var += a * gj * uj * at(r, i, j);
                     }
                 }
             }
