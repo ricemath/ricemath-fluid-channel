@@ -15,7 +15,9 @@ mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def parts(kind, p1, p2, y):
+def parts(
+    kind: str, p1: float, p2: float, y: float
+) -> tuple[float, float, float, float]:
     """Return area, perimeter, top width, first moment about the surface."""
     if kind == "rect":
         return p1 * y, p1 + 2 * y, p1, p1 * y * y / 2
@@ -44,7 +46,7 @@ def parts(kind, p1, p2, y):
     )
 
 
-def output(name, kind, p1, p2, y):
+def output(name: str, kind: str, p1: float, p2: float, y: float) -> float:
     """Return one output of a section function."""
     a, p, t, m = parts(kind, p1, p2, y)
     return {
@@ -77,14 +79,16 @@ NAMES = [
 ]
 
 
-def main():
+def main() -> None:
     """Write the table."""
     rows = ["# function\tkind\tp1\tp2\tdepth\td_p1\td_p2\td_depth\tvalue"]
     for name in NAMES:
         for kind, a, b, c in POINTS:
             p1, p2, y = mp.mpf(a), mp.mpf(b), mp.mpf(c)
 
-            def f(x1, x2, x3, kind=kind, name=name):
+            def f(
+                x1: float, x2: float, x3: float, kind: str = kind, name: str = name
+            ) -> float:
                 return output(name, kind, x1, x2, x3)
 
             g1 = mp.diff(f, (p1, p2, y), (1, 0, 0))
