@@ -21,7 +21,7 @@ use crate::jump::specific_force;
 use crate::section::{Section, geometry_grad, near_limit, section_f64, slot_names, split};
 use crate::solve::{Grow, solve_monotone};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     check_correlation, std_dev_of,
 };
 
@@ -29,21 +29,33 @@ use crate::uncertain::{
 fn slope_reason(name: &'static str) -> &'static str {
     match name {
         "depth" => "the slope with respect to depth is infinite or has no single value here",
-        "discharge" => "the slope with respect to discharge is infinite or has no single value here",
+        "discharge" => {
+            "the slope with respect to discharge is infinite or has no single value here"
+        }
         "energy" => "the slope with respect to energy is infinite or has no single value here",
         "g" => "the slope with respect to g is infinite or has no single value here",
         "loss" => "the slope with respect to loss is infinite or has no single value here",
-        "headwater" => "the slope with respect to headwater is infinite or has no single value here",
-        "outlet_depth" => "the slope with respect to outlet_depth is infinite or has no single value here",
+        "headwater" => {
+            "the slope with respect to headwater is infinite or has no single value here"
+        }
+        "outlet_depth" => {
+            "the slope with respect to outlet_depth is infinite or has no single value here"
+        }
         "slope" => "the slope with respect to slope is infinite or has no single value here",
         "length" => "the slope with respect to length is infinite or has no single value here",
         "n" => "the slope with respect to n is infinite or has no single value here",
         "k" => "the slope with respect to k is infinite or has no single value here",
-        "entrance_loss" => "the slope with respect to entrance_loss is infinite or has no single value here",
+        "entrance_loss" => {
+            "the slope with respect to entrance_loss is infinite or has no single value here"
+        }
         "diameter" => "the slope with respect to diameter is infinite or has no single value here",
         "width" => "the slope with respect to width is infinite or has no single value here",
-        "bottom_width" => "the slope with respect to bottom_width is infinite or has no single value here",
-        "side_slope" => "the slope with respect to side_slope is infinite or has no single value here",
+        "bottom_width" => {
+            "the slope with respect to bottom_width is infinite or has no single value here"
+        }
+        "side_slope" => {
+            "the slope with respect to side_slope is infinite or has no single value here"
+        }
         "span" => "the slope with respect to span is infinite or has no single value here",
         "rise" => "the slope with respect to rise is infinite or has no single value here",
         _ => "the slope with respect to an input is infinite or has no single value here",
@@ -113,7 +125,13 @@ fn finish<T: Float, const N: usize>(
                 input,
             }),
         },
-        gradient: grad.map(|g| if g.is_finite() { T::from_f64(g) } else { T::ZERO }),
+        gradient: grad.map(|g| {
+            if g.is_finite() {
+                T::from_f64(g)
+            } else {
+                T::ZERO
+            }
+        }),
     })
 }
 
@@ -151,7 +169,10 @@ fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
 fn dims_warn(section: &Section<f64>, sd0: f64, sd1: f64) -> Option<&'static str> {
     let [n0, n1, _] = slot_names(section);
     match section {
-        Section::Trapezoidal { bottom_width, side_slope } => {
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => {
             if bottom_width - 2.0 * sd0 <= 0.0 {
                 Some(n0)
             } else if side_slope - 2.0 * sd1 < 0.0 {
@@ -360,7 +381,12 @@ fn names4(section: &Section<f64>, a: &'static str) -> [&'static str; 4] {
     [n0, n1, a, "g"]
 }
 
-fn warn4(s64: Section<f64>, vals: [f64; 2], sd: [f64; 4], name: &'static str) -> Option<&'static str> {
+fn warn4(
+    s64: Section<f64>,
+    vals: [f64; 2],
+    sd: [f64; 4],
+    name: &'static str,
+) -> Option<&'static str> {
     let [s0, s1, sa, sg] = sd;
     dims_warn(&s64, s0, s1).or_else(|| lower_warn(&vals, &[sa, sg], &[name, "g"], &[1, 1]))
 }
@@ -409,7 +435,15 @@ fn mse_run<T: Float>(
     let ([d0, d1, _], dq, dg) = energy_parts(&geo(s64, yc)?, qf, gf);
     let sdf = sd_f64(sd);
     let w = warn4(s64, [qf, gf], sdf, "discharge");
-    finish(v, [d0, d1, dq, dg], names4(&s64, "discharge"), sdf, corr, only_used, w)
+    finish(
+        v,
+        [d0, d1, dq, dg],
+        names4(&s64, "discharge"),
+        sdf,
+        corr,
+        only_used,
+        w,
+    )
 }
 
 /// The depth where `y + A/(2T) = energy` (the same bracket rule as the plain function).
@@ -684,7 +718,7 @@ plain_u!(
 // ---- culverts -----------------------------------------------------------------------------
 
 /// The culvert of measured numbers as a plain culvert and the standard deviations of its five
-/// slots (barrel dimension 1, barrel dimension 2, length, n, entrance_loss).
+/// slots (barrel dimension 1, barrel dimension 2, length, n, `entrance_loss`).
 fn split_culvert<T: Float>(c: Culvert<Measured<T>>) -> (Culvert<T>, [T; 5]) {
     let z = T::ZERO;
     let (barrel, b0, b1) = match c.barrel {
@@ -711,7 +745,13 @@ fn split_culvert<T: Float>(c: Culvert<Measured<T>>) -> (Culvert<T>, [T; 5]) {
             n: c.n.value(),
             entrance_loss: c.entrance_loss.value(),
         },
-        [b0, b1, c.length.std_dev(), c.n.std_dev(), c.entrance_loss.std_dev()],
+        [
+            b0,
+            b1,
+            c.length.std_dev(),
+            c.n.std_dev(),
+            c.entrance_loss.std_dev(),
+        ],
     )
 }
 
@@ -828,13 +868,12 @@ type Cul10<T> = Result<Propagated<T, 10>, UncertainError>;
 
 fn loss_run<T: Float>(
     c: Culvert<T>,
-    q: T,
-    k: T,
-    g: T,
+    a: [T; 3],
     sd: [T; 8],
     corr: Option<&[[T; 8]; 8]>,
     only_used: bool,
 ) -> Cul8<T> {
+    let [q, k, g] = a;
     let v = culvert_full_flow_loss(c, q, k, g)?;
     let c64 = culvert_f64(c);
     let (qf, kf, gf) = (q.to_f64(), k.to_f64(), g.to_f64());
@@ -856,18 +895,21 @@ fn dims_vals(b: &Barrel<f64>) -> [f64; 2] {
 
 fn hw_run<T: Float>(
     c: Culvert<T>,
-    q: T,
-    k: T,
-    g: T,
-    od: T,
-    slope: T,
+    a: [T; 5],
     sd: [T; 10],
     corr: Option<&[[T; 10]; 10]>,
     only_used: bool,
 ) -> Cul10<T> {
+    let [q, k, g, od, slope] = a;
     let v = culvert_outlet_control_headwater(c, q, k, g, od, slope)?;
     let c64 = culvert_f64(c);
-    let (qf, kf, gf, of, sf) = (q.to_f64(), k.to_f64(), g.to_f64(), od.to_f64(), slope.to_f64());
+    let (qf, kf, gf, of, sf) = (
+        q.to_f64(),
+        k.to_f64(),
+        g.to_f64(),
+        od.to_f64(),
+        slope.to_f64(),
+    );
     let [g0, g1, g2, g3, g4, g5, g6, g7] = loss_grad(&c64, qf, kf, gf);
     let grad = [g0, g1, g2 - sf, g3, g4, g5, g6, g7, 1.0, -c64.length];
     let names = concat10(
@@ -876,20 +918,30 @@ fn hw_run<T: Float>(
     );
     let sdf = sd_f64(sd);
     let [d0, d1] = dims_vals(&c64.barrel);
-    let vals = [d0, d1, c64.length, c64.n, c64.entrance_loss, qf, kf, gf, of, sf];
+    let vals = [
+        d0,
+        d1,
+        c64.length,
+        c64.n,
+        c64.entrance_loss,
+        qf,
+        kf,
+        gf,
+        of,
+        sf,
+    ];
     let w = cul_kinds_warn(vals, sdf, names, [1, 1, 2, 1, 2, 2, 1, 1, 2, 0]);
     finish(v, grad, names, sdf, corr, only_used, w)
 }
 
 fn fd_run<T: Float>(
     c: Culvert<T>,
-    loss: T,
-    k: T,
-    g: T,
+    a: [T; 3],
     sd: [T; 8],
     corr: Option<&[[T; 8]; 8]>,
     only_used: bool,
 ) -> Cul8<T> {
+    let [loss, k, g] = a;
     let v = culvert_full_flow_discharge(c, loss, k, g)?;
     let c64 = culvert_f64(c);
     let (lf, kf, gf) = (loss.to_f64(), k.to_f64(), g.to_f64());
@@ -904,15 +956,12 @@ fn fd_run<T: Float>(
 
 fn od_run<T: Float>(
     c: Culvert<T>,
-    headwater: T,
-    k: T,
-    g: T,
-    od: T,
-    slope: T,
+    a: [T; 5],
     sd: [T; 10],
     corr: Option<&[[T; 10]; 10]>,
     only_used: bool,
 ) -> Cul10<T> {
+    let [headwater, k, g, od, slope] = a;
     let v = culvert_outlet_control_discharge(c, headwater, k, g, od, slope)?;
     let c64 = culvert_f64(c);
     let (hf, kf, gf, of, sf) = (
@@ -934,7 +983,11 @@ fn od_run<T: Float>(
         g6,
         g7,
         -dl,
-        if c64.length == 0.0 { 0.0 } else { c64.length * dl },
+        if c64.length == 0.0 {
+            0.0
+        } else {
+            c64.length * dl
+        },
     ];
     let names = concat10(
         cul_names(&c64.barrel),
@@ -942,7 +995,18 @@ fn od_run<T: Float>(
     );
     let sdf = sd_f64(sd);
     let [d0, d1] = dims_vals(&c64.barrel);
-    let vals = [d0, d1, c64.length, c64.n, c64.entrance_loss, hf, kf, gf, of, sf];
+    let vals = [
+        d0,
+        d1,
+        c64.length,
+        c64.n,
+        c64.entrance_loss,
+        hf,
+        kf,
+        gf,
+        of,
+        sf,
+    ];
     let mut w = cul_kinds_warn(vals, sdf, names, [1, 1, 2, 1, 2, 0, 1, 1, 2, 0]);
     let [_, _, sl, _, _, sh, _, _, so, ss] = sdf;
     let sd_loss = (sh * sh + so * so + (c64.length * ss) * (c64.length * ss)).sqrt();
@@ -996,7 +1060,7 @@ macro_rules! cul_u {
         ) -> Result<Uncertain<T>, UncertainError> {
             let (plain, [b0, b1, b2, b3, b4]) = split_culvert(culvert);
             let sd = [b0, b1, b2, b3, b4, $($sdi($arg)),*];
-            Ok($run(plain, $($arg.value(),)* sd, None, true)?.output)
+            Ok($run(plain, [$($arg.value()),*], sd, None, true)?.output)
         }
 
         #[doc = cul_doc!($plain)]
@@ -1028,7 +1092,7 @@ macro_rules! cul_u {
             std_dev: [T; $n],
             correlation: Option<&[[T; $n]; $n]>,
         ) -> Result<Propagated<T, $n>, UncertainError> {
-            $run(culvert, $($arg,)* std_dev, correlation, false)
+            $run(culvert, [$($arg),*], std_dev, correlation, false)
         }
     };
 }

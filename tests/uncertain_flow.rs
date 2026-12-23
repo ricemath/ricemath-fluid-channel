@@ -60,7 +60,11 @@ type R5 = fn(
 #[test]
 fn depth_gradients_match_the_plain_function() {
     let fns: [(&str, P4, R5); 5] = [
-        ("specific_energy", specific_energy, specific_energy_propagate),
+        (
+            "specific_energy",
+            specific_energy,
+            specific_energy_propagate,
+        ),
         ("specific_force", specific_force, specific_force_propagate),
         ("froude_number", froude_number, froude_number_propagate),
         (
@@ -68,7 +72,11 @@ fn depth_gradients_match_the_plain_function() {
             energy_discharge,
             energy_discharge_propagate,
         ),
-        ("alternate_depth", alternate_depth, alternate_depth_propagate),
+        (
+            "alternate_depth",
+            alternate_depth,
+            alternate_depth_propagate,
+        ),
     ];
     for (name, plain, prop) in fns {
         for (kind, a, b, y, q, e) in [
@@ -112,7 +120,12 @@ type R4 = fn(
 #[test]
 fn quantity_gradients_match_the_plain_function() {
     let fns: [(&str, P3, R4, f64); 3] = [
-        ("critical_depth", critical_depth, critical_depth_propagate, 3.0),
+        (
+            "critical_depth",
+            critical_depth,
+            critical_depth_propagate,
+            3.0,
+        ),
         (
             "minimum_specific_energy",
             minimum_specific_energy,
@@ -127,7 +140,12 @@ fn quantity_gradients_match_the_plain_function() {
         ),
     ];
     for (name, plain, prop, qe) in fns {
-        for (kind, a, b) in [(0u8, 2.0, 0.0), (1, 2.0, 1.5), (2, 0.75, 0.0), (3, 1.6, 0.0)] {
+        for (kind, a, b) in [
+            (0u8, 2.0, 0.0),
+            (1, 2.0, 1.5),
+            (2, 0.75, 0.0),
+            (3, 1.6, 0.0),
+        ] {
             let qe = if kind == 3 && name != "max_discharge_at_energy" {
                 1.2
             } else {
@@ -175,9 +193,8 @@ fn culvert_gradients_match_the_plain_function() {
         let sd8 = [0.01; 8];
         let sd10 = [0.01; 10];
         let skip = |i: usize| circ && i == 1;
-        let f = |x: &[f64; 8]| {
-            culvert_full_flow_loss(cul(circ, &x[..5]), x[5], x[6], x[7]).unwrap()
-        };
+        let f =
+            |x: &[f64; 8]| culvert_full_flow_loss(cul(circ, &x[..5]), x[5], x[6], x[7]).unwrap();
         let x = [c[0], c[1], c[2], c[3], c[4], 1.4, 1.0, 9.81];
         let p = culvert_full_flow_loss_propagate(cul(circ, &c), 1.4, 1.0, 9.81, sd8, None).unwrap();
         assert_eq!(p.output.value.to_bits(), f(&x).to_bits());
@@ -259,7 +276,10 @@ fn exact_inputs_give_zero_and_bad_std_dev_is_refused() {
         [f64::NAN, 0.0, 0.0, 0.0, 0.0],
         None,
     );
-    assert!(matches!(r, Err(UncertainError::BadStdDev { input: "width" })));
+    assert!(matches!(
+        r,
+        Err(UncertainError::BadStdDev { input: "width" })
+    ));
 }
 
 #[test]
@@ -326,5 +346,9 @@ fn monte_carlo_agrees_with_a_correlated_input() {
     }
     let mean = s / f64::from(n);
     let sd = (s2 / f64::from(n) - mean * mean).sqrt();
-    assert!((p.output.std_dev - sd).abs() < 0.05 * sd, "{} vs {sd}", p.output.std_dev);
+    assert!(
+        (p.output.std_dev - sd).abs() < 0.05 * sd,
+        "{} vs {sd}",
+        p.output.std_dev
+    );
 }
