@@ -43,11 +43,14 @@ impl<T> Out<T> {
     }
 }
 
+/// The standard deviations and the optional correlation matrix.
+type Inputs<T, const N: usize> = ([T; N], Option<[[T; N]; N]>);
+
 /// Reads the `N` standard deviations and the optional row-major `N * N` correlation matrix.
 fn read_inputs<T: Float, const N: usize>(
     std_dev: *const T,
     corr: *const T,
-) -> Result<([T; N], Option<[[T; N]; N]>), Fail> {
+) -> Result<Inputs<T, N>, Fail> {
     not_null("std_dev", std_dev)?;
     // SAFETY: the caller guarantees `N` readable aligned values at `std_dev`; null was checked.
     let sd = unsafe { std_dev.cast::<[T; N]>().read() };
@@ -146,7 +149,6 @@ macro_rules! sec {
         /// input count, `corr` for its square, `out_grad` for the input count, the others for one
         /// value. `detail` is null or valid for one write. Outputs must not overlap other arguments.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature carries the inputs, std_dev, corr and four outputs")]
         pub unsafe extern "C" fn $f(
             section: *const RmFluidchannelSection<$t>, $($arg: $t,)+
             std_dev: *const $t, corr: *const $t, out_value: *mut $t, out_std_dev: *mut $t,
@@ -178,7 +180,6 @@ macro_rules! cul {
         /// # Safety
         /// As the section functions, with a culvert pointer.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature carries the inputs, std_dev, corr and four outputs")]
         pub unsafe extern "C" fn $f(
             culvert: *const RmFluidchannelCulvert<$t>, $($arg: $t,)+
             std_dev: *const $t, corr: *const $t, out_value: *mut $t, out_std_dev: *mut $t,
@@ -210,7 +211,6 @@ macro_rules! num {
         /// # Safety
         /// As the section functions, without a section pointer.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature carries the inputs, std_dev, corr and four outputs")]
         pub unsafe extern "C" fn $f(
             $($arg: $t,)+
             std_dev: *const $t, corr: *const $t, out_value: *mut $t, out_std_dev: *mut $t,
@@ -238,7 +238,6 @@ macro_rules! cmp {
         /// # Safety
         /// As the section functions, with five section scalars.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature carries the inputs, std_dev, corr and four outputs")]
         pub unsafe extern "C" fn $f(
             bottom_width: $t, side_slope: $t, bank_height: $t, left_width: $t, right_width: $t,
             depth: $t, $($extra: $t,)*
@@ -269,10 +268,6 @@ macro_rules! stp {
         /// # Safety
         /// As the section functions, with a reach pointer.
         #[unsafe(no_mangle)]
-        #[expect(
-            clippy::too_many_arguments,
-            reason = "the C signature carries the inputs, std_dev, corr and four outputs"
-        )]
         pub unsafe extern "C" fn $f(
             section: *const RmFluidchannelSection<$t>,
             reach: *const RmFluidchannelReach<$t>,
@@ -334,7 +329,7 @@ macro_rules! stp {
     };
 }
 
-/// A static text for a note: 0 nothing to report, kind 1 near_limit, kind 2 unavailable.
+/// A static text for a note: 0 nothing to report, kind 1 `near_limit`, kind 2 `unavailable`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidchannel_note_text(note: i32) -> *const c_char {
     let text: &'static [u8] = match note {

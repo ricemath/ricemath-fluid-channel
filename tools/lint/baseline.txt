@@ -8,4 +8,3 @@ src/uncertain_sediment.rs 1
 src/shapes.rs 3
 src/step.rs 2
 src/uniform.rs 1
-capi/src/uncertain.rs 5

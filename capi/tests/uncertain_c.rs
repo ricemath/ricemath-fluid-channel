@@ -7,7 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn library() -> Option<PathBuf> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join("target");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()?
+        .join("target");
     ["debug", "release"]
         .iter()
         .map(|profile| root.join(profile).join("libricemath_fluid_channel_capi.a"))
@@ -25,14 +27,26 @@ fn c_propagate_test_passes() {
     std::fs::create_dir_all(exe.parent().expect("parent")).expect("create dir");
     let build = Command::new("cc")
         .current_dir(root)
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/include"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+            "capi/include",
+        ])
         .arg("capi/tests/uncertain.c")
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .output()
         .expect("run cc");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&exe)
         .current_dir(root)
         .arg("tests/data/uncertain_reference.tsv")
