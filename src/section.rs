@@ -432,10 +432,10 @@ enum Out {
     Centroid,
 }
 
-type Dv = (f64, [f64; 3]);
+pub(crate) type Dv = (f64, [f64; 3]);
 
 /// Area, perimeter, top width and first moment, each with its gradient over the slots.
-fn geometry_grad(section: Section<f64>, y: f64) -> Result<[Dv; 4], Error> {
+pub(crate) fn geometry_grad(section: Section<f64>, y: f64) -> Result<[Dv; 4], Error> {
     let g = geometry(section, y)?;
     Ok(match section {
         Section::Rectangular { width: b } => [
@@ -494,7 +494,7 @@ fn geometry_grad(section: Section<f64>, y: f64) -> Result<[Dv; 4], Error> {
 }
 
 /// The slot names of a section, for warnings and reasons.
-fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
+pub(crate) fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
     match section {
         Section::Rectangular { .. } => ["width", "", "depth"],
         Section::Trapezoidal { .. } => ["bottom_width", "side_slope", "depth"],
@@ -503,7 +503,7 @@ fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
     }
 }
 
-fn infinite_slope(name: &'static str) -> Unavailable {
+pub(crate) fn infinite_slope(name: &'static str) -> Unavailable {
     Unavailable {
         reason: match name {
             "depth" => "the slope with respect to depth is infinite here",
