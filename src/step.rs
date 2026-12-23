@@ -44,8 +44,15 @@
 use crate::critical::critical_depth;
 use crate::error::{Error, check_finite, check_positive, value};
 use crate::float::Float;
-use crate::section::{Section, check_section, geometry};
+use crate::section::{
+    Section, check_section, geometry, geometry_grad, infinite_slope, near_limit, section_f64,
+    slot_names, split,
+};
+use crate::shapes::{bad_sd, finish, to_f64_matrix};
 use crate::solve::{Grow, solve_monotone};
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, check_correlation, std_dev_of,
+};
 
 /// The depth one standard step from `depth`, solving
 /// `E2 - dx Sf2 / 2 = E1 + dx Sf1 / 2 - slope dx` on the same critical-flow branch.
@@ -278,4 +285,284 @@ pub fn standard_step_profile<T: Float>(
         previous = x;
     }
     Ok(())
+}
+
+// ---- Numbers with an uncertainty (`_u` and `_propagate` forms) ----
+//
+// The solved depth `y` satisfies `G(y; p) = f(y) - rhs(p) = 0` with `f = E - dx Sf / 2` and
+// `rhs = E(y0) + dx Sf(y0) / 2 - slope dx`. The slope of `y` with respect to an input `p` is the
+// implicit derivative `-G_p / G_y`, never a derivative of the solver loop.
+
+/// Energy `E` and friction slope `Sf` at one depth with their partials over the slots
+/// `[d0, d1, Q, n, slope, k, g, y0, dx]` (a slot that does not occur is 0); the partials with
+/// respect to the depth itself are apart.
+struct EnergyFriction {
+    sf: f64,
+    e_slot: [f64; 9],
+    sf_slot: [f64; 9],
+    e_y: f64,
+    sf_y: f64,
+}
+
+fn energy_friction(section: Section<f64>, yy: f64, p: [f64; 4]) -> Result<EnergyFriction, Error> {
+    let [q, n, k, g] = p;
+    let geo = geometry_grad(section, yy)?;
+    let ((a, ag), (per, pg)) = (geo[0], geo[1]);
+    let r = a / per;
+    let rg = [0, 1, 2].map(|i| (ag[i] - r * pg[i]) / per);
+    let e = yy + q * q / (2.0 * g * a * a);
+    let sf = (n * q / (k * a * libm::cbrt(r * r))).powi(2);
+    let de = |i: usize| -q * q / (g * a * a * a) * ag[i];
+    let ds = |i: usize| sf * (-2.0 * ag[i] / a - 4.0 / 3.0 * rg[i] / r);
+    let mut e_slot = [0.0; 9];
+    let mut sf_slot = [0.0; 9];
+    for i in 0..2 {
+        e_slot[i] = de(i);
+        sf_slot[i] = ds(i);
+    }
+    e_slot[2] = q / (g * a * a);
+    sf_slot[2] = 2.0 * sf / q;
+    sf_slot[3] = 2.0 * sf / n;
+    sf_slot[5] = -2.0 * sf / k;
+    e_slot[6] = -(e - yy) / g;
+    Ok(EnergyFriction {
+        sf,
+        e_slot,
+        sf_slot,
+        e_y: 1.0 + de(2),
+        sf_y: ds(2),
+    })
+}
+
+/// The critical depth with its slopes over the slots (`d0`, `d1`, `Q` and `g` only).
+fn critical_with_slopes(section: Section<f64>, q: f64, g: f64) -> Result<(f64, [f64; 9]), Error> {
+    let yc = critical_depth(section, q, g)?;
+    let geo = geometry_grad(section, yc)?;
+    let ((a, ag), (t, tg)) = (geo[0], geo[2]);
+    let gy = tg[2] / t - 3.0 * ag[2] / a;
+    let mut s = [0.0; 9];
+    for i in 0..2 {
+        s[i] = -(tg[i] / t - 3.0 * ag[i] / a) / gy;
+    }
+    s[2] = -(2.0 / q) / gy;
+    s[6] = (1.0 / g) / gy;
+    Ok((yc, s))
+}
+
+fn step_run<T: Float>(
+    plain: Result<T, Error>,
+    section: Section<f64>,
+    v: [f64; 9],
+    std_dev: [T; 9],
+    corr: Option<&[[T; 9]; 9]>,
+    only_used: bool,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    let plain = plain?;
+    let sn = slot_names(&section);
+    let names: [&'static str; 9] = [
+        sn[0],
+        sn[1],
+        "discharge",
+        "n",
+        "slope",
+        "k",
+        "g",
+        "depth",
+        "dx",
+    ];
+    let sd = std_dev.map(Float::to_f64);
+    bad_sd(&sd, names)?;
+    let r = to_f64_matrix(corr);
+    if let Some(r) = &r {
+        check_correlation(r)?;
+    }
+    let [_, _, q, n, slope, k, g, y0, dx] = v;
+    let y = plain.to_f64();
+    let at_y = energy_friction(section, y, [q, n, k, g])?;
+    let at_0 = energy_friction(section, y0, [q, n, k, g])?;
+    let gy = at_y.e_y - dx * at_y.sf_y / 2.0;
+    let mut gr = [0.0; 9];
+    for (i, x) in gr.iter_mut().enumerate() {
+        let gp = at_y.e_slot[i]
+            - dx * at_y.sf_slot[i] / 2.0
+            - (at_0.e_slot[i] + dx * at_0.sf_slot[i] / 2.0);
+        *x = -gp / gy;
+    }
+    gr[4] = -dx / gy;
+    gr[7] = (at_0.e_y + dx * at_0.sf_y / 2.0) / gy;
+    gr[8] = -(slope - at_y.sf / 2.0 - at_0.sf / 2.0) / gy;
+    for ((x, name), u) in gr.iter_mut().zip(names).zip(sd) {
+        if name.is_empty() {
+            *x = 0.0;
+        } else if !x.is_finite() && (!only_used || u > 0.0) {
+            return Err(UncertainError::Unavailable(infinite_slope(name)));
+        }
+    }
+    let gs = gr.map(|x| if x.is_finite() { x } else { 0.0 });
+    let std = std_dev_of(&gs, &sd, r.as_ref());
+    // The branch seam: the start depth within 2 standard deviations of the critical depth.
+    let (yc, ycs) = critical_with_slopes(section, q, g)?;
+    let mut dg = ycs.map(|x| if x.is_finite() { -x } else { 0.0 });
+    dg[7] = 1.0;
+    let sd_branch = std_dev_of(&dg, &sd, r.as_ref());
+    if sd_branch > 0.0 && (y0 - yc).abs() <= 2.0 * sd_branch {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the start depth lies within 2 standard deviations of the critical depth, where the branch changes",
+        }));
+    }
+    let mut warn = near_limit(section, y0, [sd[0], sd[1], sd[7]]);
+    if warn.is_none() {
+        for i in [2, 3, 5, 6] {
+            if v[i] - 2.0 * sd[i] <= 0.0 {
+                warn = names.get(i).copied();
+                break;
+            }
+        }
+    }
+    if warn.is_none() && dx.abs() - 2.0 * sd[8] <= 0.0 {
+        warn = Some("dx");
+    }
+    finish(plain, gs, std, warn)
+}
+
+fn step_dims(s: Section<f64>) -> (f64, f64) {
+    match s {
+        Section::Rectangular { width } => (width, 0.0),
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => (bottom_width, side_slope),
+        Section::Triangular { side_slope } => (side_slope, 0.0),
+        Section::Circular { diameter } => (diameter, 0.0),
+    }
+}
+
+/// [`standard_step_depth`] with numbers that have an uncertainty.
+///
+/// One [`Measured`] number for each real input, in the order of the plain call; the section
+/// dimensions are measured too. The value has the bits of the plain result. The slope of the
+/// depth is the implicit derivative of the energy equation that is solved.
+///
+/// # Usage
+///
+/// A warning `near_limit` names an input whose nominal value plus or minus 2 standard
+/// deviations leaves its range (`dx` near 0 included).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its inputs;
+/// [`UncertainError::Unavailable`] when the start depth lies within 2 standard deviations of the
+/// critical depth (the branch changes: a jump), or a slope is infinite for an input with a
+/// standard deviation above 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::step::standard_step_depth_u;
+/// use ricemath_fluid_channel::uncertain::Measured;
+/// use ricemath_fluid_channel::Section;
+/// let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+/// let r = standard_step_depth_u(Section::Rectangular { width: m(3.0) }, m(1.0), m(0.013), m(0.001), Measured::exact(1.0), Measured::exact(9.80665), m(1.0), Measured::exact(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`standard_step_depth`] is the plain call; [`standard_step_depth_propagate`] gives the gradient.
+pub fn standard_step_depth_u<T: Float>(
+    section: Section<Measured<T>>,
+    discharge: Measured<T>,
+    n: Measured<T>,
+    slope: Measured<T>,
+    k: Measured<T>,
+    g: Measured<T>,
+    depth: Measured<T>,
+    dx: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (ps, [s0, s1]) = split(section);
+    let s64 = section_f64(ps);
+    let (d0, d1) = step_dims(s64);
+    let v = [
+        d0,
+        d1,
+        discharge.value().to_f64(),
+        n.value().to_f64(),
+        slope.value().to_f64(),
+        k.value().to_f64(),
+        g.value().to_f64(),
+        depth.value().to_f64(),
+        dx.value().to_f64(),
+    ];
+    let sd = [
+        s0,
+        s1,
+        discharge.std_dev(),
+        n.std_dev(),
+        slope.std_dev(),
+        k.std_dev(),
+        g.std_dev(),
+        depth.std_dev(),
+        dx.std_dev(),
+    ];
+    let plain = standard_step_depth(
+        ps,
+        discharge.value(),
+        n.value(),
+        slope.value(),
+        k.value(),
+        g.value(),
+        depth.value(),
+        dx.value(),
+    );
+    Ok(step_run(plain, s64, v, sd, None, true)?.output)
+}
+
+/// [`standard_step_depth`] from arrays: the standard deviations of `[dimension 1, dimension 2,
+/// discharge, n, slope, k, g, depth, dx]`, an optional correlation matrix over the same slots,
+/// and the full gradient (also of an exact input).
+///
+/// # Errors
+///
+/// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
+/// has a diagonal other than 1 or is not positive semidefinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::step::standard_step_depth_propagate;
+/// use ricemath_fluid_channel::Section;
+/// let r = standard_step_depth_propagate(Section::Rectangular { width: 3.0_f64 }, 1.0, 0.013, 0.001, 1.0, 9.80665, 1.0, 10.0, [0.03, 0.0, 0.01, 0.0001, 0.0, 0.0, 0.0, 0.01, 0.0], None).unwrap();
+/// assert!(r.gradient[7].is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`standard_step_depth_u`] takes one measured number for each input.
+pub fn standard_step_depth_propagate<T: Float>(
+    section: Section<T>,
+    discharge: T,
+    n: T,
+    slope: T,
+    k: T,
+    g: T,
+    depth: T,
+    dx: T,
+    std_dev: [T; 9],
+    correlation: Option<&[[T; 9]; 9]>,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    let s64 = section_f64(section);
+    let (d0, d1) = step_dims(s64);
+    let v = [
+        d0,
+        d1,
+        discharge.to_f64(),
+        n.to_f64(),
+        slope.to_f64(),
+        k.to_f64(),
+        g.to_f64(),
+        depth.to_f64(),
+        dx.to_f64(),
+    ];
+    let plain = standard_step_depth(section, discharge, n, slope, k, g, depth, dx);
+    step_run(plain, s64, v, std_dev, correlation, false)
 }
