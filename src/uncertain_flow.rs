@@ -166,7 +166,7 @@ pub(crate) fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
 }
 
 /// The warning of the dimensions of a section (no depth).
-fn dims_warn(section: &Section<f64>, sd0: f64, sd1: f64) -> Option<&'static str> {
+pub(crate) fn dims_warn(section: &Section<f64>, sd0: f64, sd1: f64) -> Option<&'static str> {
     let [n0, n1, _] = slot_names(section);
     match section {
         Section::Trapezoidal {
