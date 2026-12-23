@@ -33,7 +33,14 @@
 use crate::critical::critical_depth;
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
-use crate::section::{Section, check_section, geometry};
+use crate::section::{
+    Dv, Section, check_section, geometry, geometry_grad, infinite_slope, near_limit, section_f64,
+    slot_names, split,
+};
+use crate::shapes::{bad_sd, finish, to_f64_matrix};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, check_correlation, std_dev_of,
+};
 
 /// The discharge `Q = (k / n) A R^(2/3) sqrt(S)` of uniform flow in `section` at `depth`.
 ///
@@ -504,7 +511,7 @@ macro_rules! uniform_u {
         ///
         /// ```
         /// use ricemath_fluid_channel::uncertain::Measured;
-        #[doc = concat!("/// use ricemath_fluid_channel::{Section, ", stringify!($u), "};")]
+        #[doc = concat!("use ricemath_fluid_channel::{Section, ", stringify!($u), "};")]
         #[doc = $ex_u]
         /// assert!(r.std_dev > 0.0);
         /// ```
@@ -555,7 +562,7 @@ macro_rules! uniform_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_fluid_channel::{Section, ", stringify!($prop), "};")]
+        #[doc = concat!("use ricemath_fluid_channel::{Section, ", stringify!($prop), "};")]
         #[doc = $ex_p]
         /// assert!(r.gradient[0].is_finite());
         /// ```
@@ -589,3 +596,115 @@ macro_rules! uniform_u {
         }
     };
 }
+
+uniform_u!(
+    manning_discharge_u,
+    manning_discharge_propagate,
+    manning_discharge,
+    6,
+    true,
+    manning_q_grad,
+    [
+        ("depth", Rng::Pos),
+        ("n", Rng::Pos),
+        ("slope", Rng::NonNeg),
+        ("k", Rng::Pos)
+    ],
+    (depth, n, slope, k),
+    "depth, n, slope, k",
+    "let r = manning_discharge_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(0.013, 0.0013).unwrap(), Measured::new(0.001, 0.0001).unwrap(), Measured::exact(1.0)).unwrap();",
+    "let r = manning_discharge_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 0.013, 0.001, 1.0, [0.04, 0.0, 0.02, 0.0013, 0.0001, 0.0], None).unwrap();"
+);
+
+uniform_u!(
+    chezy_discharge_u,
+    chezy_discharge_propagate,
+    chezy_discharge,
+    5,
+    true,
+    chezy_q_grad,
+    [
+        ("depth", Rng::Pos),
+        ("c", Rng::Pos),
+        ("slope", Rng::NonNeg)
+    ],
+    (depth, c, slope),
+    "depth, c, slope",
+    "let r = chezy_discharge_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(60.0, 3.0).unwrap(), Measured::new(0.001, 0.0001).unwrap()).unwrap();",
+    "let r = chezy_discharge_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 60.0, 0.001, [0.04, 0.0, 0.02, 3.0, 0.0001], None).unwrap();"
+);
+
+uniform_u!(
+    critical_slope_u,
+    critical_slope_propagate,
+    critical_slope,
+    6,
+    false,
+    critical_slope_grad,
+    [
+        ("discharge", Rng::Pos),
+        ("n", Rng::Pos),
+        ("k", Rng::Pos),
+        ("g", Rng::Pos)
+    ],
+    (discharge, n, k, g),
+    "discharge, n, k, g",
+    "let r = critical_slope_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(10.0, 0.1).unwrap(), Measured::new(0.013, 0.0013).unwrap(), Measured::exact(1.0), Measured::new(9.81, 0.0981).unwrap()).unwrap();",
+    "let r = critical_slope_propagate(Section::Rectangular { width: 4.0_f64 }, 10.0, 0.013, 1.0, 9.81, [0.04, 0.0, 0.1, 0.0013, 0.0, 0.0981], None).unwrap();"
+);
+
+uniform_u!(
+    manning_roughness_u,
+    manning_roughness_propagate,
+    manning_roughness,
+    6,
+    true,
+    manning_n_grad,
+    [
+        ("depth", Rng::Pos),
+        ("discharge", Rng::Pos),
+        ("slope", Rng::Pos),
+        ("k", Rng::Pos)
+    ],
+    (depth, discharge, slope, k),
+    "depth, discharge, slope, k",
+    "let r = manning_roughness_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(30.0, 0.3).unwrap(), Measured::new(0.001, 0.0001).unwrap(), Measured::exact(1.0)).unwrap();",
+    "let r = manning_roughness_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 30.0, 0.001, 1.0, [0.04, 0.0, 0.02, 0.3, 0.0001, 0.0], None).unwrap();"
+);
+
+uniform_u!(
+    chezy_coefficient_u,
+    chezy_coefficient_propagate,
+    chezy_coefficient,
+    5,
+    true,
+    chezy_c_grad,
+    [
+        ("depth", Rng::Pos),
+        ("discharge", Rng::Pos),
+        ("slope", Rng::Pos)
+    ],
+    (depth, discharge, slope),
+    "depth, discharge, slope",
+    "let r = chezy_coefficient_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(30.0, 0.3).unwrap(), Measured::new(0.001, 0.0001).unwrap()).unwrap();",
+    "let r = chezy_coefficient_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 30.0, 0.001, [0.04, 0.0, 0.02, 0.3, 0.0001], None).unwrap();"
+);
+
+uniform_u!(
+    mean_boundary_shear_stress_u,
+    mean_boundary_shear_stress_propagate,
+    mean_boundary_shear_stress,
+    6,
+    true,
+    shear_grad,
+    [
+        ("depth", Rng::Pos),
+        ("slope", Rng::NonNeg),
+        ("density", Rng::Pos),
+        ("g", Rng::Pos)
+    ],
+    (depth, slope, density, g),
+    "depth, slope, density, g",
+    "let r = mean_boundary_shear_stress_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(0.001, 0.0001).unwrap(), Measured::new(1000.0, 5.0).unwrap(), Measured::new(9.81, 0.0981).unwrap()).unwrap();",
+    "let r = mean_boundary_shear_stress_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 0.001, 1000.0, 9.81, [0.04, 0.0, 0.02, 0.0001, 5.0, 0.0981], None).unwrap();"
+);
