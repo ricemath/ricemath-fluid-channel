@@ -30,6 +30,11 @@
 //! this order; the critical depth; `geometry` at that depth; `c = cbrt(A / P)`;
 //! `u = n * discharge / (k * A * (c * c))`; then `value(u * u)`.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size gradient arrays indexed by constant slots"
+)]
+
 use crate::critical::critical_depth;
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;

@@ -41,6 +41,12 @@
 //!    Grow::No, rhs)`.
 //! 5. The result goes through `crate::error::value`.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::too_many_arguments,
+    reason = "fixed-size gradient arrays indexed by constant slots; the plain call has 8 inputs"
+)]
+
 use crate::critical::critical_depth;
 use crate::error::{Error, check_finite, check_positive, value};
 use crate::float::Float;

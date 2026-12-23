@@ -10,6 +10,13 @@
 //! `tools/oracle/gen_shapes.py`). Horseshoe and egg are not built; see
 //! `docs/expansion/x29-compound-sections-parabola-h.md`.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::fn_params_excessive_bools,
+    clippy::too_many_lines,
+    reason = "fixed-size arrays indexed by constant slots; one branch flag for each seam"
+)]
+
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
