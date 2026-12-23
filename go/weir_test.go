@@ -41,6 +41,8 @@ func weirHeadProperties[T Float](t *testing.T) {
 // pendingGo lists the new Rust uncertain-number functions that Go does not have yet. The Go row
 // for uncertain numbers empties this list.
 var pendingGo = []string{
+	"standard_step_depth_u",
+	"standard_step_depth_propagate",
 	"rectangular_weir_discharge_u",
 	"rectangular_weir_discharge_propagate",
 	"v_notch_weir_discharge_u",
