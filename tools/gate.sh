@@ -542,7 +542,7 @@ R_LIBS="$PWD/target/r/library" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/
   Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
 step "Java: javac -Xlint:all -Werror, tests with the C library, javadoc -Xdoclint:all"
-for tool in java javac javadoc; do
+for tool in java javac javadoc jar; do
   require_tool "$tool"
 done
 java_major=$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')
@@ -550,10 +550,17 @@ java_major=$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')
 cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
 rm -rf target/java
 mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src -name '*.java' | sort)
+bash java/build-jar.sh
+node --test java/package.test.mjs
 for t in Coverage Replay Error Thread; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \
-    -cp target/java/classes "com.ricemath.fluidchannel.${t}Test"
+    -cp target/java/classes:target/java/test-classes "com.ricemath.fluidchannel.${t}Test"
+done
+for t in Replay Loader; do
+  env -u RICEMATH_FLUID_CHANNEL_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+    -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    java --enable-native-access=ALL-UNNAMED \
+    -cp target/java/ricemath-fluid-channel.jar:target/java/test-classes "com.ricemath.fluidchannel.${t}Test"
 done
 javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc -sourcepath java/src/main/java \
   -subpackages com.ricemath.fluidchannel > target/java/javadoc.txt 2>&1 || { cat target/java/javadoc.txt; fail "javadoc failed"; }
