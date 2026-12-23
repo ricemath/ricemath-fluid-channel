@@ -1,0 +1,47 @@
+from data1 import D, d, bs
+
+d("rectangular_weir_discharge", "The result is the flow over a wall with a rectangular opening. The flow grows with the head to the power 3/2, times the width, the weir coefficient and the square root of gravity. A small head error therefore changes the flow by one and a half times as much.", "Use [rectangular_weir_head](#rectangular_weir_head) for the reverse. [trapezoidal_weir_discharge](#trapezoidal_weir_discharge) is the alternative for sloping sides.")
+d("v_notch_weir_discharge", "The result is the flow through a triangular notch. The flow grows with the head to the power 5/2 and the tangent of half the notch angle. A V notch measures small flows well, because the opening grows with the head.", "Use [v_notch_weir_head](#v_notch_weir_head) for the reverse. [rectangular_weir_discharge](#rectangular_weir_discharge) suits larger flows.")
+d("broad_crested_weir_discharge", "The result is the flow over a wide flat crest. The water goes through critical depth on the crest, so the flow depends on the head to the power 3/2. The equation uses that critical flow.", "It is an alternative to [rectangular_weir_discharge](#rectangular_weir_discharge) for a wide crest. [critical_depth](#critical_depth) explains the critical flow it uses.")
+d("trapezoidal_weir_discharge", "The result is the flow over a weir with a flat bottom and sloping sides. The library adds the flow of the rectangle and of the two side triangles. The side slope sets the size of the triangles.", "It combines [rectangular_weir_discharge](#rectangular_weir_discharge) and [v_notch_weir_discharge](#v_notch_weir_discharge). [trapezoidal_weir_head](#trapezoidal_weir_head) is the reverse.")
+d("rectangular_weir_head", "The result is the head that gives a measured discharge. The library turns the rectangular equation around, so the head follows from the flow by a power of 2/3. It needs no search.", "It is the reverse of [rectangular_weir_discharge](#rectangular_weir_discharge). Use it to turn a measured flow into a water level.")
+d("v_notch_weir_head", "The result is the head that gives a measured discharge through a V notch. The library turns the equation around, so the head follows from the flow by a power of 2/5. It needs no search.", "It is the reverse of [v_notch_weir_discharge](#v_notch_weir_discharge). Use it to read the water level from a known flow.")
+d("trapezoidal_weir_head", f"The result is the head that gives a measured discharge over a trapezoidal weir. No simple reverse formula exists, so the library runs a {bs} that starts from the rectangular head. The answer is as accurate as the search stops at.", "It is the reverse of [trapezoidal_weir_discharge](#trapezoidal_weir_discharge). It begins with [rectangular_weir_head](#rectangular_weir_head).")
+d("culvert_full_flow_loss", "The result is the head the water loses in a full culvert. The library adds three parts, each a multiple of the speed head: the entrance, the wall friction and the exit. A faster flow loses much more, since the loss follows speed squared.", "Pass it to [culvert_outlet_control_headwater](#culvert_outlet_control_headwater) for the upstream level. [culvert_full_flow_discharge](#culvert_full_flow_discharge) is the reverse.")
+d("culvert_outlet_control_headwater", "The result is the water level upstream of a culvert when the outlet limits the flow. The library adds the outlet depth and the head loss, then subtracts the fall of the barrel. It gives the level that the pipe forces the water to reach.", "It uses [culvert_full_flow_loss](#culvert_full_flow_loss). [culvert_outlet_control_discharge](#culvert_outlet_control_discharge) is the reverse.")
+d("culvert_full_flow_discharge", "The result is the discharge that gives a known head loss in a full culvert. The library turns the loss equation around and solves it for the speed. It then multiplies by the area.", "It is the reverse of [culvert_full_flow_loss](#culvert_full_flow_loss). [culvert_outlet_control_discharge](#culvert_outlet_control_discharge) starts from the water levels.")
+d("culvert_outlet_control_discharge", "The result is the discharge for given upstream and downstream levels. The library finds the head that is available and turns the loss equation around. Water moves only when the upstream level is high enough.", "It is the reverse of [culvert_outlet_control_headwater](#culvert_outlet_control_headwater). It builds on [culvert_full_flow_discharge](#culvert_full_flow_discharge).")
+d("from_f64", "The result is your `f64` value in the number type of the library. For `f64` nothing changes. For `f32` the value rounds to the nearest `f32`, so a few digits can be lost.", "Call it to bring plain numbers into generic code. [to_f64](#to_f64) is the reverse.")
+d("to_f64", "The result is the same number as an `f64`. Widening never rounds a finite value. Use it when you need to print or compare results.", "It is the reverse of [from_f64](#from_f64). Call it on the results of any function in this library.")
+d("abs", "The result is the number without its sign. A negative value turns positive and a positive value stays the same. The library clears the sign bit, so the result is exact.", "Use it to compare sizes of errors. [min](#min) and [max](#max) work on the same number type.")
+d("min", "The result is the smaller of two numbers. If they compare equal, or either is NaN, the result is `other`. The library only compares the two numbers.", "Pair it with [max](#max) to clamp a value. Check inputs first with [is_nan](#is_nan).")
+d("max", "The result is the larger of two numbers. If they compare equal, or either is NaN, the result is `other`. The library only compares the two numbers.", "Pair it with [min](#min) to clamp a value. Check inputs first with [is_nan](#is_nan).")
+d("sqrt", "The result is the number whose square is the input. The library calls the `libm` function, so the result is the same on every machine. A negative input gives NaN.", "It is the inverse of squaring. [cbrt](#cbrt) and [powf](#powf) cover other roots.")
+d("cbrt", "The result is the number whose cube is the input. It also works for negative input. The library calls the `libm` function.", "Use it instead of [powf](#powf) with 1/3 when the input may be negative. [sqrt](#sqrt) is the square root.")
+d("powf", "The result is the base raised to the power `p`. The library calls the `libm` function. A negative base with a fractional power gives NaN.", "Use [sqrt](#sqrt) or [cbrt](#cbrt) for the common roots. Check the result with [is_finite](#is_finite).")
+d("asin", "The result is the angle whose sine is the input, in radians. The input must lie from -1 to 1, or the result is NaN. The library calls the `libm` function.", "Use it to turn a ratio into an angle. [tan](#tan) goes the other way for angles.")
+d("tan", "The result is the tangent of an angle in radians. It is the height over the base of a right triangle. The library calls the `libm` function.", "It pairs with [asin](#asin) for angle work. A side slope is a tangent, so it appears in weir calls.")
+d("hypot", "The result is the length of the long side of a right triangle. It is the square root of the sum of the squares. The library avoids squaring first, so it does not overflow for large sides.", "It uses the same idea as [sqrt](#sqrt). Use it for sloping side lengths.")
+d("is_nan", "The result is `true` only when the value is NaN, which means not a number. NaN is the only value that does not equal itself. The library checks the number type directly.", "Use it before [min](#min) or [max](#max). [is_finite](#is_finite) is the wider check.")
+d("is_finite", "The result is `true` when the value is a normal number. Infinity and NaN give `false`. The library checks the number type directly.", "Call it on results from [powf](#powf) or [sqrt](#sqrt). [is_nan](#is_nan) tests only for NaN.")
+d("rectangular_weir_discharge_batch", "The result is a list of discharges, one per input lane. The library calls the scalar function for each lane, so each answer has the same bits as a single call. A bad lane gives its own error and does not stop the others.", "It repeats [rectangular_weir_discharge](#rectangular_weir_discharge). Call [batch_kernel](#batch_kernel) to see the method in use.")
+d("broad_crested_weir_discharge_batch", "The result is a list of discharges, one per input lane. The library calls the scalar function for each lane, so each answer has the same bits as a single call. A bad lane gives its own error and does not stop the others.", "It repeats [broad_crested_weir_discharge](#broad_crested_weir_discharge). Call [batch_kernel](#batch_kernel) to see the method in use.")
+d("batch_kernel", "The result is the name of the method that batch calls use now. Today the name is `scalar`. It tells you the lanes run one after another.", "Call it next to [rectangular_weir_discharge_batch](#rectangular_weir_discharge_batch) or [broad_crested_weir_discharge_batch](#broad_crested_weir_discharge_batch).")
+
+import re
+
+p = "docs/pages/functions.md"
+t = open(p).read()
+out = []
+miss = set(D)
+for s in re.split(r"(?m)^(?=### )", t):
+    m = re.match(r"### (\w+)\n", s)
+    if m and m.group(1) in D and "**More detail:**" not in s:
+        n = m.group(1)
+        mm, ff = D[n]
+        miss.discard(n)
+        s = re.sub(r"(\*\*In plain words:\*\*[^\n]*(?:\n(?!\s*\n).+)*\n)",
+                   lambda x: x.group(1) + f"\n**More detail:** {mm}\n\n**How it fits:** {ff}\n", s, count=1)
+    out.append(s)
+open(p, "w").write("".join(out))
+print("missing", miss)
