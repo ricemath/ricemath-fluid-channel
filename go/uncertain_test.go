@@ -72,18 +72,18 @@ func TestUncertainRangeWarningsAndNominalErrors(t *testing.T) {
 }
 
 // step function f = x on one side, x + jump on the other, seam at x = 1.
-func seamEval(jump float64, x float64, gOther float64) func([]bool) Side {
+func seamEval(jump, gOther float64) func([]bool) Side {
 	return func(flip []bool) Side {
 		if flip[0] {
-			return Side{x + jump, []float64{gOther}}
+			return Side{1 + jump, []float64{gOther}}
 		}
-		return Side{x, []float64{1}}
+		return Side{1, []float64{1}}
 	}
 }
 
 func TestUncertainCorrelatedCornersAndSimultaneousSeams(t *testing.T) {
 	seams := []Seam{{"x", 0.05, 0.1}}
-	r := Propagate(seams, seamEval(0, 1, 3), []float64{0.1}, nil)
+	r := Propagate(seams, seamEval(0, 3), []float64{0.1}, nil)
 	if r.Err != nil || math.Abs(r.StdDev-0.3) > 1e-12 || r.Warning != "near_limit: x" {
 		t.Fatalf("%+v", r)
 	}
@@ -91,12 +91,12 @@ func TestUncertainCorrelatedCornersAndSimultaneousSeams(t *testing.T) {
 		t.Fatalf("gradient %v", r.Gradient)
 	}
 	// jump small enough: u + s, gradient scaled
-	r = Propagate(seams, seamEval(0.0001, 1, 3), []float64{0.1}, nil)
+	r = Propagate(seams, seamEval(0.0001, 3), []float64{0.1}, nil)
 	if r.Err != nil || math.Abs(r.StdDev-0.3001) > 1e-12 || math.Abs(r.Gradient[0]-3*0.3001/0.3) > 1e-9 {
 		t.Fatalf("%+v", r)
 	}
 	// exact input: no division by zero
-	r = Propagate([]Seam{{"x", 0, 0}}, seamEval(0, 1, 3), []float64{0}, nil)
+	r = Propagate([]Seam{{"x", 0, 0}}, seamEval(0, 3), []float64{0}, nil)
 	if r.Err != nil || r.StdDev != 0 || r.Warning != "" {
 		t.Fatalf("%+v", r)
 	}
@@ -116,13 +116,13 @@ func TestUncertainCorrelatedCornersAndSimultaneousSeams(t *testing.T) {
 	}
 	// a far seam is not compared
 	far := []Seam{{"a", 1, 0.1}}
-	if r = Propagate(far, seamEval(5, 1, 3), []float64{0.1}, nil); r.Err != nil || r.StdDev != 0.1 || r.Warning != "" {
+	if r = Propagate(far, seamEval(5, 3), []float64{0.1}, nil); r.Err != nil || r.StdDev != 0.1 || r.Warning != "" {
 		t.Fatalf("%+v", r)
 	}
 }
 
 func TestUncertainUnavailableOutputsAtJumps(t *testing.T) {
-	r := Propagate([]Seam{{"x", 0, 0.1}}, seamEval(1, 1, 1), []float64{0.1}, nil)
+	r := Propagate([]Seam{{"x", 0, 0.1}}, seamEval(1, 1), []float64{0.1}, nil)
 	var e *UnavailableError
 	if !errors.As(r.Err, &e) || !math.IsNaN(r.Value) || !math.IsNaN(r.StdDev) {
 		t.Fatalf("%+v", r)
