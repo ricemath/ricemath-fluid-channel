@@ -17,7 +17,7 @@ type uncertainRow struct {
 	num            []float64
 }
 
-const uncertainTable = "../tests/data/uncertain_reference.tsv"
+const uncertainTable = "testdata/uncertain_reference.tsv"
 
 func readUncertainTable(t *testing.T) []uncertainRow {
 	f, err := os.Open(uncertainTable)
