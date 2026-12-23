@@ -1,0 +1,1 @@
+All 15 _u/_propagate functions exist on this head (uniform and shapes by macro). Plan: run the fast checks the review named (check_specs, plain_api_unchanged, fn_docs, check_fixtures), fix what fails, commit.
