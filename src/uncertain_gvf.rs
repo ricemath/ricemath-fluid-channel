@@ -59,7 +59,7 @@ fn geo(s: Section<f64>, y: f64) -> Result<Geo, UncertainError> {
 
 /// Friction slope `Sf = c Q^2` over `[slot0, slot1, depth, Q, n, k]`.
 fn friction_parts(h: &Geo, q: f64, n: f64, k: f64) -> (f64, [f64; 6]) {
-    let c = n * n * h.p.cbrt() * h.p / (k * k * h.a.powi(3) * h.a.cbrt());
+    let c = n * n * h.p.cbrt() * h.p / (k * k * (h.a * h.a * h.a) * h.a.cbrt());
     let sf = c * q * q;
     let mut g = [0.0; 6];
     for ((gi, ga), gp) in g.iter_mut().zip(h.ga).zip(h.gp) {
