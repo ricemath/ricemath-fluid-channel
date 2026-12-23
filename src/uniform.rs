@@ -324,3 +324,268 @@ pub fn mean_boundary_shear_stress<T: Float>(
     check_positive("g", g)?;
     value(density * g * (geo.area / geo.perimeter) * slope)
 }
+
+// ---- Numbers with an uncertainty (`_u` and `_propagate` forms) ----
+//
+// Input slots of every form below: `[first section dimension, second section dimension,
+// then the other real inputs in the order of the plain call]`. A slot that the section does
+// not use has gradient 0 and is ignored. `critical_slope` solves the critical depth by the
+// implicit rule: the derivative of `F(y) = Q^2 T / (g A^3) - 1 = 0`.
+
+#[derive(Clone, Copy)]
+enum Rng {
+    Pos,
+    NonNeg,
+}
+
+type Geo = [Dv; 4];
+
+/// The shape of one form: whether slot 2 is a depth, the names and ranges of slots 2 and up.
+struct Setup {
+    has_depth: bool,
+    only_used: bool,
+    tail: &'static [(&'static str, Rng)],
+}
+
+/// `A`, its gradient, `R = A / P` and its gradient over the three section slots.
+fn area_radius(g: &Geo) -> (f64, [f64; 3], f64, [f64; 3]) {
+    let ((a, ag), (p, pg)) = (g[0], g[1]);
+    let r = a / p;
+    (a, ag, r, [0, 1, 2].map(|i| (ag[i] - r * pg[i]) / p))
+}
+
+/// The slope of a result `p` that has `sqrt(S)` as a factor; infinite at `S = 0`.
+fn d_sqrt(p: f64, s: f64) -> f64 {
+    if s == 0.0 { f64::INFINITY } else { p / (2.0 * s) }
+}
+
+fn manning_q_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
+    let (a, ag, r, rg) = area_radius(g);
+    let s = |i: usize| p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    [s(0), s(1), s(2), -p / v[3], d_sqrt(p, v[4]), p / v[5]]
+}
+
+fn chezy_q_grad(v: &[f64; 5], p: f64, g: &Geo) -> [f64; 5] {
+    let (a, ag, r, rg) = area_radius(g);
+    let s = |i: usize| p * (ag[i] / a + 0.5 * rg[i] / r);
+    [s(0), s(1), s(2), p / v[3], d_sqrt(p, v[4])]
+}
+
+/// Slots: section, depth, discharge, slope, k.
+fn manning_n_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
+    let (a, ag, r, rg) = area_radius(g);
+    let s = |i: usize| p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    [s(0), s(1), s(2), -p / v[3], d_sqrt(p, v[4]), p / v[5]]
+}
+
+/// Slots: section, depth, discharge, slope.
+fn chezy_c_grad(v: &[f64; 5], p: f64, g: &Geo) -> [f64; 5] {
+    let (a, ag, r, rg) = area_radius(g);
+    let s = |i: usize| -p * (ag[i] / a + 0.5 * rg[i] / r);
+    [s(0), s(1), s(2), p / v[3], -d_sqrt(p, v[4])]
+}
+
+/// Slots: section, depth, slope, density, g.
+fn shear_grad(v: &[f64; 6], _p: f64, g: &Geo) -> [f64; 6] {
+    let (_, _, r, rg) = area_radius(g);
+    let (s, rho, gr) = (v[3], v[4], v[5]);
+    let k = rho * gr * s;
+    [k * rg[0], k * rg[1], k * rg[2], rho * gr * r, gr * r * s, rho * r * s]
+}
+
+/// Slots: section, discharge, n, k, g. `y` is the critical depth.
+fn critical_slope_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
+    let (a, ag, r, rg) = area_radius(g);
+    let (t, tg) = g[2];
+    let (q, gg) = (v[2], v[5]);
+    let part = |i: usize| -2.0 * p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    let sy = part(2);
+    let gy = tg[2] / t - 3.0 * ag[2] / a;
+    let dy = |i: usize| -(tg[i] / t - 3.0 * ag[i] / a) / gy;
+    [
+        part(0) + sy * dy(0),
+        part(1) + sy * dy(1),
+        2.0 * p / q + sy * (-(2.0 / q) / gy),
+        2.0 * p / v[3],
+        -2.0 * p / v[4],
+        sy * ((1.0 / gg) / gy),
+    ]
+}
+
+/// The two dimensions of a section (a slot that it does not use is 0).
+fn dims(s: Section<f64>) -> (f64, f64) {
+    match s {
+        Section::Rectangular { width } => (width, 0.0),
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => (bottom_width, side_slope),
+        Section::Triangular { side_slope } => (side_slope, 0.0),
+        Section::Circular { diameter } => (diameter, 0.0),
+    }
+}
+
+fn uni_run<T: Float, const N: usize>(
+    plain: Result<T, Error>,
+    section: Section<f64>,
+    v: [f64; N],
+    setup: &Setup,
+    std_dev: [T; N],
+    corr: Option<&[[T; N]; N]>,
+    grad: fn(&[f64; N], f64, &Geo) -> [f64; N],
+) -> Result<Propagated<T, N>, UncertainError> {
+    let plain = plain?;
+    let (has_depth, tail) = (setup.has_depth, setup.tail);
+    let sn = slot_names(&section);
+    let names: [&'static str; N] =
+        core::array::from_fn(|i| if i < 2 { sn[i] } else { tail[i - 2].0 });
+    let sd = std_dev.map(Float::to_f64);
+    bad_sd(&sd, names)?;
+    let r = to_f64_matrix(corr);
+    if let Some(r) = &r {
+        check_correlation(r)?;
+    }
+    let y = if has_depth {
+        v[2]
+    } else {
+        // The critical depth in f64 (the plain call has accepted the inputs).
+        critical_depth(section, v[2], v[N - 1]).unwrap_or(1.0)
+    };
+    let geo = geometry_grad(section, y)?;
+    let mut gr = grad(&v, plain.to_f64(), &geo);
+    for ((x, name), u) in gr.iter_mut().zip(names).zip(sd) {
+        if name.is_empty() {
+            *x = 0.0;
+        } else if !x.is_finite() && (!setup.only_used || u > 0.0) {
+            return Err(UncertainError::Unavailable(infinite_slope(name)));
+        }
+    }
+    let gs = gr.map(|x| if x.is_finite() { x } else { 0.0 });
+    let std = std_dev_of(&gs, &sd, r.as_ref());
+    let ysd = if has_depth { sd[2] } else { 0.0 };
+    let mut warn = near_limit(section, y, [sd[0], sd[1], ysd]);
+    if warn.is_none() {
+        let first = if has_depth { 3 } else { 2 };
+        for i in first..N {
+            let lo = v[i] - 2.0 * sd[i];
+            let hit = match tail[i - 2].1 {
+                Rng::Pos => lo <= 0.0,
+                Rng::NonNeg => lo < 0.0,
+            };
+            if hit {
+                warn = Some(names[i]);
+                break;
+            }
+        }
+    }
+    finish(plain, gs, std, warn)
+}
+
+macro_rules! uniform_u {
+    (
+        $u:ident, $prop:ident, $plain:ident, $n:literal, $depth:literal, $grad:ident,
+        [$($tail:expr),+], ($($x:ident),+), $inputs:literal, $ex_u:literal, $ex_p:literal
+    ) => {
+        #[doc = concat!("`", stringify!($plain), "` with numbers that have an uncertainty.")]
+        ///
+        /// # Usage
+        ///
+        #[doc = concat!("One [`Measured`] number for each real input (the dimensions of the section, then `", $inputs, "`), in the order of the plain call. The value has the bits of the")]
+        /// plain result. The warning `near_limit` names the first input whose nominal value
+        /// plus or minus 2 standard deviations leaves its range. An output whose slope is
+        /// infinite for an input with a standard deviation above 0 is unavailable.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] when the plain call refuses its inputs;
+        /// [`UncertainError::Unavailable`] at a point with no slope (a slope of 0).
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_fluid_channel::uncertain::Measured;
+        #[doc = concat!("/// use ricemath_fluid_channel::{Section, ", stringify!($u), "};")]
+        #[doc = $ex_u]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("[`", stringify!($plain), "`] is the plain call; [`", stringify!($prop), "`] gives the gradient.")]
+        pub fn $u<T: Float>(
+            section: Section<Measured<T>>,
+            $($x: Measured<T>),+
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let (plain_section, [s0, s1]) = split(section);
+            let s64 = section_f64(plain_section);
+            let (d0, d1) = dims(s64);
+            let v = [d0, d1, $($x.value().to_f64()),+];
+            let std_dev = [s0, s1, $($x.std_dev()),+];
+            let setup = Setup {
+                has_depth: $depth,
+                only_used: true,
+                tail: &[$($tail),+],
+            };
+            Ok(uni_run(
+                $plain(plain_section, $($x.value()),+),
+                s64,
+                v,
+                &setup,
+                std_dev,
+                None,
+                $grad,
+            )?
+            .output)
+        }
+
+        #[doc = concat!("`", stringify!($plain), "` from arrays: the standard deviations of `[dimension 1, dimension 2, ", $inputs, "]`,")]
+        /// an optional correlation matrix over the same slots, and the full gradient (also of an
+        /// exact input).
+        ///
+        /// # Usage
+        ///
+        #[doc = concat!("The lower-level form of [`", stringify!($u), "`]. The gradient holds the partial derivative of every")]
+        /// slot. An infinite slope of any input gives an unavailable result, also for an exact input.
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
+        /// has a diagonal other than 1 or is not positive semidefinite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("/// use ricemath_fluid_channel::{Section, ", stringify!($prop), "};")]
+        #[doc = $ex_p]
+        /// assert!(r.gradient[0].is_finite());
+        /// ```
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("[`", stringify!($u), "`] takes one measured number for each input.")]
+        pub fn $prop<T: Float>(
+            section: Section<T>,
+            $($x: T,)+
+            std_dev: [T; $n],
+            correlation: Option<&[[T; $n]; $n]>,
+        ) -> Result<Propagated<T, $n>, UncertainError> {
+            let s64 = section_f64(section);
+            let (d0, d1) = dims(s64);
+            let v = [d0, d1, $($x.to_f64()),+];
+            let setup = Setup {
+                has_depth: $depth,
+                only_used: false,
+                tail: &[$($tail),+],
+            };
+            uni_run(
+                $plain(section, $($x),+),
+                s64,
+                v,
+                &setup,
+                std_dev,
+                correlation,
+                $grad,
+            )
+        }
+    };
+}
