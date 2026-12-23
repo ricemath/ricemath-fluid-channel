@@ -121,11 +121,18 @@ with tempfile.TemporaryDirectory() as directory:
             Path(args[-1] + '.asc').write_bytes(b'test signature')
     def upload(request, **kwargs):
         assert request.method == 'POST'
+        if '/status?' in request.full_url:
+            return io.BytesIO(b'{"deploymentState":"PUBLISHED"}')
         assert request.full_url.startswith('https://central.sonatype.com/api/v1/publisher/upload?')
         assert 'publishingType=AUTOMATIC' in request.full_url
         body = request.data.split(b'\\r\\n\\r\\n', 1)[1].rsplit(b'\\r\\n--', 1)[0]
         with zipfile.ZipFile(io.BytesIO(body)) as bundle:
             assert len(bundle.namelist()) == 40
+            for suffix in ['', '-sources', '-javadoc']:
+                name = 'com/ricemath/ricemath-fluid-channel/' + version + '/' + artifact + suffix + '.jar'
+                assert bundle.read(name) == b'verified jar'
+                assert bundle.read(name + '.asc') == b'test signature'
+                assert bundle.read(name + '.sha256').decode() == p.hashlib.sha256(b'verified jar').hexdigest()
             for name in bundle.namelist():
                 assert name.startswith('com/ricemath/ricemath-fluid-channel/' + version + '/')
         return io.BytesIO(b'deployment-id')

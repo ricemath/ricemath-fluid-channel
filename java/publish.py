@@ -6,10 +6,12 @@ Only the tag-guarded workflow calls main. Credentials stay in the environment.
 import base64
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -83,7 +85,21 @@ def main():
                                      headers={"Authorization": "Bearer " + token,
                                               "Content-Type": "multipart/form-data; boundary=" + boundary})
     with urllib.request.urlopen(request, timeout=120) as response:
-        print("Maven Central deployment: " + response.read().decode())
+        deployment = response.read().decode().strip()
+    print("Maven Central deployment: " + deployment)
+    status_url = "https://central.sonatype.com/api/v1/publisher/status?" + urllib.parse.urlencode({"id": deployment})
+    for _ in range(120):
+        status = urllib.request.Request(status_url, data=b"", method="POST",
+                                        headers={"Authorization": "Bearer " + token})
+        with urllib.request.urlopen(status, timeout=30) as response:
+            state = json.load(response)
+        if state.get("deploymentState") == "PUBLISHED":
+            print(f"Maven Central published version {version}")
+            return
+        if state.get("deploymentState") == "FAILED":
+            raise SystemExit("Maven Central rejected the deployment: " + json.dumps(state.get("errors", {})))
+        time.sleep(10)
+    raise SystemExit("Maven Central publication did not complete within 20 minutes")
 
 
 if __name__ == "__main__":

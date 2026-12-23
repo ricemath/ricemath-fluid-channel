@@ -67,7 +67,10 @@ public final class LoaderTest {
                     builder.environment().remove(variable);
                 }
                 Process child = builder.inheritIO().start();
-                Check.that(child.waitFor(10, java.util.concurrent.TimeUnit.SECONDS), "loader child timeout");
+                if (!child.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                    child.destroyForcibly().waitFor();
+                    throw new AssertionError("loader child timeout");
+                }
                 Check.equal(0, child.exitValue(), "loader child " + mode);
                 try (var files = Files.list(temporary)) {
                     Check.equal(0L, files.count(), "native extraction removed on shutdown");
