@@ -26,7 +26,7 @@ func lowerWarn(vals, sd []float64, names []string, kinds []uint8) string {
 }
 
 // finish validates, combines and packs one result of n input slots.
-func finish[T Float](value T, grad []float64, names []string, sd []float64, corr [][]T, onlyUsed bool, warning string) Result[T] {
+func finishResult[T Float](value T, grad []float64, names []string, sd []float64, corr [][]T, onlyUsed bool, warning string) Result[T] {
 	n := len(grad)
 	for i, u := range sd {
 		if math.IsNaN(u) || math.IsInf(u, 0) || u < 0 {
@@ -127,7 +127,7 @@ func depthRun[T Float](plain func(Section[T], T, T, T) (T, error), extraName str
 	if err != nil {
 		return failed[T](err)
 	}
-	return finish(v, grad[:], names, sd, corr, onlyUsed, warning)
+	return finishResult(v, grad[:], names, sd, corr, onlyUsed, warning)
 }
 
 func depthU[T Float](plain func(Section[T], T, T, T) (T, error), extraName string, kernel depthKernel,

@@ -180,3 +180,57 @@ func TestUncertainSectionDiagnostics(t *testing.T) {
 }
 
 func asErr[E error](err error, target *E) bool { return errors.As(err, target) }
+
+// Given the jump_head_loss reference rows (columns: width g depth q, then the slopes for
+// width, depth, q and g, then the value), when Propagate runs, then value and gradient agree
+// at 1e-9 and the value has the bits of the plain result.
+func TestUncertainJumpHeadLossReplay(t *testing.T) {
+	n := 0
+	for _, row := range readUncertainTable(t) {
+		if row.function != "jump_head_loss" {
+			continue
+		}
+		w, g, y, q := row.num[0], row.num[1], row.num[2], row.num[3]
+		s := NewSectionRectangular(w)
+		plain, err := JumpHeadLoss(s, y, q, g)
+		res := JumpHeadLossPropagate(s, y, q, g, make([]float64, 5), nil)
+		if err != nil || res.Err != nil {
+			t.Fatalf("%v %v", err, res.Err)
+		}
+		if math.Float64bits(res.Value) != math.Float64bits(plain) {
+			t.Errorf("value bits differ from the plain result")
+		}
+		for k, d := range map[int]float64{0: row.num[4], 2: row.num[5], 3: row.num[6], 4: row.num[7]} {
+			if math.Abs(res.Gradient[k]-d) > 1e-9*math.Max(math.Abs(d), 1e-12) {
+				t.Errorf("%v slot %d: %v vs %v", row.num, k, res.Gradient[k], d)
+			}
+		}
+		if ref := row.num[8]; math.Abs(res.Value-ref) > 1e-9*math.Abs(ref) {
+			t.Errorf("value %v vs %v", res.Value, ref)
+		}
+		n++
+	}
+	if n != 4 {
+		t.Fatalf("replayed %d jump rows, want 4", n)
+	}
+}
+
+// Given near-critical depth, then alternate depth is unavailable and a jump head loss warns about depth.
+func TestUncertainCriticalSeam(t *testing.T) {
+	s := NewSectionRectangular(2.0)
+	yc := must(CriticalDepth(s, 1.5, 9.81))
+	r := AlternateDepthPropagate(s, yc*1.5, 1.5, 9.81, []float64{0, 0, yc, 0, 0}, nil)
+	var un *UnavailableError
+	if !asErr(r.Err, &un) {
+		t.Fatalf("alternate near the seam: %v", r)
+	}
+	r = JumpHeadLossPropagate(s, yc*0.5, 1.5, 9.81, []float64{0, 0, yc, 0, 0}, nil)
+	if r.Err != nil || r.Warning != NearLimitWarning("depth") {
+		t.Fatalf("jump near the seam: %v", r)
+	}
+	f := FroudeNumberU(SectionU[float64]{Kind: SectionRectangular, Width: ExactMeasured(2.0)}, Measured[float64]{0.5, 0.01}, ExactMeasured(1.5), ExactMeasured(9.81))
+	p := FroudeNumberPropagate(s, 0.5, 1.5, 9.81, []float64{0, 0, 0.01, 0, 0}, nil)
+	if f.Err != nil || f.StdDev != p.StdDev || f.Value != p.Value {
+		t.Fatalf("U %v Propagate %v", f, p)
+	}
+}
