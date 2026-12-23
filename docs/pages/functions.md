@@ -708,6 +708,8 @@ A warning `near_limit` names an input whose value plus or minus 2 standard devia
 
 Functions with this form: `culvert_full_flow_loss_u`, `culvert_outlet_control_headwater_u`, `culvert_full_flow_discharge_u`, `culvert_outlet_control_discharge_u`, `froude_number_u`, `critical_depth_u`, `specific_energy_u`, `alternate_depth_u`, `minimum_specific_energy_u`, `energy_discharge_u`, `max_discharge_at_energy_u`, `specific_force_u`. Each is in the module `uncertain_flow`.
 
+More functions with this form: `friction_slope_u`, `gvf_slope_u`, `normal_depth_u` and `chezy_normal_depth_u` (module `uncertain_gvf`), and `shields_parameter_u`, `critical_shear_stress_u`, `bedload_mpm_u` and `bedload_eb_u` (module `uncertain_sediment`). `gvf_slope_u` gives an error when `Fr^2` is within 2 standard deviations of 1, where the value has a pole. `bedload_mpm_u` gives the result with the `near_limit` warning when the Shields parameter is within 2 standard deviations of the critical value (a corner). `bedload_eb_u` has a step at that point when the critical Shields parameter is above 0, and gives an error there. The `_u` forms of `jump_head_loss` and `profile_class` are not written yet.
+
 ## Number methods
 
 The public `Float` trait supplies these methods for `f32` and `f64`.
