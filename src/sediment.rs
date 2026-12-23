@@ -66,6 +66,8 @@ fn moving<T: Float>(tau: T, critical_shields: T, grains: Grains<T>) -> Result<Op
 ///
 /// # See also
 /// [`critical_shear_stress`].
+///
+/// Reading aid: [Shields parameter](https://en.wikipedia.org/wiki/Shields_parameter).
 pub fn shields_parameter<T: Float>(
     shear_stress: T,
     sediment_density: T,
@@ -100,6 +102,8 @@ pub fn shields_parameter<T: Float>(
 ///
 /// # See also
 /// [`shields_parameter`].
+///
+/// Reading aid: [Shields parameter](https://en.wikipedia.org/wiki/Shields_parameter).
 pub fn critical_shear_stress<T: Float>(
     critical_shields: T,
     sediment_density: T,
@@ -135,6 +139,8 @@ pub fn critical_shear_stress<T: Float>(
 ///
 /// # See also
 /// [`bedload_eb`].
+///
+/// Reading aid: [Sediment transport](https://en.wikipedia.org/wiki/Sediment_transport).
 pub fn bedload_mpm<T: Float>(
     shear_stress: T,
     critical_shields: T,
@@ -177,6 +183,8 @@ pub fn bedload_mpm<T: Float>(
 ///
 /// # See also
 /// [`bedload_mpm`].
+///
+/// Reading aid: [Sediment transport](https://en.wikipedia.org/wiki/Sediment_transport).
 pub fn bedload_eb<T: Float>(
     shear_stress: T,
     critical_shields: T,

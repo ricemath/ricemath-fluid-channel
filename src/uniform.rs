@@ -72,6 +72,8 @@ use crate::section::{Section, check_section, geometry};
 ///
 /// [`chezy_discharge`] uses Chezy resistance; [`crate::normal_depth`] inverts Manning discharge.
 /// [`critical_slope`] finds the bed slope at critical flow.
+///
+/// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
 pub fn manning_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -125,6 +127,8 @@ pub fn manning_discharge<T: Float>(
 /// [`manning_discharge`] uses Manning roughness.
 /// [`crate::chezy_normal_depth`] inverts Chezy discharge; [`hydraulic_radius`](crate::hydraulic_radius)
 /// gives the geometric resistance length.
+///
+/// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
 pub fn chezy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -174,6 +178,8 @@ pub fn chezy_discharge<T: Float>(
 /// [`crate::critical_depth`] finds the critical depth independently of roughness.
 /// [`crate::normal_depth`] finds Manning normal depth for a supplied slope.
 /// [`manning_discharge`] computes discharge for a supplied depth and slope.
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn critical_slope<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -219,6 +225,8 @@ pub fn critical_slope<T: Float>(
 /// # See also
 ///
 /// [`manning_discharge`], [`chezy_coefficient`].
+///
+/// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
 pub fn manning_roughness<T: Float>(
     section: Section<T>,
     depth: T,
@@ -260,6 +268,8 @@ pub fn manning_roughness<T: Float>(
 /// # See also
 ///
 /// [`chezy_discharge`], [`manning_roughness`].
+///
+/// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
 pub fn chezy_coefficient<T: Float>(
     section: Section<T>,
     depth: T,
@@ -299,6 +309,8 @@ pub fn chezy_coefficient<T: Float>(
 /// # See also
 ///
 /// [`crate::hydraulic_radius`], [`manning_discharge`], [`chezy_discharge`].
+///
+/// Reading aid: [Shear stress](https://en.wikipedia.org/wiki/Shear_stress).
 pub fn mean_boundary_shear_stress<T: Float>(
     section: Section<T>,
     depth: T,

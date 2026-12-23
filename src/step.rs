@@ -89,6 +89,8 @@ use crate::solve::{Grow, solve_monotone};
 /// [`crate::direct_step_length`] finds distance between two depths.
 /// [`crate::gvf_slope`] gives the local depth gradient; [`crate::normal_depth`] finds uniform depth.
 /// [`critical_depth`] locates the boundary between the two flow branches.
+///
+/// Reading aid: [Standard step method](https://en.wikipedia.org/wiki/Standard_step_method).
 pub fn standard_step_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -221,6 +223,8 @@ pub struct Reach<T> {
 ///
 /// [`standard_step_depth`] is one step. [`crate::direct_step_length`] gives the distance
 /// between known depths.
+///
+/// Reading aid: [Standard step method](https://en.wikipedia.org/wiki/Standard_step_method).
 pub fn standard_step_profile<T: Float>(
     section: Section<T>,
     reach: Reach<T>,

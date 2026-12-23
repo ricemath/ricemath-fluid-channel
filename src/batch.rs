@@ -39,6 +39,8 @@ impl core::error::Error for BatchError {}
 /// ```
 /// # See also
 /// [`rectangular_weir_discharge_batch`].
+///
+/// Reading aid: [Batch processing](https://en.wikipedia.org/wiki/Batch_processing).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -67,6 +69,8 @@ pub fn batch_kernel() -> &'static str {
 /// ```
 /// # See also
 /// [`crate::rectangular_weir_discharge`], [`broad_crested_weir_discharge_batch`].
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn rectangular_weir_discharge_batch<T: Float>(
     width: &[T],
     head: &[T],
@@ -97,6 +101,8 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
 /// ```
 /// # See also
 /// [`crate::broad_crested_weir_discharge`], [`rectangular_weir_discharge_batch`].
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn broad_crested_weir_discharge_batch<T: Float>(
     width: &[T],
     head: &[T],
