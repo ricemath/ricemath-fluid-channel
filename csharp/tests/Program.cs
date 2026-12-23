@@ -139,7 +139,7 @@ internal static class Program
 
     private static object Convert(Type type, double v)
     {
-        return type == typeof(float) ? (float)v : v;
+        return type == typeof(float) ? (object)(float)v : v;
     }
 
     private static object[] Arguments(MethodInfo m, string function, string variant, string[] a)
