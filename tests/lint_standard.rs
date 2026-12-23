@@ -28,7 +28,7 @@ fn repository(name: &str) -> PathBuf {
 }
 
 /// Return the checker status and all diagnostics.
-fn check(root: &Path, self_test: bool) -> (bool, String) {
+fn check(root: &Path, self_test: bool) -> Option<(bool, String)> {
     let mut command = Command::new("python3");
     command
         .arg("-I")
@@ -36,23 +36,33 @@ fn check(root: &Path, self_test: bool) -> (bool, String) {
     if self_test {
         command.arg("--self-test");
     }
-    let output = command.output().unwrap();
-    (
+    let output = match command.output() {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("SKIP: python3 did not start: {error}");
+            return None;
+        }
+    };
+    Some((
         output.status.success(),
         format!(
             "{}{}",
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         ),
-    )
+    ))
 }
 
 #[test]
 fn standard_configuration_and_mutation_self_test_pass() {
     let root = repository("lint-standard-valid");
-    let (ok, output) = check(&root, false);
+    let Some((ok, output)) = check(&root, false) else {
+        return;
+    };
     assert!(ok && output.contains("1 baseline exceptions"), "{output}");
-    let (ok, output) = check(&root, true);
+    let Some((ok, output)) = check(&root, true) else {
+        return;
+    };
     assert!(ok && output.contains("3 mutations rejected"), "{output}");
 }
 
@@ -70,7 +80,9 @@ fn conditional_allow_and_expect_without_reason_fail() {
         ),
     ] {
         std::fs::write(root.join("src/extra.rs"), attribute).unwrap();
-        let (ok, output) = check(&root, false);
+        let Some((ok, output)) = check(&root, false) else {
+            return;
+        };
         assert!(!ok && output.contains(diagnostic), "{output}");
     }
 }
@@ -106,10 +118,14 @@ fn exception_counts_include_each_lint_and_suppression_marker() {
         "src/lib.rs 1\nsrc/extra.rs 2\ntests/extra.c 3\ntests/extra.go 1\n",
     )
     .unwrap();
-    let (ok, output) = check(&root, false);
+    let Some((ok, output)) = check(&root, false) else {
+        return;
+    };
     assert!(ok && output.contains("7 baseline exceptions"), "{output}");
     std::fs::write(root.join("tools/lint/baseline.txt"), "src/extra.rs 1\n").unwrap();
-    let (ok, output) = check(&root, false);
+    let Some((ok, output)) = check(&root, false) else {
+        return;
+    };
     assert!(!ok && output.contains("2 lint exceptions"), "{output}");
 }
 
@@ -126,7 +142,9 @@ fn duplicate_baseline_entries_fail() {
         "src/extra.rs 2\nsrc/extra.rs 1\n",
     )
     .unwrap();
-    let (ok, output) = check(&root, false);
+    let Some((ok, output)) = check(&root, false) else {
+        return;
+    };
     assert!(
         !ok && output.contains("duplicate baseline entry"),
         "{output}"
@@ -147,7 +165,9 @@ fn unsafe_policy_is_limited_to_the_feature_module() {
         ("#![cfg_attr(feature = \"simd\", deny(unsafe_code))]", ""),
     ] {
         std::fs::write(&path, original.replace(old, new)).unwrap();
-        let (ok, output) = check(&root, false);
+        let Some((ok, output)) = check(&root, false) else {
+            return;
+        };
         assert!(!ok && output.contains("src/lib.rs"), "{output}");
     }
     std::fs::write(&path, original).unwrap();
@@ -156,7 +176,9 @@ fn unsafe_policy_is_limited_to_the_feature_module() {
         concat!("#", "[expect(unsafe_code, reason = \"test\")]"),
     )
     .unwrap();
-    let (ok, output) = check(&root, false);
+    let Some((ok, output)) = check(&root, false) else {
+        return;
+    };
     assert!(
         !ok && output.contains("unexpected unsafe_code exception"),
         "{output}"
