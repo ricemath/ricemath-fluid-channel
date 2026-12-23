@@ -244,6 +244,8 @@ func Propagate(seams []Seam, eval func(flip []bool) Side, stdDev []float64, r []
 	for i, x := range bestGrad {
 		g[i] = x * scale
 	}
-	return Result[float64]{Value: base.Value, StdDev: best + step, Gradient: g,
-		Warning: NearLimitWarning(seams[near[0]].Name)}
+	return Result[float64]{
+		Value: base.Value, StdDev: best + step, Gradient: g,
+		Warning: NearLimitWarning(seams[near[0]].Name),
+	}
 }
