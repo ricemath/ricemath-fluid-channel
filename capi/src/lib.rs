@@ -180,6 +180,7 @@ pub fn error_code(e: &Error, params: &[&str]) -> i32 {
 enum Fail {
     Null(&'static str),
     Core(Error),
+    Fault(Fault),
 }
 impl From<Error> for Fail {
     fn from(e: Error) -> Self {
@@ -292,6 +293,7 @@ fn run(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> Result<(), F
             reason: "the pointer is null",
         },
         Fail::Core(e) => fault_of(&e, params),
+        Fail::Fault(fault) => fault,
     })
 }
 fn finish(result: Result<(), Fault>, detail: *mut RmFluidchannelErrorDetail) -> i32 {
@@ -470,6 +472,7 @@ macro_rules! numbers {
     };
 }
 pub mod expansion;
+pub mod uncertain;
 macro_rules! culvert {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
         culvert! { @one $doc, $f, f64, $module::$core, $($arg),+ }
