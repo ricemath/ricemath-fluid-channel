@@ -34,9 +34,9 @@ The function sections below give the inputs and limits used by this library.
 - [<abbr title="Critical flow occurs when water speed equals the speed of a small surface wave.">Critical flow</abbr>](https://en.wikipedia.org/wiki/Froude_number): find the boundary between flow slower and faster than small surface waves.
 - [<abbr title="Uniform flow has the same water depth and speed along a channel.">Uniform flow</abbr>](https://en.wikipedia.org/wiki/Open-channel_flow): calculate flow with the same water height and speed along a channel.
 - [<abbr title="Normal depth is the water depth for uniform flow at the given discharge.">Normal depth</abbr>](https://en.wikipedia.org/wiki/Normal_depth): find that steady water height from the flow rate and wall drag.
-- [<abbr title="Specific energy is energy per unit weight measured above the channel floor.">Specific energy</abbr>](https://en.wikipedia.org/wiki/Specific_energy): compare the energy due to water height and water motion.
+- [<abbr title="Specific energy is energy per unit weight measured above the channel floor.">Specific energy</abbr>](https://en.wikipedia.org/wiki/Open-channel_flow): compare the energy due to water height and water motion.
 - [Hydraulic jumps](https://en.wikipedia.org/wiki/Hydraulic_jump): find a sudden water-surface rise and the energy it removes from the flow.
-- [<abbr title="Gradually varied flow has a depth that changes slowly along a channel.">Gradually varied flow</abbr>](https://en.wikipedia.org/wiki/Gradually_varied_flow): follow a water surface that changes slowly along a channel.
+- [<abbr title="Gradually varied flow has a depth that changes slowly along a channel.">Gradually varied flow</abbr>](https://en.wikipedia.org/wiki/Open-channel_flow): follow a water surface that changes slowly along a channel.
 - [Weirs](https://en.wikipedia.org/wiki/Weir): calculate flow over a wall from the water height above its top.
 - [Culverts](https://en.wikipedia.org/wiki/Culvert): calculate losses and upstream water levels for a full road pipe or box.
 - [Number methods](https://en.wikipedia.org/wiki/Floating-point_arithmetic): convert and check the computer numbers used in the calculations.
@@ -81,7 +81,7 @@ The drawing labels the same quantities as [flow_area](#flow_area), [wetted_perim
 - **[Hydraulic radius](https://en.wikipedia.org/wiki/Hydraulic_diameter):** the flow area divided by the wetted perimeter. It shows how well the shape carries water.
 - **[Centroid depth](https://en.wikipedia.org/wiki/Centroid):** the depth of the centre of the water area, measured from the surface.
 - **[Froude number](https://en.wikipedia.org/wiki/Froude_number):** the water speed divided by the speed of a small surface wave; below 1 is slow flow, above 1 is fast flow, and 1 is critical flow.
-- **[Critical depth](https://en.wikipedia.org/wiki/Critical_depth):** the depth at which the Froude number is 1 for a given discharge.
+- **[Critical depth](https://en.wikipedia.org/wiki/Froude_number):** the depth at which the Froude number is 1 for a given discharge.
 - **[Normal depth](https://en.wikipedia.org/wiki/Normal_depth):** the depth at which the water flows at a steady speed down a constant slope.
 - **[Uniform flow](https://en.wikipedia.org/wiki/Open-channel_flow):** flow with the same depth and speed along the channel.
 - **[Slope](https://en.wikipedia.org/wiki/Slope):** the drop of the channel bed for each unit of length. It has no unit.
@@ -89,12 +89,12 @@ The drawing labels the same quantities as [flow_area](#flow_area), [wetted_perim
 - **[Chezy coefficient (C)](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula):** a value for the wall drag, in square root of length per time. You give it.
 - **[Unit factor (k)](https://en.wikipedia.org/wiki/Manning_formula):** a number for the Manning equation. It is 1 for SI units and 1.486 for US customary units.
 - **[Gravity (g)](https://en.wikipedia.org/wiki/Gravitational_acceleration):** the acceleration of gravity, for example 9.80665 metres each second squared.
-- **[Specific energy](https://en.wikipedia.org/wiki/Specific_energy):** the energy of the water for each unit of weight, measured as a height. It includes the depth and the height that represents the energy of the moving water (the speed head).
-- **[Alternate depth](https://en.wikipedia.org/wiki/Specific_energy):** the other depth that has the same specific energy and the same discharge.
+- **[Specific energy](https://en.wikipedia.org/wiki/Open-channel_flow):** the energy of the water for each unit of weight, measured as a height. It includes the depth and the height that represents the energy of the moving water (the speed head).
+- **[Alternate depth](https://en.wikipedia.org/wiki/Open-channel_flow):** the other depth that has the same specific energy and the same discharge.
 - **[Specific force](https://en.wikipedia.org/wiki/Hydraulic_jump):** a measure of the push of the water, used for hydraulic jumps.
 - **[Hydraulic jump](https://en.wikipedia.org/wiki/Hydraulic_jump):** a sudden rise of the water surface where fast water becomes slow water.
 - **[Sequent depth](https://en.wikipedia.org/wiki/Hydraulic_jump):** the other depth with the same water push, which can describe either side of a hydraulic jump.
-- **[Gradually varied flow](https://en.wikipedia.org/wiki/Gradually_varied_flow):** flow whose depth changes slowly along the channel.
+- **[Gradually varied flow](https://en.wikipedia.org/wiki/Open-channel_flow):** flow whose depth changes slowly along the channel.
 - **[Weir](https://en.wikipedia.org/wiki/Weir):** a wall across a channel. Water flows over it.
 - **[Head](https://en.wikipedia.org/wiki/Hydraulic_head):** the height of the water above the top of a weir.
 - **[Weir coefficient (cd)](https://en.wikipedia.org/wiki/Discharge_coefficient):** a number for the shape of a weir. You give it.
@@ -103,18 +103,17 @@ The drawing labels the same quantities as [flow_area](#flow_area), [wetted_perim
 - **[Headwater](https://en.wikipedia.org/wiki/Culvert):** the water level before a culvert, measured above the floor of its inlet.
 - **[Outlet control](https://en.wikipedia.org/wiki/Culvert):** a state where the outlet of the culvert and the barrel limit the flow.
 - **[Entrance loss coefficient (ke)](https://en.wikipedia.org/wiki/Minor_losses_in_pipe_flow):** a number for the energy that the water loses at the entrance of a culvert. You give it.
-
-- **[Critical flow](https://en.wikipedia.org/wiki/Critical_depth):** flow at the boundary between slower and faster than small surface waves.
+- **[Critical flow](https://en.wikipedia.org/wiki/Froude_number):** flow at the boundary between slower and faster than small surface waves.
 - **[Invert](https://en.wikipedia.org/wiki/Culvert):** the lowest inside point of a channel or pipe.
 - **[Side slope](https://en.wikipedia.org/wiki/Slope):** horizontal distance divided by vertical distance on a channel side.
-- **[Speed head](https://en.wikipedia.org/wiki/Velocity_head):** the height that represents the energy of water motion, equal to speed squared divided by twice gravity.
+- **[Speed head](https://en.wikipedia.org/wiki/Hydraulic_head):** the height that represents the energy of water motion, equal to speed squared divided by twice gravity.
 - **[Head loss](https://en.wikipedia.org/wiki/Hydraulic_head):** energy removed from the flow per unit weight, expressed as a height.
-- **[Friction slope](https://en.wikipedia.org/wiki/Hydraulic_gradient):** the loss of energy height to wall drag per unit of channel length.
+- **[Friction slope](https://en.wikipedia.org/wiki/Open-channel_flow):** the loss of energy height to wall drag per unit of channel length.
 - **[Reach](https://en.wikipedia.org/wiki/Reach_(geography)):** a length of channel with fixed shape, discharge, roughness and bed slope in these calculations.
 - **[Station](https://en.wikipedia.org/wiki/Chainage):** a position measured by distance along a reach.
-- **[Direct step method](https://en.wikipedia.org/wiki/Direct_step_method):** a method that starts with two water depths and finds the distance between them.
+- **[Direct step method](https://en.wikipedia.org/wiki/Open-channel_flow):** a method that starts with two water depths and finds the distance between them.
 - **[Standard step method](https://en.wikipedia.org/wiki/Standard_step_method):** a method that starts with a water depth and a distance and finds the depth at the next station.
-- **[Profile](https://en.wikipedia.org/wiki/Water_surface_profile):** the shape of the water surface along a channel.
+- **[Profile](https://en.wikipedia.org/wiki/Open-channel_flow):** the shape of the water surface along a channel.
 - **[Density](https://en.wikipedia.org/wiki/Density):** mass per unit volume.
 - **[Shear stress](https://en.wikipedia.org/wiki/Shear_stress):** force parallel to a wall divided by the wall area.
 - **[Finite number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number that is neither infinite nor NaN (not a number).
@@ -148,7 +147,7 @@ The arrows show useful calls in a program, not extra arguments required by the l
 - **Shape and measurements:** choose a `Section` and a depth first. Call [flow_area](#flow_area), [wetted_perimeter](#wetted_perimeter), [top_width](#top_width), [hydraulic_radius](#hydraulic_radius) or [centroid_depth](#centroid_depth) for the measurements you need. The flow functions calculate their own geometry internally.
 - **Flow at a steady depth:** give depth, bed slope and Manning roughness to [manning_discharge](#manning_discharge). Its discharge can be the input to [normal_depth](#normal_depth) to recover that depth. Use [chezy_discharge](#chezy_discharge) and [chezy_normal_depth](#chezy_normal_depth) instead when you have a Chezy coefficient. Use [manning_roughness](#manning_roughness) or [chezy_coefficient](#chezy_coefficient) to infer wall drag from measurements. With density and gravity, [mean_boundary_shear_stress](#mean_boundary_shear_stress) estimates wall stress.
 - **Wave-speed checks:** pass a known discharge to [critical_depth](#critical_depth). Use [froude_number](#froude_number) at the actual depth to check the flow state. [critical_slope](#critical_slope) finds the bed slope for uniform flow at the critical depth.
-- **Energy and jumps:** [specific_energy](#specific_energy) gives energy height at a known depth. [alternate_depth](#alternate_depth) takes that original depth and finds its energy partner; it does not take the returned energy as an argument. [minimum_specific_energy](#minimum_specific_energy), [energy_discharge](#energy_discharge) and [max_discharge_at_energy](#max_discharge_at_energy) answer related energy questions. For a sudden rise, use [sequent_depth](#sequent_depth), then pass the original and returned depths to [jump_head_loss](#jump_head_loss). [specific_force](#specific_force) lets you compare the push on either side.
+- **Energy and jumps:** [specific_energy](#specific_energy) gives energy height at a known depth. [alternate_depth](#alternate_depth) takes that original depth and finds its energy partner; it does not take the returned energy as an argument. [minimum_specific_energy](#minimum_specific_energy), [energy_discharge](#energy_discharge) and [max_discharge_at_energy](#max_discharge_at_energy) answer related energy questions. For a sudden rise, use [sequent_depth](#sequent_depth) to find the paired depth. [jump_head_loss](#jump_head_loss) takes the original depth, discharge and gravity; it finds the paired depth internally. [specific_force](#specific_force) lets you compare the push on either side.
 - **Water surface along a reach:** [friction_slope](#friction_slope) gives the energy loss per length. [gvf_slope](#gvf_slope) gives the local change in depth. [profile_class](#profile_class) identifies the surface type. Use [direct_step_length](#direct_step_length) when two depths are known. Use [standard_step_depth](#standard_step_depth) when a depth and distance are known. Its returned depth can start another step. [standard_step_profile](#standard_step_profile) repeats those steps and writes depths into your output list. These methods describe gradually varied flow; they do not step through a hydraulic jump.
 - **Flow over a wall:** choose a [rectangular](#rectangular_weir_discharge), [V-notch](#v_notch_weir_discharge), [broad-crested](#broad_crested_weir_discharge) or [trapezoidal](#trapezoidal_weir_discharge) weir call. Give the head and your weir coefficient to obtain discharge. For the rectangular, V-notch and trapezoidal forms, the matching head function takes discharge instead. The [rectangular](#rectangular_weir_discharge_batch) and [broad-crested](#broad_crested_weir_discharge_batch) batch calls apply the same scalar calculations to lists.
 - **Flow through a full road pipe:** build a `Culvert` with its barrel and loss inputs. [culvert_full_flow_loss](#culvert_full_flow_loss) gives loss from discharge. [culvert_full_flow_discharge](#culvert_full_flow_discharge) reverses that calculation. [culvert_outlet_control_headwater](#culvert_outlet_control_headwater) also uses outlet depth and barrel slope. Its headwater result can be the input to [culvert_outlet_control_discharge](#culvert_outlet_control_discharge). These calls assume a full barrel under outlet control.
