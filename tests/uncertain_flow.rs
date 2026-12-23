@@ -94,12 +94,12 @@ fn depth_gradients_match_the_plain_function() {
                 Err(e) => panic!("{name} {kind}: {e}"),
             };
             assert_eq!(p.output.value.to_bits(), f(&x).to_bits(), "{name} bits");
-            for i in 0..5 {
+            for (i, grad) in p.gradient.iter().enumerate() {
                 if i == 1 && kind != 1 {
                     continue;
                 }
                 close(
-                    p.gradient[i],
+                    *grad,
                     fd(&f, &x, i),
                     &format!("{name} kind {kind} slot {i}"),
                 );
@@ -156,12 +156,12 @@ fn quantity_gradients_match_the_plain_function() {
             let sd = [0.01, 0.01, 0.05, 0.0];
             let p = prop(sec(kind, a, b), qe, 9.81, sd, None).unwrap();
             assert_eq!(p.output.value.to_bits(), f(&x).to_bits(), "{name} bits");
-            for i in 0..4 {
+            for (i, grad) in p.gradient.iter().enumerate() {
                 if i == 1 && kind != 1 {
                     continue;
                 }
                 close(
-                    p.gradient[i],
+                    *grad,
                     fd(&f, &x, i),
                     &format!("{name} kind {kind} slot {i}"),
                 );
@@ -325,14 +325,14 @@ fn monte_carlo_agrees_with_a_correlated_input() {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        (state >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(state >> 32).unwrap_or(0)) / 4_294_967_296.0
     };
     let n = 20000;
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let (u1, u2, u3, u4) = (next().max(1e-300), next(), next().max(1e-300), next());
-        let z1 = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
-        let z2 = (-2.0 * u3.ln()).sqrt() * (2.0 * std::f64::consts::PI * u4).cos();
+        let z1 = (-2.0 * u1.ln()).sqrt() * (2.0 * core::f64::consts::PI * u2).cos();
+        let z2 = (-2.0 * u3.ln()).sqrt() * (2.0 * core::f64::consts::PI * u4).cos();
         let zq = 0.6 * z1 + 0.8 * z2;
         let e = specific_energy(
             Section::Rectangular { width: b },
