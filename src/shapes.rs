@@ -612,9 +612,9 @@ macro_rules! parabola_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_fluid_channel::shapes::", stringify!($u), ";")]
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::", stringify!($u), ";")]
         /// use ricemath_fluid_channel::uncertain::Measured;
-        #[doc = concat!("/// let r = ", stringify!($u), "(Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(4.0, 0.05).unwrap()).unwrap();")]
+        #[doc = concat!(" let r = ", stringify!($u), "(Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(4.0, 0.05).unwrap()).unwrap();")]
         /// assert!(r.std_dev > 0.0);
         /// ```
         pub fn $u<T: Float>(
@@ -636,8 +636,8 @@ macro_rules! parabola_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_fluid_channel::shapes::", stringify!($prop), ";")]
-        #[doc = concat!("/// let r = ", stringify!($prop), "(1.5_f64, 4.0, [0.01, 0.05], None).unwrap();")]
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::", stringify!($prop), ";")]
+        #[doc = concat!(" let r = ", stringify!($prop), "(1.5_f64, 4.0, [0.01, 0.05], None).unwrap();")]
         /// assert!(r.gradient[0].is_finite());
         /// ```
         pub fn $prop<T: Float>(
@@ -861,11 +861,11 @@ macro_rules! compound_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_fluid_channel::shapes::{Compound, ", stringify!($u), "};")]
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::{Compound, ", stringify!($u), "};")]
         /// use ricemath_fluid_channel::uncertain::Measured;
         /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
         /// let c = Compound { bottom_width: m(4.0), side_slope: m(0.0), bank_height: m(1.0), left_width: m(10.0), right_width: m(6.0) };
-        #[doc = concat!("/// let r = ", stringify!($u), "(&c, m(1.5)).unwrap();")]
+        #[doc = concat!(" let r = ", stringify!($u), "(&c, m(1.5)).unwrap();")]
         /// assert!(r.std_dev > 0.0);
         /// ```
         pub fn $u<T: Float>(
@@ -902,9 +902,9 @@ macro_rules! compound_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_fluid_channel::shapes::{Compound, ", stringify!($prop), "};")]
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::{Compound, ", stringify!($prop), "};")]
         /// let c = Compound { bottom_width: 4.0_f64, side_slope: 0.0, bank_height: 1.0, left_width: 10.0, right_width: 6.0 };
-        #[doc = concat!("/// let r = ", stringify!($prop), "(&c, 1.5, [0.01; 6], None).unwrap();")]
+        #[doc = concat!(" let r = ", stringify!($prop), "(&c, 1.5, [0.01; 6], None).unwrap();")]
         /// assert!(r.output.std_dev > 0.0);
         /// ```
         pub fn $prop<T: Float>(
