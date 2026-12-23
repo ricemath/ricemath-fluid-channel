@@ -44,13 +44,13 @@ fn changed_or_missing_pins_name_the_function_and_additions_pass() {
     for (key, value) in &expected {
         let mut actual = expected.clone();
         actual.insert(key.clone(), format!("{value} changed"));
-        assert_eq!(differences(&expected, &actual), [key.clone()]);
+        assert_eq!(differences(&expected, &actual), core::slice::from_ref(key));
         actual.remove(key);
-        assert_eq!(differences(&expected, &actual), [key.clone()]);
+        assert_eq!(differences(&expected, &actual), core::slice::from_ref(key));
     }
     let mut actual = expected.clone();
     actual.insert("new/function".to_owned(), "allowed".to_owned());
-    assert!(differences(&expected, &actual).is_empty());
+    assert_eq!(differences(&expected, &actual), Vec::<String>::new());
 }
 
 #[test]
@@ -68,5 +68,22 @@ fn scope_table_covers_every_public_function() {
             row.is_some_and(|l| l.contains("| in scope |") || l.contains("| out: ")),
             "missing scope or reason: {name}"
         );
+    }
+}
+
+#[test]
+fn baseline_has_three_points_per_scalar_function_in_both_precisions() {
+    let expected = pinned();
+    for (key, signature) in &expected {
+        if key.starts_with("rust/") && signature.contains("Result<T, Error>") {
+            let function = key.strip_prefix("rust/").unwrap();
+            for precision in ["f32", "f64"] {
+                let prefix = format!("bits/{precision}/{function}@");
+                assert!(
+                    expected.keys().filter(|k| k.starts_with(&prefix)).count() >= 3,
+                    "missing ordinary points: {precision}/{function}"
+                );
+            }
+        }
     }
 }
