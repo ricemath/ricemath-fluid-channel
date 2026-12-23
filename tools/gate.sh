@@ -742,14 +742,14 @@ for ada_dir in ${GPR_PROJECT_PATH//:/ }; do
 done
 [ "$aunit_found" = yes ] || fail "required Ada library AUnit (aunit.gpr) is not found in GPR_PROJECT_PATH"
 rm -rf -- target/ada-gate
-gprbuild -q -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-gate" -j 2 \
+gprbuild -q -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-gate" -j2 \
   || fail "Ada tests did not build (gprbuild)"
 if ! ./target/ada-gate/bin/test_runner > target/ada-gate/run.txt 2>&1; then
   cat target/ada-gate/run.txt
   fail "an Ada test failed or the Ada test program crashed"
 fi
 cat target/ada-gate/run.txt
-ada_count=$(sed -n 's/^Total Tests Run: *//p' target/ada-gate/run.txt)
+ada_count=$(grep -ao 'Total Tests Run: *[0-9][0-9]*' target/ada-gate/run.txt | tail -n 1 | grep -o '[0-9][0-9]*$' || true)
 [ -n "$ada_count" ] || fail "the Ada test program printed no test count"
 printf 'Ada tests run: %s, all passed\n' "$ada_count"
 
