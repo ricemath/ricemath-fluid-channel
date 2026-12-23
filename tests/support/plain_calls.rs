@@ -82,7 +82,11 @@ macro_rules! record {
 
 macro_rules! call {
     ($out:expr, $point:expr, $module:ident; $($name:ident($($arg:expr),+ $(,)?);)+) => {
-        $(record!($out, &format!("{}/{}@{}", stringify!($module), stringify!($name), $point), fc::$module::$name($($arg),+));)+
+        $(record!(
+            $out,
+            &format!("{}/{}@{}", stringify!($module), stringify!($name), $point),
+            fc::$module::$name($($arg),+)
+        );)+
     };
 }
 
@@ -164,7 +168,7 @@ fn samples_gvf<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     call!(out, point, gvf;
         friction_slope(s, y, f(1.0), f(0.03), f(1.0));
         gvf_slope(s, y, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81));
-        direct_step_length( s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), [y, y + f(0.1)], 4 );
+        direct_step_length(s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), [y, y + f(0.1)], 4);
     );
 }
 
