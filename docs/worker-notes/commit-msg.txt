@@ -1,6 +1,0 @@
-FCHAN-UNCERTAIN-02-PART-3: list standard_step_depth_u and _propagate in pendingGo
-
-The Go test wants a Go port for each Rust function; these two are new in
-Rust and Go gets them in the uncertain-number row.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
