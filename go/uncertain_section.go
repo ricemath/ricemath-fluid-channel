@@ -217,6 +217,43 @@ func sectionOutGrad(out sectionOut, a, p, t, m dv) [3]float64 {
 	return grad
 }
 
+// sectionCheckSpread validates the standard deviations and the optional correlation matrix.
+func sectionCheckSpread[T Float](names [3]string, stdDev []T, corr [][]T) (sd [3]float64, r [][]float64, err error) {
+	if len(stdDev) != 3 {
+		return sd, nil, &InvalidInputError{"std_dev", "must have 3 entries"}
+	}
+	for i, u := range stdDev {
+		sd[i] = float64(u)
+		if !isFinite(u) || u < 0 {
+			return sd, nil, &BadStdDevError{names[i]}
+		}
+	}
+	r = toF64Matrix(corr)
+	if corr != nil {
+		if len(r) != 3 {
+			return sd, nil, &BadCorrelationError{"is not square"}
+		}
+		if err := CheckCorrelation(r); err != nil {
+			return sd, nil, err
+		}
+	}
+	return sd, r, nil
+}
+
+// sectionScreenGrad zeroes absent slots and rejects a slope that is not finite.
+func sectionScreenGrad(grad *[3]float64, names [3]string, sd [3]float64, onlyUsed bool) error {
+	for i := range grad {
+		if names[i] == "" {
+			grad[i] = 0
+		} else if math.IsNaN(grad[i]) || math.IsInf(grad[i], 0) {
+			if !onlyUsed || sd[i] > 0 {
+				return infiniteSlope(names[i])
+			}
+		}
+	}
+	return nil
+}
+
 // sectionRun is the common body. onlyUsed is true for the U forms (an exact input's slope
 // is not used) and false for the Propagate forms (the full gradient is promised).
 func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s Section[T], depth T,
@@ -227,24 +264,9 @@ func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s
 		return failed[T](err)
 	}
 	names := sectionSlotNames(s)
-	if len(stdDev) != 3 {
-		return failed[T](&InvalidInputError{"std_dev", "must have 3 entries"})
-	}
-	var sd [3]float64
-	for i, u := range stdDev {
-		sd[i] = float64(u)
-		if !isFinite(u) || u < 0 {
-			return failed[T](&BadStdDevError{names[i]})
-		}
-	}
-	r := toF64Matrix(corr)
-	if corr != nil {
-		if len(r) != 3 {
-			return failed[T](&BadCorrelationError{"is not square"})
-		}
-		if err := CheckCorrelation(r); err != nil {
-			return failed[T](err)
-		}
+	sd, r, err := sectionCheckSpread(names, stdDev, corr)
+	if err != nil {
+		return failed[T](err)
 	}
 	s64, y := sectionToF64(s), float64(depth)
 	geo, err := sectionGeometryGrad(s64, y)
@@ -253,14 +275,8 @@ func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s
 	}
 	a, p, t, m := geo[0], geo[1], geo[2], geo[3]
 	grad := sectionOutGrad(out, a, p, t, m)
-	for i := range grad {
-		if names[i] == "" {
-			grad[i] = 0
-		} else if math.IsNaN(grad[i]) || math.IsInf(grad[i], 0) {
-			if !onlyUsed || sd[i] > 0 {
-				return failed[T](infiniteSlope(names[i]))
-			}
-		}
+	if err := sectionScreenGrad(&grad, names, sd, onlyUsed); err != nil {
+		return failed[T](err)
 	}
 	std := StdDevOf(grad[:], sd[:], r)
 	if math.IsNaN(std) || math.IsInf(std, 0) {
