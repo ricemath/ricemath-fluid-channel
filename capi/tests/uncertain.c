@@ -254,7 +254,7 @@ static void invalid(void)
     {
         float vf = (float)SENTINEL;
         float uf = (float)SENTINEL;
-        float sdf[4] = { 0.02f, -1.0f, 0.01f, 0.0f };
+        const float sdf[4] = { 0.02f, -1.0f, 0.01f, 0.0f };
         int32_t n = -5;
         CHECK((rm_fluidchannel_rectangular_weir_discharge_propagate_f32(2.0f, 0.3f, 0.6f, 9.81f, sdf, NULL, &vf, &uf, &n, NULL, NULL) & 255) == 1);
         CHECK(vf == (float)SENTINEL && uf == (float)SENTINEL && n == -5);
