@@ -2,6 +2,11 @@
 
 This file lists what is new for a user of each release. The newest release is first.
 
+## Unreleased
+
+- Pin plain Rust and C function signatures and f32/f64 result bits before adding uncertain numbers.
+- Document numeric input limits and seams, with a scalar-call benchmark baseline.
+
 ## 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

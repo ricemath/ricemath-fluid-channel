@@ -181,7 +181,7 @@ ALLOWED = (
 )
 FOLDERS = ("src/", "tests/", "examples/")
 # The benchmark is included by Cargo.toml. A path that ends in "/" is a folder.
-EXTRA = ("benches/batch.rs",)
+EXTRA = ("benches/batch.rs", "benches/plain_calls.rs", "tools/oracle/gen_plain_api.rs")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
