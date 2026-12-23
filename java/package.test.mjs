@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory() as directory:
     def upload(request, **kwargs):
         assert request.method == 'POST'
         if '/status?' in request.full_url:
-            return io.BytesIO(b'{"deploymentState":"PUBLISHED"}')
+            return io.BytesIO(p.json.dumps(status).encode())
         assert request.full_url.startswith('https://central.sonatype.com/api/v1/publisher/upload?')
         assert 'publishingType=AUTOMATIC' in request.full_url
         body = request.data.split(b'\\r\\n\\r\\n', 1)[1].rsplit(b'\\r\\n--', 1)[0]
@@ -136,9 +136,15 @@ with tempfile.TemporaryDirectory() as directory:
             for name in bundle.namelist():
                 assert name.startswith('com/ricemath/ricemath-fluid-channel/' + version + '/')
         return io.BytesIO(b'deployment-id')
+    status = {'deploymentState': 'PUBLISHED'}
     env = {key: 'test-value' for key in p.SECRETS}
     env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/tags/v' + version)
     with patch.dict(os.environ, env, clear=True), patch.object(p, 'ROOT', root), patch.object(p, 'exists', return_value=False), patch.object(p.subprocess, 'run', side_effect=sign), patch.object(p.urllib.request, 'urlopen', side_effect=upload):
         p.main()
+        status['deploymentState'] = 'FAILED'
+        status['errors'] = {'component': ['validation failed']}
+        try: p.main()
+        except SystemExit as error: assert 'validation failed' in str(error)
+        else: raise AssertionError('Central validation failure was ignored')
 `);
 });
