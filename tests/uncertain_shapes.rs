@@ -154,15 +154,12 @@ fn compound_gradient_matches_central_difference_on_both_sides() {
             let r = prop(&c, y, [0.0; 6], None).unwrap();
             assert_eq!(r.output.value.to_bits(), plain(&c, y).unwrap().to_bits());
             assert_eq!(r.output.std_dev, 0.0);
-            for i in 0..6 {
+            for (i, gi) in r.gradient.iter().enumerate() {
                 let h = 1e-6;
                 let (cp, yp) = at_slot(&c, y, i, h);
                 let (cm, ym) = at_slot(&c, y, i, -h);
                 let d = (plain(&cp, yp).unwrap() - plain(&cm, ym).unwrap()) / (2.0 * h);
-                assert!(
-                    (r.gradient[i] - d).abs() <= 1e-6 * d.abs().max(1.0),
-                    "slot {i} y {y}"
-                );
+                assert!((gi - d).abs() <= 1e-6 * d.abs().max(1.0), "slot {i} y {y}");
             }
         }
     }
@@ -203,19 +200,19 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.unit().ln()).sqrt() * (std::f64::consts::TAU * self.unit()).cos()
+        (-2.0 * self.unit().ln()).sqrt() * (core::f64::consts::TAU * self.unit()).cos()
     }
 }
 
 fn mc_std(mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 20_000;
+    let n = 20_000_u32;
     let xs: Vec<f64> = (0..n).map(|_| f(&mut rng)).collect();
-    let mean = xs.iter().sum::<f64>() / n as f64;
-    (xs.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1) as f64).sqrt()
+    let mean = xs.iter().sum::<f64>() / f64::from(n);
+    (xs.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / f64::from(n - 1)).sqrt()
 }
 
 #[test]
