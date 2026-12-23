@@ -168,6 +168,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how big the cross section of the water is, when you know the shape of the channel and the depth of the water.
 
+**More detail:** The result is the area of the water cut across the channel. The library picks the exact area formula for the shape you give. A rectangle uses width times depth, and a circle uses the area of a circular segment. The result grows as the depth grows.
+
+**How it fits:** Use it to inspect the area used internally by [hydraulic_radius](#hydraulic_radius) and [froude_number](#froude_number). Pair it with [wetted_perimeter](#wetted_perimeter) and [top_width](#top_width) to describe the same water.
+
 - **Inputs:** `section` (the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The area of the water, in length squared.
 - **It fails when:** An input is not a finite number, a size is out of range, or the depth is 0, negative or above the diameter of a circle. It also fails when the result is too large for the number type.
@@ -176,6 +180,10 @@ These functions measure the water in a section at a given depth.
 ### wetted_perimeter
 
 **In plain words:** Tells you how much of the channel wall the water touches, when you know the shape and the depth.
+
+**More detail:** The result is the length of wall under water, so the free surface is not counted. The library adds the wet bed and the wet sides by the formula of the shape. A circle uses the arc length of the wet part.
+
+**How it fits:** Use it with [flow_area](#flow_area) to get the [hydraulic_radius](#hydraulic_radius). The same section and depth go to every call in this group.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The length of the wet wall, in length units.
@@ -186,6 +194,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.
 
+**More detail:** The result is the width of the free water surface. The library reads it from the shape: a rectangle keeps its width, and a triangle or trapezoid widens as the water rises. A circle is widest at half depth.
+
+**How it fits:** Use it to inspect the surface width used internally by [froude_number](#froude_number) and [critical_depth](#critical_depth). It takes the same inputs as [flow_area](#flow_area).
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The width of the surface, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
@@ -195,6 +207,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how well the channel shape carries water at a given depth. You need it for flow calculations.
 
+**More detail:** The result is the flow area divided by the wetted perimeter. It measures how well the shape moves water: a large value means less wall for the same area. The Manning and Chezy equations use this value.
+
+**How it fits:** Call [flow_area](#flow_area) and [wetted_perimeter](#wetted_perimeter) to see its two parts. Then pass the section on to [manning_discharge](#manning_discharge) or [chezy_discharge](#chezy_discharge).
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The hydraulic radius, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
@@ -203,6 +219,10 @@ These functions measure the water in a section at a given depth.
 ### centroid_depth
 
 **In plain words:** Tells you how far below the water surface the centre of the water area lies. You need it to find the push of the water.
+
+**More detail:** The result is how far the [centroid](https://en.wikipedia.org/wiki/Centroid) of the water area lies below the surface. The library uses the centroid formula of each shape. The water pushes on the section with a force that depends on this depth.
+
+**How it fits:** Call it with [flow_area](#flow_area) when you build a force balance by hand. [specific_force](#specific_force) already uses it for you.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The depth of the centre of the water area below the surface, in length units.
@@ -215,6 +235,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how fast the water moves compared with a small surface wave, when you know the depth and the discharge. A result below 1 means slow flow. A result above 1 means fast flow.
 
+**More detail:** The result is the [Froude number](https://en.wikipedia.org/wiki/Froude_number): water speed divided by the speed of a small surface wave. The wave speed is the square root of gravity times the flow area over the top width. A value below 1 means slow flow, 1 means critical flow, and above 1 means fast flow.
+
+**How it fits:** Call it after you know the discharge and depth. Compare it with [critical_depth](#critical_depth), which gives the depth where the value is exactly 1.
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume each unit of time, 0 or more); `g` (gravity, above 0).
 - **Result:** The Froude number, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
@@ -223,6 +247,10 @@ These functions measure the water in a section at a given depth.
 ### critical_depth
 
 **In plain words:** Tells you the depth at which the water is at the limit between slow and fast flow, when you know the discharge.
+
+**More detail:** The result is the depth where the Froude number is 1 for the given discharge. A rectangle and a triangle have an exact formula. Other shapes use a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms).
+
+**How it fits:** Use it with [normal_depth](#normal_depth) to see if the flow is slow or fast, or call [profile_class](#profile_class) to do that. [minimum_specific_energy](#minimum_specific_energy) builds on it.
 
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume each unit of time, above 0); `g` (gravity, above 0).
 - **Result:** The critical depth, in length units.
@@ -235,6 +263,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much water a channel carries at a steady depth, when you know its shape, slope and wall roughness.
 
+**More detail:** The result is the discharge from the [Manning equation](https://en.wikipedia.org/wiki/Manning_formula): a unit factor over roughness, times flow area, times the hydraulic radius to the power 2/3, times the square root of the slope. A rougher wall gives less flow. A steeper slope gives more flow.
+
+**How it fits:** Use it to find the flow for a known depth. To find the depth for a known flow, call [normal_depth](#normal_depth). [chezy_discharge](#chezy_discharge) is the alternative with a Chezy coefficient.
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, 0 or more); `k` (unit factor, above 0; 1 for SI).
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, `n` or `k` is 0 or negative, or the slope is negative.
@@ -243,6 +275,10 @@ These functions measure the water in a section at a given depth.
 ### chezy_discharge
 
 **In plain words:** Tells you how much water a channel carries at a steady depth, when you give the Chezy coefficient for the wall drag.
+
+**More detail:** The result is the discharge from the [Chezy equation](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula): the coefficient times the flow area times the square root of the hydraulic radius times the slope. It gives the same kind of answer as the Manning equation. Choose it when you know the Chezy coefficient.
+
+**How it fits:** Use it instead of [manning_discharge](#manning_discharge) when you have the Chezy coefficient. [chezy_normal_depth](#chezy_normal_depth) turns it around for the depth.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `c` (Chezy coefficient, square root of length per time, above 0); `slope` (bed slope, 0 or more).
 - **Result:** The discharge, in volume each unit of time.
@@ -253,6 +289,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the bed slope at which the water flows at the critical depth for a given discharge. Use it to compare the bed slope with the slope for critical flow.
 
+**More detail:** The result is the bed slope at which uniform flow is critical for the given discharge. The library first finds the critical depth. It then solves the Manning equation for the slope at that depth.
+
+**How it fits:** Compare it with the real bed slope to call the channel mild or steep. It needs [critical_depth](#critical_depth) for its first step, and [profile_class](#profile_class) uses the same idea.
+
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** The critical slope, a number without unit.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `k` or `g` is 0 or negative.
@@ -261,6 +301,10 @@ These functions measure the water in a section at a given depth.
 ### manning_roughness
 
 **In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+
+**More detail:** The result is the roughness `n` that fits a measured discharge, depth and slope. The library solves the Manning equation for `n`. Use it to calibrate a channel from a field measurement.
+
+**How it fits:** It is the inverse of [manning_discharge](#manning_discharge) for roughness. Feed the result into [normal_depth](#normal_depth) for other flows.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0); `k` (unit factor, above 0).
 - **Result:** The Manning roughness `n`, in s/m^(1/3) with SI inputs.
@@ -271,6 +315,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
 
+**More detail:** The result is the Chezy coefficient that fits a measured discharge, depth and slope. The library solves the Chezy equation for the coefficient. Use it to calibrate a channel.
+
+**How it fits:** It is the inverse of [chezy_discharge](#chezy_discharge). Use the result in [chezy_normal_depth](#chezy_normal_depth).
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0).
 - **Result:** The Chezy coefficient, in square root of length per time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or the slope is 0 or negative.
@@ -279,6 +327,10 @@ These functions measure the water in a section at a given depth.
 ### mean_boundary_shear_stress
 
 **In plain words:** Tells you the average drag force of the water on the channel wall, for each unit of wall area. You need it to check if the wall will wear away.
+
+**More detail:** The result is the average drag of the water on the channel wall. The library multiplies density, gravity, hydraulic radius and slope. A larger value means the water is more able to move bed material.
+
+**How it fits:** Use [hydraulic_radius](#hydraulic_radius) to inspect the radius that this call calculates internally. Use the result next to [normal_depth](#normal_depth) when you study bed erosion.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `slope` (no unit, 0 or more); `density` (mass of water for each unit of volume, above 0); `g` (gravity, above 0).
 - **Result:** The shear stress, in force for each unit of area.
@@ -291,6 +343,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
 
+**More detail:** The result is the depth at which the water flows evenly at the given discharge, slope and roughness. The library searches for the depth where the [Manning equation](https://en.wikipedia.org/wiki/Manning_formula) gives that discharge, using a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms). For a circle the discharge peaks before the pipe is full, so the library returns the shallower of two answers.
+
+**How it fits:** Check it with [manning_discharge](#manning_discharge). Compare it with [critical_depth](#critical_depth) or use [profile_class](#profile_class). [chezy_normal_depth](#chezy_normal_depth) is the alternative.
+
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (no unit, above 0); `k` (unit factor, above 0).
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer.
@@ -299,6 +355,10 @@ These functions measure the water in a section at a given depth.
 ### chezy_normal_depth
 
 **In plain words:** Tells you how deep the water is when it flows at a steady speed, when you use the Chezy coefficient for the wall drag.
+
+**More detail:** The result is the depth of even flow when you use the Chezy coefficient. The library searches for the depth where the [Chezy equation](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula) gives the discharge, using a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms). A circle returns the shallower of two answers.
+
+**How it fits:** Use it instead of [normal_depth](#normal_depth) with a Chezy coefficient. Check the answer with [chezy_discharge](#chezy_discharge).
 
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `c` (Chezy coefficient, square root of length per time, above 0); `slope` (no unit, above 0).
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
@@ -311,6 +371,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much energy the water has, as a height, when you know the depth and the discharge.
 
+**More detail:** The result is the energy of the water per unit weight, measured from the channel floor. It is the depth plus the speed head, which is speed squared over twice gravity. A given discharge has a minimum energy at critical depth.
+
+**How it fits:** Use it before [alternate_depth](#alternate_depth) or [jump_head_loss](#jump_head_loss). [minimum_specific_energy](#minimum_specific_energy) gives its lowest possible value.
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, 0 or more); `g` (gravity, above 0).
 - **Result:** The specific energy, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
@@ -319,6 +383,10 @@ These functions measure the water in a section at a given depth.
 ### alternate_depth
 
 **In plain words:** Tells you the second depth at which the water has the same energy. Water can flow slowly and deep, or fast and shallow, with the same energy.
+
+**More detail:** The result is the other depth that has the same specific energy and discharge. One depth is slow and deep and the other is fast and shallow. The library searches on the other side of the critical depth.
+
+**How it fits:** Call [specific_energy](#specific_energy) to confirm that both depths match. [critical_depth](#critical_depth) separates the two sides.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `g` (gravity, above 0).
 - **Result:** The alternate depth, in length units.
@@ -329,6 +397,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
 
+**More detail:** The result is the lowest energy that can carry the discharge. The library finds the critical depth and computes the energy there. Less energy than this cannot pass the flow.
+
+**How it fits:** It uses [critical_depth](#critical_depth) and [specific_energy](#specific_energy). Compare an available energy with it before you call [alternate_depth](#alternate_depth).
+
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `g` (gravity, above 0).
 - **Result:** The minimum specific energy, in length units.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative.
@@ -337,6 +409,10 @@ These functions measure the water in a section at a given depth.
 ### energy_discharge
 
 **In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
+
+**More detail:** The result is the discharge that passes at a given depth and energy. The library takes the speed from the energy left after the depth, then multiplies by the flow area. It is the reverse of finding energy from flow.
+
+**How it fits:** It is the reverse of [specific_energy](#specific_energy). [max_discharge_at_energy](#max_discharge_at_energy) gives the upper limit of its answers.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `energy` (length, above 0, and not below the depth); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
@@ -347,6 +423,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
 
+**More detail:** The result is the largest discharge that a given energy can pass. The library finds the depth where the discharge peaks, which is the critical depth, and gives the discharge there. Any other depth gives less.
+
+**How it fits:** Call it before [energy_discharge](#energy_discharge) to learn what the limit is. It pairs with [minimum_specific_energy](#minimum_specific_energy).
+
 - **Inputs:** `section` (as for `flow_area`); `energy` (length, above 0); `g` (gravity, above 0).
 - **Result:** The largest discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section is out of range, or `energy` or `g` is 0 or negative.
@@ -355,6 +435,10 @@ These functions measure the water in a section at a given depth.
 ### specific_force
 
 **In plain words:** Tells you how hard the water pushes, at a given depth and discharge. You use it to study a hydraulic jump.
+
+**More detail:** The result is the momentum of the flow plus the push of the water pressure, per unit weight of water. The library adds the momentum term and the pressure term. This sum is equal on both sides of a hydraulic jump.
+
+**How it fits:** Use it with [sequent_depth](#sequent_depth), which finds the second depth with the same value. [centroid_depth](#centroid_depth) supplies its pressure term.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, 0 or more); `g` (gravity, above 0).
 - **Result:** The specific force, in length cubed.
@@ -365,6 +449,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how deep the water is after a hydraulic jump, when you know the depth before the jump.
 
+**More detail:** The result is the depth on the other side of a [hydraulic jump](https://en.wikipedia.org/wiki/Hydraulic_jump). The library finds the other depth that has the same specific force. A fast shallow flow gives a slow deep one, and the reverse.
+
+**How it fits:** Call it after [froude_number](#froude_number) shows fast flow. Pass both depths to [jump_head_loss](#jump_head_loss) to find the lost energy.
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `g` (gravity, above 0).
 - **Result:** The sequent depth, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no depth has the same specific force.
@@ -373,6 +461,10 @@ These functions measure the water in a section at a given depth.
 ### jump_head_loss
 
 **In plain words:** Tells you how much energy the water loses in a hydraulic jump, when you know the depth before the jump.
+
+**More detail:** The result is the energy the jump removes, as a height of water. A rectangle has a short exact formula. Other shapes take the difference of the specific energy on the two sides.
+
+**How it fits:** Call [sequent_depth](#sequent_depth) first to get the second depth. [specific_energy](#specific_energy) is the quantity it compares.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `g` (gravity, above 0).
 - **Result:** The energy loss, in length units.
@@ -385,6 +477,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much energy the water loses to wall drag for each unit of channel length, at a given depth and discharge.
 
+**More detail:** The result is the slope of the energy line at a given depth and discharge. The library uses the Manning equation to find the slope that gives this discharge. At normal depth it equals the bed slope.
+
+**How it fits:** [gvf_slope](#gvf_slope) calculates this quantity internally. It is the inverse of [manning_discharge](#manning_discharge) for slope.
+
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, 0 or more); `n` (Manning roughness, above 0); `k` (unit factor, above 0).
 - **Result:** The friction slope, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n` or `k` is 0 or negative.
@@ -393,6 +489,10 @@ These functions measure the water in a section at a given depth.
 ### gvf_slope
 
 **In plain words:** Tells you how fast the depth of the water changes along the channel, at one place.
+
+**More detail:** The result is how fast the depth changes along the channel, as depth per unit length. The top of the fraction is the bed slope minus the friction slope. The bottom is one minus the square of the Froude number. The value is large near critical depth.
+
+**How it fits:** Call [friction_slope](#friction_slope) and [froude_number](#froude_number) to see its parts. [direct_step_length](#direct_step_length) steps through many depths with the same idea.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, 0 or more); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** The change of depth for each unit of length, a number without unit.
@@ -403,6 +503,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how far along the channel the water goes from one depth to another depth. Use it to draw the water surface.
 
+**More detail:** The result is the distance along the channel between two depths. The [direct step method](https://en.wikipedia.org/wiki/Open-channel_flow) splits the depth change into equal steps. It adds the length of each step from the energy change and the average friction slope.
+
+**How it fits:** Use it when you know both depths and want the distance. Use [standard_step_profile](#standard_step_profile) when you know the distances and want the depths.
+
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depths` (the start depth and the end depth, each above 0); `steps` (number of equal depth steps, an integer from 1 to 4294967295; no unit).
 - **Result:** The distance along the channel, in length units.
 - **It fails when:** An input is not finite, the section or a depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, `steps` is 0, or the average friction slope equals the bed slope in a step.
@@ -411,6 +515,10 @@ These functions measure the water in a section at a given depth.
 ### profile_class
 
 **In plain words:** Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. The type shows if the water rises or falls along the channel.
+
+**More detail:** The result is the name of the water-surface curve, such as M1 or S2. The library compares the depth with the normal depth and the critical depth. The slope type and the zone give the class.
+
+**How it fits:** Call [normal_depth](#normal_depth) and [critical_depth](#critical_depth) to see the values it compares. Then follow the curve with [standard_step_profile](#standard_step_profile).
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number, negative for an adverse bed); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** A `Profile` value, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
@@ -421,6 +529,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you the depth of the water at the next place along the channel, when you know the depth at this place and the distance between them.
 
+**More detail:** The result is the depth at the next station. The library balances the energy between the two stations, including the friction loss, using a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms). It needs the starting depth and the distance.
+
+**How it fits:** Call it for one step. [standard_step_profile](#standard_step_profile) calls it for you at every station.
+
 - **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `depth` (known depth, above 0); `dx` (distance in length units; not 0; positive upstream for slow flow, negative downstream for fast flow).
 - **Result:** The depth at the new place, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits.
@@ -429,6 +541,10 @@ These functions measure the water in a section at a given depth.
 ### standard_step_profile
 
 **In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+
+**More detail:** The function fills a list with one depth per station. It starts from the known depth and moves from station to station. Each step uses the standard step method.
+
+**How it fits:** It repeats [standard_step_depth](#standard_step_depth). Call [profile_class](#profile_class) first to know what curve to expect.
 
 - **Inputs:** `section` (as for `flow_area`); `reach` (a `Reach` value with the discharge, `n`, slope, `k` and `g`, with the limits of `standard_step_depth`); `depth` (start depth, above 0); `stations` (distances from the start in length units; a nonempty list of finite nonzero values of one sign and strictly growing size; positive upstream for slow flow, negative downstream for fast flow); `depths` (a writable output list as long as `stations`; initial values are unused; output values use length units).
 - **Result:** Nothing is returned. The function writes one depth for each station into `depths`.
@@ -441,6 +557,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
 
+**More detail:** The result is the flow over a wall with a rectangular opening. The flow grows with the head to the power 3/2, times the width, the weir coefficient and the square root of gravity. For a small relative head error, the relative flow error is about one and a half times as large.
+
+**How it fits:** Use [rectangular_weir_head](#rectangular_weir_head) for the reverse. [trapezoidal_weir_discharge](#trapezoidal_weir_discharge) is the alternative for sloping sides.
+
 - **Inputs:** `width` (length, above 0); `head` (length, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
@@ -449,6 +569,10 @@ These functions measure the water in a section at a given depth.
 ### v_notch_weir_discharge
 
 **In plain words:** Tells you how much water flows through a V-shaped notch in a weir, when you know the notch angle and the head.
+
+**More detail:** The result is the flow through a triangular notch. The flow grows with the head to the power 5/2 and the tangent of half the notch angle. A V notch measures small flows well, because the opening grows with the head.
+
+**How it fits:** Use [v_notch_weir_head](#v_notch_weir_head) for the reverse. [rectangular_weir_discharge](#rectangular_weir_discharge) suits larger flows.
 
 - **Inputs:** `angle` (the full angle of the notch, in radians, above 0 and below pi); `head` (length, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
@@ -459,6 +583,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much water flows over a wide, flat-topped weir, when you know its width and the head.
 
+**More detail:** The result is the flow over a wide flat crest. The water goes through critical depth on the crest, so the flow depends on the head to the power 3/2. The equation uses that critical flow.
+
+**How it fits:** It is an alternative to [rectangular_weir_discharge](#rectangular_weir_discharge) for a wide crest. [critical_depth](#critical_depth) explains the critical flow it uses.
+
 - **Inputs:** `width` (length, above 0); `head` (length, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
@@ -467,6 +595,10 @@ These functions measure the water in a section at a given depth.
 ### trapezoidal_weir_discharge
 
 **In plain words:** Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head.
+
+**More detail:** The result is the flow over a weir with a flat bottom and sloping sides. The library adds the flow of the rectangle and of the two side triangles. The side slope sets the size of the triangles.
+
+**How it fits:** It combines [rectangular_weir_discharge](#rectangular_weir_discharge) and [v_notch_weir_discharge](#v_notch_weir_discharge). [trapezoidal_weir_head](#trapezoidal_weir_head) is the reverse.
 
 - **Inputs:** `width` (bottom width, length, above 0); `side_slope` (horizontal over vertical, 0 or more); `head` (length, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
@@ -477,6 +609,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how high the water rises over a rectangular weir, when you know the discharge and the width.
 
+**More detail:** The result is the head that gives a measured discharge. The library turns the rectangular equation around, so the head follows from the flow by a power of 2/3. It needs no search.
+
+**How it fits:** It is the reverse of [rectangular_weir_discharge](#rectangular_weir_discharge). Use it to turn a measured flow into a water level.
+
 - **Inputs:** `width` (length, above 0); `discharge` (volume per time, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `discharge` is negative.
@@ -486,6 +622,10 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle.
 
+**More detail:** The result is the head that gives a measured discharge through a V notch. The library turns the equation around, so the head follows from the flow by a power of 2/5. It needs no search.
+
+**How it fits:** It is the reverse of [v_notch_weir_discharge](#v_notch_weir_discharge). Use it to read the water level from a known flow.
+
 - **Inputs:** `angle` (in radians, above 0 and below pi); `discharge` (volume per time, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `discharge` is negative.
@@ -494,6 +634,10 @@ These functions measure the water in a section at a given depth.
 ### trapezoidal_weir_head
 
 **In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
+
+**More detail:** The result is the head that gives a measured discharge over a trapezoidal weir. No simple reverse formula exists, so the library runs a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms) that starts from the rectangular head. The search stops when its residual or bracket meets a tolerance scaled by the number type, or returns an error at its iteration limit.
+
+**How it fits:** It is the reverse of [trapezoidal_weir_discharge](#trapezoidal_weir_discharge). It begins with [rectangular_weir_head](#rectangular_weir_head).
 
 - **Inputs:** `width` (bottom width, length, above 0); `side_slope` (0 or more); `discharge` (volume per time, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
 - **Result:** The head, in length units.
@@ -508,6 +652,10 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 
 **In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
 
+**More detail:** The result is the head the water loses in a full culvert. The library adds three parts, each a multiple of the speed head: the entrance, the wall friction and the exit. A faster flow loses much more, since the loss follows speed squared.
+
+**How it fits:** Call [culvert_outlet_control_headwater](#culvert_outlet_control_headwater) with the same culvert and discharge for the upstream level; it calculates the loss internally. [culvert_full_flow_discharge](#culvert_full_flow_discharge) is the reverse.
+
 - **Inputs:** `culvert` (a `Culvert` value, as above); `discharge` (volume per time, 0 or more); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** The head loss, in length units.
 - **It fails when:** An input is not finite, the culvert has a bad size, the discharge is negative, or `k` or `g` is 0 or negative.
@@ -516,6 +664,10 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 ### culvert_outlet_control_headwater
 
 **In plain words:** Tells you how high the water rises upstream of a culvert, when the outlet limits the flow and you know the discharge.
+
+**More detail:** The result is the water level upstream of a culvert when the outlet limits the flow. The library adds the outlet depth and the head loss, then subtracts the fall of the barrel. It gives the level that the pipe forces the water to reach.
+
+**How it fits:** It uses [culvert_full_flow_loss](#culvert_full_flow_loss). [culvert_outlet_control_discharge](#culvert_outlet_control_discharge) is the reverse.
 
 - **Inputs:** `culvert` (a `Culvert` value); `discharge` (volume per time, 0 or more); `k` (unit factor, above 0); `g` (gravity, above 0); `outlet_depth` (water depth above the outlet floor, length, 0 or more); `slope` (barrel slope, any finite number).
 - **Result:** The headwater level, in length units.
@@ -526,6 +678,10 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 
 **In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
 
+**More detail:** The result is the discharge that gives a known head loss in a full culvert. The library turns the loss equation around and solves it for the speed. It then multiplies by the area.
+
+**How it fits:** It is the reverse of [culvert_full_flow_loss](#culvert_full_flow_loss). [culvert_outlet_control_discharge](#culvert_outlet_control_discharge) starts from the water levels.
+
 - **Inputs:** `culvert` (a `Culvert` value); `loss` (head loss, length, 0 or more); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the culvert has a bad size, the loss is negative, or `k` or `g` is 0 or negative.
@@ -534,6 +690,10 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 ### culvert_outlet_control_discharge
 
 **In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
+
+**More detail:** The result is the discharge for given upstream and downstream levels. The library finds the head that is available and turns the loss equation around. Water moves only when the upstream level is high enough.
+
+**How it fits:** It is the reverse of [culvert_outlet_control_headwater](#culvert_outlet_control_headwater). It builds on [culvert_full_flow_discharge](#culvert_full_flow_discharge).
 
 - **Inputs:** `culvert` (a `Culvert` value); `headwater` (water level above the inlet floor, length, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `outlet_depth` (length, 0 or more); `slope` (barrel slope, any finite number).
 - **Result:** The discharge, in volume each unit of time.
@@ -549,6 +709,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Changes a number stored as `f64` to the number type used by your calculation.
 
+**More detail:** The result is your `f64` value in the number type of the library. For `f64` nothing changes. For a finite value within the `f32` range, conversion rounds to the nearest `f32`, so digits can be lost. A value beyond that range can become infinity.
+
+**How it fits:** Call it to bring plain numbers into generic code. [to_f64](#to_f64) is the reverse.
+
 - **Inputs:** `v` (an `f64` number; any value, including infinity and NaN; units stay the same).
 - **Result:** The value as `f32` or `f64`; conversion to `f32` can round it.
 - **It fails when:** It returns no error. A value too large for `f32` becomes infinity.
@@ -557,6 +721,10 @@ These methods accept special number values and return values directly, without a
 ### to_f64
 
 **In plain words:** Changes your number to `f64` so you can use it with other calculations.
+
+**More detail:** The result is the same number as an `f64`. Widening never rounds a finite value. Use it when you need to print or compare results.
+
+**How it fits:** It is the reverse of [from_f64](#from_f64). Call it on the results of any function in this library.
 
 - **Inputs:** `self` (any `f32` or `f64` value; units stay the same).
 - **Result:** The same value as `f64`, with no rounding for finite input.
@@ -567,6 +735,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Gives the size of a number without its minus sign. Use it when only the distance from zero matters.
 
+**More detail:** The result is the number without its sign. A negative value turns positive and a positive value stays the same. The library clears the sign bit, so the result is exact.
+
+**How it fits:** Use it to compare sizes of errors. [min](#min) and [max](#max) work on the same number type.
+
 - **Inputs:** `self` (any number; any unit).
 - **Result:** The size without a sign, in the same units.
 - **It fails when:** It returns no error; NaN stays NaN.
@@ -575,6 +747,10 @@ These methods accept special number values and return values directly, without a
 ### min
 
 **In plain words:** Chooses the smaller of two numbers.
+
+**More detail:** The result is the smaller of two numbers. If they compare equal, or either is NaN, the result is `other`. The library only compares the two numbers.
+
+**How it fits:** Pair it with [max](#max) to clamp a value. Check inputs first with [is_nan](#is_nan).
 
 - **Inputs:** `self` and `other` (any numbers with the same units).
 - **Result:** The smaller value; it returns `other` if the values compare equal or either is NaN.
@@ -585,6 +761,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Chooses the larger of two numbers.
 
+**More detail:** The result is the larger of two numbers. If they compare equal, or either is NaN, the result is `other`. The library only compares the two numbers.
+
+**How it fits:** Pair it with [min](#min) to clamp a value. Check inputs first with [is_nan](#is_nan).
+
 - **Inputs:** `self` and `other` (any numbers with the same units).
 - **Result:** The larger value; it returns `other` if the values compare equal or either is NaN.
 - **It fails when:** It returns no error; `other` can be NaN.
@@ -593,6 +773,10 @@ These methods accept special number values and return values directly, without a
 ### sqrt
 
 **In plain words:** Finds the positive side length of a square from its area. You can also use it with numbers that have no unit.
+
+**More detail:** The result is the number whose square is the input. The library calls the `libm` function, so the result is the same on every machine. A negative input gives NaN.
+
+**How it fits:** It is the inverse of squaring. [cbrt](#cbrt) and [powf](#powf) cover other roots.
 
 - **Inputs:** `self` (0 or more for a real result; any number is accepted).
 - **Result:** The square root; its unit is the square root of the input unit.
@@ -603,6 +787,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Finds the side length of a cube from its volume. Negative numbers are allowed too.
 
+**More detail:** The result is the number whose cube is the input. It also works for negative input. The library calls the `libm` function.
+
+**How it fits:** Use it instead of [powf](#powf) with 1/3 when the input may be negative. [sqrt](#sqrt) is the square root.
+
 - **Inputs:** `self` (any number).
 - **Result:** The cube root; its unit is the cube root of the input unit.
 - **It fails when:** It returns no error; NaN stays NaN.
@@ -611,6 +799,10 @@ These methods accept special number values and return values directly, without a
 ### powf
 
 **In plain words:** Raises a number to a power. Use it when a relation needs a power that is not a whole number.
+
+**More detail:** The result is the base raised to the power `p`. The library calls the `libm` function. A negative base with a fractional power gives NaN.
+
+**How it fits:** Use [sqrt](#sqrt) or [cbrt](#cbrt) for the common roots. Check the result with [is_finite](#is_finite).
 
 - **Inputs:** `self` (the base, any number); `p` (the power, any number without unit).
 - **Result:** The base raised to `p`; its unit is the input unit raised to `p`.
@@ -621,6 +813,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Finds an angle when you know its sine. The sine is the opposite side divided by the longest side of a right triangle.
 
+**More detail:** The result is the angle whose sine is the input, in radians. The input must lie from -1 to 1, or the result is NaN. The library calls the `libm` function.
+
+**How it fits:** Use it to turn a ratio into an angle. [tan](#tan) goes the other way for angles.
+
 - **Inputs:** `self` (no unit; from -1 to 1 for a real angle; any number is accepted).
 - **Result:** An angle in radians from -pi/2 to pi/2 for input in range.
 - **It fails when:** It returns no error; an input outside -1 to 1 gives NaN.
@@ -629,6 +825,10 @@ These methods accept special number values and return values directly, without a
 ### tan
 
 **In plain words:** Finds the rise divided by the horizontal reach for an angle.
+
+**More detail:** The result is the tangent of an angle in radians. It is the height over the base of a right triangle. The library calls the `libm` function.
+
+**How it fits:** It pairs with [asin](#asin) for angle work. A side slope is a tangent, so it appears in weir calls.
 
 - **Inputs:** `self` (angle in radians; any number is accepted).
 - **Result:** The tangent, a number without unit.
@@ -639,6 +839,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Finds the length of the longest side of a right triangle from the other two sides.
 
+**More detail:** The result is the length of the long side of a right triangle. It is the square root of the sum of the squares. The library avoids overflow from squaring the sides first, but a result beyond the number type still becomes infinity.
+
+**How it fits:** It uses the same idea as [sqrt](#sqrt). Use it for sloping side lengths.
+
 - **Inputs:** `self` and `other` (any numbers with the same units).
 - **Result:** The longest side length, in the same units.
 - **It fails when:** It returns no error; overflow can give infinity, and special inputs follow `libm` rules.
@@ -647,6 +851,10 @@ These methods accept special number values and return values directly, without a
 ### is_nan
 
 **In plain words:** Checks if a calculation gave a value that is not a number.
+
+**More detail:** The result is `true` only when the value is NaN, which means not a number. NaN is the only value that does not equal itself. The library checks the number type directly.
+
+**How it fits:** Use it before [min](#min) or [max](#max). [is_finite](#is_finite) is the wider check.
 
 - **Inputs:** `self` (any number; any unit).
 - **Result:** `true` for NaN; `false` for all other values.
@@ -657,6 +865,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Checks if a number is usable as a finite value.
 
+**More detail:** The result is `true` for every finite value, including zero and values smaller than the smallest normal value. Infinity and NaN give `false`. The library checks the number type directly.
+
+**How it fits:** Call it on results from [powf](#powf) or [sqrt](#sqrt). [is_nan](#is_nan) tests only for NaN.
+
 - **Inputs:** `self` (any number; any unit).
 - **Result:** `true` if the value is neither infinity nor NaN; otherwise `false`.
 - **It fails when:** It cannot fail.
@@ -665,6 +877,10 @@ These methods accept special number values and return values directly, without a
 ### rectangular_weir_discharge_batch
 
 **In plain words:** Tells you how much water flows over each sharp-crested rectangular weir in a list.
+
+**More detail:** The result is a list of discharges, one per input lane. The library calls the scalar function for each lane, so each answer has the same bits as a single call. A bad lane gives its own error and does not stop the others.
+
+**How it fits:** It repeats [rectangular_weir_discharge](#rectangular_weir_discharge). Call [batch_kernel](#batch_kernel) to see the method in use.
 
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
@@ -675,6 +891,10 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Tells you how much water flows over each broad-crested weir in a list.
 
+**More detail:** The result is a list of discharges, one per input lane. The library calls the scalar function for each lane, so each answer has the same bits as a single call. A bad lane gives its own error and does not stop the others.
+
+**How it fits:** It repeats [broad_crested_weir_discharge](#broad_crested_weir_discharge). Call [batch_kernel](#batch_kernel) to see the method in use.
+
 - **Inputs:** Equally sized lists of `width`, `head`, caller coefficient `cd`, gravity `g`, and output lanes. Use the units and ranges of the scalar function.
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
@@ -683,6 +903,10 @@ These methods accept special number values and return values directly, without a
 ### batch_kernel
 
 **In plain words:** Tells you which method the batch functions use.
+
+**More detail:** The result is the name of the method that batch calls use now. The name is `scalar` unless the enabled SIMD feature selects `avx2` or `neon` on supported hardware. Scalar means one value at a time; SIMD means one instruction works on several values.
+
+**How it fits:** Call it next to [rectangular_weir_discharge_batch](#rectangular_weir_discharge_batch) or [broad_crested_weir_discharge_batch](#broad_crested_weir_discharge_batch).
 
 - **Inputs:** No inputs.
 - **Result:** The text `scalar`.
