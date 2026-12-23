@@ -40,7 +40,11 @@ fn density_warn(rs: f64, r: f64, u_rs: f64, u_r: f64) -> Option<&'static str> {
 fn theta_parts(tau: f64, rs: f64, r: f64, d: f64, g: f64) -> (f64, f64, [f64; 5]) {
     let dd = rs - r;
     let th = tau / dd / g / d;
-    (dd, th, [1.0 / (dd * g * d), -th / dd, th / dd, -th / d, -th / g])
+    (
+        dd,
+        th,
+        [1.0 / (dd * g * d), -th / dd, th / dd, -th / d, -th / g],
+    )
 }
 
 type Out<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
@@ -51,7 +55,13 @@ fn shields_run<T: Float>(
     corr: Option<&[[T; 5]; 5]>,
     only_used: bool,
 ) -> Out<T, 5> {
-    let names = ["shear_stress", "sediment_density", "water_density", "grain_diameter", "g"];
+    let names = [
+        "shear_stress",
+        "sediment_density",
+        "water_density",
+        "grain_diameter",
+        "g",
+    ];
     let sdf = sd_f64(sd);
     validate(&sdf, &names, corr)?;
     let value = shields_parameter(v[0], v[1], v[2], v[3], v[4])?;
@@ -73,17 +83,35 @@ fn critical_run<T: Float>(
     corr: Option<&[[T; 5]; 5]>,
     only_used: bool,
 ) -> Out<T, 5> {
-    let names = ["critical_shields", "sediment_density", "water_density", "grain_diameter", "g"];
+    let names = [
+        "critical_shields",
+        "sediment_density",
+        "water_density",
+        "grain_diameter",
+        "g",
+    ];
     let sdf = sd_f64(sd);
     validate(&sdf, &names, corr)?;
     let value = critical_shear_stress(v[0], v[1], v[2], v[3], v[4])?;
     let [tc, rs, r, d, g] = v.map(Float::to_f64);
     let dd = rs - r;
-    let grad = [dd * g * d, tc * g * d, -tc * g * d, tc * dd * g, tc * dd * d];
+    let grad = [
+        dd * g * d,
+        tc * g * d,
+        -tc * g * d,
+        tc * dd * g,
+        tc * dd * d,
+    ];
     let w = lower_warn(
         &[tc, rs, r, d, g],
         &sdf,
-        &["critical_shields", "", "water_density", "grain_diameter", "g"],
+        &[
+            "critical_shields",
+            "",
+            "water_density",
+            "grain_diameter",
+            "g",
+        ],
         &[2, 0, 1, 1, 1],
     )
     .or_else(|| density_warn(rs, r, sdf[1], sdf[2]));
@@ -140,7 +168,11 @@ fn mpm_run<T: Float>(
     let zone = sigx > 0.0 && x.abs() < 2.0 * sigx;
     // Away from the corner the formula of the side. In the corner zone the slope of the
     // rising side at the upper end of the interval: it never understates the result.
-    let xe = if zone { (x + 2.0 * sigx).max(0.0) } else { x.max(0.0) };
+    let xe = if zone {
+        (x + 2.0 * sigx).max(0.0)
+    } else {
+        x.max(0.0)
+    };
     let (big, dr) = rate_parts(rs, r, d, g);
     let mut grad = [0.0_f64; 6];
     for ((gi, dxi), dri) in grad.iter_mut().zip(dx).zip(dr) {
@@ -152,7 +184,14 @@ fn mpm_run<T: Float>(
         lower_warn(
             &[tau, tc, rs, r, d, g],
             &sdf,
-            &["shear_stress", "critical_shields", "", "water_density", "grain_diameter", "g"],
+            &[
+                "shear_stress",
+                "critical_shields",
+                "",
+                "water_density",
+                "grain_diameter",
+                "g",
+            ],
             &[2, 2, 0, 1, 1, 1],
         )
         .or_else(|| density_warn(rs, r, sdf[2], sdf[3]))
@@ -186,18 +225,31 @@ fn eb_run<T: Float>(
     let b = 2.0 / 3.0 + a;
     let fall = (2.0 / 3.0) / (b.sqrt() + a.sqrt());
     let dfda = -fall / (2.0 * (a * b).sqrt());
-    let dlna = [0.0, 0.0, -1.0 / dd, 1.0 / r + 1.0 / dd, -3.0 / d, -1.0 / g, 2.0 / nu];
+    let dlna = [
+        0.0,
+        0.0,
+        -1.0 / dd,
+        1.0 / r + 1.0 / dd,
+        -3.0 / d,
+        -1.0 / g,
+        2.0 / nu,
+    ];
     let mut dx = [0.0_f64; 7];
     let mut grad = [0.0_f64; 7];
     for i in 0..7 {
-        let (dxi, dri) = (dx6.get(i).copied().unwrap_or(0.0), dr6.get(i).copied().unwrap_or(0.0));
+        let (dxi, dri) = (
+            dx6.get(i).copied().unwrap_or(0.0),
+            dr6.get(i).copied().unwrap_or(0.0),
+        );
         let dth = if i == 1 { 0.0 } else { dxi };
         let df = dfda * a * dlna.get(i).copied().unwrap_or(0.0);
         if let Some(c) = dx.get_mut(i) {
             *c = dxi;
         }
         if let Some(c) = grad.get_mut(i) {
-            *c = 40.0 * (big * (df * th * th * th + 3.0 * fall * th * th * dth) + fall * th * th * th * dri);
+            *c = 40.0
+                * (big * (df * th * th * th + 3.0 * fall * th * th * dth)
+                    + fall * th * th * th * dri);
         }
     }
     let x = th - tc;
@@ -312,7 +364,13 @@ sediment_u!(
     shields_run,
     "shields_parameter",
     5,
-    [shear_stress, sediment_density, water_density, grain_diameter, g],
+    [
+        shear_stress,
+        sediment_density,
+        water_density,
+        grain_diameter,
+        g
+    ],
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::shields_parameter_u;\nlet m = |v: f64| Measured::new(v, 0.01).unwrap();\nlet t = shields_parameter_u(m(16.5), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
@@ -321,7 +379,13 @@ sediment_u!(
     critical_run,
     "critical_shear_stress",
     5,
-    [critical_shields, sediment_density, water_density, grain_diameter, g],
+    [
+        critical_shields,
+        sediment_density,
+        water_density,
+        grain_diameter,
+        g
+    ],
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::critical_shear_stress_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet t = critical_shear_stress_u(m(0.05), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
@@ -330,7 +394,14 @@ sediment_u!(
     mpm_run,
     "bedload_mpm",
     6,
-    [shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g],
+    [
+        shear_stress,
+        critical_shields,
+        sediment_density,
+        water_density,
+        grain_diameter,
+        g
+    ],
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::bedload_mpm_u;\nlet q = bedload_mpm_u(Measured::new(25.0, 0.5).unwrap(), Measured::exact(0.047), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(9.81)).unwrap();\nassert!(q.std_dev > 0.0);"
 );
 sediment_u!(
@@ -339,6 +410,14 @@ sediment_u!(
     eb_run,
     "bedload_eb",
     7,
-    [shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity],
+    [
+        shear_stress,
+        critical_shields,
+        sediment_density,
+        water_density,
+        grain_diameter,
+        g,
+        viscosity
+    ],
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::bedload_eb_u;\nlet q = bedload_eb_u(Measured::new(25.0, 0.5).unwrap(), Measured::exact(0.0), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(9.81), Measured::exact(1e-6)).unwrap();\nassert!(q.std_dev > 0.0);"
 );
