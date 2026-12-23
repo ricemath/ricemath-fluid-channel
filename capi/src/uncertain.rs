@@ -269,27 +269,67 @@ macro_rules! stp {
         /// # Safety
         /// As the section functions, with a reach pointer.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature carries the inputs, std_dev, corr and four outputs")]
+        #[expect(
+            clippy::too_many_arguments,
+            reason = "the C signature carries the inputs, std_dev, corr and four outputs"
+        )]
         pub unsafe extern "C" fn $f(
-            section: *const RmFluidchannelSection<$t>, reach: *const RmFluidchannelReach<$t>,
-            depth: $t, dx: $t,
-            std_dev: *const $t, corr: *const $t, out_value: *mut $t, out_std_dev: *mut $t,
-            out_note: *mut i32, out_grad: *mut $t, detail: *mut RmFluidchannelErrorDetail,
+            section: *const RmFluidchannelSection<$t>,
+            reach: *const RmFluidchannelReach<$t>,
+            depth: $t,
+            dx: $t,
+            std_dev: *const $t,
+            corr: *const $t,
+            out_value: *mut $t,
+            out_std_dev: *mut $t,
+            out_note: *mut i32,
+            out_grad: *mut $t,
+            detail: *mut RmFluidchannelErrorDetail,
         ) -> i32 {
-            let params = ["section", "reach", "depth", "dx", "std_dev", "corr", "out_value", "out_std_dev", "out_note", "out_grad"];
-            finish(run(&params, || {
-                not_null("section", section)?;
-                not_null("reach", reach)?;
-                let out = Out::new(out_value, out_std_dev, out_note, out_grad)?;
-                let (sd, r) = read_inputs::<$t, 9>(std_dev, corr)?;
-                // SAFETY: caller guarantees readable aligned storage; null was checked first.
-                let s = section_of(unsafe { &*section })?;
-                // SAFETY: caller guarantees readable aligned storage; null was checked first.
-                let rc = unsafe { &*reach };
-                let lead = section_names(&s);
-                let result = step::standard_step_depth_propagate(s, rc.discharge, rc.n, rc.slope, rc.k, rc.g, depth, dx, sd, r.as_ref());
-                publish(result, (&lead, &["discharge", "n", "slope", "k", "g", "depth", "dx"]), &out, &params)
-            }), detail)
+            let params = [
+                "section",
+                "reach",
+                "depth",
+                "dx",
+                "std_dev",
+                "corr",
+                "out_value",
+                "out_std_dev",
+                "out_note",
+                "out_grad",
+            ];
+            finish(
+                run(&params, || {
+                    not_null("section", section)?;
+                    not_null("reach", reach)?;
+                    let out = Out::new(out_value, out_std_dev, out_note, out_grad)?;
+                    let (sd, r) = read_inputs::<$t, 9>(std_dev, corr)?;
+                    // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                    let s = section_of(unsafe { &*section })?;
+                    // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                    let rc = unsafe { &*reach };
+                    let lead = section_names(&s);
+                    let result = step::standard_step_depth_propagate(
+                        s,
+                        rc.discharge,
+                        rc.n,
+                        rc.slope,
+                        rc.k,
+                        rc.g,
+                        depth,
+                        dx,
+                        sd,
+                        r.as_ref(),
+                    );
+                    publish(
+                        result,
+                        (&lead, &["discharge", "n", "slope", "k", "g", "depth", "dx"]),
+                        &out,
+                        &params,
+                    )
+                }),
+                detail,
+            )
         }
     };
 }
