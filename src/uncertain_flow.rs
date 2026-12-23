@@ -64,7 +64,7 @@ fn slope_reason(name: &'static str) -> &'static str {
 
 /// The first input of `kinds` 1 (open lower limit 0) or 2 (closed lower limit 0) whose
 /// nominal value minus 2 standard deviations leaves its range.
-fn lower_warn<const N: usize>(
+pub(crate) fn lower_warn<const N: usize>(
     vals: &[f64; N],
     sd: &[f64; N],
     names: &[&'static str; N],
@@ -83,7 +83,7 @@ fn lower_warn<const N: usize>(
 }
 
 /// Validates, combines and packs one result.
-fn finish<T: Float, const N: usize>(
+pub(crate) fn finish<T: Float, const N: usize>(
     value: T,
     mut grad: [f64; N],
     names: [&'static str; N],
@@ -161,7 +161,7 @@ fn energy_parts(h: &Geo, q: f64, g: f64) -> ([f64; 3], f64, f64) {
 }
 
 /// The standard deviations as f64.
-fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
+pub(crate) fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
     sd.map(Float::to_f64)
 }
 
