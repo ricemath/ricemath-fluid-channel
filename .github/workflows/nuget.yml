@@ -1,0 +1,153 @@
+name: NuGet package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_fluid_channel_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_fluid_channel_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_fluid_channel_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_fluid_channel_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_fluid_channel_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - run: cargo fetch --locked --target '${{ matrix.target }}'
+      - run: cargo build --offline --locked --release --target '${{ matrix.target }}' -p ricemath-fluid-channel-capi
+      - name: Stage the library under its runtime id
+        run: |
+          mkdir -p 'stage/runtimes/${{ matrix.rid }}/native'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'stage/runtimes/${{ matrix.rid }}/native/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: stage/
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/nuget-stage
+      - name: Pack the platforms that are built, and check them
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            test "$(find "target/nuget-stage/runtimes/$rid/native" -type f | wc -l)" -eq 1
+          done
+          dotnet pack csharp/src/RiceMath.FluidChannel.csproj -c Release -o target/nupkg
+          test -s "target/nupkg/RiceMath.FluidChannel.$version.nupkg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/nupkg/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nupkg
+      - name: Replay from the package alone, with no library variable
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          unset RICEMATH_FLUID_CHANNEL_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          dotnet restore csharp/package-replay/PackageReplay.csproj --source target/nupkg --packages target/nuget-packages -p:PackageVersion="$version"
+          dotnet build csharp/package-replay/PackageReplay.csproj -c Release --no-restore -p:PackageVersion="$version" -p:BaseOutputPath="$PWD/target/nuget-replay/bin/"
+          dotnet target/nuget-replay/bin/Release/net10.0/RiceMath.FluidChannel.Tests.dll
+
+  publish:
+    needs: [pack, replay]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: nuget
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nupkg
+      - name: Publish the verified package, unless the version is already on NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget; nothing was published" >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          index=$(curl -fsS https://api.nuget.org/v3-flatcontainer/ricemath.fluidchannel/index.json || true)
+          if grep -q "\"$version\"" <<< "$index"; then
+            echo "Version $version is already on NuGet; nothing to publish"
+            exit 0
+          fi
+          dotnet nuget push "target/nupkg/RiceMath.FluidChannel.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
