@@ -75,7 +75,7 @@ fn scope_table_covers_every_public_function() {
 fn baseline_has_three_points_per_scalar_function_in_both_precisions() {
     let expected = pinned();
     for (key, signature) in &expected {
-        if key.starts_with("rust/") && signature.contains("Result<T, Error>") {
+        if key.starts_with("rust/") && signature.ends_with("-> Result<T, Error>") {
             let function = key.strip_prefix("rust/").unwrap();
             for precision in ["f32", "f64"] {
                 let prefix = format!("bits/{precision}/{function}@");
