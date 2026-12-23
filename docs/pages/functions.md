@@ -50,6 +50,7 @@ Its <abbr title="Flow area is the area occupied by water in a section.">flow are
 Its <abbr title="The wetted perimeter is the length of channel wall that touches the water.">wetted perimeter</abbr> is 3 + 2 × 1 = **5 m**.
 Its <abbr title="The hydraulic radius is the flow area divided by the wetted perimeter.">hydraulic radius</abbr> is 3 / 5 = **0.6 m**.
 These are the rectangular relations in the library's section geometry.
+The example uses <abbr title="A floating-point number is a computer representation of a number with limited precision.">floating-point numbers</abbr> of type `f64`.
 
 ```rust
 use ricemath_fluid_channel::{flow_area, hydraulic_radius, wetted_perimeter, Section};
