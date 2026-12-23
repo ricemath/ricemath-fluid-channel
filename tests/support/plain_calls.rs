@@ -18,7 +18,13 @@ pub(crate) fn signatures() -> BTreeMap<String, String> {
         for tail in source.split("\npub fn ").skip(1) {
             let declaration = tail.split('{').next().unwrap();
             let name = declaration.split(['<', '(']).next().unwrap();
-            out.insert(format!("rust/{module}/{name}"), format!("pub fn {}", declaration.split_whitespace().collect::<Vec<_>>().join(" ")));
+            out.insert(
+                format!("rust/{module}/{name}"),
+                format!(
+                    "pub fn {}",
+                    declaration.split_whitespace().collect::<Vec<_>>().join(" ")
+                ),
+            );
         }
     }
     let float = read("src/float.rs");
@@ -31,15 +37,33 @@ pub(crate) fn signatures() -> BTreeMap<String, String> {
     for tail in lib.split("\npub use ").skip(1) {
         let declaration = tail.split(';').next().unwrap();
         let (module, names) = declaration.split_once("::").unwrap();
-        for name in names.trim_matches(['{', '}', '\n', ' ']).split(',').map(str::trim).filter(|n| !n.is_empty()) {
+        for name in names
+            .trim_matches(['{', '}', '\n', ' '])
+            .split(',')
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+        {
             out.insert(format!("export/{name}"), format!("{module}::{name}"));
         }
     }
-    for header in ["ricemath_fluidchannel.h", "ricemath_fluidchannel_expansion.h"] {
+    for header in [
+        "ricemath_fluidchannel.h",
+        "ricemath_fluidchannel_expansion.h",
+    ] {
         for line in read(&format!("capi/include/{header}")).lines() {
             if line.ends_with(");") && line.contains("rm_fluidchannel_") {
-                let name = line.split('(').next().unwrap().split_whitespace().last().unwrap().trim_start_matches('*');
-                out.insert(format!("c/{header}/{name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+                let name = line
+                    .split('(')
+                    .next()
+                    .unwrap()
+                    .split_whitespace()
+                    .last()
+                    .unwrap()
+                    .trim_start_matches('*');
+                out.insert(
+                    format!("c/{header}/{name}"),
+                    line.split_whitespace().collect::<Vec<_>>().join(" "),
+                );
             }
         }
     }
@@ -60,8 +84,19 @@ pub(crate) fn samples<T: Float>() -> Vec<(String, T)> {
         let f = T::from_f64;
         let y = f(point);
         let s = Section::Rectangular { width: f(3.0) };
-        let c = fc::shapes::Compound { bottom_width: f(3.0), side_slope: f(1.0), bank_height: f(1.0), left_width: f(4.0), right_width: f(2.0) };
-        let culvert = Culvert { barrel: Barrel::Circular { diameter: f(2.0) }, length: f(10.0), n: f(0.03), entrance_loss: f(0.5) };
+        let c = fc::shapes::Compound {
+            bottom_width: f(3.0),
+            side_slope: f(1.0),
+            bank_height: f(1.0),
+            left_width: f(4.0),
+            right_width: f(2.0),
+        };
+        let culvert = Culvert {
+            barrel: Barrel::Circular { diameter: f(2.0) },
+            length: f(10.0),
+            n: f(0.03),
+            entrance_loss: f(0.5),
+        };
         macro_rules! call {
             ($module:ident, $name:ident, $($arg:expr),+) => {
                 record!(out, &format!("{}/{}@{point}", stringify!($module), stringify!($name)), fc::$module::$name($($arg),+));
@@ -79,7 +114,15 @@ pub(crate) fn samples<T: Float>() -> Vec<(String, T)> {
         call!(uniform, critical_slope, s, y, f(0.03), f(1.0), f(9.81));
         call!(uniform, manning_roughness, s, y, f(1.0), f(0.001), f(1.0));
         call!(uniform, chezy_coefficient, s, y, f(1.0), f(0.001));
-        call!(uniform, mean_boundary_shear_stress, s, y, f(0.001), f(1000.0), f(9.81));
+        call!(
+            uniform,
+            mean_boundary_shear_stress,
+            s,
+            y,
+            f(0.001),
+            f(1000.0),
+            f(9.81)
+        );
         call!(normal, normal_depth, s, y, f(0.03), f(0.001), f(1.0));
         call!(normal, chezy_normal_depth, s, y, f(40.0), f(0.001));
         call!(energy, specific_energy, s, y, f(1.0), f(9.81));
@@ -91,20 +134,100 @@ pub(crate) fn samples<T: Float>() -> Vec<(String, T)> {
         call!(jump, sequent_depth, s, y, f(1.0), f(9.81));
         call!(jump, jump_head_loss, s, y, f(1.0), f(9.81));
         call!(gvf, friction_slope, s, y, f(1.0), f(0.03), f(1.0));
-        call!(gvf, gvf_slope, s, y, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81));
-        call!(gvf, direct_step_length, s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), [y, y + f(0.1)], 4);
-        call!(step, standard_step_depth, s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), y, f(0.1));
+        call!(
+            gvf,
+            gvf_slope,
+            s,
+            y,
+            f(1.0),
+            f(0.03),
+            f(0.001),
+            f(1.0),
+            f(9.81)
+        );
+        call!(
+            gvf,
+            direct_step_length,
+            s,
+            f(1.0),
+            f(0.03),
+            f(0.001),
+            f(1.0),
+            f(9.81),
+            [y, y + f(0.1)],
+            4
+        );
+        call!(
+            step,
+            standard_step_depth,
+            s,
+            f(1.0),
+            f(0.03),
+            f(0.001),
+            f(1.0),
+            f(9.81),
+            y,
+            f(0.1)
+        );
         call!(weir, rectangular_weir_discharge, f(2.0), y, f(0.6), f(9.81));
-        call!(weir, broad_crested_weir_discharge, f(2.0), y, f(0.6), f(9.81));
+        call!(
+            weir,
+            broad_crested_weir_discharge,
+            f(2.0),
+            y,
+            f(0.6),
+            f(9.81)
+        );
         call!(weir, v_notch_weir_discharge, f(1.2), y, f(0.6), f(9.81));
         call!(weir, rectangular_weir_head, f(2.0), y, f(0.6), f(9.81));
         call!(weir, v_notch_weir_head, f(1.2), y, f(0.6), f(9.81));
-        call!(weir, trapezoidal_weir_discharge, f(2.0), f(1.0), y, f(0.6), f(9.81));
-        call!(weir, trapezoidal_weir_head, f(2.0), f(1.0), y, f(0.6), f(9.81));
+        call!(
+            weir,
+            trapezoidal_weir_discharge,
+            f(2.0),
+            f(1.0),
+            y,
+            f(0.6),
+            f(9.81)
+        );
+        call!(
+            weir,
+            trapezoidal_weir_head,
+            f(2.0),
+            f(1.0),
+            y,
+            f(0.6),
+            f(9.81)
+        );
         call!(culvert, culvert_full_flow_loss, culvert, y, f(1.0), f(9.81));
-        call!(culvert, culvert_full_flow_discharge, culvert, y, f(1.0), f(9.81));
-        call!(culvert, culvert_outlet_control_headwater, culvert, y, f(1.0), f(9.81), f(1.0), f(0.001));
-        call!(culvert, culvert_outlet_control_discharge, culvert, y + f(1.0), f(1.0), f(9.81), f(1.0), f(0.001));
+        call!(
+            culvert,
+            culvert_full_flow_discharge,
+            culvert,
+            y,
+            f(1.0),
+            f(9.81)
+        );
+        call!(
+            culvert,
+            culvert_outlet_control_headwater,
+            culvert,
+            y,
+            f(1.0),
+            f(9.81),
+            f(1.0),
+            f(0.001)
+        );
+        call!(
+            culvert,
+            culvert_outlet_control_discharge,
+            culvert,
+            y + f(1.0),
+            f(1.0),
+            f(9.81),
+            f(1.0),
+            f(0.001)
+        );
         call!(shapes, parabola_area, f(1.5), y);
         call!(shapes, parabola_top_width, f(1.5), y);
         call!(shapes, parabola_wetted_perimeter, f(1.5), y);
@@ -113,12 +236,63 @@ pub(crate) fn samples<T: Float>() -> Vec<(String, T)> {
         call!(shapes, compound_wetted_perimeter, &c, y);
         call!(shapes, compound_top_width, &c, y);
         call!(shapes, compound_hydraulic_radius, &c, y);
-        call!(shapes, compound_conveyance_dcm, &c, y, f(0.03), f(0.06), f(1.0));
-        call!(shapes, compound_conveyance_scm, &c, y, f(0.03), f(0.06), f(1.0));
-        call!(sediment, shields_parameter, y, f(2650.0), f(1000.0), f(0.001), f(9.81));
-        call!(sediment, critical_shear_stress, y, f(2650.0), f(1000.0), f(0.001), f(9.81));
-        call!(sediment, bedload_mpm, y, f(0.047), f(2650.0), f(1000.0), f(0.001), f(9.81));
-        call!(sediment, bedload_eb, y, f(0.047), f(2650.0), f(1000.0), f(0.001), f(9.81), f(0.000_001));
+        call!(
+            shapes,
+            compound_conveyance_dcm,
+            &c,
+            y,
+            f(0.03),
+            f(0.06),
+            f(1.0)
+        );
+        call!(
+            shapes,
+            compound_conveyance_scm,
+            &c,
+            y,
+            f(0.03),
+            f(0.06),
+            f(1.0)
+        );
+        call!(
+            sediment,
+            shields_parameter,
+            y,
+            f(2650.0),
+            f(1000.0),
+            f(0.001),
+            f(9.81)
+        );
+        call!(
+            sediment,
+            critical_shear_stress,
+            y,
+            f(2650.0),
+            f(1000.0),
+            f(0.001),
+            f(9.81)
+        );
+        call!(
+            sediment,
+            bedload_mpm,
+            y,
+            f(0.047),
+            f(2650.0),
+            f(1000.0),
+            f(0.001),
+            f(9.81)
+        );
+        call!(
+            sediment,
+            bedload_eb,
+            y,
+            f(0.047),
+            f(2650.0),
+            f(1000.0),
+            f(0.001),
+            f(9.81),
+            f(0.000_001)
+        );
     }
     out
 }
@@ -126,10 +300,16 @@ pub(crate) fn samples<T: Float>() -> Vec<(String, T)> {
 pub(crate) fn snapshot() -> BTreeMap<String, String> {
     let mut out = signatures();
     for (name, value) in samples::<f64>() {
-        out.insert(format!("bits/f64/{name}"), format!("{:016x}", value.to_bits()));
+        out.insert(
+            format!("bits/f64/{name}"),
+            format!("{:016x}", value.to_bits()),
+        );
     }
     for (name, value) in samples::<f32>() {
-        out.insert(format!("bits/f32/{name}"), format!("{:08x}", value.to_bits()));
+        out.insert(
+            format!("bits/f32/{name}"),
+            format!("{:08x}", value.to_bits()),
+        );
     }
     out
 }

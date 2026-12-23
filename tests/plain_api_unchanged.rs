@@ -7,20 +7,34 @@ mod plain;
 use std::collections::BTreeMap;
 
 fn pinned() -> BTreeMap<String, String> {
-    plain::read("tests/data/plain_api.txt").lines().filter(|l| !l.starts_with('#')).map(|l| {
-        let (key, value) = l.split_once('\t').unwrap();
-        (key.to_owned(), value.to_owned())
-    }).collect()
+    plain::read("tests/data/plain_api.txt")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| {
+            let (key, value) = l.split_once('\t').unwrap();
+            (key.to_owned(), value.to_owned())
+        })
+        .collect()
 }
 
-fn differences(expected: &BTreeMap<String, String>, actual: &BTreeMap<String, String>) -> Vec<String> {
-    expected.iter().filter(|(key, value)| actual.get(*key) != Some(*value)).map(|(key, _)| key.clone()).collect()
+fn differences(
+    expected: &BTreeMap<String, String>,
+    actual: &BTreeMap<String, String>,
+) -> Vec<String> {
+    expected
+        .iter()
+        .filter(|(key, value)| actual.get(*key) != Some(*value))
+        .map(|(key, _)| key.clone())
+        .collect()
 }
 
 #[test]
 fn plain_signatures_and_result_bits_are_unchanged() {
     let errors = differences(&pinned(), &plain::snapshot());
-    assert!(errors.is_empty(), "changed or missing plain functions: {errors:?}");
+    assert!(
+        errors.is_empty(),
+        "changed or missing plain functions: {errors:?}"
+    );
 }
 
 #[test]
@@ -42,9 +56,17 @@ fn changed_or_missing_pins_name_the_function_and_additions_pass() {
 #[test]
 fn scope_table_covers_every_public_function() {
     let document = plain::read("docs/uncertainty-scope.md");
-    for key in plain::signatures().keys().filter(|k| k.starts_with("rust/")) {
+    for key in plain::signatures()
+        .keys()
+        .filter(|k| k.starts_with("rust/"))
+    {
         let name = key.strip_prefix("rust/").unwrap();
-        let row = document.lines().find(|l| l.starts_with(&format!("| `{name}` |")));
-        assert!(row.is_some_and(|l| l.contains("| in scope |") || l.contains("| out: ")), "missing scope or reason: {name}");
+        let row = document
+            .lines()
+            .find(|l| l.starts_with(&format!("| `{name}` |")));
+        assert!(
+            row.is_some_and(|l| l.contains("| in scope |") || l.contains("| out: ")),
+            "missing scope or reason: {name}"
+        );
     }
 }
