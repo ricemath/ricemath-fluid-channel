@@ -1,2 +1,3 @@
 - 23:17 Plan: fix Ada test compile error in ada/tests, make gate run AUnit with GPR_PROJECT_PATH, fail on missing tools, update docs/CHANGELOG.
 - 2026-12-23T23:18:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3a661dbbb6d84ad8803ace63d46cf621.md.
+- 23:19 Replaced From_U/From_W conditional expressions with if-bodies in uniform_weir test (compile fault). Gate Ada step, docs, CHANGELOG already present. Running binaries is refused by the sandbox.

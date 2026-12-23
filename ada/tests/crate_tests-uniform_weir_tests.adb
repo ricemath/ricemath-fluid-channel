@@ -35,10 +35,23 @@ package body Uniform_Weir_Tests is
            (if Kind = "rect" then (Rectangular, D) elsif Kind = "tri" then (Triangular, D)
             elsif Kind = "circ" then (Circular, D) else
               (Trapezoidal, D, Real (F.Number (Variant (Second + 1 .. Variant'Last)))));
+         --  Each package has its own Result type, so each conversion has its own body.
          function From_U (R : U.Result) return F.Result is
-           (if R.Success then (True, R.Value) else (False, R.Fault));
+         begin
+            if R.Success then
+               return (Success => True, Value => R.Value);
+            else
+               return (Success => False, Fault => R.Fault);
+            end if;
+         end From_U;
          function From_W (R : W.Result) return F.Result is
-           (if R.Success then (True, R.Value) else (False, R.Fault));
+         begin
+            if R.Success then
+               return (Success => True, Value => R.Value);
+            else
+               return (Success => False, Fault => R.Fault);
+            end if;
+         end From_W;
       begin
          case Which is
             when 1 => return From_U (U.Manning_Discharge (S, A (1), A (2), A (3), A (4)));
