@@ -111,7 +111,7 @@ fn u_form_has_the_plain_bits_and_a_positive_std_dev() {
         .unwrap();
     assert_eq!(
         r.value.to_bits(),
-        rectangular_weir_discharge(2.0, 0.3, 0.62, 9.81)
+        rectangular_weir_discharge(2.0_f64, 0.3, 0.62, 9.81)
             .unwrap()
             .to_bits()
     );
@@ -124,7 +124,7 @@ fn u_form_has_the_plain_bits_and_a_positive_std_dev() {
 #[test]
 fn near_limit_names_the_input() {
     let r =
-        rectangular_weir_discharge_u(m(2.0, 0.9), m(0.3, 0.0), m(0.62, 0.0), m(9.81, 0.0)).unwrap();
+        rectangular_weir_discharge_u(m(2.0, 1.1), m(0.3, 0.0), m(0.62, 0.0), m(9.81, 0.0)).unwrap();
     let w = r.warning.unwrap();
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "width"));
     let r =
