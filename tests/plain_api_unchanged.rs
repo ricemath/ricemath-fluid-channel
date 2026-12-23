@@ -1,7 +1,5 @@
 //! Plain-call compatibility pins. Regenerate explicitly (the tests never write data):
-//! `nice -n 10 cargo build --offline --locked -j 2`
-//! `CARGO_MANIFEST_DIR="$PWD" rustc --edition=2024 tools/oracle/gen_plain_api.rs --extern ricemath_fluid_channel=target/debug/libricemath_fluid_channel.rlib -L dependency=target/debug/deps -o target/gen_plain_api`
-//! `target/gen_plain_api > tests/data/plain_api.txt`
+//! `nice -n 10 cargo run --offline --locked -j 2 --example gen_plain_api > tests/data/plain_api.txt`
 //! These are implementation snapshots, not mathematical reference fixtures.
 #[path = "support/plain_calls.rs"]
 mod plain;
