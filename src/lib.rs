@@ -85,6 +85,8 @@ pub mod shapes;
 pub mod step;
 pub mod uncertain;
 pub mod uncertain_flow;
+pub mod uncertain_gvf;
+pub mod uncertain_sediment;
 pub mod uniform;
 pub mod weir;
 

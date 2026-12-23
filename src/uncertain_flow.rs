@@ -17,7 +17,7 @@ use crate::energy::{
 };
 use crate::error::Error;
 use crate::float::Float;
-use crate::jump::specific_force;
+use crate::jump::{jump_head_loss, sequent_depth, specific_force};
 use crate::section::{Section, geometry_grad, near_limit, section_f64, slot_names, split};
 use crate::solve::{Grow, solve_monotone};
 use crate::uncertain::{
@@ -64,7 +64,7 @@ fn slope_reason(name: &'static str) -> &'static str {
 
 /// The first input of `kinds` 1 (open lower limit 0) or 2 (closed lower limit 0) whose
 /// nominal value minus 2 standard deviations leaves its range.
-fn lower_warn<const N: usize>(
+pub(crate) fn lower_warn<const N: usize>(
     vals: &[f64; N],
     sd: &[f64; N],
     names: &[&'static str; N],
@@ -83,7 +83,7 @@ fn lower_warn<const N: usize>(
 }
 
 /// Validates, combines and packs one result.
-fn finish<T: Float, const N: usize>(
+pub(crate) fn finish<T: Float, const N: usize>(
     value: T,
     mut grad: [f64; N],
     names: [&'static str; N],
@@ -161,12 +161,12 @@ fn energy_parts(h: &Geo, q: f64, g: f64) -> ([f64; 3], f64, f64) {
 }
 
 /// The standard deviations as f64.
-fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
+pub(crate) fn sd_f64<T: Float, const N: usize>(sd: [T; N]) -> [f64; N] {
     sd.map(Float::to_f64)
 }
 
 /// The warning of the dimensions of a section (no depth).
-fn dims_warn(section: &Section<f64>, sd0: f64, sd1: f64) -> Option<&'static str> {
+pub(crate) fn dims_warn(section: &Section<f64>, sd0: f64, sd1: f64) -> Option<&'static str> {
     let [n0, n1, _] = slot_names(section);
     match section {
         Section::Trapezoidal {
@@ -362,6 +362,61 @@ fn alt_run<T: Float>(
         -(g2 - g1) / c2,
     ];
     let w = warn5(s64, y1, sdf, [qf, gf], ["discharge", "g"], [1, 1]);
+    finish(v, grad, names, sdf, corr, only_used, w)
+}
+
+/// Partial derivatives of the specific force over `(slots, q, g)`.
+fn force_parts(h: &Geo, q: f64, g: f64) -> ([f64; 3], f64, f64) {
+    let k = -q * q / (g * h.a * h.a);
+    let [a0, a1, a2] = h.ga;
+    let [m0, m1, m2] = h.gm;
+    (
+        [k * a0 + m0, k * a1 + m1, k * a2 + m2],
+        2.0 * q / (g * h.a),
+        -q * q / (g * g * h.a),
+    )
+}
+
+fn jh_run<T: Float>(
+    section: Section<T>,
+    depth: T,
+    q: T,
+    g: T,
+    sd: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+    only_used: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let v = jump_head_loss(section, depth, q, g)?;
+    let y2 = sequent_depth(section, depth, q, g)?.to_f64();
+    let s64 = section_f64(section);
+    let (y1, qf, gf) = (depth.to_f64(), q.to_f64(), g.to_f64());
+    let h1 = geo(s64, y1)?;
+    let h2 = geo(s64, y2)?;
+    let (e1, eq1, eg1) = energy_parts(&h1, qf, gf);
+    let (e2, eq2, eg2) = energy_parts(&h2, qf, gf);
+    let (f1, fq1, fg1) = force_parts(&h1, qf, gf);
+    let (f2, fq2, fg2) = force_parts(&h2, qf, gf);
+    // hl = s (E(y1) - E(y2)); F(y2) = F(y1) defines y2, and dE/dy = F_y / A, so the
+    // implicit derivative of y2 needs no division by a force slope.
+    let s = if y1 <= y2 { 1.0 } else { -1.0 };
+    let grad = [
+        s * (e1[0] - e2[0] + (f2[0] - f1[0]) / h2.a),
+        s * (e1[1] - e2[1] + (f2[1] - f1[1]) / h2.a),
+        s * (e1[2] - f1[2] / h2.a),
+        s * (eq1 - eq2 + (fq2 - fq1) / h2.a),
+        s * (eg1 - eg2 + (fg2 - fg1) / h2.a),
+    ];
+    let sdf = sd_f64(sd);
+    let names = names5(&s64, "discharge");
+    let mut w = warn5(s64, y1, sdf, [qf, gf], ["discharge", "g"], [1, 1]);
+    if w.is_none() {
+        // Near the critical depth the two sides of the jump swap; the value and the
+        // gradient are continuous there (the loss grows with the cube of the difference).
+        let yc = critical_depth(s64, qf, gf)?;
+        if (y1 - yc).abs() <= 2.0 * sdf[2] {
+            w = Some("depth");
+        }
+    }
     finish(v, grad, names, sdf, corr, only_used, w)
 }
 
@@ -689,6 +744,14 @@ depth_u!(
     "alternate_depth",
     discharge,
     "use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_flow::alternate_depth_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet s = Section::Rectangular { width: m(2.0) };\nlet y = alternate_depth_u(s, m(1.5), m(3.0), Measured::exact(9.81)).unwrap();\nassert!(y.std_dev > 0.0);"
+);
+depth_u!(
+    jump_head_loss_u,
+    jump_head_loss_propagate,
+    jh_run,
+    "jump_head_loss",
+    discharge,
+    "use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_flow::jump_head_loss_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet s = Section::Rectangular { width: m(2.0) };\nlet h = jump_head_loss_u(s, m(0.4), m(1.5), Measured::exact(9.81)).unwrap();\nassert!(h.std_dev > 0.0);"
 );
 plain_u!(
     critical_depth_u,

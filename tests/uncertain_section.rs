@@ -50,7 +50,11 @@ fn table() -> [(&'static str, Plain, Prop); 5] {
 fn reference_table_agrees_at_1e9() {
     let text = std::fs::read_to_string("tests/data/uncertain_reference.tsv").unwrap();
     let mut n = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#')) {
+    // Rows of jump_head_loss are replayed by tests/uncertain_jump.rs.
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("jump_head_loss"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         let num = |i: usize| c[i].parse::<f64>().unwrap();
         let (_, plain, prop) = *table().iter().find(|t| t.0 == c[0]).unwrap();
