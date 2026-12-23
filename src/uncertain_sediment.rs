@@ -308,7 +308,7 @@ fn eb_run<T: Float>(
 }
 
 macro_rules! sediment_u {
-    ($attr:meta, $u:ident, $prop:ident, $run:ident, $plain:literal, $n:literal, [$($a:ident),+], $ex:literal) => {
+    ($(#[$attr:meta])* $u:ident, $prop:ident, $run:ident, $plain:literal, $n:literal, [$($a:ident),+], $ex:literal) => {
         #[doc = concat!("`", $plain, "` with numbers that have an uncertainty.")]
         ///
         /// # Usage
@@ -363,7 +363,7 @@ macro_rules! sediment_u {
         /// # See also
         ///
         #[doc = concat!("The `_u` form of `", $plain, "`.")]
-        #[$attr]
+        $(#[$attr])*
         pub fn $prop<T: Float>(
             $($a: T,)+
             std_dev: [T; $n],
@@ -375,7 +375,6 @@ macro_rules! sediment_u {
 }
 
 sediment_u!(
-    cfg(all()),
     shields_parameter_u,
     shields_parameter_propagate,
     shields_run,
@@ -391,7 +390,6 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::shields_parameter_u;\nlet m = |v: f64| Measured::new(v, 0.01).unwrap();\nlet t = shields_parameter_u(m(16.5), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
-    cfg(all()),
     critical_shear_stress_u,
     critical_shear_stress_propagate,
     critical_run,
@@ -407,7 +405,6 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::critical_shear_stress_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet t = critical_shear_stress_u(m(0.05), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
-    cfg(all()),
     bedload_mpm_u,
     bedload_mpm_propagate,
     mpm_run,
@@ -424,11 +421,10 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::bedload_mpm_u;\nlet q = bedload_mpm_u(Measured::new(25.0, 0.5).unwrap(), Measured::exact(0.047), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(9.81)).unwrap();\nassert!(q.std_dev > 0.0);"
 );
 sediment_u!(
-    expect(
+    #[expect(
         clippy::too_many_arguments,
-        reason =
-            "one argument for each input of the plain function, then the deviations and the matrix"
-    ),
+        reason = "one argument for each input of the plain function, then the deviations and the matrix"
+    )]
     bedload_eb_u,
     bedload_eb_propagate,
     eb_run,
