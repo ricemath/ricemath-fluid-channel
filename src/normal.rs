@@ -143,6 +143,8 @@ fn circle_peak<T: Float>(section: Section<T>, ratio: f64) -> Option<T> {
 /// - [`manning_discharge`](crate::manning_discharge): compute discharge from depth.
 /// - [`chezy_normal_depth`]: use Chezy friction instead.
 /// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
+///
+/// Reading aid: [Normal depth](https://en.wikipedia.org/wiki/Normal_depth).
 pub fn normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -205,6 +207,8 @@ pub fn normal_depth<T: Float>(
 /// - [`chezy_discharge`](crate::chezy_discharge): compute discharge from depth.
 /// - [`normal_depth`]: use Manning friction instead.
 /// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
+///
+/// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
 pub fn chezy_normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,

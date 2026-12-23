@@ -69,6 +69,8 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// [`rectangular_weir_head`] is the inverse; [`broad_crested_weir_discharge`] uses a broad crest.
 /// [`v_notch_weir_discharge`] uses a triangular notch.
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -111,6 +113,8 @@ pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> R
 ///
 /// [`rectangular_weir_discharge`] uses a sharp-crested rectangular opening.
 /// [`broad_crested_weir_discharge`] uses a broad crest.
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {
@@ -169,6 +173,8 @@ pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Resul
 ///
 /// [`rectangular_weir_discharge`] uses a sharp crest.
 /// [`v_notch_weir_discharge`] uses a sharp-crested triangular notch.
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -210,6 +216,8 @@ pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) ->
 ///
 /// [`rectangular_weir_discharge`] is the forward relation for the same crest and coefficient.
 /// [`broad_crested_weir_discharge`] computes discharge for a broad crest.
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("discharge", discharge)?;
@@ -233,6 +241,8 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 /// ```
 /// # See also
 /// [`trapezoidal_weir_head`] and [`rectangular_weir_discharge`].
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn trapezoidal_weir_discharge<T: Float>(
     width: T,
     side_slope: T,
@@ -265,6 +275,8 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 /// ```
 /// # See also
 /// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn trapezoidal_weir_head<T: Float>(
     width: T,
     side_slope: T,
@@ -303,6 +315,8 @@ pub fn trapezoidal_weir_head<T: Float>(
 /// ```
 /// # See also
 /// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
+///
+/// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
 pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {

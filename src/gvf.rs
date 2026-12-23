@@ -88,6 +88,8 @@ use crate::section::{Section, check_section, geometry};
 ///
 /// - [`gvf_slope`]: combine friction and bed slope.
 /// - [`normal_depth`](crate::normal_depth): find the depth where friction equals bed slope.
+///
+/// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
 pub fn friction_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -137,6 +139,8 @@ pub fn friction_slope<T: Float>(
 /// - [`friction_slope`]: evaluate friction alone.
 /// - [`direct_step_length`]: sum distances over depth increments.
 /// - [`standard_step_depth`](crate::standard_step_depth): advance depth over a given distance.
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn gvf_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -199,6 +203,8 @@ pub fn gvf_slope<T: Float>(
 /// - [`gvf_slope`]: evaluate the local depth gradient.
 /// - [`standard_step_depth`](crate::standard_step_depth): solve depth from distance.
 /// - [`specific_energy`](crate::specific_energy): evaluate the energy used in each step.
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn direct_step_length<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -314,6 +320,8 @@ pub enum Profile {
 /// - [`gvf_slope`]: evaluate the depth gradient.
 /// - [`critical_depth`](crate::critical::critical_depth): find the critical boundary.
 /// - [`normal_depth`](crate::normal::normal_depth): find the normal boundary.
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn profile_class<T: Float>(
     section: Section<T>,
     depth: T,

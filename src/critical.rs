@@ -60,6 +60,8 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// - [`critical_depth`]: find the depth where `Fr = 1`.
 /// - [`gvf_slope`](crate::gvf_slope): compute the depth gradient using `Fr`.
+///
+/// Reading aid: [Froude number](https://en.wikipedia.org/wiki/Froude_number).
 pub fn froude_number<T: Float>(
     section: Section<T>,
     depth: T,
@@ -106,6 +108,8 @@ pub fn froude_number<T: Float>(
 ///
 /// - [`froude_number`]: evaluate `Fr` at a given depth.
 /// - [`normal_depth`](crate::normal_depth): solve uniform flow using Manning friction.
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Result<T, Error> {
     check_section(section)?;
     check_positive("discharge", discharge)?;

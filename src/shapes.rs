@@ -92,6 +92,8 @@ fn parts<T: Float>(c: &Compound<T>, y: T) -> Parts<T> {
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Parabola](https://en.wikipedia.org/wiki/Parabola).
 pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -121,6 +123,8 @@ pub fn parabola_area<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Parabola](https://en.wikipedia.org/wiki/Parabola).
 pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -151,6 +155,8 @@ pub fn parabola_top_width<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Parabola](https://en.wikipedia.org/wiki/Parabola).
 pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("c", c)?;
     check_non_negative("depth", depth)?;
@@ -184,6 +190,8 @@ pub fn parabola_wetted_perimeter<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Hydraulic radius](https://en.wikipedia.org/wiki/Hydraulic_radius).
 pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error> {
     check_positive("depth", depth)?;
     value(parabola_area(c, depth)? / parabola_wetted_perimeter(c, depth)?)
@@ -213,6 +221,8 @@ pub fn parabola_hydraulic_radius<T: Float>(c: T, depth: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c, depth)?;
     let p = parts(c, depth);
@@ -244,6 +254,8 @@ pub fn compound_flow_area<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c, depth)?;
     let p = parts(c, depth);
@@ -274,6 +286,8 @@ pub fn compound_wetted_perimeter<T: Float>(c: &Compound<T>, depth: T) -> Result<
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_compound(c, depth)?;
     value(parts(c, depth).top)
@@ -303,6 +317,8 @@ pub fn compound_top_width<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Erro
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_hydraulic_radius<T: Float>(c: &Compound<T>, depth: T) -> Result<T, Error> {
     check_positive("depth", depth)?;
     value(compound_flow_area(c, depth)? / compound_wetted_perimeter(c, depth)?)
@@ -351,6 +367,8 @@ fn check_conveyance<T: Float>(c: &Compound<T>, depth: T, n: (T, T), k: T) -> Res
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_conveyance_dcm<T: Float>(
     c: &Compound<T>,
     depth: T,
@@ -388,6 +406,8 @@ pub fn compound_conveyance_dcm<T: Float>(
 /// # See also
 ///
 /// [`crate::shapes`].
+///
+/// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
 pub fn compound_conveyance_scm<T: Float>(
     c: &Compound<T>,
     depth: T,

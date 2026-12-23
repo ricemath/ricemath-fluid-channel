@@ -75,6 +75,8 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// - [`alternate_depth`]: invert equal specific energy.
 /// - [`specific_force`](crate::specific_force): evaluate momentum instead of energy.
+///
+/// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
 pub fn specific_energy<T: Float>(
     section: Section<T>,
     depth: T,
@@ -123,6 +125,8 @@ pub fn specific_energy<T: Float>(
 /// - [`specific_energy`]: evaluate energy at a known depth.
 /// - [`critical_depth`]: find the minimum-energy depth.
 /// - [`sequent_depth`](crate::sequent_depth): find an equal-momentum depth.
+///
+/// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
 pub fn alternate_depth<T: Float>(
     section: Section<T>,
     depth: T,
@@ -180,6 +184,8 @@ pub fn alternate_depth<T: Float>(
 ///
 /// - [`specific_energy`]: energy at any depth.
 /// - [`max_discharge_at_energy`]: the inverse, the largest discharge at an energy.
+///
+/// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
 pub fn minimum_specific_energy<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -224,6 +230,8 @@ pub fn minimum_specific_energy<T: Float>(
 ///
 /// - [`specific_energy`]: the energy at a known discharge.
 /// - [`max_discharge_at_energy`]: the largest discharge over all depths.
+///
+/// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
 pub fn energy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -271,6 +279,8 @@ pub fn energy_discharge<T: Float>(
 ///
 /// - [`minimum_specific_energy`]: the inverse.
 /// - [`energy_discharge`]: the discharge at a chosen depth.
+///
+/// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
 pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -> Result<T, Error> {
     check_section(section)?;
     check_positive("energy", energy)?;
