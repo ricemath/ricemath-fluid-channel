@@ -511,7 +511,7 @@ macro_rules! uniform_u {
         ///
         /// ```
         /// use ricemath_fluid_channel::uncertain::Measured;
-        #[doc = concat!("use ricemath_fluid_channel::{Section, ", stringify!($u), "};")]
+        #[doc = concat!("use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uniform::", stringify!($u), ";")]
         #[doc = $ex_u]
         /// assert!(r.std_dev > 0.0);
         /// ```
@@ -562,7 +562,7 @@ macro_rules! uniform_u {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("use ricemath_fluid_channel::{Section, ", stringify!($prop), "};")]
+        #[doc = concat!("use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uniform::", stringify!($prop), ";")]
         #[doc = $ex_p]
         /// assert!(r.gradient[0].is_finite());
         /// ```
