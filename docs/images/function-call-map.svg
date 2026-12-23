@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 600" role="img" aria-labelledby="title description">
+  <title id="title">Choose a call from the inputs you know</title>
+  <desc id="description">For a channel, supply section, depth, roughness and bed slope to manning_discharge. Reuse the returned discharge in normal_depth or critical_depth with their other required inputs. Separately, a weir call uses head and a coefficient to find discharge. A full culvert call uses discharge and outlet conditions to find headwater. Arrows represent data reuse, not mandatory calls. Illustration, not to scale.</desc>
+  <rect x="2" y="2" width="876" height="596" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="18" fill="#172554">
+    <text x="28" y="36" font-size="22" font-weight="bold">Start with what you know</text>
+    <rect x="28" y="62" width="824" height="62" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+    <text x="48" y="89">Channel: section + depth + roughness + bed slope</text>
+    <text x="48" y="112">Also supply the Manning unit factor.</text>
+    <path d="M440 124 V153 M432 142 L440 153 L448 142" fill="none" stroke="#172554" stroke-width="2"/>
+    <rect x="275" y="155" width="330" height="62" rx="8" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+    <text x="300" y="181">manning_discharge</text>
+    <text x="300" y="204">Output: discharge</text>
+    <path d="M440 217 V245 H228 V270 M440 245 H652 V270 M220 259 L228 270 L236 259 M644 259 L652 270 L660 259" fill="none" stroke="#172554" stroke-width="2"/>
+    <rect x="28" y="273" width="400" height="102" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+    <text x="48" y="300">normal_depth</text>
+    <text x="48" y="326">Reuse section, roughness, slope, factor.</text>
+    <text x="48" y="352">Output: steady water depth</text>
+    <rect x="452" y="273" width="400" height="102" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+    <text x="472" y="300">critical_depth</text>
+    <text x="472" y="326">Also supply section and gravity.</text>
+    <text x="472" y="352">Output: depth at the wave-speed limit</text>
+    <text x="28" y="413" font-weight="bold">Other structures have their own starting points</text>
+    <rect x="28" y="432" width="400" height="126" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="48" y="460">Weir dimensions + head + coefficient</text>
+    <text x="48" y="486">+ gravity</text>
+    <text x="48" y="513">Weir discharge call</text>
+    <text x="48" y="539">Output: discharge</text>
+    <rect x="452" y="432" width="400" height="126" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="472" y="460">Full culvert + discharge + outlet depth</text>
+    <text x="472" y="486">+ barrel slope + unit factor + gravity</text>
+    <text x="472" y="513">Outlet-control headwater call</text>
+    <text x="472" y="539">Output: water level at the entrance</text>
+    <text x="28" y="583" font-size="16">Arrows show reuse of discharge. Each call still needs all of its own inputs.</text>
+  </g>
+</svg>
