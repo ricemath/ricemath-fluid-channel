@@ -551,6 +551,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
 rm -rf target/java
 mkdir -p target/java/classes
 bash java/build-jar.sh
+ruff check --config tools/lint/ruff-baseline.toml java/publish.py
 node --test java/package.test.mjs
 for t in Coverage Replay Error Thread; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \

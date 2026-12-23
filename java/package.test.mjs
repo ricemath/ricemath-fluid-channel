@@ -55,7 +55,7 @@ test('only matching v tags publish after replay, with pinned actions and the pro
     assert.ok(!action.startsWith('ricemath/'));
     assert.ok(!action.includes('/.github/workflows/'));
   }
-  assert.equal((workflow.match(/run: python3 java\/publish.py/g) ?? []).length, 1);
+  assert.equal((workflow.match(/^\s+python3 java\/publish.py$/gm) ?? []).length, 1);
 });
 
 test('all C release platforms build natively and replay the same assembled jar', () => {
@@ -78,7 +78,7 @@ from unittest.mock import patch
 s = importlib.util.spec_from_file_location('publish', 'java/publish.py')
 p = importlib.util.module_from_spec(s)
 s.loader.exec_module(p)
-version = p.ET.parse(p.ROOT / 'pom.xml').getroot().findtext('m:version', namespaces=p.NAMESPACE)
+version = p.tomllib.loads((p.ROOT.parent / 'Cargo.toml').read_text())['package']['version']
 with patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'workflow_dispatch'}, clear=True):
     try: p.main()
     except SystemExit as e: assert 'tag push' in str(e)
@@ -89,18 +89,18 @@ with patch.dict(os.environ, release, clear=True):
     except SystemExit as e: assert 'secrets are not set' in str(e)
     else: raise AssertionError('missing secrets accepted')
 release.update({key: 'test-value' for key in p.SECRETS})
-with patch.dict(os.environ, release, clear=True), patch.object(p, 'exists', return_value=True), patch.object(p.subprocess, 'run') as run:
+with patch.dict(os.environ, release, clear=True), patch.object(p, 'exists', return_value=True), patch.object(p, '_open') as run:
     p.main()
     run.assert_not_called()
 for code, expected in [(404, False), (401, None), (429, None), (500, None)]:
     error = urllib.error.HTTPError('https://example.invalid', code, 'test', {}, None)
-    with patch.object(p.urllib.request, 'urlopen', side_effect=error):
+    with patch.object(p, '_open', side_effect=error):
         try: assert p.exists('https://example.invalid') == expected
         except urllib.error.HTTPError: assert expected is None
 `);
 });
 
-test('publisher signs exactly the verified jars and POM and uploads a checksummed Central bundle', () => {
+test('publisher uploads exactly the signed verified jars and POM in a checksummed Central bundle', () => {
   python(`
 import importlib.util, io, os, tempfile, zipfile
 from pathlib import Path
@@ -109,16 +109,17 @@ s = importlib.util.spec_from_file_location('publish', 'java/publish.py')
 p = importlib.util.module_from_spec(s)
 s.loader.exec_module(p)
 with tempfile.TemporaryDirectory() as directory:
-    root = Path(directory)
+    root = Path(directory) / 'java'
+    root.mkdir()
+    (root.parent / 'Cargo.toml').write_bytes((p.ROOT.parent / 'Cargo.toml').read_bytes())
     (root / 'pom.xml').write_bytes((p.ROOT / 'pom.xml').read_bytes())
-    version = p.ET.parse(root / 'pom.xml').getroot().findtext('m:version', namespaces=p.NAMESPACE)
+    version = p.tomllib.loads((root.parent / 'Cargo.toml').read_text())['package']['version']
     artifact = 'ricemath-fluid-channel-' + version
     (root / 'target').mkdir()
     for suffix in ['', '-sources', '-javadoc']:
         (root / 'target' / (artifact + suffix + '.jar')).write_bytes(b'verified jar')
-    def sign(args, **kwargs):
-        if '--detach-sign' in args:
-            Path(args[-1] + '.asc').write_bytes(b'test signature')
+    for name in [artifact + suffix + '.jar' for suffix in ['', '-sources', '-javadoc']] + [artifact + '.pom']:
+        (root / 'target' / (name + '.asc')).write_bytes(b'test signature')
     def upload(request, **kwargs):
         assert request.method == 'POST'
         if '/status?' in request.full_url:
@@ -139,7 +140,7 @@ with tempfile.TemporaryDirectory() as directory:
     status = {'deploymentState': 'PUBLISHED'}
     env = {key: 'test-value' for key in p.SECRETS}
     env.update(GITHUB_EVENT_NAME='push', GITHUB_REF='refs/tags/v' + version)
-    with patch.dict(os.environ, env, clear=True), patch.object(p, 'ROOT', root), patch.object(p, 'exists', return_value=False), patch.object(p.subprocess, 'run', side_effect=sign), patch.object(p.urllib.request, 'urlopen', side_effect=upload):
+    with patch.dict(os.environ, env, clear=True), patch.object(p, 'ROOT', root), patch.object(p, 'exists', return_value=False), patch.object(p, '_open', side_effect=upload):
         p.main()
         status['deploymentState'] = 'FAILED'
         status['errors'] = {'component': ['validation failed']}
