@@ -45,3 +45,27 @@ cargo bench --offline --locked --features simd --bench batch
 Each result line has four fields: the kind (`loop` or `batch`), the function, the number of elements
 and the nanoseconds per element.
 Numbers change with the processor and the load. Repeat the measure on your own system.
+
+## Plain scalar calls before uncertain numbers
+
+Measured on source head `907fed3da2771488b16f7b9a68622e7e9fcb0e3b`, with the new
+benchmark harness, on 2026-12-23. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25),
+release profile, default features, f64, x86-64. No uncertainty code is present.
+
+These three common flow entry points cover forward discharge, flow regime and the
+normal-depth inverse. There is no caller-usage telemetry in this repository, so their
+selection represents the main scalar workflow rather than a measured usage ranking.
+
+| Scalar function | Nanoseconds per call |
+|---|---|
+| manning_discharge | 56.847 |
+| froude_number | 35.771 |
+| normal_depth | 1449.734 |
+
+Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+The dependency-free harness uses Instant, 100000 calls per run and the best of five
+runs. It passes every input and result through black_box. The rectangle has width 3,
+depth 1.25, Q 1, Manning n 0.03, slope 0.001, k 1 and g 9.81; each call uses its
+named subset of those inputs. Normal depth varies its unknown depth. Timing includes
+input checks and result handling, with loop overhead included and no subtraction.
+Repeat on the same target and settings when comparing a later implementation.
