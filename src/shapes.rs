@@ -478,7 +478,10 @@ impl<const N: usize> Dv<N> {
     }
 }
 
-pub(crate) fn bad_sd<const N: usize>(sd: &[f64; N], names: [&'static str; N]) -> Result<(), UncertainError> {
+pub(crate) fn bad_sd<const N: usize>(
+    sd: &[f64; N],
+    names: [&'static str; N],
+) -> Result<(), UncertainError> {
     for (u, name) in sd.iter().zip(names) {
         if !(u.is_finite() && *u >= 0.0) {
             return Err(UncertainError::BadStdDev { input: name });
@@ -487,7 +490,9 @@ pub(crate) fn bad_sd<const N: usize>(sd: &[f64; N], names: [&'static str; N]) ->
     Ok(())
 }
 
-pub(crate) fn to_f64_matrix<T: Float, const N: usize>(m: Option<&[[T; N]; N]>) -> Option<[[f64; N]; N]> {
+pub(crate) fn to_f64_matrix<T: Float, const N: usize>(
+    m: Option<&[[T; N]; N]>,
+) -> Option<[[f64; N]; N]> {
     m.map(|m| m.map(|row| row.map(Float::to_f64)))
 }
 

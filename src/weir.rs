@@ -529,8 +529,18 @@ fn trap_h(v: &[f64; 5], h: f64) -> [f64; 5] {
 /// # See also
 ///
 /// [`rectangular_weir_discharge`] is the plain call; [`rectangular_weir_discharge_propagate`] gives the gradient.
-pub fn rectangular_weir_discharge_u<T: Float>(width: Measured<T>, head: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [width.value().to_f64(), head.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
+pub fn rectangular_weir_discharge_u<T: Float>(
+    width: Measured<T>,
+    head: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        width.value().to_f64(),
+        head.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
     let sd = [width.std_dev(), head.std_dev(), cd.std_dev(), g.std_dev()];
     Ok(weir_run(
         rectangular_weir_discharge(width.value(), head.value(), cd.value(), g.value()),
@@ -538,7 +548,12 @@ pub fn rectangular_weir_discharge_u<T: Float>(width: Measured<T>, head: Measured
         sd,
         None,
         true,
-        [("width", Rng::Pos), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         rect_q,
     )?
     .output)
@@ -569,7 +584,10 @@ pub fn rectangular_weir_discharge_u<T: Float>(width: Measured<T>, head: Measured
 ///
 /// [`rectangular_weir_discharge_u`] takes one measured number for each input.
 pub fn rectangular_weir_discharge_propagate<T: Float>(
-    width: T, head: T, cd: T, g: T,
+    width: T,
+    head: T,
+    cd: T,
+    g: T,
     std_dev: [T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
@@ -580,7 +598,12 @@ pub fn rectangular_weir_discharge_propagate<T: Float>(
         std_dev,
         correlation,
         false,
-        [("width", Rng::Pos), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         rect_q,
     )
 }
@@ -611,8 +634,18 @@ pub fn rectangular_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_discharge`] is the plain call; [`v_notch_weir_discharge_propagate`] gives the gradient.
-pub fn v_notch_weir_discharge_u<T: Float>(angle: Measured<T>, head: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [angle.value().to_f64(), head.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
+pub fn v_notch_weir_discharge_u<T: Float>(
+    angle: Measured<T>,
+    head: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        angle.value().to_f64(),
+        head.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
     let sd = [angle.std_dev(), head.std_dev(), cd.std_dev(), g.std_dev()];
     Ok(weir_run(
         v_notch_weir_discharge(angle.value(), head.value(), cd.value(), g.value()),
@@ -620,7 +653,12 @@ pub fn v_notch_weir_discharge_u<T: Float>(angle: Measured<T>, head: Measured<T>,
         sd,
         None,
         true,
-        [("angle", Rng::Angle), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("angle", Rng::Angle),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         vnotch_q,
     )?
     .output)
@@ -651,7 +689,10 @@ pub fn v_notch_weir_discharge_u<T: Float>(angle: Measured<T>, head: Measured<T>,
 ///
 /// [`v_notch_weir_discharge_u`] takes one measured number for each input.
 pub fn v_notch_weir_discharge_propagate<T: Float>(
-    angle: T, head: T, cd: T, g: T,
+    angle: T,
+    head: T,
+    cd: T,
+    g: T,
     std_dev: [T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
@@ -662,7 +703,12 @@ pub fn v_notch_weir_discharge_propagate<T: Float>(
         std_dev,
         correlation,
         false,
-        [("angle", Rng::Angle), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("angle", Rng::Angle),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         vnotch_q,
     )
 }
@@ -693,8 +739,18 @@ pub fn v_notch_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`broad_crested_weir_discharge`] is the plain call; [`broad_crested_weir_discharge_propagate`] gives the gradient.
-pub fn broad_crested_weir_discharge_u<T: Float>(width: Measured<T>, head: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [width.value().to_f64(), head.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
+pub fn broad_crested_weir_discharge_u<T: Float>(
+    width: Measured<T>,
+    head: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        width.value().to_f64(),
+        head.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
     let sd = [width.std_dev(), head.std_dev(), cd.std_dev(), g.std_dev()];
     Ok(weir_run(
         broad_crested_weir_discharge(width.value(), head.value(), cd.value(), g.value()),
@@ -702,7 +758,12 @@ pub fn broad_crested_weir_discharge_u<T: Float>(width: Measured<T>, head: Measur
         sd,
         None,
         true,
-        [("width", Rng::Pos), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         broad_q,
     )?
     .output)
@@ -733,7 +794,10 @@ pub fn broad_crested_weir_discharge_u<T: Float>(width: Measured<T>, head: Measur
 ///
 /// [`broad_crested_weir_discharge_u`] takes one measured number for each input.
 pub fn broad_crested_weir_discharge_propagate<T: Float>(
-    width: T, head: T, cd: T, g: T,
+    width: T,
+    head: T,
+    cd: T,
+    g: T,
     std_dev: [T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
@@ -744,7 +808,12 @@ pub fn broad_crested_weir_discharge_propagate<T: Float>(
         std_dev,
         correlation,
         false,
-        [("width", Rng::Pos), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         broad_q,
     )
 }
@@ -775,16 +844,36 @@ pub fn broad_crested_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`rectangular_weir_head`] is the plain call; [`rectangular_weir_head_propagate`] gives the gradient.
-pub fn rectangular_weir_head_u<T: Float>(width: Measured<T>, discharge: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [width.value().to_f64(), discharge.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
-    let sd = [width.std_dev(), discharge.std_dev(), cd.std_dev(), g.std_dev()];
+pub fn rectangular_weir_head_u<T: Float>(
+    width: Measured<T>,
+    discharge: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        width.value().to_f64(),
+        discharge.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
+    let sd = [
+        width.std_dev(),
+        discharge.std_dev(),
+        cd.std_dev(),
+        g.std_dev(),
+    ];
     Ok(weir_run(
         rectangular_weir_head(width.value(), discharge.value(), cd.value(), g.value()),
         v,
         sd,
         None,
         true,
-        [("width", Rng::Pos), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         rect_h,
     )?
     .output)
@@ -815,7 +904,10 @@ pub fn rectangular_weir_head_u<T: Float>(width: Measured<T>, discharge: Measured
 ///
 /// [`rectangular_weir_head_u`] takes one measured number for each input.
 pub fn rectangular_weir_head_propagate<T: Float>(
-    width: T, discharge: T, cd: T, g: T,
+    width: T,
+    discharge: T,
+    cd: T,
+    g: T,
     std_dev: [T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
@@ -826,7 +918,12 @@ pub fn rectangular_weir_head_propagate<T: Float>(
         std_dev,
         correlation,
         false,
-        [("width", Rng::Pos), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         rect_h,
     )
 }
@@ -857,16 +954,46 @@ pub fn rectangular_weir_head_propagate<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_discharge`] is the plain call; [`trapezoidal_weir_discharge_propagate`] gives the gradient.
-pub fn trapezoidal_weir_discharge_u<T: Float>(width: Measured<T>, side_slope: Measured<T>, head: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [width.value().to_f64(), side_slope.value().to_f64(), head.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
-    let sd = [width.std_dev(), side_slope.std_dev(), head.std_dev(), cd.std_dev(), g.std_dev()];
+pub fn trapezoidal_weir_discharge_u<T: Float>(
+    width: Measured<T>,
+    side_slope: Measured<T>,
+    head: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        width.value().to_f64(),
+        side_slope.value().to_f64(),
+        head.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
+    let sd = [
+        width.std_dev(),
+        side_slope.std_dev(),
+        head.std_dev(),
+        cd.std_dev(),
+        g.std_dev(),
+    ];
     Ok(weir_run(
-        trapezoidal_weir_discharge(width.value(), side_slope.value(), head.value(), cd.value(), g.value()),
+        trapezoidal_weir_discharge(
+            width.value(),
+            side_slope.value(),
+            head.value(),
+            cd.value(),
+            g.value(),
+        ),
         v,
         sd,
         None,
         true,
-        [("width", Rng::Pos), ("side_slope", Rng::NonNeg), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("side_slope", Rng::NonNeg),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         trap_q,
     )?
     .output)
@@ -897,18 +1024,34 @@ pub fn trapezoidal_weir_discharge_u<T: Float>(width: Measured<T>, side_slope: Me
 ///
 /// [`trapezoidal_weir_discharge_u`] takes one measured number for each input.
 pub fn trapezoidal_weir_discharge_propagate<T: Float>(
-    width: T, side_slope: T, head: T, cd: T, g: T,
+    width: T,
+    side_slope: T,
+    head: T,
+    cd: T,
+    g: T,
     std_dev: [T; 5],
     correlation: Option<&[[T; 5]; 5]>,
 ) -> Result<Propagated<T, 5>, UncertainError> {
-    let v = [width.to_f64(), side_slope.to_f64(), head.to_f64(), cd.to_f64(), g.to_f64()];
+    let v = [
+        width.to_f64(),
+        side_slope.to_f64(),
+        head.to_f64(),
+        cd.to_f64(),
+        g.to_f64(),
+    ];
     weir_run(
         trapezoidal_weir_discharge(width, side_slope, head, cd, g),
         v,
         std_dev,
         correlation,
         false,
-        [("width", Rng::Pos), ("side_slope", Rng::NonNeg), ("head", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("side_slope", Rng::NonNeg),
+            ("head", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         trap_q,
     )
 }
@@ -939,16 +1082,46 @@ pub fn trapezoidal_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_head`] is the plain call; [`trapezoidal_weir_head_propagate`] gives the gradient.
-pub fn trapezoidal_weir_head_u<T: Float>(width: Measured<T>, side_slope: Measured<T>, discharge: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [width.value().to_f64(), side_slope.value().to_f64(), discharge.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
-    let sd = [width.std_dev(), side_slope.std_dev(), discharge.std_dev(), cd.std_dev(), g.std_dev()];
+pub fn trapezoidal_weir_head_u<T: Float>(
+    width: Measured<T>,
+    side_slope: Measured<T>,
+    discharge: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        width.value().to_f64(),
+        side_slope.value().to_f64(),
+        discharge.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
+    let sd = [
+        width.std_dev(),
+        side_slope.std_dev(),
+        discharge.std_dev(),
+        cd.std_dev(),
+        g.std_dev(),
+    ];
     Ok(weir_run(
-        trapezoidal_weir_head(width.value(), side_slope.value(), discharge.value(), cd.value(), g.value()),
+        trapezoidal_weir_head(
+            width.value(),
+            side_slope.value(),
+            discharge.value(),
+            cd.value(),
+            g.value(),
+        ),
         v,
         sd,
         None,
         true,
-        [("width", Rng::Pos), ("side_slope", Rng::NonNeg), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("side_slope", Rng::NonNeg),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         trap_h,
     )?
     .output)
@@ -979,18 +1152,34 @@ pub fn trapezoidal_weir_head_u<T: Float>(width: Measured<T>, side_slope: Measure
 ///
 /// [`trapezoidal_weir_head_u`] takes one measured number for each input.
 pub fn trapezoidal_weir_head_propagate<T: Float>(
-    width: T, side_slope: T, discharge: T, cd: T, g: T,
+    width: T,
+    side_slope: T,
+    discharge: T,
+    cd: T,
+    g: T,
     std_dev: [T; 5],
     correlation: Option<&[[T; 5]; 5]>,
 ) -> Result<Propagated<T, 5>, UncertainError> {
-    let v = [width.to_f64(), side_slope.to_f64(), discharge.to_f64(), cd.to_f64(), g.to_f64()];
+    let v = [
+        width.to_f64(),
+        side_slope.to_f64(),
+        discharge.to_f64(),
+        cd.to_f64(),
+        g.to_f64(),
+    ];
     weir_run(
         trapezoidal_weir_head(width, side_slope, discharge, cd, g),
         v,
         std_dev,
         correlation,
         false,
-        [("width", Rng::Pos), ("side_slope", Rng::NonNeg), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("width", Rng::Pos),
+            ("side_slope", Rng::NonNeg),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         trap_h,
     )
 }
@@ -1021,16 +1210,36 @@ pub fn trapezoidal_weir_head_propagate<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_head`] is the plain call; [`v_notch_weir_head_propagate`] gives the gradient.
-pub fn v_notch_weir_head_u<T: Float>(angle: Measured<T>, discharge: Measured<T>, cd: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let v = [angle.value().to_f64(), discharge.value().to_f64(), cd.value().to_f64(), g.value().to_f64()];
-    let sd = [angle.std_dev(), discharge.std_dev(), cd.std_dev(), g.std_dev()];
+pub fn v_notch_weir_head_u<T: Float>(
+    angle: Measured<T>,
+    discharge: Measured<T>,
+    cd: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [
+        angle.value().to_f64(),
+        discharge.value().to_f64(),
+        cd.value().to_f64(),
+        g.value().to_f64(),
+    ];
+    let sd = [
+        angle.std_dev(),
+        discharge.std_dev(),
+        cd.std_dev(),
+        g.std_dev(),
+    ];
     Ok(weir_run(
         v_notch_weir_head(angle.value(), discharge.value(), cd.value(), g.value()),
         v,
         sd,
         None,
         true,
-        [("angle", Rng::Angle), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("angle", Rng::Angle),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         vnotch_h,
     )?
     .output)
@@ -1061,7 +1270,10 @@ pub fn v_notch_weir_head_u<T: Float>(angle: Measured<T>, discharge: Measured<T>,
 ///
 /// [`v_notch_weir_head_u`] takes one measured number for each input.
 pub fn v_notch_weir_head_propagate<T: Float>(
-    angle: T, discharge: T, cd: T, g: T,
+    angle: T,
+    discharge: T,
+    cd: T,
+    g: T,
     std_dev: [T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
@@ -1072,7 +1284,12 @@ pub fn v_notch_weir_head_propagate<T: Float>(
         std_dev,
         correlation,
         false,
-        [("angle", Rng::Angle), ("discharge", Rng::NonNeg), ("cd", Rng::Pos), ("g", Rng::Pos)],
+        [
+            ("angle", Rng::Angle),
+            ("discharge", Rng::NonNeg),
+            ("cd", Rng::Pos),
+            ("g", Rng::Pos),
+        ],
         vnotch_h,
     )
 }
