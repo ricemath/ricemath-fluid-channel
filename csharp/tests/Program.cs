@@ -228,6 +228,10 @@ internal static class Program
             {
                 error = f;
             }
+            catch (ArgumentException e)
+            {
+                throw new InvalidOperationException(label + ": " + e.Message + " " + string.Join(",", args.Select(x => x.GetType().Name)) + " for " + m, e);
+            }
 
             if (c[10] != "-")
             {
