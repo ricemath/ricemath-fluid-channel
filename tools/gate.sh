@@ -541,6 +541,24 @@ RICEMATH_FLUID_CHANNEL_CAPI="$PWD/target/release" RICEMATH_FLUID_CHANNEL_INCLUDE
 R_LIBS="$PWD/target/r/library" RICEMATH_FLUID_CHANNEL_RESULTS="$PWD/target/perl/fixture_results.tsv" \
   Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
+step "Java: javac -Xlint:all -Werror, tests with the C library, javadoc -Xdoclint:all"
+for tool in java javac javadoc; do
+  require_tool "$tool"
+done
+java_major=$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')
+[ "${java_major:-0}" -ge 22 ] || fail "javac 22 or later is required for the Foreign Function and Memory API"
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+rm -rf target/java
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src -name '*.java' | sort)
+for t in Coverage Replay Error Thread; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \
+    -cp target/java/classes "com.ricemath.fluidchannel.${t}Test"
+done
+javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc -sourcepath java/src/main/java \
+  -subpackages com.ricemath.fluidchannel > target/java/javadoc.txt 2>&1 || { cat target/java/javadoc.txt; fail "javadoc failed"; }
+if grep -qiE 'warning|error' target/java/javadoc.txt; then cat target/java/javadoc.txt; fail "javadoc printed a warning"; fi
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
