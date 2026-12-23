@@ -1,0 +1,1 @@
+- 23:17 Plan: fix Ada test compile error in ada/tests, make gate run AUnit with GPR_PROJECT_PATH, fail on missing tools, update docs/CHANGELOG.
