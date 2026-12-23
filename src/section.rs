@@ -520,7 +520,7 @@ fn below_zero(v: f64, sd: f64, open: bool) -> bool {
 }
 
 /// The first input whose nominal value plus or minus 2 standard deviations leaves its range.
-fn near_limit(section: Section<f64>, y: f64, sd: [f64; 3]) -> Option<&'static str> {
+pub(crate) fn near_limit(section: Section<f64>, y: f64, sd: [f64; 3]) -> Option<&'static str> {
     let [n0, n1, _] = slot_names(&section);
     let [s0, s1, sy] = sd;
     match section {
@@ -554,7 +554,7 @@ fn near_limit(section: Section<f64>, y: f64, sd: [f64; 3]) -> Option<&'static st
     None
 }
 
-fn section_f64<T: Float>(s: Section<T>) -> Section<f64> {
+pub(crate) fn section_f64<T: Float>(s: Section<T>) -> Section<f64> {
     match s {
         Section::Rectangular { width } => Section::Rectangular {
             width: width.to_f64(),
@@ -577,7 +577,7 @@ fn section_f64<T: Float>(s: Section<T>) -> Section<f64> {
 
 /// Splits a section of measured numbers into a plain section and the standard deviations of
 /// its dimensions (slots 0 and 1).
-fn split<T: Float>(s: Section<Measured<T>>) -> (Section<T>, [T; 2]) {
+pub(crate) fn split<T: Float>(s: Section<Measured<T>>) -> (Section<T>, [T; 2]) {
     let z = T::ZERO;
     match s {
         Section::Rectangular { width } => (
