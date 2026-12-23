@@ -83,6 +83,7 @@ pub mod section;
 pub mod sediment;
 pub mod shapes;
 pub mod step;
+pub mod uncertain;
 pub mod uniform;
 pub mod weir;
 

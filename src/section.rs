@@ -31,6 +31,10 @@
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, std_dev_of,
+};
 
 /// The cross section of an open channel (or of a culvert barrel that flows part full).
 ///
@@ -411,6 +415,350 @@ pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Erro
     let g = geometry(section, depth)?;
     value(g.first_moment / g.area)
 }
+
+// ---- Numbers with an uncertainty (`_u` and `_propagate` forms) ----
+//
+// Input slots of every form below: `[first section dimension, second section dimension,
+// depth]` (rectangle: width; trapezoid: bottom width, side slope; triangle: side slope;
+// circle: diameter). A slot that the section does not use has gradient 0 and is ignored.
+
+/// The output of a section function.
+#[derive(Clone, Copy)]
+enum Out {
+    Area,
+    Perimeter,
+    Top,
+    Radius,
+    Centroid,
+}
+
+type Dv = (f64, [f64; 3]);
+
+/// Area, perimeter, top width and first moment, each with its gradient over the slots.
+fn geometry_grad(section: Section<f64>, y: f64) -> Result<[Dv; 4], Error> {
+    let g = geometry(section, y)?;
+    Ok(match section {
+        Section::Rectangular { width: b } => [
+            (g.area, [y, 0.0, b]),
+            (g.perimeter, [1.0, 0.0, 2.0]),
+            (g.top_width, [1.0, 0.0, 0.0]),
+            (g.first_moment, [y * y / 2.0, 0.0, b * y]),
+        ],
+        Section::Trapezoidal {
+            bottom_width: b,
+            side_slope: z,
+        } => {
+            let h = 1.0_f64.hypot(z);
+            [
+                (g.area, [y, y * y, b + 2.0 * z * y]),
+                (g.perimeter, [1.0, 2.0 * y * z / h, 2.0 * h]),
+                (g.top_width, [1.0, 2.0 * y, 2.0 * z]),
+                (
+                    g.first_moment,
+                    [y * y / 2.0, y * y * y / 3.0, b * y + z * y * y],
+                ),
+            ]
+        }
+        Section::Triangular { side_slope: z } => {
+            let h = 1.0_f64.hypot(z);
+            [
+                (g.area, [y * y, 0.0, 2.0 * z * y]),
+                (g.perimeter, [2.0 * y * z / h, 0.0, 2.0 * h]),
+                (g.top_width, [2.0 * y, 0.0, 2.0 * z]),
+                (g.first_moment, [y * y * y / 3.0, 0.0, z * y * y]),
+            ]
+        }
+        Section::Circular { diameter: d } => {
+            let r = d / 2.0;
+            let alpha = g.perimeter / d;
+            let top = g.top_width;
+            let s = top / d;
+            let c = (d - 2.0 * y) / d;
+            let gg = g.area / (r * r);
+            let f = g.first_moment / (r * r * r);
+            [
+                (g.area, [r * gg - top * y / d, 0.0, top]),
+                (g.perimeter, [alpha - 2.0 * y / top, 0.0, 2.0 * d / top]),
+                (g.top_width, [s - 2.0 * y * c / top, 0.0, 2.0 * c * d / top]),
+                (
+                    g.first_moment,
+                    [
+                        1.5 * r * r * f - r * r * r * gg * 2.0 * y / (d * d),
+                        0.0,
+                        r * r * gg,
+                    ],
+                ),
+            ]
+        }
+    })
+}
+
+/// The slot names of a section, for warnings and reasons.
+fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
+    match section {
+        Section::Rectangular { .. } => ["width", "", "depth"],
+        Section::Trapezoidal { .. } => ["bottom_width", "side_slope", "depth"],
+        Section::Triangular { .. } => ["side_slope", "", "depth"],
+        Section::Circular { .. } => ["diameter", "", "depth"],
+    }
+}
+
+fn infinite_slope(name: &'static str) -> Unavailable {
+    Unavailable {
+        reason: match name {
+            "depth" => "the slope with respect to depth is infinite here",
+            "diameter" => "the slope with respect to diameter is infinite here",
+            _ => "the slope with respect to an input is infinite here",
+        },
+    }
+}
+
+/// True when `v` minus 2 standard deviations leaves the lower limit 0 (open or closed).
+fn below_zero(v: f64, sd: f64, open: bool) -> bool {
+    let low = v - 2.0 * sd;
+    if open { low <= 0.0 } else { low < 0.0 }
+}
+
+/// The first input whose nominal value plus or minus 2 standard deviations leaves its range.
+fn near_limit(section: Section<f64>, y: f64, sd: [f64; 3]) -> Option<&'static str> {
+    let [n0, n1, _] = slot_names(&section);
+    let [s0, s1, sy] = sd;
+    match section {
+        Section::Rectangular { width } if below_zero(width, s0, true) => return Some(n0),
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => {
+            if below_zero(bottom_width, s0, true) {
+                return Some(n0);
+            }
+            if below_zero(side_slope, s1, false) {
+                return Some(n1);
+            }
+        }
+        Section::Triangular { side_slope } if below_zero(side_slope, s0, true) => return Some(n0),
+        Section::Circular { diameter } if below_zero(diameter, s0, true) => return Some(n0),
+        _ => {}
+    }
+    if below_zero(y, sy, true) {
+        return Some("depth");
+    }
+    if let Section::Circular { diameter } = section {
+        if y + 2.0 * sy > diameter {
+            return Some("depth");
+        }
+        if diameter - 2.0 * s0 < y {
+            return Some("diameter");
+        }
+    }
+    None
+}
+
+fn section_f64<T: Float>(s: Section<T>) -> Section<f64> {
+    match s {
+        Section::Rectangular { width } => Section::Rectangular {
+            width: width.to_f64(),
+        },
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => Section::Trapezoidal {
+            bottom_width: bottom_width.to_f64(),
+            side_slope: side_slope.to_f64(),
+        },
+        Section::Triangular { side_slope } => Section::Triangular {
+            side_slope: side_slope.to_f64(),
+        },
+        Section::Circular { diameter } => Section::Circular {
+            diameter: diameter.to_f64(),
+        },
+    }
+}
+
+/// Splits a section of measured numbers into a plain section and the standard deviations of
+/// its dimensions (slots 0 and 1).
+fn split<T: Float>(s: Section<Measured<T>>) -> (Section<T>, [T; 2]) {
+    let z = T::ZERO;
+    match s {
+        Section::Rectangular { width } => (
+            Section::Rectangular {
+                width: width.value(),
+            },
+            [width.std_dev(), z],
+        ),
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => (
+            Section::Trapezoidal {
+                bottom_width: bottom_width.value(),
+                side_slope: side_slope.value(),
+            },
+            [bottom_width.std_dev(), side_slope.std_dev()],
+        ),
+        Section::Triangular { side_slope } => (
+            Section::Triangular {
+                side_slope: side_slope.value(),
+            },
+            [side_slope.std_dev(), z],
+        ),
+        Section::Circular { diameter } => (
+            Section::Circular {
+                diameter: diameter.value(),
+            },
+            [diameter.std_dev(), z],
+        ),
+    }
+}
+
+/// Combines two gradients slot by slot.
+fn combine(a: [f64; 3], b: [f64; 3], f: impl Fn(f64, f64) -> f64) -> [f64; 3] {
+    let [a0, a1, a2] = a;
+    let [b0, b1, b2] = b;
+    [f(a0, b0), f(a1, b1), f(a2, b2)]
+}
+
+/// The common body. `only_used` is true for `_u` (an exact input's slope is not used) and
+/// false for `_propagate` (the full gradient is promised).
+fn section_run<T: Float>(
+    out: Out,
+    section: Section<T>,
+    depth: T,
+    std_dev: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+    only_used: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let plain = match out {
+        Out::Area => flow_area(section, depth),
+        Out::Perimeter => wetted_perimeter(section, depth),
+        Out::Top => top_width(section, depth),
+        Out::Radius => hydraulic_radius(section, depth),
+        Out::Centroid => centroid_depth(section, depth),
+    }?;
+    let names = slot_names(&section);
+    let sd = std_dev.map(Float::to_f64);
+    for (u, name) in sd.iter().zip(names) {
+        if !(u.is_finite() && *u >= 0.0) {
+            return Err(UncertainError::BadStdDev { input: name });
+        }
+    }
+    let r = corr.map(|m| m.map(|row| row.map(Float::to_f64)));
+    if let Some(r) = &r {
+        check_correlation(r)?;
+    }
+    let s64 = section_f64(section);
+    let y = depth.to_f64();
+    let [(av, ag), (pv, pg), (_, tg), (mv, mg)] = geometry_grad(s64, y)?;
+    let mut grad = match out {
+        Out::Area => ag,
+        Out::Perimeter => pg,
+        Out::Top => tg,
+        Out::Radius => {
+            let v = av / pv;
+            combine(ag, pg, |a, p| (a - v * p) / pv)
+        }
+        Out::Centroid => {
+            let v = mv / av;
+            combine(mg, ag, |m, a| (m - v * a) / av)
+        }
+    };
+    for ((g, name), u) in grad.iter_mut().zip(names).zip(sd) {
+        if name.is_empty() {
+            *g = 0.0;
+        } else if !g.is_finite() && (!only_used || u > 0.0) {
+            return Err(UncertainError::Unavailable(infinite_slope(name)));
+        }
+    }
+    let std = std_dev_of(&grad, &sd, r.as_ref());
+    if !std.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite here",
+        }));
+    }
+    let warning = near_limit(s64, y, sd).map(|input| Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    });
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: T::from_f64(std),
+            warning,
+        },
+        gradient: grad.map(|g| {
+            if g.is_finite() {
+                T::from_f64(g)
+            } else {
+                T::ZERO
+            }
+        }),
+    })
+}
+
+macro_rules! section_u {
+    ($out:expr, $u:ident, $prop:ident, $plain:literal) => {
+        #[doc = concat!("`", $plain, "` with numbers that have an uncertainty.")]
+        ///
+        /// One [`Measured`] number for each real input, in the order of the plain function
+        /// (the dimensions of the section, then the depth). The value has the bits of the
+        /// plain result. A warning `near_limit` names an input whose nominal value plus or
+        /// minus 2 standard deviations leaves its range. An input with standard deviation 0
+        /// is exact.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] when the plain call refuses its inputs;
+        /// [`UncertainError::Unavailable`] when an input with a standard deviation above 0
+        /// has an infinite slope (the full circle depth, for an output with a width).
+        pub fn $u<T: Float>(
+            section: Section<Measured<T>>,
+            depth: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let (plain, [s0, s1]) = split(section);
+            let std_dev = [s0, s1, depth.std_dev()];
+            Ok(section_run($out, plain, depth.value(), std_dev, None, true)?.output)
+        }
+
+        #[doc = concat!("`", $plain, "` from arrays: the standard deviations of the three slots")]
+        /// (dimension 1, dimension 2, depth; a slot the section does not use is ignored), an
+        /// optional correlation matrix over the same slots, and the full gradient (also of an
+        /// exact input).
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not
+        /// symmetric, has a diagonal other than 1 or is not positive semidefinite.
+        pub fn $prop<T: Float>(
+            section: Section<T>,
+            depth: T,
+            std_dev: [T; 3],
+            correlation: Option<&[[T; 3]; 3]>,
+        ) -> Result<Propagated<T, 3>, UncertainError> {
+            section_run($out, section, depth, std_dev, correlation, false)
+        }
+    };
+}
+
+section_u!(Out::Area, flow_area_u, flow_area_propagate, "flow_area");
+section_u!(
+    Out::Perimeter,
+    wetted_perimeter_u,
+    wetted_perimeter_propagate,
+    "wetted_perimeter"
+);
+section_u!(Out::Top, top_width_u, top_width_propagate, "top_width");
+section_u!(
+    Out::Radius,
+    hydraulic_radius_u,
+    hydraulic_radius_propagate,
+    "hydraulic_radius"
+);
+section_u!(
+    Out::Centroid,
+    centroid_depth_u,
+    centroid_depth_propagate,
+    "centroid_depth"
+);
 
 #[cfg(test)]
 mod tests {
