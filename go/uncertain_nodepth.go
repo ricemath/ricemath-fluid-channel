@@ -34,7 +34,8 @@ func dimsWarn(s Section[float64], sd0, sd1 float64) string {
 type noDepthKernel func(s Section[float64], extra, g, value float64) ([4]float64, error)
 
 func noDepthRun[T Float](plain func(Section[T], T, T) (T, error), extraName string, kernel noDepthKernel,
-	s Section[T], extra, g T, stdDev []T, corr [][]T, onlyUsed bool) Result[T] {
+	s Section[T], extra, g T, stdDev []T, corr [][]T, onlyUsed bool,
+) Result[T] {
 	v, err := plain(s, extra, g)
 	if err != nil {
 		return failed[T](err)
@@ -58,7 +59,8 @@ func noDepthRun[T Float](plain func(Section[T], T, T) (T, error), extraName stri
 }
 
 func noDepthU[T Float](plain func(Section[T], T, T) (T, error), extraName string, kernel noDepthKernel,
-	s SectionU[T], extra, g Measured[T]) Result[T] {
+	s SectionU[T], extra, g Measured[T],
+) Result[T] {
 	p, sds := s.split()
 	res := noDepthRun(plain, extraName, kernel, p, extra.Value, g.Value,
 		[]T{sds[0], sds[1], extra.StdDev, g.StdDev}, nil, true)

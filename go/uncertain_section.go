@@ -11,8 +11,10 @@ type SectionU[T Float] struct {
 
 // split gives the plain section and the standard deviations of its dimension slots.
 func (s SectionU[T]) split() (Section[T], [2]T) {
-	p := Section[T]{Kind: s.Kind, Width: s.Width.Value, BottomWidth: s.BottomWidth.Value,
-		SideSlope: s.SideSlope.Value, Diameter: s.Diameter.Value}
+	p := Section[T]{
+		Kind: s.Kind, Width: s.Width.Value, BottomWidth: s.BottomWidth.Value,
+		SideSlope: s.SideSlope.Value, Diameter: s.Diameter.Value,
+	}
 	switch s.Kind {
 	case SectionRectangular:
 		return p, [2]T{s.Width.StdDev, 0}
@@ -57,8 +59,10 @@ func sectionSlotNames[T Float](s Section[T]) [3]string {
 }
 
 func sectionToF64[T Float](s Section[T]) Section[float64] {
-	return Section[float64]{Kind: s.Kind, Width: float64(s.Width), BottomWidth: float64(s.BottomWidth),
-		SideSlope: float64(s.SideSlope), Diameter: float64(s.Diameter)}
+	return Section[float64]{
+		Kind: s.Kind, Width: float64(s.Width), BottomWidth: float64(s.BottomWidth),
+		SideSlope: float64(s.SideSlope), Diameter: float64(s.Diameter),
+	}
 }
 
 // sectionGeometryGrad gives area, perimeter, top width and first moment with their slot
@@ -72,20 +76,28 @@ func sectionGeometryGrad(s Section[float64], y float64) ([4]dv, error) {
 	switch s.Kind {
 	case SectionRectangular:
 		w := s.Width
-		return [4]dv{{g.area, [3]float64{y, 0, w}}, {g.perimeter, [3]float64{1, 0, 2}},
-			{g.topWidth, [3]float64{1, 0, 0}}, {g.firstMoment, [3]float64{y * y / 2, 0, w * y}}}, nil
+		return [4]dv{
+			{g.area, [3]float64{y, 0, w}},
+			{g.perimeter, [3]float64{1, 0, 2}},
+			{g.topWidth, [3]float64{1, 0, 0}},
+			{g.firstMoment, [3]float64{y * y / 2, 0, w * y}},
+		}, nil
 	case SectionTrapezoidal:
 		h := math.Hypot(1, z)
-		return [4]dv{{g.area, [3]float64{y, y * y, b + 2*z*y}},
+		return [4]dv{
+			{g.area, [3]float64{y, y * y, b + 2*z*y}},
 			{g.perimeter, [3]float64{1, 2 * y * z / h, 2 * h}},
 			{g.topWidth, [3]float64{1, 2 * y, 2 * z}},
-			{g.firstMoment, [3]float64{y * y / 2, y * y * y / 3, b*y + z*y*y}}}, nil
+			{g.firstMoment, [3]float64{y * y / 2, y * y * y / 3, b*y + z*y*y}},
+		}, nil
 	case SectionTriangular:
 		h := math.Hypot(1, z)
-		return [4]dv{{g.area, [3]float64{y * y, 0, 2 * z * y}},
+		return [4]dv{
+			{g.area, [3]float64{y * y, 0, 2 * z * y}},
 			{g.perimeter, [3]float64{2 * y * z / h, 0, 2 * h}},
 			{g.topWidth, [3]float64{2 * y, 0, 2 * z}},
-			{g.firstMoment, [3]float64{y * y * y / 3, 0, z * y * y}}}, nil
+			{g.firstMoment, [3]float64{y * y * y / 3, 0, z * y * y}},
+		}, nil
 	default:
 		d := s.Diameter
 		r := d / 2
@@ -95,10 +107,12 @@ func sectionGeometryGrad(s Section[float64], y float64) ([4]dv, error) {
 		c := (d - 2*y) / d
 		gg := g.area / (r * r)
 		f := g.firstMoment / (r * r * r)
-		return [4]dv{{g.area, [3]float64{r*gg - top*y/d, 0, top}},
+		return [4]dv{
+			{g.area, [3]float64{r*gg - top*y/d, 0, top}},
 			{g.perimeter, [3]float64{alpha - 2*y/top, 0, 2 * d / top}},
 			{g.topWidth, [3]float64{sn - 2*y*c/top, 0, 2 * c * d / top}},
-			{g.firstMoment, [3]float64{1.5*r*r*f - r*r*r*gg*2*y/(d*d), 0, r * r * gg}}}, nil
+			{g.firstMoment, [3]float64{1.5*r*r*f - r*r*r*gg*2*y/(d*d), 0, r * r * gg}},
+		}, nil
 	}
 }
 
@@ -182,7 +196,8 @@ func toF64Matrix[T Float](r [][]T) [][]float64 {
 // sectionRun is the common body. onlyUsed is true for the U forms (an exact input's slope
 // is not used) and false for the Propagate forms (the full gradient is promised).
 func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s Section[T], depth T,
-	stdDev []T, corr [][]T, onlyUsed bool) Result[T] {
+	stdDev []T, corr [][]T, onlyUsed bool,
+) Result[T] {
 	value, err := plain(s, depth)
 	if err != nil {
 		return failed[T](err)

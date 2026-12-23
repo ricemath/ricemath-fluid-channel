@@ -111,7 +111,8 @@ func depthWarn(s Section[float64], y float64, sd []float64, extra, g float64, na
 }
 
 func depthRun[T Float](plain func(Section[T], T, T, T) (T, error), extraName string, kernel depthKernel,
-	s Section[T], depth, extra, g T, stdDev []T, corr [][]T, onlyUsed bool) Result[T] {
+	s Section[T], depth, extra, g T, stdDev []T, corr [][]T, onlyUsed bool,
+) Result[T] {
 	v, err := plain(s, depth, extra, g)
 	if err != nil {
 		return failed[T](err)
@@ -131,7 +132,8 @@ func depthRun[T Float](plain func(Section[T], T, T, T) (T, error), extraName str
 }
 
 func depthU[T Float](plain func(Section[T], T, T, T) (T, error), extraName string, kernel depthKernel,
-	s SectionU[T], depth, extra, g Measured[T]) Result[T] {
+	s SectionU[T], depth, extra, g Measured[T],
+) Result[T] {
 	p, sds := s.split()
 	res := depthRun(plain, extraName, kernel, p, depth.Value, extra.Value, g.Value,
 		[]T{sds[0], sds[1], depth.StdDev, extra.StdDev, g.StdDev}, nil, true)
@@ -163,8 +165,10 @@ func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) ([5]flo
 		return [5]float64{}, "", err
 	}
 	f := func(ga, gt float64) float64 { return fr * (gt/(2*h.t) - 1.5*ga/h.a) }
-	return [5]float64{f(h.ga[0], h.gt[0]), f(h.ga[1], h.gt[1]), f(h.ga[2], h.gt[2]),
-		math.Sqrt(h.t/(g*h.a)) / h.a, -fr / (2 * g)}, depthWarn(s, y, sd, q, g, "discharge", [2]uint8{2, 1}), nil
+	return [5]float64{
+		f(h.ga[0], h.gt[0]), f(h.ga[1], h.gt[1]), f(h.ga[2], h.gt[2]),
+		math.Sqrt(h.t/(g*h.a)) / h.a, -fr / (2 * g),
+	}, depthWarn(s, y, sd, q, g, "discharge", [2]uint8{2, 1}), nil
 }
 
 func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64) ([5]float64, string, error) {

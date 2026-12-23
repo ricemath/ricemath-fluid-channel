@@ -67,7 +67,8 @@ func tableSection(row uncertainRow) Section[float64] {
 }
 
 func sectionCase(plain func(Section[float64], float64) (float64, error),
-	prop func(Section[float64], float64, []float64, [][]float64) Result[float64]) replayCase {
+	prop func(Section[float64], float64, []float64, [][]float64) Result[float64],
+) replayCase {
 	return replayCase{3, func(row uncertainRow, rel float64) (float64, Result[float64], []float64) {
 		s, y := tableSection(row), row.num[2]
 		v, err := plain(s, y)
