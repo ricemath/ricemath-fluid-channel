@@ -38,10 +38,34 @@ func weirHeadProperties[T Float](t *testing.T) {
 	require(t, must(TrapezoidalWeirHead(b, T(1), T(0), cd, g)) == 0, "zero trapezoidal head")
 }
 
+// pendingGo lists the new Rust uncertain-number functions that Go does not have yet. The Go row
+// for uncertain numbers empties this list.
+var pendingGo = []string{
+	"rectangular_weir_discharge_u",
+	"rectangular_weir_discharge_propagate",
+	"v_notch_weir_discharge_u",
+	"v_notch_weir_discharge_propagate",
+	"broad_crested_weir_discharge_u",
+	"broad_crested_weir_discharge_propagate",
+	"rectangular_weir_head_u",
+	"rectangular_weir_head_propagate",
+	"trapezoidal_weir_discharge_u",
+	"trapezoidal_weir_discharge_propagate",
+	"trapezoidal_weir_head_u",
+	"trapezoidal_weir_head_propagate",
+	"v_notch_weir_head_u",
+	"v_notch_weir_head_propagate",
+}
+
 // Given the public Rust modules, when their function names change, then the Go map must match exactly.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoFunctions[float64]()
 	seen := make(map[string]bool)
+	pending := make(map[string]bool)
+	pendingSeen := make(map[string]bool)
+	for _, name := range pendingGo {
+		pending[name] = true
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"critical", "culvert", "energy", "gvf", "jump", "normal", "section", "step", "uniform", "weir"} {
 		source := must(fs.ReadFile(repoDir(t, "src"), module+".rs"))
@@ -50,10 +74,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			name := match[1]
 			require(t, !seen[name], "duplicate Rust function", name)
 			seen[name] = true
+			if pending[name] {
+				require(t, ports[name] == nil, "pendingGo name has a Go function", name)
+				pendingSeen[name] = true
+				continue
+			}
 			require(t, ports[name] != nil, "missing Go port", name)
 		}
 	}
-	require(t, len(ports) == 40 && len(seen) == len(ports), "public function counts", len(seen), len(ports))
+	require(t, len(ports) == 40 && len(seen)-len(pendingSeen) == len(ports), "public function counts", len(seen), len(ports))
+	for name := range pending {
+		require(t, pendingSeen[name], "pendingGo name is no longer in Rust", name)
+	}
 	for name := range ports {
 		require(t, seen[name], "Go map has no Rust function", name)
 	}
