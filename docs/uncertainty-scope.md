@@ -85,6 +85,20 @@ A scalar return alone does not make an array-input function eligible. Small reco
 | `weir/trapezoidal_weir_head` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
 | `weir/v_notch_weir_discharge` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
 | `weir/v_notch_weir_head` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/rectangular_weir_discharge_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/rectangular_weir_discharge_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/v_notch_weir_discharge_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/v_notch_weir_discharge_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/broad_crested_weir_discharge_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/broad_crested_weir_discharge_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/rectangular_weir_head_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/rectangular_weir_head_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/trapezoidal_weir_discharge_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/trapezoidal_weir_discharge_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/trapezoidal_weir_head_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/trapezoidal_weir_head_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/v_notch_weir_head_u` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
+| `weir/v_notch_weir_head_propagate` | in scope | Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply | E0; zero-flow branch for trapezoidal_weir_head; no interior seam |
 
 ## Shared seams
 
