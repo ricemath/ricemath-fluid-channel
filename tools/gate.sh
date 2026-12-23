@@ -576,6 +576,50 @@ dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
 RICEMATH_FLUID_CHANNEL_LIB="$PWD/target/release/libricemath_fluid_channel_capi.so" \
   dotnet target/csharp/bin/Tests/Release/net10.0/RiceMath.FluidChannel.Tests.dll
 
+step "C#: dotnet pack for this platform, then replay from the local package only"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64 ;;
+  Linux-aarch64 | Linux-arm64) nuget_rid=linux-arm64 ;;
+  Darwin-x86_64) nuget_rid=osx-x64 ;;
+  Darwin-arm64) nuget_rid=osx-arm64 ;;
+  *) fail "no NuGet runtime id for this platform" ;;
+esac
+case "$nuget_rid" in
+  osx-*) nuget_lib=libricemath_fluid_channel_capi.dylib ;;
+  *) nuget_lib=libricemath_fluid_channel_capi.so ;;
+esac
+nuget_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+test -n "$nuget_version" || fail "no version in Cargo.toml"
+rm -rf target/nuget-stage target/nupkg target/nuget-packages target/nuget-replay
+mkdir -p "target/nuget-stage/runtimes/$nuget_rid/native" target/nupkg
+cp "target/release/$nuget_lib" "target/nuget-stage/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.FluidChannel.csproj -c Release --nologo -v q -o target/nupkg
+test -s "target/nupkg/RiceMath.FluidChannel.$nuget_version.nupkg" || fail "package version is not the version of Cargo.toml"
+python3 -I - "target/nupkg/RiceMath.FluidChannel.$nuget_version.nupkg" "$nuget_rid" "$nuget_lib" "$nuget_version" <<'PYNUGET'
+import re
+import sys
+import zipfile
+
+package, rid, lib, version = sys.argv[1:5]
+with zipfile.ZipFile(package) as z:
+    names = z.namelist()
+    spec = z.read("RiceMath.FluidChannel.nuspec").decode()
+for need in ("runtimes/%s/native/%s" % (rid, lib), "README.md", "lib/net10.0/RiceMath.FluidChannel.dll"):
+    assert need in names, "package lacks " + need
+assert "<id>RiceMath.FluidChannel</id>" in spec
+assert "<version>%s</version>" % version in spec
+assert re.search(r'<license type="expression">MIT OR Apache-2.0</license>', spec), "licence"
+assert "<readme>README.md</readme>" in spec, "readme"
+assert "<repository " in spec and "ricemath-fluid-channel" in spec, "repository"
+assert "<dependency " not in spec, "package dependency"
+PYNUGET
+env -u RICEMATH_FLUID_CHANNEL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet restore csharp/package-replay/PackageReplay.csproj --source target/nupkg --packages target/nuget-packages -p:PackageVersion="$nuget_version" --nologo -v q
+env -u RICEMATH_FLUID_CHANNEL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet build csharp/package-replay/PackageReplay.csproj -c Release --no-restore -p:PackageVersion="$nuget_version" -p:BaseOutputPath="$PWD/target/nuget-replay/bin/" --nologo -v q
+env -u RICEMATH_FLUID_CHANNEL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet target/nuget-replay/bin/Release/net10.0/RiceMath.FluidChannel.Tests.dll
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

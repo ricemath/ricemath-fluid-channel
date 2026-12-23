@@ -4,5 +4,20 @@
     <RootNamespace>RiceMath.FluidChannel</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Open channel hydraulics for .NET over the ricemath fluid channel C library.</Description>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), 'version = "([^"]*)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.FluidChannel</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-channel</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>hydraulics;open-channel;manning;weir;culvert</PackageTags>
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/nuget-stage</NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>

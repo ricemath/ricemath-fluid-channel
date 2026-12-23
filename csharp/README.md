@@ -20,11 +20,20 @@ You do not need to know Rust or C to use it.
 
 You need the .NET 10 SDK or runtime and the C library of this project.
 
-Add the assembly `RiceMath.FluidChannel` to your project. Build it from the `csharp/src` folder
-of the repository with `dotnet build -c Release`, and reference `RiceMath.FluidChannel.dll`
-or the project file `RiceMath.FluidChannel.csproj`. The assembly has no other package.
+Add the package from NuGet. It holds the C library for each platform, so you install nothing else:
 
-The assembly calls the C library `ricemath_fluid_channel_capi`. The file is
+```
+dotnet add package RiceMath.FluidChannel
+```
+
+The package has no other package dependency. It carries the C library in `runtimes/<rid>/native/` for
+these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The platform `win-arm64` is not built (the release workflows of this project build no Windows arm64
+library), so the package has no library for it. On that platform, build the C library yourself and set
+`RICEMATH_FLUID_CHANNEL_LIB`.
+
+To build from source instead, build the `csharp/src` folder with `dotnet build -c Release`, and reference
+`RiceMath.FluidChannel.dll` or the project file `RiceMath.FluidChannel.csproj`. The C library file is
 `libricemath_fluid_channel_capi.so` on Linux, `libricemath_fluid_channel_capi.dylib` on macOS and
 `ricemath_fluid_channel_capi.dll` on Windows. To make it, run
 `cargo build --release -p ricemath-fluid-channel-capi` in the repository.
