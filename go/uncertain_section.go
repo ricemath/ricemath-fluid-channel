@@ -193,6 +193,30 @@ func toF64Matrix[T Float](r [][]T) [][]float64 {
 	return out
 }
 
+// sectionOutGrad is the gradient of one output over (dimension 1, dimension 2, depth).
+func sectionOutGrad(out sectionOut, a, p, t, m dv) [3]float64 {
+	var grad [3]float64
+	switch out {
+	case outArea:
+		grad = a.g
+	case outPerimeter:
+		grad = p.g
+	case outTop:
+		grad = t.g
+	case outRadius:
+		v := a.v / p.v
+		for i := range grad {
+			grad[i] = (a.g[i] - v*p.g[i]) / p.v
+		}
+	case outCentroid:
+		v := m.v / a.v
+		for i := range grad {
+			grad[i] = (m.g[i] - v*a.g[i]) / a.v
+		}
+	}
+	return grad
+}
+
 // sectionRun is the common body. onlyUsed is true for the U forms (an exact input's slope
 // is not used) and false for the Propagate forms (the full gradient is promised).
 func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s Section[T], depth T,
@@ -228,25 +252,7 @@ func sectionRun[T Float](out sectionOut, plain func(Section[T], T) (T, error), s
 		return failed[T](err)
 	}
 	a, p, t, m := geo[0], geo[1], geo[2], geo[3]
-	var grad [3]float64
-	switch out {
-	case outArea:
-		grad = a.g
-	case outPerimeter:
-		grad = p.g
-	case outTop:
-		grad = t.g
-	case outRadius:
-		v := a.v / p.v
-		for i := range grad {
-			grad[i] = (a.g[i] - v*p.g[i]) / p.v
-		}
-	default:
-		v := m.v / a.v
-		for i := range grad {
-			grad[i] = (m.g[i] - v*a.g[i]) / a.v
-		}
-	}
+	grad := sectionOutGrad(out, a, p, t, m)
 	for i := range grad {
 		if names[i] == "" {
 			grad[i] = 0

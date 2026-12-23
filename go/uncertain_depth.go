@@ -103,11 +103,11 @@ func forceParts(h depthGeo, q, g float64) ([3]float64, float64, float64) {
 // warning, given the plain value, in float64.
 type depthKernel func(s Section[float64], y, extra, g, value float64, sd []float64) (grad [5]float64, warning string, err error)
 
-func depthWarn(s Section[float64], y float64, sd []float64, extra, g float64, name string, kinds [2]uint8) string {
+func depthWarn(s Section[float64], y float64, sd []float64, extra, g float64, kinds [2]uint8) string {
 	if w := sectionNearLimit(s, y, [3]float64{sd[0], sd[1], sd[2]}); w != "" {
 		return w
 	}
-	return lowerWarn([]float64{extra, g}, []float64{sd[3], sd[4]}, []string{name, "g"}, kinds[:])
+	return lowerWarn([]float64{extra, g}, []float64{sd[3], sd[4]}, []string{"discharge", "g"}, kinds[:])
 }
 
 func depthRun[T Float](plain func(Section[T], T, T, T) (T, error), extraName string, kernel depthKernel,
@@ -147,7 +147,7 @@ func specificEnergyKernel(s Section[float64], y, q, g, _ float64, sd []float64) 
 		return [5]float64{}, "", err
 	}
 	d, dq, dg := energyParts(h, q, g)
-	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, "discharge", [2]uint8{2, 1}), nil
+	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
 func specificForceKernel(s Section[float64], y, q, g, _ float64, sd []float64) ([5]float64, string, error) {
@@ -156,7 +156,7 @@ func specificForceKernel(s Section[float64], y, q, g, _ float64, sd []float64) (
 		return [5]float64{}, "", err
 	}
 	d, dq, dg := forceParts(h, q, g)
-	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, "discharge", [2]uint8{2, 1}), nil
+	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
 func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) ([5]float64, string, error) {
@@ -168,7 +168,7 @@ func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) ([5]flo
 	return [5]float64{
 		f(h.ga[0], h.gt[0]), f(h.ga[1], h.gt[1]), f(h.ga[2], h.gt[2]),
 		math.Sqrt(h.t/(g*h.a)) / h.a, -fr / (2 * g),
-	}, depthWarn(s, y, sd, q, g, "discharge", [2]uint8{2, 1}), nil
+	}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
 func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64) ([5]float64, string, error) {
@@ -208,7 +208,7 @@ func alternateKernel(s Section[float64], y1, q, g, y2 float64, sd []float64) ([5
 	}
 	c2 := p2[2]
 	grad := [5]float64{-(p2[0] - p1[0]) / c2, -(p2[1] - p1[1]) / c2, p1[2] / c2, -(q2 - q1) / c2, -(g2 - g1) / c2}
-	return grad, depthWarn(s, y1, sd, q, g, "discharge", [2]uint8{1, 1}), nil
+	return grad, depthWarn(s, y1, sd, q, g, [2]uint8{1, 1}), nil
 }
 
 // jumpKernel gives the gradient of the head loss hl = s (E(y1) - E(y2)); F(y2) = F(y1)
@@ -242,7 +242,7 @@ func jumpKernel(sequent func(Section[float64], float64, float64, float64) (float
 			sg * (eq1 - eq2 + (fq2-fq1)/h2.a),
 			sg * (eg1 - eg2 + (fg2-fg1)/h2.a),
 		}
-		w := depthWarn(s, y1, sd, q, g, "discharge", [2]uint8{1, 1})
+		w := depthWarn(s, y1, sd, q, g, [2]uint8{1, 1})
 		if w == "" {
 			yc, err := CriticalDepth(s, q, g)
 			if err != nil {
@@ -263,7 +263,7 @@ var (
 	kernelFroude          depthKernel = froudeKernel
 	kernelEnergyDischarge depthKernel = energyDischargeKernel
 	kernelAlternate       depthKernel = alternateKernel
-	kernelJumpHeadLoss    depthKernel = jumpKernel(SequentDepth[float64])
+	kernelJumpHeadLoss                = jumpKernel(SequentDepth[float64])
 )
 
 // SpecificEnergyU is SpecificEnergy with one Measured number for each input, in plain
