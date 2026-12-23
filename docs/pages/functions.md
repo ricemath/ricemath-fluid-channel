@@ -708,6 +708,8 @@ A warning `near_limit` names an input whose value plus or minus 2 standard devia
 
 Functions with this form: `culvert_full_flow_loss_u`, `culvert_outlet_control_headwater_u`, `culvert_full_flow_discharge_u`, `culvert_outlet_control_discharge_u`, `froude_number_u`, `critical_depth_u`, `specific_energy_u`, `alternate_depth_u`, `minimum_specific_energy_u`, `energy_discharge_u`, `max_discharge_at_energy_u`, `specific_force_u`. Each is in the module `uncertain_flow`.
 
+Functions of the modules `shapes`, `step`, `uniform` and `weir` with this form: `compound_conveyance_dcm_u`, `compound_conveyance_scm_u`, `manning_discharge_u`, `chezy_discharge_u`, `critical_slope_u`, `manning_roughness_u`, `chezy_coefficient_u`, `mean_boundary_shear_stress_u`, `standard_step_depth_u`, `rectangular_weir_discharge_u`, `v_notch_weir_discharge_u`, `broad_crested_weir_discharge_u`, `rectangular_weir_head_u`, `trapezoidal_weir_discharge_u`, `trapezoidal_weir_head_u`, `v_notch_weir_head_u`. Each also has a `_propagate` form with the full gradient. The warning `near_limit` names an input that is within 2 standard deviations of its range limit. A result whose slope for an input with a standard deviation above 0 is infinite (a head or slope of 0 under a square root) is unavailable, with the name of the input.
+
 ## Number methods
 
 The public `Float` trait supplies these methods for `f32` and `f64`.
