@@ -15,9 +15,28 @@ internal static class Program
 
     private static int failures;
 
-    private static int Main()
+    private static int Main(string[] args)
     {
         string root = FindRoot();
+        if (args.Length == 1 && args[0] == "--loader-probe")
+        {
+            try
+            {
+                FluidChannel.Version();
+                return 2;
+            }
+            catch (FluidChannelException e) when (e.Kind == ErrorKind.LibraryNotFound)
+            {
+                Console.WriteLine(e.Message);
+                return 0;
+            }
+        }
+
+        if (Environment.GetEnvironmentVariable("RICEMATH_FLUID_CHANNEL_LIB") is null)
+        {
+            Environment.SetEnvironmentVariable("RICEMATH_FLUID_CHANNEL_LIB", Path.Combine(root, "target", "release", "libricemath_fluid_channel_capi.so"));
+        }
+
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
         Run("error", Errors);
@@ -305,8 +324,18 @@ internal static class Program
 
     private static void Loader()
     {
-        Check(Environment.GetEnvironmentVariable("RICEMATH_FLUID_CHANNEL_LIB") != null || File.Exists("/dev/null"), "unreachable");
-        var section = Section.Circle(1.0);
-        Check(section.Kind == SectionKind.Circular, "section kind");
+        string self = typeof(Program).Assembly.Location;
+        var start = new System.Diagnostics.ProcessStartInfo("dotnet", "\"" + self + "\" --loader-probe")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        start.Environment["RICEMATH_FLUID_CHANNEL_LIB"] = "/nonexistent/none.so";
+        using var process = System.Diagnostics.Process.Start(start)!;
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        Check(process.ExitCode == 0, "loader probe exit " + process.ExitCode);
+        Check(output.Contains("RICEMATH_FLUID_CHANNEL_LIB", StringComparison.Ordinal), "message names no variable: " + output);
+        Check(output.Contains(".so", StringComparison.Ordinal) || output.Contains(".dll", StringComparison.Ordinal) || output.Contains(".dylib", StringComparison.Ordinal), "message names no file: " + output);
     }
 }
