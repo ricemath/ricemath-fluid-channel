@@ -16,19 +16,38 @@ You do not need to know Rust or C to use it.
 
 ## Install
 
-You need Java 22 or later and the C library file `libricemath_fluid_channel_capi.so` (`ricemath_fluid_channel_capi.dll` on Windows, `libricemath_fluid_channel_capi.dylib` on macOS).
-Get the C library from the [C library page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md).
+You need Java 22 or later. Add the dependency with Maven:
 
-1. Compile the package: `javac --release 22 -d classes $(find java/src/main -name '*.java')`.
-2. Put the `classes` folder on your class path.
-3. Tell the package where the C library is. It looks in this order:
-   1. The file named by the system property `ricemath.fluid-channel.lib`.
-   2. The file named by the environment variable `RICEMATH_FLUID_CHANNEL_LIB`.
-   3. A library packed in the jar.
-   4. The system library path.
-4. Run Java with `--enable-native-access=ALL-UNNAMED`.
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-channel</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
 
-If no library loads, the error names the property and the file name that it expects.
+Or with Gradle:
+
+```gradle
+implementation("com.ricemath:ricemath-fluid-channel:0.1.2")
+```
+
+The jar contains the C library for Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. You do not need to install a C library on these platforms.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+The loader extracts `native/<os>-<arch>/<file>` into a private temporary directory,
+loads it, and unloads and removes it when the process exits normally.
+Windows aarch64 and other platforms are not bundled.
+
+To use a separate C library, set the system property `ricemath.fluid-channel.lib`
+or the environment variable `RICEMATH_FLUID_CHANNEL_LIB` to its file path.
+These overrides take precedence over the jar; the system library path is the final fallback.
+If no library loads, the error names the platform and the property to set.
+
+The Maven Central workflow builds and tests on all five platforms. A manual run only builds
+and tests. A matching `v*` tag can publish through the `maven-central` environment with
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (an armored signing key)
+and `MAVEN_GPG_PASSPHRASE`. It skips a version already present on Maven Central.
 
 ## Quick start
 
@@ -53,7 +72,8 @@ public class Example {
 }
 ```
 
-Run it with `java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib=/path/to/libricemath_fluid_channel_capi.so -cp classes:. Example`.
+Run it with `java --enable-native-access=ALL-UNNAMED -cp ricemath-fluid-channel-0.1.2.jar:. Example`
+(use `;` as the class path separator on Windows).
 
 Output:
 
