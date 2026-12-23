@@ -37,7 +37,6 @@ static int same_bits_f(float a, float b)
 }
 static int close_to(double a, double b, double rel) { return fabs(a - b) <= rel * (fabs(b) + 1e-12); }
 
-typedef struct { double v, s, g[16]; int32_t note; } Res;
 
 static rm_fluidchannel_section make_section(const char *kind, double p1, double p2)
 {
