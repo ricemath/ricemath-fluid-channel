@@ -122,7 +122,7 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str], s
 
 
 def plain_name(name: str, owner: dict[str, str]) -> str | None:
-    """Return the plain function of `<name>_u`, `<name>_u_f32` or `<name>_propagate`, if it has a spec."""
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, if it has a spec."""
     for suffix in ("_u_f32", "_u", "_propagate"):
         if name.endswith(suffix) and name[: -len(suffix)] in owner:
             return name[: -len(suffix)]
