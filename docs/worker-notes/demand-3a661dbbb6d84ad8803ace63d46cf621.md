@@ -2,3 +2,4 @@
 - 2026-12-23T23:18:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3a661dbbb6d84ad8803ace63d46cf621.md.
 - 23:19 Replaced From_U/From_W conditional expressions with if-bodies in uniform_weir test (compile fault). Gate Ada step, docs, CHANGELOG already present. Running binaries is refused by the sandbox.
 - 2026-12-23T23:20:30Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: ada/tests/crate_tests-uniform_weir_tests.adb, docs/worker-notes/demand-3a661dbbb6d84ad8803ace63d46cf621.md.
+- 2026-12-23T23:21:30Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: ada/tests/crate_tests-uniform_weir_tests.adb, docs/worker-notes/demand-3a661dbbb6d84ad8803ace63d46cf621.md.
