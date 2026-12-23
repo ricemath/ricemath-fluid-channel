@@ -21,13 +21,38 @@ public final class LoaderTest {
                     throw new AssertionError("missing platform loaded");
                 } catch (FluidChannelException e) {
                     Check.equal(ErrorKind.LIBRARY_NOT_FOUND, e.kind(), "missing library kind");
-                    Check.that(e.getMessage().contains("missing-architecture"), "platform in error");
+                    Check.that(e.getMessage().contains(Native.platform()), "platform in error");
                     Check.that(e.getMessage().contains(Native.PROPERTY), "property in error");
                 }
             } else {
                 Check.that(!FluidChannel.version().isEmpty(), "packed library version");
+                try (var directories = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+                    Path extracted = directories.findFirst().orElseThrow();
+                    Check.that(Files.isDirectory(extracted), "process extraction directory");
+                    if (Files.getFileStore(extracted).supportsFileAttributeView("posix")) {
+                        Check.equal(java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"),
+                                Files.getPosixFilePermissions(extracted), "private extraction directory");
+                    }
+                }
             }
             return;
+        }
+        String originalOs = System.getProperty("os.name");
+        String originalArch = System.getProperty("os.arch");
+        try {
+            for (String[] mapping : List.of(
+                    new String[]{"Linux", "amd64", "linux-x86_64"},
+                    new String[]{"Linux", "aarch64", "linux-aarch64"},
+                    new String[]{"Mac OS X", "x86_64", "macos-x86_64"},
+                    new String[]{"Darwin", "arm64", "macos-aarch64"},
+                    new String[]{"Windows 11", "amd64", "windows-x86_64"})) {
+                System.setProperty("os.name", mapping[0]);
+                System.setProperty("os.arch", mapping[1]);
+                Check.equal(mapping[2], Native.platform(), "normalized platform");
+            }
+        } finally {
+            System.setProperty("os.name", originalOs);
+            System.setProperty("os.arch", originalArch);
         }
         Path temporary = Files.createTempDirectory("fluid-channel-loader-test-");
         try {

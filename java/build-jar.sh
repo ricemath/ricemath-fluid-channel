@@ -17,4 +17,4 @@ mkdir -p target/java/classes target/java/test-classes "target/java/resources/nat
 javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src/main -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes $(find java/src/test -name '*.java' | sort)
 cp "target/release/$file" "target/java/resources/native/$os-$arch/$file"
-jar --create --file target/java/ricemath-fluid-channel.jar -C target/java/classes . -C target/java/resources . 
+jar --create --file target/java/ricemath-fluid-channel.jar -C target/java/classes . -C target/java/resources .
