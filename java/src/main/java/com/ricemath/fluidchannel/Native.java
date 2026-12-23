@@ -76,27 +76,66 @@ final class Native {
             return SymbolLookup.libraryLookup(name, Arena.global());
         } catch (IllegalArgumentException | UnsatisfiedLinkError e) {
             throw FluidChannelException.of(ErrorKind.LIBRARY_NOT_FOUND,
-                    "cannot find the library " + name + " in the jar or on the system library path; set the system property "
+                    "cannot find the library for platform " + platform() + ": " + name
+                    + " in the jar or on the system library path; set the system property "
                     + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + name);
         }
     }
 
-    private static SymbolLookup packed(String name) {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.startsWith("windows")) {
+            os = "windows";
+        } else if (os.equals("mac os x") || os.equals("darwin")) {
+            os = "macos";
+        }
         String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String resource = "/com/ricemath/fluidchannel/native/" + os + "-" + arch + "/" + name;
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static void cleanup(Arena arena, Path dir, Path file) {
+        try {
+            arena.close();
+        } finally {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(dir);
+            } catch (IOException e) {
+                // A file scanner may temporarily hold the file on Windows. Retry at VM exit.
+                dir.toFile().deleteOnExit();
+                file.toFile().deleteOnExit();
+            }
+        }
+    }
+
+    private static SymbolLookup packed(String name) {
+        String resource = "/native/" + platform() + "/" + name;
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
                 return null;
             }
-            Path dir = Files.createTempDirectory("ricemath-fluid-channel");
+            Path dir = Files.createTempDirectory("ricemath-fluid-channel-");
             Path file = dir.resolve(name);
-            Files.copy(in, file);
-            file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
-            return open(file);
+            Arena arena = Arena.ofShared();
+            try {
+                Files.copy(in, file);
+                SymbolLookup loaded = SymbolLookup.libraryLookup(file, arena);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> cleanup(arena, dir, file),
+                        "fluid-channel-native-cleanup"));
+                return loaded;
+            } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+                cleanup(arena, dir, file);
+                throw e;
+            }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) {
-            return null;
+            throw FluidChannelException.of(ErrorKind.LIBRARY_NOT_FOUND,
+                    "cannot load " + resource + " for platform " + platform() + "; set the system property "
+                    + PROPERTY + " to a library file: " + e.getMessage());
         }
     }
 
