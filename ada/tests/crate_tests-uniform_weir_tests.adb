@@ -35,23 +35,26 @@ package body Uniform_Weir_Tests is
            (if Kind = "rect" then (Rectangular, D) elsif Kind = "tri" then (Triangular, D)
             elsif Kind = "circ" then (Circular, D) else
               (Trapezoidal, D, Real (F.Number (Variant (Second + 1 .. Variant'Last)))));
-         R : constant U.Result :=
-           (case Which is
-              when 1 => U.Manning_Discharge (S, A (1), A (2), A (3), A (4)),
-              when 2 => U.Chezy_Discharge (S, A (1), A (2), A (3)),
-              when 3 => U.Critical_Slope (S, A (1), A (2), A (3), A (4)),
-              when 4 => W.Rectangular_Weir_Discharge (A (1), A (2), A (3), A (4)),
-              when 5 => W.V_Notch_Weir_Discharge (A (1), A (2), A (3), A (4)),
-              when 6 => W.Broad_Crested_Weir_Discharge (A (1), A (2), A (3), A (4)),
-              when 7 => W.Rectangular_Weir_Head (A (1), A (2), A (3), A (4)),
-              when 8 => U.Manning_Roughness (S, A (1), A (2), A (3), A (4)),
-              when 9 => U.Chezy_Coefficient (S, A (1), A (2), A (3)),
-              when 10 => U.Mean_Boundary_Shear_Stress (S, A (1), A (2), A (3), A (4)),
-              when 11 => W.Trapezoidal_Weir_Discharge (A (1), A (2), A (3), A (4), A (5)),
-              when 12 => W.Trapezoidal_Weir_Head (A (1), A (2), A (3), A (4), A (5)),
-              when others => W.V_Notch_Weir_Head (A (1), A (2), A (3), A (4)));
+         function From_U (R : U.Result) return F.Result is
+           (if R.Success then (True, R.Value) else (False, R.Fault));
+         function From_W (R : W.Result) return F.Result is
+           (if R.Success then (True, R.Value) else (False, R.Fault));
       begin
-         return (if R.Success then (True, R.Value) else (False, R.Fault));
+         case Which is
+            when 1 => return From_U (U.Manning_Discharge (S, A (1), A (2), A (3), A (4)));
+            when 2 => return From_U (U.Chezy_Discharge (S, A (1), A (2), A (3)));
+            when 3 => return From_U (U.Critical_Slope (S, A (1), A (2), A (3), A (4)));
+            when 4 => return From_W (W.Rectangular_Weir_Discharge (A (1), A (2), A (3), A (4)));
+            when 5 => return From_W (W.V_Notch_Weir_Discharge (A (1), A (2), A (3), A (4)));
+            when 6 => return From_W (W.Broad_Crested_Weir_Discharge (A (1), A (2), A (3), A (4)));
+            when 7 => return From_W (W.Rectangular_Weir_Head (A (1), A (2), A (3), A (4)));
+            when 8 => return From_U (U.Manning_Roughness (S, A (1), A (2), A (3), A (4)));
+            when 9 => return From_U (U.Chezy_Coefficient (S, A (1), A (2), A (3)));
+            when 10 => return From_U (U.Mean_Boundary_Shear_Stress (S, A (1), A (2), A (3), A (4)));
+            when 11 => return From_W (W.Trapezoidal_Weir_Discharge (A (1), A (2), A (3), A (4), A (5)));
+            when 12 => return From_W (W.Trapezoidal_Weir_Head (A (1), A (2), A (3), A (4), A (5)));
+            when others => return From_W (W.V_Notch_Weir_Head (A (1), A (2), A (3), A (4)));
+         end case;
       end Evaluate;
       procedure Bad (Ok : Boolean; Fault : Error; Name, Reason : String) is
       begin

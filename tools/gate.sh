@@ -732,4 +732,25 @@ export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
     --link-flag "-L$OLDPWD/target/release -Wl,-rpath,$OLDPWD/target/release"
 )
 
+step "Ada: AUnit tests (ada/tests.gpr) built in a clean folder and run from the repository root"
+require_tool gprbuild
+GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+export GPR_PROJECT_PATH
+aunit_found=no
+for ada_dir in ${GPR_PROJECT_PATH//:/ }; do
+  if [ -f "$ada_dir/aunit.gpr" ]; then aunit_found=yes; fi
+done
+[ "$aunit_found" = yes ] || fail "required Ada library AUnit (aunit.gpr) is not found in GPR_PROJECT_PATH"
+rm -rf -- target/ada-gate
+gprbuild -q -P ada/tests.gpr -XRICEMATH_ADA_OBJ="$PWD/target/ada-gate" -j 2 \
+  || fail "Ada tests did not build (gprbuild)"
+if ! ./target/ada-gate/bin/test_runner > target/ada-gate/run.txt 2>&1; then
+  cat target/ada-gate/run.txt
+  fail "an Ada test failed or the Ada test program crashed"
+fi
+cat target/ada-gate/run.txt
+ada_count=$(sed -n 's/^Total Tests Run: *//p' target/ada-gate/run.txt)
+[ -n "$ada_count" ] || fail "the Ada test program printed no test count"
+printf 'Ada tests run: %s, all passed\n' "$ada_count"
+
 printf '\nGATE GREEN\n'
