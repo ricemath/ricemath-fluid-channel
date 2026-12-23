@@ -81,8 +81,8 @@ macro_rules! record {
 }
 
 macro_rules! call {
-    ($out:expr, $point:expr, $module:ident, $name:ident($($arg:expr),+ $(,)?)) => {
-        record!($out, &format!("{}/{}@{}", stringify!($module), stringify!($name), $point), fc::$module::$name($($arg),+));
+    ($out:expr, $point:expr, $module:ident; $($name:ident($($arg:expr),+ $(,)?);)+) => {
+        $(record!($out, &format!("{}/{}@{}", stringify!($module), stringify!($name), $point), fc::$module::$name($($arg),+));)+
     };
 }
 
@@ -90,60 +90,36 @@ fn samples_section<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(out, point, section, flow_area(s, y));
-    call!(out, point, section, wetted_perimeter(s, y));
-    call!(out, point, section, top_width(s, y));
-    call!(out, point, section, hydraulic_radius(s, y));
-    call!(out, point, section, centroid_depth(s, y));
+    call!(out, point, section;
+        flow_area(s, y);
+        wetted_perimeter(s, y);
+        top_width(s, y);
+        hydraulic_radius(s, y);
+        centroid_depth(s, y);
+    );
 }
 
 fn samples_critical<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(out, point, critical, froude_number(s, y, f(1.0), f(9.81)));
-    call!(out, point, critical, critical_depth(s, y, f(9.81)));
+    call!(out, point, critical;
+        froude_number(s, y, f(1.0), f(9.81));
+        critical_depth(s, y, f(9.81));
+    );
 }
 
 fn samples_uniform<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(
-        out,
-        point,
-        uniform,
-        manning_discharge(s, y, f(0.03), f(0.001), f(1.0))
-    );
-    call!(
-        out,
-        point,
-        uniform,
-        chezy_discharge(s, y, f(40.0), f(0.001))
-    );
-    call!(
-        out,
-        point,
-        uniform,
-        critical_slope(s, y, f(0.03), f(1.0), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        uniform,
-        manning_roughness(s, y, f(1.0), f(0.001), f(1.0))
-    );
-    call!(
-        out,
-        point,
-        uniform,
-        chezy_coefficient(s, y, f(1.0), f(0.001))
-    );
-    call!(
-        out,
-        point,
-        uniform,
-        mean_boundary_shear_stress(s, y, f(0.001), f(1000.0), f(9.81))
+    call!(out, point, uniform;
+        manning_discharge(s, y, f(0.03), f(0.001), f(1.0));
+        chezy_discharge(s, y, f(40.0), f(0.001));
+        critical_slope(s, y, f(0.03), f(1.0), f(9.81));
+        manning_roughness(s, y, f(1.0), f(0.001), f(1.0));
+        chezy_coefficient(s, y, f(1.0), f(0.001));
+        mean_boundary_shear_stress(s, y, f(0.001), f(1000.0), f(9.81));
     );
 }
 
@@ -151,17 +127,9 @@ fn samples_normal<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(
-        out,
-        point,
-        normal,
-        normal_depth(s, y, f(0.03), f(0.001), f(1.0))
-    );
-    call!(
-        out,
-        point,
-        normal,
-        chezy_normal_depth(s, y, f(40.0), f(0.001))
+    call!(out, point, normal;
+        normal_depth(s, y, f(0.03), f(0.001), f(1.0));
+        chezy_normal_depth(s, y, f(40.0), f(0.001));
     );
 }
 
@@ -169,57 +137,34 @@ fn samples_energy<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(out, point, energy, specific_energy(s, y, f(1.0), f(9.81)));
-    call!(out, point, energy, alternate_depth(s, y, f(1.0), f(9.81)));
-    call!(out, point, energy, minimum_specific_energy(s, y, f(9.81)));
-    call!(
-        out,
-        point,
-        energy,
-        energy_discharge(s, y, y + f(1.0), f(9.81))
+    call!(out, point, energy;
+        specific_energy(s, y, f(1.0), f(9.81));
+        alternate_depth(s, y, f(1.0), f(9.81));
+        minimum_specific_energy(s, y, f(9.81));
+        energy_discharge(s, y, y + f(1.0), f(9.81));
+        max_discharge_at_energy(s, y, f(9.81));
     );
-    call!(out, point, energy, max_discharge_at_energy(s, y, f(9.81)));
 }
 
 fn samples_jump<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(out, point, jump, specific_force(s, y, f(1.0), f(9.81)));
-    call!(out, point, jump, sequent_depth(s, y, f(1.0), f(9.81)));
-    call!(out, point, jump, jump_head_loss(s, y, f(1.0), f(9.81)));
+    call!(out, point, jump;
+        specific_force(s, y, f(1.0), f(9.81));
+        sequent_depth(s, y, f(1.0), f(9.81));
+        jump_head_loss(s, y, f(1.0), f(9.81));
+    );
 }
 
 fn samples_gvf<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(
-        out,
-        point,
-        gvf,
-        friction_slope(s, y, f(1.0), f(0.03), f(1.0))
-    );
-    call!(
-        out,
-        point,
-        gvf,
-        gvf_slope(s, y, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        gvf,
-        direct_step_length(
-            s,
-            f(1.0),
-            f(0.03),
-            f(0.001),
-            f(1.0),
-            f(9.81),
-            [y, y + f(0.1)],
-            4
-        )
+    call!(out, point, gvf;
+        friction_slope(s, y, f(1.0), f(0.03), f(1.0));
+        gvf_slope(s, y, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81));
+        direct_step_length( s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), [y, y + f(0.1)], 4 );
     );
 }
 
@@ -227,58 +172,22 @@ fn samples_step<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
     let s = Section::Rectangular { width: f(3.0) };
-    call!(
-        out,
-        point,
-        step,
-        standard_step_depth(s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), y, f(0.1))
+    call!(out, point, step;
+        standard_step_depth(s, f(1.0), f(0.03), f(0.001), f(1.0), f(9.81), y, f(0.1));
     );
 }
 
 fn samples_weir<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
-    call!(
-        out,
-        point,
-        weir,
-        rectangular_weir_discharge(f(2.0), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        broad_crested_weir_discharge(f(2.0), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        v_notch_weir_discharge(f(1.2), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        rectangular_weir_head(f(2.0), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        v_notch_weir_head(f(1.2), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        trapezoidal_weir_discharge(f(2.0), f(1.0), y, f(0.6), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        weir,
-        trapezoidal_weir_head(f(2.0), f(1.0), y, f(0.6), f(9.81))
+    call!(out, point, weir;
+        rectangular_weir_discharge(f(2.0), y, f(0.6), f(9.81));
+        broad_crested_weir_discharge(f(2.0), y, f(0.6), f(9.81));
+        v_notch_weir_discharge(f(1.2), y, f(0.6), f(9.81));
+        rectangular_weir_head(f(2.0), y, f(0.6), f(9.81));
+        v_notch_weir_head(f(1.2), y, f(0.6), f(9.81));
+        trapezoidal_weir_discharge(f(2.0), f(1.0), y, f(0.6), f(9.81));
+        trapezoidal_weir_head(f(2.0), f(1.0), y, f(0.6), f(9.81));
     );
 }
 
@@ -291,29 +200,11 @@ fn samples_culvert<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
         n: f(0.03),
         entrance_loss: f(0.5),
     };
-    call!(
-        out,
-        point,
-        culvert,
-        culvert_full_flow_loss(culvert, y, f(1.0), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        culvert,
-        culvert_full_flow_discharge(culvert, y, f(1.0), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        culvert,
-        culvert_outlet_control_headwater(culvert, y, f(1.0), f(9.81), f(1.0), f(0.001))
-    );
-    call!(
-        out,
-        point,
-        culvert,
-        culvert_outlet_control_discharge(culvert, y + f(1.0), f(1.0), f(9.81), f(1.0), f(0.001))
+    call!(out, point, culvert;
+        culvert_full_flow_loss(culvert, y, f(1.0), f(9.81));
+        culvert_full_flow_discharge(culvert, y, f(1.0), f(9.81));
+        culvert_outlet_control_headwater(culvert, y, f(1.0), f(9.81), f(1.0), f(0.001));
+        culvert_outlet_control_discharge(culvert, y + f(1.0), f(1.0), f(9.81), f(1.0), f(0.001));
     );
 }
 
@@ -327,62 +218,28 @@ fn samples_shapes<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
         left_width: f(4.0),
         right_width: f(2.0),
     };
-    call!(out, point, shapes, parabola_area(f(1.5), y));
-    call!(out, point, shapes, parabola_top_width(f(1.5), y));
-    call!(out, point, shapes, parabola_wetted_perimeter(f(1.5), y));
-    call!(out, point, shapes, parabola_hydraulic_radius(f(1.5), y));
-    call!(out, point, shapes, compound_flow_area(&c, y));
-    call!(out, point, shapes, compound_wetted_perimeter(&c, y));
-    call!(out, point, shapes, compound_top_width(&c, y));
-    call!(out, point, shapes, compound_hydraulic_radius(&c, y));
-    call!(
-        out,
-        point,
-        shapes,
-        compound_conveyance_dcm(&c, y, f(0.03), f(0.06), f(1.0))
-    );
-    call!(
-        out,
-        point,
-        shapes,
-        compound_conveyance_scm(&c, y, f(0.03), f(0.06), f(1.0))
+    call!(out, point, shapes;
+        parabola_area(f(1.5), y);
+        parabola_top_width(f(1.5), y);
+        parabola_wetted_perimeter(f(1.5), y);
+        parabola_hydraulic_radius(f(1.5), y);
+        compound_flow_area(&c, y);
+        compound_wetted_perimeter(&c, y);
+        compound_top_width(&c, y);
+        compound_hydraulic_radius(&c, y);
+        compound_conveyance_dcm(&c, y, f(0.03), f(0.06), f(1.0));
+        compound_conveyance_scm(&c, y, f(0.03), f(0.06), f(1.0));
     );
 }
 
 fn samples_sediment<T: Float>(point: f64, out: &mut Vec<(String, T)>) {
     let f = T::from_f64;
     let y = f(point);
-    call!(
-        out,
-        point,
-        sediment,
-        shields_parameter(y, f(2650.0), f(1000.0), f(0.001), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        sediment,
-        critical_shear_stress(y, f(2650.0), f(1000.0), f(0.001), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        sediment,
-        bedload_mpm(y, f(0.047), f(2650.0), f(1000.0), f(0.001), f(9.81))
-    );
-    call!(
-        out,
-        point,
-        sediment,
-        bedload_eb(
-            y,
-            f(0.047),
-            f(2650.0),
-            f(1000.0),
-            f(0.001),
-            f(9.81),
-            f(0.000_001)
-        )
+    call!(out, point, sediment;
+        shields_parameter(y, f(2650.0), f(1000.0), f(0.001), f(9.81));
+        critical_shear_stress(y, f(2650.0), f(1000.0), f(0.001), f(9.81));
+        bedload_mpm(y, f(0.047), f(2650.0), f(1000.0), f(0.001), f(9.81));
+        bedload_eb( y, f(0.047), f(2650.0), f(1000.0), f(0.001), f(9.81), f(0.000_001) );
     );
 }
 
