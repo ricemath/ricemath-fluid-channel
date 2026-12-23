@@ -22,7 +22,7 @@ LANGS = [
     ("Kotlin (under construction)", PAGE + "kotlin"),
     ("Fortran", HOME + "fortran/README.md"),
     ("MATLAB and Octave", HOME + "docs/matlab.md"),
-    ("C# and .NET (under construction)", PAGE + "csharp"),
+    ("C# and .NET", HOME + "csharp/README.md"),
     ("Excel", HOME + "docs/excel-xll.md"),
     ("PHP (under construction)", PAGE + "php"),
     ("Swift (under construction)", PAGE + "swift"),
@@ -42,7 +42,7 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "java/README.md"]
+         "java/README.md", "csharp/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE | re.DOTALL
 
