@@ -170,7 +170,7 @@ These functions measure the water in a section at a given depth.
 
 **More detail:** The result is the area of the water cut across the channel. The library picks the exact area formula for the shape you give. A rectangle uses width times depth, and a circle uses the area of a circular segment. The result grows as the depth grows.
 
-**How it fits:** Call it before [hydraulic_radius](#hydraulic_radius) or [froude_number](#froude_number), which need the area. Pair it with [wetted_perimeter](#wetted_perimeter) and [top_width](#top_width) to describe the same water.
+**How it fits:** Use it to inspect the area used internally by [hydraulic_radius](#hydraulic_radius) and [froude_number](#froude_number). Pair it with [wetted_perimeter](#wetted_perimeter) and [top_width](#top_width) to describe the same water.
 
 - **Inputs:** `section` (the channel shape; each width or diameter is a length above 0, a side slope (horizontal distance per vertical distance, no unit) is 0 or more for a trapezoid and above 0 for a triangle); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The area of the water, in length squared.
@@ -196,7 +196,7 @@ These functions measure the water in a section at a given depth.
 
 **More detail:** The result is the width of the free water surface. The library reads it from the shape: a rectangle keeps its width, and a triangle or trapezoid widens as the water rises. A circle is widest at half depth.
 
-**How it fits:** Call it before [froude_number](#froude_number) or [critical_depth](#critical_depth), which use the surface width. It takes the same inputs as [flow_area](#flow_area).
+**How it fits:** Use it to inspect the surface width used internally by [froude_number](#froude_number) and [critical_depth](#critical_depth). It takes the same inputs as [flow_area](#flow_area).
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0; for a circle at most the diameter).
 - **Result:** The width of the surface, in length units.
@@ -330,7 +330,7 @@ These functions measure the water in a section at a given depth.
 
 **More detail:** The result is the average drag of the water on the channel wall. The library multiplies density, gravity, hydraulic radius and slope. A larger value means the water is more able to move bed material.
 
-**How it fits:** Call [hydraulic_radius](#hydraulic_radius) first if you need the radius. Use the result next to [normal_depth](#normal_depth) when you study bed erosion.
+**How it fits:** Use [hydraulic_radius](#hydraulic_radius) to inspect the radius that this call calculates internally. Use the result next to [normal_depth](#normal_depth) when you study bed erosion.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `slope` (no unit, 0 or more); `density` (mass of water for each unit of volume, above 0); `g` (gravity, above 0).
 - **Result:** The shear stress, in force for each unit of area.
@@ -479,7 +479,7 @@ These functions measure the water in a section at a given depth.
 
 **More detail:** The result is the slope of the energy line at a given depth and discharge. The library uses the Manning equation to find the slope that gives this discharge. At normal depth it equals the bed slope.
 
-**How it fits:** Use it inside [gvf_slope](#gvf_slope). It is the inverse of [manning_discharge](#manning_discharge) for slope.
+**How it fits:** [gvf_slope](#gvf_slope) calculates this quantity internally. It is the inverse of [manning_discharge](#manning_discharge) for slope.
 
 - **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, 0 or more); `n` (Manning roughness, above 0); `k` (unit factor, above 0).
 - **Result:** The friction slope, a number without unit.
@@ -557,7 +557,7 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how much water flows over a rectangular weir, when you know its width and the water head.
 
-**More detail:** The result is the flow over a wall with a rectangular opening. The flow grows with the head to the power 3/2, times the width, the weir coefficient and the square root of gravity. A small head error therefore changes the flow by one and a half times as much.
+**More detail:** The result is the flow over a wall with a rectangular opening. The flow grows with the head to the power 3/2, times the width, the weir coefficient and the square root of gravity. For a small relative head error, the relative flow error is about one and a half times as large.
 
 **How it fits:** Use [rectangular_weir_head](#rectangular_weir_head) for the reverse. [trapezoidal_weir_discharge](#trapezoidal_weir_discharge) is the alternative for sloping sides.
 
@@ -635,7 +635,7 @@ These functions measure the water in a section at a given depth.
 
 **In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
 
-**More detail:** The result is the head that gives a measured discharge over a trapezoidal weir. No simple reverse formula exists, so the library runs a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms) that starts from the rectangular head. The answer is as accurate as the search stops at.
+**More detail:** The result is the head that gives a measured discharge over a trapezoidal weir. No simple reverse formula exists, so the library runs a [bracketing search](https://en.wikipedia.org/wiki/Root-finding_algorithms) that starts from the rectangular head. The search stops when its residual or bracket meets a tolerance scaled by the number type, or returns an error at its iteration limit.
 
 **How it fits:** It is the reverse of [trapezoidal_weir_discharge](#trapezoidal_weir_discharge). It begins with [rectangular_weir_head](#rectangular_weir_head).
 
@@ -654,7 +654,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 
 **More detail:** The result is the head the water loses in a full culvert. The library adds three parts, each a multiple of the speed head: the entrance, the wall friction and the exit. A faster flow loses much more, since the loss follows speed squared.
 
-**How it fits:** Pass it to [culvert_outlet_control_headwater](#culvert_outlet_control_headwater) for the upstream level. [culvert_full_flow_discharge](#culvert_full_flow_discharge) is the reverse.
+**How it fits:** Call [culvert_outlet_control_headwater](#culvert_outlet_control_headwater) with the same culvert and discharge for the upstream level; it calculates the loss internally. [culvert_full_flow_discharge](#culvert_full_flow_discharge) is the reverse.
 
 - **Inputs:** `culvert` (a `Culvert` value, as above); `discharge` (volume per time, 0 or more); `k` (unit factor, above 0); `g` (gravity, above 0).
 - **Result:** The head loss, in length units.
@@ -709,7 +709,7 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Changes a number stored as `f64` to the number type used by your calculation.
 
-**More detail:** The result is your `f64` value in the number type of the library. For `f64` nothing changes. For `f32` the value rounds to the nearest `f32`, so a few digits can be lost.
+**More detail:** The result is your `f64` value in the number type of the library. For `f64` nothing changes. For a finite value within the `f32` range, conversion rounds to the nearest `f32`, so digits can be lost. A value beyond that range can become infinity.
 
 **How it fits:** Call it to bring plain numbers into generic code. [to_f64](#to_f64) is the reverse.
 
@@ -839,7 +839,7 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Finds the length of the longest side of a right triangle from the other two sides.
 
-**More detail:** The result is the length of the long side of a right triangle. It is the square root of the sum of the squares. The library avoids squaring first, so it does not overflow for large sides.
+**More detail:** The result is the length of the long side of a right triangle. It is the square root of the sum of the squares. The library avoids overflow from squaring the sides first, but a result beyond the number type still becomes infinity.
 
 **How it fits:** It uses the same idea as [sqrt](#sqrt). Use it for sloping side lengths.
 
@@ -865,7 +865,7 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Checks if a number is usable as a finite value.
 
-**More detail:** The result is `true` when the value is a normal number. Infinity and NaN give `false`. The library checks the number type directly.
+**More detail:** The result is `true` for every finite value, including zero and values smaller than the smallest normal value. Infinity and NaN give `false`. The library checks the number type directly.
 
 **How it fits:** Call it on results from [powf](#powf) or [sqrt](#sqrt). [is_nan](#is_nan) tests only for NaN.
 
@@ -904,7 +904,7 @@ These methods accept special number values and return values directly, without a
 
 **In plain words:** Tells you which method the batch functions use.
 
-**More detail:** The result is the name of the method that batch calls use now. Today the name is `scalar`. It tells you the lanes run one after another.
+**More detail:** The result is the name of the method that batch calls use now. The name is `scalar` unless the enabled SIMD feature selects `avx2` or `neon` on supported hardware. Scalar means one value at a time; SIMD means one instruction works on several values.
 
 **How it fits:** Call it next to [rectangular_weir_discharge_batch](#rectangular_weir_discharge_batch) or [broad_crested_weir_discharge_batch](#broad_crested_weir_discharge_batch).
 
