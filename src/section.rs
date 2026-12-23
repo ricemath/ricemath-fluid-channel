@@ -32,7 +32,7 @@
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     check_correlation, std_dev_of,
 };
 
@@ -680,7 +680,13 @@ fn section_run<T: Float>(
             std_dev: T::from_f64(std),
             warning,
         },
-        gradient: grad.map(|g| if g.is_finite() { T::from_f64(g) } else { T::ZERO }),
+        gradient: grad.map(|g| {
+            if g.is_finite() {
+                T::from_f64(g)
+            } else {
+                T::ZERO
+            }
+        }),
     })
 }
 
