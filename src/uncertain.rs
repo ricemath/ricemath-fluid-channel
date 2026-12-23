@@ -23,6 +23,11 @@ impl<T: Float> Measured<T> {
     /// A measured number. The value is not checked here: the function that receives it
     /// checks its range, as the plain call does.
     ///
+    /// # Usage
+    ///
+    /// Give the standard deviation in the unit of the value. Use [`Measured::exact`] for a
+    /// number without uncertainty.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
@@ -35,6 +40,10 @@ impl<T: Float> Measured<T> {
     /// assert_eq!((depth.value(), depth.std_dev()), (1.5, 0.01));
     /// assert!(Measured::new(1.5_f64, -1.0).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] makes a number with standard deviation 0.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -44,6 +53,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty, such as a fixed dimension.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_channel::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] checks a standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -55,12 +79,42 @@ impl<T: Float> Measured<T> {
 
 impl<T: Copy> Measured<T> {
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the value that was given to [`Measured::new`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_channel::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`] reads the standard deviation.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation that was given to [`Measured::new`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_channel::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`] reads the value.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
