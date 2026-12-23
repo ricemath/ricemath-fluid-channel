@@ -30,7 +30,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -61,26 +61,26 @@ fn gradients_match_differences() {
     let x = [16.5, 2650.0, 1000.0, 0.01, 10.0];
     let p = shields_parameter_propagate(x[0], x[1], x[2], x[3], x[4], sdv, None).unwrap();
     let f = |v: &[f64; 5]| shields_parameter(v[0], v[1], v[2], v[3], v[4]).unwrap();
-    for i in 0..5 {
-        assert!(close(p.gradient[i], fd(&f, &x, i)), "shields slot {i}");
+    for (i, gi) in p.gradient.iter().enumerate() {
+        assert!(close(*gi, fd(&f, &x, i)), "shields slot {i}");
     }
     let x = [0.05, 2650.0, 1000.0, 0.01, 10.0];
     let p = critical_shear_stress_propagate(x[0], x[1], x[2], x[3], x[4], sdv, None).unwrap();
     let f = |v: &[f64; 5]| critical_shear_stress(v[0], v[1], v[2], v[3], v[4]).unwrap();
-    for i in 0..5 {
-        assert!(close(p.gradient[i], fd(&f, &x, i)), "critical slot {i}");
+    for (i, gi) in p.gradient.iter().enumerate() {
+        assert!(close(*gi, fd(&f, &x, i)), "critical slot {i}");
     }
     let x = [25.0, 0.047, 2650.0, 1000.0, 0.01, 9.81];
     let p = bedload_mpm_propagate(x[0], x[1], x[2], x[3], x[4], x[5], [0.0; 6], None).unwrap();
     let f = |v: &[f64; 6]| bedload_mpm(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap();
-    for i in 0..6 {
-        assert!(close(p.gradient[i], fd(&f, &x, i)), "mpm slot {i}");
+    for (i, gi) in p.gradient.iter().enumerate() {
+        assert!(close(*gi, fd(&f, &x, i)), "mpm slot {i}");
     }
     let x = [25.0, 0.01, 2650.0, 1000.0, 0.01, 9.81, 1e-6];
     let p = bedload_eb_propagate(x[0], x[1], x[2], x[3], x[4], x[5], x[6], [0.0; 7], None).unwrap();
     let f = |v: &[f64; 7]| bedload_eb(v[0], v[1], v[2], v[3], v[4], v[5], v[6]).unwrap();
-    for i in 0..7 {
-        assert!(close(p.gradient[i], fd(&f, &x, i)), "eb slot {i}");
+    for (i, gi) in p.gradient.iter().enumerate() {
+        assert!(close(*gi, fd(&f, &x, i)), "eb slot {i}");
     }
 }
 
