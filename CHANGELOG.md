@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Add the C# and .NET assembly `RiceMath.FluidChannel` (folder `csharp/`) with a page, examples in C#, F# and Visual Basic, and tests.
 - Pin plain Rust and C function signatures and f32/f64 result bits before adding uncertain numbers.
 - Document numeric input limits and seams, with a scalar-call benchmark baseline.
 - Add `uncertain` types and the `_u` and `_propagate` forms of `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth` (module `section`). The plain calls do not change.

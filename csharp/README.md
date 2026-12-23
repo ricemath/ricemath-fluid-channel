@@ -10,8 +10,9 @@ For example, you can find how much water a roadside ditch carries when it is one
 You give the shape, the slope and a measure of how rough the wall is.
 The library gives a result that your program can use.
 
-This package is the Java form of the library, in the package `com.ricemath.fluidchannel`.
-It calls the C library with the Foreign Function and Memory API of Java. It has no JNI code and needs no other package.
+This assembly is the C# form of the library, in the namespace `RiceMath.FluidChannel`.
+It calls the C library with source-generated P/Invoke and needs no other package.
+You can call it from F# and Visual Basic too.
 You do not need to know Rust or C to use it.
 
 
