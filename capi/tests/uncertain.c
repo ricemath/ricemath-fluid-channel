@@ -2,6 +2,7 @@
 #include "ricemath_fluid_channel_uncertain.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,8 +19,22 @@ static void check(int passed, int line, const char *name)
 #define CHECK(expr) check((expr), __LINE__, #expr)
 #define SENTINEL (-7777.0)
 
-static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
-static int same_bits_f(float a, float b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int same_bits(double a, double b)
+{
+    uint64_t x = 0;
+    uint64_t y = 0;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+static int same_bits_f(float a, float b)
+{
+    uint32_t x = 0;
+    uint32_t y = 0;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
 static int close_to(double a, double b, double rel) { return fabs(a - b) <= rel * (fabs(b) + 1e-12); }
 
 typedef struct { double v, s, g[16]; int32_t note; } Res;
@@ -27,10 +42,20 @@ typedef struct { double v, s, g[16]; int32_t note; } Res;
 static rm_fluidchannel_section make_section(const char *kind, double p1, double p2)
 {
     rm_fluidchannel_section s = {0};
-    if (strcmp(kind, "rect") == 0) { s.kind = 0; s.width = p1; }
-    else if (strcmp(kind, "trap") == 0) { s.kind = 1; s.bottom_width = p1; s.side_slope = p2; }
-    else if (strcmp(kind, "tri") == 0) { s.kind = 2; s.side_slope = p1; }
-    else { s.kind = 3; s.diameter = p1; }
+    if (strcmp(kind, "rect") == 0) {
+        s.kind = 0;
+        s.width = p1;
+    } else if (strcmp(kind, "trap") == 0) {
+        s.kind = 1;
+        s.bottom_width = p1;
+        s.side_slope = p2;
+    } else if (strcmp(kind, "tri") == 0) {
+        s.kind = 2;
+        s.side_slope = p1;
+    } else {
+        s.kind = 3;
+        s.diameter = p1;
+    }
     return s;
 }
 static rm_fluidchannel_section_f32 make_section_f32(const rm_fluidchannel_section *d)
@@ -46,74 +71,143 @@ typedef int32_t (*prop_fn)(const rm_fluidchannel_section *, double, const double
 typedef int32_t (*plain_fn_f)(const rm_fluidchannel_section_f32 *, float, float *, rm_fluidchannel_error_detail *);
 typedef int32_t (*prop_fn_f)(const rm_fluidchannel_section_f32 *, float, const float *, const float *, float *, float *, int32_t *, float *, rm_fluidchannel_error_detail *);
 
+typedef struct {
+    const char *name;
+    plain_fn plain;
+    prop_fn prop;
+    plain_fn_f plain_f;
+    prop_fn_f prop_f;
+} Entry;
+
+static const Entry entries[] = {
+    { "flow_area", rm_fluidchannel_flow_area, rm_fluidchannel_flow_area_propagate, rm_fluidchannel_flow_area_f32, rm_fluidchannel_flow_area_propagate_f32 },
+    { "wetted_perimeter", rm_fluidchannel_wetted_perimeter, rm_fluidchannel_wetted_perimeter_propagate, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_wetted_perimeter_propagate_f32 },
+    { "top_width", rm_fluidchannel_top_width, rm_fluidchannel_top_width_propagate, rm_fluidchannel_top_width_f32, rm_fluidchannel_top_width_propagate_f32 },
+    { "hydraulic_radius", rm_fluidchannel_hydraulic_radius, rm_fluidchannel_hydraulic_radius_propagate, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_hydraulic_radius_propagate_f32 },
+    { "centroid_depth", rm_fluidchannel_centroid_depth, rm_fluidchannel_centroid_depth_propagate, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_centroid_depth_propagate_f32 },
+};
+
+/* One reference row: nums = p1, p2, depth, d_p1, d_p2, d_depth, value. */
+static void replay_row(const Entry *entry, const char *kind, const double *nums)
+{
+    const rm_fluidchannel_section section = make_section(kind, nums[0], nums[1]);
+    const rm_fluidchannel_section_f32 section_f = make_section_f32(&section);
+    const double depth = nums[2];
+    double sd[3];
+    float sd_f[3];
+    double plain = 0.0;
+    double value = 0.0;
+    double dev = 0.0;
+    double grad[3];
+    float plain_f = 0.0F;
+    float value_f = 0.0F;
+    float dev_f = 0.0F;
+    float grad_f[3];
+    int32_t note = -1;
+    size_t k;
+    sd[0] = 0.01 * (nums[0] > 0.0 ? nums[0] : 1.0);
+    sd[1] = 0.01 * (nums[1] > 0.0 ? nums[1] : 1.0);
+    sd[2] = 0.01 * depth;
+    for (k = 0; k < 3; ++k) {
+        sd_f[k] = (float)sd[k];
+    }
+    CHECK(entry->plain(&section, depth, &plain, NULL) == 0);
+    CHECK(entry->prop(&section, depth, sd, NULL, &value, &dev, &note, grad, NULL) == 0);
+    CHECK(same_bits(value, plain));
+    CHECK(close_to(value, nums[6], 1e-9));
+    CHECK(dev >= 0.0);
+    CHECK(entry->plain_f(&section_f, (float)depth, &plain_f, NULL) == 0);
+    CHECK(entry->prop_f(&section_f, (float)depth, sd_f, NULL, &value_f, &dev_f, &note, grad_f, NULL) == 0);
+    CHECK(same_bits_f(value_f, plain_f));
+    for (k = 0; k < 3; ++k) {
+        CHECK(fabs(grad[k] - nums[3 + k]) <= 1e-9 * (fabs(nums[3 + k]) + 1.0));
+        CHECK(fabs((double)grad_f[k] - nums[3 + k]) <= 1e-3 * (fabs(nums[3 + k]) + 1.0));
+    }
+}
+
+/* Parses one data line; returns 1 and fills the fields when it holds a section row. */
+static int parse_row(const char *line, char *name, char *kind, double *nums)
+{
+    int used = 0;
+    const char *p;
+    char *end = NULL;
+    size_t k;
+    if (line[0] == '#' || sscanf(line, "%63s %15s %n", name, kind, &used) != 2) {
+        return 0;
+    }
+    p = line + used;
+    for (k = 0; k < 7; ++k) {
+        nums[k] = strtod(p, &end);
+        if (end == p) {
+            return 0;
+        }
+        p = end;
+    }
+    return 1;
+}
+
 static void reference(const char *path)
 {
-    static const struct { const char *name; plain_fn plain; prop_fn prop; plain_fn_f plain_f; prop_fn_f prop_f; } fns[] = {
-        { "flow_area", rm_fluidchannel_flow_area, rm_fluidchannel_flow_area_propagate, rm_fluidchannel_flow_area_f32, rm_fluidchannel_flow_area_propagate_f32 },
-        { "wetted_perimeter", rm_fluidchannel_wetted_perimeter, rm_fluidchannel_wetted_perimeter_propagate, rm_fluidchannel_wetted_perimeter_f32, rm_fluidchannel_wetted_perimeter_propagate_f32 },
-        { "top_width", rm_fluidchannel_top_width, rm_fluidchannel_top_width_propagate, rm_fluidchannel_top_width_f32, rm_fluidchannel_top_width_propagate_f32 },
-        { "hydraulic_radius", rm_fluidchannel_hydraulic_radius, rm_fluidchannel_hydraulic_radius_propagate, rm_fluidchannel_hydraulic_radius_f32, rm_fluidchannel_hydraulic_radius_propagate_f32 },
-        { "centroid_depth", rm_fluidchannel_centroid_depth, rm_fluidchannel_centroid_depth_propagate, rm_fluidchannel_centroid_depth_f32, rm_fluidchannel_centroid_depth_propagate_f32 },
-    };
     FILE *file = fopen(path, "r");
     char line[1024];
     unsigned rows = 0;
     CHECK(file != NULL);
-    if (file == NULL) return;
+    if (file == NULL) {
+        return;
+    }
     while (fgets(line, sizeof line, file) != NULL) {
-        char name[64], kind[16];
-        double p1, p2, depth, d1, d2, dd, value;
+        char name[64];
+        char kind[16];
+        double nums[7];
         size_t i;
-        if (line[0] == '#') continue;
-        if (sscanf(line, "%63s %15s %lf %lf %lf %lf %lf %lf %lf", name, kind, &p1, &p2, &depth, &d1, &d2, &dd, &value) != 9) continue;
-        for (i = 0; i < sizeof fns / sizeof fns[0]; ++i) {
-            rm_fluidchannel_section s;
-            rm_fluidchannel_section_f32 sf;
-            double sd[3], plain, v, u, grad[3], ref[3];
-            float sdf[3], plainf, vf, uf, gradf[3];
-            int32_t note = -1;
-            size_t k;
-            if (strcmp(name, fns[i].name) != 0) continue;
-            ++rows;
-            s = make_section(kind, p1, p2);
-            sf = make_section_f32(&s);
-            sd[0] = 0.01 * (p1 > 0 ? p1 : 1); sd[1] = 0.01 * (p2 > 0 ? p2 : 1); sd[2] = 0.01 * depth;
-            ref[0] = d1; ref[1] = d2; ref[2] = dd;
-            CHECK(fns[i].plain(&s, depth, &plain, NULL) == 0);
-            CHECK(fns[i].prop(&s, depth, sd, NULL, &v, &u, &note, grad, NULL) == 0);
-            CHECK(same_bits(v, plain));
-            CHECK(close_to(v, value, 1e-9));
-            for (k = 0; k < 3; ++k) CHECK(fabs(grad[k] - ref[k]) <= 1e-9 * (fabs(ref[k]) + 1.0));
-            CHECK(u >= 0.0);
-            for (k = 0; k < 3; ++k) sdf[k] = (float)sd[k];
-            CHECK(fns[i].plain_f(&sf, (float)depth, &plainf, NULL) == 0);
-            CHECK(fns[i].prop_f(&sf, (float)depth, sdf, NULL, &vf, &uf, &note, gradf, NULL) == 0);
-            CHECK(same_bits_f(vf, plainf));
-            for (k = 0; k < 3; ++k) CHECK(fabs((double)gradf[k] - ref[k]) <= 1e-3 * (fabs(ref[k]) + 1.0));
+        if (!parse_row(line, name, kind, nums)) {
+            continue;
+        }
+        for (i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
+            if (strcmp(name, entries[i].name) == 0) {
+                ++rows;
+                replay_row(&entries[i], kind, nums);
+            }
         }
     }
-    fclose(file);
+    (void)fclose(file);
     CHECK(rows >= 20);
 }
 
 static void covariance(void)
 {
-    const double w = 2.0, h = 0.3, cd = 0.6, g = 9.81;
+    const double w = 2.0;
+    const double h = 0.3;
+    const double cd = 0.6;
+    const double g = 9.81;
     const double sd[4] = { 0.02, 0.003, 0.01, 0.0 };
     double corr[16] = { 1, 0.5, 0, 0, 0.5, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     const double zero[4] = { 0, 0, 0, 0 };
-    double v, u, grad[4], plain, v2, u2, var = 0.0;
+    double v;
+    double u;
+    double grad[4];
+    double plain;
+    double v2;
+    double u2;
+    double var = 0.0;
     int32_t note;
-    int i, j;
+    int i;
+    int j;
     CHECK(rm_fluidchannel_rectangular_weir_discharge(w, h, cd, g, &plain, NULL) == 0);
     CHECK(rm_fluidchannel_rectangular_weir_discharge_propagate(w, h, cd, g, sd, NULL, &v, &u, &note, grad, NULL) == 0);
     CHECK(same_bits(v, plain));
     CHECK(note == 0);
-    for (i = 0; i < 4; ++i) var += grad[i] * grad[i] * sd[i] * sd[i];
+    for (i = 0; i < 4; ++i) {
+        var += grad[i] * grad[i] * sd[i] * sd[i];
+    }
     CHECK(close_to(u * u, var, 1e-12));
     CHECK(grad[3] != 0.0); /* exact input keeps its partial derivative */
     var = 0.0;
-    for (i = 0; i < 4; ++i) for (j = 0; j < 4; ++j) var += grad[i] * grad[j] * sd[i] * sd[j] * corr[i * 4 + j];
+    for (i = 0; i < 4; ++i) {
+        for (j = 0; j < 4; ++j) {
+            var += grad[i] * grad[j] * sd[i] * sd[j] * corr[i * 4 + j];
+        }
+    }
     CHECK(rm_fluidchannel_rectangular_weir_discharge_propagate(w, h, cd, g, sd, corr, &v2, &u2, &note, NULL, NULL) == 0);
     CHECK(close_to(u2 * u2, var, 1e-12));
     CHECK(same_bits(v2, v)); /* omitting out_grad keeps the other results */
@@ -127,8 +221,12 @@ static void covariance(void)
 static void invalid(void)
 {
     double sd[4] = { 0.02, 0.003, 0.01, 0.0 };
-    double v, u, grad[4];
-    int32_t note, status, kind_std = 1 + 256 * 6;
+    double v;
+    double u;
+    double grad[4];
+    int32_t note;
+    int32_t status;
+    const int32_t kind_std = 1 + 256 * 6;
     rm_fluidchannel_error_detail detail;
     double bad[3];
     size_t i;
@@ -155,7 +253,8 @@ static void invalid(void)
     CHECK((status & 255) == 5);
     CHECK(v == SENTINEL && u == SENTINEL);
     {
-        float vf = (float)SENTINEL, uf = (float)SENTINEL;
+        float vf = (float)SENTINEL;
+        float uf = (float)SENTINEL;
         float sdf[4] = { 0.02f, -1.0f, 0.01f, 0.0f };
         int32_t n = -5;
         CHECK((rm_fluidchannel_rectangular_weir_discharge_propagate_f32(2.0f, 0.3f, 0.6f, 9.81f, sdf, NULL, &vf, &uf, &n, NULL, NULL) & 255) == 1);
@@ -166,7 +265,9 @@ static void invalid(void)
 static void warning(void)
 {
     const double sd[4] = { 0.02, 0.2, 0.01, 0.0 };
-    double v, u, grad[4];
+    double v;
+    double u;
+    double grad[4];
     int32_t note = -1;
     CHECK(rm_fluidchannel_rectangular_weir_discharge_propagate(2.0, 0.3, 0.6, 9.81, sd, NULL, &v, &u, &note, grad, NULL) == 0);
     CHECK(isfinite(v) && isfinite(u) && u > 0.0);
@@ -181,8 +282,11 @@ static void seams(void)
     /* B1: compound section at the bank height. Area is a corner, the wetted perimeter a jump. */
     const double sd[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.01 };
     const double sd_corner[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.01 };
-    double v = SENTINEL, u = SENTINEL, grad[6];
-    int32_t note = -5, status;
+    double v = SENTINEL;
+    double u = SENTINEL;
+    double grad[6];
+    int32_t note = -5;
+    int32_t status;
     rm_fluidchannel_error_detail detail;
     status = rm_fluidchannel_compound_flow_area_propagate(3.0, 1.0, 1.0, 4.0, 2.0, 1.0, sd_corner, NULL, &v, &u, &note, grad, &detail);
     CHECK(status == 0);
