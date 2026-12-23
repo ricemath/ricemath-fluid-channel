@@ -23,7 +23,13 @@ fn value_bits_equal_plain_and_exact_gives_zero() {
     assert_eq!(u.value.to_bits(), plain(2.0, 0.4, 1.5, 9.81).to_bits());
     assert!(u.std_dev > 0.0);
     let e = Measured::exact;
-    let z = jump_head_loss_u(Section::Rectangular { width: e(2.0) }, e(0.4), e(1.5), e(9.81)).unwrap();
+    let z = jump_head_loss_u(
+        Section::Rectangular { width: e(2.0) },
+        e(0.4),
+        e(1.5),
+        e(9.81),
+    )
+    .unwrap();
     assert_eq!(z.std_dev, 0.0);
 }
 
@@ -51,7 +57,10 @@ fn gradient_matches_central_differences_both_sides() {
             };
             let fd = (f(step) - f(-step)) / (2.0 * step);
             let g = p.gradient[k];
-            assert!((g - fd).abs() <= 1e-6 * fd.abs().max(1.0), "slot {k} y {y}: {g} vs {fd}");
+            assert!(
+                (g - fd).abs() <= 1e-6 * fd.abs().max(1.0),
+                "slot {k} y {y}: {g} vs {fd}"
+            );
         }
         assert_eq!(p.gradient[1], 0.0);
     }
@@ -61,7 +70,12 @@ fn gradient_matches_central_differences_both_sides() {
 fn near_critical_depth_warns_and_far_does_not() {
     let s = Section::Rectangular { width: m(2.0) };
     let yc = (1.5f64 * 1.5 / (4.0 * 9.81)).cbrt();
-    let near = jump_head_loss_u(s, Measured::new(yc * 0.99, 0.01).unwrap(), m(1.5), Measured::exact(9.81));
+    let near = jump_head_loss_u(
+        s,
+        Measured::new(yc * 0.99, 0.01).unwrap(),
+        m(1.5),
+        Measured::exact(9.81),
+    );
     if let Ok(u) = near {
         assert!(u.warning.is_some());
         assert!(u.std_dev.is_finite());
