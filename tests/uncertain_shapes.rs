@@ -47,19 +47,19 @@ fn parabola_gradient_matches_central_difference_and_value_bits() {
 
 #[test]
 fn parabola_u_adds_in_quadrature_and_correlation_changes_it() {
-    let r = parabola_area_propagate(1.7, 2.3, [0.02, 0.03], None).unwrap();
+    let r = parabola_area_propagate(1.7_f64, 2.3, [0.02, 0.03], None).unwrap();
     let g = r.gradient;
     let q = ((g[0] * 0.02).powi(2) + (g[1] * 0.03).powi(2)).sqrt();
     assert!((r.output.std_dev - q).abs() <= 1e-12 * q);
     let u = parabola_area_u(m(1.7, 0.02), m(2.3, 0.03)).unwrap();
     assert_eq!(u.std_dev.to_bits(), r.output.std_dev.to_bits());
     let rho = [[1.0, 0.9], [0.9, 1.0]];
-    let c = parabola_area_propagate(1.7, 2.3, [0.02, 0.03], Some(&rho)).unwrap();
+    let c = parabola_area_propagate(1.7_f64, 2.3, [0.02, 0.03], Some(&rho)).unwrap();
     let want = (q * q + 2.0 * 0.9 * g[0] * g[1] * 0.02 * 0.03).sqrt();
     assert!((c.output.std_dev - want).abs() <= 1e-12 * want);
     let bad = [[1.0, 0.9], [0.5, 1.0]];
     assert!(matches!(
-        parabola_area_propagate(1.7, 2.3, [0.02, 0.03], Some(&bad)),
+        parabola_area_propagate(1.7_f64, 2.3, [0.02, 0.03], Some(&bad)),
         Err(UncertainError::BadCorrelation { .. })
     ));
 }
