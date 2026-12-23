@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.FluidChannel.Tests</AssemblyName>
+    <RootNamespace>RiceMath.FluidChannel.Tests</RootNamespace>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/**/*.cs" />
+    <PackageReference Include="RiceMath.FluidChannel" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
