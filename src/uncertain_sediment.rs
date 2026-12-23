@@ -199,6 +199,45 @@ fn mpm_run<T: Float>(
     finish(value, grad, names, sdf, corr, only_used, w)
 }
 
+/// The step of the Einstein-Brown rate at the seam: a jump gives an error, a corner scales the
+/// gradient so that the standard deviation is `u + step`.
+fn apply_step(
+    grad: [f64; 7],
+    step: f64,
+    sd: &[f64; 7],
+    corr: Option<&[[f64; 7]; 7]>,
+) -> Result<[f64; 7], UncertainError> {
+    let u = std_dev_of(&grad, sd, corr);
+    if step > 0.01 * u {
+        return Err(UncertainError::Unavailable(Unavailable { reason: JUMP }));
+    }
+    if step > 0.0 {
+        let k = (u + step) / u;
+        return Ok(grad.map(|c| c * k));
+    }
+    Ok(grad)
+}
+
+/// The `near_limit` warning of the Einstein-Brown inputs away from the seam.
+fn eb_warn(v: [f64; 7], sd: &[f64; 7]) -> Option<&'static str> {
+    let [tau, tc, rs, r, d, g, nu] = v;
+    lower_warn(
+        &[tau, tc, rs, r, d, g, nu],
+        sd,
+        &[
+            "shear_stress",
+            "critical_shields",
+            "",
+            "water_density",
+            "grain_diameter",
+            "g",
+            "viscosity",
+        ],
+        &[2, 2, 0, 1, 1, 1, 1],
+    )
+    .or_else(|| density_warn(rs, r, sd[2], sd[3]))
+}
+
 fn eb_run<T: Float>(
     v: [T; 7],
     sd: [T; 7],
@@ -255,45 +294,21 @@ fn eb_run<T: Float>(
     let x = th - tc;
     let sigx = std_dev_of(&dx, &sdf, r64.as_ref());
     let zone = sigx > 0.0 && x.abs() < 2.0 * sigx;
-    let moving = x > 0.0;
-    if !moving && !zone {
+    if x <= 0.0 && !zone {
         grad = [0.0; 7];
     }
     let mut w = None;
     if zone {
         let step = 40.0 * fall * tc * tc * tc * big;
-        let u = std_dev_of(&grad, &sdf, r64.as_ref());
-        if step > 0.01 * u {
-            return Err(UncertainError::Unavailable(Unavailable { reason: JUMP }));
-        }
-        if step > 0.0 {
-            let k = (u + step) / u;
-            grad = grad.map(|c| c * k);
-        }
+        grad = apply_step(grad, step, &sdf, r64.as_ref())?;
         w = Some("shear_stress");
     }
-    let w = w.or_else(|| {
-        lower_warn(
-            &[tau, tc, rs, r, d, g, nu],
-            &sdf,
-            &[
-                "shear_stress",
-                "critical_shields",
-                "",
-                "water_density",
-                "grain_diameter",
-                "g",
-                "viscosity",
-            ],
-            &[2, 2, 0, 1, 1, 1, 1],
-        )
-        .or_else(|| density_warn(rs, r, sdf[2], sdf[3]))
-    });
+    let w = w.or_else(|| eb_warn([tau, tc, rs, r, d, g, nu], &sdf));
     finish(value, grad, names, sdf, corr, only_used, w)
 }
 
 macro_rules! sediment_u {
-    ($u:ident, $prop:ident, $run:ident, $plain:literal, $n:literal, [$($a:ident),+], $ex:literal) => {
+    ($attr:meta, $u:ident, $prop:ident, $run:ident, $plain:literal, $n:literal, [$($a:ident),+], $ex:literal) => {
         #[doc = concat!("`", $plain, "` with numbers that have an uncertainty.")]
         ///
         /// # Usage
@@ -348,6 +363,7 @@ macro_rules! sediment_u {
         /// # See also
         ///
         #[doc = concat!("The `_u` form of `", $plain, "`.")]
+        #[$attr]
         pub fn $prop<T: Float>(
             $($a: T,)+
             std_dev: [T; $n],
@@ -359,6 +375,7 @@ macro_rules! sediment_u {
 }
 
 sediment_u!(
+    cfg(all()),
     shields_parameter_u,
     shields_parameter_propagate,
     shields_run,
@@ -374,6 +391,7 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::shields_parameter_u;\nlet m = |v: f64| Measured::new(v, 0.01).unwrap();\nlet t = shields_parameter_u(m(16.5), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
+    cfg(all()),
     critical_shear_stress_u,
     critical_shear_stress_propagate,
     critical_run,
@@ -389,6 +407,7 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::critical_shear_stress_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet t = critical_shear_stress_u(m(0.05), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(10.0)).unwrap();\nassert!(t.std_dev > 0.0);"
 );
 sediment_u!(
+    cfg(all()),
     bedload_mpm_u,
     bedload_mpm_propagate,
     mpm_run,
@@ -405,6 +424,11 @@ sediment_u!(
     "use ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_sediment::bedload_mpm_u;\nlet q = bedload_mpm_u(Measured::new(25.0, 0.5).unwrap(), Measured::exact(0.047), Measured::exact(2650.0), Measured::exact(1000.0), Measured::exact(0.01), Measured::exact(9.81)).unwrap();\nassert!(q.std_dev > 0.0);"
 );
 sediment_u!(
+    expect(
+        clippy::too_many_arguments,
+        reason =
+            "one argument for each input of the plain function, then the deviations and the matrix"
+    ),
     bedload_eb_u,
     bedload_eb_propagate,
     eb_run,
