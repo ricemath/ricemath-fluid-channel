@@ -527,6 +527,10 @@ pub fn standard_step_depth_u<T: Float>(
 /// discharge, n, slope, k, g, depth, dx]`, an optional correlation matrix over the same slots,
 /// and the full gradient (also of an exact input).
 ///
+/// # Usage
+///
+/// The gradient has one slot for each input of the list above, in that order.
+///
 /// # Errors
 ///
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
