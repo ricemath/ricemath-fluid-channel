@@ -62,8 +62,8 @@ fn friction_parts(h: &Geo, q: f64, n: f64, k: f64) -> (f64, [f64; 6]) {
     let c = n * n * h.p.cbrt() * h.p / (k * k * h.a.powi(3) * h.a.cbrt());
     let sf = c * q * q;
     let mut g = [0.0; 6];
-    for (i, gi) in g.iter_mut().take(3).enumerate() {
-        *gi = sf * (4.0 / 3.0 * h.gp[i] / h.p - 10.0 / 3.0 * h.ga[i] / h.a);
+    for ((gi, ga), gp) in g.iter_mut().zip(h.ga).zip(h.gp) {
+        *gi = sf * (4.0 / 3.0 * gp / h.p - 10.0 / 3.0 * ga / h.a);
     }
     g[3] = 2.0 * c * q;
     g[4] = 2.0 * sf / n;
@@ -132,8 +132,8 @@ fn gvf_run<T: Float>(
     let (sf, df) = friction_parts(&h, q, n, k);
     let f2 = q * q * h.t / (g * h.a * h.a * h.a);
     let mut d2 = [0.0; 8];
-    for (i, di) in d2.iter_mut().take(3).enumerate() {
-        *di = f2 * (h.gt[i] / h.t - 3.0 * h.ga[i] / h.a);
+    for ((di, gt), ga) in d2.iter_mut().zip(h.gt).zip(h.ga) {
+        *di = f2 * (gt / h.t - 3.0 * ga / h.a);
     }
     d2[3] = 2.0 * q * h.t / (g * h.a * h.a * h.a);
     d2[7] = -f2 / g;
@@ -148,8 +148,10 @@ fn gvf_run<T: Float>(
     let mut grad = [0.0; 8];
     // Slots: [d0, d1, depth, Q, n, slope, k, g]; `df` has [d0, d1, depth, Q, n, k].
     let map = [0, 1, 2, 3, 4, 6];
-    for (i, m) in map.iter().enumerate() {
-        grad[*m] = -df[i] / den;
+    for (m, dfi) in map.iter().zip(df) {
+        if let Some(c) = grad.get_mut(*m) {
+            *c = -dfi / den;
+        }
     }
     for (gi, di) in grad.iter_mut().zip(d2) {
         *gi += top * di / (den * den);
@@ -189,11 +191,11 @@ fn normal_run_with<T: Float>(
     let (ea, ep) = exps;
     let target = q * a2 / (a3 * s0.sqrt());
     let kk = h.a.powf(ea) / h.p.powf(ep);
-    let dk = |i: usize| kk * (ea * h.ga[i] / h.a - ep * h.gp[i] / h.p);
-    let ky = dk(2);
+    let dk = |ga: f64, gp: f64| kk * (ea * ga / h.a - ep * gp / h.p);
+    let ky = dk(h.ga[2], h.gp[2]);
     let mut grad = [0.0; 6];
-    grad[0] = -dk(0) / ky;
-    grad[1] = -dk(1) / ky;
+    grad[0] = -dk(h.ga[0], h.gp[0]) / ky;
+    grad[1] = -dk(h.ga[1], h.gp[1]) / ky;
     grad[2] = target / q / ky;
     grad[3] = target / a2 / ky;
     grad[4] = -target / (2.0 * s0) / ky;
