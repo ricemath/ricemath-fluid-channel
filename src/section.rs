@@ -503,7 +503,7 @@ pub(crate) fn slot_names<T>(section: &Section<T>) -> [&'static str; 3] {
     }
 }
 
-fn infinite_slope(name: &'static str) -> Unavailable {
+pub(crate) fn infinite_slope(name: &'static str) -> Unavailable {
     Unavailable {
         reason: match name {
             "depth" => "the slope with respect to depth is infinite here",

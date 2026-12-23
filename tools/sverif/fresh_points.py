@@ -46,7 +46,9 @@ def f32(v: float) -> float:
 def fixture_keys() -> set:
     """Return the (function, variant, args) of every fixture row, args rounded to f32."""
     paths = [*(ROOT / "tests" / "fixtures").glob("*.tsv"),
-             *(ROOT / "tests" / "data").glob("*.tsv")]
+             *(p for p in (ROOT / "tests" / "data").glob("*.tsv")
+               # tests/uncertain.rs replays uncertain_reference.tsv; it holds no plain results.
+               if p.name != "uncertain_reference.tsv")]
     fields = (line.split("\t") for path in paths for line in path.read_text().splitlines()
               if not line.startswith(("#", "function\t")))
     return {(f[0], f[1], tuple(f32(float(x)) for x in f[2:10] if x != "-")) for f in fields}

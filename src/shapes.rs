@@ -10,6 +10,13 @@
 //! `tools/oracle/gen_shapes.py`). Horseshoe and egg are not built; see
 //! `docs/expansion/x29-compound-sections-parabola-h.md`.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::fn_params_excessive_bools,
+    clippy::too_many_lines,
+    reason = "fixed-size arrays indexed by constant slots; one branch flag for each seam"
+)]
+
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
@@ -468,6 +475,14 @@ impl<const N: usize> Dv<N> {
         let (p, q) = (self.v, o.v);
         self.zip(o, p / q, |a, b| (a - p / q * b) / q)
     }
+    fn powc(self, e: f64) -> Self {
+        let r = libm::pow(self.v, e);
+        let d = e * libm::pow(self.v, e - 1.0);
+        Self {
+            v: r,
+            g: self.g.map(|x| x * d),
+        }
+    }
     fn sqrt(self) -> Self {
         let r = libm::sqrt(self.v);
         let mut g = self.g;
@@ -478,7 +493,10 @@ impl<const N: usize> Dv<N> {
     }
 }
 
-fn bad_sd<const N: usize>(sd: &[f64; N], names: [&'static str; N]) -> Result<(), UncertainError> {
+pub(crate) fn bad_sd<const N: usize>(
+    sd: &[f64; N],
+    names: [&'static str; N],
+) -> Result<(), UncertainError> {
     for (u, name) in sd.iter().zip(names) {
         if !(u.is_finite() && *u >= 0.0) {
             return Err(UncertainError::BadStdDev { input: name });
@@ -487,11 +505,13 @@ fn bad_sd<const N: usize>(sd: &[f64; N], names: [&'static str; N]) -> Result<(),
     Ok(())
 }
 
-fn to_f64_matrix<T: Float, const N: usize>(m: Option<&[[T; N]; N]>) -> Option<[[f64; N]; N]> {
+pub(crate) fn to_f64_matrix<T: Float, const N: usize>(
+    m: Option<&[[T; N]; N]>,
+) -> Option<[[f64; N]; N]> {
     m.map(|m| m.map(|row| row.map(Float::to_f64)))
 }
 
-fn finish<T: Float, const N: usize>(
+pub(crate) fn finish<T: Float, const N: usize>(
     plain: T,
     grad: [f64; N],
     std: f64,
@@ -941,4 +961,272 @@ compound_u!(
     compound_hydraulic_radius_u,
     compound_hydraulic_radius_propagate,
     "compound_hydraulic_radius"
+);
+
+/// Value and gradient of a conveyance over `[bottom_width, side_slope, bank_height, left_width,
+/// right_width, depth, n_main, n_plain, k]` with the branches fixed.
+fn conveyance_eval(scm: bool, p: [f64; 9], over_on: bool, lf: bool, rf: bool) -> Dv<9> {
+    let d: [Dv<9>; 9] = core::array::from_fn(|i| Dv::var(p.get(i).copied().unwrap_or(0.0), i));
+    let [b, z, h, l, r, y, nm, np, k] = d;
+    let two = Dv::cst(2.0);
+    let wide = b.add(two.mul(z).mul(h));
+    let (low, over) = if over_on {
+        (h, y.sub(h))
+    } else {
+        (y, Dv::cst(0.0))
+    };
+    let kk = Dv::cst(1.0).add(z.mul(z)).sqrt();
+    let am = b.add(z.mul(low)).mul(low).add(wide.mul(over));
+    let pm = b.add(two.mul(low).mul(kk));
+    let mut ap = Dv::cst(0.0);
+    let mut pp = Dv::cst(0.0);
+    if over_on {
+        ap = l.add(r).mul(over);
+        if lf {
+            pp = pp.add(l.add(over));
+        }
+        if rf {
+            pp = pp.add(r.add(over));
+        }
+    }
+    let zero = Dv::cst(0.0);
+    let part = |n: Dv<9>, a: Dv<9>, per: Dv<9>| {
+        if a.v > 0.0 && per.v > 0.0 {
+            k.div(n).mul(a).mul(a.div(per).powc(2.0 / 3.0))
+        } else {
+            zero
+        }
+    };
+    if scm {
+        let per = pm.add(pp);
+        let ne = pm
+            .mul(nm.powc(1.5))
+            .add(pp.mul(np.powc(1.5)))
+            .div(per)
+            .powc(2.0 / 3.0);
+        part(ne, am.add(ap), per)
+    } else {
+        part(nm, am, pm).add(part(np, ap, pp))
+    }
+}
+
+const CONVEYANCE_NAMES: [&str; 9] = [
+    "bottom_width",
+    "side_slope",
+    "bank_height",
+    "left_width",
+    "right_width",
+    "depth",
+    "n_main",
+    "n_plain",
+    "k",
+];
+
+fn conveyance_run<T: Float>(
+    scm: bool,
+    c: &Compound<T>,
+    depth: T,
+    n: (T, T),
+    k: T,
+    std_dev: [T; 9],
+    corr: Option<&[[T; 9]; 9]>,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    let plain = if scm {
+        compound_conveyance_scm(c, depth, n.0, n.1, k)
+    } else {
+        compound_conveyance_dcm(c, depth, n.0, n.1, k)
+    }?;
+    let sd = std_dev.map(Float::to_f64);
+    bad_sd(&sd, CONVEYANCE_NAMES)?;
+    let r = to_f64_matrix(corr);
+    if let Some(r) = &r {
+        check_correlation(r)?;
+    }
+    let p = [
+        c.bottom_width.to_f64(),
+        c.side_slope.to_f64(),
+        c.bank_height.to_f64(),
+        c.left_width.to_f64(),
+        c.right_width.to_f64(),
+        depth.to_f64(),
+        n.0.to_f64(),
+        n.1.to_f64(),
+        k.to_f64(),
+    ];
+    let at = |i: usize| p.get(i).copied().unwrap_or(f64::NAN);
+    let sdv = |i: usize| sd.get(i).copied().unwrap_or(f64::NAN);
+    let rho = |i: usize, j: usize| {
+        r.as_ref()
+            .and_then(|m| m.get(i))
+            .and_then(|row| row.get(j))
+            .copied()
+            .unwrap_or(0.0)
+    };
+    let nominal = (at(5) > at(2), at(3) > 0.0, at(4) > 0.0);
+    let var_q = sdv(5) * sdv(5) + sdv(2) * sdv(2) - 2.0 * rho(5, 2) * sdv(5) * sdv(2);
+    let sd_q = libm::sqrt(var_q.max(0.0));
+    let near = [
+        sd_q > 0.0 && (at(5) - at(2)).abs() <= 2.0 * sd_q,
+        sdv(3) > 0.0 && at(3) <= 2.0 * sdv(3),
+        sdv(4) > 0.0 && at(4) <= 2.0 * sdv(4),
+    ];
+    let base = conveyance_eval(scm, p, nominal.0, nominal.1, nominal.2);
+    let (mut best_std, mut best_grad, mut step) = (f64::NAN, base.g, 0.0_f64);
+    let mut worst = -1.0_f64;
+    for mask in 0..8_u8 {
+        if (mask & 1 != 0 && !near[0]) || (mask & 2 != 0 && !near[1]) || (mask & 4 != 0 && !near[2])
+        {
+            continue;
+        }
+        let flip = |k: usize, bit: u8| near.get(k).copied().unwrap_or(false) && mask & bit != 0;
+        let f = conveyance_eval(
+            scm,
+            p,
+            nominal.0 != flip(0, 1),
+            nominal.1 != flip(1, 2),
+            nominal.2 != flip(2, 4),
+        );
+        let s = std_dev_of(&f.g, &sd, r.as_ref());
+        step = step.max((f.v - base.v).abs());
+        if s > worst {
+            worst = s;
+            best_std = s;
+            best_grad = f.g;
+        }
+    }
+    let (std, grad) = if near.iter().any(|x| *x) {
+        if step > 0.01 * best_std || best_std == 0.0 && step > 0.0 {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "a jump of the output lies within 2 standard deviations of the nominal point",
+            }));
+        }
+        let scale = if best_std > 0.0 {
+            (best_std + step) / best_std
+        } else {
+            1.0
+        };
+        (best_std + step, best_grad.map(|g| g * scale))
+    } else {
+        (best_std, best_grad)
+    };
+    let mut p6 = [0.0; 6];
+    let mut s6 = [0.0; 6];
+    for i in 0..6 {
+        p6[i] = at(i);
+        s6[i] = sdv(i);
+    }
+    let mut warn = compound_warning(&p6, &s6, true, near);
+    for i in 6..9 {
+        if warn.is_none() && sdv(i) > 0.0 && at(i) - 2.0 * sdv(i) <= 0.0 {
+            warn = CONVEYANCE_NAMES.get(i).copied();
+        }
+    }
+    finish(plain, grad, std, warn)
+}
+
+macro_rules! conveyance_u {
+    ($scm:expr, $u:ident, $prop:ident, $plain:literal) => {
+        #[doc = concat!("`", $plain, "` with numbers that have an uncertainty.")]
+        ///
+        /// One [`Measured`] number for each real input: the five fields of the compound
+        /// section, then the depth, `n_main`, `n_plain` and `k`. The value has the bits of the
+        /// plain result. A warning `near_limit` names an input near its limit, or the depth or
+        /// a floodplain width near a corner. At a corner the standard deviation is the larger
+        /// one of both sides plus the step of the value; a step larger than 1 percent of that
+        /// gives an error.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] when the plain call refuses its inputs;
+        /// [`UncertainError::Unavailable`] at a jump.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::{Compound, ", stringify!($u), "};")]
+        /// use ricemath_fluid_channel::uncertain::Measured;
+        /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+        /// let c = Compound { bottom_width: m(4.0), side_slope: m(0.0), bank_height: m(1.0), left_width: m(10.0), right_width: m(6.0) };
+        #[doc = concat!(" let r = ", stringify!($u), "(&c, m(1.5), m(0.03), m(0.06), Measured::exact(1.0)).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>(
+            c: &Compound<Measured<T>>,
+            depth: Measured<T>,
+            n_main: Measured<T>,
+            n_plain: Measured<T>,
+            k: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let plain = Compound {
+                bottom_width: c.bottom_width.value(),
+                side_slope: c.side_slope.value(),
+                bank_height: c.bank_height.value(),
+                left_width: c.left_width.value(),
+                right_width: c.right_width.value(),
+            };
+            let sd = [
+                c.bottom_width.std_dev(),
+                c.side_slope.std_dev(),
+                c.bank_height.std_dev(),
+                c.left_width.std_dev(),
+                c.right_width.std_dev(),
+                depth.std_dev(),
+                n_main.std_dev(),
+                n_plain.std_dev(),
+                k.std_dev(),
+            ];
+            Ok(conveyance_run(
+                $scm,
+                &plain,
+                depth.value(),
+                (n_main.value(), n_plain.value()),
+                k.value(),
+                sd,
+                None,
+            )?
+            .output)
+        }
+
+        #[doc = concat!("`", $plain, "` from arrays: standard deviations of `[bottom_width,")]
+        /// side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k]`, an
+        /// optional correlation matrix, and the full gradient (also of an exact input).
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not
+        /// symmetric, has a diagonal other than 1 or is not positive semidefinite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!(" use ricemath_fluid_channel::shapes::{Compound, ", stringify!($prop), "};")]
+        /// let c = Compound { bottom_width: 4.0_f64, side_slope: 0.0, bank_height: 1.0, left_width: 10.0, right_width: 6.0 };
+        #[doc = concat!(" let r = ", stringify!($prop), "(&c, 1.5, 0.03, 0.06, 1.0, [0.01; 9], None).unwrap();")]
+        /// assert!(r.output.std_dev > 0.0);
+        /// ```
+        pub fn $prop<T: Float>(
+            c: &Compound<T>,
+            depth: T,
+            n_main: T,
+            n_plain: T,
+            k: T,
+            std_dev: [T; 9],
+            correlation: Option<&[[T; 9]; 9]>,
+        ) -> Result<Propagated<T, 9>, UncertainError> {
+            conveyance_run($scm, c, depth, (n_main, n_plain), k, std_dev, correlation)
+        }
+    };
+}
+
+conveyance_u!(
+    false,
+    compound_conveyance_dcm_u,
+    compound_conveyance_dcm_propagate,
+    "compound_conveyance_dcm"
+);
+conveyance_u!(
+    true,
+    compound_conveyance_scm_u,
+    compound_conveyance_scm_propagate,
+    "compound_conveyance_scm"
 );
