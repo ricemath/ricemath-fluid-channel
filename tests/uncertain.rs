@@ -199,16 +199,16 @@ fn monte_carlo_agrees_with_linear_propagation_for_correlated_inputs() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(state >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     };
-    let n = 20000;
+    let n = 20000_u32;
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let (u1, u2) = (next(), next());
         let rad = (-2.0 * u1.ln()).sqrt();
         let (z1, z2) = (
-            rad * (std::f64::consts::TAU * u2).cos(),
-            rad * (std::f64::consts::TAU * u2).sin(),
+            rad * (core::f64::consts::TAU * u2).cos(),
+            rad * (core::f64::consts::TAU * u2).sin(),
         );
         let w = w0 + sw * z1;
         let h = h0 + sh * (rho * z1 + (1.0 - rho * rho).sqrt() * z2);
@@ -216,8 +216,8 @@ fn monte_carlo_agrees_with_linear_propagation_for_correlated_inputs() {
         s += q;
         s2 += q * q;
     }
-    let mean = s / n as f64;
-    let sd = (s2 / n as f64 - mean * mean).sqrt();
+    let mean = s / f64::from(n);
+    let sd = (s2 / f64::from(n) - mean * mean).sqrt();
     assert!(
         (sd / r.output.std_dev - 1.0).abs() < 0.03,
         "{sd} {}",
