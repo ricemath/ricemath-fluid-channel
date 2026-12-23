@@ -79,6 +79,29 @@ NAMES = [
 ]
 
 
+JUMP_POINTS = [("2.0", "0.15", "1.5", "9.81"), ("3.0", "0.2", "2.0", "9.81"), ("2.0", "1.2", "1.5", "9.81"), ("1.5", "0.9", "1.0", "9.80665")]
+
+
+def jump_loss(w: float, y1: float, q: float, g: float) -> float:
+    """Head loss of a jump in a rectangle: sequent depth from the momentum balance."""
+    fr2 = (q / w) ** 2 / (g * y1**3)
+    y2 = y1 / 2 * (mp.sqrt(1 + 8 * fr2) - 1)
+    lo, hi = min(y1, y2), max(y1, y2)
+    return (hi - lo) ** 3 / (4 * lo * hi)
+
+
+def jump_rows() -> list[str]:
+    """Rows of jump_head_loss: name, kind, w, g, depth, q, then the four derivatives, value."""
+    rows = []
+    for w, y, q, g in JUMP_POINTS:
+        x = (mp.mpf(w), mp.mpf(y), mp.mpf(q), mp.mpf(g))
+        d = [mp.diff(jump_loss, x, tuple(int(i == k) for i in range(4))) for k in range(4)]
+        cols = ["jump_head_loss", "rect", w, g, y, q]
+        cols += [mp.nstr(v, 30) for v in (d[0], d[1], d[2], d[3], jump_loss(*x))]
+        rows.append("\t".join(cols))
+    return rows
+
+
 def main() -> None:
     """Write the table."""
     rows = ["# function\tkind\tp1\tp2\tdepth\td_p1\td_p2\td_depth\tvalue"]
@@ -97,6 +120,7 @@ def main() -> None:
             cols = [name, kind, a, b, c]
             cols += [mp.nstr(v, 30) for v in (g1, g2, g3, f(p1, p2, y))]
             rows.append("\t".join(cols))
+    rows += jump_rows()
     out = ROOT / "tests/data/uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n")
     sys.stdout.write(str(len(rows) - 1) + " rows\n")

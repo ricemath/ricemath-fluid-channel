@@ -83,3 +83,29 @@ fn near_critical_depth_warns_and_far_does_not() {
     let far = jump_head_loss_u(s, m(0.4), m(1.5), Measured::exact(9.81)).unwrap();
     assert!(far.warning.is_none());
 }
+
+#[test]
+fn reference_rows_agree_at_1e9() {
+    let text = std::fs::read_to_string("tests/data/uncertain_reference.tsv").unwrap();
+    let mut n = 0;
+    for line in text.lines().filter(|l| l.starts_with("jump_head_loss")) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let v = |i: usize| c[i].parse::<f64>().unwrap();
+        // columns: name kind width g depth q d_width d_depth d_q d_g value
+        let (w, g, y, q) = (v(2), v(3), v(4), v(5));
+        let p =
+            jump_head_loss_propagate(Section::Rectangular { width: w }, y, q, g, [0.0; 5], None)
+                .unwrap();
+        let want = [(0, v(6)), (2, v(7)), (3, v(8)), (4, v(9))];
+        for (k, d) in want {
+            assert!(
+                (p.gradient[k] - d).abs() <= 1e-9 * d.abs().max(1e-12),
+                "{line} slot {k}: {} vs {d}",
+                p.gradient[k]
+            );
+        }
+        assert!((p.output.value - v(10)).abs() <= 1e-9 * v(10).abs());
+        n += 1;
+    }
+    assert_eq!(n, 4);
+}
