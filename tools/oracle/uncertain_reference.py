@@ -107,6 +107,24 @@ def jump_rows() -> list[str]:
     return rows
 
 
+def sequent_loss(w: float, y1: float, q: float, g: float) -> float:
+    """Conjugate depth of a jump in a rectangle from the momentum balance (the other root)."""
+    fr2 = (q / w) ** 2 / (g * y1**3)
+    return y1 / 2 * (mp.sqrt(1 + 8 * fr2) - 1)
+
+
+def sequent_rows() -> list[str]:
+    """Rows of sequent_depth: name, kind, w, g, depth, q, then the four derivatives, value."""
+    rows = []
+    for w, y, q, g in JUMP_POINTS:
+        x = (mp.mpf(w), mp.mpf(y), mp.mpf(q), mp.mpf(g))
+        d = [mp.diff(sequent_loss, x, tuple(int(i == k) for i in range(4))) for k in range(4)]
+        cols = ["sequent_depth", "rect", w, g, y, q]
+        cols += [mp.nstr(v, 30) for v in (d[0], d[1], d[2], d[3], sequent_loss(*x))]
+        rows.append("\t".join(cols))
+    return rows
+
+
 def main() -> None:
     """Write the table."""
     rows = ["# function\tkind\tp1\tp2\tdepth\td_p1\td_p2\td_depth\tvalue"]
@@ -126,6 +144,7 @@ def main() -> None:
             cols += [mp.nstr(v, 30) for v in (g1, g2, g3, f(p1, p2, y))]
             rows.append("\t".join(cols))
     rows += jump_rows()
+    rows += sequent_rows()
     out = ROOT / "tests/data/uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n")
     sys.stdout.write(str(len(rows) - 1) + " rows\n")
