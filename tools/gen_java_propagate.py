@@ -79,8 +79,7 @@ def emit(name: str, doc: str, params: str) -> str:
     lines.extend(
         f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars
     )
-    lines.append(RESULT)
-    lines.append(THROWS)
+    lines.extend((RESULT, THROWS))
     lines.append(f"    public static UncertainResult {name}({mparams}) {{\n")
     lines.append(
         f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n"
@@ -98,8 +97,7 @@ def emit(name: str, doc: str, params: str) -> str:
         " then the scalar inputs\n",
     )
     lines.append("     * @param corr the correlation matrix, or null for independent inputs\n")
-    lines.append(RESULT)
-    lines.append(THROWS)
+    lines.extend((RESULT, THROWS))
     lines.append(
         f"    public static UncertainResult {name}Propagate({sec_decl}double[] values,"
         " double[] stdDev, double[][] corr) {\n",
