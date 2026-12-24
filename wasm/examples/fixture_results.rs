@@ -146,6 +146,9 @@ fn replay<T: Float>(
                     .collect();
                 (d.code, if field.is_empty() { "-".into() } else { field })
             }
+            Err(Fault::Detail(d)) => {
+                return Err(format!("{file}:{index}: {name}: uncertainty fault {}", d.code).into());
+            }
             Err(Fault::BadCall(reason)) => {
                 return Err(format!("{file}:{index}: {name}: BadCall: {reason}").into());
             }

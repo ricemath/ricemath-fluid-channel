@@ -87,7 +87,7 @@ pub enum Fault {
     /// Core error encoded by the C boundary.
     Core(capi::Fault),
     /// Uncertainty fault with its finished detail.
-    Detail(capi::RmFluidchannelErrorDetail),
+    Detail(Box<capi::RmFluidchannelErrorDetail>),
 }
 const EMPTY: capi::RmFluidchannelErrorDetail = capi::RmFluidchannelErrorDetail {
     code: 0,
@@ -266,7 +266,7 @@ fn run_with(function: u32, call: Call) -> i32 {
         let detail = match result {
             Ok(()) => EMPTY,
             Err(Fault::Core(fault)) => fault.detail(),
-            Err(Fault::Detail(d)) => d,
+            Err(Fault::Detail(d)) => *d,
             Err(Fault::BadCall(reason)) => {
                 let mut d = EMPTY;
                 d.code = RM_FLUIDCHANNEL_WASM_BAD_CALL;

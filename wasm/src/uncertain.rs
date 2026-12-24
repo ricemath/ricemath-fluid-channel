@@ -29,7 +29,7 @@ fn fault(code: i32, field: &str, reason: &str) -> Fault {
     d.code = code;
     text(field, &mut d.field);
     text(reason, &mut d.reason);
-    Fault::Detail(d)
+    Fault::Detail(Box::new(d))
 }
 
 fn fault_of(e: UncertainError, params: &[&str]) -> Fault {
