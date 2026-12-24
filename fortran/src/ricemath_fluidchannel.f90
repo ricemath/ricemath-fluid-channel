@@ -8,8 +8,90 @@
 !> omitted means independent inputs. Standard deviations are in the units of the inputs.
 module ricemath_fluidchannel
   use, intrinsic :: iso_c_binding
-  use ricemath_fluidchannel_plain
+  use ricemath_fluidchannel_plain, &
+    plain_fc_rectangle => fc_rectangle, &
+    plain_fc_trapezoid => fc_trapezoid, &
+    plain_fc_triangle => fc_triangle, &
+    plain_fc_circle => fc_circle, &
+    plain_fc_circular_barrel => fc_circular_barrel, &
+    plain_fc_box_barrel => fc_box_barrel, &
+    plain_fc_flow_area => fc_flow_area, &
+    plain_fc_wetted_perimeter => fc_wetted_perimeter, &
+    plain_fc_top_width => fc_top_width, &
+    plain_fc_hydraulic_radius => fc_hydraulic_radius, &
+    plain_fc_centroid_depth => fc_centroid_depth, &
+    plain_fc_froude_number => fc_froude_number, &
+    plain_fc_specific_energy => fc_specific_energy, &
+    plain_fc_specific_force => fc_specific_force, &
+    plain_fc_alternate_depth => fc_alternate_depth, &
+    plain_fc_jump_head_loss => fc_jump_head_loss, &
+    plain_fc_energy_discharge => fc_energy_discharge, &
+    plain_fc_critical_depth => fc_critical_depth, &
+    plain_fc_minimum_specific_energy => fc_minimum_specific_energy, &
+    plain_fc_max_discharge_at_energy => fc_max_discharge_at_energy, &
+    plain_fc_manning_discharge => fc_manning_discharge, &
+    plain_fc_chezy_discharge => fc_chezy_discharge, &
+    plain_fc_critical_slope => fc_critical_slope, &
+    plain_fc_manning_roughness => fc_manning_roughness, &
+    plain_fc_chezy_coefficient => fc_chezy_coefficient, &
+    plain_fc_mean_boundary_shear_stress => fc_mean_boundary_shear_stress, &
+    plain_fc_friction_slope => fc_friction_slope, &
+    plain_fc_gvf_slope => fc_gvf_slope, &
+    plain_fc_normal_depth => fc_normal_depth, &
+    plain_fc_chezy_normal_depth => fc_chezy_normal_depth, &
+    plain_fc_culvert_full_flow_loss => fc_culvert_full_flow_loss, &
+    plain_fc_culvert_full_flow_discharge => fc_culvert_full_flow_discharge, &
+    plain_fc_culvert_outlet_control_headwater => fc_culvert_outlet_control_headwater, &
+    plain_fc_culvert_outlet_control_discharge => fc_culvert_outlet_control_discharge, &
+    plain_fc_rectangular_weir_discharge => fc_rectangular_weir_discharge, &
+    plain_fc_v_notch_weir_discharge => fc_v_notch_weir_discharge, &
+    plain_fc_broad_crested_weir_discharge => fc_broad_crested_weir_discharge, &
+    plain_fc_rectangular_weir_head => fc_rectangular_weir_head, &
+    plain_fc_trapezoidal_weir_discharge => fc_trapezoidal_weir_discharge, &
+    plain_fc_trapezoidal_weir_head => fc_trapezoidal_weir_head, &
+    plain_fc_v_notch_weir_head => fc_v_notch_weir_head
   implicit none
+  private :: plain_fc_rectangle
+  private :: plain_fc_trapezoid
+  private :: plain_fc_triangle
+  private :: plain_fc_circle
+  private :: plain_fc_circular_barrel
+  private :: plain_fc_box_barrel
+  private :: plain_fc_flow_area
+  private :: plain_fc_wetted_perimeter
+  private :: plain_fc_top_width
+  private :: plain_fc_hydraulic_radius
+  private :: plain_fc_centroid_depth
+  private :: plain_fc_froude_number
+  private :: plain_fc_specific_energy
+  private :: plain_fc_specific_force
+  private :: plain_fc_alternate_depth
+  private :: plain_fc_jump_head_loss
+  private :: plain_fc_energy_discharge
+  private :: plain_fc_critical_depth
+  private :: plain_fc_minimum_specific_energy
+  private :: plain_fc_max_discharge_at_energy
+  private :: plain_fc_manning_discharge
+  private :: plain_fc_chezy_discharge
+  private :: plain_fc_critical_slope
+  private :: plain_fc_manning_roughness
+  private :: plain_fc_chezy_coefficient
+  private :: plain_fc_mean_boundary_shear_stress
+  private :: plain_fc_friction_slope
+  private :: plain_fc_gvf_slope
+  private :: plain_fc_normal_depth
+  private :: plain_fc_chezy_normal_depth
+  private :: plain_fc_culvert_full_flow_loss
+  private :: plain_fc_culvert_full_flow_discharge
+  private :: plain_fc_culvert_outlet_control_headwater
+  private :: plain_fc_culvert_outlet_control_discharge
+  private :: plain_fc_rectangular_weir_discharge
+  private :: plain_fc_v_notch_weir_discharge
+  private :: plain_fc_broad_crested_weir_discharge
+  private :: plain_fc_rectangular_weir_head
+  private :: plain_fc_trapezoidal_weir_discharge
+  private :: plain_fc_trapezoidal_weir_head
+  private :: plain_fc_v_notch_weir_head
 
   integer, parameter, public :: FC_MAX_INPUTS = 16
   integer(c_int32_t), parameter, public :: FC_NOTE_NONE = 0, FC_NOTE_NEAR_LIMIT = 1, &
@@ -52,131 +134,171 @@ module ricemath_fluidchannel
 
   public :: fc_exact, fc_note_text
 
-  interface fc_rectangle
-    module procedure rectangle_u
-  end interface fc_rectangle
-  interface fc_trapezoid
-    module procedure trapezoid_u
-  end interface fc_trapezoid
-  interface fc_triangle
-    module procedure triangle_u
-  end interface fc_triangle
-  interface fc_circle
-    module procedure circle_u
-  end interface fc_circle
-  interface fc_circular_barrel
-    module procedure circular_barrel_u
-  end interface fc_circular_barrel
-  interface fc_box_barrel
-    module procedure box_barrel_u
-  end interface fc_box_barrel
-
 
   interface fc_flow_area
+    procedure :: plain_fc_flow_area
     module procedure m_flow_area
   end interface fc_flow_area
   interface fc_wetted_perimeter
+    procedure :: plain_fc_wetted_perimeter
     module procedure m_wetted_perimeter
   end interface fc_wetted_perimeter
   interface fc_top_width
+    procedure :: plain_fc_top_width
     module procedure m_top_width
   end interface fc_top_width
   interface fc_hydraulic_radius
+    procedure :: plain_fc_hydraulic_radius
     module procedure m_hydraulic_radius
   end interface fc_hydraulic_radius
   interface fc_centroid_depth
+    procedure :: plain_fc_centroid_depth
     module procedure m_centroid_depth
   end interface fc_centroid_depth
   interface fc_froude_number
+    procedure :: plain_fc_froude_number
     module procedure m_froude_number
   end interface fc_froude_number
   interface fc_specific_energy
+    procedure :: plain_fc_specific_energy
     module procedure m_specific_energy
   end interface fc_specific_energy
   interface fc_specific_force
+    procedure :: plain_fc_specific_force
     module procedure m_specific_force
   end interface fc_specific_force
   interface fc_alternate_depth
+    procedure :: plain_fc_alternate_depth
     module procedure m_alternate_depth
   end interface fc_alternate_depth
   interface fc_jump_head_loss
+    procedure :: plain_fc_jump_head_loss
     module procedure m_jump_head_loss
   end interface fc_jump_head_loss
   interface fc_energy_discharge
+    procedure :: plain_fc_energy_discharge
     module procedure m_energy_discharge
   end interface fc_energy_discharge
   interface fc_critical_depth
+    procedure :: plain_fc_critical_depth
     module procedure m_critical_depth
   end interface fc_critical_depth
   interface fc_minimum_specific_energy
+    procedure :: plain_fc_minimum_specific_energy
     module procedure m_minimum_specific_energy
   end interface fc_minimum_specific_energy
   interface fc_max_discharge_at_energy
+    procedure :: plain_fc_max_discharge_at_energy
     module procedure m_max_discharge_at_energy
   end interface fc_max_discharge_at_energy
   interface fc_manning_discharge
+    procedure :: plain_fc_manning_discharge
     module procedure m_manning_discharge
   end interface fc_manning_discharge
   interface fc_chezy_discharge
+    procedure :: plain_fc_chezy_discharge
     module procedure m_chezy_discharge
   end interface fc_chezy_discharge
   interface fc_critical_slope
+    procedure :: plain_fc_critical_slope
     module procedure m_critical_slope
   end interface fc_critical_slope
   interface fc_manning_roughness
+    procedure :: plain_fc_manning_roughness
     module procedure m_manning_roughness
   end interface fc_manning_roughness
   interface fc_chezy_coefficient
+    procedure :: plain_fc_chezy_coefficient
     module procedure m_chezy_coefficient
   end interface fc_chezy_coefficient
   interface fc_mean_boundary_shear_stress
+    procedure :: plain_fc_mean_boundary_shear_stress
     module procedure m_mean_boundary_shear_stress
   end interface fc_mean_boundary_shear_stress
   interface fc_friction_slope
+    procedure :: plain_fc_friction_slope
     module procedure m_friction_slope
   end interface fc_friction_slope
   interface fc_gvf_slope
+    procedure :: plain_fc_gvf_slope
     module procedure m_gvf_slope
   end interface fc_gvf_slope
   interface fc_normal_depth
+    procedure :: plain_fc_normal_depth
     module procedure m_normal_depth
   end interface fc_normal_depth
   interface fc_chezy_normal_depth
+    procedure :: plain_fc_chezy_normal_depth
     module procedure m_chezy_normal_depth
   end interface fc_chezy_normal_depth
   interface fc_culvert_full_flow_loss
+    procedure :: plain_fc_culvert_full_flow_loss
     module procedure m_culvert_full_flow_loss
   end interface fc_culvert_full_flow_loss
   interface fc_culvert_full_flow_discharge
+    procedure :: plain_fc_culvert_full_flow_discharge
     module procedure m_culvert_full_flow_discharge
   end interface fc_culvert_full_flow_discharge
   interface fc_culvert_outlet_control_headwater
+    procedure :: plain_fc_culvert_outlet_control_headwater
     module procedure m_culvert_outlet_control_headwater
   end interface fc_culvert_outlet_control_headwater
   interface fc_culvert_outlet_control_discharge
+    procedure :: plain_fc_culvert_outlet_control_discharge
     module procedure m_culvert_outlet_control_discharge
   end interface fc_culvert_outlet_control_discharge
   interface fc_rectangular_weir_discharge
+    procedure :: plain_fc_rectangular_weir_discharge
     module procedure m_rectangular_weir_discharge
   end interface fc_rectangular_weir_discharge
   interface fc_v_notch_weir_discharge
+    procedure :: plain_fc_v_notch_weir_discharge
     module procedure m_v_notch_weir_discharge
   end interface fc_v_notch_weir_discharge
   interface fc_broad_crested_weir_discharge
+    procedure :: plain_fc_broad_crested_weir_discharge
     module procedure m_broad_crested_weir_discharge
   end interface fc_broad_crested_weir_discharge
   interface fc_rectangular_weir_head
+    procedure :: plain_fc_rectangular_weir_head
     module procedure m_rectangular_weir_head
   end interface fc_rectangular_weir_head
   interface fc_trapezoidal_weir_discharge
+    procedure :: plain_fc_trapezoidal_weir_discharge
     module procedure m_trapezoidal_weir_discharge
   end interface fc_trapezoidal_weir_discharge
   interface fc_trapezoidal_weir_head
+    procedure :: plain_fc_trapezoidal_weir_head
     module procedure m_trapezoidal_weir_head
   end interface fc_trapezoidal_weir_head
   interface fc_v_notch_weir_head
+    procedure :: plain_fc_v_notch_weir_head
     module procedure m_v_notch_weir_head
   end interface fc_v_notch_weir_head
+  interface fc_rectangle
+    procedure :: plain_fc_rectangle
+    module procedure rectangle_u
+  end interface fc_rectangle
+  interface fc_trapezoid
+    procedure :: plain_fc_trapezoid
+    module procedure trapezoid_u
+  end interface fc_trapezoid
+  interface fc_triangle
+    procedure :: plain_fc_triangle
+    module procedure triangle_u
+  end interface fc_triangle
+  interface fc_circle
+    procedure :: plain_fc_circle
+    module procedure circle_u
+  end interface fc_circle
+  interface fc_circular_barrel
+    procedure :: plain_fc_circular_barrel
+    module procedure circular_barrel_u
+  end interface fc_circular_barrel
+  interface fc_box_barrel
+    procedure :: plain_fc_box_barrel
+    module procedure box_barrel_u
+  end interface fc_box_barrel
 
   interface
     function c_p_flow_area(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
@@ -938,24 +1060,24 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 3
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 3
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev]
     names(1:2) = section_names(section)
     names(3) = "depth"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_flow_area(plain, depth%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_flow_area
 
   function m_wetted_perimeter(section, depth, out, detail, corr) result(status)
@@ -965,24 +1087,24 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 3
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 3
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev]
     names(1:2) = section_names(section)
     names(3) = "depth"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_wetted_perimeter(plain, depth%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_wetted_perimeter
 
   function m_top_width(section, depth, out, detail, corr) result(status)
@@ -992,24 +1114,24 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 3
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 3
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev]
     names(1:2) = section_names(section)
     names(3) = "depth"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_top_width(plain, depth%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_top_width
 
   function m_hydraulic_radius(section, depth, out, detail, corr) result(status)
@@ -1019,24 +1141,24 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 3
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 3
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev]
     names(1:2) = section_names(section)
     names(3) = "depth"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_hydraulic_radius(plain, depth%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_hydraulic_radius
 
   function m_centroid_depth(section, depth, out, detail, corr) result(status)
@@ -1046,24 +1168,24 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 3
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 3
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev]
     names(1:2) = section_names(section)
     names(3) = "depth"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_centroid_depth(plain, depth%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_centroid_depth
 
   function m_froude_number(section, depth, discharge, g, out, detail, corr) result(status)
@@ -1075,13 +1197,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
@@ -1089,12 +1211,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_froude_number(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_froude_number
 
   function m_specific_energy(section, depth, discharge, g, out, detail, corr) result(status)
@@ -1106,13 +1228,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
@@ -1120,12 +1242,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_specific_energy(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_specific_energy
 
   function m_specific_force(section, depth, discharge, g, out, detail, corr) result(status)
@@ -1137,13 +1259,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
@@ -1151,12 +1273,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_specific_force(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_specific_force
 
   function m_alternate_depth(section, depth, discharge, g, out, detail, corr) result(status)
@@ -1168,13 +1290,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
@@ -1182,12 +1304,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_alternate_depth(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_alternate_depth
 
   function m_jump_head_loss(section, depth, discharge, g, out, detail, corr) result(status)
@@ -1199,13 +1321,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
@@ -1213,12 +1335,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_jump_head_loss(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_jump_head_loss
 
   function m_energy_discharge(section, depth, energy, g, out, detail, corr) result(status)
@@ -1230,13 +1352,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, energy%std_dev, g%std_dev]
@@ -1244,12 +1366,12 @@ contains
     names(3) = "depth"
     names(4) = "energy"
     names(5) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_energy_discharge(plain, depth%value, energy%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_energy_discharge
 
   function m_critical_depth(section, discharge, g, out, detail, corr) result(status)
@@ -1260,25 +1382,25 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), discharge%std_dev, g%std_dev]
     names(1:2) = section_names(section)
     names(3) = "discharge"
     names(4) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_critical_depth(plain, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_critical_depth
 
   function m_minimum_specific_energy(section, discharge, g, out, detail, corr) result(status)
@@ -1289,25 +1411,25 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), discharge%std_dev, g%std_dev]
     names(1:2) = section_names(section)
     names(3) = "discharge"
     names(4) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_minimum_specific_energy(plain, discharge%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_minimum_specific_energy
 
   function m_max_discharge_at_energy(section, energy, g, out, detail, corr) result(status)
@@ -1318,25 +1440,25 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), energy%std_dev, g%std_dev]
     names(1:2) = section_names(section)
     names(3) = "energy"
     names(4) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_max_discharge_at_energy(plain, energy%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_max_discharge_at_energy
 
   function m_manning_discharge(section, depth, n, slope, k, out, detail, corr) result(status)
@@ -1349,13 +1471,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, n%std_dev, slope%std_dev, k%std_dev]
@@ -1364,12 +1486,12 @@ contains
     names(4) = "n"
     names(5) = "slope"
     names(6) = "k"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_manning_discharge(plain, depth%value, n%value, slope%value, k%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_manning_discharge
 
   function m_chezy_discharge(section, depth, c, slope, out, detail, corr) result(status)
@@ -1381,13 +1503,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, c%std_dev, slope%std_dev]
@@ -1395,12 +1517,12 @@ contains
     names(3) = "depth"
     names(4) = "c"
     names(5) = "slope"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_chezy_discharge(plain, depth%value, c%value, slope%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_chezy_discharge
 
   function m_critical_slope(section, discharge, n, k, g, out, detail, corr) result(status)
@@ -1413,13 +1535,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), discharge%std_dev, n%std_dev, k%std_dev, g%std_dev]
@@ -1428,12 +1550,12 @@ contains
     names(4) = "n"
     names(5) = "k"
     names(6) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_critical_slope(plain, discharge%value, n%value, k%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_critical_slope
 
   function m_manning_roughness(section, depth, discharge, slope, k, out, detail, corr) result(status)
@@ -1446,13 +1568,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, slope%std_dev, k%std_dev]
@@ -1461,12 +1583,12 @@ contains
     names(4) = "discharge"
     names(5) = "slope"
     names(6) = "k"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_manning_roughness(plain, depth%value, discharge%value, slope%value, k%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_manning_roughness
 
   function m_chezy_coefficient(section, depth, discharge, slope, out, detail, corr) result(status)
@@ -1478,13 +1600,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, slope%std_dev]
@@ -1492,12 +1614,12 @@ contains
     names(3) = "depth"
     names(4) = "discharge"
     names(5) = "slope"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_chezy_coefficient(plain, depth%value, discharge%value, slope%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_chezy_coefficient
 
   function m_mean_boundary_shear_stress(section, depth, slope, density, g, out, detail, corr) result(status)
@@ -1510,13 +1632,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, slope%std_dev, density%std_dev, g%std_dev]
@@ -1525,12 +1647,12 @@ contains
     names(4) = "slope"
     names(5) = "density"
     names(6) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_mean_boundary_shear_stress(plain, depth%value, slope%value, density%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_mean_boundary_shear_stress
 
   function m_friction_slope(section, depth, discharge, n, k, out, detail, corr) result(status)
@@ -1543,13 +1665,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, n%std_dev, k%std_dev]
@@ -1558,12 +1680,12 @@ contains
     names(4) = "discharge"
     names(5) = "n"
     names(6) = "k"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_friction_slope(plain, depth%value, discharge%value, n%value, k%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_friction_slope
 
   function m_gvf_slope(section, depth, discharge, n, slope, k, g, out, detail, corr) result(status)
@@ -1578,13 +1700,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 8
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 8
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), depth%std_dev, discharge%std_dev, n%std_dev, slope%std_dev, k%std_dev, g%std_dev]
@@ -1595,12 +1717,12 @@ contains
     names(6) = "slope"
     names(7) = "k"
     names(8) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_gvf_slope(plain, depth%value, discharge%value, n%value, slope%value, k%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_gvf_slope
 
   function m_normal_depth(section, discharge, n, slope, k, out, detail, corr) result(status)
@@ -1613,13 +1735,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 6
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), discharge%std_dev, n%std_dev, slope%std_dev, k%std_dev]
@@ -1628,12 +1750,12 @@ contains
     names(4) = "n"
     names(5) = "slope"
     names(6) = "k"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_normal_depth(plain, discharge%value, n%value, slope%value, k%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_normal_depth
 
   function m_chezy_normal_depth(section, discharge, c, slope, out, detail, corr) result(status)
@@ -1645,13 +1767,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_section) :: plain
     plain = section_plain(section)
     sd = [section_sd(section), discharge%std_dev, c%std_dev, slope%std_dev]
@@ -1659,12 +1781,12 @@ contains
     names(3) = "discharge"
     names(4) = "c"
     names(5) = "slope"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_chezy_normal_depth(plain, discharge%value, c%value, slope%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_chezy_normal_depth
 
   function m_culvert_full_flow_loss(culvert, discharge, k, g, out, detail, corr) result(status)
@@ -1676,13 +1798,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 8
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 8
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_culvert) :: plain
     plain = culvert_plain(culvert)
     sd = [culvert_sd(culvert), discharge%std_dev, k%std_dev, g%std_dev]
@@ -1690,12 +1812,12 @@ contains
     names(6) = "discharge"
     names(7) = "k"
     names(8) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_culvert_full_flow_loss(plain, discharge%value, k%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_culvert_full_flow_loss
 
   function m_culvert_full_flow_discharge(culvert, loss, k, g, out, detail, corr) result(status)
@@ -1707,13 +1829,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 8
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 8
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_culvert) :: plain
     plain = culvert_plain(culvert)
     sd = [culvert_sd(culvert), loss%std_dev, k%std_dev, g%std_dev]
@@ -1721,12 +1843,12 @@ contains
     names(6) = "loss"
     names(7) = "k"
     names(8) = "g"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_culvert_full_flow_discharge(plain, loss%value, k%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_culvert_full_flow_discharge
 
   function m_culvert_outlet_control_headwater(culvert, discharge, k, g, outlet_depth, slope, out, detail, corr) result(status)
@@ -1740,13 +1862,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 10
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 10
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_culvert) :: plain
     plain = culvert_plain(culvert)
     sd = [culvert_sd(culvert), discharge%std_dev, k%std_dev, g%std_dev, outlet_depth%std_dev, slope%std_dev]
@@ -1756,12 +1878,12 @@ contains
     names(8) = "g"
     names(9) = "outlet_depth"
     names(10) = "slope"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_culvert_outlet_control_headwater(plain, discharge%value, k%value, g%value, outlet_depth%value, slope%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_culvert_outlet_control_headwater
 
   function m_culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope, out, detail, corr) result(status)
@@ -1775,13 +1897,13 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 10
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 10
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     type(fc_culvert) :: plain
     plain = culvert_plain(culvert)
     sd = [culvert_sd(culvert), headwater%std_dev, k%std_dev, g%std_dev, outlet_depth%std_dev, slope%std_dev]
@@ -1791,12 +1913,12 @@ contains
     names(8) = "g"
     names(9) = "outlet_depth"
     names(10) = "slope"
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_culvert_outlet_control_discharge(plain, headwater%value, k%value, g%value, outlet_depth%value, slope%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_culvert_outlet_control_discharge
 
   function m_rectangular_weir_discharge(width, head, cd, g, out, detail, corr) result(status)
@@ -1808,21 +1930,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [width%std_dev, head%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "width", "head", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_rectangular_weir_discharge(width%value, head%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_rectangular_weir_discharge
 
   function m_v_notch_weir_discharge(angle, head, cd, g, out, detail, corr) result(status)
@@ -1834,21 +1956,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [angle%std_dev, head%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "angle", "head", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_v_notch_weir_discharge(angle%value, head%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_v_notch_weir_discharge
 
   function m_broad_crested_weir_discharge(width, head, cd, g, out, detail, corr) result(status)
@@ -1860,21 +1982,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [width%std_dev, head%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "width", "head", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_broad_crested_weir_discharge(width%value, head%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_broad_crested_weir_discharge
 
   function m_rectangular_weir_head(width, discharge, cd, g, out, detail, corr) result(status)
@@ -1886,21 +2008,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [width%std_dev, discharge%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "width", "discharge", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_rectangular_weir_head(width%value, discharge%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_rectangular_weir_head
 
   function m_trapezoidal_weir_discharge(width, side_slope, head, cd, g, out, detail, corr) result(status)
@@ -1913,21 +2035,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [width%std_dev, side_slope%std_dev, head%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "width", "side_slope", "head", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_trapezoidal_weir_discharge(width%value, side_slope%value, head%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_trapezoidal_weir_discharge
 
   function m_trapezoidal_weir_head(width, side_slope, discharge, cd, g, out, detail, corr) result(status)
@@ -1940,21 +2062,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 5
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [width%std_dev, side_slope%std_dev, discharge%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "width", "side_slope", "discharge", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_trapezoidal_weir_head(width%value, side_slope%value, discharge%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_trapezoidal_weir_head
 
   function m_v_notch_weir_head(angle, discharge, cd, g, out, detail, corr) result(status)
@@ -1966,21 +2088,21 @@ contains
     type(fc_error_detail), intent(out), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
-    integer, parameter :: n = 4
-    real(c_double) :: sd(n), grad(n), v, s
-    real(c_double), target :: ct(n, n)
+    integer, parameter :: nin = 4
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
     type(c_ptr) :: cp
     type(fc_error_detail) :: det
     integer(c_int32_t) :: note
-    character(len=24) :: names(n)
+    character(len=24) :: names(nin)
     sd = [angle%std_dev, discharge%std_dev, cd%std_dev, g%std_dev]
     names = [character(len=24) :: "angle", "discharge", "cd", "g"]
-    call corr_pointer(corr, n, ct, cp, det, status)
+    call corr_pointer(corr, nin, ct, cp, det, status)
     if (status == FC_OK) then
       status = c_p_v_notch_weir_head(angle%value, discharge%value, cd%value, g%value, sd, cp, v, s, note, grad, det)
     end if
     if (present(detail)) detail = det
-    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_v_notch_weir_head
 
 end module ricemath_fluidchannel

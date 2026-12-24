@@ -53,7 +53,8 @@ HEAD = """\
 !> omitted means independent inputs. Standard deviations are in the units of the inputs.
 module ricemath_fluidchannel
   use, intrinsic :: iso_c_binding
-  use ricemath_fluidchannel_plain
+  use ricemath_fluidchannel_plain, &
+@RENAMES@
   implicit none
 
   integer, parameter, public :: FC_MAX_INPUTS = 16
@@ -97,31 +98,6 @@ module ricemath_fluidchannel
 
   public :: fc_exact, fc_note_text
 
-  interface fc_rectangle
-    module procedure rectangle_u
-  end interface fc_rectangle
-  interface fc_trapezoid
-    module procedure trapezoid_u
-  end interface fc_trapezoid
-  interface fc_triangle
-    module procedure triangle_u
-  end interface fc_triangle
-  interface fc_circle
-    module procedure circle_u
-  end interface fc_circle
-  interface fc_circular_barrel
-    module procedure circular_barrel_u
-  end interface fc_circular_barrel
-  interface fc_box_barrel
-    module procedure box_barrel_u
-  end interface fc_box_barrel
-
-  interface
-    function c_p_corr_dummy() result(r) bind(c, name="rm_fluidchannel_version")
-      import :: c_ptr
-      type(c_ptr) :: r
-    end function c_p_corr_dummy
-  end interface
 """
 
 CONTAINS_HELPERS = """
@@ -388,13 +364,13 @@ def gen(kind, name, args):
           "    type(fc_error_detail), intent(out), optional :: detail",
           "    real(c_double), intent(in), optional :: corr(:, :)",
           "    integer(c_int32_t) :: status",
-          f"    integer, parameter :: n = {n}",
-          "    real(c_double) :: sd(n), grad(n), v, s",
-          "    real(c_double), target :: ct(n, n)",
+          f"    integer, parameter :: nin = {n}",
+          "    real(c_double) :: sd(nin), grad(nin), v, s",
+          "    real(c_double), target :: ct(nin, nin)",
           "    type(c_ptr) :: cp",
           "    type(fc_error_detail) :: det",
           "    integer(c_int32_t) :: note",
-          "    character(len=24) :: names(n)"]
+          "    character(len=24) :: names(nin)"]
     if lead:
         p.append(f"    {ctype} :: plain")
         plain = {"sec": "section_plain", "cul": "culvert_plain"}[kind]
@@ -410,15 +386,15 @@ def gen(kind, name, args):
     if kind == "none":
         p.append(f"    names = [character(len=24) :: {nmlist}]")
     else:
-        p.append(f"    names = [{nmlist.replace('section_names', 'section_names').replace(nmlist.split(',')[0], nmlist.split(',')[0])}]" if False else f"    names(1:{nlead}) = {nmlist.split('), ')[0]})")
+        p.append(f"    names(1:{nlead}) = {nmf}({lead})")
         for i, a in enumerate(args):
             p.append(f'    names({nlead + i + 1}) = "{a}"')
-    p += ["    call corr_pointer(corr, n, ct, cp, det, status)",
+    p += ["    call corr_pointer(corr, nin, ct, cp, det, status)",
           "    if (status == FC_OK) then",
           f"      status = {cproc}({'plain, ' if lead else ''}{''.join(a + '%value, ' for a in args)}sd, cp, v, s, note, grad, det)",
           "    end if",
           "    if (present(detail)) detail = det",
-          "    if (status == FC_OK) call fill_out(out, v, s, note, grad, n, names)",
+          "    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)",
           f"  end function {mproc}"]
     return iface, p, mproc
 
@@ -430,10 +406,15 @@ def main():
             i, p, m = gen(kind, name, args)
             ifaces += i
             procs += [""] + p
-            generics.append(f"  interface fc_{name}\n    module procedure {m}\n  end interface fc_{name}")
-    text = HEAD.replace(
-        "  interface\n    function c_p_corr_dummy() result(r) bind(c, name=\"rm_fluidchannel_version\")\n      import :: c_ptr\n      type(c_ptr) :: r\n    end function c_p_corr_dummy\n  end interface\n",
-        "")
+            generics.append(f"  interface fc_{name}\n    procedure :: plain_fc_{name}\n    module procedure {m}\n  end interface fc_{name}")
+    ctor = [("rectangle", "u"), ("trapezoid", "u"), ("triangle", "u"), ("circle", "u"),
+            ("circular_barrel", "u"), ("box_barrel", "u")]
+    names = [c for c, _ in ctor] + [n for t in (SECTION, CULVERT, PLAIN) for n, _ in t]
+    renames = ", &\n".join(f"    plain_fc_{n} => fc_{n}" for n in names)
+    text = HEAD.replace("@RENAMES@", renames)
+    text = text.replace("  implicit none\n", "  implicit none\n" + "".join(f"  private :: plain_fc_{n}\n" for n in names), 1)
+    for c, _ in ctor:
+        generics.append(f"  interface fc_{c}\n    procedure :: plain_fc_{c}\n    module procedure {c}_u\n  end interface fc_{c}")
     text += "\n" + "\n".join(generics) + "\n\n  interface\n" + "\n".join(ifaces) + "\n  end interface\n"
     text += CONTAINS_HELPERS + "\n".join(procs) + "\n\nend module ricemath_fluidchannel\n"
     if "--check" in sys.argv:
