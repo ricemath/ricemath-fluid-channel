@@ -53,7 +53,9 @@ func TestUncertainUniformGradientsMatchDifferences(t *testing.T) {
 			})
 		fdCheck(t, "chezy", append(append([]float64{}, base...), 1.2, 50, 0.001), skip,
 			func(x []float64) (float64, error) { return ChezyDischarge(sec(x), x[2], x[3], x[4]) },
-			func(x, sd []float64) Result[float64] { return ChezyDischargePropagate(sec(x), x[2], x[3], x[4], sd, nil) })
+			func(x, sd []float64) Result[float64] {
+				return ChezyDischargePropagate(sec(x), x[2], x[3], x[4], sd, nil)
+			})
 		fdCheck(t, "critical slope", append(append([]float64{}, base...), 6, 0.013, 1.0, 9.81), skip,
 			func(x []float64) (float64, error) { return CriticalSlope(sec(x), x[2], x[3], x[4], x[5]) },
 			func(x, sd []float64) Result[float64] {
@@ -75,4 +77,30 @@ func TestUncertainUniformGradientsMatchDifferences(t *testing.T) {
 				return MeanBoundaryShearStressPropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
 			})
 	}
+}
+
+func TestUncertainGvfAndNormalGradientsMatchDifferences(t *testing.T) {
+	sec := func(d []float64) Section[float64] { return NewSectionTrapezoidal(d[0], d[1]) }
+	base := []float64{3.0, 1.5}
+	with := func(x ...float64) []float64 { return append(append([]float64{}, base...), x...) }
+	fdCheck(t, "friction", with(1.2, 6, 0.013, 1.0), nil,
+		func(x []float64) (float64, error) { return FrictionSlope(sec(x), x[2], x[3], x[4], x[5]) },
+		func(x, sd []float64) Result[float64] {
+			return FrictionSlopePropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+		})
+	fdCheck(t, "gvf", with(1.2, 6, 0.013, 0.001, 1.0, 9.81), nil,
+		func(x []float64) (float64, error) { return GvfSlope(sec(x), x[2], x[3], x[4], x[5], x[6], x[7]) },
+		func(x, sd []float64) Result[float64] {
+			return GvfSlopePropagate(sec(x), x[2], x[3], x[4], x[5], x[6], x[7], sd, nil)
+		})
+	fdCheck(t, "normal", with(6, 0.013, 0.001, 1.0), nil,
+		func(x []float64) (float64, error) { return NormalDepth(sec(x), x[2], x[3], x[4], x[5]) },
+		func(x, sd []float64) Result[float64] {
+			return NormalDepthPropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+		})
+	fdCheck(t, "chezy normal", with(6, 50, 0.001), nil,
+		func(x []float64) (float64, error) { return ChezyNormalDepth(sec(x), x[2], x[3], x[4]) },
+		func(x, sd []float64) Result[float64] {
+			return ChezyNormalDepthPropagate(sec(x), x[2], x[3], x[4], sd, nil)
+		})
 }
