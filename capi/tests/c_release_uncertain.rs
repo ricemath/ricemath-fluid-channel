@@ -63,9 +63,7 @@ mod tests {
     fn release_workflow_stages_and_checks_both_headers() {
         let flow = read(".github/workflows/c-release.yml");
         assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_fluid_channel_uncertain.h"));
-        assert!(flow.contains(
-            "capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""
-        ));
+        assert!(flow.contains("capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
         assert!(flow.contains("capi/include/\"$LIB_HEADER_EXPANSION\""));
         assert!(flow.contains("grep -q \"include/$LIB_HEADER\" listing.txt"));
         assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
@@ -83,7 +81,8 @@ mod tests {
             let name = Path::new(header).file_name().expect("name");
             fs::copy(root().join(header), include.join(name)).expect("copy header");
         }
-        fs::copy(library(), lib_dir.join("libricemath_fluid_channel_capi.a")).expect("copy library");
+        fs::copy(library(), lib_dir.join("libricemath_fluid_channel_capi.a"))
+            .expect("copy library");
         let page = read("docs/c-api.md");
         let section = page
             .split("\n## Numbers with an uncertainty\n")
@@ -202,6 +201,9 @@ mod tests {
         let propagate = page.find("### The lower-level form").expect("last form");
         assert!(measured < propagate);
         let tail = page[propagate..].split("\n## ").next().expect("tail");
-        assert!(tail.find("\n### ").is_none(), "the lower-level form is last");
+        assert!(
+            tail.find("\n### ").is_none(),
+            "the lower-level form is last"
+        );
     }
 }
