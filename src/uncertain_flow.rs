@@ -420,6 +420,48 @@ fn jh_run<T: Float>(
     finish(v, grad, names, sdf, corr, only_used, w)
 }
 
+/// `sequent_depth` with its gradient. The conjugate depth `y2` solves `F(y2) = F(y1)` for the
+/// specific force `F`, so `dy2/dp = (F_p(y1) - F_p(y2)) / F_y(y2)` for each input `p` other than
+/// the depth, and `dy2/dy1 = F_y(y1) / F_y(y2)`. The slot 2 of the geometry is the depth
+/// derivative of the section, so `f[2]` is `F_y` at that depth.
+fn sd_run<T: Float>(
+    section: Section<T>,
+    depth: T,
+    q: T,
+    g: T,
+    sd: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+    only_used: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let v = sequent_depth(section, depth, q, g)?;
+    let s64 = section_f64(section);
+    let (y1, qf, gf) = (depth.to_f64(), q.to_f64(), g.to_f64());
+    let y2 = v.to_f64();
+    let h1 = geo(s64, y1)?;
+    let h2 = geo(s64, y2)?;
+    let (f1, fq1, fg1) = force_parts(&h1, qf, gf);
+    let (f2, fq2, fg2) = force_parts(&h2, qf, gf);
+    let fy2 = f2[2];
+    let grad = [
+        (f1[0] - f2[0]) / fy2,
+        (f1[1] - f2[1]) / fy2,
+        f1[2] / fy2,
+        (fq1 - fq2) / fy2,
+        (fg1 - fg2) / fy2,
+    ];
+    let sdf = sd_f64(sd);
+    let names = names5(&s64, "discharge");
+    let mut w = warn5(s64, y1, sdf, [qf, gf], ["discharge", "g"], [1, 1]);
+    if w.is_none() {
+        // Near the critical depth the conjugate depth is ill-conditioned; name the depth.
+        let yc = critical_depth(s64, qf, gf)?;
+        if (y1 - yc).abs() <= 2.0 * sdf[2] {
+            w = Some("depth");
+        }
+    }
+    finish(v, grad, names, sdf, corr, only_used, w)
+}
+
 // ---- section functions without a depth: [s0, s1, a, g] -----------------------------------
 
 type Run4<T> = fn(
@@ -744,6 +786,14 @@ depth_u!(
     "alternate_depth",
     discharge,
     "use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_flow::alternate_depth_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet s = Section::Rectangular { width: m(2.0) };\nlet y = alternate_depth_u(s, m(1.5), m(3.0), Measured::exact(9.81)).unwrap();\nassert!(y.std_dev > 0.0);"
+);
+depth_u!(
+    sequent_depth_u,
+    sequent_depth_propagate,
+    sd_run,
+    "sequent_depth",
+    discharge,
+    "use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_flow::sequent_depth_u;\nlet m = |v: f64| Measured::new(v, 0.001).unwrap();\nlet s = Section::Rectangular { width: m(2.0) };\nlet y = sequent_depth_u(s, m(0.2), m(1.5), Measured::exact(9.81)).unwrap();\nassert!(y.std_dev > 0.0);"
 );
 depth_u!(
     jump_head_loss_u,
