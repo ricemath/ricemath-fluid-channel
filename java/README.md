@@ -558,6 +558,39 @@ must be greater than 0
 - An integer literal fits both forms; write `1.0` for a binary64 call.
 - A method is safe to call from more than one thread. Each call has its own memory, and no memory stays after the call.
 
+## Measured inputs and uncertainty
+
+The plain calls above do not change. Each call keeps its name, its arguments, its errors and its result bits.
+This section is only for inputs that you measured.
+
+Pass a `Measured` value (a value and its standard deviation) in place of a number. For a section, use `MeasuredSection`.
+The call has the same method name and the same argument order. It returns an `UncertainResult`.
+`value()` has the same bits as the plain result. `stdDev()` is the standard deviation of the result.
+`gradient()` holds one partial derivative for each input slot, in argument order. `warnings()` lists the near-limit warnings.
+An exact number is `Measured.exact(x)` and has a standard deviation of 0.
+
+```java
+Section section = Section.rectangle(3.0);
+MeasuredSection measuredSection = MeasuredSection.rectangle(new Measured(3.0, 0.03));
+
+// Plain call: numbers in, a number out. It is unchanged.
+double area = FluidChannel.flowArea(section, 0.5);
+// area: 1.5
+
+// The same call with measured inputs: the width is 3 +/- 0.03 and the depth is 0.5 +/- 0.01.
+UncertainResult r = FluidChannel.flowArea(measuredSection, new Measured(0.5, 0.01));
+// r.value(): 1.5, r.stdDev(): 0.0335410, r.gradient(): [0.5, 0, 3]
+```
+
+The inputs are independent: `stdDev()` assumes that the errors of the inputs are not correlated.
+For correlated inputs, call the method with the name of the plain method and the suffix `Propagate`.
+It takes the values, the standard deviations and a correlation matrix.
+
+A call throws `FluidChannelException` for a negative, infinite or NaN standard deviation (the exception names `std_dev`)
+and for a nominal point that the plain call refuses. The exception names the reason and the input or output.
+When the interval of two standard deviations of an input leaves its range, or the point is near a corner,
+the result is complete and `warnings()` has a `near_limit` entry that names the input.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records the functions of the Rust core, with the same rows for each number type.
