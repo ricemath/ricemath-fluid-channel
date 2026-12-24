@@ -53,25 +53,56 @@ fn measured_example_output() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--release", "--offline", "-p", "ricemath-fluid-channel-capi"])
+        .args([
+            "build",
+            "--release",
+            "--offline",
+            "-p",
+            "ricemath-fluid-channel-capi",
+        ])
         .status()
         .unwrap();
     assert!(build.success());
     std::fs::create_dir_all("target/cobol").unwrap();
     let st = Command::new("cobc")
-        .args(["-x", "-free", "-fstatic-call", "-I", "cobol/copy", "cobol/examples/measured.cob"])
+        .args([
+            "-x",
+            "-free",
+            "-fstatic-call",
+            "-I",
+            "cobol/copy",
+            "cobol/examples/measured.cob",
+        ])
         .arg("target/release/libricemath_fluid_channel_capi.a")
-        .args(["-ldl", "-lpthread", "-lm", "-o", "target/cobol/measured_test"])
+        .args([
+            "-ldl",
+            "-lpthread",
+            "-lm",
+            "-o",
+            "target/cobol/measured_test",
+        ])
         .output()
         .unwrap();
-    assert!(st.status.success(), "{}", String::from_utf8_lossy(&st.stderr));
-    let out = Command::new("./target/cobol/measured_test").output().unwrap();
+    assert!(
+        st.status.success(),
+        "{}",
+        String::from_utf8_lossy(&st.stderr)
+    );
+    let out = Command::new("./target/cobol/measured_test")
+        .output()
+        .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(text.contains("area      1.5000000 status +0000000000"), "{text}");
+    assert!(
+        text.contains("area      1.5000000 status +0000000000"),
+        "{text}"
+    );
     assert!(text.contains("std_dev      0.0299999"), "{text}");
     assert!(text.contains("gradient depth      3.0000000"), "{text}");
     assert!(text.contains("note +0000000000 no note"), "{text}");
-    assert!(text.contains("error kind 000000001 field std_dev"), "{text}");
+    assert!(
+        text.contains("error kind 000000001 field std_dev"),
+        "{text}"
+    );
     assert!(text.contains("near_limit: input 3"), "{text}");
     assert!(text.contains("error kind 000000001 field depth"), "{text}");
 }
