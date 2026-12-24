@@ -61,6 +61,7 @@ scratch_check() {
 }
 step "scratch and build files are not tracked"
 scratch_check || fail "tracked scratch or build files found (see above); git rm them"
+node --test tests/scratch_check.test.mjs
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
