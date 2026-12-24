@@ -1,0 +1,78 @@
+package fluidchannel
+
+import (
+	"math"
+	"testing"
+)
+
+// fdCheck compares the gradient of a Propagate form with central differences of the plain call;
+// slots with a skip entry are unused slots.
+func fdCheck(t *testing.T, name string, all []float64, skip map[int]bool,
+	plain func(x []float64) (float64, error), prop func(x, sd []float64) Result[float64],
+) {
+	t.Helper()
+	res := prop(all, make([]float64, len(all)))
+	if res.Err != nil {
+		t.Fatalf("%s: %v", name, res.Err)
+	}
+	for i := range all {
+		if skip[i] {
+			continue
+		}
+		h := 1e-6 * math.Max(math.Abs(all[i]), 1e-3)
+		ev := func(d float64) float64 {
+			x := append([]float64{}, all...)
+			x[i] += d
+			v, _ := plain(x)
+			return v
+		}
+		want := (ev(h) - ev(-h)) / (2 * h)
+		if math.Abs(res.Gradient[i]-want) > 1e-5*math.Abs(want)+1e-9 {
+			t.Errorf("%s slot %d: %g want %g", name, i, res.Gradient[i], want)
+		}
+	}
+}
+
+func TestUncertainUniformGradientsMatchDifferences(t *testing.T) {
+	for _, sec := range []func(d []float64) Section[float64]{
+		func(d []float64) Section[float64] { return NewRectangular(d[0]) },
+		func(d []float64) Section[float64] { return NewTrapezoidal(d[0], d[1]) },
+	} {
+		skip := map[int]bool{}
+		dim := func(x []float64) []float64 { return x[:2] }
+		_ = dim
+		base := []float64{3.0, 1.5}
+		probe := sec(base)
+		if probe.Kind == SectionRectangular {
+			skip[1] = true
+		}
+		fdCheck(t, "manning", append(append([]float64{}, base...), 1.2, 0.013, 0.001, 1.0), skip,
+			func(x []float64) (float64, error) { return ManningDischarge(sec(x), x[2], x[3], x[4], x[5]) },
+			func(x, sd []float64) Result[float64] {
+				return ManningDischargePropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+			})
+		fdCheck(t, "chezy", append(append([]float64{}, base...), 1.2, 50, 0.001), skip,
+			func(x []float64) (float64, error) { return ChezyDischarge(sec(x), x[2], x[3], x[4]) },
+			func(x, sd []float64) Result[float64] { return ChezyDischargePropagate(sec(x), x[2], x[3], x[4], sd, nil) })
+		fdCheck(t, "critical slope", append(append([]float64{}, base...), 6, 0.013, 1.0, 9.81), skip,
+			func(x []float64) (float64, error) { return CriticalSlope(sec(x), x[2], x[3], x[4], x[5]) },
+			func(x, sd []float64) Result[float64] {
+				return CriticalSlopePropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+			})
+		fdCheck(t, "roughness", append(append([]float64{}, base...), 1.2, 6, 0.001, 1.0), skip,
+			func(x []float64) (float64, error) { return ManningRoughness(sec(x), x[2], x[3], x[4], x[5]) },
+			func(x, sd []float64) Result[float64] {
+				return ManningRoughnessPropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+			})
+		fdCheck(t, "chezy c", append(append([]float64{}, base...), 1.2, 6, 0.001), skip,
+			func(x []float64) (float64, error) { return ChezyCoefficient(sec(x), x[2], x[3], x[4]) },
+			func(x, sd []float64) Result[float64] {
+				return ChezyCoefficientPropagate(sec(x), x[2], x[3], x[4], sd, nil)
+			})
+		fdCheck(t, "shear", append(append([]float64{}, base...), 1.2, 0.001, 1000, 9.81), skip,
+			func(x []float64) (float64, error) { return MeanBoundaryShearStress(sec(x), x[2], x[3], x[4], x[5]) },
+			func(x, sd []float64) Result[float64] {
+				return MeanBoundaryShearStressPropagate(sec(x), x[2], x[3], x[4], x[5], sd, nil)
+			})
+	}
+}
