@@ -1,1 +1,2 @@
 Start: run gate, fix perlcritic findings (measured_call complexity, RequireBriefOpen, EndWithOne, regex), fpm missing is env.
+- 2026-12-24T23:33:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-bc03046a8f544a9b9fb5cc28bcf39f6d.md, fortran/README.md, fortran/fpm.toml, fortran/src/ricemath_fluidchannel.f90, fortran/src/ricemath_fluidchannel_plain.f90, fortran/test/measured.f90, fortran/test/replay.f90, tests/features/fluidchannel_fortran.feature, tests/fortran_docs.rs, tools/gen_fortran_measured.py.
