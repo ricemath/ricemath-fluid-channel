@@ -11,7 +11,6 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_fluid_channel_uncertain.h"
-OUT = {ROOT / "cobol/copy/FCUDATA.cpy": None, ROOT / "cobol/copy/FCUPROC.cpy": None}
 PROTO = re.compile(r"^int32_t rm_fluidchannel_(\w+)_propagate\((.*?)\);$")
 STRUCTS = {"section": "FC-SECTION", "reach": "FC-REACH", "culvert": "FC-CULVERT"}
 
@@ -81,8 +80,8 @@ def paragraph(name, args):
             calls.append("BY REFERENCE " + STRUCTS[ident])
         else:
             scalar += 1
-            calls.append("BY VALUE FC-U-X(%d)" % scalar)
-    head = ["           CALL \"rm_fluidchannel_%s_propagate\" USING" % name]
+            calls.append(f"BY VALUE FC-U-X({scalar})")
+    head = [f"           CALL \"rm_fluidchannel_{name}_propagate\" USING"]
     body = ["               " + c for c in calls]
     tail_ind = ["               BY REFERENCE FC-U-STD(1) BY REFERENCE FC-U-CORR(1)"]
     tail_none = ["               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL"]
@@ -90,7 +89,7 @@ def paragraph(name, args):
             "               BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)",
             "               BY REFERENCE FC-ERROR-DETAIL",
             "               RETURNING FC-U-STATUS"]
-    lines = ["       %s." % para, "           IF FC-U-CORR-USED = 0"]
+    lines = [f"       {para}.", "           IF FC-U-CORR-USED = 0"]
     lines += head + body + tail_none + tail
     lines += ["           ELSE"]
     lines += head + body + tail_ind + tail
@@ -136,7 +135,7 @@ def main():
             bad |= not path.exists() or path.read_text() != text
         else:
             path.write_text(text)
-    print("%d measured entries" % len(ents))
+    print(f"{len(ents)} measured entries")
     sys.exit(1 if bad else 0)
 
 
