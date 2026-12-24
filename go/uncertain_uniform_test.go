@@ -125,3 +125,14 @@ func TestUncertainStandardStepGradientsMatchDifferences(t *testing.T) {
 		t.Error("start depth near the critical depth must be unavailable")
 	}
 }
+
+func TestUncertainSequentDepthGradientsMatchDifferences(t *testing.T) {
+	sec := func(d []float64) Section[float64] { return NewSectionTrapezoidal(d[0], d[1]) }
+	fdCheck(t, "sequent", []float64{3.0, 1.5, 0.3, 6, 9.81}, nil,
+		func(x []float64) (float64, error) { return SequentDepth(sec(x), x[2], x[3], x[4]) },
+		func(x, sd []float64) Result[float64] { return SequentDepthPropagate(sec(x), x[2], x[3], x[4], sd, nil) })
+	rect := func(d []float64) Section[float64] { return NewSectionRectangular(d[0]) }
+	fdCheck(t, "sequent rect", []float64{3.0, 0, 0.3, 6, 9.81}, map[int]bool{1: true},
+		func(x []float64) (float64, error) { return SequentDepth(rect(x), x[2], x[3], x[4]) },
+		func(x, sd []float64) Result[float64] { return SequentDepthPropagate(rect(x), x[2], x[3], x[4], sd, nil) })
+}
