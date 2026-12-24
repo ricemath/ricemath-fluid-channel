@@ -495,6 +495,55 @@ The headings below are the Rust names. Put `fc_` in front to get the Fortran nam
 - The Fortran tests call the C library and compare each result with the reference rows of the Rust tests.
 - These checks show agreement on the reference rows only. They do not show accuracy for all inputs.
 
+## Measured inputs and uncertainty
+
+The plain calls above do not change. Each call keeps its name, its arguments, its errors and its result bits.
+This section is only for inputs that you measured.
+
+Give a `fc_measured` value (`value` and `std_dev`, in the units of the input) in place of a number, in the same argument order. The same name `fc_flow_area` takes both forms. Build a section from measured numbers with `fc_rectangle` and the other constructors. `fc_exact(x)` makes an input with `std_dev` 0. The call gives a `fc_measured_out` with `value`, `std_dev`, `gradient` (one partial derivative for each input slot) and the note. `value` has the same bits as the plain result. A temperature deviation is a difference.
+
+```fortran
+program measured_example
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use ricemath_fluidchannel
+  implicit none
+  type(fc_measured_out) :: r
+  type(fc_error_detail) :: detail
+  real(c_double) :: area
+  integer(c_int32_t) :: status
+
+  ! Plain call: numbers in, a number out.
+  status = fc_flow_area(fc_rectangle(3.0_c_double), 0.5_c_double, area, detail)
+  print '(a,f0.3)', "plain area = ", area
+  ! The same call with measured inputs: width 3 +/- 0.03, depth 0.5 +/- 0.01.
+  status = fc_flow_area(fc_rectangle(fc_measured(3.0_c_double, 0.03_c_double)), &
+                        fc_measured(0.5_c_double, 0.01_c_double), r, detail)
+  print '(a,f0.3,a,f0.5)', "area = ", r%value, ", std_dev = ", r%std_dev
+  print '(a,3f8.3)', "gradient = ", r%gradient(1:3)
+  print '(a,a,a)', "note = '", fc_note_text(r), "'"
+  ! A depth of 0.05 +/- 0.04 has an interval of two deviations below 0.
+  status = fc_flow_area(fc_rectangle(fc_exact(3.0_c_double)), fc_measured(0.05_c_double, 0.04_c_double), r, detail)
+  print '(a,i0,a,a)', "status = ", status, ", note = ", fc_note_text(r)
+  ! A bad deviation is an error that names std_dev.
+  status = fc_flow_area(fc_rectangle(fc_exact(3.0_c_double)), fc_measured(0.5_c_double, -0.01_c_double), r, detail)
+  print '(a,a,a,a)', "argument ", fc_detail_field(detail), ": ", fc_detail_reason(detail)
+end program measured_example
+```
+
+```text
+plain area = 1.500
+area = 1.500, std_dev = .03354
+gradient =    0.500   0.000   3.000
+note = ''
+status = 0, note = near_limit: depth
+argument std_dev: is negative, infinite or NaN
+```
+
+The inputs are independent unless you give the optional last argument `corr`, the correlation matrix of the input slots in the order of `gradient`. The variance is the sum of `g(i) g(j) u(i) u(j) corr(i,j)` over all `i` and `j`.
+A call fails for a negative, infinite or NaN `std_dev` (the error names `std_dev`) and for a nominal point that the plain call refuses.
+When the interval of two standard deviations of an input leaves its range, the call works, and `fc_note_text(r)` gives `near_limit: <input>`.
+Near a seam of the formulas, the result carries `near_limit`; past it, an output that the seam affects has the note `unavailable`, and the call fails when no output remains.
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
