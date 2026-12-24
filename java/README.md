@@ -573,6 +573,7 @@ The newest release is first. The full list is in the [CHANGELOG](https://github.
 
 - The first Java form of the library. It has a method for each function of the C library, in a binary64 form and a binary32 form.
 - Errors are one exception class with the kind of the error and the details of the C library.
+- Measured calls (a result with a standard deviation) exist for 35 functions. `sequentDepth` has none yet: the C library has no propagation entry point for it.
 
 ## Help
 
