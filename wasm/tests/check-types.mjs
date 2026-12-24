@@ -14,7 +14,7 @@ assert.deepEqual(names(declarations, /^export\s+declare\s+(?:const|class|functio
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/u)?.[1];
 assert(body, 'Functions declaration missing');
 const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/fluid-channel.wasm'));
-const members = names(body, /^\s*(\w+)\(/gmu);
+const members = [...new Set(names(body, /^\s*(\w+)\(/gmu))];
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 Functions members');
 assert.equal(pkg.private, undefined, 'the npm package has no private key');

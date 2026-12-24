@@ -16,3 +16,13 @@ __pycache__/
 *.wasm
 *.tgz
 /.scratch/
+# Scratch and build output: never tracked (the gate's scratch-and-build step refuses them).
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
