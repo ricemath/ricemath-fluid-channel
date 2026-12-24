@@ -1,1 +1,2 @@
 Start: run gate, fix perlcritic findings in perl/ (brief open, end with 1;, complexity, regex).
+- 2026-12-24T21:13:14Z launcher: no commit for 67 s; 97 s elapsed. Files changed so far: .gitignore, .scratch/gen_wasm_rows.py, docs/worker-notes/demand-16b2e5d35bbe45aa836d36b3ee3fd76c.md, tests/scratch_check.test.mjs, tools/gate.sh.
