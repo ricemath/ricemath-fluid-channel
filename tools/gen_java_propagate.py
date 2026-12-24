@@ -44,18 +44,15 @@ COMPOUND = [
     ("nPlain", "Manning roughness of the plains, above 0"),
     ("k", "unit factor of the Manning equation (1 for SI)"),
 ]
+TAU = ("shearStress", "bed shear stress, in force per area")
+THETA = ("criticalShields", "critical Shields parameter, no unit")
+VISC = ("viscosity", "kinematic viscosity, in length squared per time")
+RATE = "bed-load rate, in volume per unit of time and width."
 EXTRA = {
-    "shieldsParameter": ("Shields parameter, no unit.",
-                         [("shearStress", "bed shear stress, in force per area")] + SEDIMENT),
-    "criticalShearStress": ("Critical bed shear stress in force per area.",
-                            [("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT),
-    "bedloadMpm": ("Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width.",
-                   [("shearStress", "bed shear stress, in force per area"),
-                    ("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT),
-    "bedloadEb": ("Engelund and Hansen bed-load rate, in volume per unit of time and width.",
-                  [("shearStress", "bed shear stress, in force per area"),
-                   ("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT
-                  + [("viscosity", "kinematic viscosity, in length squared per time")]),
+    "shieldsParameter": ("Shields parameter, no unit.", [TAU, *SEDIMENT]),
+    "criticalShearStress": ("Critical bed shear stress in force per area.", [THETA, *SEDIMENT]),
+    "bedloadMpm": ("Meyer-Peter and Mueller " + RATE, [TAU, THETA, *SEDIMENT]),
+    "bedloadEb": ("Engelund and Hansen " + RATE, [TAU, THETA, *SEDIMENT, VISC]),
     "compoundConveyanceDcm": ("Divided-channel conveyance of a compound section.", COMPOUND),
     "compoundConveyanceScm": ("Single-channel conveyance of a compound section.", COMPOUND),
 }
