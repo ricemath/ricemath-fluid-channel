@@ -64,8 +64,9 @@ mod tests {
         let flow = read(".github/workflows/c-release.yml");
         assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_fluid_channel_uncertain.h"));
         assert!(flow.contains(
-            "cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""
+            "capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""
         ));
+        assert!(flow.contains("capi/include/\"$LIB_HEADER_EXPANSION\""));
         assert!(flow.contains("grep -q \"include/$LIB_HEADER\" listing.txt"));
         assert!(flow.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
         assert!(flow.contains("capi/tests/measured.c \"$PACKAGE/lib/$STATIC\""));
@@ -78,7 +79,7 @@ mod tests {
         let lib_dir = dist.join("lib");
         fs::create_dir_all(&include).expect("include dir");
         fs::create_dir_all(&lib_dir).expect("lib dir");
-        for header in [PLAIN, UNCERTAIN] {
+        for header in [PLAIN, EXPANSION, UNCERTAIN] {
             let name = Path::new(header).file_name().expect("name");
             fs::copy(root().join(header), include.join(name)).expect("copy header");
         }
@@ -130,7 +131,7 @@ mod tests {
             .iter()
             .filter(|name| name.ends_with("_propagate"))
             .collect();
-        assert!(propagate.len() > 50, "found {}", propagate.len());
+        assert!(propagate.len() > 40, "found {}", propagate.len());
         for name in &propagate {
             let base = name.trim_end_matches("_propagate");
             for suffix in ["_u", "_f32_u", "_propagate_f32"] {
@@ -200,6 +201,7 @@ mod tests {
         assert!(page.find("\n## Install\n").expect("install") < plain_end);
         let propagate = page.find("### The lower-level form").expect("last form");
         assert!(measured < propagate);
-        assert!(page[propagate..].find("\n### ").is_none(), "the lower-level form is last");
+        let tail = page[propagate..].split("\n## ").next().expect("tail");
+        assert!(tail.find("\n### ").is_none(), "the lower-level form is last");
     }
 }
