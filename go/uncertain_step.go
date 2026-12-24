@@ -87,6 +87,20 @@ func stepCriticalGrad(ycs [9]float64) [9]float64 {
 	return dg
 }
 
+func stepCleanGrad(gr *[9]float64, names []string, sd []float64, onlyUsed bool) error {
+	for i := range gr {
+		if names[i] == "" {
+			gr[i] = 0
+		} else if (math.IsNaN(gr[i]) || math.IsInf(gr[i], 0)) && (!onlyUsed || sd[i] > 0) {
+			return infiniteSlope(names[i])
+		}
+		if math.IsNaN(gr[i]) || math.IsInf(gr[i], 0) {
+			gr[i] = 0
+		}
+	}
+	return nil
+}
+
 func stepRun[T Float](s Section[T], discharge, n, slope, k, g, depth, dx T, stdDev []T, corr [][]T, onlyUsed bool) Result[T] {
 	value, err := StandardStepDepth(s, discharge, n, slope, k, g, depth, dx)
 	if err != nil {
@@ -124,15 +138,8 @@ func stepRun[T Float](s Section[T], discharge, n, slope, k, g, depth, dx T, stdD
 	gr[4] = -ddx / gy
 	gr[7] = (at0.eY + ddx*at0.sfY/2) / gy
 	gr[8] = -(v[4] - atY.sf/2 - at0.sf/2) / gy
-	for i := range gr {
-		if names[i] == "" {
-			gr[i] = 0
-		} else if (math.IsNaN(gr[i]) || math.IsInf(gr[i], 0)) && (!onlyUsed || sd[i] > 0) {
-			return failed[T](infiniteSlope(names[i]))
-		}
-		if math.IsNaN(gr[i]) || math.IsInf(gr[i], 0) {
-			gr[i] = 0
-		}
+	if err := stepCleanGrad(&gr, names, sd, onlyUsed); err != nil {
+		return failed[T](err)
 	}
 	yc, ycs, err := criticalWithSlopes(s64, q, gg)
 	if err != nil {
