@@ -52,6 +52,7 @@ fn build(compiler: &str, flags: &[&str], source: &str, name: &str) -> PathBuf {
             "capi/tests",
         ])
         .arg(source)
+        .args(["-x", "none"])
         .arg(library())
         .args(["-ldl", "-lpthread", "-lm"]);
     let build = command.arg("-o").arg(&exe).output().expect("run compiler");

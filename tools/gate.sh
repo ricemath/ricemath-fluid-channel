@@ -332,6 +332,10 @@ step "C library: C99 uncertainty propagation test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain.c target/release/libricemath_fluid_channel_capi.a -ldl -lpthread -lm -o target/capi/uncertain
 target/capi/uncertain tests/data/uncertain_reference.tsv
 
+step "C library: C99 measured call test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_fluid_channel_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured tests/data/uncertain_reference.tsv
+
 step "C library: the header names equal the exported symbols"
 sed -nE 's/^(int32_t |const char \*)(rm_fluidchannel_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_fluidchannel.h capi/include/ricemath_fluidchannel_expansion.h capi/include/ricemath_fluid_channel_uncertain.h | LC_ALL=C sort > target/capi/names.header
 nm -D --defined-only target/release/libricemath_fluid_channel_capi.so | awk '$3 ~ /^rm_fluidchannel_/ { print $3 }' | LC_ALL=C sort > target/capi/names.library
