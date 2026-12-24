@@ -94,6 +94,48 @@ async function packagedBytes() {
   return response.arrayBuffer();
 }
 
+/** @typedef {{value: number, stdDev: number}} Measure */
+/** Core input slot of each plain function: its number in the module (null: no uncertainty form). */
+/** @type {Record<string, number>} */
+const uncertainIndex = Object.fromEntries(members
+  .map(([, name], index) => /** @type {[string, number]} */ ([name, index]))
+  .filter(([name]) => !['direct_step_length', 'profile_class', 'standard_step_profile'].includes(name)));
+/** @param {unknown} x @returns {x is number} */
+const isNumber = x => typeof x === 'number';
+
+/** Check a record of the form { value, stdDev }; reject RiceMath Uncertain objects.
+ * @param {string} input @param {unknown} item @returns {number}
+ */
+function measuredValue(input, item) {
+  if (item === null || typeof item !== 'object') badCall('expected numbers');
+  const o = /** @type {Record<string, unknown>} */ (item);
+  if (o.constructor?.name === 'Uncertain' || 'nominal' in o || 'correlation' in o) {
+    throw new FluidChannelError(STATUS.INVALID_INPUT, 'invalid_input', input,
+      'RiceMath Uncertain objects are not accepted: the call would lose their correlations; pass { value, stdDev } records and use the gradient for correlated variance');
+  }
+  if (typeof o.value !== 'number' || typeof o.stdDev !== 'number') badCall('expected numbers');
+  if (!(o.stdDev >= 0 && o.stdDev < Infinity)) {
+    throw new FluidChannelError(STATUS.INVALID_INPUT, 'invalid_input', 'std_dev',
+      `of ${input} is negative, infinite or NaN`);
+  }
+  return o.value;
+}
+
+/** The names of the core deviation slots of a record argument, in core order ('' when unused).
+ * @param {string} argument @param {Record<string, unknown>} record @returns {string[]}
+ */
+function slotNames(argument, record) {
+  const nominal = (/** @type {string} */ f) => {
+    const v = record[f];
+    return typeof v === 'number' ? v : /** @type {Measure} */ (v).value;
+  };
+  if (argument === 'reach') return ['discharge', 'n', 'slope', 'k', 'g'];
+  if (argument === 'section') {
+    return [['width', ''], ['bottom_width', 'side_slope'], ['side_slope', ''], ['diameter', '']][nominal('kind')] ?? ['', ''];
+  }
+  return [...(nominal('barrel') === 1 ? ['span', 'rise'] : ['diameter', '']), 'length', 'n', 'entrance_loss'];
+}
+
 /** The calls shared by `load` and `loadExpansion` on one instance.
  * @param {WebAssembly.Exports} exports
  */
@@ -151,6 +193,7 @@ export async function load(source) {
     (_, index) => text(invoke('function_name', index))));
   /** @param {string} callExport @returns {Functions} */
   const precision = (callExport) => {
+    const callExportName = callExport;
     /** @param {string} name @param {ArrayLike<number>} args @returns {Result} */
     const call = (name, args) => {
       const index = functionNames.indexOf(name);
@@ -164,6 +207,43 @@ export async function load(source) {
       const view = new DataView(memory.buffer);
       const result = Array.from({length}, (_, i) => view.getFloat64(start + 8 * i, true));
       return name === 'standard_step_profile' ? Object.freeze(result) : result[0];
+    };
+    /** @param {string} member @param {string} name @param {readonly string[]} names @param {readonly Argument[]} args */
+    const measured = (member, name, names, args) => {
+      const index = uncertainIndex[name];
+      if (index === undefined) badCall('expected numbers');
+      /** @type {number[]} */
+      const values = [];
+      /** @type {number[]} */
+      const deviations = [];
+      /** @type {string[]} */
+      const slots = [];
+      /** @param {string} input @param {unknown} item @param {boolean} tag */
+      const take = (input, item, tag) => {
+        if (typeof item === 'number') { values.push(item); deviations.push(0); return; }
+        if (tag) badCall('expected numbers');
+        values.push(measuredValue(input, item));
+        deviations.push(/** @type {Measure} */ (item).stdDev);
+      };
+      names.forEach((argument, i) => {
+        const item = args[i];
+        const fields = records[argument];
+        if (!fields) { take(argument, item, false); slots.push(argument); return; }
+        if (item === null || typeof item !== 'object') badCall(`expected ${argument} record`);
+        const record = /** @type {Record<string, unknown>} */ (item);
+        fields.forEach((field, k) => take(field, record[field], argument !== 'reach' && k === fields.length - 1));
+        slots.push(...slotNames(argument, record));
+      });
+      send(`${callExportName}_u`, index, [...values, ...deviations]);
+      const start = invoke('result_ptr');
+      const length = invoke('result_len');
+      const view = new DataView(memory.buffer);
+      const result = Array.from({length}, (_, k) => view.getFloat64(start + 8 * k, true));
+      const note = /** @type {number} */ (result[2]);
+      const warnings = note === 0 ? [] : [{kind: 'near_limit', input: slots[note - 1] ?? ''}];
+      for (const w of warnings) console.warn(`${member}: near_limit: ${w.input}`);
+      return {value: /** @type {number} */ (result[0]), stdDev: /** @type {number} */ (result[1]),
+        gradient: result.slice(3), inputs: slots, warnings};
     };
     const functions = /** @type {Functions} */ ({call});
     for (const [member, name, names] of members) {
@@ -188,7 +268,9 @@ export async function load(source) {
             flat.push(/** @type {number} */ (value));
           }
         });
-        return call(name, flat);
+        // Numeric path first: records are inspected only when a value is not a number.
+        if (flat.every(isNumber)) return call(name, flat);
+        return measured(member, name, arguments_, args);
       };
     }
     return Object.freeze(functions);

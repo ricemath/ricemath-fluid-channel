@@ -45,6 +45,25 @@ Sections are values of the type `Shapes.Section`, with the kinds `Rectangular`, 
 Instances do not share types. Use the chain of one instance. For example, `Uniform.Flow.Critical_Flow`
 is the `Critical` package that goes with `Uniform`.
 
+## Measured inputs
+
+Plain calls do not change: their signatures, errors and result bits stay the same. The package
+`Ricemath_Fluid_Channel.Section_Uncertain` adds same-name overloads for `Flow_Area`,
+`Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid and triangle; the circle is not yet written).
+A `Measured` holds `Value` and `Std_Dev` in the unit of the input. The correlation is the identity unless
+you pass a matrix as the last argument.
+
+```ada
+package U is new Ricemath_Fluid_Channel.Section_Uncertain (Long_Float);
+Plain : constant U.Plain.Result := U.Plain.Flow_Area ((Rectangular, 2.0), 0.5);
+Meas  : constant U.Result := U.Flow_Area ((Rectangular, (2.0, 0.1)), (0.5, 0.02));
+--  Meas.Value = Plain.Value; Meas.Std_Dev and Meas.Gradient hold the deviation and gradient.
+--  U.Unc.Image (Meas.Note) is "" or "near_limit: depth" when depth - 2 Std_Dev leaves its range.
+```
+
+A negative, infinite or NaN `Std_Dev` gives an `Invalid_Input` error named `std_dev`. Jump seams and
+unavailable outputs are not written yet in Ada.
+
 ## Errors
 
 An error is a value, not an exception. Each function returns a `Result` record. When `Result.Success`

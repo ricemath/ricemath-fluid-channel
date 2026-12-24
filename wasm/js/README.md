@@ -1432,6 +1432,50 @@ A panic in the module throws a `WebAssembly.RuntimeError`, not a `FluidChannelEr
 - Angles are in radians. Side slopes are horizontal divided by vertical.
 - Use one module instance for each thread.
 
+## Measured inputs and uncertainty
+
+The plain calls above do not change. Each call keeps its name, its arguments, its errors and its result bits.
+This section is only for inputs that you measured.
+
+Pass `{ value, stdDev }` records in place of numbers, under the same member names. Records and numbers can be mixed.
+The call returns `{ value, stdDev, gradient, inputs, warnings }`. `value` has the same bits as the plain result.
+`gradient` holds one partial derivative for each input slot, in argument order. `inputs` names the slots.
+A section has two slots (`width` and an empty slot for a rectangle). An exact number has `stdDev` 0.
+
+```js
+import { load } from '@ricemath/fluid-channel';
+
+const { f64 } = await load();
+const channel = { width: 3, bottom_width: 0, side_slope: 0, diameter: 0, kind: 0 };
+// Plain call: a number in, a number out. It is unchanged.
+console.log(f64.flowArea(channel, 0.5));
+// output: 1.5
+// The same call with measured inputs: the width is 3 +/- 0.03, the depth is 0.5 +/- 0.01.
+const r = f64.flowArea({ ...channel, width: { value: 3, stdDev: 0.03 } }, { value: 0.5, stdDev: 0.01 });
+console.log(r.value, r.stdDev, r.gradient, r.inputs);
+// output: 1.5 0.03354101966249685 [ 0.5, 0, 3 ] [ 'width', '', 'depth' ]
+```
+
+The inputs are independent: `stdDev` assumes that the errors of the inputs are not correlated.
+For correlated inputs, use the gradient `g`, the deviations `u` and the correlation matrix `r`.
+The variance is the sum of `g[i] g[j] u[i] u[j] r[i][j]` over all `i` and `j`.
+
+```js
+const g = [r.gradient[0], r.gradient[2]];
+const u = [0.03, 0.01];
+const corr = [[1, 0.8], [0.8, 1]];
+let variance = 0;
+for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) variance += g[i] * g[j] * u[i] * u[j] * corr[i][j];
+console.log(Math.sqrt(variance));
+// output: 0.04295346318982906
+```
+
+A call throws `FluidChannelError` for a negative, infinite or NaN `stdDev` (the error names `std_dev`), for a
+nominal point that the plain call refuses, and for a RiceMath `Uncertain` object (its correlations would be lost).
+When the interval of two standard deviations of an input leaves its range, the result has an entry
+`{ kind: 'near_limit', input }` in `warnings`, and `console.warn` names the input.
+`directStepLength`, `profileClass` and `standardStepProfile` have no measured form.
+
 ## Accuracy
 
 The validation report records 27 functions of the Rust core, with 2,342 rows for each number type.
