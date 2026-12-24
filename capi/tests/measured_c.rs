@@ -9,15 +9,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("workspace root")
-        .to_path_buf()
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    manifest.parent().unwrap_or(manifest).to_path_buf()
 }
 
 fn library() -> PathBuf {
     let target = root().join("target");
-    ["debug", "release"]
+    let found = ["debug", "release"]
         .iter()
         .map(|profile| {
             target
@@ -25,13 +23,14 @@ fn library() -> PathBuf {
                 .join("libricemath_fluid_channel_capi.a")
         })
         .filter(|path| path.exists())
-        .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok())
-        .expect("the static library is built")
+        .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok());
+    assert!(found.is_some(), "the static library is built");
+    found.unwrap_or_default()
 }
 
 fn out_dir() -> PathBuf {
     let dir = root().join("target").join("capi");
-    std::fs::create_dir_all(&dir).expect("create dir");
+    assert!(std::fs::create_dir_all(&dir).is_ok(), "create dir");
     dir
 }
 
@@ -55,7 +54,13 @@ fn build(compiler: &str, flags: &[&str], source: &str, name: &str) -> PathBuf {
         .args(["-x", "none"])
         .arg(library())
         .args(["-ldl", "-lpthread", "-lm"]);
-    let build = command.arg("-o").arg(&exe).output().expect("run compiler");
+    let output = command.arg("-o").arg(&exe).output();
+    assert!(output.is_ok(), "{name}: run compiler");
+    let build = output.unwrap_or_else(|_| std::process::Output {
+        status: std::process::ExitStatus::default(),
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+    });
     assert!(
         build.status.success(),
         "{name}: {}",
@@ -65,11 +70,13 @@ fn build(compiler: &str, flags: &[&str], source: &str, name: &str) -> PathBuf {
 }
 
 fn run(exe: &Path, args: &[&str]) {
-    let result = Command::new(exe)
-        .current_dir(root())
-        .args(args)
-        .output()
-        .expect("run the test program");
+    let output = Command::new(exe).current_dir(root()).args(args).output();
+    assert!(output.is_ok(), "run the test program");
+    let result = output.unwrap_or_else(|_| std::process::Output {
+        status: std::process::ExitStatus::default(),
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+    });
     let text = String::from_utf8_lossy(&result.stdout);
     assert!(result.status.success(), "{}: {text}", exe.display());
     assert!(text.contains("ok"), "{text}");
