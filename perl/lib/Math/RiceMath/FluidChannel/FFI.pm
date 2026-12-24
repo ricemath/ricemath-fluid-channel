@@ -110,6 +110,7 @@ sub make_function {
         my $out     = 0;
         my $profile = $cname =~ /_standard_step_profile(?:_f32)?\z/xms;
         my $class   = $cname =~ /_profile_class(?:_f32)?\z/xms;
+
         if ( !$profile ) {
             push @{$types}, ( $class ? 'sint32*' : $single ? 'float*' : 'double*' );
             push @{$values}, \$out;
@@ -130,7 +131,8 @@ my %slot_fields = (
     culvert => [qw(diameter span rise length n entrance_loss barrel)],
     reach   => [qw(discharge n slope k g)],
 );
-my @section_slots = ( [ 'width', q{} ], [ 'bottom_width', 'side_slope' ], [ 'side_slope', q{} ], ['diameter'] );
+my @section_slots
+    = ( [ 'width', q{} ], [ 'bottom_width', 'side_slope' ], [ 'side_slope', q{} ], ['diameter'] );
 
 sub measured_error {
     my ( $kind, $field, $reason ) = @_;
@@ -151,10 +153,13 @@ sub measured_error {
 sub measure {
     my ( $input, $item ) = @_;
     return ( $item, 0 ) if defined $item && !ref $item && looks_like_number($item);
-    if ( blessed($item) || ( ref $item eq 'HASH' && ( exists $item->{nominal} || exists $item->{correlation} ) ) ) {
+    if ( blessed($item)
+        || ( ref $item eq 'HASH' && ( exists $item->{nominal} || exists $item->{correlation} ) ) )
+    {
         measured_error( 1, $input,
             'RiceMath Uncertain objects are not accepted: the call would lose their correlations; '
-                . 'pass { value => ..., std_dev => ... } records and use the gradient for correlated variance' );
+                . 'pass { value => ..., std_dev => ... } records and use the gradient for correlated variance'
+        );
     }
     croak "$input expects a number or a { value, std_dev } record"
         if ref $item ne 'HASH' || !defined $item->{value} || !looks_like_number( $item->{value} );
@@ -164,41 +169,56 @@ sub measure {
     return ( $item->{value}, $sd );
 }
 
+my $f32_tail = qr/(?:_f32)?\z/xms;
+my $no_measure
+    = qr/_(?:direct_step_length|profile_class)$f32_tail|_standard_step_profile$f32_tail/xms;
+
+# Collect the native values and deviations of one record slot (section, culvert or reach).
+sub record_slot {
+    my ( $name, $item, $single ) = @_;
+    croak "$name expects a hash reference" if ref $item ne 'HASH';
+    my ( %nominal, %sd );
+    for my $field ( @{ $slot_fields{$name} } ) {
+        my $tag = ( $name eq 'section' && $field eq 'kind' )
+            || ( $name eq 'culvert' && $field eq 'barrel' );
+        croak "$field must be a plain number" if $tag && ref( $item->{$field} );
+        ( $nominal{$field}, $sd{$field} ) = measure( $field, $item->{$field} // 0 );
+    }
+    my @active
+        = $name eq 'reach'   ? @{ $slot_fields{reach} }
+        : $name eq 'section' ? @{ $section_slots[ $nominal{kind} ] // [ q{}, q{} ] }
+        : (
+        ( $nominal{barrel} == 1 ? qw(span rise) : ( 'diameter', q{} ) ),
+        qw(length n entrance_loss)
+        );
+    push @active, q{} if $name eq 'section' && @active < 2;
+    my $class = __PACKAGE__ . ucfirst($name) . ( $single ? '32' : '64' );
+    my $input = $class->new;
+    $input->$_( $nominal{$_} ) for @{ $slot_fields{$name} };
+    return ( "record($class)*", $input, [ map { $_ eq q{} ? 0 : $sd{$_} } @active ], \@active );
+}
+
 sub measured_call {
     my ( $cname, $names, $single, $args ) = @_;
-    croak "$cname does not accept measured inputs" if $cname =~ /_(?:direct_step_length|profile_class|standard_step_profile)(?:_f32)?\z/xms;
-    my $fmt    = $single ? 'f' : 'd';
+    croak "$cname does not accept measured inputs" if $cname =~ $no_measure;
+    my $fmt    = $single ? 'f'     : 'd';
     my $scalar = $single ? 'float' : 'double';
     my ( @types, @values, @devs, @slots );
     for my $i ( 0 .. $#{$names} ) {
         my ( $name, $item ) = ( $names->[$i], $args->[$i] );
-        if ( !$slot_fields{$name} ) {
-            my ( $value, $sd ) = measure( $name, $item );
-            push @types, $scalar;
-            push @values, $value;
-            push @devs,   $sd;
-            push @slots,  $name;
+        if ( $slot_fields{$name} ) {
+            my ( $type, $input, $sds, $active ) = record_slot( $name, $item, $single );
+            push @types,  $type;
+            push @values, $input;
+            push @devs,   @{$sds};
+            push @slots,  @{$active};
             next;
         }
-        croak "$name expects a hash reference" if ref $item ne 'HASH';
-        my ( %nominal, %sd );
-        for my $field ( @{ $slot_fields{$name} } ) {
-            my $tag = ( $name eq 'section' && $field eq 'kind' ) || ( $name eq 'culvert' && $field eq 'barrel' );
-            croak "$field must be a plain number" if $tag && ref( $item->{$field} );
-            ( $nominal{$field}, $sd{$field} ) = measure( $field, $item->{$field} // 0 );
-        }
-        my @active
-            = $name eq 'reach' ? @{ $slot_fields{reach} }
-            : $name eq 'section' ? @{ $section_slots[ $nominal{kind} ] // [ q{}, q{} ] }
-            :   ( ( $nominal{barrel} == 1 ? qw(span rise) : ( 'diameter', q{} ) ), qw(length n entrance_loss) );
-        push @active, q{} if $name eq 'section' && @active < 2;
-        push @devs,  map { $_ eq q{} ? 0 : $sd{$_} } @active;
-        push @slots, @active;
-        my $class = __PACKAGE__ . ucfirst($name) . ( $single ? '32' : '64' );
-        my $input = $class->new;
-        $input->$_( $nominal{$_} ) for @{ $slot_fields{$name} };
-        push @types,  "record($class)*";
-        push @values, $input;
+        my ( $value, $sd ) = measure( $name, $item );
+        push @types,  $scalar;
+        push @values, $value;
+        push @devs,   $sd;
+        push @slots,  $name;
     }
     my $count = @devs;
     my $sdbuf = pack( "$fmt*", @devs );
@@ -210,16 +230,20 @@ sub measured_call {
     my $pointer = \&FFI::Platypus::Buffer::scalar_to_pointer;
     my $detail  = Math::RiceMath::FluidChannel::FFI::Detail->new;
     push @types, ('opaque') x 6, 'record(Math::RiceMath::FluidChannel::FFI::Detail)*';
-    push @values, $pointer->($sdbuf), undef, ( map { $pointer->($_) } ( $vbuf, $ebuf, $nbuf, $gbuf ) ), $detail;
-    # The six pointers are in C order: std_dev, corr (NULL: independent), out_value, out_std_dev, out_note, out_grad.
+    push @values, $pointer->($sdbuf), undef,
+        ( map { $pointer->($_) } ( $vbuf, $ebuf, $nbuf, $gbuf ) ), $detail;
+
+# The six pointers are in C order: std_dev, corr (NULL: independent), out_value, out_std_dev, out_note, out_grad.
     ( my $native_name = $cname ) =~ s{(_f32)?\z}{'_propagate' . ( $1 // q{} )}exms;
     my $native = instance()->function( $native_name, \@types, 'sint32' );
-    my $status = $native->call( @values );
+    my $status = $native->call(@values);
     Math::RiceMath::FluidChannel::Error->from_detail($detail) if $status;
     my $note = unpack( 'l', $nbuf );
     my ( $kind, $position ) = ( $note % 256, int( $note / 256 ) );
     my $input = $position ? $slots[ $position - 1 ] // q{} : q{};
-    measured_error( 3, $cname, 'no value within two standard deviations of a seam' . ( length $input ? " (input $input)" : q{} ) )
+    measured_error( 3, $cname,
+        'no value within two standard deviations of a seam'
+            . ( length $input ? " (input $input)" : q{} ) )
         if $kind == 2;
     my @warnings = $kind == 1 ? ( { kind => 'near_limit', input => $input } ) : ();
     carp "near_limit: $input" if @warnings;
