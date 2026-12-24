@@ -23,7 +23,8 @@ DATA = """\
       *> barrel dimension 1, 2, length, n, entrance_loss; reach discharge, n, slope, k, g) first,
       *> then the scalar inputs in call order. A zero is an exact input. Set FC-U-CORR-USED to 1 and
       *> fill FC-U-CORR (row-major N x N) for correlated inputs; 0 means independent inputs.
-      *> After PERFORM <NAME>-U read FC-U-STATUS (0 is success; an error names the reason in
+      *> After PERFORM <NAME>-U read FC-U-STATUS (0 is success; else the error kind is
+      *> FUNCTION MOD(FC-U-STATUS, 256), the codes of RM-FC-*; an error names the reason in
       *> FC-ERROR-DETAIL, std_dev for a bad deviation), FC-U-VALUE, FC-U-STD-DEV, FC-U-NOTE and
       *> FC-U-GRAD(1..N). PERFORM FC-NOTE-TEXT-U puts the text of FC-U-NOTE in FC-U-NOTE-TEXT.
        78 RM-FC-NOTE-NONE            VALUE 0.

@@ -27,7 +27,7 @@
       *> A negative deviation is an error that names std_dev.
            MOVE -0.01 TO FC-U-STD(3)
            PERFORM FLOW-AREA-U
-           DISPLAY "status " FC-U-STATUS " field "
+           DISPLAY "error kind " FUNCTION MOD(FC-U-STATUS, 256) " field "
                FUNCTION TRIM(FC-DETAIL-FIELD(1:20))
       *> A depth whose two-standard-deviation interval leaves its range.
            MOVE 0.01 TO FC-U-X(1)
@@ -39,7 +39,7 @@
       *> An invalid nominal depth keeps its plain error.
            MOVE -1.0 TO FC-U-X(1)
            PERFORM FLOW-AREA-U
-           DISPLAY "status " FC-U-STATUS " field "
+           DISPLAY "error kind " FUNCTION MOD(FC-U-STATUS, 256) " field "
                FUNCTION TRIM(FC-DETAIL-FIELD(1:20))
            STOP RUN.
        COPY FCUPROC.
