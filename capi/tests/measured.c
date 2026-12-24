@@ -1,5 +1,4 @@
 /* C99 test of the measured _u and _f32_u calls. Run as: measured tests/data/uncertain_reference.tsv */
-#define _POSIX_C_SOURCE 200809L
 #include "ricemath_fluid_channel_uncertain.h"
 #include <math.h>
 #include <pthread.h>
@@ -127,8 +126,14 @@ static void replay_row(const Entry *e, const char *kind, const double *nums)
     rm_fluidchannel_section_f32_u meas_f;
     double sd[3];
     float sdf[3];
-    double plain = 0.0, value = 0.0, dev = 0.0, grad[3];
-    float plainf = 0.0F, valuef = 0.0F, devf = 0.0F, gradf[3];
+    double plain = 0.0;
+    double value = 0.0;
+    double dev = 0.0;
+    double grad[3];
+    float plainf = 0.0F;
+    float valuef = 0.0F;
+    float devf = 0.0F;
+    float gradf[3];
     int32_t note = -1;
     rm_measured_out out;
     rm_measured_out_f32 outf;
@@ -162,6 +167,37 @@ static void replay_row(const Entry *e, const char *kind, const double *nums)
     CHECK(out.std_dev == 0.0 && same_bits(out.value, plain) && out.note == 0);
 }
 
+/* Splits one tab-separated reference row: name, kind, then seven numbers. */
+static int parse_row(char *line, char *name, char *kind, double *nums)
+{
+    char *save = line;
+    char *end = NULL;
+    size_t i;
+    size_t n = strcspn(save, " \t\n");
+    if (n == 0 || n > 63) {
+        return 0;
+    }
+    memcpy(name, save, n);
+    name[n] = '\0';
+    save += n;
+    save += strspn(save, " \t");
+    n = strcspn(save, " \t\n");
+    if (n == 0 || n > 15) {
+        return 0;
+    }
+    memcpy(kind, save, n);
+    kind[n] = '\0';
+    save += n;
+    for (i = 0; i < 7; ++i) {
+        nums[i] = strtod(save, &end);
+        if (end == save) {
+            return 0;
+        }
+        save = end;
+    }
+    return 1;
+}
+
 static void replay(const char *path)
 {
     char line[512];
@@ -176,7 +212,7 @@ static void replay(const char *path)
         char kind[16];
         double nums[7];
         size_t i;
-        if (line[0] == '#' || sscanf(line, "%63s %15s %lf %lf %lf %lf %lf %lf %lf", name, kind, &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6]) != 9) {
+        if (line[0] == '#' || !parse_row(line, name, kind, nums)) {
             continue;
         }
         for (i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
@@ -203,7 +239,10 @@ static void shapes(void)
     rm_fluidchannel_culvert pc;
     rm_measured_out o;
     rm_measured_out_f32 of;
-    double plain = 0.0, v, u, sd[10];
+    double plain = 0.0;
+    double v;
+    double u;
+    double sd[10];
     int32_t note;
     size_t i;
     memset(&s, 0, sizeof s); memset(&sf, 0, sizeof sf); memset(&r, 0, sizeof r);
