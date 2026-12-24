@@ -37,8 +37,8 @@ public final class PropagateLastTest {
                 FluidChannel.chezyCoefficient(SEC, 0.8, 1.5, 0.001));
         same("meanBoundaryShearStress", FluidChannel.meanBoundaryShearStress(MSEC, m(0.8), m(0.001), m(1000.0), m(9.81)),
                 FluidChannel.meanBoundaryShearStress(SEC, 0.8, 0.001, 1000.0, 9.81));
-        same("standardStepDepth", FluidChannel.standardStepDepth(MSEC, MREACH, m(0.8), m(-10.0)),
-                FluidChannel.standardStepDepth(SEC, REACH, 0.8, -10.0));
+        same("standardStepDepth", FluidChannel.standardStepDepth(MSEC, MREACH, m(0.8), m(10.0)),
+                FluidChannel.standardStepDepth(SEC, REACH, 0.8, 10.0));
     }
 
     // Given the shape functions without a plain Java method, When the inputs are exact, Then the deviation is 0 and the value is above 0.
@@ -61,8 +61,8 @@ public final class PropagateLastTest {
         UncertainResult q = FluidChannel.parabolaAreaPropagate(new double[] {0.5, 1.2}, new double[] {0.01, 0.02}, null);
         Check.that(p.stdDev() > 0.0 && p.value() == q.value() && p.stdDev() == q.stdDev(), "parabola measured equals array");
         UncertainResult s = FluidChannel.standardStepDepth(MSEC, new MeasuredReach(new Measured(1.5, 0.1), m(0.013),
-                m(0.001), m(1.0), m(9.81)), new Measured(0.8, 0.01), m(-10.0));
-        UncertainResult t = FluidChannel.standardStepDepthPropagate(SEC, REACH, new double[] {0.8, -10.0},
+                m(0.001), m(1.0), m(9.81)), new Measured(0.8, 0.01), m(10.0));
+        UncertainResult t = FluidChannel.standardStepDepthPropagate(SEC, REACH, new double[] {0.8, 10.0},
                 new double[] {0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0}, null);
         Check.that(s.stdDev() > 0.0 && s.value() == t.value() && s.stdDev() == t.stdDev(), "step measured equals array");
         Check.equal(9, s.gradient().length, "step gradient length");
