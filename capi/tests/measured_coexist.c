@@ -1,6 +1,9 @@
 /* Header coexistence: this file is compiled as C99 and as C++, with ORDER 1 (the other library header
  * first) and ORDER 2 (the optional uncertainty header first). Both headers define the same
  * guarded measured types; no duplicate definition may occur and the values are interchangeable. */
+#ifndef ORDER
+#define ORDER 1
+#endif
 #if ORDER == 1
 #include "other_measured.h"
 #include "ricemath_fluid_channel_uncertain.h"
