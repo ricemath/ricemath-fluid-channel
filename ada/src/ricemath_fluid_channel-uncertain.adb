@@ -42,7 +42,7 @@ package body Ricemath_Fluid_Channel.Uncertain with SPARK_Mode => Off is
          end if;
          for J in 1 .. N loop
             if Corr (I, J) /= Corr (J, I) or else not (abs Corr (I, J) <= 1.0) then
-               return (False, Invalid_Input_Error ("correlation", "must be symmetric, within -1 .. 1"));
+               return (False, Invalid_Input_Error ("correlation", "symmetric, within -1 .. 1"));
             end if;
          end loop;
       end loop;

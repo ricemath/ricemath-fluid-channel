@@ -22,7 +22,7 @@ package body Ricemath_Fluid_Channel.Section_Uncertain with SPARK_Mode => Off is
       Nominal : constant Plain.Result := Plain_Value (Op, Nominal_Section (Item), Depth.Value);
       Y : constant Real := Depth.Value;
       G : Unc.Gradient_Array := [others => 0.0];
-      L : Unc.Gradient_Array := [others => 0.0];
+      L : constant Unc.Gradient_Array := [others => 0.0];
       O : Unc.Gradient_Array := [others => 1.0];
       H : Real;
    begin

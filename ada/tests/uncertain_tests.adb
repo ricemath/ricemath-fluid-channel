@@ -33,17 +33,15 @@ package body Uncertain_Tests is
             R : constant U.Result :=
               (if Name = "flow_area" then U.Flow_Area (M, (Y, 0.0))
                elsif Name = "wetted_perimeter" then U.Wetted_Perimeter (M, (Y, 0.0))
-               elsif Name = "top_width" then U.Top_Width (M, (Y, 0.0))
-               else (True, 0.0, 0.0, 0, [others => 0.0], (others => <>)));
+               else U.Top_Width (M, (Y, 0.0)));
          begin
-            if Kind /= "circ" and then (Name = "flow_area" or else Name = "wetted_perimeter"
-              or else Name = "top_width")
+            if Kind /= "circ" and then Name in "flow_area" | "wetted_perimeter" | "top_width"
             then
                Count := Count + 1;
                Assert (R.Success and then R.Std_Dev = 0.0, Name & ": exact gives zero");
                Assert (Near (R.Value, F.Number (F.Field (Data, Row, "value"))), Name & ": value");
-               Assert (Near (R.Gradient (R.Count), F.Number (F.Field (Data, Row, "d_depth")))
-                 or else Kind = "trap" or else Kind = "tri", Name & ": depth gradient");
+               Assert (Near (R.Gradient (R.Count), F.Number (F.Field (Data, Row, "d_depth"))),
+                       Name & ": depth gradient");
             end if;
          end;
       end loop;
@@ -79,7 +77,7 @@ package body Uncertain_Tests is
       I : constant U.Result := U.Flow_Area (M, (1.0, 0.1));
    begin
       Assert (R.Success and then U.Unc.Image (R.Note) = "near_limit: depth", "near_limit");
-      Assert (I.Success and then Near (I.Std_Dev, Long_Float'(Standard.Long_Float'(0.1 * 1.0 * 0.1 + 0.0)) * 0.0 + 0.223606797749979), "identity");
+      Assert (I.Success and then Near (I.Std_Dev, 0.223606797749979), "identity");
       Assert (C.Success and then Near (C.Std_Dev, 0.1 * 1.0 + 0.1 * 2.0), "full correlation");
    end Test_Near_Limit;
 
