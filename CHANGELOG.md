@@ -8,6 +8,7 @@ This file lists what is new for a user of each release. The newest release is fi
 - Pin plain Rust and C function signatures and f32/f64 result bits before adding uncertain numbers.
 - Document numeric input limits and seams, with a scalar-call benchmark baseline.
 - Add `uncertain` types and the `_u` and `_propagate` forms of `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth` (module `section`). The plain calls do not change.
+- The gate runs the Ada AUnit tests (`ada/tests.gpr`) in a clean build folder and fails when a test fails, when a test program crashes, or when AUnit or gprbuild is missing. It no longer prints SKIPPED for them. The Ada tests and their fixes are unchanged in result.
 - Add the `_u` and `_propagate` forms of `parabola_area`, `parabola_top_width`, `parabola_wetted_perimeter`, `parabola_hydraulic_radius`, `compound_flow_area`, `compound_wetted_perimeter`, `compound_top_width` and `compound_hydraulic_radius` (module `shapes`). The plain calls do not change.
 
 ## 0.1.2 (2026-12-14)

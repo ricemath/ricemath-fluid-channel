@@ -63,6 +63,14 @@ The text of a name or a reason is at most 80 characters. The count of steps of
 `Direct_Step_Length` is at most 2^32 - 1. Results can differ from the Rust results in the last bits.
 They are within the tolerance of the Rust tests.
 
+## Tests
+
+The AUnit tests are in `ada/tests.gpr`. The gate (`tools/gate.sh`) builds them with `gprbuild` in a
+clean folder, runs the test program from the repository root, and prints the count of tests that ran.
+The gate looks for `aunit.gpr` in `GPR_PROJECT_PATH`, with the folders `/usr/share/gpr`,
+`/usr/local/share/gpr` and `$HOME/.local/share/gpr` added. When `gprbuild` or AUnit is missing, the
+gate fails and names the tool. It does not skip the step. A failed test or a crash fails the gate.
+
 ## Example
 
 The code below is the file `ada/examples/example_report.adb`. An AUnit test keeps it, and its output,
