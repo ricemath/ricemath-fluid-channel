@@ -192,7 +192,7 @@ sub record_slot {
         qw(length n entrance_loss)
         );
     push @active, q{} if $name eq 'section' && @active < 2;
-    my $class = __PACKAGE__ . ucfirst($name) . ( $single ? '32' : '64' );
+    my $class = __PACKAGE__ . q{::} . ucfirst($name) . ( $single ? '32' : '64' );
     my $input = $class->new;
     $input->$_( $nominal{$_} ) for @{ $slot_fields{$name} };
     return ( "record($class)*", $input, [ map { $_ eq q{} ? 0 : $sd{$_} } @active ], \@active );
