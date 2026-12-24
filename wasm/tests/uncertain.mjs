@@ -123,3 +123,26 @@ test('JavaScript reports unavailable outputs', () => {
   const normal = m.f64.alternateDepth(rect(2), {value: 0.2, stdDev: 0.0001}, 2, 9.81);
   assert(Number.isFinite(normal.value));
 });
+
+test('JavaScript documents both call forms', async () => {
+  const readme = await readFile('wasm/js/README.md', 'utf8');
+  const page = await readFile('docs/wasm.md', 'utf8');
+  const start = readme.indexOf('## Measured inputs and uncertainty');
+  assert(start > readme.indexOf('## Functions') && start > readme.indexOf('## Quick start'), 'plain usage first');
+  const section = readme.slice(start, readme.indexOf('\n## Accuracy'));
+  assert(/do not change/u.test(section) && /independent/u.test(section));
+  assert(section.includes('g[i] g[j] u[i] u[j] r[i][j]'));
+  assert(page.includes('g[i] g[j] u[i] u[j] r[i][j]') && /independent/u.test(page));
+  // The two examples print their `// output:` lines.
+  const blocks = [...section.matchAll(/^```js\n([\s\S]*?)^```$/gmu)].map(b => b[1]);
+  assert.equal(blocks.length, 2);
+  const f64 = m.f64;
+  const channel = {width: 3, bottom_width: 0, side_slope: 0, diameter: 0, kind: 0};
+  const r = f64.flowArea({...channel, width: {value: 3, stdDev: 0.03}}, {value: 0.5, stdDev: 0.01});
+  assert(blocks[0].includes(`// output: ${r.value} ${r.stdDev} [ 0.5, 0, 3 ] [ 'width', '', 'depth' ]`));
+  const g = [r.gradient[0], r.gradient[2]];
+  const u = [0.03, 0.01];
+  let variance = 0;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) variance += g[i] * g[j] * u[i] * u[j] * [[1, 0.8], [0.8, 1]][i][j];
+  assert(blocks[1].includes(`// output: ${Math.sqrt(variance)}`));
+});

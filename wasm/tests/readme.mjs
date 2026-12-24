@@ -17,7 +17,7 @@ const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: 
 const readme = await readFile(join(packageDir, 'README.md'), 'utf8');
 
 const sections = ['# @ricemath/fluid-channel, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Functions', '## Errors', '## Number types', '## Measured inputs and uncertainty', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const oldName = 'ricemath-fluid-channel-rust';
 
 /** Heading lines of levels 1 and 2 outside fenced code blocks. */
