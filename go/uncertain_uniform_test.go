@@ -104,3 +104,24 @@ func TestUncertainGvfAndNormalGradientsMatchDifferences(t *testing.T) {
 			return ChezyNormalDepthPropagate(sec(x), x[2], x[3], x[4], sd, nil)
 		})
 }
+
+func TestUncertainStandardStepGradientsMatchDifferences(t *testing.T) {
+	sec := func(d []float64) Section[float64] { return NewSectionTrapezoidal(d[0], d[1]) }
+	// subcritical: depth above the critical depth, dx > 0
+	all := []float64{3.0, 1.5, 6, 0.013, 0.001, 1.0, 9.81, 1.6, 20}
+	fdCheck(t, "step", all, nil,
+		func(x []float64) (float64, error) {
+			return StandardStepDepth(sec(x), x[2], x[3], x[4], x[5], x[6], x[7], x[8])
+		},
+		func(x, sd []float64) Result[float64] {
+			return StandardStepDepthPropagate(sec(x), x[2], x[3], x[4], x[5], x[6], x[7], x[8], sd, nil)
+		})
+	// a start depth within two deviations of the critical depth is unavailable
+	yc, _ := CriticalDepth(sec(all), 6, 9.81)
+	r := StandardStepDepthU(SectionU[float64]{Kind: SectionTrapezoidal, BottomWidth: Measured[float64]{3, 0}, SideSlope: Measured[float64]{1.5, 0}},
+		Measured[float64]{6, 0}, Measured[float64]{0.013, 0}, Measured[float64]{0.001, 0}, Measured[float64]{1, 0},
+		Measured[float64]{9.81, 0}, Measured[float64]{yc + 0.001, 0.01}, Measured[float64]{20, 0})
+	if r.Err == nil {
+		t.Error("start depth near the critical depth must be unavailable")
+	}
+}
