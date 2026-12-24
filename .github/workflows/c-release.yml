@@ -100,7 +100,7 @@ jobs:
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
             cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/measured.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-measured-static
             target/capi-smoke-static
-            if [[ "$TARGET" != x86_64-apple-darwin ]]; then target/capi-measured-static tests/data/uncertain_reference.tsv; fi
+            target/capi-measured-static tests/data/uncertain_reference.tsv
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
       - name: Compile, link and run the staged Windows DLL
