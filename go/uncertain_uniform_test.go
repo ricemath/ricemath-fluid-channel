@@ -35,8 +35,8 @@ func fdCheck(t *testing.T, name string, all []float64, skip map[int]bool,
 
 func TestUncertainUniformGradientsMatchDifferences(t *testing.T) {
 	for _, sec := range []func(d []float64) Section[float64]{
-		func(d []float64) Section[float64] { return NewRectangular(d[0]) },
-		func(d []float64) Section[float64] { return NewTrapezoidal(d[0], d[1]) },
+		func(d []float64) Section[float64] { return NewSectionRectangular(d[0]) },
+		func(d []float64) Section[float64] { return NewSectionTrapezoidal(d[0], d[1]) },
 	} {
 		skip := map[int]bool{}
 		dim := func(x []float64) []float64 { return x[:2] }
