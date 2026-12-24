@@ -17,7 +17,8 @@ DROP = {"std_dev", "corr", "out_value", "out_std_dev", "out_note", "out_grad"}
 DECL = re.compile(r"^int32_t (rm_fluidchannel_\w+?)_propagate(_f32)?\((.*)\);$")
 
 
-def convert(name: str, f32: bool, params: str) -> str:
+def convert(name: str, params: str, *, f32: bool) -> str:
+    """Return the measured declaration for one propagate declaration."""
     suffix = "_f32" if f32 else ""
     measured = "rm_measured" + suffix
     out = []
@@ -30,24 +31,27 @@ def convert(name: str, f32: bool, params: str) -> str:
         elif re.match(r"const rm_fluidchannel_(section|reach|culvert)(_f32)? \*", param):
             out.append(re.sub(r"(rm_fluidchannel_\w+?)( \*)", r"\1_u\2", param, count=1))
         else:
-            raise SystemExit(f"unexpected parameter: {param}")
+            print(f"unexpected parameter: {param}")
+            raise SystemExit(1)
     out.append(f"{measured.replace('measured', 'measured_out')} *out")
     out.append("rm_fluidchannel_error_detail *detail")
     return f"int32_t {name}{suffix}_u({', '.join(out)});"
 
 
 def block(text: str) -> str:
+    """Return all measured declarations for the declarations in text."""
     lines = []
     for line in text.splitlines():
         m = DECL.match(line)
         if m and not m.group(2):
-            lines.append(convert(m.group(1), False, m.group(3)))
+            lines.append(convert(m.group(1), m.group(3), f32=False))
         elif m:
-            lines.append(convert(m.group(1), True, m.group(3)))
+            lines.append(convert(m.group(1), m.group(3), f32=True))
     return "\n".join(lines)
 
 
 def main() -> int:
+    """Rewrite or check the generated block."""
     text = HEADER.read_text()
     head, rest = text.split(BEGIN, 1)
     old, tail = rest.split(END, 1)
