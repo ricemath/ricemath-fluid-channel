@@ -1,4 +1,5 @@
 with Ada.Characters.Handling;
+with Ada.Directories;
 with Ada.Text_IO;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -175,6 +176,8 @@ package body Crate_Tests is
       Assert (Fixtures.Floats.Is_Nan (Fixtures.Number ("nan")), "NaN field");
       Assert (not Fixtures.Floats.Is_Finite (Fixtures.Number ("inf")), "infinity field");
       Assert (Fixtures.Number ("-inf") < 0.0, "negative infinity");
+      --  A clean build in another folder has no target/ada yet.
+      Ada.Directories.Create_Path ("target/ada");
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
       Ada.Text_IO.Put_Line (File, "# comment");
       Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
