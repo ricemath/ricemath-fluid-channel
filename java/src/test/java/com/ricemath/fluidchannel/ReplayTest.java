@@ -54,7 +54,9 @@ public final class ReplayTest {
             for (Class<?> t : m.getParameterTypes()) {
                 isF32 |= t == float.class;
             }
-            if (m.getName().equals(name) && isF32 == f32) {
+            boolean plain = m.getReturnType() == double.class || m.getReturnType() == float.class
+                    || m.getReturnType() == double[].class;
+            if (plain && m.getName().equals(name) && isF32 == f32) {
                 return m;
             }
         }
