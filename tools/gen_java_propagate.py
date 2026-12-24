@@ -118,7 +118,7 @@ def emit(name: str, doc: str, params: str) -> str:
         " standard deviation.\n     *\n",
     )
     if section:
-        lines.append("     * @param section the channel shape with measured dimensions\n")
+        lines.append(f"     * @param {sv} {sdoc} with measured dimensions\n")
     lines.extend(
         f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars
     )
@@ -130,11 +130,11 @@ def emit(name: str, doc: str, params: str) -> str:
         "    }\n\n"),
     ))
     # Propagate
-    sec_decl = "Section section, " if section else ""
-    sec_name = "section" if section else "null"
+    sec_decl = f"{st} {sv}, " if section else ""
+    sec_name = sv if section else "null"
     lines.append(f"    /**\n     * {first} Array form of the propagation.\n     *\n")
     if section:
-        lines.append("     * @param section the channel shape\n")
+        lines.append(f"     * @param {sv} {sdoc}\n")
     lines.extend((
         "     * @param values the scalar inputs in plain-call order\n",
         ("     * @param stdDev the standard deviations: the section dimensions first,"
@@ -154,6 +154,9 @@ def main() -> None:
     """Rewrite the generated block of the binding file."""
     text = PATH.read_text()
     found = {n: (d, p) for n, d, p in methods(text)}
+    for n, (first, plist) in EXTRA.items():
+        doc = f"     * {first}\n" + "".join(f"     * @param {p} {d}\n" for p, d in plist)
+        found[n] = (doc, ", ".join(f"double {p}" for p, _ in plist))
     body = "".join(emit(n, *found[n]) for n in GROUP)
     block = BEGIN + "\n\n" + body.rstrip("\n") + "\n\n" + END + "\n"
     if BEGIN in text:
