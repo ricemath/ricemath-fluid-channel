@@ -133,4 +133,23 @@ mod tests {
             assert_eq!(body, expected, "example {index}");
         }
     }
+
+    #[test]
+    fn uncertainty_section_examples_print_the_text_after_them() {
+        let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
+        let text = section(&page, "Numbers with an uncertainty");
+        let programs = pairs(&text, "c");
+        assert_eq!(programs.len(), 2, "a measured example and a propagate example");
+        for (index, (code, expected)) in programs.iter().enumerate() {
+            assert_eq!(&run_c(&format!("uncertain{index}"), code), expected);
+        }
+        let (first, _) = &programs[0];
+        assert!(first.contains("out->note") && first.contains("rm_fluidchannel_note_text"));
+        // The propagate form is last; the plain portion comes first.
+        let propagate = text.find("### The lower-level form").expect("lower-level form");
+        assert!(text.find("### Units").expect("units") < propagate);
+        assert!(text.find("### Valid warnings").expect("warnings") < propagate);
+        let plain_end = page.find("\n## Help\n").expect("plain portion");
+        assert!(plain_end < page.find("\n## Numbers with an uncertainty\n").expect("section"));
+    }
 }

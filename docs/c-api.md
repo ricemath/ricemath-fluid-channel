@@ -1883,29 +1883,129 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-ch
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
-## Measured calls (`_u` and `_f32_u`)
+## Numbers with an uncertainty
 
-The optional header `ricemath_fluid_channel_uncertain.h` also declares one measured call for each
-`_propagate` call: `rm_fluidchannel_<name>_u` (double) and `rm_fluidchannel_<name>_f32_u` (float).
-The plain header is not changed and does not know these types.
+The optional header `ricemath_fluid_channel_uncertain.h` is for measured inputs. Each measured input has a
+value and a standard deviation, and the result has a standard deviation too. The plain header is not
+changed and does not know these types. The C archive holds both headers in `include/`.
 
-- Parameters keep the plain order. Each real input is an `rm_measured` (`value`, `std_dev`; use `std_dev` 0
-  for an exact input). The inputs are independent. A section, reach or culvert is the `_u` struct
-  of the same name, with a measured value in each real field; `kind` and `barrel` stay plain integers,
-  and a deviation in a field that `kind` or `barrel` does not use is ignored.
-- The result is one `rm_measured_out *out` (`value`, `std_dev`, `note`), then the optional `detail`.
-- The layouts of `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32` are frozen
-  (the value and `std_dev` fields in that order, then the `int32_t` note). Each group has its own
-  definition guard (`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED`,
-  `RM_MEASURED_OUT_F32_DEFINED`), so a second library header can define the same types.
-- Always read `out->note` after status 0. It is 0 for a normal result. Else it is `kind + 256 * (input
-  position + 1)`: kind 1 is a warning (an input is near a limit, the result is still valid), and kind 2
-  means the value is unavailable. Only an unavailable result has NaN in `value` and `std_dev`.
-  `rm_fluidchannel_note_text(note)` returns a static text such as `near_limit: input 2`; do not free it.
-- An error returns the plain error codes (`invalid_input` for a negative, infinite or NaN `std_dev`, with
-  detail field `std_dev` and the position of the input) and writes nothing to `out`.
-- The functions come from `tools/gen_capi_measured.py`; the tests are `capi/tests/measured.c` and
-  `capi/tests/measured_coexist.c`, run by `capi/tests/measured_c.rs`.
+The names follow one rule. For each plain call `rm_fluidchannel_<name>` there is a measured call
+`rm_fluidchannel_<name>_u` (double) and `rm_fluidchannel_<name>_f32_u` (float).
+
+| | Plain call | Measured call |
+|---|---|---|
+| Header | `ricemath_fluidchannel.h` | `ricemath_fluid_channel_uncertain.h` |
+| Each real input | `double` | `rm_measured` (`value`, `std_dev`) |
+| Result | `double *out` | `rm_measured_out *out` (`value`, `std_dev`, `note`) |
+| Errors | status and `detail` | the same status and `detail` |
+
+Here are both calls for a rectangular weir. The program also shows a head with a wide standard deviation and a
+head with a bad standard deviation, and it reads `note` after every status 0:
+
+```c
+#include <stdio.h>
+#include "ricemath_fluidchannel.h"
+#include "ricemath_fluid_channel_uncertain.h"
+
+static void show(const char *label, int32_t status, const rm_measured_out *out)
+{
+    if (status != 0) {
+        printf("%s: error, status %d\n", label, (int)status);
+    } else if ((out->note & 255) == 2) {
+        printf("%s: unavailable, %s\n", label, rm_fluidchannel_note_text(out->note));
+    } else if (out->note != 0) {
+        printf("%s: %.4f +- %.4f, warning: %s\n", label, out->value, out->std_dev,
+               rm_fluidchannel_note_text(out->note));
+    } else {
+        printf("%s: %.4f +- %.4f\n", label, out->value, out->std_dev);
+    }
+}
+
+int main(void)
+{
+    double plain = 0.0;
+    rm_measured_out out;
+    rm_measured width = {2.0, 0.02}, cd = {0.6, 0.0}, g = {9.81, 0.0};
+    rm_measured head = {0.3, 0.003}, wide = {0.3, 0.2}, bad = {0.3, -0.1};
+    int32_t status;
+
+    status = rm_fluidchannel_rectangular_weir_discharge(2.0, 0.3, 0.6, 9.81, &plain, NULL);
+    printf("plain: status %d, %.4f\n", (int)status, plain);
+    status = rm_fluidchannel_rectangular_weir_discharge_u(width, head, cd, g, &out, NULL);
+    show("measured", status, &out);
+    status = rm_fluidchannel_rectangular_weir_discharge_u(width, wide, cd, g, &out, NULL);
+    show("wide head", status, &out);
+    status = rm_fluidchannel_rectangular_weir_discharge_u(width, bad, cd, g, &out, NULL);
+    show("bad std_dev", status, &out);
+    return 0;
+}
+```
+
+```text
+plain: status 0, 0.5823
+measured: 0.5823 +- 0.0105
+wide head: 0.5823 +- 0.5823, warning: near_limit: input 2
+bad std_dev: error, status 513
+```
+
+### Valid warnings and unavailable results
+
+- Read `out->note` after status 0. It is 0 for a normal result. Else it is `kind + 256 * (input position + 1)`.
+- Kind 1 is a warning: an input, or a corner within 2 standard deviations of an input limit, is near a limit
+  (`near_limit`). The result is still valid, and `value` and `std_dev` are finite.
+- Kind 2 means that this output is unavailable, for example when one of several outputs jumps. Only then are `value`
+  and `std_dev` NaN. Other outputs of the same call keep their values.
+- `rm_fluidchannel_note_text(note)` returns a static text such as `near_limit: input 2`. Do not free it.
+- An error returns the plain error codes and does not write `out`. A negative, infinite or NaN `std_dev` is
+  `invalid_input`, with detail field `std_dev`. So are a nominal value outside its range and a jump of the only output.
+
+### Units
+
+The `std_dev` of an input has the unit of its `value`. The `std_dev` of the result has the unit of the result.
+It is one standard deviation, not a range and not a percentage. A temperature difference has the same size in
+degrees Celsius and in kelvin, so give a `std_dev` of a temperature as a difference. The library has no
+temperature input; its inputs are lengths, slopes, coefficients and flows. Use `std_dev` 0 for an exact input.
+The inputs are independent. A section, reach or culvert is the `_u` struct of the same name, with a measured
+value in each real field; `kind` and `barrel` stay plain integers.
+
+The layouts of `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32` are frozen
+(the value and `std_dev` fields in that order, then the `int32_t` note). Each has its own definition guard
+(`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED`, `RM_MEASURED_OUT_F32_DEFINED`),
+so a second library header can define the same types.
+
+### The lower-level form
+
+Each measured call has a `_propagate` form (`_propagate_f32` for float) that takes plain values and arrays.
+`std_dev` has one entry for each real input, `corr` is NULL for independent inputs, and the result has an
+optional gradient array `out_grad` with one entry for each input:
+
+```c
+#include <stdio.h>
+#include "ricemath_fluidchannel.h"
+#include "ricemath_fluid_channel_uncertain.h"
+
+int main(void)
+{
+    double std_dev[4] = {0.02, 0.003, 0.0, 0.0};
+    double value = 0.0, spread = 0.0, grad[4] = {0.0, 0.0, 0.0, 0.0};
+    int32_t note = -1;
+    int32_t status = rm_fluidchannel_rectangular_weir_discharge_propagate(
+        2.0, 0.3, 0.6, 9.81, std_dev, NULL, &value, &spread, &note, grad, NULL);
+    printf("status %d, note %d\n", (int)status, (int)note);
+    printf("%.4f +- %.4f\n", value, spread);
+    printf("d/dwidth %.4f, d/dhead %.4f\n", grad[0], grad[1]);
+    return 0;
+}
+```
+
+```text
+status 0, note 0
+0.5823 +- 0.0105
+d/dwidth 0.2911, d/dhead 2.9113
+```
+
+The functions come from `tools/gen_capi_measured.py`; the tests are `capi/tests/measured.c` and
+`capi/tests/measured_coexist.c`, run by `capi/tests/measured_c.rs`.
 
 The gate runs `capi/tests/docs_examples.rs`.
 It compiles every example of this page and compares each output with the block after it.
