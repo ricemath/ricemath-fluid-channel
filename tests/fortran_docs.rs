@@ -4,11 +4,16 @@
 fn fortran_page_plain_first_then_measured_section() {
     let page = std::fs::read_to_string("fortran/README.md").expect("fortran/README.md");
     let quick = page.find("## Quick start").expect("quick start");
-    let measured = page.find("## Measured inputs and uncertainty").expect("measured section");
+    let measured = page
+        .find("## Measured inputs and uncertainty")
+        .expect("measured section");
     assert!(quick < measured);
     let intro = &page[quick..page.find("## How to read an error").expect("errors")];
     for word in ["uncertain", "std_dev", "measured", "near_limit"] {
-        assert!(!intro.to_lowercase().contains(word), "plain part mentions {word}");
+        assert!(
+            !intro.to_lowercase().contains(word),
+            "plain part mentions {word}"
+        );
     }
     let tail = &page[measured..];
     assert!(tail.contains("plain call"));
