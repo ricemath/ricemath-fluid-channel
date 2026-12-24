@@ -379,11 +379,11 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
           "    type(fc_error_detail) :: det",
           "    integer(c_int32_t) :: note",
           "    character(len=24) :: names(nin)"]
+    nmf = {"sec": "section_names", "cul": "culvert_names"}.get(kind, "")
     if lead:
         p.append(f"    {ctype} :: plain")
         plain = {"sec": "section_plain", "cul": "culvert_plain"}[kind]
         sdf = {"sec": "section_sd", "cul": "culvert_sd"}[kind]
-        nmf = {"sec": "section_names", "cul": "culvert_names"}[kind]
         p.append(f"    plain = {plain}({lead})")
         sdlist = ", ".join([f"{sdf}({lead})"] + [f"{a}%std_dev" for a in args])
         nmlist = ", ".join([f"{nmf}({lead})"] + [f'"{a}"' for a in args])
