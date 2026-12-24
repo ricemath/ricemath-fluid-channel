@@ -132,6 +132,7 @@ These guides help you choose a calculation:
 - [Gradually varied flow with direct and standard steps](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/gradually-varied-flow-direct-and-standard-step.md).
 - [Rectangular, V-notch and broad-crested weir flow](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/weir-discharge-and-head.md), with a discharge coefficient that you supply.
 - [Full-barrel culvert outlet-control headwater](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/culvert-outlet-control-headwater.md).
+- [Sediment incipient motion and bed-load transport](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/sediment-incipient-motion-and-bedload.md), with a critical Shields parameter that you supply.
 - The [guide index and function map](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/index.md).
 
 The index below lists every calculation. Each name links to its section.

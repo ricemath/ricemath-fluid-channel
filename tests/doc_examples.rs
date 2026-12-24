@@ -154,6 +154,7 @@ fn all_guides_have_sections_and_executable_blocks() {
         "gradually-varied-flow-direct-and-standard-step",
         "weir-discharge-and-head",
         "culvert-outlet-control-headwater",
+        "sediment-incipient-motion-and-bedload",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).expect("guide exists");
@@ -295,7 +296,7 @@ fn readme_task_groups_have_indexed_guides() {
         assert!(index.contains(&format!("]({page})")), "unindexed {page}");
         count += 1;
     }
-    assert_eq!(count, 8);
+    assert_eq!(count, 9);
 }
 
 #[test]
@@ -407,6 +408,26 @@ fn culvert_outlet_control_headwater_block_1() -> Result<(), ricemath_fluid_chann
     let headwater = culvert_outlet_control_headwater(culvert, q, k, g, outlet_depth, slope)?;
     assert!(loss > 0.0);
     assert!((headwater - (outlet_depth + loss - culvert.length * slope)).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn sediment_incipient_motion_and_bedload_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::Error;
+    use ricemath_fluid_channel::sediment::{
+        bedload_eb, bedload_mpm, critical_shear_stress, shields_parameter,
+    };
+
+    // Pa, kg/m^3, kg/m^3, m, m/s^2, m^2/s; 0.047 is a value that you choose, not a table lookup.
+    let (tau, rho_s, rho, d, g, nu) = (5.0_f64, 2650.0, 1000.0, 0.002, 9.81, 1e-6);
+    let theta_c = 0.047;
+    let theta = shields_parameter(tau, rho_s, rho, d, g)?;
+    let tau_c = critical_shear_stress(theta_c, rho_s, rho, d, g)?;
+    let mpm = bedload_mpm(tau, theta_c, rho_s, rho, d, g)?;
+    let eb = bedload_eb(tau, 0.0, rho_s, rho, d, g, nu)?;
+    assert!(theta > theta_c && tau > tau_c);
+    assert!(mpm > 0.0 && eb > 0.0);
+    assert_eq!(bedload_mpm(0.5 * tau_c, theta_c, rho_s, rho, d, g)?, 0.0);
     Ok::<(), Error>(())
 }
 

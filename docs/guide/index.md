@@ -14,6 +14,7 @@ The groups below follow the [README](../../README.md). SI units are examples; us
 - [Compute gradually varied flow with direct and standard steps](gradually-varied-flow-direct-and-standard-step.md): Find friction slope, local depth gradient, distance between depths, or depth at the next station.
 - [Compute rectangular, V-notch, and broad-crested weir flow](weir-discharge-and-head.md): Calculate discharge over a crest or rectangular weir head using a caller-supplied coefficient.
 - [Compute full-barrel culvert outlet-control headwater](culvert-outlet-control-headwater.md): Calculate entrance, friction, and exit losses and the resulting headwater for a full circle or box barrel.
+- [Compute sediment incipient motion and bed-load transport](sediment-incipient-motion-and-bedload.md): Find the Shields parameter, the threshold shear stress and the bed-load rate by Meyer-Peter and Mueller or Einstein-Brown.
 
 ## Which function do I need?
 
@@ -33,6 +34,7 @@ The groups below follow the [README](../../README.md). SI units are examples; us
 | What is sharp-crested rectangular weir flow or head over the crest? | `rectangular_weir_discharge`, `rectangular_weir_head` | [Rectangular weir](weir-discharge-and-head.md) |
 | What is triangular notch, V-notch, or broad-crested weir discharge? | `v_notch_weir_discharge`, `broad_crested_weir_discharge` | [Weir flow](weir-discharge-and-head.md) |
 | What is full-pipe culvert loss or outlet-control headwater above the inlet invert? | `culvert_full_flow_loss`, `culvert_outlet_control_headwater` | [Full-barrel culvert](culvert-outlet-control-headwater.md) |
+| Do grains move at this shear stress? What is the bed-load rate? | `shields_parameter`, `critical_shear_stress`, `bedload_mpm`, `bedload_eb` | [Sediment](sediment-incipient-motion-and-bedload.md) |
 
 ## Check assumptions and validation
 
