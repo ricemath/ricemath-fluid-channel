@@ -77,7 +77,6 @@ func thetaParts(tau, rs, r, d, g float64) (float64, [5]float64) {
 	return th, [5]float64{1 / (dd * g * d), -th / dd, th / dd, -th / d, -th / g}
 }
 
-
 var (
 	shieldsNames   = []string{"shear_stress", "sediment_density", "water_density", "grain_diameter", "g"}
 	criticalNames  = []string{"critical_shields", "sediment_density", "water_density", "grain_diameter", "g"}
