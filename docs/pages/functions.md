@@ -457,6 +457,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The sequent depth, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no depth has the same specific force.
 - **Method:** The library finds the other depth that has the same specific force.
+- **With uncertainty:** `sequent_depth_u` takes one measured number for each input and gives the depth with its standard deviation; `sequent_depth_propagate` also gives the gradient.
 
 ### jump_head_loss
 
