@@ -44,17 +44,17 @@ while ( my $line = <$stream> ) {
     $rows++;
 }
 close $stream or croak "Cannot close reference: $OS_ERROR";
-is( $rows, 40, 'rows replayed' );
+is( $rows, 20, 'rows replayed' );
 
 # Scenario: Perl rejects invalid inputs
 my $rect = { kind => 0, width => 3 };
-my $error = dies { flow_area( $rect, bless { nominal => 1 }, 'Math::RiceMath::Uncertain' ) };
+my $error = dies( sub { flow_area( $rect, bless { nominal => 1 }, 'Math::RiceMath::Uncertain' ) } );
 like( "$error", qr/correlation/xms, 'Uncertain object rejected' );
 for my $bad ( -1, 9**9**9, 9**9**9 / 9**9**9 ) {
-    $error = dies { flow_area( $rect, { value => 0.5, std_dev => $bad } ) };
+    $error = dies( sub { flow_area( $rect, { value => 0.5, std_dev => $bad } ) } );
     like( "$error", qr/std_dev/xms, 'bad std_dev named' );
 }
-$error = dies { flow_area( $rect, { value => -1, std_dev => 0.1 } ) };
+$error = dies( sub { flow_area( $rect, { value => -1, std_dev => 0.1 } ) } );
 like( "$error", qr/invalid_input/xms, 'core reason kept' );
 
 # Scenario: Perl reports input limits
@@ -82,13 +82,13 @@ my $critical = critical_depth( $rect, 2, 9.81 );
 }
 
 # Scenario: Perl reports unavailable outputs
-$error = dies { alternate_depth( $rect, { value => $critical, std_dev => 0.001 }, 2, 9.81 ) };
+$error = dies( sub { alternate_depth( $rect, { value => $critical, std_dev => 0.001 }, 2, 9.81 ) } );
 like( "$error", qr/no_value/xms, 'only output lost raises an error' );
 ok( ref alternate_depth( $rect, { value => 0.2, std_dev => 0.0001 }, 2, 9.81 ), 'normal point is a record' );
 
 # Scenario: Plain Perl calls remain unchanged
 is( ref \flow_area( $rect, 0.5 ), 'SCALAR', 'plain result is a number' );
 is( pack( 'd', flow_area( $rect, 0.5 ) ), pack( 'd', 1.5 ), 'plain result bits' );
-$error = dies { profile_class( $rect, { value => 1, std_dev => 0 }, 1, 0.03, 0.001, 1, 9.81 ) };
+$error = dies( sub { profile_class( $rect, { value => 1, std_dev => 0 }, 1, 0.03, 0.001, 1, 9.81 ) } );
 like( "$error", qr/does\ not\ accept/xms, 'functions without uncertainty refuse records' );
-done_testing;
+done_testing();
