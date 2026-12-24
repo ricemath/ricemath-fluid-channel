@@ -243,7 +243,7 @@ static void shapes(void)
 static void notes(void)
 {
     rm_measured_out o;
-    char *text;
+    const char *text;
     CHECK(rm_fluidchannel_rectangular_weir_discharge_u(m(2.0, 0.02), m(0.3, 0.003), m(0.6, 0.0), m(9.81, 0.0), &o, NULL) == 0);
     CHECK(o.note == 0 && isfinite(o.value) && isfinite(o.std_dev));
     CHECK(strcmp(rm_fluidchannel_note_text(o.note), "no note") == 0);
@@ -251,7 +251,7 @@ static void notes(void)
     CHECK(rm_fluidchannel_rectangular_weir_discharge_u(m(2.0, 0.02), m(0.3, 0.2), m(0.6, 0.0), m(9.81, 0.0), &o, NULL) == 0);
     CHECK(o.note == 1 + 256 * 2);
     CHECK(isfinite(o.value) && isfinite(o.std_dev) && o.std_dev > 0.0);
-    text = (char *)rm_fluidchannel_note_text(o.note);
+    text = rm_fluidchannel_note_text(o.note);
     CHECK(strstr(text, "near_limit") != NULL && strstr(text, "input 2") != NULL);
     CHECK(rm_fluidchannel_note_text(o.note) == text); /* static storage */
     CHECK(strstr(rm_fluidchannel_note_text(2 + 256 * 3), "unavailable") != NULL);
