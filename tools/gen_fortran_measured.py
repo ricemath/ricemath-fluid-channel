@@ -303,7 +303,8 @@ contains
     end if
   end subroutine fill_out
 
-  !> Text of the note of a measured result: empty, or "near_limit: <input>" or "unavailable: <input>".
+  !> Text of the note of a measured result: empty, or "near_limit: <input>" or
+  !> "unavailable: <input>".
   function fc_note_text(r) result(text)
     type(fc_measured_out), intent(in) :: r
     character(len=:), allocatable :: text
@@ -326,11 +327,12 @@ contains
 """
 
 
-def tail_args(args):
+def tail_args(args: list[str]) -> str:
+    """Return the argument names joined with a trailing comma and space."""
     return "".join(f"{a}, " for a in args)
 
 
-def gen(kind, name, args):
+def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], str]:
     """Return (public generic, interface body text, module procedure text)."""
     lead = {"sec": "section", "cul": "culvert", "none": None}[kind]
     nlead = {"sec": 2, "cul": 5, "none": 0}[kind]
@@ -340,13 +342,14 @@ def gen(kind, name, args):
     mproc = f"m_{name}"
     ctype = {"sec": "type(fc_section)", "cul": "type(fc_culvert)"}.get(kind)
     mtype = {"sec": "type(fc_section_u)", "cul": "type(fc_culvert_u)"}.get(kind)
-    iface = [f"    function {cproc}({(lead + ', ') if lead else ''}{tail_args(args)}std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &",
+    lead_arg = f"{lead}, " if lead else ""
+    cargs = "std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail"
+    iface = [f"    function {cproc}({lead_arg}{tail_args(args)}{cargs}) result(status) &",
              f'        bind(c, name="{cname}")',
              "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail"]
     if lead:
         iface.append(f"      {ctype}, intent(in) :: {lead}")
-    for a in args:
-        iface.append(f"      real(c_double), value :: {a}")
+    iface.extend(f"      real(c_double), value :: {a}" for a in args)
     iface += ["      real(c_double), intent(in) :: std_dev(*)",
               "      type(c_ptr), value :: corr",
               "      real(c_double), intent(out) :: out_value, out_std_dev",
@@ -355,11 +358,10 @@ def gen(kind, name, args):
               "      type(fc_error_detail), intent(out), optional :: detail",
               "      integer(c_int32_t) :: status",
               f"    end function {cproc}"]
-    p = [f"  function {mproc}({(lead + ', ') if lead else ''}{tail_args(args)}out, detail, corr) result(status)"]
+    p = [f"  function {mproc}({lead_arg}{tail_args(args)}out, detail, corr) result(status)"]
     if lead:
         p.append(f"    {mtype}, intent(in) :: {lead}")
-    for a in args:
-        p.append(f"    type(fc_measured), intent(in) :: {a}")
+    p.extend(f"    type(fc_measured), intent(in) :: {a}" for a in args)
     p += ["    type(fc_measured_out), intent(out) :: out",
           "    type(fc_error_detail), intent(out), optional :: detail",
           "    real(c_double), intent(in), optional :: corr(:, :)",
@@ -389,9 +391,10 @@ def gen(kind, name, args):
         p.append(f"    names(1:{nlead}) = {nmf}({lead})")
         for i, a in enumerate(args):
             p.append(f'    names({nlead + i + 1}) = "{a}"')
+    call_args = f"{'plain, ' if lead else ''}{''.join(a + '%value, ' for a in args)}"
     p += ["    call corr_pointer(corr, nin, ct, cp, det, status)",
           "    if (status == FC_OK) then",
-          f"      status = {cproc}({'plain, ' if lead else ''}{''.join(a + '%value, ' for a in args)}sd, cp, v, s, note, grad, det)",
+          f"      status = {cproc}({call_args}sd, cp, v, s, note, grad, det)",
           "    end if",
           "    if (present(detail)) detail = det",
           "    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)",
@@ -399,22 +402,30 @@ def gen(kind, name, args):
     return iface, p, mproc
 
 
-def main():
+def main() -> None:
+    """Write or check the generated Fortran module."""
     ifaces, procs, generics = [], [], []
     for kind, table in (("sec", SECTION), ("cul", CULVERT), ("none", PLAIN)):
         for name, args in table:
             i, p, m = gen(kind, name, args)
             ifaces += i
-            procs += [""] + p
-            generics.append(f"  interface fc_{name}\n    procedure :: plain_fc_{name}\n    module procedure {m}\n  end interface fc_{name}")
+            procs += ["", *p]
+            generics.append(
+                f"  interface fc_{name}\n    procedure :: plain_fc_{name}\n"
+                f"    module procedure {m}\n  end interface fc_{name}"
+            )
     ctor = [("rectangle", "u"), ("trapezoid", "u"), ("triangle", "u"), ("circle", "u"),
             ("circular_barrel", "u"), ("box_barrel", "u")]
     names = [c for c, _ in ctor] + [n for t in (SECTION, CULVERT, PLAIN) for n, _ in t]
     renames = ", &\n".join(f"    plain_fc_{n} => fc_{n}" for n in names)
     text = HEAD.replace("@RENAMES@", renames)
-    text = text.replace("  implicit none\n", "  implicit none\n" + "".join(f"  private :: plain_fc_{n}\n" for n in names), 1)
+    privates = "".join(f"  private :: plain_fc_{n}\n" for n in names)
+    text = text.replace("  implicit none\n", "  implicit none\n" + privates, 1)
     for c, _ in ctor:
-        generics.append(f"  interface fc_{c}\n    procedure :: plain_fc_{c}\n    module procedure {c}_u\n  end interface fc_{c}")
+        generics.append(
+            f"  interface fc_{c}\n    procedure :: plain_fc_{c}\n"
+            f"    module procedure {c}_u\n  end interface fc_{c}"
+        )
     text += "\n" + "\n".join(generics) + "\n\n  interface\n" + "\n".join(ifaces) + "\n  end interface\n"
     text += CONTAINS_HELPERS + "\n".join(procs) + "\n\nend module ricemath_fluidchannel\n"
     if "--check" in sys.argv:
