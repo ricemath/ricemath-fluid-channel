@@ -198,10 +198,8 @@ sub record_slot {
     return ( "record($class)*", $input, [ map { $_ eq q{} ? 0 : $sd{$_} } @active ], \@active );
 }
 
-sub measured_call {
-    my ( $cname, $names, $single, $args ) = @_;
-    croak "$cname does not accept measured inputs" if grep { $cname =~ $_ } @no_measure;
-    my $fmt    = $single ? 'f'     : 'd';
+sub collect_measured {
+    my ( $names, $args, $single ) = @_;
     my $scalar = $single ? 'float' : 'double';
     my ( @types, @values, @devs, @slots );
     for my $i ( 0 .. $#{$names} ) {
@@ -220,6 +218,18 @@ sub measured_call {
         push @devs,   $sd;
         push @slots,  $name;
     }
+    return ( \@types, \@values, \@devs, \@slots );
+}
+
+sub measured_call {
+    my ( $cname, $names, $single, $args ) = @_;
+    croak "$cname does not accept measured inputs" if grep { $cname =~ $_ } @no_measure;
+    my $fmt = $single ? 'f' : 'd';
+    my ( $types, $values, $devs, $slots ) = collect_measured( $names, $args, $single );
+    my @types  = @{$types};
+    my @values = @{$values};
+    my @devs   = @{$devs};
+    my @slots  = @{$slots};
     my $count = @devs;
     my $sdbuf = pack( "$fmt*", @devs );
     my $vbuf  = pack( $fmt,    0 );
