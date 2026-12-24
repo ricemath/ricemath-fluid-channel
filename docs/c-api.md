@@ -1883,6 +1883,40 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-ch
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
+## Measured calls (`_u` and `_f32_u`)
+
+The optional header `ricemath_fluid_channel_uncertain.h` also declares one measured call for each
+`_propagate` call: `rm_fluidchannel_<name>_u` (double) and `rm_fluidchannel_<name>_f32_u` (float).
+The plain header is not changed and does not know these types.
+
+- Parameters keep the plain order. Each real input is an `rm_measured` (`value`, `std_dev`; use `std_dev` 0
+  for an exact input). The inputs are independent. A section, reach or culvert is the `_u` struct
+  of the same name, with a measured value in each real field; `kind` and `barrel` stay plain integers,
+  and a deviation in a field that `kind` or `barrel` does not use is ignored.
+- The result is one `rm_measured_out *out` (`value`, `std_dev`, `note`), then the optional `detail`.
+- The layouts of `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32` are frozen
+  (the value and `std_dev` fields in that order, then the `int32_t` note). Each group has its own
+  definition guard (`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED`,
+  `RM_MEASURED_OUT_F32_DEFINED`), so a second library header can define the same types.
+- Always read `out->note` after status 0. It is 0 for a normal result. Else it is `kind + 256 * (input
+  position + 1)`: kind 1 is a warning (an input is near a limit, the result is still valid), and kind 2
+  means the value is unavailable. Only an unavailable result has NaN in `value` and `std_dev`.
+  `rm_fluidchannel_note_text(note)` returns a static text such as `near_limit: input 2`; do not free it.
+- An error returns the plain error codes (`invalid_input` for a negative, infinite or NaN `std_dev`, with
+  detail field `std_dev` and the position of the input) and writes nothing to `out`.
+- The functions come from `tools/gen_capi_measured.py`; the tests are `capi/tests/measured.c` and
+  `capi/tests/measured_coexist.c`, run by `capi/tests/measured_c.rs`.
+
+The gate runs `capi/tests/docs_examples.rs`.
+It compiles every example of this page and compares each output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
 ## Technical notes
 
 The header is generated, and the gate checks it with `--check`:
@@ -1904,13 +1938,3 @@ The result is `target/thumbv7em-none-eabihf/release/libricemath_fluid_channel_ca
 Use the same header and link into firmware without `-ldl -lpthread -lm`.
 The panic handler loops forever. Firmware must link one Rust static library only.
 The gate builds this library when the target is installed, and always compiles the no_std code on the host.
-
-The gate runs `capi/tests/docs_examples.rs`.
-It compiles every example of this page and compares each output with the block after it.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->

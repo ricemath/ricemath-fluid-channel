@@ -33,7 +33,19 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
-/* A static text for a note. */
+/* Measured structs for structured inputs: the plain struct with every real field a measured value
+ * (kind and barrel stay plain int32_t); an unused field is ignored, including its std_dev. */
+#ifndef RM_FLUIDCHANNEL_MEASURED_STRUCTS_DEFINED
+#define RM_FLUIDCHANNEL_MEASURED_STRUCTS_DEFINED
+typedef struct { rm_measured width, bottom_width, side_slope, diameter; int32_t kind; } rm_fluidchannel_section_u;
+typedef struct { rm_measured_f32 width, bottom_width, side_slope, diameter; int32_t kind; } rm_fluidchannel_section_f32_u;
+typedef struct { rm_measured discharge, n, slope, k, g; } rm_fluidchannel_reach_u;
+typedef struct { rm_measured_f32 discharge, n, slope, k, g; } rm_fluidchannel_reach_f32_u;
+typedef struct { rm_measured diameter, span, rise, length, n, entrance_loss; int32_t barrel; } rm_fluidchannel_culvert_u;
+typedef struct { rm_measured_f32 diameter, span, rise, length, n, entrance_loss; int32_t barrel; } rm_fluidchannel_culvert_f32_u;
+#endif
+/* A static text for a note: 0 "no note"; else the condition and, when the note names one, the
+ * input position, for example "near_limit: input 2". */
 const char *rm_fluidchannel_note_text(int32_t note);
 int32_t rm_fluidchannel_flow_area_propagate(const rm_fluidchannel_section *section, double depth, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_flow_area_propagate_f32(const rm_fluidchannel_section_f32 *section, float depth, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
@@ -135,6 +147,116 @@ int32_t rm_fluidchannel_bedload_mpm_propagate(double shear_stress, double critic
 int32_t rm_fluidchannel_bedload_mpm_propagate_f32(float shear_stress, float critical_shields, float sediment_density, float water_density, float grain_diameter, float g, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_bedload_eb_propagate(double shear_stress, double critical_shields, double sediment_density, double water_density, double grain_diameter, double g, double viscosity, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_bedload_eb_propagate_f32(float shear_stress, float critical_shields, float sediment_density, float water_density, float grain_diameter, float g, float viscosity, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
+/* Measured calls (_u double, _f32_u float): the plain parameters in plain order, each real input
+ * (and each real field of a section, reach or culvert) as a measured value with an independent
+ * std_dev (0 for an exact input), one measured_out result, then the optional error detail.
+ * The layouts of rm_measured, rm_measured_out, rm_measured_f32 and rm_measured_out_f32 are frozen:
+ * value, std_dev, then (out only) the int32_t note. ALWAYS inspect out->note after status 0:
+ * 0 is normal; else kind + 256 * (input position + 1), kind 1 near_limit, kind 2 unavailable,
+ * and only an unavailable result has NaN value and std_dev. A warning is not an error: status is 0.
+ * On any error code no output memory is written. */
+/* BEGIN MEASURED CALLS (tools/gen_capi_measured.py) */
+int32_t rm_fluidchannel_flow_area_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_flow_area_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_wetted_perimeter_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_wetted_perimeter_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_top_width_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_top_width_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_hydraulic_radius_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_hydraulic_radius_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_centroid_depth_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_centroid_depth_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_specific_energy_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_specific_energy_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_specific_force_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_specific_force_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_froude_number_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_froude_number_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_energy_discharge_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured energy, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_energy_discharge_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 energy, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_alternate_depth_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_alternate_depth_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_jump_head_loss_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_jump_head_loss_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_depth_u(const rm_fluidchannel_section_u *section, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_depth_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_minimum_specific_energy_u(const rm_fluidchannel_section_u *section, rm_measured discharge, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_minimum_specific_energy_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 discharge, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_max_discharge_at_energy_u(const rm_fluidchannel_section_u *section, rm_measured energy, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_max_discharge_at_energy_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 energy, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_manning_discharge_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured n, rm_measured slope, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_manning_discharge_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 n, rm_measured_f32 slope, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_discharge_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured c, rm_measured slope, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_discharge_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 c, rm_measured_f32 slope, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_slope_u(const rm_fluidchannel_section_u *section, rm_measured discharge, rm_measured n, rm_measured k, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_slope_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 discharge, rm_measured_f32 n, rm_measured_f32 k, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_manning_roughness_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured slope, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_manning_roughness_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 slope, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_coefficient_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured slope, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_coefficient_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 slope, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_mean_boundary_shear_stress_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured slope, rm_measured density, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_mean_boundary_shear_stress_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 slope, rm_measured_f32 density, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_friction_slope_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured n, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_friction_slope_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 n, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_gvf_slope_u(const rm_fluidchannel_section_u *section, rm_measured depth, rm_measured discharge, rm_measured n, rm_measured slope, rm_measured k, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_gvf_slope_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 depth, rm_measured_f32 discharge, rm_measured_f32 n, rm_measured_f32 slope, rm_measured_f32 k, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_normal_depth_u(const rm_fluidchannel_section_u *section, rm_measured discharge, rm_measured n, rm_measured slope, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_normal_depth_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 discharge, rm_measured_f32 n, rm_measured_f32 slope, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_normal_depth_u(const rm_fluidchannel_section_u *section, rm_measured discharge, rm_measured c, rm_measured slope, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_chezy_normal_depth_f32_u(const rm_fluidchannel_section_f32_u *section, rm_measured_f32 discharge, rm_measured_f32 c, rm_measured_f32 slope, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_standard_step_depth_u(const rm_fluidchannel_section_u *section, const rm_fluidchannel_reach_u *reach, rm_measured depth, rm_measured dx, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_standard_step_depth_f32_u(const rm_fluidchannel_section_f32_u *section, const rm_fluidchannel_reach_f32_u *reach, rm_measured_f32 depth, rm_measured_f32 dx, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_full_flow_loss_u(const rm_fluidchannel_culvert_u *culvert, rm_measured discharge, rm_measured k, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_full_flow_loss_f32_u(const rm_fluidchannel_culvert_f32_u *culvert, rm_measured_f32 discharge, rm_measured_f32 k, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_full_flow_discharge_u(const rm_fluidchannel_culvert_u *culvert, rm_measured loss, rm_measured k, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_full_flow_discharge_f32_u(const rm_fluidchannel_culvert_f32_u *culvert, rm_measured_f32 loss, rm_measured_f32 k, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_outlet_control_headwater_u(const rm_fluidchannel_culvert_u *culvert, rm_measured discharge, rm_measured k, rm_measured g, rm_measured outlet_depth, rm_measured slope, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_outlet_control_headwater_f32_u(const rm_fluidchannel_culvert_f32_u *culvert, rm_measured_f32 discharge, rm_measured_f32 k, rm_measured_f32 g, rm_measured_f32 outlet_depth, rm_measured_f32 slope, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_outlet_control_discharge_u(const rm_fluidchannel_culvert_u *culvert, rm_measured headwater, rm_measured k, rm_measured g, rm_measured outlet_depth, rm_measured slope, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_culvert_outlet_control_discharge_f32_u(const rm_fluidchannel_culvert_f32_u *culvert, rm_measured_f32 headwater, rm_measured_f32 k, rm_measured_f32 g, rm_measured_f32 outlet_depth, rm_measured_f32 slope, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_rectangular_weir_discharge_u(rm_measured width, rm_measured head, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_rectangular_weir_discharge_f32_u(rm_measured_f32 width, rm_measured_f32 head, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_v_notch_weir_discharge_u(rm_measured angle, rm_measured head, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_v_notch_weir_discharge_f32_u(rm_measured_f32 angle, rm_measured_f32 head, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_broad_crested_weir_discharge_u(rm_measured width, rm_measured head, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_broad_crested_weir_discharge_f32_u(rm_measured_f32 width, rm_measured_f32 head, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_rectangular_weir_head_u(rm_measured width, rm_measured discharge, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_rectangular_weir_head_f32_u(rm_measured_f32 width, rm_measured_f32 discharge, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_discharge_u(rm_measured width, rm_measured side_slope, rm_measured head, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_discharge_f32_u(rm_measured_f32 width, rm_measured_f32 side_slope, rm_measured_f32 head, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_head_u(rm_measured width, rm_measured side_slope, rm_measured discharge, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_trapezoidal_weir_head_f32_u(rm_measured_f32 width, rm_measured_f32 side_slope, rm_measured_f32 discharge, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_v_notch_weir_head_u(rm_measured angle, rm_measured discharge, rm_measured cd, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_v_notch_weir_head_f32_u(rm_measured_f32 angle, rm_measured_f32 discharge, rm_measured_f32 cd, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_area_u(rm_measured c, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_area_f32_u(rm_measured_f32 c, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_wetted_perimeter_u(rm_measured c, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_wetted_perimeter_f32_u(rm_measured_f32 c, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_top_width_u(rm_measured c, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_top_width_f32_u(rm_measured_f32 c, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_hydraulic_radius_u(rm_measured c, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_parabola_hydraulic_radius_f32_u(rm_measured_f32 c, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_flow_area_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_flow_area_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_wetted_perimeter_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_wetted_perimeter_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_top_width_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_top_width_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_hydraulic_radius_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_hydraulic_radius_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_dcm_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured n_main, rm_measured n_plain, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_dcm_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_f32 n_main, rm_measured_f32 n_plain, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_scm_u(rm_measured bottom_width, rm_measured side_slope, rm_measured bank_height, rm_measured left_width, rm_measured right_width, rm_measured depth, rm_measured n_main, rm_measured n_plain, rm_measured k, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_compound_conveyance_scm_f32_u(rm_measured_f32 bottom_width, rm_measured_f32 side_slope, rm_measured_f32 bank_height, rm_measured_f32 left_width, rm_measured_f32 right_width, rm_measured_f32 depth, rm_measured_f32 n_main, rm_measured_f32 n_plain, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_shields_parameter_u(rm_measured shear_stress, rm_measured sediment_density, rm_measured water_density, rm_measured grain_diameter, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_shields_parameter_f32_u(rm_measured_f32 shear_stress, rm_measured_f32 sediment_density, rm_measured_f32 water_density, rm_measured_f32 grain_diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_shear_stress_u(rm_measured critical_shields, rm_measured sediment_density, rm_measured water_density, rm_measured grain_diameter, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_critical_shear_stress_f32_u(rm_measured_f32 critical_shields, rm_measured_f32 sediment_density, rm_measured_f32 water_density, rm_measured_f32 grain_diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_bedload_mpm_u(rm_measured shear_stress, rm_measured critical_shields, rm_measured sediment_density, rm_measured water_density, rm_measured grain_diameter, rm_measured g, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_bedload_mpm_f32_u(rm_measured_f32 shear_stress, rm_measured_f32 critical_shields, rm_measured_f32 sediment_density, rm_measured_f32 water_density, rm_measured_f32 grain_diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_bedload_eb_u(rm_measured shear_stress, rm_measured critical_shields, rm_measured sediment_density, rm_measured water_density, rm_measured grain_diameter, rm_measured g, rm_measured viscosity, rm_measured_out *out, rm_fluidchannel_error_detail *detail);
+int32_t rm_fluidchannel_bedload_eb_f32_u(rm_measured_f32 shear_stress, rm_measured_f32 critical_shields, rm_measured_f32 sediment_density, rm_measured_f32 water_density, rm_measured_f32 grain_diameter, rm_measured_f32 g, rm_measured_f32 viscosity, rm_measured_out_f32 *out, rm_fluidchannel_error_detail *detail);
+/* END MEASURED CALLS */
 #ifdef __cplusplus
 }
 #endif

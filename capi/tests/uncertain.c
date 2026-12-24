@@ -271,9 +271,9 @@ static void warning(void)
     CHECK(rm_fluidchannel_rectangular_weir_discharge_propagate(2.0, 0.3, 0.6, 9.81, sd, NULL, &v, &u, &note, grad, NULL) == 0);
     CHECK(isfinite(v) && isfinite(u) && u > 0.0);
     CHECK(note == 1 + 256 * 2); /* near_limit, input head is position 2 */
-    CHECK(strcmp(rm_fluidchannel_note_text(note), "near_limit") == 0);
+    CHECK(strcmp(rm_fluidchannel_note_text(note), "near_limit: input 2") == 0);
     CHECK(strcmp(rm_fluidchannel_note_text(0), "no note") == 0);
-    CHECK(strcmp(rm_fluidchannel_note_text(2 + 256), "unavailable") == 0);
+    CHECK(strcmp(rm_fluidchannel_note_text(2 + 256), "unavailable: input 1") == 0);
 }
 
 static void seams(void)
