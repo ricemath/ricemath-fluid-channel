@@ -40,6 +40,29 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 require_tool gfortran
 require_tool fpm
 
+# Scratch and build files must not be tracked. Uses git ls-files; in a copy without git it
+# lists the files of the copy and leaves out target/. tests/test_scratch_check.sh runs this function.
+scratch_check() {
+  local list f bad=0
+  if git rev-parse --git-dir >/dev/null 2>&1; then
+    list=$(git ls-files)
+  else
+    list=$(find . -path ./.git -prune -o -path ./target -prune -o -type f -print | sed 's|^\./||')
+  fi
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in
+      *.orig|*.tmp|.grok-write-*|.scratch*/*|*/.scratch*/*|perl/blib/*|perl/pm_to_blib*|perl/MYMETA.*|python/build/*|obj/*|*/obj/*|*.o|*.so|*.a|*.dll|*.exe|*.class|*.pyc)
+        printf 'gate: scratch or build file must not be tracked: %s\n' "$f" >&2
+        bad=1 ;;
+    esac
+  done <<< "$list"
+  return $bad
+}
+step "scratch and build files are not tracked"
+scratch_check || fail "tracked scratch or build files found (see above); git rm them"
+node --test tests/scratch_check.test.mjs
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
