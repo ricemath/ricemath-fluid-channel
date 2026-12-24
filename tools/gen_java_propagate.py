@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generates the Measured overloads and the Propagate methods of the Java binding.
 
 It reads the binary64 plain methods of java/src/main/java/com/ricemath/fluidchannel/FluidChannel.java
@@ -48,27 +47,27 @@ def emit(name, doc, params):
     section = [p for p in plist if p[0] == "Section"]
     scalars = [p[1] for p in plist if p[0] == "double"]
     c = snake(name)
-    names = ", ".join('"%s"' % snake(s) for s in scalars)
+    names = ", ".join(f'"{snake(s)}"' for s in scalars)
     lines = []
-    sec_arg = "section, " if section else ""
-    sec_doc = "     * @param section the channel shape\n" if section else ""
     # Measured overload
     mparams = ", ".join(("MeasuredSection section" if p[0] == "Section" else "Measured " + p[1]) for p in plist)
+    sec_call = "section.section(), " if section else ""
     vals = ", ".join(s + ".value()" for s in scalars)
     sds = ", ".join(s + ".stdDev()" for s in scalars)
-    sd_expr = ("section.stdDevs(%s)" % sds) if section else "new double[] {%s}" % sds
-    lines.append("    /**\n     * %s Measured form: the result carries the propagated standard deviation.\n     *\n" % first)
+    sd_expr = f"section.stdDevs({sds})" if section else f"new double[] {{{sds}}}"
+    lines.append(f"    /**\n     * {first} Measured form: the result carries the propagated standard deviation.\n     *\n")
     if section:
         lines.append("     * @param section the channel shape with measured dimensions\n")
     for s in scalars:
-        lines.append("     * @param %s %s as a measured number\n" % (s, pdoc[s].rstrip(".")))
+        lines.append(f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n")
     lines.append("     * @return the value, standard deviation, gradient and warnings\n")
     lines.append("     * @throws FluidChannelException when the library rejects an input or the output is unavailable\n     */\n")
-    lines.append("    public static UncertainResult %s(%s) {\n" % (name, mparams))
-    lines.append("        return %sPropagate(%snew double[] {%s}, %s, null);\n    }\n\n" % (
-        name, "section.section(), " if section else "", vals, sd_expr))
+    lines.append(f"    public static UncertainResult {name}({mparams}) {{\n")
+    lines.append(f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n    }}\n\n")
     # Propagate
-    lines.append("    /**\n     * %s Array form of the propagation.\n     *\n" % first)
+    sec_decl = "Section section, " if section else ""
+    sec_name = "section" if section else "null"
+    lines.append(f"    /**\n     * {first} Array form of the propagation.\n     *\n")
     if section:
         lines.append("     * @param section the channel shape\n")
     lines.append("     * @param values the scalar inputs in plain-call order\n")
@@ -76,10 +75,8 @@ def emit(name, doc, params):
     lines.append("     * @param corr the correlation matrix, or null for independent inputs\n")
     lines.append("     * @return the value, standard deviation, gradient and warnings\n")
     lines.append("     * @throws FluidChannelException when the library rejects an input or the output is unavailable\n     */\n")
-    lines.append("    public static UncertainResult %sPropagate(%sdouble[] values, double[] stdDev, double[][] corr) {\n" % (
-        name, "Section section, " if section else ""))
-    lines.append('        return Native.propagate("%s", %s, values, new String[] {%s}, stdDev, corr);\n    }\n\n' % (
-        c, "section" if section else "null", names))
+    lines.append(f"    public static UncertainResult {name}Propagate({sec_decl}double[] values, double[] stdDev, double[][] corr) {{\n")
+    lines.append(f'        return Native.propagate("{c}", {sec_name}, values, new String[] {{{names}}}, stdDev, corr);\n    }}\n\n')
     return "".join(lines)
 
 
@@ -96,7 +93,7 @@ def main():
         i = text.rindex("}")
         text = text[:i] + "\n" + block + "}\n"
     PATH.write_text(text)
-    print("wrote %d methods" % len(GROUP))
+    print(f"wrote {len(GROUP)} methods")
 
 
 if __name__ == "__main__":
