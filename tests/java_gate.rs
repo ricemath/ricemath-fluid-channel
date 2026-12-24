@@ -1,16 +1,26 @@
 //! Checks the Java page order and the Java coverage of the scoped functions, and that the gate runs the Java tests.
-//! Scenarios of tests/features/fluidchannel_java_gate.feature (names in the comments below).
+//! Scenarios of `tests/features/fluidchannel_java_gate.feature` (names in the comments below).
 
 const README: &str = include_str!("../java/README.md");
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
-const BINDING: &str = include_str!("../java/src/main/java/com/ricemath/fluidchannel/FluidChannel.java");
+const BINDING: &str =
+    include_str!("../java/src/main/java/com/ricemath/fluidchannel/FluidChannel.java");
 const GATE: &str = include_str!("../tools/gate.sh");
-const MEASURED_TEST: &str = include_str!("../java/src/test/java/com/ricemath/fluidchannel/MeasuredTest.java");
-const PROPAGATE_TEST: &str = include_str!("../java/src/test/java/com/ricemath/fluidchannel/PropagateTest.java");
-const REPLAY_TEST: &str = include_str!("../java/src/test/java/com/ricemath/fluidchannel/ReplayTest.java");
+const MEASURED_TEST: &str =
+    include_str!("../java/src/test/java/com/ricemath/fluidchannel/MeasuredTest.java");
+const PROPAGATE_TEST: &str =
+    include_str!("../java/src/test/java/com/ricemath/fluidchannel/PropagateTest.java");
+const REPLAY_TEST: &str =
+    include_str!("../java/src/test/java/com/ricemath/fluidchannel/ReplayTest.java");
 
 const SECTION: &str = "## Measured inputs and uncertainty";
-const TERMS: [&str; 5] = ["uncertain", "measuredsection", "stddev", "standard deviation", "propagat"];
+const TERMS: [&str; 5] = [
+    "uncertain",
+    "measuredsection",
+    "stddev",
+    "standard deviation",
+    "propagat",
+];
 
 fn camel(snake: &str) -> String {
     let mut out = String::new();
@@ -33,7 +43,11 @@ fn scoped() -> Vec<String> {
     let mut names = Vec::new();
     for line in SCOPE.lines() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-        if cells.len() > 3 && cells[2].starts_with("in scope") && !cells[1].ends_with("_u`") && !cells[1].ends_with("_propagate`") {
+        if cells.len() > 3
+            && cells[2].starts_with("in scope")
+            && !cells[1].ends_with("_u`")
+            && !cells[1].ends_with("_propagate`")
+        {
             let name = cells[1].trim_matches('`');
             names.push(name.rsplit('/').next().unwrap_or(name).to_string());
         }
@@ -73,7 +87,10 @@ fn every_scoped_method_has_both_forms() {
             missing.push(java);
         }
     }
-    assert!(missing.is_empty(), "no measured or Propagate method: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "no measured or Propagate method: {missing:?}"
+    );
 }
 
 #[test]
@@ -93,6 +110,10 @@ fn java_sources_name_no_build_machine() {
     // Scenario: Check combined change limits (naming part).
     for text in [README, BINDING, MEASURED_TEST, PROPAGATE_TEST, REPLAY_TEST] {
         let low = text.to_lowercase();
-        assert!(!low.contains("buildbox") && !low.contains("build box") && !low.contains("build machine"));
+        assert!(
+            !low.contains("buildbox")
+                && !low.contains("build box")
+                && !low.contains("build machine")
+        );
     }
 }
