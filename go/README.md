@@ -16,7 +16,7 @@ This package is the Go form of the Rust crate `ricemath-fluid-channel`. The Go p
 
 ## Install
 
-`go get` does not work yet: the module is not released. Build it from a checkout of the repository:
+Install the released module (v0.1.2) with `go get ricemath.com/fluid-channel@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```text
 git clone https://github.com/ricemath/ricemath-fluid-channel
@@ -1385,7 +1385,7 @@ There are 4 sentinels: `ErrInvalidInput`, `ErrOutOfRange`, `ErrNoValue` and `Err
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** Go is in this repository. It has all 40 functions and the types `Section`, `Barrel`, `Culvert`, `Reach` and `Profile`. It has the error types `InvalidInputError`, `OutOfRangeError`, `NoValueError` and `NoConvergenceError`, with the sentinels `ErrInvalidInput`, `ErrOutOfRange`, `ErrNoValue` and `ErrNoConvergence`. `go get` does not work yet. Build from a checkout, as the Install section shows.
+- **0.1.1 (2026-12-08):** Go is in this repository. It has all 40 functions and the types `Section`, `Barrel`, `Culvert`, `Reach` and `Profile`. It has the error types `InvalidInputError`, `OutOfRangeError`, `NoValueError` and `NoConvergenceError`, with the sentinels `ErrInvalidInput`, `ErrOutOfRange`, `ErrNoValue` and `ErrNoConvergence`. Install v0.1.2 with `go get ricemath.com/fluid-channel@v0.1.2`, or build from a checkout, as the Install section shows.
 - **0.1.0 (2026-12-08):** The first release of the Rust crate that the Go package follows. It has sections, critical flow, uniform flow, energy and hydraulic jump, gradually varied flow, weirs and culverts under outlet control. Roughness and weir coefficients are inputs.
 
 ## Help
