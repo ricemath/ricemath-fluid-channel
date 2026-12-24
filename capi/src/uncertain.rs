@@ -329,14 +329,41 @@ macro_rules! stp {
     };
 }
 
-/// A static text for a note: 0 nothing to report, kind 1 `near_limit`, kind 2 `unavailable`.
+#[path = "measured.rs"]
+pub mod measured;
+
+/// The static text of a condition for each input position 1 to 10; position 0 names no input.
+macro_rules! texts {
+    ($name:literal) => {
+        [
+            concat!($name, "\0"),
+            concat!($name, ": input 1\0"),
+            concat!($name, ": input 2\0"),
+            concat!($name, ": input 3\0"),
+            concat!($name, ": input 4\0"),
+            concat!($name, ": input 5\0"),
+            concat!($name, ": input 6\0"),
+            concat!($name, ": input 7\0"),
+            concat!($name, ": input 8\0"),
+            concat!($name, ": input 9\0"),
+            concat!($name, ": input 10\0"),
+        ]
+    };
+}
+
+const NEAR_LIMIT_TEXT: [&str; 11] = texts!("near_limit");
+const UNAVAILABLE_TEXT: [&str; 11] = texts!("unavailable");
+
+/// A static text for a note: 0 nothing to report, kind 1 `near_limit`, kind 2 `unavailable`; the
+/// text names the input position (1 is the first input of the call) when the note has one.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidchannel_note_text(note: i32) -> *const c_char {
-    let text: &'static [u8] = match note {
-        0 => b"no note\0",
-        n if n & 255 == 1 => b"near_limit\0",
-        n if n & 255 == 2 => b"unavailable\0",
-        _ => b"unknown note\0",
+    let position = usize::try_from(note >> 8).unwrap_or(usize::MAX);
+    let text: &'static str = match note {
+        0 => "no note\0",
+        n if n > 0 && n & 255 == 1 => NEAR_LIMIT_TEXT.get(position).copied().unwrap_or("near_limit: input\0"),
+        n if n > 0 && n & 255 == 2 => UNAVAILABLE_TEXT.get(position).copied().unwrap_or("unavailable: input\0"),
+        _ => "unknown note\0",
     };
     text.as_ptr().cast()
 }
