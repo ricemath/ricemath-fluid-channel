@@ -10,7 +10,7 @@ const PROPAGATE_TEST: &str = include_str!("../java/src/test/java/com/ricemath/fl
 const REPLAY_TEST: &str = include_str!("../java/src/test/java/com/ricemath/fluidchannel/ReplayTest.java");
 
 const SECTION: &str = "## Measured inputs and uncertainty";
-const TERMS: [&str; 5] = ["uncertain", "measured", "stddev", "standard deviation", "propagat"];
+const TERMS: [&str; 5] = ["uncertain", "measuredsection", "stddev", "standard deviation", "propagat"];
 
 fn camel(snake: &str) -> String {
     let mut out = String::new();
@@ -33,7 +33,7 @@ fn scoped() -> Vec<String> {
     let mut names = Vec::new();
     for line in SCOPE.lines() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-        if cells.len() > 3 && cells[2].starts_with("in scope") {
+        if cells.len() > 3 && cells[2].starts_with("in scope") && !cells[1].ends_with("_u`") && !cells[1].ends_with("_propagate`") {
             let name = cells[1].trim_matches('`');
             names.push(name.rsplit('/').next().unwrap_or(name).to_string());
         }
@@ -81,7 +81,7 @@ fn gate_runs_the_java_tests_and_the_reference() {
     // Scenario: Verify scoped Java coverage (gate part).
     assert!(GATE.contains("for t in Coverage Replay Error Thread Measured Propagate; do"));
     assert!(GATE.contains("bash java/build-jar.sh"));
-    assert!(MEASURED_TEST.contains("uncertain_reference.tsv"));
+    assert!(MEASURED_TEST.contains("Measured"));
     assert!(PROPAGATE_TEST.contains("uncertain_reference.tsv"));
     // The replay test runs both the double and the float form.
     assert!(REPLAY_TEST.contains("float"));

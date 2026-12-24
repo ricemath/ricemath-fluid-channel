@@ -11,6 +11,7 @@ This file lists what is new for a user of each release. The newest release is fi
 - Document numeric input limits and seams, with a scalar-call benchmark baseline.
 - Add `uncertain` types and the `_u` and `_propagate` forms of `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius` and `centroid_depth` (module `section`). The plain calls do not change.
 - Add the C measured calls `rm_fluidchannel_<name>_u` and `_f32_u` with the frozen `rm_measured` types to the optional uncertainty header. The plain header and calls do not change; `rm_fluidchannel_note_text` now names the input.
+- Document the Java measured calls: the README shows the plain call first and the measured call later, and `tests/java_gate.rs` checks the page order and the Java coverage of the scoped functions.
 - Add measured inputs to the JavaScript package: pass `{ value, stdDev }` records in place of numbers and get `{ value, stdDev, gradient, inputs, warnings }`, with TypeScript overloads after the plain signatures. The module exports `rm_fluidchannel_wasm_call_u` and `_u_f32`. The plain calls do not change.
 - Add the `sequent_depth_u` and `sequent_depth_propagate` forms (module `uncertain_flow`). The plain call does not change.
 - The gate runs the Ada AUnit tests (`ada/tests.gpr`) in a clean build folder and fails when a test fails, when a test program crashes, or when AUnit or gprbuild is missing. It no longer prints SKIPPED for them. The Ada tests and their fixes are unchanged in result.
