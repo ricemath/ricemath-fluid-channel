@@ -54,8 +54,7 @@ fn reference_table_agrees_at_1e9() {
     // tests/uncertain_sequent.rs.
     for line in text.lines().filter(|l| {
         !l.starts_with('#') && !l.starts_with("jump_head_loss") && !l.starts_with("sequent_depth")
-    })
-    {
+    }) {
         let c: Vec<&str> = line.split('\t').collect();
         let num = |i: usize| c[i].parse::<f64>().unwrap();
         let (_, plain, prop) = *table().iter().find(|t| t.0 == c[0]).unwrap();
