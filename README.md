@@ -133,6 +133,9 @@ These guides help you choose a calculation:
 - [Rectangular, V-notch and broad-crested weir flow](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/weir-discharge-and-head.md), with a discharge coefficient that you supply.
 - [Full-barrel culvert outlet-control headwater](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/culvert-outlet-control-headwater.md).
 - [Sediment incipient motion and bed-load transport](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/sediment-incipient-motion-and-bedload.md), with a critical Shields parameter that you supply.
+- [Parabola and compound section geometry and conveyance](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/parabola-and-compound-section-shapes.md), with roughness values that you supply.
+- [Trapezoidal weir flow and the head of trapezoidal and V-notch weirs](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/trapezoidal-weir-and-v-notch-head.md), with a discharge coefficient that you supply.
+- [Energy-discharge curve and full-barrel culvert discharge](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/energy-discharge-curve-and-culvert-discharge.md).
 - The [guide index and function map](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/index.md).
 
 The index below lists every calculation. Each name links to its section.

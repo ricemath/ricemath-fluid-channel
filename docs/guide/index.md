@@ -15,6 +15,9 @@ The groups below follow the [README](../../README.md). SI units are examples; us
 - [Compute rectangular, V-notch, and broad-crested weir flow](weir-discharge-and-head.md): Calculate discharge over a crest or rectangular weir head using a caller-supplied coefficient.
 - [Compute full-barrel culvert outlet-control headwater](culvert-outlet-control-headwater.md): Calculate entrance, friction, and exit losses and the resulting headwater for a full circle or box barrel.
 - [Compute sediment incipient motion and bed-load transport](sediment-incipient-motion-and-bedload.md): Find the Shields parameter, the threshold shear stress and the bed-load rate by Meyer-Peter and Mueller or Einstein-Brown.
+- [Compute parabola and compound section geometry and conveyance](parabola-and-compound-section-shapes.md): Find area, top width, perimeter, hydraulic radius and the divided or single-channel conveyance.
+- [Compute trapezoidal weir flow and the head of trapezoidal and V-notch weirs](trapezoidal-weir-and-v-notch-head.md): Calculate trapezoidal discharge and recover the head above the crest from a discharge.
+- [Compute the discharge at a given energy and the discharge of a full culvert barrel](energy-discharge-curve-and-culvert-discharge.md): Find the minimum specific energy, the discharge at an energy, and the culvert discharge from a loss or a headwater.
 
 ## Which function do I need?
 
@@ -35,6 +38,10 @@ The groups below follow the [README](../../README.md). SI units are examples; us
 | What is triangular notch, V-notch, or broad-crested weir discharge? | `v_notch_weir_discharge`, `broad_crested_weir_discharge` | [Weir flow](weir-discharge-and-head.md) |
 | What is full-pipe culvert loss or outlet-control headwater above the inlet invert? | `culvert_full_flow_loss`, `culvert_outlet_control_headwater` | [Full-barrel culvert](culvert-outlet-control-headwater.md) |
 | Do grains move at this shear stress? What is the bed-load rate? | `shields_parameter`, `critical_shear_stress`, `bedload_mpm`, `bedload_eb` | [Sediment](sediment-incipient-motion-and-bedload.md) |
+| What is the area, top width, perimeter or hydraulic radius of a parabola or a compound (floodplain) section? What is its conveyance? | `parabola_area`, `parabola_top_width`, `parabola_wetted_perimeter`, `parabola_hydraulic_radius`, `compound_flow_area`, `compound_wetted_perimeter`, `compound_top_width`, `compound_hydraulic_radius`, `compound_conveyance_dcm`, `compound_conveyance_scm` | [Parabola and compound sections](parabola-and-compound-section-shapes.md) |
+| What is trapezoidal weir flow? What head gives this discharge over a trapezoidal or V-notch weir? | `trapezoidal_weir_discharge`, `trapezoidal_weir_head`, `v_notch_weir_head` | [Trapezoidal weir and weir heads](trapezoidal-weir-and-v-notch-head.md) |
+| What is the least energy for this discharge? What is the most discharge at this energy? What is the discharge at a depth and energy? | `minimum_specific_energy`, `max_discharge_at_energy`, `energy_discharge` | [Energy-discharge curve](energy-discharge-curve-and-culvert-discharge.md) |
+| What discharge does a full culvert barrel pass for a given loss or headwater? | `culvert_full_flow_discharge`, `culvert_outlet_control_discharge` | [Culvert discharge](energy-discharge-curve-and-culvert-discharge.md) |
 
 ## Check assumptions and validation
 

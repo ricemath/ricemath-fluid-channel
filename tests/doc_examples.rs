@@ -155,6 +155,9 @@ fn all_guides_have_sections_and_executable_blocks() {
         "weir-discharge-and-head",
         "culvert-outlet-control-headwater",
         "sediment-incipient-motion-and-bedload",
+        "parabola-and-compound-section-shapes",
+        "trapezoidal-weir-and-v-notch-head",
+        "energy-discharge-curve-and-culvert-discharge",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).expect("guide exists");
@@ -296,7 +299,7 @@ fn readme_task_groups_have_indexed_guides() {
         assert!(index.contains(&format!("]({page})")), "unindexed {page}");
         count += 1;
     }
-    assert_eq!(count, 9);
+    assert_eq!(count, 12);
 }
 
 #[test]
@@ -428,6 +431,127 @@ fn sediment_incipient_motion_and_bedload_block_1() -> Result<(), ricemath_fluid_
     assert!(theta > theta_c && tau > tau_c);
     assert!(mpm > 0.0 && eb > 0.0);
     assert_eq!(bedload_mpm(0.5 * tau_c, theta_c, rho_s, rho, d, g)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn parabola_and_compound_section_shapes_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::Error;
+    use ricemath_fluid_channel::shapes::{self, Compound};
+
+    // Parabola: half width c sqrt(y); c in m^(1/2), depth in m.
+    let (c, y) = (1.5_f64, 4.0);
+    let area = shapes::parabola_area(c, y)?;
+    let width = shapes::parabola_top_width(c, y)?;
+    let perimeter = shapes::parabola_wetted_perimeter(c, y)?;
+    let radius = shapes::parabola_hydraulic_radius(c, y)?;
+    let line = format!("parabola: A={area} m^2, T={width} m, P={perimeter:.4} m, R={radius:.4} m");
+    println!("{line}");
+    assert_eq!(line, "parabola: A=16 m^2, T=6 m, P=10.4648 m, R=1.5289 m");
+    assert!((radius - area / perimeter).abs() < 1e-12);
+
+    // Compound: rectangular main channel, flat floodplain on each side at the bank height.
+    let (b, z, h, left, right) = (4.0_f64, 0.0, 1.0, 10.0, 6.0); // m, H/V, m, m, m
+    let section = Compound {
+        bottom_width: b,
+        side_slope: z,
+        bank_height: h,
+        left_width: left,
+        right_width: right,
+    };
+    let depth = 1.5; // m above the main-channel invert
+    let area = shapes::compound_flow_area(&section, depth)?;
+    let perimeter = shapes::compound_wetted_perimeter(&section, depth)?;
+    let width = shapes::compound_top_width(&section, depth)?;
+    let radius = shapes::compound_hydraulic_radius(&section, depth)?;
+    let line = format!("compound: A={area} m^2, P={perimeter} m, T={width} m, R={radius:.4} m");
+    println!("{line}");
+    assert_eq!(line, "compound: A=14 m^2, P=23 m, T=20 m, R=0.6087 m");
+
+    // Conveyance K = Q / sqrt(S) in m^3/s; both roughness values are the caller's.
+    let (n_main, n_plain, k) = (0.03, 0.06, 1.0);
+    let dcm = shapes::compound_conveyance_dcm(&section, depth, n_main, n_plain, k)?;
+    let scm = shapes::compound_conveyance_scm(&section, depth, n_main, n_plain, k)?;
+    let line = format!("K divided={dcm:.3}, K single={scm:.3} m^3/s");
+    println!("{line}");
+    assert_eq!(line, "K divided=280.668, K single=189.547 m^3/s");
+    let by_hand = 6.0 / n_main + 8.0 * (8.0_f64 / 17.0).powf(2.0 / 3.0) / n_plain;
+    assert!((dcm - by_hand).abs() < 1e-9 * by_hand);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn trapezoidal_weir_and_v_notch_head_block_1() -> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::Error;
+    use ricemath_fluid_channel::weir::{
+        rectangular_weir_discharge, trapezoidal_weir_discharge, trapezoidal_weir_head,
+        v_notch_weir_discharge, v_notch_weir_head,
+    };
+
+    let (width, side_slope, head, cd, g) = (2.0_f64, 0.25, 0.4, 0.6, 9.80665); // m, H/V, m, -, m/s^2
+    let q = trapezoidal_weir_discharge(width, side_slope, head, cd, g)?;
+    let recovered = trapezoidal_weir_head(width, side_slope, q, cd, g)?;
+    let line = format!("trapezoidal: Q={q:.5} m^3/s, head={recovered:.6} m");
+    println!("{line}");
+    assert_eq!(line, "trapezoidal: Q=0.93216 m^3/s, head=0.400000 m");
+    // Zero side slope is the rectangular weir; side slopes add flow at the same head.
+    let rectangular = rectangular_weir_discharge(width, head, cd, g)?;
+    assert!((trapezoidal_weir_discharge(width, 0.0, head, cd, g)? - rectangular).abs() < 1e-12);
+    assert!(q > rectangular);
+
+    let angle = core::f64::consts::FRAC_PI_2; // full notch angle, rad
+    let notch_q = v_notch_weir_discharge(angle, head, cd, g)?;
+    let notch_head = v_notch_weir_head(angle, notch_q, cd, g)?;
+    let line = format!("V-notch: Q={notch_q:.5} m^3/s, head={notch_head:.6} m");
+    println!("{line}");
+    assert_eq!(line, "V-notch: Q=0.14341 m^3/s, head=0.400000 m");
+    assert_eq!(v_notch_weir_head(angle, 0.0, cd, g)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn energy_discharge_curve_and_culvert_discharge_block_1()
+-> Result<(), ricemath_fluid_channel::Error> {
+    use ricemath_fluid_channel::{
+        Barrel, Culvert, Error, Section, culvert_full_flow_discharge, culvert_full_flow_loss,
+        culvert_outlet_control_discharge, culvert_outlet_control_headwater, energy_discharge,
+        max_discharge_at_energy, minimum_specific_energy,
+    };
+
+    let section = Section::Rectangular { width: 3.0_f64 }; // m
+    let (q, g) = (6.0, 9.80665); // m^3/s, m/s^2
+    let e_min = minimum_specific_energy(section, q, g)?;
+    let q_max = max_discharge_at_energy(section, e_min, g)?;
+    let q_deep = energy_discharge(section, 1.0, e_min, g)?; // depth 1 m, subcritical
+    let line = format!("Emin={e_min:.5} m, Qmax={q_max:.5} m^3/s, Q(1 m)={q_deep:.5} m^3/s");
+    println!("{line}");
+    assert_eq!(
+        line,
+        "Emin=1.11243 m, Qmax=6.00000 m^3/s, Q(1 m)=4.45481 m^3/s"
+    );
+    assert!((q_max - q).abs() < 1e-9 && q_deep < q_max);
+
+    let culvert = Culvert {
+        barrel: Barrel::Box {
+            span: 2.0_f64,
+            rise: 2.0,
+        }, // m
+        length: 8.0,        // m
+        n: 0.013,           // illustrative caller-supplied Manning roughness, SI convention
+        entrance_loss: 0.5, // illustrative dimensionless coefficient
+    };
+    let (flow, k, g, outlet_depth, slope) = (4.0, 1.0, 10.0, 2.0, 0.001); // SI
+    let loss = culvert_full_flow_loss(culvert, flow, k, g)?;
+    let headwater = culvert_outlet_control_headwater(culvert, flow, k, g, outlet_depth, slope)?;
+    let by_loss = culvert_full_flow_discharge(culvert, loss, k, g)?;
+    let by_head = culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope)?;
+    let line =
+        format!("loss={loss:.5} m, headwater={headwater:.5} m, Q={by_loss:.4} / {by_head:.4}");
+    println!("{line}");
+    assert_eq!(
+        line,
+        "loss=0.07841 m, headwater=2.07041 m, Q=4.0000 / 4.0000"
+    );
     Ok::<(), Error>(())
 }
 
