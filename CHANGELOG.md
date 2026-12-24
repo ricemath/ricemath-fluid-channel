@@ -6,6 +6,8 @@ This file lists what is new for a user of each release. The newest release is fi
 
 - Java: measured overloads and `...Propagate` methods for `culvertFullFlowDischarge`, `culvertFullFlowLoss`, `culvertOutletControlDischarge`, `culvertOutletControlHeadwater`, `frictionSlope`, `gvfSlope`, `chezyNormalDepth`, `normalDepth`, `bedloadEb`, `bedloadMpm`, `criticalShearStress`, `shieldsParameter`, `compoundConveyanceDcm` and `compoundConveyanceScm`. New record `MeasuredCulvert`. Plain calls do not change.
 
+- Java: measured overloads and `...Propagate` methods for `compoundFlowArea`, `compoundWettedPerimeter`, `compoundTopWidth`, `compoundHydraulicRadius`, `parabolaArea`, `parabolaWettedPerimeter`, `parabolaTopWidth`, `parabolaHydraulicRadius`, `standardStepDepth`, `chezyCoefficient`, `chezyDischarge`, `criticalSlope`, `manningDischarge`, `manningRoughness` and `meanBoundaryShearStress`. New record `MeasuredReach`. `sequentDepth` has no C propagate entry point yet. A test fails when an in-scope function of `docs/uncertainty-scope.md` has no `...Propagate` method. Plain calls do not change.
+
 - Ada: measured overloads of `Flow_Area`, `Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid, triangle) with standard deviation, gradient and `near_limit` notes. Plain calls do not change.
 - Fortran: the generic names `fc_<name>` also take `fc_measured` inputs (and an optional correlation matrix) and give `fc_measured_out` with standard deviation, gradient and a note read by `fc_note_text`. Plain calls do not change. The replay test reads all 17 columns of the fixture.
 
