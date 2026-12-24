@@ -367,6 +367,7 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
+cmp -s go/testdata/uncertain_reference.tsv tests/data/uncertain_reference.tsv || fail "go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv"
 for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/$(basename "$f")" || fail "$f differs from tests/fixtures/$(basename "$f")"
 done
