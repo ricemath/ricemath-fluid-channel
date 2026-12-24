@@ -1433,7 +1433,7 @@ Each exception holds its own copy of the detail, so a later call cannot change i
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The Perl module `Math::RiceMath::FluidChannel` is in this repository. It is in no package registry. It has all 40 functions in a double-precision form and an `_f32` form. Build it from a checkout, as the Install section shows.
+- **0.1.1 (2026-12-08):** The Perl module `Math::RiceMath::FluidChannel` is in this repository. Install version 0.1.2 with `cpanm Math::RiceMath::FluidChannel` (it is on CPAN). It has all 40 functions in a double-precision form and an `_f32` form. To build it from a checkout, as the Install section shows.
 - **0.1.0 (2026-12-08):** The first release of the Rust crate that the Perl module follows. It has sections, critical flow, uniform flow, energy and hydraulic jump, gradually varied flow, weirs and culverts under outlet control. Roughness and weir coefficients are inputs.
 
 ## Help
