@@ -361,8 +361,14 @@ pub extern "C" fn rm_fluidchannel_note_text(note: i32) -> *const c_char {
     let position = usize::try_from(note >> 8).unwrap_or(usize::MAX);
     let text: &'static str = match note {
         0 => "no note\0",
-        n if n > 0 && n & 255 == 1 => NEAR_LIMIT_TEXT.get(position).copied().unwrap_or("near_limit: input\0"),
-        n if n > 0 && n & 255 == 2 => UNAVAILABLE_TEXT.get(position).copied().unwrap_or("unavailable: input\0"),
+        n if n > 0 && n & 255 == 1 => NEAR_LIMIT_TEXT
+            .get(position)
+            .copied()
+            .unwrap_or("near_limit: input\0"),
+        n if n > 0 && n & 255 == 2 => UNAVAILABLE_TEXT
+            .get(position)
+            .copied()
+            .unwrap_or("unavailable: input\0"),
         _ => "unknown note\0",
     };
     text.as_ptr().cast()

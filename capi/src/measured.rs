@@ -132,7 +132,13 @@ impl<T: Float> RmFluidchannelCulvertU<T> {
         } else {
             (self.diameter.std_dev, zero)
         };
-        [a, b, self.length.std_dev, self.n.std_dev, self.entrance_loss.std_dev]
+        [
+            a,
+            b,
+            self.length.std_dev,
+            self.n.std_dev,
+            self.entrance_loss.std_dev,
+        ]
     }
 }
 
@@ -319,22 +325,50 @@ macro_rules! mstp {
             detail: *mut RmFluidchannelErrorDetail,
         ) -> i32 {
             let params = ["section", "reach", "depth", "dx", "out"];
-            finish(run(&params, || {
-                not_null("section", section)?;
-                not_null("reach", reach)?;
-                not_null("out", out)?;
-                // SAFETY: caller guarantees readable aligned storage; null was checked first.
-                let s = unsafe { &*section };
-                // SAFETY: caller guarantees readable aligned storage; null was checked first.
-                let r = unsafe { &*reach };
-                let sec = section_of(&s.plain())?;
-                let lead = section_names(&sec);
-                let sd: [$t; 9] = join(&s.lead_sd(), &[r.discharge.std_dev, r.n.std_dev,
-                    r.slope.std_dev, r.k.std_dev, r.g.std_dev, depth.std_dev, dx.std_dev]);
-                let result = step::standard_step_depth_propagate(sec, r.discharge.value, r.n.value,
-                    r.slope.value, r.k.value, r.g.value, depth.value, dx.value, sd, None);
-                publish_m(result, (&lead, &["discharge", "n", "slope", "k", "g", "depth", "dx"]), out, &params)
-            }), detail)
+            finish(
+                run(&params, || {
+                    not_null("section", section)?;
+                    not_null("reach", reach)?;
+                    not_null("out", out)?;
+                    // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                    let s = unsafe { &*section };
+                    // SAFETY: caller guarantees readable aligned storage; null was checked first.
+                    let r = unsafe { &*reach };
+                    let sec = section_of(&s.plain())?;
+                    let lead = section_names(&sec);
+                    let sd: [$t; 9] = join(
+                        &s.lead_sd(),
+                        &[
+                            r.discharge.std_dev,
+                            r.n.std_dev,
+                            r.slope.std_dev,
+                            r.k.std_dev,
+                            r.g.std_dev,
+                            depth.std_dev,
+                            dx.std_dev,
+                        ],
+                    );
+                    let result = step::standard_step_depth_propagate(
+                        sec,
+                        r.discharge.value,
+                        r.n.value,
+                        r.slope.value,
+                        r.k.value,
+                        r.g.value,
+                        depth.value,
+                        dx.value,
+                        sd,
+                        None,
+                    );
+                    publish_m(
+                        result,
+                        (&lead, &["discharge", "n", "slope", "k", "g", "depth", "dx"]),
+                        out,
+                        &params,
+                    )
+                }),
+                detail,
+            )
         }
     };
 }
