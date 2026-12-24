@@ -30,10 +30,13 @@ func (c CulvertU[T]) split() (Culvert[T], []T) {
 }
 
 func culNames[T Float](b Barrel[T], extra []string) []string {
-	n := []string{"span", "rise", "length", "n", "entrance_loss"}
+	n := make([]string, 0, 5+len(extra))
 	if b.Kind != BarrelBox {
-		n = []string{"diameter", "", "length", "n", "entrance_loss"}
+		n = append(n, "diameter", "")
+	} else {
+		n = append(n, "span", "rise")
 	}
+	n = append(n, "length", "n", "entrance_loss")
 	return append(n, extra...)
 }
 

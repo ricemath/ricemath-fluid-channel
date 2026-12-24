@@ -179,7 +179,8 @@ func chezyNormalRun[T Float](s Section[T], q, c, slope T, stdDev []T, corr [][]T
 func measuredSplit[T Float](s SectionU[T], in ...Measured[T]) (Section[T], []T, []T) {
 	p, sds := s.split()
 	vals := make([]T, len(in))
-	sd := []T{sds[0], sds[1]}
+	sd := make([]T, 0, 2+len(in))
+	sd = append(sd, sds[0], sds[1])
 	for i, m := range in {
 		vals[i] = m.Value
 		sd = append(sd, m.StdDev)

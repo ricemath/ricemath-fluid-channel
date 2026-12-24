@@ -107,6 +107,8 @@ func compoundEval(out compoundOut, p []float64, overOn, lf, rf bool) dn {
 		return top
 	case cmpPerimeter:
 		return per
+	case cmpRadius:
+		return area.div(per)
 	}
 	return area.div(per)
 }
@@ -220,7 +222,8 @@ func compoundFinish[T Float](value T, std float64, grad []float64, warn string, 
 }
 
 func compoundSlots[T Float](c Compound[T], depth T, extra ...T) []float64 {
-	p := []float64{float64(c.BottomWidth), float64(c.SideSlope), float64(c.BankHeight), float64(c.LeftWidth), float64(c.RightWidth), float64(depth)}
+	p := make([]float64, 0, 6+len(extra))
+	p = append(p, float64(c.BottomWidth), float64(c.SideSlope), float64(c.BankHeight), float64(c.LeftWidth), float64(c.RightWidth), float64(depth))
 	for _, x := range extra {
 		p = append(p, float64(x))
 	}

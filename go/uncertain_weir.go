@@ -76,6 +76,8 @@ func weirRun[T Float](plain T, perr error, v []float64, slots []weirSlot, stdDev
 			hit = lo <= 0
 		case weirNonNeg:
 			hit = lo < 0
+		case weirAngle:
+			hit = lo <= 0 || hi >= math.Pi
 		default:
 			hit = lo <= 0 || hi >= math.Pi
 		}

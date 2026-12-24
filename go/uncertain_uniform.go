@@ -163,7 +163,8 @@ func uniformValidateNamed[T Float](names []string, sd []float64, corr [][]T) ([]
 
 func uniU[T Float](spec uniSpec, s SectionU[T], args []Measured[T], plain func(Section[T], []T) (T, error)) Result[T] {
 	p, sds := s.split()
-	sd := []T{sds[0], sds[1]}
+	sd := make([]T, 0, 2+len(args))
+	sd = append(sd, sds[0], sds[1])
 	vals := make([]T, len(args))
 	for i, m := range args {
 		vals[i] = m.Value

@@ -170,7 +170,7 @@ func ebKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
 	grad := make([]float64, 7)
 	for i := 0; i < 7; i++ {
 		var dxi, dri float64
-		if i < 6 {
+		if i < len(dx6) && i < len(dr6) {
 			dxi, dri = dx6[i], dr6[i]
 		}
 		dth := dxi

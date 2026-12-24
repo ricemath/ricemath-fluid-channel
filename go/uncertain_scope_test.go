@@ -35,7 +35,7 @@ func TestUncertainScopeIsComplete(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, _ := os.ReadFile(f)
+		b, _ := os.ReadFile(filepath.Clean(f))
 		src.Write(b)
 	}
 	row := regexp.MustCompile("(?m)^\\| `[a-z_]+/([a-z_0-9]+)` \\| in scope")
