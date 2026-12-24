@@ -20,49 +20,7 @@ func TestUncertainCulvertGradientsMatchDifferences(t *testing.T) {
 		if barrel.Kind == BarrelBox {
 			base[0] = 1.5
 		}
-		type fn struct {
-			extra []float64
-			plain func(c Culvert[float64], x []float64) (float64, error)
-			prop  func(c Culvert[float64], x, sd []float64) Result[float64]
-		}
-		fns := []fn{
-			{
-				[]float64{2.0, 1, 9.81},
-				func(c Culvert[float64], x []float64) (float64, error) {
-					return CulvertFullFlowLoss(c, x[0], x[1], x[2])
-				},
-				func(c Culvert[float64], x, sd []float64) Result[float64] {
-					return CulvertFullFlowLossPropagate(c, x[0], x[1], x[2], sd, nil)
-				},
-			},
-			{
-				[]float64{0.8, 1, 9.81},
-				func(c Culvert[float64], x []float64) (float64, error) {
-					return CulvertFullFlowDischarge(c, x[0], x[1], x[2])
-				},
-				func(c Culvert[float64], x, sd []float64) Result[float64] {
-					return CulvertFullFlowDischargePropagate(c, x[0], x[1], x[2], sd, nil)
-				},
-			},
-			{
-				[]float64{2.0, 1, 9.81, 0.4, 0.01},
-				func(c Culvert[float64], x []float64) (float64, error) {
-					return CulvertOutletControlHeadwater(c, x[0], x[1], x[2], x[3], x[4])
-				},
-				func(c Culvert[float64], x, sd []float64) Result[float64] {
-					return CulvertOutletControlHeadwaterPropagate(c, x[0], x[1], x[2], x[3], x[4], sd, nil)
-				},
-			},
-			{
-				[]float64{3.0, 1, 9.81, 0.4, 0.01},
-				func(c Culvert[float64], x []float64) (float64, error) {
-					return CulvertOutletControlDischarge(c, x[0], x[1], x[2], x[3], x[4])
-				},
-				func(c Culvert[float64], x, sd []float64) Result[float64] {
-					return CulvertOutletControlDischargePropagate(c, x[0], x[1], x[2], x[3], x[4], sd, nil)
-				},
-			},
-		}
+		fns := culvertTestFns()
 		for k, f := range fns {
 			all := append(append([]float64{}, base...), f.extra...)
 			res := f.prop(mk(base), f.extra, make([]float64, len(all)))
@@ -88,4 +46,52 @@ func TestUncertainCulvertGradientsMatchDifferences(t *testing.T) {
 			}
 		}
 	}
+}
+
+type culvertTestFn struct {
+	extra []float64
+	plain func(c Culvert[float64], x []float64) (float64, error)
+	prop  func(c Culvert[float64], x, sd []float64) Result[float64]
+}
+
+func culvertTestFns() []culvertTestFn {
+	fns := []culvertTestFn{
+		{
+			[]float64{2.0, 1, 9.81},
+			func(c Culvert[float64], x []float64) (float64, error) {
+				return CulvertFullFlowLoss(c, x[0], x[1], x[2])
+			},
+			func(c Culvert[float64], x, sd []float64) Result[float64] {
+				return CulvertFullFlowLossPropagate(c, x[0], x[1], x[2], sd, nil)
+			},
+		},
+		{
+			[]float64{0.8, 1, 9.81},
+			func(c Culvert[float64], x []float64) (float64, error) {
+				return CulvertFullFlowDischarge(c, x[0], x[1], x[2])
+			},
+			func(c Culvert[float64], x, sd []float64) Result[float64] {
+				return CulvertFullFlowDischargePropagate(c, x[0], x[1], x[2], sd, nil)
+			},
+		},
+		{
+			[]float64{2.0, 1, 9.81, 0.4, 0.01},
+			func(c Culvert[float64], x []float64) (float64, error) {
+				return CulvertOutletControlHeadwater(c, x[0], x[1], x[2], x[3], x[4])
+			},
+			func(c Culvert[float64], x, sd []float64) Result[float64] {
+				return CulvertOutletControlHeadwaterPropagate(c, x[0], x[1], x[2], x[3], x[4], sd, nil)
+			},
+		},
+		{
+			[]float64{3.0, 1, 9.81, 0.4, 0.01},
+			func(c Culvert[float64], x []float64) (float64, error) {
+				return CulvertOutletControlDischarge(c, x[0], x[1], x[2], x[3], x[4])
+			},
+			func(c Culvert[float64], x, sd []float64) Result[float64] {
+				return CulvertOutletControlDischargePropagate(c, x[0], x[1], x[2], x[3], x[4], sd, nil)
+			},
+		},
+	}
+	return fns
 }

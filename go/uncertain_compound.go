@@ -186,20 +186,25 @@ func compoundCore(eval func(overOn, lf, rf bool) dn, p, sd []float64, r [][]floa
 		}
 	}
 	if near[0] || near[1] || near[2] {
-		if step > 0.01*bestStd || (bestStd == 0 && step > 0) {
-			return 0, nil, near, &UnavailableError{"a jump of the output lies within 2 standard deviations of the nominal point"}
-		}
-		scale := 1.0
-		if bestStd > 0 {
-			scale = (bestStd + step) / bestStd
-		}
-		g := make([]float64, len(bestGrad))
-		for i, x := range bestGrad {
-			g[i] = x * scale
-		}
-		return bestStd + step, g, near, nil
+		std, g, err := compoundJump(bestStd, step, bestGrad)
+		return std, g, near, err
 	}
 	return bestStd, bestGrad, near, nil
+}
+
+func compoundJump(bestStd, step float64, bestGrad []float64) (float64, []float64, error) {
+	if step > 0.01*bestStd || (bestStd == 0 && step > 0) {
+		return 0, nil, &UnavailableError{"a jump of the output lies within 2 standard deviations of the nominal point"}
+	}
+	scale := 1.0
+	if bestStd > 0 {
+		scale = (bestStd + step) / bestStd
+	}
+	g := make([]float64, len(bestGrad))
+	for i, x := range bestGrad {
+		g[i] = x * scale
+	}
+	return bestStd + step, g, nil
 }
 
 func compoundFinish[T Float](value T, std float64, grad []float64, warn string, onlyUsed bool) Result[T] {

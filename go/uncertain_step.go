@@ -61,6 +61,32 @@ func criticalWithSlopes(s Section[float64], q, g float64) (float64, [9]float64, 
 	return yc, sl, nil
 }
 
+func stepWarning(s64 Section[float64], v [9]float64, sd []float64, names []string) string {
+	if warn := sectionNearLimit(s64, v[7], [3]float64{sd[0], sd[1], sd[7]}); warn != "" {
+		return warn
+	}
+	for _, i := range []int{2, 3, 5, 6} {
+		if v[i]-2*sd[i] <= 0 {
+			return names[i]
+		}
+	}
+	if math.Abs(v[8])-2*sd[8] <= 0 {
+		return "dx"
+	}
+	return ""
+}
+
+func stepCriticalGrad(ycs [9]float64) [9]float64 {
+	var dg [9]float64
+	for i, x := range ycs {
+		if !math.IsNaN(x) && !math.IsInf(x, 0) {
+			dg[i] = -x
+		}
+	}
+	dg[7] = 1
+	return dg
+}
+
 func stepRun[T Float](s Section[T], discharge, n, slope, k, g, depth, dx T, stdDev []T, corr [][]T, onlyUsed bool) Result[T] {
 	value, err := StandardStepDepth(s, discharge, n, slope, k, g, depth, dx)
 	if err != nil {
@@ -112,28 +138,11 @@ func stepRun[T Float](s Section[T], discharge, n, slope, k, g, depth, dx T, stdD
 	if err != nil {
 		return failed[T](err)
 	}
-	var dg [9]float64
-	for i, x := range ycs {
-		if !math.IsNaN(x) && !math.IsInf(x, 0) {
-			dg[i] = -x
-		}
-	}
-	dg[7] = 1
+	dg := stepCriticalGrad(ycs)
 	if sb := StdDevOf(dg[:], sd, r); sb > 0 && math.Abs(y0-yc) <= 2*sb {
 		return failed[T](&UnavailableError{"the start depth lies within 2 standard deviations of the critical depth, where the branch changes"})
 	}
-	warn := sectionNearLimit(s64, y0, [3]float64{sd[0], sd[1], sd[7]})
-	if warn == "" {
-		for _, i := range []int{2, 3, 5, 6} {
-			if v[i]-2*sd[i] <= 0 {
-				warn = names[i]
-				break
-			}
-		}
-	}
-	if warn == "" && math.Abs(ddx)-2*sd[8] <= 0 {
-		warn = "dx"
-	}
+	warn := stepWarning(s64, v, sd, names)
 	return finishResult(value, gr[:], names, sd, corr, onlyUsed, warn)
 }
 

@@ -24,6 +24,37 @@ func weirSlopeReason(name string) string {
 	return "the slope with respect to " + name + " is infinite here"
 }
 
+func weirNearLimit(rule weirRange, lo, hi float64) bool {
+	switch rule {
+	case weirPos:
+		return lo <= 0
+	case weirNonNeg:
+		return lo < 0
+	case weirAngle:
+		return lo <= 0 || hi >= math.Pi
+	}
+	return lo <= 0 || hi >= math.Pi
+}
+
+func weirValidate[T Float](slots []weirSlot, stdDev []T, corr [][]T) ([]float64, [][]float64, error) {
+	sd := stdDevs(stdDev)
+	for i, u := range sd {
+		if math.IsNaN(u) || math.IsInf(u, 0) || u < 0 {
+			return nil, nil, &BadStdDevError{slots[i].name}
+		}
+	}
+	r := toF64Matrix(corr)
+	if corr != nil {
+		if len(r) != len(slots) {
+			return nil, nil, &BadCorrelationError{"is not square"}
+		}
+		if err := CheckCorrelation(r); err != nil {
+			return nil, nil, err
+		}
+	}
+	return sd, r, nil
+}
+
 // weirRun is the common body of every weir U and Propagate form.
 func weirRun[T Float](plain T, perr error, v []float64, slots []weirSlot, stdDev []T, corr [][]T,
 	onlyUsed bool, grad weirGrad,
@@ -35,20 +66,9 @@ func weirRun[T Float](plain T, perr error, v []float64, slots []weirSlot, stdDev
 	if len(stdDev) != n {
 		return failed[T](&InvalidInputError{"std_dev", "must have the length of the inputs"})
 	}
-	sd := stdDevs(stdDev)
-	for i, u := range sd {
-		if math.IsNaN(u) || math.IsInf(u, 0) || u < 0 {
-			return failed[T](&BadStdDevError{slots[i].name})
-		}
-	}
-	r := toF64Matrix(corr)
-	if corr != nil {
-		if len(r) != n {
-			return failed[T](&BadCorrelationError{"is not square"})
-		}
-		if err := CheckCorrelation(r); err != nil {
-			return failed[T](err)
-		}
+	sd, r, err := weirValidate(slots, stdDev, corr)
+	if err != nil {
+		return failed[T](err)
 	}
 	g := grad(v, float64(plain))
 	for i, x := range g {
@@ -70,18 +90,7 @@ func weirRun[T Float](plain T, perr error, v []float64, slots []weirSlot, stdDev
 	}
 	for i, x := range v {
 		lo, hi := x-2*sd[i], x+2*sd[i]
-		hit := false
-		switch slots[i].rule {
-		case weirPos:
-			hit = lo <= 0
-		case weirNonNeg:
-			hit = lo < 0
-		case weirAngle:
-			hit = lo <= 0 || hi >= math.Pi
-		default:
-			hit = lo <= 0 || hi >= math.Pi
-		}
-		if hit {
+		if weirNearLimit(slots[i].rule, lo, hi) {
 			res.Warning = NearLimitWarning(slots[i].name)
 			break
 		}

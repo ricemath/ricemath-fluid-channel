@@ -168,11 +168,11 @@ func ebKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
 	dlna := [7]float64{0, 0, -1 / dd, 1/rho + 1/dd, -3 / d, -1 / g, 2 / nu}
 	dx := make([]float64, 7)
 	grad := make([]float64, 7)
+	var dx7, dr7 [7]float64
+	copy(dx7[:], dx6[:])
+	copy(dr7[:], dr6[:])
 	for i := 0; i < 7; i++ {
-		var dxi, dri float64
-		if i < len(dx6) && i < len(dr6) {
-			dxi, dri = dx6[i], dr6[i]
-		}
+		dxi, dri := dx7[i], dr7[i]
 		dth := dxi
 		if i == 1 {
 			dth = 0
