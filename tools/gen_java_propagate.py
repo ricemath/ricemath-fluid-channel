@@ -19,7 +19,46 @@ GROUP = [
     "flowArea", "wettedPerimeter", "topWidth", "hydraulicRadius", "centroidDepth",
     "froudeNumber", "criticalDepth", "specificEnergy", "alternateDepth", "specificForce",
     "jumpHeadLoss", "minimumSpecificEnergy", "energyDischarge", "maxDischargeAtEnergy",
+    # Group 2 (the first 15 of the 30 missing functions, in the order of docs/uncertainty-scope.md;
+    # sequent_depth has no _propagate entry point in the C header, so it is not in this part).
+    "culvertFullFlowDischarge", "culvertFullFlowLoss", "culvertOutletControlDischarge",
+    "culvertOutletControlHeadwater", "frictionSlope", "gvfSlope", "chezyNormalDepth",
+    "normalDepth", "bedloadEb", "bedloadMpm", "criticalShearStress", "shieldsParameter",
+    "compoundConveyanceDcm", "compoundConveyanceScm",
 ]
+# Functions with no plain Java method: name -> (first doc line, [(parameter, doc)]).
+SEDIMENT = [
+    ("sedimentDensity", "sediment grain density, in mass per volume"),
+    ("waterDensity", "water density, in mass per volume"),
+    ("grainDiameter", "grain diameter, in length units"),
+    ("g", "gravity, in length per time squared"),
+]
+COMPOUND = [
+    ("bottomWidth", "bottom width of the main channel, in length units"),
+    ("sideSlope", "side slope of the main channel, no unit"),
+    ("bankHeight", "bank height, in length units"),
+    ("leftWidth", "width of the left plain, in length units"),
+    ("rightWidth", "width of the right plain, in length units"),
+    ("depth", "water depth, in length units"),
+    ("nMain", "Manning roughness of the main channel, above 0"),
+    ("nPlain", "Manning roughness of the plains, above 0"),
+    ("k", "unit factor of the Manning equation (1 for SI)"),
+]
+EXTRA = {
+    "shieldsParameter": ("Shields parameter, no unit.",
+                         [("shearStress", "bed shear stress, in force per area")] + SEDIMENT),
+    "criticalShearStress": ("Critical bed shear stress in force per area.",
+                            [("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT),
+    "bedloadMpm": ("Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width.",
+                   [("shearStress", "bed shear stress, in force per area"),
+                    ("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT),
+    "bedloadEb": ("Engelund and Hansen bed-load rate, in volume per unit of time and width.",
+                  [("shearStress", "bed shear stress, in force per area"),
+                   ("criticalShields", "critical Shields parameter, no unit")] + SEDIMENT
+                  + [("viscosity", "kinematic viscosity, in length squared per time")]),
+    "compoundConveyanceDcm": ("Divided-channel conveyance of a compound section.", COMPOUND),
+    "compoundConveyanceScm": ("Single-channel conveyance of a compound section.", COMPOUND),
+}
 METHOD = re.compile(
     r"    /\*\*\n((?:     \*.*\n)+?)     \*/\n"
     r"    public static double (\w+)\(([^)]*)\) \{",
@@ -57,19 +96,23 @@ def emit(name: str, doc: str, params: str) -> str:
     """Return the Java text of the Measured overload and the Propagate method."""
     first, pdoc = doc_params(doc)
     plist = [p.split() for p in params.split(", ")]
-    section = [p for p in plist if p[0] == "Section"]
+    section = [p for p in plist if p[0] in ("Section", "Culvert")]
+    sv = section[0][1] if section else "section"
+    st = section[0][0] if section else "Section"
+    sdoc = "the channel shape" if st == "Section" else "the culvert"
     scalars = [p[1] for p in plist if p[0] == "double"]
     c = snake(name)
     names = ", ".join(f'"{snake(s)}"' for s in scalars)
     lines = []
     # Measured overload
     mparams = ", ".join(
-        "MeasuredSection section" if p[0] == "Section" else "Measured " + p[1] for p in plist
+        f"Measured{p[0]} {p[1]}" if p[0] in ("Section", "Culvert") else "Measured " + p[1]
+        for p in plist
     )
-    sec_call = "section.section(), " if section else ""
+    sec_call = f"{sv}.{sv}(), " if section else ""
     vals = ", ".join(s + ".value()" for s in scalars)
     sds = ", ".join(s + ".stdDev()" for s in scalars)
-    sd_expr = f"section.stdDevs({sds})" if section else f"new double[] {{{sds}}}"
+    sd_expr = f"{sv}.stdDevs({sds})" if section else f"new double[] {{{sds}}}"
     lines.append(
         f"    /**\n     * {first} Measured form: the result carries the propagated"
         " standard deviation.\n     *\n",
