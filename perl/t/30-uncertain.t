@@ -86,7 +86,7 @@ my $critical = critical_depth( $rect, 2, 9.81 );
 {
     local $SIG{__WARN__} = sub { };
     for my $u ( 1e-6, 1e-3, 0.05 ) {
-        my $result = sequent_depth( $rect, { value => $critical, std_dev => $u }, 2, 9.81 );
+        my $result = sequent_depth( $rect, { value => $critical - $u, std_dev => $u }, 2, 9.81 );
         ok( ( grep { $_->{kind} eq 'near_limit' } @{ $result->{warnings} } ), "near_limit at $u" );
         ok( abs( $result->{std_dev} - abs( $result->{gradient}[2] ) * $u )
                 <= 1e-9 * ( 1 + $result->{std_dev} ),
