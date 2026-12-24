@@ -1032,7 +1032,8 @@ contains
     end if
   end subroutine fill_out
 
-  !> Text of the note of a measured result: empty, or "near_limit: <input>" or "unavailable: <input>".
+  !> Text of the note of a measured result: empty, or "near_limit: <input>" or
+  !> "unavailable: <input>".
   function fc_note_text(r) result(text)
     type(fc_measured_out), intent(in) :: r
     character(len=:), allocatable :: text

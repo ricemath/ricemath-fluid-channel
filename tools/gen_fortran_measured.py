@@ -1,4 +1,4 @@
-"""Generate fortran/src/ricemath_fluidchannel.f90 (same-name measured generics over the plain module).
+"""Generate fortran/src/ricemath_fluidchannel.f90 (same-name measured generics).
 
 Run: python3 -I tools/gen_fortran_measured.py          (writes the file)
      python3 -I tools/gen_fortran_measured.py --check  (exit 1 when the file differs)
@@ -8,27 +8,33 @@ Each measured call passes the plain-order inputs to the C _propagate function of
 import pathlib
 import sys
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "fortran" / "src" / "ricemath_fluidchannel.f90"
+OUT = (pathlib.Path(__file__).resolve().parent.parent
+       / "fortran" / "src" / "ricemath_fluidchannel.f90")
 
 SECTION = [
     ("flow_area", ["depth"]), ("wetted_perimeter", ["depth"]), ("top_width", ["depth"]),
     ("hydraulic_radius", ["depth"]), ("centroid_depth", ["depth"]),
-    ("froude_number", ["depth", "discharge", "g"]), ("specific_energy", ["depth", "discharge", "g"]),
-    ("specific_force", ["depth", "discharge", "g"]), ("alternate_depth", ["depth", "discharge", "g"]),
+    ("froude_number", ["depth", "discharge", "g"]),
+    ("specific_energy", ["depth", "discharge", "g"]),
+    ("specific_force", ["depth", "discharge", "g"]),
+    ("alternate_depth", ["depth", "discharge", "g"]),
     ("jump_head_loss", ["depth", "discharge", "g"]), ("energy_discharge", ["depth", "energy", "g"]),
     ("critical_depth", ["discharge", "g"]), ("minimum_specific_energy", ["discharge", "g"]),
     ("max_discharge_at_energy", ["energy", "g"]),
-    ("manning_discharge", ["depth", "n", "slope", "k"]), ("chezy_discharge", ["depth", "c", "slope"]),
+    ("manning_discharge", ["depth", "n", "slope", "k"]),
+    ("chezy_discharge", ["depth", "c", "slope"]),
     ("critical_slope", ["discharge", "n", "k", "g"]),
     ("manning_roughness", ["depth", "discharge", "slope", "k"]),
     ("chezy_coefficient", ["depth", "discharge", "slope"]),
     ("mean_boundary_shear_stress", ["depth", "slope", "density", "g"]),
     ("friction_slope", ["depth", "discharge", "n", "k"]),
     ("gvf_slope", ["depth", "discharge", "n", "slope", "k", "g"]),
-    ("normal_depth", ["discharge", "n", "slope", "k"]), ("chezy_normal_depth", ["discharge", "c", "slope"]),
+    ("normal_depth", ["discharge", "n", "slope", "k"]),
+    ("chezy_normal_depth", ["discharge", "c", "slope"]),
 ]
 CULVERT = [
-    ("culvert_full_flow_loss", ["discharge", "k", "g"]), ("culvert_full_flow_discharge", ["loss", "k", "g"]),
+    ("culvert_full_flow_loss", ["discharge", "k", "g"]),
+    ("culvert_full_flow_discharge", ["loss", "k", "g"]),
     ("culvert_outlet_control_headwater", ["discharge", "k", "g", "outlet_depth", "slope"]),
     ("culvert_outlet_control_discharge", ["headwater", "k", "g", "outlet_depth", "slope"]),
 ]
@@ -426,7 +432,8 @@ def main() -> None:
             f"  interface fc_{c}\n    procedure :: plain_fc_{c}\n"
             f"    module procedure {c}_u\n  end interface fc_{c}"
         )
-    text += "\n" + "\n".join(generics) + "\n\n  interface\n" + "\n".join(ifaces) + "\n  end interface\n"
+    text += "\n" + "\n".join(generics) + "\n\n  interface\n"
+    text += "\n".join(ifaces) + "\n  end interface\n"
     text += CONTAINS_HELPERS + "\n".join(procs) + "\n\nend module ricemath_fluidchannel\n"
     if "--check" in sys.argv:
         sys.exit(0 if OUT.read_text() == text else 1)
