@@ -1883,28 +1883,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-ch
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
-## Technical notes
-
-The header is generated, and the gate checks it with `--check`:
-
-```sh
-python3 -I tools/gen_capi.py
-python3 -I tools/gen_capi.py --check
-```
-
-### no_std static library
-
-Installing the target is a toolchain setup step. With it installed, build:
-
-```sh
-cargo rustc --release -p ricemath-fluid-channel-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-The result is `target/thumbv7em-none-eabihf/release/libricemath_fluid_channel_capi.a`.
-Use the same header and link into firmware without `-ldl -lpthread -lm`.
-The panic handler loops forever. Firmware must link one Rust static library only.
-The gate builds this library when the target is installed, and always compiles the no_std code on the host.
-
 ## Measured calls (`_u` and `_f32_u`)
 
 The optional header `ricemath_fluid_channel_uncertain.h` also declares one measured call for each
@@ -1938,3 +1916,25 @@ It compiles every example of this page and compares each output with the block a
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Technical notes
+
+The header is generated, and the gate checks it with `--check`:
+
+```sh
+python3 -I tools/gen_capi.py
+python3 -I tools/gen_capi.py --check
+```
+
+### no_std static library
+
+Installing the target is a toolchain setup step. With it installed, build:
+
+```sh
+cargo rustc --release -p ricemath-fluid-channel-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+The result is `target/thumbv7em-none-eabihf/release/libricemath_fluid_channel_capi.a`.
+Use the same header and link into firmware without `-ldl -lpthread -lm`.
+The panic handler loops forever. Firmware must link one Rust static library only.
+The gate builds this library when the target is installed, and always compiles the no_std code on the host.
