@@ -188,6 +188,27 @@ console.log('PASS: values, errors, unknown name, declaration parity');
 Run `nice -n 10 tools/gate.sh` for the project checks; successful completion ends
 with `GATE GREEN`. The gate includes the fixture replay and the example below.
 
+## Measured inputs (uncertainty)
+
+Plain calls are as described above and do not change. The measured form is a separate path.
+The module exports `rm_fluidchannel_wasm_call_u` and `rm_fluidchannel_wasm_call_u_f32` for the function numbers
+of the core `_propagate` functions (all except 8, 32 and 33). The argument list is the plain list, then the same
+list again with each value replaced by its standard deviation (tags ignored). The result list is
+`[value, std_dev, note, gradient...]`; the gradient has one entry for each core slot (a section has two, a culvert
+five). The inputs are independent: the core runs with no correlation matrix.
+
+In JavaScript, pass `{ value, stdDev }` records in place of numbers under the same member names. The wrapper
+checks the numeric path first and inspects records only when a value is not a number.
+
+```js
+const channel = { width: 3, bottom_width: 0, side_slope: 0, diameter: 0, kind: 0 };
+m.f64.flowArea(channel, 0.5);                                   // 1.5, unchanged plain call
+m.f64.flowArea(channel, { value: 0.5, stdDev: 0.01 }).stdDev;   // 0.03
+```
+
+The inputs are independent. For correlated inputs, compute the variance from the gradient `g`, the deviations `u`
+and the correlation `r` as the sum of `g[i] g[j] u[i] u[j] r[i][j]`. See `wasm/js/README.md` for a worked example.
+
 ## Tests and proof of equal bits
 
 Run `nice -n 10 tools/gate.sh`. When Node and `wasm32-unknown-unknown` are installed,
