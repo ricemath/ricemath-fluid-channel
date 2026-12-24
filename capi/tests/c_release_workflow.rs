@@ -138,11 +138,18 @@ fn given_workflow_when_read_then_ten_entries_levels_flags_and_count_are_present(
 #[test]
 fn given_archive_docs_when_read_then_table_lists_normal_archive_first() {
     let page = read("docs/c-api.md");
-    let table = page.split("## Prebuilt archives").nth(1).unwrap_or_default();
+    let table = page
+        .split("## Prebuilt archives")
+        .nth(1)
+        .unwrap_or_default();
     let normal = table.find("| Normal archive").unwrap_or(usize::MAX);
     let v3 = table.find("x86-64-v3").unwrap_or(0);
     assert!(normal < v3);
-    for required in ["aarch64-pc-windows-msvc", "x86-64-v4", "/lib64/ld-linux-x86-64.so.2 --help"] {
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
         assert!(table.contains(required), "missing {required}");
     }
 }
