@@ -106,7 +106,7 @@ contains
       end do
     end do
     if (abs(sqrt(want) - a%std_dev) > 1.0e-12_c_double * a%std_dev) call fail("variance sum")
-    c(2, 3) = 0.5_c_double; c(3, 2) = 0.5_c_double
+    c(3, 4) = 0.5_c_double; c(4, 3) = 0.5_c_double
     if (fc_froude_number(fc_rectangle(measured(3.0_c_double, 0.01_c_double)), measured(1.0_c_double, 0.02_c_double), &
                          measured(5.0_c_double, 0.03_c_double), fc_exact(9.81_c_double), b, detail, corr=c) /= FC_OK) then
       call fail("froude correlated")
