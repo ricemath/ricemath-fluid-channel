@@ -230,12 +230,12 @@ sub measured_call {
     my @values = @{$values};
     my @devs   = @{$devs};
     my @slots  = @{$slots};
-    my $count = @devs;
-    my $sdbuf = pack( "$fmt*", @devs );
-    my $vbuf  = pack( $fmt,    0 );
-    my $ebuf  = pack( $fmt,    0 );
-    my $nbuf  = pack( 'l',     0 );
-    my $gbuf  = pack( "$fmt*", (0) x $count );
+    my $count  = @devs;
+    my $sdbuf  = pack( "$fmt*", @devs );
+    my $vbuf   = pack( $fmt,    0 );
+    my $ebuf   = pack( $fmt,    0 );
+    my $nbuf   = pack( 'l',     0 );
+    my $gbuf   = pack( "$fmt*", (0) x $count );
     require FFI::Platypus::Buffer;
     my $pointer = \&FFI::Platypus::Buffer::scalar_to_pointer;
     my $detail  = Math::RiceMath::FluidChannel::FFI::Detail->new;
