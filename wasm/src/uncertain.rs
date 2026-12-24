@@ -34,11 +34,9 @@ fn fault(code: i32, field: &str, reason: &str) -> Fault {
 
 fn fault_of(e: UncertainError, params: &[&str]) -> Fault {
     match e {
-        UncertainError::BadStdDev { .. } => fault(
-            INVALID_INPUT,
-            "std_dev",
-            "is negative, infinite or NaN",
-        ),
+        UncertainError::BadStdDev { .. } => {
+            fault(INVALID_INPUT, "std_dev", "is negative, infinite or NaN")
+        }
         UncertainError::BadCorrelation { reason } => fault(INVALID_INPUT, "corr", reason),
         UncertainError::Unavailable(u) => fault(NO_VALUE, "", u.reason),
         UncertainError::Plain(plain) => Fault::Core(capi::fault_of(&plain, params)),
@@ -74,7 +72,13 @@ fn culvert_sd<T: Float>(
     names: &mut Vec<&'static str>,
 ) -> Result<(), Fault> {
     let r: [f64; 7] = [
-        sd.next()?, sd.next()?, sd.next()?, sd.next()?, sd.next()?, sd.next()?, sd.next()?,
+        sd.next()?,
+        sd.next()?,
+        sd.next()?,
+        sd.next()?,
+        sd.next()?,
+        sd.next()?,
+        sd.next()?,
     ];
     let (a, b, na, nb) = match barrel {
         Barrel::Box { .. } => (r[1], r[2], "span", "rise"),
