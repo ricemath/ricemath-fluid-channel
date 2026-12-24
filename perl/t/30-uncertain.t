@@ -91,4 +91,14 @@ is( ref \flow_area( $rect, 0.5 ), 'SCALAR', 'plain result is a number' );
 is( pack( 'd', flow_area( $rect, 0.5 ) ), pack( 'd', 1.5 ), 'plain result bits' );
 $error = dies( sub { profile_class( $rect, { value => 1, std_dev => 0 }, 1, 0.03, 0.001, 1, 9.81 ) } );
 like( "$error", qr/does\ not\ accept/xms, 'functions without uncertainty refuse records' );
+# Scenario: Perl documents both call forms
+open my $page, '<', "$Bin/../../docs/perl.md" or croak "Cannot read page: $OS_ERROR";
+my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$page> };
+close $page or croak "Cannot close page: $OS_ERROR";
+my $plain_at = index $text, '## Functions';
+my $extra_at = index $text, '## Measured inputs and uncertainty';
+ok( $plain_at >= 0 && $extra_at > $plain_at, 'plain usage precedes the uncertainty section' );
+like( $text, qr/plain\ calls\ above\ do\ not\ change/xms, 'unchanged-plain-call statement' );
+like( $text, qr/independent/xms, 'independence stated' );
+like( $text, qr/g\[i\]/xms, 'gradient variance stated' );
 done_testing();
