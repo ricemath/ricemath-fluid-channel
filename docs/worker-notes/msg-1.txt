@@ -1,3 +1,0 @@
-FCHAN-UNCERTAIN-06-ADA-FORTRAN-COBOL-3: fix rustfmt layout in tests/cobol_measured.rs and lint standard v1 in tools/gen_cobol_measured.py; regenerate copybooks
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
