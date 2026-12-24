@@ -8,3 +8,4 @@ Start: run gate, fix perlcritic findings in perl/ (brief open, end with 1;, comp
 Gate running in bg; code already has 1; and split helpers. Waiting for gate output.
 - 2026-12-24T21:35:40Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-4f9c52b21fea463d81b9e7df67d1c35c.md.
 - 2026-12-24T21:36:40Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-4f9c52b21fea463d81b9e7df67d1c35c.md.
+- 2026-12-24T21:37:40Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-4f9c52b21fea463d81b9e7df67d1c35c.md.
