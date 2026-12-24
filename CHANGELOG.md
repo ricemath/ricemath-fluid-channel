@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- C release: add the Windows on ARM64 archive and the `x86-64-v3` and `x86-64-v4` archives for Linux and Windows. The normal archive stays the recommended one.
 - Ada: measured overloads of `Flow_Area`, `Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid, triangle) with standard deviation, gradient and `near_limit` notes. Plain calls do not change.
 
 - Add the C# and .NET assembly `RiceMath.FluidChannel` (folder `csharp/`) with a page, examples in C#, F# and Visual Basic, and tests.

@@ -4,12 +4,13 @@ use std::fs;
 use std::path::Path;
 
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read(relative: &str) -> String {
@@ -38,7 +39,7 @@ fn valid(workflow: &str) -> bool {
     }
     header.contains("\non:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && header.contains("\npermissions:\n  contents: read\n")
-        && uses == 5
+        && uses == 7
         && TARGETS
             .iter()
             .all(|target| build.contains(&format!("target: {target}\n")))
@@ -109,6 +110,40 @@ fn given_archive_docs_when_read_then_download_names_targets_and_verification_are
     .chain(TARGETS)
     {
         assert!(page.contains(required), "missing {required}");
+    }
+}
+
+#[test]
+fn given_workflow_when_read_then_ten_entries_levels_flags_and_count_are_present() {
+    let workflow = read(".github/workflows/c-release.yml");
+    let (build, release) = workflow.split_once("\n  release:\n").unwrap_or_default();
+    let matrix = build.split("    runs-on:").next().unwrap_or_default();
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}\n")).count(), 2);
+    }
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("VC.Tools.ARM64"));
+    assert!(build.contains("built and not run"));
+    assert!(build.contains("-k ctypes"));
+    assert!(build.contains("RICEMATH_FLUID_CHANNEL_LIB=\"$lib\""));
+    assert!(build.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+    assert!(release.contains("test \"${#archives[@]}\" -eq 10"));
+}
+
+#[test]
+fn given_archive_docs_when_read_then_table_lists_normal_archive_first() {
+    let page = read("docs/c-api.md");
+    let table = page.split("## Prebuilt archives").nth(1).unwrap_or_default();
+    let normal = table.find("| Normal archive").unwrap_or(usize::MAX);
+    let v3 = table.find("x86-64-v3").unwrap_or(0);
+    assert!(normal < v3);
+    for required in ["aarch64-pc-windows-msvc", "x86-64-v4", "/lib64/ld-linux-x86-64.so.2 --help"] {
+        assert!(table.contains(required), "missing {required}");
     }
 }
 
