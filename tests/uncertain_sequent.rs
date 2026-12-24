@@ -75,15 +75,8 @@ fn reference_rows_agree_at_1e9() {
         let v = |i: usize| c[i].parse::<f64>().unwrap();
         // columns: name kind width g depth q d_width d_depth d_q d_g value
         let (w, g, y, q) = (v(2), v(3), v(4), v(5));
-        let p = sequent_depth_propagate(
-            Section::Rectangular { width: w },
-            y,
-            q,
-            g,
-            [0.0; 5],
-            None,
-        )
-        .unwrap();
+        let p = sequent_depth_propagate(Section::Rectangular { width: w }, y, q, g, [0.0; 5], None)
+            .unwrap();
         let want = [(0, v(6)), (2, v(7)), (3, v(8)), (4, v(9))];
         for (k, d) in want {
             assert!(
