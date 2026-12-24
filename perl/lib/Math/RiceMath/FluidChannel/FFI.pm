@@ -266,21 +266,22 @@ sub measured_call {
     };
 }
 
-package Math::RiceMath::FluidChannel::FFI::Section64;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Section64;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(double width double bottom_width double side_slope double diameter sint32 kind));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Section32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Section32;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(float width float bottom_width float side_slope float diameter sint32 kind));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Culvert64;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Culvert64;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
@@ -288,7 +289,7 @@ sub _layout {
     );
 }
 
-package Math::RiceMath::FluidChannel::FFI::Culvert32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Culvert32;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
@@ -296,21 +297,21 @@ sub _layout {
     );
 }
 
-package Math::RiceMath::FluidChannel::FFI::Reach64;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Reach64;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(double discharge double n double slope double k double g));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Reach32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Reach32;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
         qw(float discharge float n float slope float k float g));
 }
 
-package Math::RiceMath::FluidChannel::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- C records.
+package Math::RiceMath::FluidChannel::FFI::Detail;
 
 sub _layout {
     return FFI::Platypus::Record::record_layout_1(
