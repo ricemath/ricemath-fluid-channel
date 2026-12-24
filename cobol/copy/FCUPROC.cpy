@@ -6,7 +6,7 @@
            CALL "rm_fluidchannel_flow_area_propagate" USING
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -27,7 +27,7 @@
            CALL "rm_fluidchannel_wetted_perimeter_propagate" USING
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -48,7 +48,7 @@
            CALL "rm_fluidchannel_top_width_propagate" USING
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -69,7 +69,7 @@
            CALL "rm_fluidchannel_hydraulic_radius_propagate" USING
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -90,7 +90,7 @@
            CALL "rm_fluidchannel_centroid_depth_propagate" USING
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -113,7 +113,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -138,7 +138,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -163,7 +163,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -188,7 +188,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -213,7 +213,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -238,7 +238,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -262,7 +262,7 @@
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -285,7 +285,7 @@
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -308,7 +308,7 @@
                BY REFERENCE FC-SECTION
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -333,7 +333,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -359,7 +359,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -385,7 +385,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -412,7 +412,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -438,7 +438,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -464,7 +464,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -491,7 +491,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -520,7 +520,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -549,7 +549,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -575,7 +575,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -600,7 +600,7 @@
                BY REFERENCE FC-REACH
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -625,7 +625,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -650,7 +650,7 @@
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -677,7 +677,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -706,7 +706,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -733,7 +733,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -758,7 +758,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -783,7 +783,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -808,7 +808,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -834,7 +834,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -861,7 +861,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -887,7 +887,7 @@
                BY VALUE FC-U-X(2)
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -910,7 +910,7 @@
            CALL "rm_fluidchannel_parabola_area_propagate" USING
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -931,7 +931,7 @@
            CALL "rm_fluidchannel_parabola_wetted_perimeter_propagate" USING
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -952,7 +952,7 @@
            CALL "rm_fluidchannel_parabola_top_width_propagate" USING
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -973,7 +973,7 @@
            CALL "rm_fluidchannel_parabola_hydraulic_radius_propagate" USING
                BY VALUE FC-U-X(1)
                BY VALUE FC-U-X(2)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -998,7 +998,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1027,7 +1027,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1056,7 +1056,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1085,7 +1085,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1117,7 +1117,7 @@
                BY VALUE FC-U-X(7)
                BY VALUE FC-U-X(8)
                BY VALUE FC-U-X(9)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1152,7 +1152,7 @@
                BY VALUE FC-U-X(7)
                BY VALUE FC-U-X(8)
                BY VALUE FC-U-X(9)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1183,7 +1183,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1210,7 +1210,7 @@
                BY VALUE FC-U-X(3)
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1238,7 +1238,7 @@
                BY VALUE FC-U-X(4)
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1268,7 +1268,7 @@
                BY VALUE FC-U-X(5)
                BY VALUE FC-U-X(6)
                BY VALUE FC-U-X(7)
-               BY REFERENCE FC-U-STD(1) BY VALUE NULL
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
                BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
                BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
                BY REFERENCE FC-ERROR-DETAIL
@@ -1294,11 +1294,15 @@
                RETURNING FC-U-NOTE-PTR
            MOVE SPACES TO FC-U-NOTE-TEXT
            IF FC-U-NOTE-PTR NOT = NULL
-               CALL "strlen" USING BY VALUE FC-U-NOTE-PTR
-                   RETURNING FC-U-NOTE-LEN
-               IF FC-U-NOTE-LEN > 80
-                   MOVE 80 TO FC-U-NOTE-LEN
-               END-IF
+               MOVE 0 TO FC-U-NOTE-LEN
+               SET ADDRESS OF FC-U-NOTE-CHAR TO FC-U-NOTE-PTR
+               PERFORM UNTIL FC-U-NOTE-LEN >= 80 OR
+                   FC-U-NOTE-CHAR = LOW-VALUE
+                   ADD 1 TO FC-U-NOTE-LEN
+                   SET FC-U-NOTE-PTR UP BY 1
+                   SET ADDRESS OF FC-U-NOTE-CHAR TO FC-U-NOTE-PTR
+               END-PERFORM
+               SET FC-U-NOTE-PTR DOWN BY FC-U-NOTE-LEN
                SET ADDRESS OF FC-U-NOTE-BASED TO FC-U-NOTE-PTR
                MOVE FC-U-NOTE-BASED(1:FC-U-NOTE-LEN) TO FC-U-NOTE-TEXT
            END-IF

@@ -43,7 +43,9 @@ DATA = """\
           05 FC-U-GRAD COMP-2 OCCURS 16 VALUE 0.
        01 FC-U-STATUS   BINARY-LONG VALUE 0.
        01 FC-U-NOTE-PTR USAGE POINTER.
-       01 FC-U-NOTE-LEN BINARY-C-LONG UNSIGNED VALUE 0.
+       01 FC-U-NULL USAGE POINTER VALUE NULL.
+       01 FC-U-NOTE-LEN BINARY-LONG VALUE 0.
+       01 FC-U-NOTE-CHAR PIC X BASED.
        01 FC-U-NOTE-TEXT PIC X(80) VALUE SPACES.
        01 FC-U-NOTE-BASED PIC X(80) BASED.
 """
@@ -82,7 +84,7 @@ def paragraph(name, args):
     head = ["           CALL \"rm_fluidchannel_%s_propagate\" USING" % name]
     body = ["               " + c for c in calls]
     tail_ind = ["               BY REFERENCE FC-U-STD(1) BY REFERENCE FC-U-CORR(1)"]
-    tail_none = ["               BY REFERENCE FC-U-STD(1) BY VALUE NULL"]
+    tail_none = ["               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL"]
     tail = ["               BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV",
             "               BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)",
             "               BY REFERENCE FC-ERROR-DETAIL",
@@ -107,11 +109,15 @@ def proc(entries_):
         "               RETURNING FC-U-NOTE-PTR",
         "           MOVE SPACES TO FC-U-NOTE-TEXT",
         "           IF FC-U-NOTE-PTR NOT = NULL",
-        "               CALL \"strlen\" USING BY VALUE FC-U-NOTE-PTR",
-        "                   RETURNING FC-U-NOTE-LEN",
-        "               IF FC-U-NOTE-LEN > 80",
-        "                   MOVE 80 TO FC-U-NOTE-LEN",
-        "               END-IF",
+        "               MOVE 0 TO FC-U-NOTE-LEN",
+        "               SET ADDRESS OF FC-U-NOTE-CHAR TO FC-U-NOTE-PTR",
+        "               PERFORM UNTIL FC-U-NOTE-LEN >= 80 OR",
+        "                   FC-U-NOTE-CHAR = LOW-VALUE",
+        "                   ADD 1 TO FC-U-NOTE-LEN",
+        "                   SET FC-U-NOTE-PTR UP BY 1",
+        "                   SET ADDRESS OF FC-U-NOTE-CHAR TO FC-U-NOTE-PTR",
+        "               END-PERFORM",
+        "               SET FC-U-NOTE-PTR DOWN BY FC-U-NOTE-LEN",
         "               SET ADDRESS OF FC-U-NOTE-BASED TO FC-U-NOTE-PTR",
         "               MOVE FC-U-NOTE-BASED(1:FC-U-NOTE-LEN) TO FC-U-NOTE-TEXT",
         "           END-IF",
