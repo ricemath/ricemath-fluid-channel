@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Crate_Tests;
 with Ricemath_Fluid_Channel.Section_Uncertain;
@@ -16,35 +17,61 @@ package body Uncertain_Tests is
    --  bits equal the plain call.
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Data : constant F.Table := F.Read ("tests/data/uncertain_reference.tsv");
+      File : Ada.Text_IO.File_Type;
       Count : Natural := 0;
    begin
-      for Row of Data.Rows loop
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Name : constant String := F.Field (Data, Row, "function");
-            Kind : constant String := F.Field (Data, Row, "kind");
-            P1 : constant Long_Float := F.Number (F.Field (Data, Row, "p1"));
-            P2 : constant Long_Float := F.Number (F.Field (Data, Row, "p2"));
-            Y : constant Long_Float := F.Number (F.Field (Data, Row, "depth"));
-            M : constant U.Measured_Section :=
-              (if Kind = "rect" then (U.Plain.Shapes.Rectangular, (P1, 0.0))
-               elsif Kind = "trap" then (U.Plain.Shapes.Trapezoidal, (P1, 0.0), (P2, 0.0))
-               else (U.Plain.Shapes.Triangular, (P1, 0.0)));
-            R : constant U.Result :=
-              (if Name = "flow_area" then U.Flow_Area (M, (Y, 0.0))
-               elsif Name = "wetted_perimeter" then U.Wetted_Perimeter (M, (Y, 0.0))
-               else U.Top_Width (M, (Y, 0.0)));
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Cut : array (0 .. 9) of Natural := [others => 0];
+            Tabs : Natural := 0;
          begin
-            if Kind /= "circ" and then Name in "flow_area" | "wetted_perimeter" | "top_width"
-            then
-               Count := Count + 1;
-               Assert (R.Success and then R.Std_Dev = 0.0, Name & ": exact gives zero");
-               Assert (Near (R.Value, F.Number (F.Field (Data, Row, "value"))), Name & ": value");
-               Assert (Near (R.Gradient (R.Count), F.Number (F.Field (Data, Row, "d_depth"))),
-                       Name & ": depth gradient");
+            Cut (0) := Line'First - 1;
+            for I in Line'Range loop
+               if Line (I) = ASCII.HT and then Tabs < 9 then
+                  Tabs := Tabs + 1;
+                  Cut (Tabs) := I;
+               end if;
+            end loop;
+            --  Only the nine-column section rows; the jump rows have more columns.
+            if Tabs = 8 and then Line (Line'First) /= '#' then
+               Cut (9) := Line'Last + 1;
+               declare
+                  function Col (K : Positive) return String is
+                    (Line (Cut (K - 1) + 1 .. Cut (K) - 1));
+                  Name : constant String := Col (1);
+                  Kind : constant String := Col (2);
+                  P1 : constant Long_Float := F.Number (Col (3));
+                  P2 : constant Long_Float := F.Number (Col (4));
+                  Y : constant Long_Float := F.Number (Col (5));
+                  M : constant U.Measured_Section :=
+                    (if Kind = "rect" then (U.Plain.Shapes.Rectangular, (P1, 0.0))
+                     elsif Kind = "trap" then (U.Plain.Shapes.Trapezoidal, (P1, 0.0), (P2, 0.0))
+                     else (U.Plain.Shapes.Triangular, (P1, 0.0)));
+               begin
+                  if Kind /= "circ" and then Name in "flow_area" | "wetted_perimeter" | "top_width"
+                  then
+                     declare
+                        R : constant U.Result :=
+                          (if Name = "flow_area" then U.Flow_Area (M, (Y, 0.0))
+                           elsif Name = "wetted_perimeter" then U.Wetted_Perimeter (M, (Y, 0.0))
+                           else U.Top_Width (M, (Y, 0.0)));
+                     begin
+                        Count := Count + 1;
+                        Assert (R.Success and then R.Std_Dev = 0.0, Name & ": exact gives zero");
+                        Assert (Near (R.Value, F.Number (Col (9))), Name & ": value");
+                        Assert (Near (R.Gradient (R.Count), F.Number (Col (8))),
+                                Name & ": depth gradient");
+                        Assert (Near (R.Gradient (1), F.Number (Col (6))),
+                                Name & ": first gradient");
+                     end;
+                  end if;
+               end;
             end if;
          end;
       end loop;
+      Ada.Text_IO.Close (File);
       Assert (Count > 0, "rows replayed");
    end Test_Reference;
 
