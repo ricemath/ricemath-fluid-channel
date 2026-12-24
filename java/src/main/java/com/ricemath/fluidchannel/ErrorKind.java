@@ -17,7 +17,9 @@ public enum ErrorKind {
     /** The library reports a kind that this binding does not know. */
     UNKNOWN_ERROR,
     /** The binding cannot load the C library. */
-    LIBRARY_NOT_FOUND;
+    LIBRARY_NOT_FOUND,
+    /** An output of an uncertainty result is not available. */
+    UNAVAILABLE_OUTPUT;
 
     /**
      * Maps the kind number of the C library to a kind.
