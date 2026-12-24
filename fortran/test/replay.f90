@@ -195,7 +195,7 @@ contains
 
   subroutine replay_fixture()
     character(len=4096) :: line
-    character(len=512) :: fld(15)
+    character(len=512) :: fld(17)
     character(len=256) :: path
     real(c_double) :: a(8), y, o, scale, k, x
     type(fc_error_detail) :: detail
