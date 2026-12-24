@@ -64,8 +64,10 @@ func culLossGrad(c Culvert[float64], q, k, g float64) [8]float64 {
 	if q == 0 {
 		dq = 0
 	}
-	return [8]float64{dlA*da[0] + dlP*dp[0], dlA*da[1] + dlP*dp[1], dlen, 2 * t2 / c.N,
-		q * q / (2 * g * a * a), dq, -2 * t2 / k, -t1 / g}
+	return [8]float64{
+		dlA*da[0] + dlP*dp[0], dlA*da[1] + dlP*dp[1], dlen, 2 * t2 / c.N,
+		q * q / (2 * g * a * a), dq, -2 * t2 / k, -t1 / g,
+	}
 }
 
 func culDischGrad(c Culvert[float64], loss, k, g float64) [8]float64 {

@@ -18,53 +18,74 @@ func m(v, sd []float64, i int) Measured[float64] { return Measured[float64]{v[i]
 
 func weirCases() []weirCase {
 	return []weirCase{
-		{"rect_q", func(v []float64) (float64, error) { return RectangularWeirDischarge(v[0], v[1], v[2], v[3]) },
+		{
+			"rect_q", func(v []float64) (float64, error) { return RectangularWeirDischarge(v[0], v[1], v[2], v[3]) },
 			func(v, sd []float64) Result[float64] {
 				return RectangularWeirDischargePropagate(v[0], v[1], v[2], v[3], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return RectangularWeirDischargeU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3))
-			}, []float64{2, 0.3, 0.62, 9.81}},
-		{"vnotch_q", func(v []float64) (float64, error) { return VNotchWeirDischarge(v[0], v[1], v[2], v[3]) },
+			},
+			[]float64{2, 0.3, 0.62, 9.81},
+		},
+		{
+			"vnotch_q", func(v []float64) (float64, error) { return VNotchWeirDischarge(v[0], v[1], v[2], v[3]) },
 			func(v, sd []float64) Result[float64] {
 				return VNotchWeirDischargePropagate(v[0], v[1], v[2], v[3], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return VNotchWeirDischargeU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3))
-			}, []float64{1.5, 0.3, 0.58, 9.81}},
-		{"broad_q", func(v []float64) (float64, error) { return BroadCrestedWeirDischarge(v[0], v[1], v[2], v[3]) },
+			},
+			[]float64{1.5, 0.3, 0.58, 9.81},
+		},
+		{
+			"broad_q", func(v []float64) (float64, error) { return BroadCrestedWeirDischarge(v[0], v[1], v[2], v[3]) },
 			func(v, sd []float64) Result[float64] {
 				return BroadCrestedWeirDischargePropagate(v[0], v[1], v[2], v[3], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return BroadCrestedWeirDischargeU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3))
-			}, []float64{2, 0.3, 0.85, 9.81}},
-		{"rect_h", func(v []float64) (float64, error) { return RectangularWeirHead(v[0], v[1], v[2], v[3]) },
+			},
+			[]float64{2, 0.3, 0.85, 9.81},
+		},
+		{
+			"rect_h", func(v []float64) (float64, error) { return RectangularWeirHead(v[0], v[1], v[2], v[3]) },
 			func(v, sd []float64) Result[float64] {
 				return RectangularWeirHeadPropagate(v[0], v[1], v[2], v[3], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return RectangularWeirHeadU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3))
-			}, []float64{2, 0.4, 0.62, 9.81}},
-		{"vnotch_h", func(v []float64) (float64, error) { return VNotchWeirHead(v[0], v[1], v[2], v[3]) },
+			},
+			[]float64{2, 0.4, 0.62, 9.81},
+		},
+		{
+			"vnotch_h", func(v []float64) (float64, error) { return VNotchWeirHead(v[0], v[1], v[2], v[3]) },
 			func(v, sd []float64) Result[float64] { return VNotchWeirHeadPropagate(v[0], v[1], v[2], v[3], sd, nil) },
 			func(v, sd []float64) Result[float64] {
 				return VNotchWeirHeadU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3))
-			}, []float64{1.5, 0.4, 0.58, 9.81}},
-		{"trap_q", func(v []float64) (float64, error) { return TrapezoidalWeirDischarge(v[0], v[1], v[2], v[3], v[4]) },
+			},
+			[]float64{1.5, 0.4, 0.58, 9.81},
+		},
+		{
+			"trap_q", func(v []float64) (float64, error) { return TrapezoidalWeirDischarge(v[0], v[1], v[2], v[3], v[4]) },
 			func(v, sd []float64) Result[float64] {
 				return TrapezoidalWeirDischargePropagate(v[0], v[1], v[2], v[3], v[4], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return TrapezoidalWeirDischargeU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3), m(v, sd, 4))
-			}, []float64{2, 0.25, 0.3, 0.62, 9.81}},
-		{"trap_h", func(v []float64) (float64, error) { return TrapezoidalWeirHead(v[0], v[1], v[2], v[3], v[4]) },
+			},
+			[]float64{2, 0.25, 0.3, 0.62, 9.81},
+		},
+		{
+			"trap_h", func(v []float64) (float64, error) { return TrapezoidalWeirHead(v[0], v[1], v[2], v[3], v[4]) },
 			func(v, sd []float64) Result[float64] {
 				return TrapezoidalWeirHeadPropagate(v[0], v[1], v[2], v[3], v[4], sd, nil)
 			},
 			func(v, sd []float64) Result[float64] {
 				return TrapezoidalWeirHeadU(m(v, sd, 0), m(v, sd, 1), m(v, sd, 2), m(v, sd, 3), m(v, sd, 4))
-			}, []float64{2, 0.25, 0.4, 0.62, 9.81}},
+			},
+			[]float64{2, 0.25, 0.4, 0.62, 9.81},
+		},
 	}
 }
 

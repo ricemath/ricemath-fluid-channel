@@ -115,8 +115,10 @@ func normalGrad(s64 Section[float64], y float64, t [4]float64, ea, ep float64) (
 	kk := math.Pow(a, ea) / math.Pow(p, ep)
 	dk := func(ga, gp float64) float64 { return kk * (ea*ga/a - ep*gp/p) }
 	ky := dk(h[0].g[2], h[1].g[2])
-	return [6]float64{-dk(h[0].g[0], h[1].g[0]) / ky, -dk(h[0].g[1], h[1].g[1]) / ky,
-		target / q / ky, target / a2 / ky, -target / (2 * s0) / ky, -target / a3 / ky}, nil
+	return [6]float64{
+		-dk(h[0].g[0], h[1].g[0]) / ky, -dk(h[0].g[1], h[1].g[1]) / ky,
+		target / q / ky, target / a2 / ky, -target / (2 * s0) / ky, -target / a3 / ky,
+	}, nil
 }
 
 func normalWarn(s64 Section[float64], v, sd []float64, names []string, kinds []uint8, first int) string {

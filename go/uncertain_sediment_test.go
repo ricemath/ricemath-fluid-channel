@@ -12,26 +12,38 @@ func TestUncertainSedimentGradientsMatchDifferences(t *testing.T) {
 		plain func(v []float64) (float64, error)
 		prop  func(v, sd []float64) Result[float64]
 	}{
-		{"shields", []float64{12, 2650, 1000, 0.002, 9.81},
+		{
+			"shields",
+			[]float64{12, 2650, 1000, 0.002, 9.81},
 			func(v []float64) (float64, error) { return ShieldsParameter(v[0], v[1], v[2], v[3], v[4]) },
 			func(v, sd []float64) Result[float64] {
 				return ShieldsParameterPropagate(v[0], v[1], v[2], v[3], v[4], sd, nil)
-			}},
-		{"critical", []float64{0.047, 2650, 1000, 0.002, 9.81},
+			},
+		},
+		{
+			"critical",
+			[]float64{0.047, 2650, 1000, 0.002, 9.81},
 			func(v []float64) (float64, error) { return CriticalShearStress(v[0], v[1], v[2], v[3], v[4]) },
 			func(v, sd []float64) Result[float64] {
 				return CriticalShearStressPropagate(v[0], v[1], v[2], v[3], v[4], sd, nil)
-			}},
-		{"mpm", []float64{25, 0.047, 2650, 1000, 0.002, 9.81},
+			},
+		},
+		{
+			"mpm",
+			[]float64{25, 0.047, 2650, 1000, 0.002, 9.81},
 			func(v []float64) (float64, error) { return BedloadMPM(v[0], v[1], v[2], v[3], v[4], v[5]) },
 			func(v, sd []float64) Result[float64] {
 				return BedloadMPMPropagate(v[0], v[1], v[2], v[3], v[4], v[5], sd, nil)
-			}},
-		{"eb", []float64{25, 0.047, 2650, 1000, 0.002, 9.81, 1e-6},
+			},
+		},
+		{
+			"eb",
+			[]float64{25, 0.047, 2650, 1000, 0.002, 9.81, 1e-6},
 			func(v []float64) (float64, error) { return BedloadEB(v[0], v[1], v[2], v[3], v[4], v[5], v[6]) },
 			func(v, sd []float64) Result[float64] {
 				return BedloadEBPropagate(v[0], v[1], v[2], v[3], v[4], v[5], v[6], sd, nil)
-			}},
+			},
+		},
 	}
 	for _, c := range cases {
 		sd := make([]float64, len(c.v))

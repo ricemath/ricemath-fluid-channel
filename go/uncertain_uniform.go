@@ -70,8 +70,10 @@ func criticalSlopeGrad(v []float64, p float64, g flowGeo) []float64 {
 	sy := part(2)
 	gy := tg[2]/t - 3*ag[2]/a
 	dy := func(i int) float64 { return -(tg[i]/t - 3*ag[i]/a) / gy }
-	return []float64{part(0) + sy*dy(0), part(1) + sy*dy(1), 2*p/q + sy*(-(2/q)/gy),
-		2 * p / v[3], -2 * p / v[4], sy * ((1 / gg) / gy)}
+	return []float64{
+		part(0) + sy*dy(0), part(1) + sy*dy(1), 2*p/q + sy*(-(2/q)/gy),
+		2 * p / v[3], -2 * p / v[4], sy * ((1 / gg) / gy),
+	}
 }
 
 // uniSpec describes one uniform function: depth slot or critical depth, tail names and range kinds

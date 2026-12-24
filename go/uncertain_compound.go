@@ -34,10 +34,12 @@ func (a dn) mul(b dn) dn {
 	p, q := a.v, b.v
 	return a.zip(b, p*q, func(x, y float64) float64 { return x*q + p*y })
 }
+
 func (a dn) div(b dn) dn {
 	p, q := a.v, b.v
 	return a.zip(b, p/q, func(x, y float64) float64 { return (x - p/q*y) / q })
 }
+
 func (a dn) powc(e float64) dn {
 	d := e * math.Pow(a.v, e-1)
 	g := make([]float64, len(a.g))
@@ -46,6 +48,7 @@ func (a dn) powc(e float64) dn {
 	}
 	return dn{math.Pow(a.v, e), g}
 }
+
 func (a dn) sqrt() dn {
 	r := math.Sqrt(a.v)
 	g := make([]float64, len(a.g))
