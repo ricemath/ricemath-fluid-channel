@@ -426,6 +426,25 @@ test('release workflow: a stored secret or a check job that runs the gate is rej
   assert.throws(() => checkReleaseWorkflow(gateStep), /tools/);
 });
 
+test('release workflow: id-token moved to the check job is rejected', () => {
+  // Given a valid workflow, when id-token: write moves into the check job, then checking fails.
+  const text = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  checkReleaseWorkflow(text);
+  const moved = text.replace('      contents: read\n      id-token: write\n', '      contents: read\n')
+    .replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n');
+  assert.notEqual(moved, text);
+  assert.throws(() => checkReleaseWorkflow(moved), /id-token/);
+});
+
+test('release workflow: removing the crates-io environment is rejected', () => {
+  // Given a valid workflow, when the environment line is removed, then checking fails.
+  const text = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  checkReleaseWorkflow(text);
+  const noEnvironment = text.replace('    environment: crates-io\n', '');
+  assert.notEqual(noEnvironment, text);
+  assert.throws(() => checkReleaseWorkflow(noEnvironment), /environment: crates-io/);
+});
+
 // Tools that the runner image ubuntu-24.04 has already.
 const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'node', 'nm', 'perl', 'prove',
   'python3', 'rustup'];
