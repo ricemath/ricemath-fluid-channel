@@ -170,8 +170,8 @@ sub measure {
 }
 
 my $f32_tail = qr/(?:_f32)?\z/xms;
-my $no_measure
-    = qr/_(?:direct_step_length|profile_class)$f32_tail|_standard_step_profile$f32_tail/xms;
+my @no_measure
+    = map {qr/_$_$f32_tail/xms} qw(direct_step_length profile_class standard_step_profile);
 
 # Collect the native values and deviations of one record slot (section, culvert or reach).
 sub record_slot {
@@ -200,7 +200,7 @@ sub record_slot {
 
 sub measured_call {
     my ( $cname, $names, $single, $args ) = @_;
-    croak "$cname does not accept measured inputs" if $cname =~ $no_measure;
+    croak "$cname does not accept measured inputs" if grep { $cname =~ $_ } @no_measure;
     my $fmt    = $single ? 'f'     : 'd';
     my $scalar = $single ? 'float' : 'double';
     my ( @types, @values, @devs, @slots );
