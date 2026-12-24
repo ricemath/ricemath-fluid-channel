@@ -152,6 +152,28 @@ true false
 argument depth: must be at most the diameter of a circular section
 ```
 
+## Numbers with an uncertainty
+
+Each function has a second form that takes numbers with a standard deviation. The plain calls above
+do not change: they keep their signatures, result bits and error messages. The two calls side by side,
+for a rectangular section of width 3 m:
+
+```go
+plain, _ := fc.FlowArea(fc.NewSectionRectangular(3.0), 0.5)
+u := fc.FlowAreaU(
+	fc.SectionU[float64]{Kind: fc.SectionRectangular, Width: fc.Measured[float64]{Value: 3.0, StdDev: 0.03}},
+	fc.Measured[float64]{Value: 0.5, StdDev: 0.01},
+)
+fmt.Println(plain == u.Value, u.StdDev > 0, u.Err)
+```
+
+The `U` form takes one `Measured` number for each plain input, in the same order, and returns a
+`Result` with the value (the bits of the plain result), the standard deviation, a `Warning` and an
+`Err`. The `Propagate` form takes the plain numbers, a slice of standard deviations and an optional
+correlation matrix, and also returns the full gradient. A warning `near_limit` leaves `Err` nil;
+a jump or an infinite slope gives an `*UnavailableError` that `errors.As` can read. The covered
+functions are those marked in scope in `docs/uncertainty-scope.md`.
+
 ## cgo package
 
 Import `ricemath.com/fluid-channel/cgo` as `fluidchannelcgo` for Rust results through the C library. Build first: `cargo build --release -p ricemath-fluid-channel-capi`; then `cd go && CGO_ENABLED=1 go test -race ./cgo/`. The 27 C functions have float64 and `F32` calls, with pure Go input and error types and a separate error record per call. These typed function values should not be reassigned. With cgo disabled only documentation builds; package docs list the 13 pure Go only functions. Choose pure Go by default for all 40 functions and no Rust/C build; choose cgo for exact Rust result bits with static C linkage (`dl`, `pthread`, `m` on Linux).
