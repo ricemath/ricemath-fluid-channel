@@ -86,6 +86,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// Core error encoded by the C boundary.
     Core(capi::Fault),
+    /// Uncertainty fault with its finished detail.
+    Detail(capi::RmFluidchannelErrorDetail),
 }
 const EMPTY: capi::RmFluidchannelErrorDetail = capi::RmFluidchannelErrorDetail {
     code: 0,
@@ -264,6 +266,7 @@ fn run_with(function: u32, call: Call) -> i32 {
         let detail = match result {
             Ok(()) => EMPTY,
             Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::Detail(d)) => d,
             Err(Fault::BadCall(reason)) => {
                 let mut d = EMPTY;
                 d.code = RM_FLUIDCHANNEL_WASM_BAD_CALL;
@@ -290,6 +293,7 @@ macro_rules! export {
     };
 }
 pub mod expansion;
+pub mod uncertain;
 export! { rm_fluidchannel_wasm_args(count:u32) -> u32 {
     STATE.with(|s| {
         let mut state = s.borrow_mut();
@@ -305,6 +309,8 @@ export! { rm_fluidchannel_wasm_args(count:u32) -> u32 {
 } }
 export! { rm_fluidchannel_wasm_call(function:u32) -> i32 { run::<f64>(function) } }
 export! { rm_fluidchannel_wasm_call_f32(function:u32) -> i32 { run::<f32>(function) } }
+export! { rm_fluidchannel_wasm_call_u(function:u32) -> i32 { run_with(function, uncertain::call_u::<f64>) } }
+export! { rm_fluidchannel_wasm_call_u_f32(function:u32) -> i32 { run_with(function, uncertain::call_u::<f32>) } }
 export! { rm_fluidchannel_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) } }
 export! { rm_fluidchannel_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) } }
 export! { rm_fluidchannel_wasm_error_ptr() -> u32 { STATE.with(|s| { let mut s = s.borrow_mut(); address(core::ptr::from_ref(s.detail.get_or_insert(EMPTY))) }) } }
