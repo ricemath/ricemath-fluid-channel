@@ -26,7 +26,8 @@ package body Uniform_Weir_Tests is
       Which : Positive := 1;
       function Evaluate (Variant : String; A : F.Arguments) return F.Result is
          Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
-         Second : constant Natural := Ada.Strings.Fixed.Index (Variant, "/", Slash + 1);
+         Second : constant Natural :=
+           (if Slash = 0 then 0 else Ada.Strings.Fixed.Index (Variant, "/", Slash + 1));
          D : constant Real := (if Slash = 0 then 1.0 else Real (F.Number
            (Variant (Slash + 1 .. (if Second = 0 then Variant'Last else Second - 1)))));
          Kind : constant String :=
