@@ -107,8 +107,7 @@ macro_rules! ucalls {
             out.clear();
             if args.len() > super::LIMIT { return Err(Fault::BadCall("list too long")); }
             match function { $($i => {
-                let plain_len: usize = [$(match stringify!($kind) { "section" => 5, "culvert" => 7, _ => 1 }),*].into_iter().sum::<usize>()
-                    + [$(match stringify!($kind) { "section" | "culvert" => 1, _ => 0 }),*].into_iter().sum::<usize>();
+                let plain_len: usize = [$(match stringify!($kind) { "section" => 5, "culvert" => 7, _ => 1 }),*].into_iter().sum::<usize>();
                 if args.len() != 2 * plain_len { return Err(Fault::BadCall("wrong count")); }
                 let (plain, sds) = args.split_at(plain_len);
                 let mut input = Input(plain);
