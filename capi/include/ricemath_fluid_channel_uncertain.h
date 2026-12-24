@@ -33,7 +33,19 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
-/* A static text for a note. */
+/* Measured structs for structured inputs: the plain struct with every real field a measured value
+ * (kind and barrel stay plain int32_t); an unused field is ignored, including its std_dev. */
+#ifndef RM_FLUIDCHANNEL_MEASURED_STRUCTS_DEFINED
+#define RM_FLUIDCHANNEL_MEASURED_STRUCTS_DEFINED
+typedef struct { rm_measured width, bottom_width, side_slope, diameter; int32_t kind; } rm_fluidchannel_section_u;
+typedef struct { rm_measured_f32 width, bottom_width, side_slope, diameter; int32_t kind; } rm_fluidchannel_section_f32_u;
+typedef struct { rm_measured discharge, n, slope, k, g; } rm_fluidchannel_reach_u;
+typedef struct { rm_measured_f32 discharge, n, slope, k, g; } rm_fluidchannel_reach_f32_u;
+typedef struct { rm_measured diameter, span, rise, length, n, entrance_loss; int32_t barrel; } rm_fluidchannel_culvert_u;
+typedef struct { rm_measured_f32 diameter, span, rise, length, n, entrance_loss; int32_t barrel; } rm_fluidchannel_culvert_f32_u;
+#endif
+/* A static text for a note: 0 "no note"; else the condition and, when the note names one, the
+ * input position, for example "near_limit: input 2". */
 const char *rm_fluidchannel_note_text(int32_t note);
 int32_t rm_fluidchannel_flow_area_propagate(const rm_fluidchannel_section *section, double depth, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_flow_area_propagate_f32(const rm_fluidchannel_section_f32 *section, float depth, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
@@ -135,6 +147,16 @@ int32_t rm_fluidchannel_bedload_mpm_propagate(double shear_stress, double critic
 int32_t rm_fluidchannel_bedload_mpm_propagate_f32(float shear_stress, float critical_shields, float sediment_density, float water_density, float grain_diameter, float g, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_bedload_eb_propagate(double shear_stress, double critical_shields, double sediment_density, double water_density, double grain_diameter, double g, double viscosity, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidchannel_error_detail *detail);
 int32_t rm_fluidchannel_bedload_eb_propagate_f32(float shear_stress, float critical_shields, float sediment_density, float water_density, float grain_diameter, float g, float viscosity, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidchannel_error_detail *detail);
+/* Measured calls (_u double, _f32_u float): the plain parameters in plain order, each real input
+ * (and each real field of a section, reach or culvert) as a measured value with an independent
+ * std_dev (0 for an exact input), one measured_out result, then the optional error detail.
+ * The layouts of rm_measured, rm_measured_out, rm_measured_f32 and rm_measured_out_f32 are frozen:
+ * value, std_dev, then (out only) the int32_t note. ALWAYS inspect out->note after status 0:
+ * 0 is normal; else kind + 256 * (input position + 1), kind 1 near_limit, kind 2 unavailable,
+ * and only an unavailable result has NaN value and std_dev. A warning is not an error: status is 0.
+ * On any error code no output memory is written. */
+/* BEGIN MEASURED CALLS (tools/gen_capi_measured.py) */
+/* END MEASURED CALLS */
 #ifdef __cplusplus
 }
 #endif
