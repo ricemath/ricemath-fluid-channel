@@ -57,3 +57,15 @@ func TestUncertainScopeIsComplete(t *testing.T) {
 		t.Errorf("only %d functions found in the scope table", n)
 	}
 }
+
+// TestUncertainDocExample keeps the plain and uncertain calls of docs/go.md equal in value.
+func TestUncertainDocExample(t *testing.T) {
+	plain, _ := FlowArea(NewSectionRectangular(3.0), 0.5)
+	u := FlowAreaU(
+		SectionU[float64]{Kind: SectionRectangular, Width: Measured[float64]{Value: 3.0, StdDev: 0.03}},
+		Measured[float64]{Value: 0.5, StdDev: 0.01},
+	)
+	if plain != u.Value || !(u.StdDev > 0) || u.Err != nil {
+		t.Errorf("plain %v, uncertain %v", plain, u)
+	}
+}
