@@ -79,33 +79,31 @@ def emit(name: str, doc: str, params: str) -> str:
     lines.extend(
         f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars
     )
-    lines.extend((RESULT, THROWS))
-    lines.append(f"    public static UncertainResult {name}({mparams}) {{\n")
-    lines.append(
-        f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n"
-        "    }\n\n",
-    )
+    lines.extend((
+        RESULT,
+        THROWS,
+        f"    public static UncertainResult {name}({mparams}) {{\n",
+        (f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n"
+        "    }\n\n"),
+    ))
     # Propagate
     sec_decl = "Section section, " if section else ""
     sec_name = "section" if section else "null"
     lines.append(f"    /**\n     * {first} Array form of the propagation.\n     *\n")
     if section:
         lines.append("     * @param section the channel shape\n")
-    lines.append("     * @param values the scalar inputs in plain-call order\n")
-    lines.append(
-        "     * @param stdDev the standard deviations: the section dimensions first,"
-        " then the scalar inputs\n",
-    )
-    lines.append("     * @param corr the correlation matrix, or null for independent inputs\n")
-    lines.extend((RESULT, THROWS))
-    lines.append(
-        f"    public static UncertainResult {name}Propagate({sec_decl}double[] values,"
-        " double[] stdDev, double[][] corr) {\n",
-    )
-    lines.append(
-        f'        return Native.propagate("{c}", {sec_name}, values, new String[] {{{names}}},'
-        " stdDev, corr);\n    }\n\n",
-    )
+    lines.extend((
+        "     * @param values the scalar inputs in plain-call order\n",
+        ("     * @param stdDev the standard deviations: the section dimensions first,"
+        " then the scalar inputs\n"),
+        "     * @param corr the correlation matrix, or null for independent inputs\n",
+        RESULT,
+        THROWS,
+        (f"    public static UncertainResult {name}Propagate({sec_decl}double[] values,"
+        " double[] stdDev, double[][] corr) {\n"),
+        (f'        return Native.propagate("{c}", {sec_name}, values, new String[] {{{names}}},'
+        " stdDev, corr);\n    }\n\n"),
+    ))
     return "".join(lines)
 
 
