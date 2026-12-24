@@ -52,7 +52,7 @@ package body Uncertain_Tests is
    --  std_dev; an invalid nominal keeps the plain reason.
    procedure Test_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Inf : constant Long_Float := Long_Float'Last * 2.0;
+      Inf : constant Long_Float := F.Floats.Infinity;
       M : constant U.Measured_Section := (U.Plain.Shapes.Rectangular, (2.0, 0.1));
       Neg : constant U.Result := U.Flow_Area (M, (1.0, -1.0));
       Big : constant U.Result := U.Flow_Area (M, (1.0, Inf));
