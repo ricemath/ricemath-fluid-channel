@@ -1,9 +1,0 @@
-FCHAN-UNCERTAIN-02-REST-SEQUENT-DEPTH: uncertain sequent_depth
-
-Add sequent_depth_u and sequent_depth_propagate in src/uncertain_flow.rs beside
-jump_head_loss. The value has the bits of the plain call; the gradient is the
-implicit derivative of F(y2) = F(y1). Add 4 reference rows to
-tools/oracle/uncertain_reference.py and tests/data/uncertain_reference.tsv, and
-tests/uncertain_sequent.rs (bits, central differences on both sides, replay, warning).
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
