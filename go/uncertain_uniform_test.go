@@ -134,5 +134,41 @@ func TestUncertainSequentDepthGradientsMatchDifferences(t *testing.T) {
 	rect := func(d []float64) Section[float64] { return NewSectionRectangular(d[0]) }
 	fdCheck(t, "sequent rect", []float64{3.0, 0, 0.3, 6, 9.81}, map[int]bool{1: true},
 		func(x []float64) (float64, error) { return SequentDepth(rect(x), x[2], x[3], x[4]) },
-		func(x, sd []float64) Result[float64] { return SequentDepthPropagate(rect(x), x[2], x[3], x[4], sd, nil) })
+		func(x, sd []float64) Result[float64] {
+			return SequentDepthPropagate(rect(x), x[2], x[3], x[4], sd, nil)
+		})
+}
+
+func TestUncertainCompoundGradientsMatchDifferences(t *testing.T) {
+	mk := func(x []float64) Compound[float64] { return Compound[float64]{x[0], x[1], x[2], x[3], x[4]} }
+	base := []float64{4, 1, 1, 6, 5, 1.8} // overbank, away from the bank seam
+	fdCheck(t, "area", base, nil,
+		func(x []float64) (float64, error) { return CompoundFlowArea(mk(x), x[5]) },
+		func(x, sd []float64) Result[float64] { return CompoundFlowAreaPropagate(mk(x), x[5], sd, nil) })
+	fdCheck(t, "perimeter", base, nil,
+		func(x []float64) (float64, error) { return CompoundWettedPerimeter(mk(x), x[5]) },
+		func(x, sd []float64) Result[float64] { return CompoundWettedPerimeterPropagate(mk(x), x[5], sd, nil) })
+	fdCheck(t, "top", base, nil,
+		func(x []float64) (float64, error) { return CompoundTopWidth(mk(x), x[5]) },
+		func(x, sd []float64) Result[float64] { return CompoundTopWidthPropagate(mk(x), x[5], sd, nil) })
+	fdCheck(t, "radius", base, nil,
+		func(x []float64) (float64, error) { return CompoundHydraulicRadius(mk(x), x[5]) },
+		func(x, sd []float64) Result[float64] { return CompoundHydraulicRadiusPropagate(mk(x), x[5], sd, nil) })
+	cb := append(append([]float64{}, base...), 0.035, 0.05, 1.0)
+	fdCheck(t, "dcm", cb, nil,
+		func(x []float64) (float64, error) { return CompoundConveyanceDCM(mk(x), x[5], x[6], x[7], x[8]) },
+		func(x, sd []float64) Result[float64] {
+			return CompoundConveyanceDCMPropagate(mk(x), x[5], x[6], x[7], x[8], sd, nil)
+		})
+	fdCheck(t, "scm", cb, nil,
+		func(x []float64) (float64, error) { return CompoundConveyanceSCM(mk(x), x[5], x[6], x[7], x[8]) },
+		func(x, sd []float64) Result[float64] {
+			return CompoundConveyanceSCMPropagate(mk(x), x[5], x[6], x[7], x[8], sd, nil)
+		})
+	// a depth within two deviations of the bank height is a jump of the perimeter
+	r := CompoundHydraulicRadiusU(CompoundU[float64]{Measured[float64]{4, 0}, Measured[float64]{1, 0}, Measured[float64]{1, 0}, Measured[float64]{6, 0}, Measured[float64]{5, 0}},
+		Measured[float64]{1.001, 0.05})
+	if r.Err == nil {
+		t.Error("a depth at the bank with a jump must be unavailable")
+	}
 }
