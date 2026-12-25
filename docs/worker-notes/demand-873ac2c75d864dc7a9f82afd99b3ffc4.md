@@ -1,3 +1,4 @@
 - Plan: gate reviews failed with exit 101 from clippy (eprintln!, expect()) in capi/tests/docs_examples.rs and others. Fix lint issues, add tests/tool_present helper, gate on missing programs, cfg(unix) where needed.
 - Will verify with focused cargo test on touched files only (no full gate).
 - docs_examples.rs rewritten with Result tests; running clippy on capi tests.
+- capi clippy --tests passes (exit 0). Next: focused tests + root test clippy.

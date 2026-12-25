@@ -12,7 +12,7 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
-    type TestResult = Result<(), Box<dyn std::error::Error>>;
+    type TestResult = Result<(), Box<dyn core::error::Error>>;
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -44,7 +44,7 @@ mod tests {
         Ok(found)
     }
 
-    fn library() -> Result<PathBuf, Box<dyn std::error::Error>> {
+    fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
         let lib = root().join("target/release/libricemath_fluid_channel_capi.a");
         if !lib.exists() {
             let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -63,7 +63,7 @@ mod tests {
         Ok(lib)
     }
 
-    fn run_c(name: &str, source: &str) -> Result<String, Box<dyn std::error::Error>> {
+    fn run_c(name: &str, source: &str) -> Result<String, Box<dyn core::error::Error>> {
         let dir = root().join("target/docs-examples");
         fs::create_dir_all(&dir)?;
         let src = dir.join(format!("{name}.c"));
