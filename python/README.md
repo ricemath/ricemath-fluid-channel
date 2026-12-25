@@ -1747,6 +1747,31 @@ An argument of the wrong Python type can raise `TypeError`.
 - `standard_step_profile` returns `None` and writes the depths into your mutable sequence.
 - Step counts must fit an unsigned 32-bit integer.
 
+### Uncertain numbers
+
+Pass a number with a standard deviation in place of any scalar argument. The number type
+is yours. It needs numeric `nominal` and `std_dev` attributes and the operators `+`, `-` and `*`.
+The package does not import a number package.
+
+```python
+section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
+plain = channel.flow_area(section, 0.5)  # 1.5, a float
+measured = channel.flow_area(section, Depth(0.5, 0.01))  # Depth is your number type
+```
+
+Each result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with your operators, so your
+type carries the correlations between calls. If your type has a `covariance(other)` method, the
+call passes the correlations of the inputs to the C library. An input that is the same object
+twice has correlation 1. The `nominal` of the result has the bits of the plain call.
+
+- A bad `std_dev` (negative, infinite or NaN) raises `InvalidInputError` that names `std_dev`.
+- A failed call raises the usual `FluidChannelError` subclass that names the input.
+- An input at a limit gives a `NearLimitWarning` (a `UserWarning`) that names the input.
+- An uncertain number in a list for `standard_step_profile` or `direct_step_length` raises `TypeError`.
+- A function with no uncertain call raises `TypeError` when given an uncertain number.
+
+Plain calls do not change: their signatures, errors, return types and result bits stay the same.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records 27 functions of the Rust core, with 2,342 rows for each number type.

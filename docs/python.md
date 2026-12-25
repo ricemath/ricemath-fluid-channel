@@ -175,6 +175,7 @@ failures, or one of its specific subclasses:
 | `NullPointerError` | 5, null_pointer | ValueError |
 | `PanicError` | 6, panic | ArithmeticError |
 | `UnknownError` | 7 or unknown kind | Exception |
+| `NearLimitWarning` | A warning, not an error: see the last section | UserWarning |
 | `LibraryNotFoundError` | ctypes loader failure, before a C call | OSError; outside FluidChannelError |
 
 Every `FluidChannelError` carries `status` (full integer C code), `kind` (low
@@ -224,3 +225,31 @@ culvert_full_flow_loss: 0.318029201959759
 flow_area_f32: 3.5
 standard_step_depth error: code=1026 kind=2 out_of_range position=3 field=dx
 ```
+
+## Uncertain numbers
+
+Pass a number with a standard deviation in place of any scalar argument. The number type
+is yours. It needs numeric `nominal` and `std_dev` attributes and the operators `+`, `-` and `*`.
+The package does not import a number package.
+
+```python
+section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
+plain = channel.flow_area(section, 0.5)             # 1.5, a float
+measured = channel.flow_area(section, Depth(0.5, 0.01))  # Depth is your number type
+```
+
+Each result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with your operators, so your
+type carries the correlations between calls. If your type has a `covariance(other)` method, the
+call passes the correlations of the inputs to the C library. An input that is the same object
+twice has correlation 1. The `nominal` of the result has the bits of the plain call.
+
+- A bad `std_dev` (negative, infinite or NaN) raises `InvalidInputError` that names `std_dev`.
+- A failed call raises the usual `FluidChannelError` subclass that names the input.
+- An input at a limit gives a `NearLimitWarning` (a `UserWarning`) that names the input.
+- An uncertain number in a list for `standard_step_profile` or `direct_step_length` raises `TypeError`.
+- A function with no uncertain call raises `TypeError` when given an uncertain number.
+
+Plain calls do not change: their signatures, errors, return types and result bits stay the same.
+
+The `_f32` forms accept the same numbers. The type stubs list each plain signature first and its
+uncertain overload after it.
