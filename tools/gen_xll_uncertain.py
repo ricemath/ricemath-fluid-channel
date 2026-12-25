@@ -176,8 +176,10 @@ def struct_lines(f: dict) -> list[str]:
     return [
         f"    static const double fields[{ln}] = {{{fields}}};",
         f"    static const double deviations[{ln}] = {{{devs}}};",
-        f"    make_range(&range[0], cells[0], fields, {ln});"
-        f" make_range(&range[1], cells[1], deviations, {ln});",
+        (
+            f"    make_range(&range[0], cells[0], fields, {ln});"
+            f" make_range(&range[1], cells[1], deviations, {ln});"
+        ),
         f"    rm_fluidchannel_{k}_u s = {{{pairs}, (int32_t)fields[{ln - 1}]}};",
     ]
 
