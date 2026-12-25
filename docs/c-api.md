@@ -57,13 +57,24 @@ Download the C archives from [GitHub Releases](https://github.com/ricemath/ricem
 The archive name is `ricemath-fluid-channel-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-fluid-channel-capi-<version>-<target>.zip`.
 
-| Target | System |
-|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
-| `x86_64-apple-darwin` | macOS, Intel |
-| `aarch64-apple-darwin` | macOS, Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| Archive | Target | System | Use |
+|---|---|---|---|
+| Normal archive (recommended) | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | Runs on every x86-64 processor |
+| Normal archive (recommended) | `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | |
+| Normal archive (recommended) | `x86_64-apple-darwin` | macOS, Intel | |
+| Normal archive (recommended) | `aarch64-apple-darwin` | macOS, Apple silicon | |
+| Normal archive (recommended) | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | |
+| Normal archive (recommended) | `aarch64-pc-windows-msvc` | Windows on ARM64, MSVC | |
+| Level archive, `-x86-64-v3` suffix | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v3 processors | Needs AVX2, BMI2, F16C, FMA, LZCNT and MOVBE |
+| Level archive, `-x86-64-v4` suffix | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v4 processors | Also needs AVX-512 (F, BW, CD, DQ, VL) |
+
+Use the normal archive unless you need a build for a fixed processor level.
+The name of a level archive is `ricemath-fluid-channel-capi-<version>-<target>-<level>`.
+Level builds switch off fused multiply-add, so the results have the same bits as the normal archive.
+A program that uses a level archive stops on a processor below that level.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+It lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for each level that the processor has.
+The release text says `<target> <level>: built and not run` for a level archive that the build machine could not run.
 
 Each archive contains `include/ricemath_fluidchannel.h` and the libraries in `lib/`.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
@@ -73,7 +84,7 @@ It also includes the static `.lib` file if the build produces it.
 Linux archives use Ubuntu 24.04 and need a compatible glibc system.
 The macOS deployment target is 11.0.
 
-Download `SHA256SUMS.txt` and all five archives into one folder.
+Download `SHA256SUMS.txt` and all ten archives into one folder.
 Run this command in that folder:
 
 ```sh
