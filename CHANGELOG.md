@@ -6,6 +6,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 - Python: the 37 functions that have a C `_propagate` entry point (and their `_f32` forms) accept your own number type (with `nominal` and `std_dev` attributes) in place of any scalar argument. New `NearLimitWarning`. Plain calls do not change.
 - R: every function that has a C `_propagate` entry point accepts your own S3 number type (methods `fc_nominal`, `fc_std_dev`, optional `fc_covariance`, and the operators `+`, `-`, `*`) in place of any scalar or section, culvert or reach field. Plain calls do not change. `r/README.md` shows both calls.
+- Python: the release workflow builds a source package (it needs Rust, no built C library) and wheels for free-threaded Python 3.14t; both are build artifacts and are not on PyPI yet.
 - MATLAB and Octave: scalar measured inputs (a struct with `value` and `std_dev`) in every in-scope function, in the place of a number, returning `value`, `std_dev` and `gradient`; `near_limit` warnings; see `docs/matlab.md`. Plain calls do not change.
 - Fortran: 14 new functions (`fc_parabola_*`, `fc_compound_*`, `fc_shields_parameter`, `fc_critical_shear_stress`, `fc_bedload_mpm`, `fc_bedload_eb`), tested against the reference data. COBOL has a user page, `cobol/README.md`, and `tools/gate.sh` builds and runs its tests.
 - C release: add the Windows on ARM64 archive and the `x86-64-v3` and `x86-64-v4` archives for Linux and Windows. The normal archive stays the recommended one.
