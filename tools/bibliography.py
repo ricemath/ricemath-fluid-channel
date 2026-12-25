@@ -221,7 +221,9 @@ class Register:
 
     def cite(self, key: str) -> str:
         """Return a short author-year text of a work."""
-        w = self.works[key]
+        w = self.works.get(key)
+        if w is None:
+            return key
         first = w["authors"][0].split(",")[0]
         more = " and others" if len(w["authors"]) > 2 else (
             f" and {w['authors'][1].split(',')[0]}" if len(w["authors"]) == 2 else "")
