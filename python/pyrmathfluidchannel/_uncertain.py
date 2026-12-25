@@ -15,7 +15,14 @@ from typing import Any
 
 from . import _functions
 from ._errors import ERRORS, check
-from ._functions import FUNCTIONS, NOT_UNCERTAIN, PART2_FUNCTIONS, Barrel, Culvert, Section
+from ._functions import (
+    FUNCTIONS,
+    NOT_UNCERTAIN,
+    PART2_FUNCTIONS,
+    Barrel,
+    Culvert,
+    Section,
+)
 from ._native import LIB, STRUCTS, Detail
 
 # Types that cannot hold an uncertain number: the plain call runs with no attribute lookup.
@@ -70,10 +77,10 @@ def slots(parameters: dict[str, object]) -> list[tuple[str, object]]:
     items: list[tuple[str, object]] = []
     for key, value in parameters.items():
         if isinstance(value, Section):
-            fields = SECTION_FIELDS[int(value.kind)]
+            fields = SECTION_FIELDS[int(getattr(value, "kind"))]
             items += [(field, getattr(value, field, 0.0) if field else 0.0) for field in fields]
         elif isinstance(value, Culvert):
-            box = int(value.barrel) == Barrel.BOX
+            box = int(getattr(value, "barrel")) == Barrel.BOX
             first = ("span", "rise") if box else ("diameter", "")
             items += [(field, getattr(value, field) if field else 0.0) for field in first]
             items += [(field, getattr(value, field)) for field in ("length", "n", "entrance_loss")]

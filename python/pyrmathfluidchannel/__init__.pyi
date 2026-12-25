@@ -1,3 +1,4 @@
+# pyright: reportOverlappingOverload=false
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from enum import IntEnum

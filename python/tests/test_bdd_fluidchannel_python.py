@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false, reportCallIssue=false
 """Scenarios of tests/features/fluidchannel_python.feature, one plain test function each.
 
 pytest-bdd is not installed on the gate machine: the Given, When and Then steps are comments.
