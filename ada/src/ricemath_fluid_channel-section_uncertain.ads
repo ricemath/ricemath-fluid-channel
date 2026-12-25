@@ -35,4 +35,10 @@ is
    function Top_Width (Item : Measured_Section; Depth : Measured) return Result;
    function Top_Width (Item : Measured_Section; Depth : Measured; Corr : Correlation)
      return Result;
+   function Hydraulic_Radius (Item : Measured_Section; Depth : Measured) return Result;
+   function Hydraulic_Radius (Item : Measured_Section; Depth : Measured; Corr : Correlation)
+     return Result;
+   function Centroid_Depth (Item : Measured_Section; Depth : Measured) return Result;
+   function Centroid_Depth (Item : Measured_Section; Depth : Measured; Corr : Correlation)
+     return Result;
 end Ricemath_Fluid_Channel.Section_Uncertain;
