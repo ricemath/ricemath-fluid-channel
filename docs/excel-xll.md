@@ -113,10 +113,22 @@ The table lists every function, its arguments in order and its result unit. Each
 | `FLUIDCHANNEL.RECTANGULAR_WEIR_HEAD` | `width, Q, cd, g` | L |
 | `FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS` | `culvert, Q, k, g` | L |
 | `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_HEADWATER` | `culvert, Q, k, g, outlet_depth, slope` | L |
+| `FLUIDCHANNEL.CULVERT_FULL_FLOW_DISCHARGE` | `culvert, loss, k, g` | L³/T |
+| `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_DISCHARGE` | `culvert, headwater, k, g, outlet_depth, slope` | L³/T |
+| `FLUIDCHANNEL.MINIMUM_SPECIFIC_ENERGY` | `section, Q, g` | L |
+| `FLUIDCHANNEL.ENERGY_DISCHARGE` | `section, depth, energy, g` | L³/T |
+| `FLUIDCHANNEL.MAX_DISCHARGE_AT_ENERGY` | `section, energy, g` | L³/T |
+| `FLUIDCHANNEL.PROFILE_CLASS` | `section, depth, Q, n, slope, k, g` | class code 1 to 12 |
+| `FLUIDCHANNEL.MANNING_ROUGHNESS` | `section, depth, Q, slope, k` | no unit |
+| `FLUIDCHANNEL.CHEZY_COEFFICIENT` | `section, depth, Q, slope` | L^(1/2)/T |
+| `FLUIDCHANNEL.MEAN_BOUNDARY_SHEAR_STRESS` | `section, depth, slope, density, g` | force/area |
+| `FLUIDCHANNEL.TRAPEZOIDAL_WEIR_DISCHARGE` | `width, side_slope, head, cd, g` | L³/T |
+| `FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD` | `width, side_slope, Q, cd, g` | L |
+| `FLUIDCHANNEL.V_NOTCH_WEIR_HEAD` | `angle, Q, cd, g` | L |
 
-Not in this language: abs, asin, cbrt, chezy_coefficient, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, manning_roughness, max, max_discharge_at_energy, mean_boundary_shear_stress, min, minimum_specific_energy, powf, profile_class, sqrt, standard_step_profile, tan, to_f64, trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head.
+Not in this language: abs, asin, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, sqrt, standard_step_profile, tan, to_f64.
 
-These functions are in the Rust library. This add-in does not have them.
+These functions are in the Rust library. This add-in does not have them. `standard_step_profile` gives one depth for each station, so it returns a list; a cell function returns one number. Use `FLUIDCHANNEL.STANDARD_STEP_DEPTH` for one step. The other names are Rust helpers, not hydraulic functions.
 
 ### The range inputs
 
