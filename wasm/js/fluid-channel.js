@@ -317,7 +317,7 @@ export async function loadExpansion(source) {
       const names = /** @type {string[]} */ (inputNames[index]);
       const values = args.map((item, i) => (isNumber(item) ? item : measuredValue(names[i] ?? '', item)));
       const deviations = args.map(item => (isNumber(item) ? 0 : /** @type {Measure} */ (item).stdDev));
-      send(callExport.replace("call", "call_u"), index, [...values, ...deviations]);
+      send(callExport.replace('call', 'call_u'), index, [...values, ...deviations]);
       const start = invoke('result_ptr');
       const view = new DataView(memory.buffer);
       const result = Array.from({length: invoke('result_len')}, (_, k) => view.getFloat64(start + 8 * k, true));
