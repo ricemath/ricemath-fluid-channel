@@ -123,7 +123,8 @@ def prototype(symbol: str, parameters: str, suffix: str) -> Callable[..., int]:
     arguments += [ct.POINTER(scalar)] * 2 + [ct.POINTER(scalar)] * 2
     arguments += [ct.POINTER(ct.c_int32), ct.POINTER(scalar), ct.POINTER(Detail)]
     native = getattr(LIB, symbol)
-    native.argtypes, native.restype = arguments, ct.c_int32
+    setattr(native, "argtypes", arguments)
+    setattr(native, "restype", ct.c_int32)
     return native
 
 
@@ -190,8 +191,8 @@ def make(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., A
     return call
 
 
-LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
-LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
+setattr(LIB.rm_fluidchannel_note_text, "restype", ct.c_char_p)
+setattr(LIB.rm_fluidchannel_note_text, "argtypes", [ct.c_int32])
 
 
 def install(name: str, suffix: str) -> Callable[..., object]:
