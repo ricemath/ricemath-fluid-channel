@@ -174,28 +174,14 @@ def gen_cases(fs: list[dict]) -> str:
         out.append(f"static int ucase_{n}(HMODULE module, int bad) {{")
         bare = ", ".join(re.sub(r"\w+$", "", a).strip() for a in args.split(", "))
         out.extend((f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;", f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");'))
-        out.append("    memcpy((void *)&call, (const void *)&address, sizeof(call));")
-        out.append(
-            '    if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_'
+        out.extend(("    memcpy((void *)&call, (const void *)&address, sizeof(call));", '    if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_'
             + n
-            + '_U\\n"); return 1; }'
-        )
-        out.append(
-            "    rm_measured_out out = {0}; XLOPER12 cells[2][7]; XLOPER12 range[2]; (void)cells; (void)range;"
-        )
+            + '_U\\n"); return 1; }', "    rm_measured_out out = {0}; XLOPER12 cells[2][7]; XLOPER12 range[2]; (void)cells; (void)range;"))
         if f["struct"]:
             k = f["struct"]
             vals = STRUCT_VALUES[k]
             ln = STRUCT_LEN[k]
-            out.append(
-                f"    static const double fields[{ln}] = {{{', '.join(repr(v * 1.0) for v in vals)}}};"
-            )
-            out.append(
-                f"    static const double deviations[{ln}] = {{{', '.join(['0.01'] * ln)}}};"
-            )
-            out.append(
-                f"    make_range(&range[0], cells[0], fields, {ln}); make_range(&range[1], cells[1], deviations, {ln});"
-            )
+            out.extend((f"    static const double fields[{ln}] = {{{', '.join(repr(v * 1.0) for v in vals)}}};", f"    static const double deviations[{ln}] = {{{', '.join(['0.01'] * ln)}}};", f"    make_range(&range[0], cells[0], fields, {ln}); make_range(&range[1], cells[1], deviations, {ln});"))
             m = (
                 "{"
                 + ", ".join(f"{{fields[{i}], deviations[{i}]}}" for i in range(ln - 1))
@@ -212,19 +198,13 @@ def gen_cases(fs: list[dict]) -> str:
                 f"    double {s} = {value_of(f, s)!r}; double {s}_sd = {abs(value_of(f, s)) * 0.01!r};"
             )
         last = f["scalars"][-1]
-        out.append(f"    if (bad != 0) {{ {last}_sd = -1.0; }}")
-        out.append(
-            f"    int32_t status = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);"
-        )
+        out.extend((f"    if (bad != 0) {{ {last}_sd = -1.0; }}", f"    int32_t status = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);"))
         call_in = ", ".join(
             (["&range[0]", "&range[1]"] if f["struct"] else [])
             + f["scalars"]
             + [f"{s}_sd" for s in f["scalars"]]
         )
-        out.append(
-            f'    return ucase_check("{n}", bad, status, &out, call({call_in}));'
-        )
-        out.append("}")
+        out.extend((f'    return ucase_check("{n}", bad, status, &out, call({call_in}));', "}"))
     out.append("static int uncertain_cases(HMODULE module) {\n    int failures = 0;")
     for f in fs:
         out.append(
