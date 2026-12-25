@@ -1774,7 +1774,7 @@ Plain calls do not change: their signatures, errors, return types and result bit
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records 27 functions of the Rust core, with 2,342 rows for each number type.
+The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records each function of the Rust core that has reference rows, with the number of rows for each function and number type.
 The rows compare the values with mpmath at 100 digits.
 Tests replay the same rows through Python and require the same result bits as Rust.
 These checks apply to the tested rows only, not to all inputs or to measured data.

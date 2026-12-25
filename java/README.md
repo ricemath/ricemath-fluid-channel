@@ -681,7 +681,7 @@ Only `sequentDepth` has no measured call: the C library has no propagation entry
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records the functions of the Rust core, with the same rows for each number type.
+The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records each function of the Rust core that has reference rows, with the number of rows for each function and number type.
 The rows compare the values with mpmath at 100 digits.
 Tests replay the same rows through Java and require each result to agree within the same tolerance as the other languages.
 These checks apply to the tested rows only, not to all inputs or to measured data.
