@@ -45,6 +45,62 @@ Sections are values of the type `Shapes.Section`, with the kinds `Rectangular`, 
 Instances do not share types. Use the chain of one instance. For example, `Uniform.Flow.Critical_Flow`
 is the `Critical` package that goes with `Uniform`.
 
+## Measured inputs
+
+Plain calls do not change: their signatures, errors and result bits stay the same. The package
+`Ricemath_Fluid_Channel.Section_Uncertain` adds same-name overloads for `Flow_Area`,
+`Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid and triangle; the circle is not yet written).
+A `Measured` holds `Value` and `Std_Dev` in the unit of the input. The correlation is the identity unless
+you pass a matrix as the last argument.
+
+```ada
+package U is new Ricemath_Fluid_Channel.Section_Uncertain (Long_Float);
+Plain : constant U.Plain.Result := U.Plain.Flow_Area ((Rectangular, 2.0), 0.5);
+Meas  : constant U.Result := U.Flow_Area ((Rectangular, (2.0, 0.1)), (0.5, 0.02));
+--  Meas.Value = Plain.Value; Meas.Std_Dev and Meas.Gradient hold the deviation and gradient.
+--  U.Unc.Image (Meas.Note) is "" or "near_limit: depth" when depth - 2 Std_Dev leaves its range.
+```
+
+A negative, infinite or NaN `Std_Dev` gives an `Invalid_Input` error named `std_dev`. Jump seams and
+unavailable outputs are not written yet in Ada.
+
+## Normal depth, hydraulic jumps and profiles
+
+These functions are new in the Ada package. Each unit is a generic package; the names are the Rust names.
+All lengths are in one unit, discharge is volume per time and `G` is length per time squared.
+An error is a value, as in the other units. The examples use `Long_Float` and the result of a real run.
+
+| Ada call | Unit | Result | Fails when |
+| --- | --- | --- | --- |
+| `Normal.Normal_Depth (Section, Q, N, Slope, K)` | `Normal` | depth, length | `Invalid_Input` for Q, N, Slope or K not above 0; `No_Value` when Q is above the largest discharge of a circle |
+| `Normal.Chezy_Normal_Depth (Section, Q, C, Slope)` | `Normal` | depth, length | `Invalid_Input` for Q, C or Slope not above 0; `No_Value` as above |
+| `Jump.Specific_Force (Section, Depth, Q, G)` | `Jump` | momentum function, length^3 | `Invalid_Input` for depth or G not above 0, or Q below 0 |
+| `Jump.Sequent_Depth (Section, Depth, Q, G)` | `Jump` | the other equal-force depth, length | `Invalid_Input` for depth, Q or G not above 0; `No_Value` when no depth fits in a circle |
+| `Jump.Jump_Head_Loss (Section, Depth, Q, G)` | `Jump` | energy lost, length, never negative | as `Sequent_Depth` |
+| `Profile_Class.Classify (Section, Depth, Q, N, Slope, K, G)` | `Profile_Class` | `Profile` (`M1` to `A3`) | `No_Value` when the depth is on a zone boundary |
+| `Step.Standard_Step_Profile (Section, Q, N, Slope, K, G, Depth, Stations, Depths, Outcome)` | `Step` | `Depths` and the last depth in `Outcome.Value` | `Invalid_Input` for bad `Stations` or a `Depths` of another length |
+
+`Classify` is the Ada name of `profile_class`, because `Profile_Class` is the unit. `Standard_Step_Profile`
+is a procedure: a function cannot fill an array, so `Depths` is an `out` parameter and `Outcome` holds the
+result record. `Stations` are distances from the start depth, finite, not zero, of one sign and growing in size.
+The Rust function takes a `Reach` record; the Ada call takes `Q, N, Slope, K, G` in that order.
+The measured (`_u`) forms of these functions are not written in Ada. Ada has them only for `Flow_Area`,
+`Wetted_Perimeter` and `Top_Width`; `sequent_depth_u` and the other measured forms stay open.
+
+```ada
+package J is new Ricemath_Fluid_Channel.Jump (Long_Float);
+package P is new Ricemath_Fluid_Channel.Profile_Class (Long_Float);
+Rect : constant P.Shapes.Section := (P.Shapes.Rectangular, 2.0);
+--  P.Normal.Normal_Depth (Rect, 2.0, 0.013, 0.001, 1.0).Value        = 0.730529
+--  P.Normal.Chezy_Normal_Depth (Rect, 2.0, 50.0, 0.001).Value        = 0.914971
+--  J.Specific_Force ((J.Shapes.Rectangular, 2.0), 1.0, 2.0, 9.81).Value = 1.203874
+--  J.Sequent_Depth ((J.Shapes.Rectangular, 2.0), 0.3, 2.0, 9.81).Value  = 0.687901
+--  J.Jump_Head_Loss ((J.Shapes.Rectangular, 2.0), 0.3, 2.0, 9.81).Value = 0.070706
+--  P.Classify ((P.Shapes.Rectangular, 3.0), 1.0, 1.0, 0.013, 0.0, 1.0, 9.81).Value = H2
+--  Standard_Step_Profile (width 2, Q 2, n 0.013, slope 0.001, k 1, g 9.81, depth 0.85,
+--    stations [50, 100]) gives Depths = [0.830742, 0.813760]
+```
+
 ## Errors
 
 An error is a value, not an exception. Each function returns a `Result` record. When `Result.Success`

@@ -384,6 +384,7 @@ sec! { "Specific force with uncertainty.", rm_fluidchannel_specific_force_propag
 sec! { "Froude number with uncertainty.", rm_fluidchannel_froude_number_propagate, rm_fluidchannel_froude_number_propagate_f32, uncertain_flow::froude_number_propagate, 5, depth, discharge, g }
 sec! { "Energy discharge with uncertainty.", rm_fluidchannel_energy_discharge_propagate, rm_fluidchannel_energy_discharge_propagate_f32, uncertain_flow::energy_discharge_propagate, 5, depth, energy, g }
 sec! { "Alternate depth with uncertainty.", rm_fluidchannel_alternate_depth_propagate, rm_fluidchannel_alternate_depth_propagate_f32, uncertain_flow::alternate_depth_propagate, 5, depth, discharge, g }
+sec! { "Sequent depth with uncertainty.", rm_fluidchannel_sequent_depth_propagate, rm_fluidchannel_sequent_depth_propagate_f32, uncertain_flow::sequent_depth_propagate, 5, depth, discharge, g }
 sec! { "Jump head loss with uncertainty.", rm_fluidchannel_jump_head_loss_propagate, rm_fluidchannel_jump_head_loss_propagate_f32, uncertain_flow::jump_head_loss_propagate, 5, depth, discharge, g }
 sec! { "Critical depth with uncertainty.", rm_fluidchannel_critical_depth_propagate, rm_fluidchannel_critical_depth_propagate_f32, uncertain_flow::critical_depth_propagate, 4, discharge, g }
 sec! { "Minimum specific energy with uncertainty.", rm_fluidchannel_minimum_specific_energy_propagate, rm_fluidchannel_minimum_specific_energy_propagate_f32, uncertain_flow::minimum_specific_energy_propagate, 4, discharge, g }

@@ -53,4 +53,44 @@ package body Ricemath_Fluid_Channel.Step with SPARK_Mode => Off is
       return Conjugate (Item, 0.0, Yc.Value, Rhs, F'Access,
                         "the root would exceed the circular section diameter");
    end Standard_Step_Depth;
+   procedure Standard_Step_Profile (Item : Gvf.Shapes.Section;
+      Discharge, N, Slope, K, G, Depth : Real; Stations : Real_Array;
+      Depths : out Real_Array; Outcome : out Result) is
+      Bad : constant Result := (False, Invalid_Input_Error ("stations",
+        "must be finite, not empty, not zero, of one sign and growing in size"));
+      R : Result := Geometry.Check_Section (Item);
+      Geo : Geometry.Geometry_Result;
+      Previous, Y : Real := 0.0;
+   begin
+      Depths := [others => 0.0];
+      Outcome := (True, 0.0);
+      if R.Success then R := Check_Inputs (Discharge, N, Slope, K, G); end if;
+      if not R.Success then Outcome := R; return; end if;
+      Geo := Geometry.Get_Geometry (Item, Depth);
+      if not Geo.Success then Outcome := (False, Geo.Fault); return; end if;
+      if Stations'Length = 0 then Outcome := Bad; return; end if;
+      for X of Stations loop
+         if not (Gvf.Math.Is_Finite (X) and then X /= 0.0
+                 and then (X > 0.0) = (Stations (Stations'First) > 0.0)
+                 and then abs X > abs Previous)
+         then
+            Outcome := Bad; return;
+         end if;
+         Previous := X;
+      end loop;
+      if Depths'Length /= Stations'Length then
+         Outcome := (False, Invalid_Input_Error ("depths", "must have the length of stations"));
+         return;
+      end if;
+      Previous := 0.0;
+      Y := Depth;
+      for I in Stations'Range loop
+         R := Standard_Step_Depth (Item, Discharge, N, Slope, K, G, Y, Stations (I) - Previous);
+         if not R.Success then Outcome := R; return; end if;
+         Y := R.Value;
+         Depths (Depths'First + (I - Stations'First)) := Y;
+         Previous := Stations (I);
+      end loop;
+      Outcome := (True, Y);
+   end Standard_Step_Profile;
 end Ricemath_Fluid_Channel.Step;

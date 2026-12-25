@@ -1151,4 +1151,1407 @@ public final class FluidChannel {
     public static float vNotchWeirHead(float angle, float discharge, float cd, float g) {
         return (float) Native.call(true, "v_notch_weir_head", new NativeStruct[] {}, new double[] {angle, discharge, cd, g}, -1);
     }
+
+    // BEGIN GENERATED PROPAGATE (tools/gen_java_propagate.py)
+
+    /**
+     * Rectangular weir discharge in cubed length units per time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param width width, in length units as a measured number
+     * @param head head over the crest, in length units as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularWeirDischarge(Measured width, Measured head, Measured cd, Measured g) {
+        return rectangularWeirDischargePropagate(new double[] {width.value(), head.value(), cd.value(), g.value()}, new double[] {width.stdDev(), head.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Rectangular weir discharge in cubed length units per time. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularWeirDischargePropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("rectangular_weir_discharge", null, values, new String[] {"width", "head", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * V-notch weir discharge in cubed length units per time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param angle full notch angle, in radians as a measured number
+     * @param head head over the crest, in length units as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vNotchWeirDischarge(Measured angle, Measured head, Measured cd, Measured g) {
+        return vNotchWeirDischargePropagate(new double[] {angle.value(), head.value(), cd.value(), g.value()}, new double[] {angle.stdDev(), head.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * V-notch weir discharge in cubed length units per time. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vNotchWeirDischargePropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("v_notch_weir_discharge", null, values, new String[] {"angle", "head", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Broad-crested weir discharge in cubed length units per time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param width width, in length units as a measured number
+     * @param head head over the crest, in length units as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult broadCrestedWeirDischarge(Measured width, Measured head, Measured cd, Measured g) {
+        return broadCrestedWeirDischargePropagate(new double[] {width.value(), head.value(), cd.value(), g.value()}, new double[] {width.stdDev(), head.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Broad-crested weir discharge in cubed length units per time. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult broadCrestedWeirDischargePropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("broad_crested_weir_discharge", null, values, new String[] {"width", "head", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Rectangular weir head in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param width width, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularWeirHead(Measured width, Measured discharge, Measured cd, Measured g) {
+        return rectangularWeirHeadPropagate(new double[] {width.value(), discharge.value(), cd.value(), g.value()}, new double[] {width.stdDev(), discharge.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Rectangular weir head in length units. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularWeirHeadPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("rectangular_weir_head", null, values, new String[] {"width", "discharge", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Trapezoidal weir discharge. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param width width, in length units as a measured number
+     * @param sideSlope side slope, horizontal per vertical as a measured number
+     * @param head head over the crest, in length units as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult trapezoidalWeirDischarge(Measured width, Measured sideSlope, Measured head, Measured cd, Measured g) {
+        return trapezoidalWeirDischargePropagate(new double[] {width.value(), sideSlope.value(), head.value(), cd.value(), g.value()}, new double[] {width.stdDev(), sideSlope.stdDev(), head.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Trapezoidal weir discharge. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult trapezoidalWeirDischargePropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("trapezoidal_weir_discharge", null, values, new String[] {"width", "side_slope", "head", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Trapezoidal weir head. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param width width, in length units as a measured number
+     * @param sideSlope side slope, horizontal per vertical as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult trapezoidalWeirHead(Measured width, Measured sideSlope, Measured discharge, Measured cd, Measured g) {
+        return trapezoidalWeirHeadPropagate(new double[] {width.value(), sideSlope.value(), discharge.value(), cd.value(), g.value()}, new double[] {width.stdDev(), sideSlope.stdDev(), discharge.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Trapezoidal weir head. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult trapezoidalWeirHeadPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("trapezoidal_weir_head", null, values, new String[] {"width", "side_slope", "discharge", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * V-notch weir head. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param angle full notch angle, in radians as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param cd discharge coefficient, above 0 as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vNotchWeirHead(Measured angle, Measured discharge, Measured cd, Measured g) {
+        return vNotchWeirHeadPropagate(new double[] {angle.value(), discharge.value(), cd.value(), g.value()}, new double[] {angle.stdDev(), discharge.stdDev(), cd.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * V-notch weir head. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vNotchWeirHeadPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("v_notch_weir_head", null, values, new String[] {"angle", "discharge", "cd", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Flow area in squared length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult flowArea(MeasuredSection section, Measured depth) {
+        return flowAreaPropagate(section.section(), new double[] {depth.value()}, section.stdDevs(depth.stdDev()), null);
+    }
+
+    /**
+     * Flow area in squared length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult flowAreaPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("flow_area", section, values, new String[] {"depth"}, stdDev, corr);
+    }
+
+    /**
+     * Wetted perimeter in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult wettedPerimeter(MeasuredSection section, Measured depth) {
+        return wettedPerimeterPropagate(section.section(), new double[] {depth.value()}, section.stdDevs(depth.stdDev()), null);
+    }
+
+    /**
+     * Wetted perimeter in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult wettedPerimeterPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("wetted_perimeter", section, values, new String[] {"depth"}, stdDev, corr);
+    }
+
+    /**
+     * Top width in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult topWidth(MeasuredSection section, Measured depth) {
+        return topWidthPropagate(section.section(), new double[] {depth.value()}, section.stdDevs(depth.stdDev()), null);
+    }
+
+    /**
+     * Top width in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult topWidthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("top_width", section, values, new String[] {"depth"}, stdDev, corr);
+    }
+
+    /**
+     * Hydraulic radius in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult hydraulicRadius(MeasuredSection section, Measured depth) {
+        return hydraulicRadiusPropagate(section.section(), new double[] {depth.value()}, section.stdDevs(depth.stdDev()), null);
+    }
+
+    /**
+     * Hydraulic radius in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult hydraulicRadiusPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("hydraulic_radius", section, values, new String[] {"depth"}, stdDev, corr);
+    }
+
+    /**
+     * Centroid depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult centroidDepth(MeasuredSection section, Measured depth) {
+        return centroidDepthPropagate(section.section(), new double[] {depth.value()}, section.stdDevs(depth.stdDev()), null);
+    }
+
+    /**
+     * Centroid depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult centroidDepthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("centroid_depth", section, values, new String[] {"depth"}, stdDev, corr);
+    }
+
+    /**
+     * Dimensionless Froude number. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult froudeNumber(MeasuredSection section, Measured depth, Measured discharge, Measured g) {
+        return froudeNumberPropagate(section.section(), new double[] {depth.value(), discharge.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Dimensionless Froude number. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult froudeNumberPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("froude_number", section, values, new String[] {"depth", "discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Critical depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalDepth(MeasuredSection section, Measured discharge, Measured g) {
+        return criticalDepthPropagate(section.section(), new double[] {discharge.value(), g.value()}, section.stdDevs(discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Critical depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalDepthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("critical_depth", section, values, new String[] {"discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Specific energy in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult specificEnergy(MeasuredSection section, Measured depth, Measured discharge, Measured g) {
+        return specificEnergyPropagate(section.section(), new double[] {depth.value(), discharge.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Specific energy in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult specificEnergyPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("specific_energy", section, values, new String[] {"depth", "discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Alternate depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult alternateDepth(MeasuredSection section, Measured depth, Measured discharge, Measured g) {
+        return alternateDepthPropagate(section.section(), new double[] {depth.value(), discharge.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Alternate depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult alternateDepthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("alternate_depth", section, values, new String[] {"depth", "discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Specific force in cubed length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult specificForce(MeasuredSection section, Measured depth, Measured discharge, Measured g) {
+        return specificForcePropagate(section.section(), new double[] {depth.value(), discharge.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Specific force in cubed length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult specificForcePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("specific_force", section, values, new String[] {"depth", "discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Jump head loss in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult jumpHeadLoss(MeasuredSection section, Measured depth, Measured discharge, Measured g) {
+        return jumpHeadLossPropagate(section.section(), new double[] {depth.value(), discharge.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Jump head loss in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult jumpHeadLossPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("jump_head_loss", section, values, new String[] {"depth", "discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Minimum specific energy in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult minimumSpecificEnergy(MeasuredSection section, Measured discharge, Measured g) {
+        return minimumSpecificEnergyPropagate(section.section(), new double[] {discharge.value(), g.value()}, section.stdDevs(discharge.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Minimum specific energy in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult minimumSpecificEnergyPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("minimum_specific_energy", section, values, new String[] {"discharge", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Discharge at a given depth and energy. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param energy specific energy, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult energyDischarge(MeasuredSection section, Measured depth, Measured energy, Measured g) {
+        return energyDischargePropagate(section.section(), new double[] {depth.value(), energy.value(), g.value()}, section.stdDevs(depth.stdDev(), energy.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Discharge at a given depth and energy. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult energyDischargePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("energy_discharge", section, values, new String[] {"depth", "energy", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Maximum discharge at a given energy. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param energy specific energy, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult maxDischargeAtEnergy(MeasuredSection section, Measured energy, Measured g) {
+        return maxDischargeAtEnergyPropagate(section.section(), new double[] {energy.value(), g.value()}, section.stdDevs(energy.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Maximum discharge at a given energy. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult maxDischargeAtEnergyPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("max_discharge_at_energy", section, values, new String[] {"energy", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Full-barrel discharge in volume per unit of time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param culvert the culvert with measured dimensions
+     * @param loss head loss, in length units as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertFullFlowDischarge(MeasuredCulvert culvert, Measured loss, Measured k, Measured g) {
+        return culvertFullFlowDischargePropagate(culvert.culvert(), new double[] {loss.value(), k.value(), g.value()}, culvert.stdDevs(loss.stdDev(), k.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Full-barrel discharge in volume per unit of time. Array form of the propagation.
+     *
+     * @param culvert the culvert
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertFullFlowDischargePropagate(Culvert culvert, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("culvert_full_flow_discharge", culvert, values, new String[] {"loss", "k", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Full-barrel culvert head loss in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param culvert the culvert with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertFullFlowLoss(MeasuredCulvert culvert, Measured discharge, Measured k, Measured g) {
+        return culvertFullFlowLossPropagate(culvert.culvert(), new double[] {discharge.value(), k.value(), g.value()}, culvert.stdDevs(discharge.stdDev(), k.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Full-barrel culvert head loss in length units. Array form of the propagation.
+     *
+     * @param culvert the culvert
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertFullFlowLossPropagate(Culvert culvert, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("culvert_full_flow_loss", culvert, values, new String[] {"discharge", "k", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Outlet-control discharge in volume per unit of time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param culvert the culvert with measured dimensions
+     * @param headwater headwater depth above the inlet invert, in length units as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @param outletDepth water depth at the outlet, in length units as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertOutletControlDischarge(MeasuredCulvert culvert, Measured headwater, Measured k, Measured g, Measured outletDepth, Measured slope) {
+        return culvertOutletControlDischargePropagate(culvert.culvert(), new double[] {headwater.value(), k.value(), g.value(), outletDepth.value(), slope.value()}, culvert.stdDevs(headwater.stdDev(), k.stdDev(), g.stdDev(), outletDepth.stdDev(), slope.stdDev()), null);
+    }
+
+    /**
+     * Outlet-control discharge in volume per unit of time. Array form of the propagation.
+     *
+     * @param culvert the culvert
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertOutletControlDischargePropagate(Culvert culvert, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("culvert_outlet_control_discharge", culvert, values, new String[] {"headwater", "k", "g", "outlet_depth", "slope"}, stdDev, corr);
+    }
+
+    /**
+     * Outlet-control headwater in length units above the inlet invert. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param culvert the culvert with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @param outletDepth water depth at the outlet, in length units as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertOutletControlHeadwater(MeasuredCulvert culvert, Measured discharge, Measured k, Measured g, Measured outletDepth, Measured slope) {
+        return culvertOutletControlHeadwaterPropagate(culvert.culvert(), new double[] {discharge.value(), k.value(), g.value(), outletDepth.value(), slope.value()}, culvert.stdDevs(discharge.stdDev(), k.stdDev(), g.stdDev(), outletDepth.stdDev(), slope.stdDev()), null);
+    }
+
+    /**
+     * Outlet-control headwater in length units above the inlet invert. Array form of the propagation.
+     *
+     * @param culvert the culvert
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult culvertOutletControlHeadwaterPropagate(Culvert culvert, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("culvert_outlet_control_headwater", culvert, values, new String[] {"discharge", "k", "g", "outlet_depth", "slope"}, stdDev, corr);
+    }
+
+    /**
+     * Dimensionless Manning friction slope. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param n Manning roughness, above 0 as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionSlope(MeasuredSection section, Measured depth, Measured discharge, Measured n, Measured k) {
+        return frictionSlopePropagate(section.section(), new double[] {depth.value(), discharge.value(), n.value(), k.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), n.stdDev(), k.stdDev()), null);
+    }
+
+    /**
+     * Dimensionless Manning friction slope. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionSlopePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("friction_slope", section, values, new String[] {"depth", "discharge", "n", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Dimensionless depth gradient along the flow. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param n Manning roughness, above 0 as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult gvfSlope(MeasuredSection section, Measured depth, Measured discharge, Measured n, Measured slope, Measured k, Measured g) {
+        return gvfSlopePropagate(section.section(), new double[] {depth.value(), discharge.value(), n.value(), slope.value(), k.value(), g.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), n.stdDev(), slope.stdDev(), k.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Dimensionless depth gradient along the flow. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult gvfSlopePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("gvf_slope", section, values, new String[] {"depth", "discharge", "n", "slope", "k", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Chezy normal depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param c Chezy coefficient as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyNormalDepth(MeasuredSection section, Measured discharge, Measured c, Measured slope) {
+        return chezyNormalDepthPropagate(section.section(), new double[] {discharge.value(), c.value(), slope.value()}, section.stdDevs(discharge.stdDev(), c.stdDev(), slope.stdDev()), null);
+    }
+
+    /**
+     * Chezy normal depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyNormalDepthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("chezy_normal_depth", section, values, new String[] {"discharge", "c", "slope"}, stdDev, corr);
+    }
+
+    /**
+     * Manning normal depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param n Manning roughness, above 0 as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult normalDepth(MeasuredSection section, Measured discharge, Measured n, Measured slope, Measured k) {
+        return normalDepthPropagate(section.section(), new double[] {discharge.value(), n.value(), slope.value(), k.value()}, section.stdDevs(discharge.stdDev(), n.stdDev(), slope.stdDev(), k.stdDev()), null);
+    }
+
+    /**
+     * Manning normal depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult normalDepthPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("normal_depth", section, values, new String[] {"discharge", "n", "slope", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Engelund and Hansen bed-load rate, in volume per unit of time and width. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param shearStress bed shear stress, in force per area as a measured number
+     * @param criticalShields critical Shields parameter, no unit as a measured number
+     * @param sedimentDensity sediment grain density, in mass per volume as a measured number
+     * @param waterDensity water density, in mass per volume as a measured number
+     * @param grainDiameter grain diameter, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @param viscosity kinematic viscosity, in length squared per time as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult bedloadEb(Measured shearStress, Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g, Measured viscosity) {
+        return bedloadEbPropagate(new double[] {shearStress.value(), criticalShields.value(), sedimentDensity.value(), waterDensity.value(), grainDiameter.value(), g.value(), viscosity.value()}, new double[] {shearStress.stdDev(), criticalShields.stdDev(), sedimentDensity.stdDev(), waterDensity.stdDev(), grainDiameter.stdDev(), g.stdDev(), viscosity.stdDev()}, null);
+    }
+
+    /**
+     * Engelund and Hansen bed-load rate, in volume per unit of time and width. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult bedloadEbPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("bedload_eb", null, values, new String[] {"shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g", "viscosity"}, stdDev, corr);
+    }
+
+    /**
+     * Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param shearStress bed shear stress, in force per area as a measured number
+     * @param criticalShields critical Shields parameter, no unit as a measured number
+     * @param sedimentDensity sediment grain density, in mass per volume as a measured number
+     * @param waterDensity water density, in mass per volume as a measured number
+     * @param grainDiameter grain diameter, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult bedloadMpm(Measured shearStress, Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g) {
+        return bedloadMpmPropagate(new double[] {shearStress.value(), criticalShields.value(), sedimentDensity.value(), waterDensity.value(), grainDiameter.value(), g.value()}, new double[] {shearStress.stdDev(), criticalShields.stdDev(), sedimentDensity.stdDev(), waterDensity.stdDev(), grainDiameter.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult bedloadMpmPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("bedload_mpm", null, values, new String[] {"shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Critical bed shear stress in force per area. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param criticalShields critical Shields parameter, no unit as a measured number
+     * @param sedimentDensity sediment grain density, in mass per volume as a measured number
+     * @param waterDensity water density, in mass per volume as a measured number
+     * @param grainDiameter grain diameter, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalShearStress(Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g) {
+        return criticalShearStressPropagate(new double[] {criticalShields.value(), sedimentDensity.value(), waterDensity.value(), grainDiameter.value(), g.value()}, new double[] {criticalShields.stdDev(), sedimentDensity.stdDev(), waterDensity.stdDev(), grainDiameter.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Critical bed shear stress in force per area. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalShearStressPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("critical_shear_stress", null, values, new String[] {"critical_shields", "sediment_density", "water_density", "grain_diameter", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Shields parameter, no unit. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param shearStress bed shear stress, in force per area as a measured number
+     * @param sedimentDensity sediment grain density, in mass per volume as a measured number
+     * @param waterDensity water density, in mass per volume as a measured number
+     * @param grainDiameter grain diameter, in length units as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult shieldsParameter(Measured shearStress, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g) {
+        return shieldsParameterPropagate(new double[] {shearStress.value(), sedimentDensity.value(), waterDensity.value(), grainDiameter.value(), g.value()}, new double[] {shearStress.stdDev(), sedimentDensity.stdDev(), waterDensity.stdDev(), grainDiameter.stdDev(), g.stdDev()}, null);
+    }
+
+    /**
+     * Shields parameter, no unit. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult shieldsParameterPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("shields_parameter", null, values, new String[] {"shear_stress", "sediment_density", "water_density", "grain_diameter", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Divided-channel conveyance of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @param nMain Manning roughness of the main channel, above 0 as a measured number
+     * @param nPlain Manning roughness of the plains, above 0 as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundConveyanceDcm(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth, Measured nMain, Measured nPlain, Measured k) {
+        return compoundConveyanceDcmPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value(), nMain.value(), nPlain.value(), k.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev(), nMain.stdDev(), nPlain.stdDev(), k.stdDev()}, null);
+    }
+
+    /**
+     * Divided-channel conveyance of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundConveyanceDcmPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_conveyance_dcm", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Single-channel conveyance of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @param nMain Manning roughness of the main channel, above 0 as a measured number
+     * @param nPlain Manning roughness of the plains, above 0 as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundConveyanceScm(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth, Measured nMain, Measured nPlain, Measured k) {
+        return compoundConveyanceScmPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value(), nMain.value(), nPlain.value(), k.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev(), nMain.stdDev(), nPlain.stdDev(), k.stdDev()}, null);
+    }
+
+    /**
+     * Single-channel conveyance of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundConveyanceScmPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_conveyance_scm", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Flow area of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundFlowArea(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth) {
+        return compoundFlowAreaPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Flow area of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundFlowAreaPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_flow_area", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Wetted perimeter of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundWettedPerimeter(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth) {
+        return compoundWettedPerimeterPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Wetted perimeter of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundWettedPerimeterPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_wetted_perimeter", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Top width of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundTopWidth(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth) {
+        return compoundTopWidthPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Top width of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundTopWidthPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_top_width", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Hydraulic radius of a compound section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units as a measured number
+     * @param sideSlope side slope of the main channel, no unit as a measured number
+     * @param bankHeight bank height, in length units as a measured number
+     * @param leftWidth width of the left plain, in length units as a measured number
+     * @param rightWidth width of the right plain, in length units as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundHydraulicRadius(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth) {
+        return compoundHydraulicRadiusPropagate(new double[] {bottomWidth.value(), sideSlope.value(), bankHeight.value(), leftWidth.value(), rightWidth.value(), depth.value()}, new double[] {bottomWidth.stdDev(), sideSlope.stdDev(), bankHeight.stdDev(), leftWidth.stdDev(), rightWidth.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Hydraulic radius of a compound section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult compoundHydraulicRadiusPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("compound_hydraulic_radius", null, values, new String[] {"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Flow area of a parabolic section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param c shape coefficient of the parabola, above 0 as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaArea(Measured c, Measured depth) {
+        return parabolaAreaPropagate(new double[] {c.value(), depth.value()}, new double[] {c.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Flow area of a parabolic section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaAreaPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("parabola_area", null, values, new String[] {"c", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Wetted perimeter of a parabolic section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param c shape coefficient of the parabola, above 0 as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaWettedPerimeter(Measured c, Measured depth) {
+        return parabolaWettedPerimeterPropagate(new double[] {c.value(), depth.value()}, new double[] {c.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Wetted perimeter of a parabolic section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaWettedPerimeterPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("parabola_wetted_perimeter", null, values, new String[] {"c", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Top width of a parabolic section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param c shape coefficient of the parabola, above 0 as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaTopWidth(Measured c, Measured depth) {
+        return parabolaTopWidthPropagate(new double[] {c.value(), depth.value()}, new double[] {c.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Top width of a parabolic section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaTopWidthPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("parabola_top_width", null, values, new String[] {"c", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Hydraulic radius of a parabolic section. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param c shape coefficient of the parabola, above 0 as a measured number
+     * @param depth water depth, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaHydraulicRadius(Measured c, Measured depth) {
+        return parabolaHydraulicRadiusPropagate(new double[] {c.value(), depth.value()}, new double[] {c.stdDev(), depth.stdDev()}, null);
+    }
+
+    /**
+     * Hydraulic radius of a parabolic section. Array form of the propagation.
+     *
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult parabolaHydraulicRadiusPropagate(double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("parabola_hydraulic_radius", null, values, new String[] {"c", "depth"}, stdDev, corr);
+    }
+
+    /**
+     * Standard-step depth in length units. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param reach the reach data with measured fields
+     * @param depth water depth, in length units as a measured number
+     * @param dx distance to the next station, in length units as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult standardStepDepth(MeasuredSection section, MeasuredReach reach, Measured depth, Measured dx) {
+        return standardStepDepthPropagate(section.section(), reach.reach(), new double[] {depth.value(), dx.value()}, reach.stdDevs(section.stdDevs(), depth.stdDev(), dx.stdDev()), null);
+    }
+
+    /**
+     * Standard-step depth in length units. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param reach the reach data
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult standardStepDepthPropagate(Section section, Reach reach, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("standard_step_depth", section, reach, values, new String[] {"depth", "dx"}, stdDev, corr);
+    }
+
+    /**
+     * Chezy coefficient. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyCoefficient(MeasuredSection section, Measured depth, Measured discharge, Measured slope) {
+        return chezyCoefficientPropagate(section.section(), new double[] {depth.value(), discharge.value(), slope.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), slope.stdDev()), null);
+    }
+
+    /**
+     * Chezy coefficient. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyCoefficientPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("chezy_coefficient", section, values, new String[] {"depth", "discharge", "slope"}, stdDev, corr);
+    }
+
+    /**
+     * Chezy discharge in volume per unit of time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param c Chezy coefficient as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyDischarge(MeasuredSection section, Measured depth, Measured c, Measured slope) {
+        return chezyDischargePropagate(section.section(), new double[] {depth.value(), c.value(), slope.value()}, section.stdDevs(depth.stdDev(), c.stdDev(), slope.stdDev()), null);
+    }
+
+    /**
+     * Chezy discharge in volume per unit of time. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chezyDischargePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("chezy_discharge", section, values, new String[] {"depth", "c", "slope"}, stdDev, corr);
+    }
+
+    /**
+     * Dimensionless critical bed slope. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param n Manning roughness, above 0 as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalSlope(MeasuredSection section, Measured discharge, Measured n, Measured k, Measured g) {
+        return criticalSlopePropagate(section.section(), new double[] {discharge.value(), n.value(), k.value(), g.value()}, section.stdDevs(discharge.stdDev(), n.stdDev(), k.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Dimensionless critical bed slope. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult criticalSlopePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("critical_slope", section, values, new String[] {"discharge", "n", "k", "g"}, stdDev, corr);
+    }
+
+    /**
+     * Manning discharge in volume per unit of time. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param n Manning roughness, above 0 as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manningDischarge(MeasuredSection section, Measured depth, Measured n, Measured slope, Measured k) {
+        return manningDischargePropagate(section.section(), new double[] {depth.value(), n.value(), slope.value(), k.value()}, section.stdDevs(depth.stdDev(), n.stdDev(), slope.stdDev(), k.stdDev()), null);
+    }
+
+    /**
+     * Manning discharge in volume per unit of time. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manningDischargePropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("manning_discharge", section, values, new String[] {"depth", "n", "slope", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Manning roughness. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param discharge discharge, in volume per unit of time as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @param k unit factor of the Manning equation (1 for SI) as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manningRoughness(MeasuredSection section, Measured depth, Measured discharge, Measured slope, Measured k) {
+        return manningRoughnessPropagate(section.section(), new double[] {depth.value(), discharge.value(), slope.value(), k.value()}, section.stdDevs(depth.stdDev(), discharge.stdDev(), slope.stdDev(), k.stdDev()), null);
+    }
+
+    /**
+     * Manning roughness. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manningRoughnessPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("manning_roughness", section, values, new String[] {"depth", "discharge", "slope", "k"}, stdDev, corr);
+    }
+
+    /**
+     * Mean boundary shear stress. Measured form: the result carries the propagated standard deviation.
+     *
+     * @param section the channel shape with measured dimensions
+     * @param depth water depth, in length units as a measured number
+     * @param slope bed slope, no unit as a measured number
+     * @param density fluid density, in mass per volume as a measured number
+     * @param g gravity, in length per time squared as a measured number
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult meanBoundaryShearStress(MeasuredSection section, Measured depth, Measured slope, Measured density, Measured g) {
+        return meanBoundaryShearStressPropagate(section.section(), new double[] {depth.value(), slope.value(), density.value(), g.value()}, section.stdDevs(depth.stdDev(), slope.stdDev(), density.stdDev(), g.stdDev()), null);
+    }
+
+    /**
+     * Mean boundary shear stress. Array form of the propagation.
+     *
+     * @param section the channel shape
+     * @param values the scalar inputs in plain-call order
+     * @param stdDev the standard deviations: the section dimensions first, then the scalar inputs
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidChannelException when the library rejects an input or the output is unavailable
+     */
+    public static UncertainResult meanBoundaryShearStressPropagate(Section section, double[] values, double[] stdDev, double[][] corr) {
+        return Native.propagate("mean_boundary_shear_stress", section, values, new String[] {"depth", "slope", "density", "g"}, stdDev, corr);
+    }
+
+    // END GENERATED PROPAGATE
 }

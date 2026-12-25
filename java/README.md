@@ -558,6 +558,49 @@ must be greater than 0
 - An integer literal fits both forms; write `1.0` for a binary64 call.
 - A method is safe to call from more than one thread. Each call has its own memory, and no memory stays after the call.
 
+## Measured inputs and uncertainty
+
+Everything above uses plain calls. A plain call takes `double` or `float` values and returns a `double` or `float`.
+Plain calls do not change: their names, arguments, errors and result bits stay the same.
+
+Use a measured call when an input has a known standard deviation. Wrap each such input in `Measured`.
+The method name and the argument order stay the same. The result is an `UncertainResult`.
+It has `value()`, `stdDev()`, `gradient()` and `warnings()`.
+The value has the same bits as the plain call. The library treats the inputs as independent.
+The standard deviation is the square root of the sum of (gradient times input deviation) squared.
+
+```java
+import com.ricemath.fluidchannel.FluidChannel;
+import com.ricemath.fluidchannel.Measured;
+import com.ricemath.fluidchannel.MeasuredSection;
+import com.ricemath.fluidchannel.Section;
+import com.ricemath.fluidchannel.UncertainResult;
+
+public class MeasuredExample {
+    public static void main(String[] args) {
+        // Plain call.
+        double area = FluidChannel.flowArea(Section.rectangle(3.0), 0.5);
+        // Measured call: same method name, same argument order.
+        UncertainResult r = FluidChannel.flowArea(
+                MeasuredSection.rectangle(Measured.exact(3.0)), new Measured(0.5, 0.01));
+        System.out.printf("plain: %.4f m^2%n", area);
+        System.out.printf("measured: %.4f m^2, std dev %.4f m^2%n", r.value(), r.stdDev());
+    }
+}
+```
+
+Output:
+
+```text
+plain: 1.5000 m^2
+measured: 1.5000 m^2, std dev 0.0300 m^2
+```
+
+If the C library finds a point that has no result, the call throws a `FluidChannelException` that names the reason and the input or output.
+Near a corner or an input limit the call returns the result, and `warnings()` holds `near_limit` with the input name.
+Each function also has a `...Propagate` method that takes arrays of values and deviations and an optional correlation matrix.
+Only `sequentDepth` has no measured call: the C library has no propagation entry point for it.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) records the functions of the Rust core, with the same rows for each number type.
@@ -573,6 +616,7 @@ The newest release is first. The full list is in the [CHANGELOG](https://github.
 
 - The first Java form of the library. It has a method for each function of the C library, in a binary64 form and a binary32 form.
 - Errors are one exception class with the kind of the error and the details of the C library.
+- Measured calls (a result with a standard deviation) exist for every function that has a propagation entry point in the C library. `sequentDepth` has none: the C library has none for it.
 
 ## Help
 

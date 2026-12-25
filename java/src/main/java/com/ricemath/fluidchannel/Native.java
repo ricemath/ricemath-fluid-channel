@@ -229,6 +229,148 @@ final class Native {
     }
 
     /**
+     * Calls a _propagate function that returns one output with its uncertainty.
+     *
+     * @param name the function name without prefix and without the _propagate suffix
+     * @param section the section, or null when the function has none
+     * @param a the scalar inputs in plain-call order
+     * @param names the names of the scalar inputs
+     * @param stdDev the standard deviations, section slots first
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the result
+     */
+    static UncertainResult propagate(String name, NativeStruct section, double[] a, String[] names, double[] stdDev,
+            double[][] corr) {
+        return propagate(name, section, null, a, names, stdDev, corr);
+    }
+
+    /**
+     * Calls a _propagate function that takes a section and a reach.
+     *
+     * @param name the function name without prefix and without the _propagate suffix
+     * @param section the section
+     * @param reach the reach, or null when the function has none
+     * @param a the scalar inputs in plain-call order
+     * @param names the names of the scalar inputs
+     * @param stdDev the standard deviations: section slots, reach fields, then the scalars
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the result
+     */
+    static UncertainResult propagate(String name, NativeStruct section, Reach reach, double[] a, String[] names,
+            double[] stdDev, double[][] corr) {
+        int slots = section == null ? 0 : section instanceof Culvert ? 5 : 2;
+        slots += reach == null ? 0 : 5;
+        int n = slots + a.length;
+        if (stdDev == null || stdDev.length != n) {
+            throw new FluidChannelException(ErrorKind.INVALID_INPUT, "std_dev", "must have one value for each input",
+                    -1, (long) n, stdDev == null ? 0L : (long) stdDev.length, null, null, null);
+        }
+        if (corr != null) {
+            boolean square = corr.length == n;
+            for (int i = 0; square && i < n; i++) {
+                square = corr[i] != null && corr[i].length == n;
+            }
+            if (!square) {
+                throw new FluidChannelException(ErrorKind.INVALID_INPUT, "corr", "must be a square matrix with one row for each input",
+                        -1, (long) n, (long) corr.length, null, null, null);
+            }
+        }
+        List<MemoryLayout> types = new ArrayList<>();
+        if (section != null) {
+            types.add(ValueLayout.ADDRESS);
+        }
+        if (reach != null) {
+            types.add(ValueLayout.ADDRESS);
+        }
+        for (int i = 0; i < a.length; i++) {
+            types.add(ValueLayout.JAVA_DOUBLE);
+        }
+        for (int i = 0; i < 7; i++) {
+            types.add(ValueLayout.ADDRESS);
+        }
+        String symbol = name + "_propagate";
+        MethodHandle h = handle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, types.toArray(new MemoryLayout[0])),
+                symbol);
+        try (Arena arena = Arena.ofConfined()) {
+            List<Object> args = new ArrayList<>();
+            if (section != null) {
+                args.add(copyStructs(arena, false, new NativeStruct[] {section})[0]);
+            }
+            if (reach != null) {
+                args.add(copyStructs(arena, false, new NativeStruct[] {reach})[0]);
+            }
+            for (double v : a) {
+                args.add(Double.valueOf(v));
+            }
+            MemorySegment sd = arena.allocate(8L * n, 8);
+            MemorySegment matrix = MemorySegment.NULL;
+            MemorySegment value = arena.allocate(8, 8);
+            MemorySegment deviation = arena.allocate(8, 8);
+            MemorySegment note = arena.allocate(4, 4);
+            MemorySegment grad = arena.allocate(8L * n, 8);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            for (int i = 0; i < n; i++) {
+                sd.setAtIndex(ValueLayout.JAVA_DOUBLE, i, stdDev[i]);
+            }
+            if (corr != null) {
+                matrix = arena.allocate(8L * n * n, 8);
+                for (int i = 0; i < n; i++) {
+                    for (int j = 0; j < n; j++) {
+                        matrix.setAtIndex(ValueLayout.JAVA_DOUBLE, (long) i * n + j, corr[i][j]);
+                    }
+                }
+            }
+            args.add(sd);
+            args.add(matrix);
+            args.add(value);
+            args.add(deviation);
+            args.add(note);
+            args.add(grad);
+            args.add(detail);
+            int code = invoke(h, args);
+            if (code != 0) {
+                throw error(code, detail);
+            }
+            int code2 = note.get(ValueLayout.JAVA_INT, 0);
+            int kind = code2 & 255;
+            int at = (code2 >> 8) - 1;
+            String[] all = new String[n];
+            for (int i = 0; i < n; i++) {
+                all[i] = i >= slots ? names[i - slots] : i >= slots - (reach == null ? 0 : 5)
+                        ? new String[] {"discharge", "n", "slope", "k", "g"}[i - (slots - 5)] : sectionSlot(section, i);
+            }
+            String where = at >= 0 && at < n ? ": " + all[at] : "";
+            if (kind == 2) {
+                throw new FluidChannelException(ErrorKind.UNAVAILABLE_OUTPUT, name,
+                        "the output has no value near a jump" + where, at, null, null, null, null, null);
+            }
+            double[] g = new double[n];
+            for (int i = 0; i < n; i++) {
+                g[i] = grad.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+            }
+            List<String> warnings = kind == 1 ? List.of("near_limit" + where) : List.of();
+            return UncertainResult.available(name, new Measured(value.get(ValueLayout.JAVA_DOUBLE, 0),
+                    deviation.get(ValueLayout.JAVA_DOUBLE, 0)), g, warnings);
+        }
+    }
+
+    private static String sectionSlot(NativeStruct struct, int slot) {
+        if (struct instanceof Culvert c) {
+            String[] box = {"span", "rise", "length", "n", "entrance_loss"};
+            String[] circ = {"diameter", "unused", "length", "n", "entrance_loss"};
+            return c.barrel() == Culvert.Barrel.BOX ? box[slot] : circ[slot];
+        }
+        Section section = (Section) struct;
+        String[] pair = switch (section.kind()) {
+            case RECTANGULAR -> new String[] {"width", "unused"};
+            case TRAPEZOIDAL -> new String[] {"bottom_width", "side_slope"};
+            case TRIANGULAR -> new String[] {"side_slope", "unused"};
+            case CIRCULAR -> new String[] {"diameter", "unused"};
+        };
+        return pair[slot];
+    }
+
+    /**
      * Calls the standard-step profile function.
      *
      * @param f32 true for the binary32 function

@@ -136,7 +136,7 @@ my @functions = (
     [qw(v_notch_weir_head angle discharge cd g)],
 );
 {
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed function table names.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Fixed names.
     for my $row (@functions) {
         my ( $base, @args ) = @{$row};
         for my $suffix ( q{}, '_f32' ) {
