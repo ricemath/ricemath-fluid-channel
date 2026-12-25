@@ -272,8 +272,10 @@ static double plain_at(const mxArray *a, mwIndex i) {
                          : ((const double *)mxGetData(a))[i];
 }
 static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray *prhs[]) {
-    const mxArray *section_in = prhs[1], *reach_in = prhs[2];
-    const mxArray *depth_in = prhs[3], *stations_in = prhs[4];
+    const mxArray *section_in = prhs[1];
+    const mxArray *reach_in = prhs[2];
+    const mxArray *depth_in = prhs[3];
+    const mxArray *stations_in = prhs[4];
     if (!mxIsStruct(section_in) || !mxIsStruct(reach_in)) { invalid("Expected struct inputs"); }
     if (mxGetNumberOfElements(depth_in) != 1 || (!mxIsDouble(depth_in) && !mxIsSingle(depth_in))) {
         invalid("depth must be a real scalar");
@@ -281,8 +283,10 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     plain_vector_check(stations_in);
     const int single = mxIsSingle(section_in) || mxIsSingle(reach_in) || mxIsSingle(depth_in) ||
                        mxIsSingle(stations_in);
-    const size_t n = (size_t)mxGetNumberOfElements(stations_in);
-    const mwSize rows = (mwSize)mxGetM(stations_in), cols = (mwSize)mxGetN(stations_in);
+    const mwSize count = (mwSize)mxGetNumberOfElements(stations_in);
+    const mwSize rows = (mwSize)mxGetM(stations_in);
+    const mwSize cols = (mwSize)mxGetN(stations_in);
+    const size_t n = (size_t)count;
     rm_fluidchannel_error_detail detail = {0};
     int32_t code = 0;
     plhs[0] = mxCreateNumericMatrix(rows, cols, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
@@ -291,7 +295,7 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
         rm_fluidchannel_reach_f32 reach = {0};
         float *stations = mxMalloc(n * sizeof(float));
         float *depths = mxMalloc(n * sizeof(float));
-        for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, (mwIndex)i); }
+        for (mwIndex i = 0; i < (mwIndex)count; ++i) { stations[i] = (float)plain_at(stations_in, i); }
         section.width = (float)field_value(section_in, "width", 0);
         section.bottom_width = (float)field_value(section_in, "bottom_width", 0);
         section.side_slope = (float)field_value(section_in, "side_slope", 0);
@@ -311,7 +315,7 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
         rm_fluidchannel_section section = {0};
         rm_fluidchannel_reach reach = {0};
         double *stations = mxMalloc(n * sizeof(double));
-        for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, (mwIndex)i); }
+        for (mwIndex i = 0; i < (mwIndex)count; ++i) { stations[i] = plain_at(stations_in, i); }
         section.width = field_value(section_in, "width", 0);
         section.bottom_width = field_value(section_in, "bottom_width", 0);
         section.side_slope = field_value(section_in, "side_slope", 0);
