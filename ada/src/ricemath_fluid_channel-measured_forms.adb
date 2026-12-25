@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Channel.Types;
 package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    use type Unc.Note_Kind;
    type Vector is array (Positive range <>) of Real;
@@ -15,6 +16,78 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
 
    function Of_Expansion (R : Expansion_Plain.Result) return Sample is
      (if R.Success then (True, R.Value) else (False, R.Fault));
+
+
+   function Of_Result (R : Uniform_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+   function Of_Result (R : Critical_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+   function Of_Result (R : Energy_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+   function Of_Result (R : Gvf_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+   function Of_Result (R : Step_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+   function Of_Result (R : Culvert_Plain.Result) return Sample is
+     (if R.Success then (True, R.Value) else (False, R.Fault));
+
+   generic
+      with package P is new Ricemath_Fluid_Channel.Types (Real);
+   function Build_Section (Kind : Shape_Kind; X : Vector) return P.Section;
+   function Build_Section (Kind : Shape_Kind; X : Vector) return P.Section is
+     (case Kind is
+         when Rectangular => (P.Rectangular, X (1)),
+         when Trapezoidal => (P.Trapezoidal, X (1), X (2)),
+         when Triangular => (P.Triangular, X (1)),
+         when Circular => (P.Circular, X (1)));
+
+   generic
+      with package P is new Ricemath_Fluid_Channel.Types (Real);
+   function Build_Culvert_Of (Kind : Barrel_Kind; X : Vector) return P.Culvert;
+   function Build_Culvert_Of (Kind : Barrel_Kind; X : Vector) return P.Culvert is
+     (case Kind is
+         when Circular_Barrel =>
+           (Shape => (P.Circular_Barrel, X (1)), Length => X (2), N => X (3),
+            Entrance_Loss => X (4)),
+         when Box_Barrel =>
+           (Shape => (P.Box_Barrel, X (1), X (2)), Length => X (3), N => X (4),
+            Entrance_Loss => X (5)));
+
+   function Build_Uniform is new Build_Section (Uniform_Plain.Shapes);
+   function Build_Critical is new Build_Section (Critical_Plain.Shapes);
+   function Build_Energy is new Build_Section (Energy_Plain.Shapes);
+   function Build_Gvf is new Build_Section (Gvf_Plain.Shapes);
+   function Build_Step is new Build_Section (Step_Plain.Gvf.Shapes);
+   function Build_Culvert is new Build_Culvert_Of (Culvert_Plain.Shapes);
+
+   function Count (Item : Measured_Section) return Positive is
+     (if Item.Kind = Trapezoidal then 2 else 1);
+   function Count (Item : Measured_Culvert) return Positive is
+     (if Item.Kind = Box_Barrel then 5 else 4);
+
+   function Slots_Of (Item : Measured_Section) return Slots is
+     (case Item.Kind is
+         when Rectangular => [Item.Width],
+         when Trapezoidal => [Item.Bottom_Width, Item.Trap_Slope],
+         when Triangular => [Item.Tri_Slope],
+         when Circular => [Item.Diameter]);
+   function Slots_Of (Item : Measured_Culvert) return Slots is
+     (case Item.Kind is
+         when Circular_Barrel =>
+           [Item.Barrel_Diameter, Item.Length, Item.N, Item.Entrance_Loss],
+         when Box_Barrel =>
+           [Item.Span, Item.Rise, Item.Length, Item.N, Item.Entrance_Loss]);
+
+   function Names_Of (Item : Measured_Section) return String is
+     (case Item.Kind is
+         when Rectangular => "width",
+         when Trapezoidal => "bottom_width side_slope",
+         when Triangular => "side_slope",
+         when Circular => "diameter");
+   function Names_Of (Item : Measured_Culvert) return String is
+     (case Item.Kind is
+         when Circular_Barrel => "diameter length n entrance_loss",
+         when Box_Barrel => "span rise length n entrance_loss");
 
    --  The k-th word of a list of names that are separated by one space.
    function Name_At (List : String; K : Positive) return Text is
@@ -371,5 +444,253 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
           Item.Right_Width, Depth, N_Main, N_Plain, K],
          "bottom_width side_slope bank_height left_width right_width depth n_main n_plain k", Corr);
    end Compound_Conveyance_Scm;
+
+
+   function Manning_Discharge
+     (Item : Measured_Section; Depth, N, Slope, K : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Manning_Discharge (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, N, Slope, K],
+                  Names_Of (Item) & " depth n slope k", Corr);
+   end Manning_Discharge;
+
+   function Chezy_Discharge
+     (Item : Measured_Section; Depth, C, Slope : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Chezy_Discharge (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, C, Slope],
+                  Names_Of (Item) & " depth c slope", Corr);
+   end Chezy_Discharge;
+
+   function Critical_Slope
+     (Item : Measured_Section; Discharge, N, K, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Critical_Slope (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Discharge, N, K, G],
+                  Names_Of (Item) & " discharge n k g", Corr);
+   end Critical_Slope;
+
+   function Manning_Roughness
+     (Item : Measured_Section; Depth, Discharge, Slope, K : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Manning_Roughness (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, Slope, K],
+                  Names_Of (Item) & " depth discharge slope k", Corr);
+   end Manning_Roughness;
+
+   function Chezy_Coefficient
+     (Item : Measured_Section; Depth, Discharge, Slope : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Chezy_Coefficient (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, Slope],
+                  Names_Of (Item) & " depth discharge slope", Corr);
+   end Chezy_Coefficient;
+
+   function Mean_Boundary_Shear_Stress
+     (Item : Measured_Section; Depth, Slope, Density, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Uniform_Plain.Mean_Boundary_Shear_Stress (Build_Uniform (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Slope, Density, G],
+                  Names_Of (Item) & " depth slope density g", Corr);
+   end Mean_Boundary_Shear_Stress;
+
+   function Friction_Slope
+     (Item : Measured_Section; Depth, Discharge, N, K : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Gvf_Plain.Friction_Slope (Build_Gvf (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, N, K],
+                  Names_Of (Item) & " depth discharge n k", Corr);
+   end Friction_Slope;
+
+   function Gvf_Slope
+     (Item : Measured_Section; Depth, Discharge, N, Slope, K, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Gvf_Plain.Gvf_Slope (Build_Gvf (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4), X (C + 5), X (C + 6))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, N, Slope, K, G],
+                  Names_Of (Item) & " depth discharge n slope k g", Corr);
+   end Gvf_Slope;
+
+   function Standard_Step_Depth
+     (Item : Measured_Section; Discharge, N, Slope, K, G, Depth, Dx : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Step_Plain.Standard_Step_Depth (Build_Step (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4), X (C + 5), X (C + 6), X (C + 7))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Discharge, N, Slope, K, G, Depth, Dx],
+                  Names_Of (Item) & " discharge n slope k g depth dx", Corr);
+   end Standard_Step_Depth;
+
+   function Froude_Number
+     (Item : Measured_Section; Depth, Discharge, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Critical_Plain.Froude_Number (Build_Critical (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, G],
+                  Names_Of (Item) & " depth discharge g", Corr);
+   end Froude_Number;
+
+   function Specific_Energy
+     (Item : Measured_Section; Depth, Discharge, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Energy_Plain.Specific_Energy (Build_Energy (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, G],
+                  Names_Of (Item) & " depth discharge g", Corr);
+   end Specific_Energy;
+
+   function Alternate_Depth
+     (Item : Measured_Section; Depth, Discharge, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Energy_Plain.Alternate_Depth (Build_Energy (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Discharge, G],
+                  Names_Of (Item) & " depth discharge g", Corr);
+   end Alternate_Depth;
+
+   function Minimum_Specific_Energy
+     (Item : Measured_Section; Discharge, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Energy_Plain.Minimum_Specific_Energy (Build_Energy (Kind, X), X (C + 1), X (C + 2))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Discharge, G],
+                  Names_Of (Item) & " discharge g", Corr);
+   end Minimum_Specific_Energy;
+
+   function Energy_Discharge
+     (Item : Measured_Section; Depth, Energy, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Energy_Plain.Energy_Discharge (Build_Energy (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Depth, Energy, G],
+                  Names_Of (Item) & " depth energy g", Corr);
+   end Energy_Discharge;
+
+   function Max_Discharge_At_Energy
+     (Item : Measured_Section; Energy, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Shape_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Energy_Plain.Max_Discharge_At_Energy (Build_Energy (Kind, X), X (C + 1), X (C + 2))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Energy, G],
+                  Names_Of (Item) & " energy g", Corr);
+   end Max_Discharge_At_Energy;
+
+   function Culvert_Full_Flow_Loss
+     (Item : Measured_Culvert; Discharge, K, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Barrel_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Culvert_Plain.Culvert_Full_Flow_Loss (Build_Culvert (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Discharge, K, G],
+                  Names_Of (Item) & " discharge k g", Corr);
+   end Culvert_Full_Flow_Loss;
+
+   function Culvert_Full_Flow_Discharge
+     (Item : Measured_Culvert; Loss, K, G : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Barrel_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Culvert_Plain.Culvert_Full_Flow_Discharge (Build_Culvert (Kind, X), X (C + 1), X (C + 2), X (C + 3))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Loss, K, G],
+                  Names_Of (Item) & " loss k g", Corr);
+   end Culvert_Full_Flow_Discharge;
+
+   function Culvert_Outlet_Control_Headwater
+     (Item : Measured_Culvert; Discharge, K, G, Outlet_Depth, Slope : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Barrel_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Culvert_Plain.Culvert_Outlet_Control_Headwater (Build_Culvert (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4), X (C + 5))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Discharge, K, G, Outlet_Depth, Slope],
+                  Names_Of (Item) & " discharge k g outlet_depth slope", Corr);
+   end Culvert_Outlet_Control_Headwater;
+
+   function Culvert_Outlet_Control_Discharge
+     (Item : Measured_Culvert; Headwater, K, G, Outlet_Depth, Slope : Measured;
+      Corr : Correlation := No_Correlation) return Result
+   is
+      C : constant Positive := Count (Item);
+      Kind : constant Barrel_Kind := Item.Kind;
+      function Eval (X : Vector) return Sample is
+        (Of_Result (Culvert_Plain.Culvert_Outlet_Control_Discharge (Build_Culvert (Kind, X), X (C + 1), X (C + 2), X (C + 3), X (C + 4), X (C + 5))));
+   begin
+      return Run (Eval'Access, Slots_Of (Item) & [Headwater, K, G, Outlet_Depth, Slope],
+                  Names_Of (Item) & " headwater k g outlet_depth slope", Corr);
+   end Culvert_Outlet_Control_Discharge;
 
 end Ricemath_Fluid_Channel.Measured_Forms;
