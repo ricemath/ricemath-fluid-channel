@@ -782,4 +782,11 @@ ada_count=$(grep -ao 'Total Tests Run: *[0-9][0-9]*' target/ada-gate/run.txt | t
 [ -n "$ada_count" ] || fail "the Ada test program printed no test count"
 printf 'Ada tests run: %s, all passed\n' "$ada_count"
 
+step "COBOL: build and run the tests and examples (cobol/build.sh)"
+require_tool cobc
+cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+bash cobol/build.sh > target/cobol-gate.txt 2>&1 || { cat target/cobol-gate.txt; fail "a COBOL test failed or did not build"; }
+cat target/cobol-gate.txt
+grep -q '^PASS$' target/cobol-gate.txt || fail "the COBOL replay test printed no PASS"
+
 printf '\nGATE GREEN\n'
