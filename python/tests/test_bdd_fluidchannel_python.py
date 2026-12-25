@@ -31,7 +31,9 @@ IN_SCOPE = [
 class Num:
     """A caller number: an affine form over independent unit sources, with its covariance."""
 
-    def __init__(self, nominal: float, terms: dict[object, float] | None = None, sd: float = 0.0):
+    def __init__(
+        self, nominal: float, terms: dict[object, float] | None = None, sd: float = 0.0
+    ) -> None:
         """Init."""
         self.nominal = nominal
         self.fixed: float | None = None
@@ -100,7 +102,7 @@ def test_plain_python_compatibility(monkeypatch: pytest.MonkeyPatch) -> None:
     cases = plain_cases()
     assert len(cases) >= 25
     reads: list[object] = []
-    monkeypatch.setattr(_uncertain, "is_uncertain", lambda value: reads.append(value))
+    monkeypatch.setattr(_uncertain, "is_uncertain", reads.append)
     for name, arguments in cases:
         # When the existing API runs
         public, direct = getattr(channel, name), getattr(_functions, name)
@@ -192,7 +194,9 @@ def test_python_correlation_survives_calls() -> None:
     right = Num(0.3, {"s": 0.004, "c": 0.003})
     left = Num(0.3, {"s": 0.004, "d": 0.003})
     matrix = _uncertain.correlation([left, right], [left.std_dev, right.std_dev])
-    assert matrix is not None and matrix[1] == pytest.approx(0.16 / 0.25) and matrix[2] == matrix[1]
+    assert matrix is not None
+    assert matrix[1] == pytest.approx(0.16 / 0.25)
+    assert matrix[2] == matrix[1]
     jointly = channel.rectangular_weir_discharge(2.0, left, 0.6, 9.81)
     assert jointly.std_dev > 0.0
 
@@ -220,7 +224,9 @@ def test_python_unavailable_outputs() -> None:
     # Given an unavailable note: the error names the input and carries a printable reason
     error = _uncertain.failure(3, "depth", "unavailable: input 2", 1)
     assert isinstance(error, channel.NoValueError)
-    assert error.name == "depth" and "unavailable" in error.reason and error.position == 1
+    assert error.name == "depth"
+    assert "unavailable" in error.reason
+    assert error.position == 1
 
 
 @pytest.mark.parametrize("deviation", [-1.0, math.inf, math.nan])
