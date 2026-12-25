@@ -2,3 +2,4 @@
 - Will verify with focused cargo test on touched files only (no full gate).
 - docs_examples.rs rewritten with Result tests; running clippy on capi tests.
 - capi clippy --tests passes (exit 0). Next: focused tests + root test clippy.
+- root test clippy passes. Running root focused tests.
