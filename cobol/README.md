@@ -101,7 +101,7 @@ The headings below are the Rust names. The call name is `rm_fluidchannel_` befor
 
 ### chezy_coefficient
 
-**In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
+**In plain words:** Tells you the Chezy coefficient of a channel, when you know the discharge, the depth and the slope.
 
 - **Call:** `CALL "rm_fluidchannel_chezy_coefficient" USING BY REFERENCE FC-SECTION BY VALUE DEPTH BY VALUE DISCHARGE BY VALUE SLOPE BY REFERENCE RESULT-OUT BY REFERENCE FC-ERROR-DETAIL RETURNING STATUS-V`. The result goes in `RESULT-OUT`.
 - **Inputs:** `section` (the record `FC-SECTION`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0).
@@ -281,7 +281,7 @@ The headings below are the Rust names. The call name is `rm_fluidchannel_` befor
 
 ### manning_roughness
 
-**In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+**In plain words:** Tells you the Manning roughness of a channel, when you know the discharge, the depth and the slope.
 
 - **Call:** `CALL "rm_fluidchannel_manning_roughness" USING BY REFERENCE FC-SECTION BY VALUE DEPTH BY VALUE DISCHARGE BY VALUE SLOPE BY VALUE K BY REFERENCE RESULT-OUT BY REFERENCE FC-ERROR-DETAIL RETURNING STATUS-V`. The result goes in `RESULT-OUT`.
 - **Inputs:** `section` (the record `FC-SECTION`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0); `k` (unit factor, above 0).
