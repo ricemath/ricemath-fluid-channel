@@ -78,7 +78,7 @@ def forms() -> list[dict]:
         scalars: list[str] = []
         for part in [p.strip() for p in params.split(",")]:
             words = part.split()
-            if words[-1].lstrip("*") == "section" or words[-1].lstrip("*") == "culvert":
+            if words[-1].lstrip("*") in ("section", "culvert"):
                 struct = words[-1].lstrip("*")
             elif words[-1].lstrip("*") == "reach":
                 scalars.extend(REACH)
@@ -143,8 +143,7 @@ def gen_udf(fs: list[dict]) -> str:
     for f in fs:
         args, _ = signature(f)
         n = f["name"]
-        out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{n}_U({args});")
-        out.append(f"XLOPER12 *WINAPI xll_{n}_U({args}) {{")
+        out.extend((f"__declspec(dllexport) XLOPER12 *WINAPI xll_{n}_U({args});", f"XLOPER12 *WINAPI xll_{n}_U({args}) {{"))
         out.append("    int32_t code = 0; rm_measured_out out = {0};")
         if f["struct"]:
             out.append(
@@ -152,13 +151,11 @@ def gen_udf(fs: list[dict]) -> str:
                 + ", ".join(["{0, 0}"] * (4 if f["struct"] == "section" else 6))
                 + ", 0};"
             )
-            out.append(f"    code = unpack_{f['struct']}_u(input, input_sd, &s);")
-            out.append("    if (code != 0) { return finish(code, 0); }")
+            out.extend((f"    code = unpack_{f['struct']}_u(input, input_sd, &s);", "    if (code != 0) { return finish(code, 0); }"))
         if f["reach"]:
             r = ", ".join(f"{{{s}, {s}_sd}}" for s in REACH)
             out.append(f"    rm_fluidchannel_reach_u r = {{{r}}};")
-        out.append(f"    code = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);")
-        out.append("    return finish_u(code, &out);")
+        out.extend((f"    code = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);", "    return finish_u(code, &out);"))
         out.append("}")
     return "\n".join(out) + "\n"
 
@@ -176,8 +173,7 @@ def gen_cases(fs: list[dict]) -> str:
         n = f["name"]
         out.append(f"static int ucase_{n}(HMODULE module, int bad) {{")
         bare = ", ".join(re.sub(r"\w+$", "", a).strip() for a in args.split(", "))
-        out.append(f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;")
-        out.append(f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");')
+        out.extend((f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;", f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");'))
         out.append("    memcpy((void *)&call, (const void *)&address, sizeof(call));")
         out.append(
             '    if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_'
@@ -192,7 +188,7 @@ def gen_cases(fs: list[dict]) -> str:
             vals = STRUCT_VALUES[k]
             ln = STRUCT_LEN[k]
             out.append(
-                f"    static const double fields[{ln}] = {{{', '.join(repr(float(v)) for v in vals)}}};"
+                f"    static const double fields[{ln}] = {{{', '.join(repr(v * 1.0) for v in vals)}}};"
             )
             out.append(
                 f"    static const double deviations[{ln}] = {{{', '.join(['0.01'] * ln)}}};"

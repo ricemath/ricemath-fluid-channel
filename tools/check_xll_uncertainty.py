@@ -37,14 +37,10 @@ def xll_forms(text: str) -> set[str]:
     return set(ROW.findall(text))
 
 
-def missing(
-    include_dir: pathlib.Path, text: str, excluded: dict[str, str]
-) -> list[str]:
-    """Return the sorted C function names with no XLL form and no reason."""
-    have = xll_forms(text)
-    return sorted(
-        n for n in c_functions(include_dir) if n not in have and n not in excluded
-    )
+def uncovered(include_dir: pathlib.Path, text: str) -> list[str]:
+    """Return the sorted C function names with no UUDF row and no reason."""
+    skip = xll_forms(text) | set(EXCLUDED)
+    return sorted(set(c_functions(include_dir)) - skip)
 
 
 def self_test() -> int:
@@ -52,13 +48,10 @@ def self_test() -> int:
     include = ROOT / "capi" / "include"
     text = LIST.read_text(encoding="utf-8")
     for name in ("parabola_area", "bedload_eb", "sequent_depth", "standard_step_depth"):
-        cut = "\n".join(
-            ln for ln in text.splitlines() if not ln.startswith(f"UUDF({name},")
-        )
-        if name not in xll_forms(text) or name not in missing(include, cut, {}):
-            print(
-                f"self-test: a removed row of {name} was not reported", file=sys.stderr
-            )
+        lines = text.splitlines()
+        cut = "\n".join(ln for ln in lines if not ln.startswith(f"UUDF({name},"))
+        if name not in xll_forms(text) or name not in uncovered(include, cut):
+            print(f"self-test: a removed row of {name} was not reported", file=sys.stderr)
             return 1
     if bad_reasons({"x": "", "y": "Not written yet"}) != ["x", "y"]:
         print("self-test: bad reasons were not found", file=sys.stderr)
@@ -70,18 +63,12 @@ def main() -> int:
     """Run the check and return the exit status."""
     if "--self-test" in sys.argv:
         return self_test()
-    status = 0
-    for name in bad_reasons(EXCLUDED):
-        print(f"check_xll_uncertainty: {name} has no real reason", file=sys.stderr)
-        status = 1
+    lines = [f"{n} has no real reason" for n in bad_reasons(EXCLUDED)]
     text = LIST.read_text(encoding="utf-8")
-    for name in missing(ROOT / "capi" / "include", text, EXCLUDED):
-        print(
-            f"check_xll_uncertainty: no XLL uncertainty form for {name}",
-            file=sys.stderr,
-        )
-        status = 1
-    return status
+    lines += [f"no XLL uncertainty form for {n}" for n in uncovered(ROOT / "capi" / "include", text)]
+    for line in lines:
+        print(f"check_xll_uncertainty: {line}", file=sys.stderr)
+    return 1 if lines else 0
 
 
 if __name__ == "__main__":
