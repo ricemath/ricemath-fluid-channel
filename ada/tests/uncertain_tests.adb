@@ -68,6 +68,36 @@ package body Uncertain_Tests is
                                 Name & ": depth gradient");
                         Assert (Near (R.Gradient (1), F.Number (Col (6))),
                                 Name & ": first gradient");
+                        --  Given measured inputs with a deviation, then the deviation uses
+                        --  the full reference gradient (identity correlation).
+                        declare
+                           S : constant Long_Float := 0.01;
+                           SD : constant Long_Float := 0.02;
+                           M2 : constant U.Measured_Section :=
+                             (if Kind = "rect" then (U.Plain.Shapes.Rectangular, (P1, S))
+                              elsif Kind = "trap"
+                              then (U.Plain.Shapes.Trapezoidal, (P1, S), (P2, S))
+                              else (U.Plain.Shapes.Triangular, (P1, S)));
+                           N : constant Long_Float := F.Number (Col (6));
+                           G2 : constant Long_Float := F.Number (Col (7));
+                           GD : constant Long_Float := F.Number (Col (8));
+                           Var : constant Long_Float :=
+                             (N * S) ** 2 + (GD * SD) ** 2
+                             + (if Kind = "trap" then (G2 * S) ** 2 else 0.0);
+                           RU : constant U.Result :=
+                             (if Name = "flow_area" then U.Flow_Area (M2, (Y, SD))
+                              elsif Name = "wetted_perimeter" then U.Wetted_Perimeter (M2, (Y, SD))
+                              elsif Name = "hydraulic_radius" then U.Hydraulic_Radius (M2, (Y, SD))
+                              elsif Name = "centroid_depth" then U.Centroid_Depth (M2, (Y, SD))
+                              else U.Top_Width (M2, (Y, SD)));
+                        begin
+                           Assert (RU.Success and then Near (RU.Value, R.Value),
+                                   Name & ": uncertain nominal equals exact nominal");
+                           if Name in "hydraulic_radius" | "centroid_depth" then
+                              Assert (Near (RU.Std_Dev, Long_Float'Sqrt (Var)),
+                                      Name & ": deviation from full gradient");
+                           end if;
+                        end;
                      end;
                   end if;
                end;
@@ -111,6 +141,40 @@ package body Uncertain_Tests is
       Assert (C.Success and then Near (C.Std_Dev, 0.1 * 1.0 + 0.1 * 2.0), "full correlation");
    end Test_Near_Limit;
 
+   --  Given the new Hydraulic_Radius and Centroid_Depth forms, when the inputs are fully
+   --  correlated, near the depth limit, or circular, then the deviation uses the matrix,
+   --  the note holds near_limit, and a circle is unavailable. Plain bits are unchanged.
+   --  The reference file has no correlated, seam or near-limit rows for these two
+   --  functions, so those cases use the reference rect row (3.0, 0.5): gradient (0.03125,
+   --  0.5625) for the radius and (0.0, 0.5) for the centroid depth. No seam case exists
+   --  in the Ada form: the circle seams are not written, so only the circle is checked.
+   procedure Test_New_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      M : constant U.Measured_Section := (U.Plain.Shapes.Rectangular, (3.0, 0.1));
+      Full : constant U.Correlation := [[1.0, 1.0], [1.0, 1.0]];
+      Plain_R : constant U.Plain.Result :=
+        U.Plain.Hydraulic_Radius ((U.Plain.Shapes.Rectangular, 3.0), 0.5);
+      Plain_C : constant U.Plain.Result :=
+        U.Plain.Centroid_Depth ((U.Plain.Shapes.Rectangular, 3.0), 0.5);
+      R : constant U.Result := U.Hydraulic_Radius (M, (0.5, 0.02), Full);
+      C : constant U.Result := U.Centroid_Depth (M, (0.5, 0.02), Full);
+      RN : constant U.Result := U.Hydraulic_Radius (M, (0.1, 0.06));
+      CN : constant U.Result := U.Centroid_Depth (M, (0.1, 0.06));
+      Circ : constant U.Measured_Section := (U.Plain.Shapes.Circular, (2.0, 0.0));
+      RC : constant U.Result := U.Hydraulic_Radius (Circ, (0.5, 0.0));
+      CC : constant U.Result := U.Centroid_Depth (Circ, (0.5, 0.0));
+   begin
+      Assert (R.Success and then R.Value = Plain_R.Value, "radius: same bits as plain");
+      Assert (C.Success and then C.Value = Plain_C.Value, "centroid: same bits as plain");
+      Assert (Near (R.Std_Dev, 0.03125 * 0.1 + 0.5625 * 0.02), "radius: full correlation");
+      Assert (Near (C.Std_Dev, 0.5 * 0.02), "centroid: full correlation");
+      Assert (RN.Success and then U.Unc.Image (RN.Note) = "near_limit: depth",
+              "radius: near_limit");
+      Assert (CN.Success and then U.Unc.Image (CN.Note) = "near_limit: depth",
+              "centroid: near_limit");
+      Assert (not RC.Success and then not CC.Success, "circle: unavailable");
+   end Test_New_Forms;
+
    overriding function Name (T : Uncertain_Test_Case) return AUnit.Message_String is
      (AUnit.Format ("uncertain"));
 
@@ -120,5 +184,6 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Reference'Access, "uncertain reference");
       Register_Routine (T, Test_Invalid'Access, "uncertain invalid inputs");
       Register_Routine (T, Test_Near_Limit'Access, "uncertain near limit and correlation");
+      Register_Routine (T, Test_New_Forms'Access, "uncertain new forms correlated near limit");
    end Register_Tests;
 end Uncertain_Tests;
