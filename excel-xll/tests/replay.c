@@ -206,7 +206,7 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     if (*end != '\0') { return 1; }
     const char *name = NULL; int length = 0;
     static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
-    if (id < sizeof(required_exports) / sizeof(required_exports[0])) { name = required_exports[id]; length = lengths[id]; }
+    if (id < sizeof(lengths) / sizeof(lengths[0]) && id < sizeof(required_exports) / sizeof(required_exports[0])) { name = required_exports[id]; length = lengths[id]; }
     for (size_t i = 0; name == NULL && i < EXTRA_COUNT; ++i) {
         if (extra_exports[i].id == id) { name = extra_exports[i].name; length = extra_exports[i].length; }
     }
