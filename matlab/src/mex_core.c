@@ -352,8 +352,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     const mwSize count = sizeof(entries) / sizeof(entries[0]);
     if (strcmp(command, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, count);
+        plhs[0] = mxCreateCellMatrix(1, count + 1);
         for (mwIndex j = 0; j < count; ++j) { mxSetCell(plhs[0], j, mxCreateString(entries[j].name)); }
+        mxSetCell(plhs[0], count, mxCreateString("standard_step_profile"));
         return;
     }
     const Entry *entry = find_entry(command);
