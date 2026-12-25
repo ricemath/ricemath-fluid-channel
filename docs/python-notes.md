@@ -158,3 +158,8 @@ print(channel.BACKEND, channel.__version__)
 The package does not convert units.
 Use one consistent system of units in each call.
 The [Python document](python.md) lists the arguments of each function.
+
+## Uncertain numbers
+- Give your own number type (with `nominal` and `std_dev` attributes) in place of a scalar argument.
+- Plain calls do not change.
+- The [Python document](python.md) shows plain and uncertain calls side by side.
