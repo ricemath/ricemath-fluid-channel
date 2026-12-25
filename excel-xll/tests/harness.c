@@ -119,6 +119,9 @@ static const struct { const char *symbol; const char *name; const char *help; co
 #define CUDF(fn, id, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help, TYPE_S6},
 #include "class_list.h"
 #undef CUDF
+#define UUDF(fn, id, type, help) {"xll_" #fn "_U", "FLUIDCHANNEL." #id "_U", help, type},
+#include "uncertain_list.h"
+#undef UUDF
 };
 static unsigned registrations[sizeof(rows) / sizeof(rows[0])];
 static int failures;
