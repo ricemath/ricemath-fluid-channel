@@ -128,7 +128,8 @@ def gen_cases(fs: list[dict]) -> str:
         args, _ = signature(f)
         n = f["name"]
         out.append(f"static int ucase_{n}(HMODULE module, int bad) {{")
-        out.append(f"    XLOPER12 *(WINAPI *call)({args.replace('XLOPER12 *input_sd', 'XLOPER12 *').replace('XLOPER12 *input', 'XLOPER12 *')}) = NULL;")
+        bare = ", ".join(a.rsplit(" ", 1)[0].replace("XLOPER12 *", "XLOPER12 *") for a in args.split(", "))
+        out.append(f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;")
         out.append(f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");')
         out.append("    memcpy((void *)&call, (const void *)&address, sizeof(call));")
         out.append("    if (call == NULL) { (void)fprintf(stderr, \"missing UDF row: rm_fluidchannel_" + n + "_U\\n\"); return 1; }")
