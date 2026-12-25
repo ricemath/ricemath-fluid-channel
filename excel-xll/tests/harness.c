@@ -119,6 +119,9 @@ static const struct { const char *symbol; const char *name; const char *help; co
 #define CUDF(fn, id, help) {"xll_" #fn, "FLUIDCHANNEL." #id, help, TYPE_S6},
 #include "class_list.h"
 #undef CUDF
+#define UUDF(fn, id, type, help) {"xll_" #fn "_U", "FLUIDCHANNEL." #id "_U", help, type},
+#include "uncertain_list.h"
+#undef UUDF
 };
 static unsigned registrations[sizeof(rows) / sizeof(rows[0])];
 static int failures;
@@ -266,7 +269,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module); test_parabola(module); test_compound(module); test_sediment(module); test_expansion_invalid(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); test_direct_inputs(module);
+    test_sections(module); test_culverts(module); test_parabola(module); test_compound(module); test_sediment(module); test_expansion_invalid(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); check(xll_uncertain_replay(module) == 0, "uncertain forms"); test_direct_inputs(module);
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(xll_docs(module) == 0, "document check");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);
