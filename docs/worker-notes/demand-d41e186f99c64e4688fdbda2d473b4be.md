@@ -1,2 +1,3 @@
 - Plan: fix the gate failures listed in the reviews (mex_core.c sign/decl lint, test_coverage.m line length, step profile wrapper indentation, excel coverage clippy, sverif inventory test). Run focused tests only.
 - 10 min: mex_core.c compiles clean with gate gcc flags; Octave test_pkg wrapper check is the failing piece; fixing Rust fmt/clippy in excel_xll_coverage.rs and MISS_HIT style next.
+- 13 min: rust coverage + sverif tests pass, clippy clean, MISS_HIT clean; running mkoctfile + octave tests
