@@ -5,6 +5,7 @@
 
 use super::{Fault, capi, run_with};
 use ricemath_fluid_channel::shapes::{self, Compound};
+use ricemath_fluid_channel::uncertain::{Propagated, UncertainError};
 use ricemath_fluid_channel::{Error, Float, sediment};
 
 /// The parameter names of a compound function.
@@ -107,8 +108,126 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     Ok(())
 }
 
+/// Writes `[value, std_dev, note, gradient...]`; `note` is 0 or the 1-based slot of the warning.
+fn finish_u<T: Float, const N: usize>(
+    result: Result<Propagated<T, N>, UncertainError>,
+    params: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let r = result.map_err(|e| super::uncertain::fault_of(e, params))?;
+    let note = r.output.warning.map_or(0.0, |w| {
+        params.iter().position(|n| *n == w.input).map_or(-1.0, |p| {
+            f64::from(u32::try_from(p + 1).unwrap_or(0))
+        })
+    });
+    out.extend([r.output.value.to_f64(), r.output.std_dev.to_f64(), note]);
+    out.extend(r.gradient.iter().map(|g| g.to_f64()));
+    Ok(())
+}
+
+/// The first `N` values of `a` as an array (the caller has checked the count).
+fn head<T: Float, const N: usize>(a: &[T]) -> Result<[T; N], Fault> {
+    a.get(..N)
+        .and_then(|s| <[T; N]>::try_from(s).ok())
+        .ok_or(Fault::BadCall("wrong count"))
+}
+
+/// Call the uncertainty form of an expansion function. The list holds the plain arguments, then
+/// one standard deviation for each; the inputs are independent. The result list is
+/// `[value, std_dev, note, gradient...]`.
+/// # Errors
+/// `BadCall` for an unknown number or a wrong count, otherwise the C fault of the core error.
+pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > 18 {
+        return Err(Fault::BadCall("wrong count"));
+    }
+    let (_, names) = usize::try_from(function)
+        .ok()
+        .and_then(|i| TABLE.get(i))
+        .ok_or(Fault::BadCall("unknown function"))?;
+    let params: Vec<&str> = names.split(' ').collect();
+    let n = params.len();
+    if args.len() != 2 * n {
+        return Err(Fault::BadCall("wrong count"));
+    }
+    let all: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+    let (a, sd) = all.split_at(n);
+    match function {
+        0..=3 => {
+            let [c, y] = head::<T, 2>(a)?;
+            let sd = head::<T, 2>(sd)?;
+            let r = match function {
+                0 => shapes::parabola_area_propagate(c, y, sd, None),
+                1 => shapes::parabola_wetted_perimeter_propagate(c, y, sd, None),
+                2 => shapes::parabola_top_width_propagate(c, y, sd, None),
+                _ => shapes::parabola_hydraulic_radius_propagate(c, y, sd, None),
+            };
+            finish_u(r, &params, out)
+        }
+        4..=9 => {
+            let &[b, s, h, l, rt, y, ref rest @ ..] = a else {
+                return Err(Fault::BadCall("wrong count"));
+            };
+            let c = Compound {
+                bottom_width: b,
+                side_slope: s,
+                bank_height: h,
+                left_width: l,
+                right_width: rt,
+            };
+            if function <= 7 {
+                let sd = head::<T, 6>(sd)?;
+                let r = match function {
+                    4 => shapes::compound_flow_area_propagate(&c, y, sd, None),
+                    5 => shapes::compound_wetted_perimeter_propagate(&c, y, sd, None),
+                    6 => shapes::compound_top_width_propagate(&c, y, sd, None),
+                    _ => shapes::compound_hydraulic_radius_propagate(&c, y, sd, None),
+                };
+                return finish_u(r, &params, out);
+            }
+            let &[m, p, k] = rest else {
+                return Err(Fault::BadCall("wrong count"));
+            };
+            let sd = head::<T, 9>(sd)?;
+            let r = if function == 8 {
+                shapes::compound_conveyance_dcm_propagate(&c, y, m, p, k, sd, None)
+            } else {
+                shapes::compound_conveyance_scm_propagate(&c, y, m, p, k, sd, None)
+            };
+            finish_u(r, &params, out)
+        }
+        10 | 11 => {
+            let [a0, a1, a2, a3, a4] = head::<T, 5>(a)?;
+            let sd = head::<T, 5>(sd)?;
+            let r = if function == 10 {
+                sediment::shields_parameter_propagate(a0, a1, a2, a3, a4, sd, None)
+            } else {
+                sediment::critical_shear_stress_propagate(a0, a1, a2, a3, a4, sd, None)
+            };
+            finish_u(r, &params, out)
+        }
+        12 => {
+            let [a0, a1, a2, a3, a4, a5] = head::<T, 6>(a)?;
+            let r = sediment::bedload_mpm_propagate(a0, a1, a2, a3, a4, a5, head::<T, 6>(sd)?, None);
+            finish_u(r, &params, out)
+        }
+        _ => {
+            let [a0, a1, a2, a3, a4, a5, a6] = head::<T, 7>(a)?;
+            let r = sediment::bedload_eb_propagate(
+                a0, a1, a2, a3, a4, a5, a6,
+                head::<T, 7>(sd)?,
+                None,
+            );
+            finish_u(r, &params, out)
+        }
+    }
+}
+
 export! { rm_fluidchannel_wasm_expansion_call(function:u32) -> i32 { run_with(function, call::<f64>) } }
 export! { rm_fluidchannel_wasm_expansion_call_f32(function:u32) -> i32 { run_with(function, call::<f32>) } }
+export! { rm_fluidchannel_wasm_expansion_call_u(function:u32) -> i32 { run_with(function, call_u::<f64>) } }
+export! { rm_fluidchannel_wasm_expansion_call_u_f32(function:u32) -> i32 { run_with(function, call_u::<f32>) } }
 
 #[cfg(test)]
 mod tests {

@@ -32,7 +32,7 @@ fn fault(code: i32, field: &str, reason: &str) -> Fault {
     Fault::Detail(Box::new(d))
 }
 
-fn fault_of(e: UncertainError, params: &[&str]) -> Fault {
+pub(super) fn fault_of(e: UncertainError, params: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { .. } => {
             fault(INVALID_INPUT, "std_dev", "is negative, infinite or NaN")
