@@ -1476,6 +1476,11 @@ When the interval of two standard deviations of an input leaves its range, the r
 `{ kind: 'near_limit', input }` in `warnings`, and `console.warn` names the input.
 `directStepLength`, `profileClass` and `standardStepProfile` have no measured form.
 
+The 14 functions of `loadExpansion` (the parabola, compound-section and sediment functions) also take
+measured inputs. Give a `{ value, stdDev }` record in place of a number for one or more inputs. The call
+then returns `{ value, stdDev, gradient, inputs, warnings }` as the other measured calls do. The inputs are
+independent. The `value` is the plain result. A negative `stdDev` throws a `FluidChannelError`.
+
 ## Accuracy
 
 The validation report records 27 functions of the Rust core, with 2,342 rows for each number type.

@@ -209,6 +209,12 @@ m.f64.flowArea(channel, { value: 0.5, stdDev: 0.01 }).stdDev;   // 0.03
 The inputs are independent. For correlated inputs, compute the variance from the gradient `g`, the deviations `u`
 and the correlation `r` as the sum of `g[i] g[j] u[i] u[j] r[i][j]`. See `wasm/js/README.md` for a worked example.
 
+The 14 functions that `loadExpansion` gives (parabola, compound section and sediment) accept a
+`{ value, stdDev }` record in place of a number. The call then returns `{ value, stdDev, gradient, inputs,
+warnings }`. The wasm export for this is `expansion_call_u` (and `expansion_call_u_f32`): the list holds the
+plain arguments, then one standard deviation for each. `wasm/tests/coverage.mjs` reads the C header and fails
+when a function with an uncertainty form is not in the module.
+
 ## Tests and proof of equal bits
 
 Run `nice -n 10 tools/gate.sh`. When Node and `wasm32-unknown-unknown` are installed,

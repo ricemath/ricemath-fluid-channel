@@ -64,6 +64,25 @@ Meas  : constant U.Result := U.Flow_Area ((Rectangular, (2.0, 0.1)), (0.5, 0.02)
 A negative, infinite or NaN `Std_Dev` gives an `Invalid_Input` error named `std_dev`. Jump seams and
 unavailable outputs are not written yet in Ada.
 
+The package `Ricemath_Fluid_Channel.Measured_Forms` has Measured forms of 40 more functions.
+Weirs: `rectangular_weir_discharge`, `v_notch_weir_discharge`, `broad_crested_weir_discharge`,
+`rectangular_weir_head`, `trapezoidal_weir_discharge`, `trapezoidal_weir_head`, `v_notch_weir_head`.
+Parabola, compound section and sediment: `parabola_area`, `parabola_top_width`,
+`parabola_wetted_perimeter`, `parabola_hydraulic_radius`, `compound_flow_area`,
+`compound_wetted_perimeter`, `compound_top_width`, `compound_hydraulic_radius`,
+`compound_conveyance_dcm`, `compound_conveyance_scm`, `shields_parameter`, `critical_shear_stress`,
+`bedload_mpm` and `bedload_eb`. Section functions (type `Measured_Section`): `manning_discharge`,
+`chezy_discharge`, `critical_slope`, `manning_roughness`, `chezy_coefficient`,
+`mean_boundary_shear_stress`, `friction_slope`, `gvf_slope`, `standard_step_depth`, `froude_number`,
+`specific_energy`, `alternate_depth`, `minimum_specific_energy`, `energy_discharge` and
+`max_discharge_at_energy`. Culvert functions (type `Measured_Culvert`): `culvert_full_flow_loss`,
+`culvert_full_flow_discharge`, `culvert_outlet_control_headwater` and
+`culvert_outlet_control_discharge`. The value is the plain value, bit for bit. The gradient comes from
+central differences with one Richardson step (one-sided at the edge of the domain), not from a closed
+form. In the gradient, the section or culvert fields come first, then the other inputs. The default
+correlation is the identity. A `Near_Limit` note names an input whose two-deviation interval goes
+below 0. An invalid input gives the same error as the plain function.
+
 ## Normal depth, hydraulic jumps and profiles
 
 These functions are new in the Ada package. Each unit is a generic package; the names are the Rust names.

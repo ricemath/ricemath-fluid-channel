@@ -122,19 +122,33 @@ export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembl
 /** Parabola, compound-section and sediment functions. Each throws `FluidChannelError`. */
 export interface Expansion {
   parabolaArea(c: number, depth: number): number;
+  parabolaArea(c: Measured, depth: Measured): MeasuredResult;
   parabolaWettedPerimeter(c: number, depth: number): number;
+  parabolaWettedPerimeter(c: Measured, depth: Measured): MeasuredResult;
   parabolaTopWidth(c: number, depth: number): number;
+  parabolaTopWidth(c: Measured, depth: Measured): MeasuredResult;
   parabolaHydraulicRadius(c: number, depth: number): number;
+  parabolaHydraulicRadius(c: Measured, depth: Measured): MeasuredResult;
   compoundFlowArea(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundFlowArea(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured): MeasuredResult;
   compoundWettedPerimeter(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundWettedPerimeter(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured): MeasuredResult;
   compoundTopWidth(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundTopWidth(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured): MeasuredResult;
   compoundHydraulicRadius(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number): number;
+  compoundHydraulicRadius(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured): MeasuredResult;
   compoundConveyanceDcm(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number, nMain: number, nPlain: number, k: number): number;
+  compoundConveyanceDcm(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured, nMain: Measured, nPlain: Measured, k: Measured): MeasuredResult;
   compoundConveyanceScm(bottomWidth: number, sideSlope: number, bankHeight: number, leftWidth: number, rightWidth: number, depth: number, nMain: number, nPlain: number, k: number): number;
+  compoundConveyanceScm(bottomWidth: Measured, sideSlope: Measured, bankHeight: Measured, leftWidth: Measured, rightWidth: Measured, depth: Measured, nMain: Measured, nPlain: Measured, k: Measured): MeasuredResult;
   shieldsParameter(shearStress: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  shieldsParameter(shearStress: Measured, sedimentDensity: Measured, waterDensity: Measured, grainDiameter: Measured, g: Measured): MeasuredResult;
   criticalShearStress(criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  criticalShearStress(criticalShields: Measured, sedimentDensity: Measured, waterDensity: Measured, grainDiameter: Measured, g: Measured): MeasuredResult;
   bedloadMpm(shearStress: number, criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number): number;
+  bedloadMpm(shearStress: Measured, criticalShields: Measured, sedimentDensity: Measured, waterDensity: Measured, grainDiameter: Measured, g: Measured): MeasuredResult;
   bedloadEb(shearStress: number, criticalShields: number, sedimentDensity: number, waterDensity: number, grainDiameter: number, g: number, viscosity: number): number;
+  bedloadEb(shearStress: Measured, criticalShields: Measured, sedimentDensity: Measured, waterDensity: Measured, grainDiameter: Measured, g: Measured, viscosity: Measured): MeasuredResult;
 }
 
 /** Load the parabola, compound-section and sediment functions; `source` is as for `load`. */

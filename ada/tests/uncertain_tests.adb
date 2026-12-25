@@ -2,6 +2,7 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Crate_Tests;
+with Ricemath_Fluid_Channel.Measured_Forms;
 with Ricemath_Fluid_Channel.Section_Uncertain;
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -9,6 +10,9 @@ package body Uncertain_Tests is
    package U is new Ricemath_Fluid_Channel.Section_Uncertain (Long_Float);
    use type U.Plain.Shapes.Section_Kind;
    package F is new Crate_Tests.Fixture_Support (Long_Float);
+   package M is new Ricemath_Fluid_Channel.Measured_Forms (Long_Float);
+
+   function Mv (V : Long_Float; Sd : Long_Float := 0.0) return M.Measured is (V, Sd);
 
    function Near (A, B : Long_Float) return Boolean is
      (abs (A - B) <= 1.0e-12 * (1.0 + abs B));
@@ -176,6 +180,89 @@ package body Uncertain_Tests is
       Assert (not RC.Success and then not CC.Success, "circle: unavailable");
    end Test_New_Forms;
 
+   --  Given the measured forms of the weir, parabola, compound and sediment functions,
+   --  when they run, then the value equals the plain call, the gradient is the analytic one,
+   --  and a negative deviation or a bad correlation is an error.
+   procedure Test_Measured_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Plain : constant M.Weir_Plain.Result := M.Weir_Plain.Rectangular_Weir_Discharge
+        (2.0, 0.5, 0.6, 9.81);
+      R : constant M.Result := M.Rectangular_Weir_Discharge
+        (Mv (2.0, 0.01), Mv (0.5, 0.005), Mv (0.6), Mv (9.81));
+      Q : constant Long_Float := Plain.Value;
+      Shields : constant M.Result := M.Shields_Parameter
+        (Mv (5.0, 0.1), Mv (2650.0), Mv (1000.0), Mv (0.002), Mv (9.81));
+      Plain_Shields : constant M.Expansion_Plain.Result :=
+        M.Expansion_Plain.Shields_Parameter (5.0, 2650.0, 1000.0, 0.002, 9.81);
+      Flow : constant M.Result := M.Compound_Flow_Area
+        ((Mv (4.0), Mv (0.0), Mv (1.0), Mv (10.0), Mv (6.0)), Mv (2.1, 0.01));
+      Plain_Flow : constant M.Expansion_Plain.Result := M.Expansion_Plain.Compound_Flow_Area
+        ((4.0, 0.0, 1.0, 10.0, 6.0), 2.1);
+   begin
+      Assert (R.Success and then Plain.Success and then R.Value = Q, "weir value is plain");
+      Assert (Near (R.Gradient (1), Q / 2.0) and then Near (R.Gradient (2), 1.5 * Q / 0.5)
+              and then Near (R.Gradient (3), Q / 0.6), "weir gradient");
+      Assert (abs (R.Gradient (4) - 0.5 * Q / 9.81) <= 1.0e-8 * Q, "weir gradient of g");
+      Assert (R.Count = 4 and then R.Std_Dev > 0.0, "weir count and deviation");
+      Assert (Shields.Success and then Plain_Shields.Success
+              and then Shields.Value = Plain_Shields.Value, "shields value is plain");
+      Assert (abs (Shields.Gradient (1) - Shields.Value / 5.0) <= 1.0e-9 * Shields.Value,
+              "shields gradient");
+      Assert (Flow.Success and then Plain_Flow.Success and then Flow.Value = Plain_Flow.Value
+              and then Flow.Count = 6 and then Flow.Std_Dev > 0.0, "compound value is plain");
+      Assert (not M.Rectangular_Weir_Discharge
+                (Mv (2.0, -1.0), Mv (0.5), Mv (0.6), Mv (9.81)).Success, "negative deviation");
+      Assert (not M.Rectangular_Weir_Discharge
+                (Mv (-2.0), Mv (0.5), Mv (0.6), Mv (9.81)).Success, "invalid plain input");
+      Assert (not M.Parabola_Area (Mv (0.0), Mv (1.0)).Success, "parabola invalid input");
+      Assert (not M.Rectangular_Weir_Discharge
+                (Mv (2.0), Mv (0.5), Mv (0.6), Mv (9.81), Corr => M.Unc.Identity (3)).Success,
+              "wrong correlation size");
+      Assert (M.Rectangular_Weir_Discharge
+                (Mv (2.0, 0.01), Mv (0.5, 0.005), Mv (0.6), Mv (9.81),
+                 Corr => M.Unc.Identity (4)).Std_Dev = R.Std_Dev, "identity correlation");
+   end Test_Measured_Forms;
+
+   --  Given the measured forms of the section and culvert functions, when they run, then the
+   --  value equals the plain call, the gradient is the analytic one for a power law, and an
+   --  invalid input or a bad deviation is an error.
+   procedure Test_Section_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Plain : constant M.Uniform_Plain.Result := M.Uniform_Plain.Manning_Discharge
+        ((M.Uniform_Plain.Shapes.Rectangular, 3.0), 1.2, 0.013, 0.001, 1.0);
+      R : constant M.Result := M.Manning_Discharge
+        ((M.Rectangular, Mv (3.0, 0.02)), Mv (1.2, 0.01), Mv (0.013, 0.001), Mv (0.001), Mv (1.0));
+      Energy : constant M.Result := M.Specific_Energy
+        ((M.Trapezoidal, Mv (2.0), Mv (1.5)), Mv (0.8), Mv (3.0, 0.1), Mv (9.81));
+      Plain_Energy : constant M.Energy_Plain.Result := M.Energy_Plain.Specific_Energy
+        ((M.Energy_Plain.Shapes.Trapezoidal, 2.0, 1.5), 0.8, 3.0, 9.81);
+      Loss : constant M.Result := M.Culvert_Full_Flow_Loss
+        ((Kind => M.Box_Barrel, Length => Mv (30.0), N => Mv (0.013), Entrance_Loss => Mv (0.5),
+          Span => Mv (2.0), Rise => Mv (1.5)), Mv (4.0, 0.1), Mv (1.0), Mv (9.81));
+      Plain_Loss : constant M.Culvert_Plain.Result := M.Culvert_Plain.Culvert_Full_Flow_Loss
+        ((Shape => (M.Culvert_Plain.Shapes.Box_Barrel, 2.0, 1.5), Length => 30.0, N => 0.013,
+          Entrance_Loss => 0.5), 4.0, 1.0, 9.81);
+   begin
+      Assert (R.Success and then Plain.Success and then R.Value = Plain.Value, "manning is plain");
+      Assert (R.Count = 5 and then abs (R.Gradient (4) - 0.5 * R.Value / 0.001) <= 1.0e-6 * R.Value
+              and then abs (R.Gradient (3) + R.Value / 0.013) <= 1.0e-6 * R.Value
+              and then R.Std_Dev > 0.0, "manning gradient");
+      Assert (Energy.Success and then Plain_Energy.Success and then Energy.Value = Plain_Energy.Value
+              and then Energy.Count = 5, "energy is plain");
+      Assert (Loss.Success and then Plain_Loss.Success and then Loss.Value = Plain_Loss.Value
+              and then Loss.Count = 8, "culvert loss is plain");
+      Assert (not M.Manning_Discharge
+                ((M.Rectangular, Mv (-3.0)), Mv (1.2), Mv (0.013), Mv (0.001), Mv (1.0)).Success,
+              "invalid section");
+      Assert (not M.Froude_Number
+                ((M.Circular, Mv (1.0)), Mv (0.5, -1.0), Mv (1.0), Mv (9.81)).Success,
+              "negative deviation");
+      Assert (not M.Culvert_Full_Flow_Discharge
+                ((Kind => M.Circular_Barrel, Length => Mv (30.0), N => Mv (0.013),
+                  Entrance_Loss => Mv (0.5), Barrel_Diameter => Mv (1.0)),
+                 Mv (-1.0), Mv (1.0), Mv (9.81)).Success, "invalid loss");
+   end Test_Section_Forms;
+
    overriding function Name (T : Uncertain_Test_Case) return AUnit.Message_String is
      (AUnit.Format ("uncertain"));
 
@@ -186,5 +273,7 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Invalid'Access, "uncertain invalid inputs");
       Register_Routine (T, Test_Near_Limit'Access, "uncertain near limit and correlation");
       Register_Routine (T, Test_New_Forms'Access, "uncertain new forms correlated near limit");
+      Register_Routine (T, Test_Measured_Forms'Access, "uncertain measured forms");
+      Register_Routine (T, Test_Section_Forms'Access, "uncertain section and culvert forms");
    end Register_Tests;
 end Uncertain_Tests;
