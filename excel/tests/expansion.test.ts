@@ -113,7 +113,7 @@ await test("an invalid input of an _u form throws #NUM! naming the input", async
   );
 });
 
-await test("coverage: every function of the C headers has a custom function and an _u form", async (): Promise<void> => {
+await test("coverage: every function of the C headers has a custom function, and an _u form when C has one", async (): Promise<void> => {
   const names = new Set<string>();
   for (const file of ["ricemath_fluidchannel.h", "ricemath_fluidchannel_expansion.h"]) {
     const text = readFileSync(`capi/include/${file}`, "utf8");
@@ -122,14 +122,20 @@ await test("coverage: every function of the C headers has a custom function and 
       if (!name.endsWith("_f32")) names.add(name);
     }
   }
+  const uncertainHeader = readFileSync("capi/include/ricemath_fluid_channel_uncertain.h", "utf8");
   const core = await import("../src/functions.ts");
   const unc = await import("../src/uncertain.ts");
   const all = { ...core, ...functions, ...unc } as unknown as Record<string, unknown>;
   // Functions of the C library that are not custom functions of a sheet, each with its reason.
-  const exceptions: Readonly<Record<string, string>> = {};
-  const missing = [...names]
-    .filter((n) => exceptions[n] === undefined)
-    .filter((n) => typeof all[n] !== "function" || typeof all[`${n}_u`] !== "function")
-    .sort();
-  assert.deepEqual(missing, [], `functions without a custom function or _u form: ${missing.join(", ")}`);
+  const exceptions: Readonly<Record<string, string>> = {
+    error_kind: "maps an error code of the C library; a sheet shows its own error value",
+  };
+  const missing: string[] = [];
+  for (const n of [...names].sort()) {
+    if (exceptions[n] !== undefined) continue;
+    if (typeof all[n] !== "function") missing.push(n);
+    const hasU = uncertainHeader.includes(`int32_t rm_fluidchannel_${n}_u(`);
+    if (hasU && typeof all[`${n}_u`] !== "function") missing.push(`${n}_u`);
+  }
+  assert.deepEqual(missing, [], `functions that are not in excel/: ${missing.join(", ")}`);
 });
