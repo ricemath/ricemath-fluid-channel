@@ -749,4 +749,228 @@ public static unsafe partial class FluidChannel
         Check(code, in detail);
         return result;
     }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_area</c>.</summary>
+    public static double ParabolaArea(double c, double depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_area(c, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_area_f32</c>.</summary>
+    public static float ParabolaArea(float c, float depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_area_f32(c, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_wetted_perimeter</c>.</summary>
+    public static double ParabolaWettedPerimeter(double c, double depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_wetted_perimeter(c, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_wetted_perimeter_f32</c>.</summary>
+    public static float ParabolaWettedPerimeter(float c, float depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_wetted_perimeter_f32(c, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_top_width</c>.</summary>
+    public static double ParabolaTopWidth(double c, double depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_top_width(c, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_top_width_f32</c>.</summary>
+    public static float ParabolaTopWidth(float c, float depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_top_width_f32(c, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_hydraulic_radius</c>.</summary>
+    public static double ParabolaHydraulicRadius(double c, double depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_hydraulic_radius(c, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_hydraulic_radius_f32</c>.</summary>
+    public static float ParabolaHydraulicRadius(float c, float depth)
+    {
+        int code = Native.rm_fluidchannel_parabola_hydraulic_radius_f32(c, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_flow_area</c>.</summary>
+    public static double CompoundFlowArea(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)
+    {
+        int code = Native.rm_fluidchannel_compound_flow_area(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_flow_area_f32</c>.</summary>
+    public static float CompoundFlowArea(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth)
+    {
+        int code = Native.rm_fluidchannel_compound_flow_area_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_wetted_perimeter</c>.</summary>
+    public static double CompoundWettedPerimeter(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)
+    {
+        int code = Native.rm_fluidchannel_compound_wetted_perimeter(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_wetted_perimeter_f32</c>.</summary>
+    public static float CompoundWettedPerimeter(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth)
+    {
+        int code = Native.rm_fluidchannel_compound_wetted_perimeter_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_top_width</c>.</summary>
+    public static double CompoundTopWidth(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)
+    {
+        int code = Native.rm_fluidchannel_compound_top_width(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_top_width_f32</c>.</summary>
+    public static float CompoundTopWidth(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth)
+    {
+        int code = Native.rm_fluidchannel_compound_top_width_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_hydraulic_radius</c>.</summary>
+    public static double CompoundHydraulicRadius(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)
+    {
+        int code = Native.rm_fluidchannel_compound_hydraulic_radius(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_hydraulic_radius_f32</c>.</summary>
+    public static float CompoundHydraulicRadius(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth)
+    {
+        int code = Native.rm_fluidchannel_compound_hydraulic_radius_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_dcm</c>.</summary>
+    public static double CompoundConveyanceDcm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k)
+    {
+        int code = Native.rm_fluidchannel_compound_conveyance_dcm(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_dcm_f32</c>.</summary>
+    public static float CompoundConveyanceDcm(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k)
+    {
+        int code = Native.rm_fluidchannel_compound_conveyance_dcm_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_scm</c>.</summary>
+    public static double CompoundConveyanceScm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k)
+    {
+        int code = Native.rm_fluidchannel_compound_conveyance_scm(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_scm_f32</c>.</summary>
+    public static float CompoundConveyanceScm(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k)
+    {
+        int code = Native.rm_fluidchannel_compound_conveyance_scm_f32(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_shields_parameter</c>.</summary>
+    public static double ShieldsParameter(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g)
+    {
+        int code = Native.rm_fluidchannel_shields_parameter(shearStress, sedimentDensity, waterDensity, grainDiameter, g, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_shields_parameter_f32</c>.</summary>
+    public static float ShieldsParameter(float shearStress, float sedimentDensity, float waterDensity, float grainDiameter, float g)
+    {
+        int code = Native.rm_fluidchannel_shields_parameter_f32(shearStress, sedimentDensity, waterDensity, grainDiameter, g, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_critical_shear_stress</c>.</summary>
+    public static double CriticalShearStress(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g)
+    {
+        int code = Native.rm_fluidchannel_critical_shear_stress(criticalShields, sedimentDensity, waterDensity, grainDiameter, g, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_critical_shear_stress_f32</c>.</summary>
+    public static float CriticalShearStress(float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g)
+    {
+        int code = Native.rm_fluidchannel_critical_shear_stress_f32(criticalShields, sedimentDensity, waterDensity, grainDiameter, g, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_mpm</c>.</summary>
+    public static double BedloadMpm(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g)
+    {
+        int code = Native.rm_fluidchannel_bedload_mpm(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_mpm_f32</c>.</summary>
+    public static float BedloadMpm(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g)
+    {
+        int code = Native.rm_fluidchannel_bedload_mpm_f32(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_eb</c>.</summary>
+    public static double BedloadEb(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity)
+    {
+        int code = Native.rm_fluidchannel_bedload_eb(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, viscosity, out double result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_eb_f32</c>.</summary>
+    public static float BedloadEb(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g, float viscosity)
+    {
+        int code = Native.rm_fluidchannel_bedload_eb_f32(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, viscosity, out float result, out NativeDetail detail);
+        Check(code, in detail);
+        return result;
+    }
 }

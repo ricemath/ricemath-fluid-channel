@@ -39,6 +39,7 @@ internal static class Program
 
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
+        Run("expansion tables", () => ExpansionTests.TablesAndErrors(root));
         Run("error", Errors);
         Run("uncertain plain calls", UncertainTests.PlainCallsStayPlain);
         Run("uncertain replay", () => UncertainTests.Replay(root));
@@ -99,7 +100,8 @@ internal static class Program
 
     private static void Coverage(string root)
     {
-        string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_fluidchannel.h"));
+        string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_fluidchannel.h"))
+            + File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_fluidchannel_expansion.h"));
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         var names = Regex.Matches(header, @"^(?:int32_t|const char \*)\s*(rm_fluidchannel_\w+)\(", RegexOptions.Multiline)
             .Select(m => m.Groups[1].Value).ToList();

@@ -119,4 +119,46 @@ internal static unsafe partial class Native
     [LibraryImport(Library)]
     internal static partial int rm_fluidchannel_v_notch_weir_head_propagate(double angle, double discharge, double cd, double g, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
 
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_area_propagate(double c, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_wetted_perimeter_propagate(double c, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_top_width_propagate(double c, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_hydraulic_radius_propagate(double c, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_flow_area_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_wetted_perimeter_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_top_width_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_hydraulic_radius_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_dcm_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_scm_propagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_shields_parameter_propagate(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_critical_shear_stress_propagate(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_mpm_propagate(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_eb_propagate(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity, double* stdDev, double* corr, out double value, out double stdDevOut, out int note, double* grad, out NativeDetail detail);
+
 }
