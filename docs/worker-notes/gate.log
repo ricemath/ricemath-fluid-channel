@@ -3749,3 +3749,49 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:09.07
+ok coverage
+  3353 values and 1331 errors agree
+ok replay
+ok expansion tables
+ok error
+ok uncertain plain calls
+ok uncertain replay
+ok uncertain correlated
+ok uncertain bad std_dev
+ok uncertain near_limit
+ok uncertain readme
+ok threads
+ok loader
+all C# tests passed
+
+== C#: dotnet pack for this platform, then replay from the local package only
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.48
+ok coverage
+  3353 values and 1331 errors agree
+ok replay
+ok expansion tables
+ok error
+ok uncertain plain calls
+ok uncertain replay
+ok uncertain correlated
+ok uncertain bad std_dev
+ok uncertain near_limit
+ok uncertain readme
+ok threads
+ok loader
+all C# tests passed
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 13 file(s) analysed, everything seems fine; 48 file(s) excluded from analysis
+MISS_HIT Lint Summary: 13 file(s) analysed, everything seems fine; 48 file(s) excluded from analysis
+MISS_HIT Metric Summary: 13 file(s) analysed, everything seems fine; 48 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4095 warnings generated.
