@@ -36,7 +36,7 @@ fn plain_and_uncertain_example_output_equals_page() {
         uncertain.value, uncertain.std_dev
     );
     assert!(guide_block(1).contains("flow_area_u("), "example 0 is the uncertain call");
-    assert_eq!(guide_output(0), printed);
+    assert_eq!(guide_output(1), printed);
 }
 
 #[test]
