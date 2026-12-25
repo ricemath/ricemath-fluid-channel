@@ -4,7 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
-- JavaScript: the 14 parabola, compound-section and sediment functions take `{ value, stdDev }` inputs. Ada: 21 weir, parabola, compound-section and sediment functions have a Measured form (`Measured_Forms`); 19 functions that take a section or a culvert are still open.
+- JavaScript: the 14 parabola, compound-section and sediment functions take `{ value, stdDev }` inputs. Ada: 40 weir, parabola, compound-section, sediment, section and culvert functions have a Measured form (`Measured_Forms`).
 
 - R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number; `standard_step_profile` stays out because a cell holds one number); R has a user page.
 
