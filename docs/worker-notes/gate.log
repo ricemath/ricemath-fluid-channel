@@ -1116,3 +1116,80 @@ lint standard v1: self-test ok, 3 mutations rejected
 [4/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/smoke.c.
 11638 warnings generated.
 [5/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/uncertain.c.
+15617 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+   Compiling ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+   Compiling ricemath-fluid-channel-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.23s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-channel/3c267a7acce44926/out/ricemath_fluid_channel-3c267a7acce44926)
+
+running 30 tests
+test critical::tests::checks_in_order ... ok
+test error::tests::errors_display ... ok
+test error::tests::value_checks ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test normal::tests::mutation_peak_endpoint_is_a_valid_root ... ok
+test normal::tests::mutation_unit_target_uses_the_lower_bracket ... ok
+test critical::tests::the_froude_number_is_one_at_the_critical_depth ... ok
+test section::tests::checks_in_order ... ok
+test float::tests::libm_functions_are_used ... ok
+test section::tests::series_meet_the_closed_forms_at_one ... ok
+test solve::tests::a_step_function_stops_at_the_jump ... ok
+test solve::tests::ends_and_no_value ... ok
+test section::tests::full_and_half_circle ... ok
+test solve::tests::errors_pass_through ... ok
+test solve::tests::exact_targets_return_before_residual_sign_tests ... ok
+test error::tests::checks ... ok
+test solve::tests::growth ... ok
+test solve::tests::mutation_illinois_probes_both_directions ... ok
+test solve::tests::mutation_rounding_selects_nearest_residual_and_breaks_ties_low ... ok
+test solve::tests::mutation_refinement_at_exact_width_tolerance ... ok
+test solve::tests::mutation_safeguard_rejects_nonfinite_secant ... ok
+test solve::tests::mutation_safeguard_rejects_secant_rounded_to_lower_end ... ok
+test solve::tests::mutation_step_limit_is_an_error_not_a_nearby_root ... ok
+test solve::tests::mutation_subnormal_midpoint_stagnation_chooses_nearest_end ... ok
+test solve::tests::rising_and_falling ... ok
+test tests::version_is_set ... ok
+test solve::tests::mutation_downward_growth_stops_before_evaluating_zero ... ok
+test solve::tests::mutation_growth_stops_without_evaluating_an_outside_point ... ok
+test solve::tests::mutation_stagnant_growth_obeys_exact_step_limit ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-channel/9d20a6ccb4c77b75/out/batch-9d20a6ccb4c77b75)
+
+running 2 tests
+test common::helpers_are_used ... ok
+test fixture_bits_errors_and_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/bench_doc.rs (target/debug/build/ricemath-fluid-channel/4317bddcb2b5c542/out/bench_doc-4317bddcb2b5c542)
+
+running 3 tests
+test document_names_the_command_and_the_setup ... ok
+test readme_shows_the_feature_and_same_bits ... ok
+test table_has_three_measures_for_each_function_and_size ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cobol_measured.rs (target/debug/build/ricemath-fluid-channel/3b7c5aa727969758/out/cobol_measured-3b7c5aa727969758)
+
+running 4 tests
+test page_shows_plain_first_then_measured ... ok
+test every_propagate_function_has_a_u_entry ... ok
+51 measured entries
+test generated_copybooks_are_current ... ok
+    Finished `release` profile [optimized] target(s) in 0.09s
