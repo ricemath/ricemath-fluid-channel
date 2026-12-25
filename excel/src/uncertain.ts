@@ -1,4 +1,9 @@
-import type { MeasuredResult } from "../../wasm/js/fluid-channel.d.ts";
+import type {
+  Measure,
+  MeasuredCulvert,
+  MeasuredResult,
+  MeasuredSection,
+} from "../../wasm/js/fluid-channel.d.ts";
 import { ExcelError, call, engine } from "./engine.ts";
 
 type Grid = number[][];
@@ -25,7 +30,7 @@ function sd(cell: unknown, what: string): number {
 }
 
 /** Pairs a value and its standard deviation. */
-function m(value: number, stdDev: number, what: string): { value: number; stdDev: number } {
+function m(value: number, stdDev: number, what: string): Measure {
   return { value: num(value, what), stdDev: sd(stdDev, what) };
 }
 
@@ -37,7 +42,7 @@ function oneRow(range: unknown[][], count: number, what: string): unknown[] {
   return row;
 }
 
-function toSection(range: Grid, spread: Grid) {
+function toSection(range: Grid, spread: Grid): MeasuredSection {
   const v = oneRow(range, SECTION_FIELDS, "section");
   const s = oneRow(spread, SECTION_FIELDS, "section std_dev");
   const kind = v[4];
@@ -56,14 +61,14 @@ function toSection(range: Grid, spread: Grid) {
   };
 }
 
-function toCulvert(range: Grid, spread: Grid) {
+function toCulvert(range: Grid, spread: Grid): MeasuredCulvert {
   const v = oneRow(range, CULVERT_FIELDS, "culvert");
   const s = oneRow(spread, CULVERT_FIELDS, "culvert std_dev");
   const barrel = v[6];
   if (barrel !== 0 && barrel !== 1) {
     throw new ExcelError("#NUM!", "barrel: must be 0 (circle) or 1 (box)");
   }
-  const f = (i: number, what: string) => m(num(v[i], what), num(s[i], what), what);
+  const f = (i: number, what: string): Measure => m(num(v[i], what), num(s[i], what), what);
   return {
     diameter: f(0, "diameter"),
     span: f(1, "span"),
