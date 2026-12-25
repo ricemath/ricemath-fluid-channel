@@ -13,7 +13,7 @@ end
 %! header = fileread('capi/include/ricemath_fluidchannel.h');
 %! assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile(')));
 %! assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile_f32(')));
-%! assert(exist('matlab/generated/+ricemath/+fluidchannel/standard_step_profile.m', ...
-%!              'file'), 0);
+%! assert(exist('matlab/src/+ricemath/+fluidchannel/standard_step_profile.m', ...
+%!              'file'), 2);
 %! assert(exist('matlab/generated/+ricemath/+fluidchannel/profile_class.m', ...
 %!              'file'), 0);

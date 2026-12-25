@@ -264,8 +264,8 @@ static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
 static void plain_vector_check(const mxArray *a) {
     if (!mxIsDouble(a) && !mxIsSingle(a)) { invalid("stations must be a real double or single vector"); }
     if (mxIsComplex(a) || mxIsSparse(a)) { invalid("stations must be a full real vector"); }
-    if (mxGetM(a) != 1 && mxGetN(a) != 1) { invalid("stations must be a vector"); }
     if (mxGetNumberOfElements(a) == 0) { invalid("stations must not be empty"); }
+    if (mxGetM(a) != 1 && mxGetN(a) != 1) { invalid("stations must be a vector"); }
 }
 static double plain_at(const mxArray *a, mwIndex i) {
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i]
