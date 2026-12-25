@@ -10,13 +10,6 @@
 //! `tools/oracle/gen_shapes.py`). Horseshoe and egg are not built; see
 //! `docs/expansion/x29-compound-sections-parabola-h.md`.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::fn_params_excessive_bools,
-    clippy::too_many_lines,
-    reason = "fixed-size arrays indexed by constant slots; one branch flag for each seam"
-)]
-
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::uncertain::{
@@ -963,9 +956,22 @@ compound_u!(
     "compound_hydraulic_radius"
 );
 
+/// The branch flags of a conveyance: the flow is over the bank, and each floodplain is wet.
+#[derive(Clone, Copy)]
+struct Seams {
+    over: bool,
+    left: bool,
+    right: bool,
+}
+
 /// Value and gradient of a conveyance over `[bottom_width, side_slope, bank_height, left_width,
 /// right_width, depth, n_main, n_plain, k]` with the branches fixed.
-fn conveyance_eval(scm: bool, p: [f64; 9], over_on: bool, lf: bool, rf: bool) -> Dv<9> {
+fn conveyance_eval(scm: bool, p: [f64; 9], seams: Seams) -> Dv<9> {
+    let Seams {
+        over: over_on,
+        left: lf,
+        right: rf,
+    } = seams;
     let d: [Dv<9>; 9] = core::array::from_fn(|i| Dv::var(p.get(i).copied().unwrap_or(0.0), i));
     let [b, z, h, l, r, y, nm, np, k] = d;
     let two = Dv::cst(2.0);
@@ -1022,6 +1028,45 @@ const CONVEYANCE_NAMES: [&str; 9] = [
     "k",
 ];
 
+/// Over the corner combinations that lie within 2 standard deviations: the largest standard
+/// deviation with its gradient, and the largest step of the value from the nominal point.
+fn corner_search(
+    scm: bool,
+    p: [f64; 9],
+    nominal: Seams,
+    near: [bool; 3],
+    spread: (&[f64; 9], Option<&[[f64; 9]; 9]>),
+    base: Dv<9>,
+) -> (f64, [f64; 9], f64) {
+    let (sd, r) = spread;
+    let (mut best_std, mut best_grad, mut step) = (f64::NAN, base.g, 0.0_f64);
+    let mut worst = -1.0_f64;
+    for mask in 0..8_u8 {
+        if (mask & 1 != 0 && !near[0]) || (mask & 2 != 0 && !near[1]) || (mask & 4 != 0 && !near[2])
+        {
+            continue;
+        }
+        let flip = |k: usize, bit: u8| near.get(k).copied().unwrap_or(false) && mask & bit != 0;
+        let f = conveyance_eval(
+            scm,
+            p,
+            Seams {
+                over: nominal.over != flip(0, 1),
+                left: nominal.left != flip(1, 2),
+                right: nominal.right != flip(2, 4),
+            },
+        );
+        let s = std_dev_of(&f.g, sd, r);
+        step = step.max((f.v - base.v).abs());
+        if s > worst {
+            worst = s;
+            best_std = s;
+            best_grad = f.g;
+        }
+    }
+    (best_std, best_grad, step)
+}
+
 fn conveyance_run<T: Float>(
     scm: bool,
     c: &Compound<T>,
@@ -1062,7 +1107,11 @@ fn conveyance_run<T: Float>(
             .copied()
             .unwrap_or(0.0)
     };
-    let nominal = (at(5) > at(2), at(3) > 0.0, at(4) > 0.0);
+    let nominal = Seams {
+        over: at(5) > at(2),
+        left: at(3) > 0.0,
+        right: at(4) > 0.0,
+    };
     let var_q = sdv(5) * sdv(5) + sdv(2) * sdv(2) - 2.0 * rho(5, 2) * sdv(5) * sdv(2);
     let sd_q = libm::sqrt(var_q.max(0.0));
     let near = [
@@ -1070,30 +1119,8 @@ fn conveyance_run<T: Float>(
         sdv(3) > 0.0 && at(3) <= 2.0 * sdv(3),
         sdv(4) > 0.0 && at(4) <= 2.0 * sdv(4),
     ];
-    let base = conveyance_eval(scm, p, nominal.0, nominal.1, nominal.2);
-    let (mut best_std, mut best_grad, mut step) = (f64::NAN, base.g, 0.0_f64);
-    let mut worst = -1.0_f64;
-    for mask in 0..8_u8 {
-        if (mask & 1 != 0 && !near[0]) || (mask & 2 != 0 && !near[1]) || (mask & 4 != 0 && !near[2])
-        {
-            continue;
-        }
-        let flip = |k: usize, bit: u8| near.get(k).copied().unwrap_or(false) && mask & bit != 0;
-        let f = conveyance_eval(
-            scm,
-            p,
-            nominal.0 != flip(0, 1),
-            nominal.1 != flip(1, 2),
-            nominal.2 != flip(2, 4),
-        );
-        let s = std_dev_of(&f.g, &sd, r.as_ref());
-        step = step.max((f.v - base.v).abs());
-        if s > worst {
-            worst = s;
-            best_std = s;
-            best_grad = f.g;
-        }
-    }
+    let base = conveyance_eval(scm, p, nominal);
+    let (best_std, best_grad, step) = corner_search(scm, p, nominal, near, (&sd, r.as_ref()), base);
     let (std, grad) = if near.iter().any(|x| *x) {
         if step > 0.01 * best_std || best_std == 0.0 && step > 0.0 {
             return Err(UncertainError::Unavailable(Unavailable {
@@ -1109,12 +1136,8 @@ fn conveyance_run<T: Float>(
     } else {
         (best_std, best_grad)
     };
-    let mut p6 = [0.0; 6];
-    let mut s6 = [0.0; 6];
-    for i in 0..6 {
-        p6[i] = at(i);
-        s6[i] = sdv(i);
-    }
+    let p6: [f64; 6] = core::array::from_fn(at);
+    let s6: [f64; 6] = core::array::from_fn(sdv);
     let mut warn = compound_warning(&p6, &s6, true, near);
     for i in 6..9 {
         if warn.is_none() && sdv(i) > 0.0 && at(i) - 2.0 * sdv(i) <= 0.0 {

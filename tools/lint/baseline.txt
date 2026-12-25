@@ -5,6 +5,4 @@ src/float.rs 1
 src/lib.rs 1
 src/uncertain_gvf.rs 1
 src/uncertain_sediment.rs 1
-src/shapes.rs 3
-src/step.rs 2
-src/uniform.rs 1
+src/step.rs 1

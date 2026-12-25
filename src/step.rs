@@ -41,12 +41,6 @@
 //!    Grow::No, rhs)`.
 //! 5. The result goes through `crate::error::value`.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::too_many_arguments,
-    reason = "fixed-size gradient arrays indexed by constant slots; the plain call has 8 inputs"
-)]
-
 use crate::critical::critical_depth;
 use crate::error::{Error, check_finite, check_positive, value};
 use crate::float::Float;
@@ -310,28 +304,51 @@ struct EnergyFriction {
     sf_y: f64,
 }
 
+/// Element `i` of a fixed array; `NAN` for an index out of range (no caller passes one).
+fn at<const K: usize>(x: &[f64; K], i: usize) -> f64 {
+    x.get(i).copied().unwrap_or(f64::NAN)
+}
+
+/// Set element `i` of a fixed array; an index out of range changes nothing (no caller passes one).
+fn put<const K: usize>(x: &mut [f64; K], i: usize, value: f64) {
+    if let Some(slot) = x.get_mut(i) {
+        *slot = value;
+    }
+}
+
 fn energy_friction(section: Section<f64>, yy: f64, p: [f64; 4]) -> Result<EnergyFriction, Error> {
     let [q, n, k, g] = p;
     let geo = geometry_grad(section, yy)?;
-    let ((a, ag), (per, pg)) = (geo[0], geo[1]);
+    let [(a, ag), (per, pg), _, _] = geo;
     let r = a / per;
-    let rg = [0, 1, 2].map(|i| (ag[i] - r * pg[i]) / per);
+    let rg = [0, 1, 2].map(|i| (at(&ag, i) - r * at(&pg, i)) / per);
     let e = yy + q * q / (2.0 * g * a * a);
     let sq = n * q / (k * a * libm::cbrt(r * r));
     let sf = sq * sq;
-    let de = |i: usize| -q * q / (g * a * a * a) * ag[i];
-    let ds = |i: usize| sf * (-2.0 * ag[i] / a - 4.0 / 3.0 * rg[i] / r);
-    let mut e_slot = [0.0; 9];
-    let mut sf_slot = [0.0; 9];
-    for i in 0..2 {
-        e_slot[i] = de(i);
-        sf_slot[i] = ds(i);
-    }
-    e_slot[2] = q / (g * a * a);
-    sf_slot[2] = 2.0 * sf / q;
-    sf_slot[3] = 2.0 * sf / n;
-    sf_slot[5] = -2.0 * sf / k;
-    e_slot[6] = -(e - yy) / g;
+    let de = |i: usize| -q * q / (g * a * a * a) * at(&ag, i);
+    let ds = |i: usize| sf * (-2.0 * at(&ag, i) / a - 4.0 / 3.0 * at(&rg, i) / r);
+    let e_slot = [
+        de(0),
+        de(1),
+        q / (g * a * a),
+        0.0,
+        0.0,
+        0.0,
+        -(e - yy) / g,
+        0.0,
+        0.0,
+    ];
+    let sf_slot = [
+        ds(0),
+        ds(1),
+        2.0 * sf / q,
+        2.0 * sf / n,
+        0.0,
+        -2.0 * sf / k,
+        0.0,
+        0.0,
+        0.0,
+    ];
     Ok(EnergyFriction {
         sf,
         e_slot,
@@ -345,14 +362,20 @@ fn energy_friction(section: Section<f64>, yy: f64, p: [f64; 4]) -> Result<Energy
 fn critical_with_slopes(section: Section<f64>, q: f64, g: f64) -> Result<(f64, [f64; 9]), Error> {
     let yc = critical_depth(section, q, g)?;
     let geo = geometry_grad(section, yc)?;
-    let ((a, ag), (t, tg)) = (geo[0], geo[2]);
-    let gy = tg[2] / t - 3.0 * ag[2] / a;
-    let mut s = [0.0; 9];
-    for i in 0..2 {
-        s[i] = -(tg[i] / t - 3.0 * ag[i] / a) / gy;
-    }
-    s[2] = -(2.0 / q) / gy;
-    s[6] = (1.0 / g) / gy;
+    let [(a, ag), _, (t, tg), _] = geo;
+    let gy = at(&tg, 2) / t - 3.0 * at(&ag, 2) / a;
+    let d = |i: usize| -(at(&tg, i) / t - 3.0 * at(&ag, i) / a) / gy;
+    let s = [
+        d(0),
+        d(1),
+        -(2.0 / q) / gy,
+        0.0,
+        0.0,
+        0.0,
+        (1.0 / g) / gy,
+        0.0,
+        0.0,
+    ];
     Ok((yc, s))
 }
 
@@ -365,18 +388,8 @@ fn step_run<T: Float>(
     only_used: bool,
 ) -> Result<Propagated<T, 9>, UncertainError> {
     let plain = plain?;
-    let sn = slot_names(&section);
-    let names: [&'static str; 9] = [
-        sn[0],
-        sn[1],
-        "discharge",
-        "n",
-        "slope",
-        "k",
-        "g",
-        "depth",
-        "dx",
-    ];
+    let [sn0, sn1, _] = slot_names(&section);
+    let names: [&'static str; 9] = [sn0, sn1, "discharge", "n", "slope", "k", "g", "depth", "dx"];
     let sd = std_dev.map(Float::to_f64);
     bad_sd(&sd, names)?;
     let r = to_f64_matrix(corr);
@@ -389,15 +402,15 @@ fn step_run<T: Float>(
     let at_0 = energy_friction(section, y0, [q, n, k, g])?;
     let gy = at_y.e_y - dx * at_y.sf_y / 2.0;
     let mut gr = [0.0; 9];
-    for (i, x) in gr.iter_mut().enumerate() {
-        let gp = at_y.e_slot[i]
-            - dx * at_y.sf_slot[i] / 2.0
-            - (at_0.e_slot[i] + dx * at_0.sf_slot[i] / 2.0);
+    let slots = at_y.e_slot.into_iter().zip(at_y.sf_slot);
+    let slots_0 = at_0.e_slot.into_iter().zip(at_0.sf_slot);
+    for (x, ((ey, sy), (e0, s0))) in gr.iter_mut().zip(slots.zip(slots_0)) {
+        let gp = ey - dx * sy / 2.0 - (e0 + dx * s0 / 2.0);
         *x = -gp / gy;
     }
-    gr[4] = -dx / gy;
-    gr[7] = (at_0.e_y + dx * at_0.sf_y / 2.0) / gy;
-    gr[8] = -(slope - at_y.sf / 2.0 - at_0.sf / 2.0) / gy;
+    put(&mut gr, 4, -dx / gy);
+    put(&mut gr, 7, (at_0.e_y + dx * at_0.sf_y / 2.0) / gy);
+    put(&mut gr, 8, -(slope - at_y.sf / 2.0 - at_0.sf / 2.0) / gy);
     for ((x, name), u) in gr.iter_mut().zip(names).zip(sd) {
         if name.is_empty() {
             *x = 0.0;
@@ -410,23 +423,23 @@ fn step_run<T: Float>(
     // The branch seam: the start depth within 2 standard deviations of the critical depth.
     let (yc, ycs) = critical_with_slopes(section, q, g)?;
     let mut dg = ycs.map(|x| if x.is_finite() { -x } else { 0.0 });
-    dg[7] = 1.0;
+    put(&mut dg, 7, 1.0);
     let sd_branch = std_dev_of(&dg, &sd, r.as_ref());
     if sd_branch > 0.0 && (y0 - yc).abs() <= 2.0 * sd_branch {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the start depth lies within 2 standard deviations of the critical depth, where the branch changes",
         }));
     }
-    let mut warn = near_limit(section, y0, [sd[0], sd[1], sd[7]]);
+    let mut warn = near_limit(section, y0, [at(&sd, 0), at(&sd, 1), at(&sd, 7)]);
     if warn.is_none() {
         for i in [2, 3, 5, 6] {
-            if v[i] - 2.0 * sd[i] <= 0.0 {
+            if at(&v, i) - 2.0 * at(&sd, i) <= 0.0 {
                 warn = names.get(i).copied();
                 break;
             }
         }
     }
-    if warn.is_none() && dx.abs() - 2.0 * sd[8] <= 0.0 {
+    if warn.is_none() && dx.abs() - 2.0 * at(&sd, 8) <= 0.0 {
         warn = Some("dx");
     }
     finish(plain, gs, std, warn)
@@ -549,6 +562,10 @@ pub fn standard_step_depth_u<T: Float>(
 /// # See also
 ///
 /// [`standard_step_depth_u`] takes one measured number for each input.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "public signature: one argument for each of the 8 inputs of the plain call, then the deviations and the matrix; changing it would break the API"
+)]
 pub fn standard_step_depth_propagate<T: Float>(
     section: Section<T>,
     discharge: T,
