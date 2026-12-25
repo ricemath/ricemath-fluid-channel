@@ -3513,3 +3513,239 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a5
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemathfluidchannel)
+✔ | F W  S  OK | Context
+
+⠏ |          0 | expansion                                                      
+⠋ |          1 | expansion                                                      
+⠙ |         42 | expansion                                                      
+✔ |         71 | expansion
+
+⠏ |          0 | fluidchannel                                                   
+⠋ |          1 | fluidchannel                                                   
+⠋ |         21 | fluidchannel                                                   
+⠦ |         37 | fluidchannel                                                   
+⠹ |         53 | fluidchannel                                                   
+⠴ |         76 | fluidchannel                                                   
+⠦ |         97 | fluidchannel                                                   
+✔ |         99 | fluidchannel [5.2s]
+
+⠏ |          0 | uncertain                                                      
+⠋ |         11 | uncertain                                                      
+⠙ |         32 | uncertain                                                      
+⠹ |         53 | uncertain                                                      
+⠹ |         73 | uncertain                                                      
+⠼ |         95 | uncertain                                                      
+⠹ |        113 | uncertain                                                      
+⠸ |        134 | uncertain                                                      
+⠦ |        157 | uncertain                                                      
+⠴ |        176 | uncertain                                                      
+⠴ |        196 | uncertain                                                      
+⠇ |        219 | uncertain                                                      
+⠧ |        238 | uncertain                                                      
+⠧ |        258 | uncertain                                                      
+⠼ |        275 | uncertain                                                      
+⠇ |        289 | uncertain                                                      
+⠴ |        306 | uncertain                                                      
+⠹ |        323 | uncertain                                                      
+⠦ |        337 | uncertain                                                      
+✔ |        361 | uncertain [2.0s]
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 7.5 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 531 ]
+
+== Java: javac -Xlint:all -Werror, tests with the C library, javadoc -Xdoclint:all
+    Finished `release` profile [optimized] target(s) in 0.01s
+All checks passed!
+TAP version 13
+# Subtest: pom is well formed, matches Cargo, supplies Central metadata and attached jars without dependencies
+ok 1 - pom is well formed, matches Cargo, supplies Central metadata and attached jars without dependencies
+  ---
+  duration_ms: 53.612151
+  type: 'test'
+  ...
+# Subtest: only matching v tags publish after replay, with pinned actions and the protected environment
+ok 2 - only matching v tags publish after replay, with pinned actions and the protected environment
+  ---
+  duration_ms: 0.868215
+  type: 'test'
+  ...
+# Subtest: all C release platforms build natively and replay the same assembled jar
+ok 3 - all C release platforms build natively and replay the same assembled jar
+  ---
+  duration_ms: 1.391044
+  type: 'test'
+  ...
+# Subtest: publisher refuses manual runs and missing secrets, skips existing versions and propagates lookup failures
+ok 4 - publisher refuses manual runs and missing secrets, skips existing versions and propagates lookup failures
+  ---
+  duration_ms: 145.783642
+  type: 'test'
+  ...
+# Subtest: publisher uploads exactly the signed verified jars and POM in a checksummed Central bundle
+ok 5 - publisher uploads exactly the signed verified jars and POM in a checksummed Central bundle
+  ---
+  duration_ms: 157.664389
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 432.183533
+CoverageTest: 111 functions covered
+ExpansionTest: 40 shape rows and 24 sediment rows agree
+ReplayTest: 3353 values and 1331 errors agree
+ErrorTest: ok
+ThreadTest: 4 threads agree
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: q=1.0 +- 0.0 warnings=[near_limit: input]
+MeasuredTest: ok
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: rectangular_weir_discharge=0.0035435575344560165 +- 0.005315336301684025 warnings=[near_limit: head]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.5 +- 3.0413812651491097 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.5 +- 3.0413812651491097 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=4.375 +- 3.0516389039334255 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=4.375 +- 3.0516389039334255 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=3.5 +- 5.196152422706632 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=3.5 +- 5.196152422706632 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.2 +- 4.012243761288688 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.2 +- 4.012243761288688 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=14.740000000000002 +- 13.308102794914081 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=14.740000000000002 +- 13.308102794914081 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.2800000000000002 +- 3.2633724886993827 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.2800000000000002 +- 3.2633724886993827 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=0.2954988401861441 +- 1.4305951682698186 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=0.2954988401861441 +- 1.4305951682698186 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.5707963267948968 +- 2.0798577948221717 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=1.5707963267948968 +- 2.0798577948221717 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=2.846093813403649 +- 2.168776245516967 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=2.846093813403649 +- 2.168776245516967 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=0.01807374331407575 +- 0.5385515714750154 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: flow_area=0.01807374331407575 +- 0.5385515714750154 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=4.0 +- 2.23606797749979 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=6.0 +- 2.23606797749979 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=5.60555127546399 +- 4.095025124371127 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=4.6 +- 2.23606797749979 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=13.047362575695908 +- 6.832982889808359 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=3.577708763999664 +- 4.695529789065341 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=1.5907976603682872 +- 2.825597009082495 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=3.1415926535897936 +- 2.0798577948221717 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=4.692387646811299 +- 2.8007699891865956 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: wetted_perimeter=0.5508120308367557 +- 5.573816431538248 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=3.0 +- 1.0 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=2.5 +- 1.0 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=5.0 +- 3.7416573867739413 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=4.0 +- 1.16619037896906 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=12.2 +- 6.734983296193095 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=3.2 +- 4.308131845707604 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=1.42828568570857 +- 2.004895968158262 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=2.0 +- 1.0 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=1.42828568570857 +- 3.0837969974641046 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: top_width=0.5385164807134504 +- 5.202784400418817 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.375 +- 0.5633673867912483 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.7291666666666666 +- 0.24308035587759919 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.6243810515693291 +- 0.49497043932101586 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.2608695652173913 +- 0.7564445821372161 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=1.129730235860623 +- 0.4762049062423699 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.3577708763999664 +- 0.4486423965699184 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.18575513878850744 +- 0.5708711932077801 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.5 +- 0.33101964897415764 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.6065342481535398 +- 0.35692032905352733 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: hydraulic_radius=0.03281290585940791 +- 0.6458109173577975 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.25 +- 0.5 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.875 +- 0.5 warnings=[near_limit: depth]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.42857142857142855 +- 0.38924406805224404 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.15000000000000002 +- 0.5000140623022515 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.7990049751243781 +- 0.3423261372158291 warnings=[near_limit: bottom_width]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.2666666666666667 +- 0.3333333333333333 warnings=[near_limit: side_slope]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.1216904215850868 +- 0.4118136672514716 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.4244131815783875 +- 0.4599573414697699 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.7853129174544254 +- 0.6181291253126528 warnings=[near_limit: diameter]
+Dec 25, 2026 4:07:52 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: centroid_depth=0.020058266721815366 +- 0.4023536252950232 warnings=[near_limit: diameter]
+PropagateTest: 50 reference rows agree
+Dec 25, 2026 4:07:53 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: compound_conveyance_dcm=179.70019232545567 +- 18.43078895645699 warnings=[near_limit: depth]
+PropagateMoreTest: ok
+Dec 25, 2026 4:07:53 AM com.ricemath.fluidchannel.UncertainResult available
+WARNING: compound_flow_area=6.5 +- 1.4000000000000001 warnings=[near_limit: depth]
+PropagateLastTest: ok
+ScopeTest: 51 in-scope functions checked
+DocsExampleTest: ok
+ReplayTest: 3353 values and 1331 errors agree
+Java loader: packed load, missing platform and cleanup passed
+
+== C#: dotnet build (no package source), dotnet format, console tests with the C library
+    Finished `release` profile [optimized] target(s) in 0.00s
+51 functions
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.07
