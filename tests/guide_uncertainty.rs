@@ -1,7 +1,7 @@
 //! The examples of the guide page "Numbers with an uncertainty" run here, and the page text is checked.
 
 use ricemath_fluid_channel::uncertain::{Measured, WarningKind};
-use ricemath_fluid_channel::{Error, Section, flow_area, flow_area_u};
+use ricemath_fluid_channel::section::{Section, flow_area, flow_area_u};
 
 const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -19,17 +19,17 @@ fn guide_output(index: usize) -> &'static str {
 }
 
 #[test]
-fn plain_and_uncertain_example_output_equals_page() -> Result<(), Error> {
+fn plain_and_uncertain_example_output_equals_page() {
     // Given the first guide example, when it runs, then its output equals the output on the page.
     let section = Section::Rectangular { width: 3.0_f64 };
-    let area = flow_area(section, 0.5)?;
+    let area = flow_area(section, 0.5).unwrap();
     let uncertain = flow_area_u(
         Section::Rectangular {
             width: Measured::exact(3.0_f64),
         },
-        Measured::new(0.5, 0.01).map_err(|_| Error::InvalidInput { name: "std_dev" })?,
+        Measured::new(0.5, 0.01).unwrap(),
     )
-    .map_err(|_| Error::InvalidInput { name: "depth" })?;
+    .unwrap();
     assert_eq!(uncertain.value.to_bits(), area.to_bits());
     let printed = format!(
         "plain: {area:.4}\nuncertain: {:.4} +/- {:.4}\n",
@@ -37,20 +37,19 @@ fn plain_and_uncertain_example_output_equals_page() -> Result<(), Error> {
     );
     assert!(guide_block(0).contains("flow_area_u("), "example 0 is the uncertain call");
     assert_eq!(guide_output(0), printed);
-    Ok(())
 }
 
 #[test]
-fn warning_example_output_equals_page() -> Result<(), Error> {
+fn warning_example_output_equals_page() {
     // Given a depth near the full circle, when it runs, then it gives a near_limit warning that names the input.
     let r = flow_area_u(
         Section::Circular {
             diameter: Measured::exact(1.0_f64),
         },
-        Measured::new(0.99, 0.01).map_err(|_| Error::InvalidInput { name: "std_dev" })?,
+        Measured::new(0.99, 0.01).unwrap(),
     )
-    .map_err(|_| Error::InvalidInput { name: "depth" })?;
-    let w = r.warning.ok_or(Error::InvalidInput { name: "warning" })?;
+    .unwrap();
+    let w = r.warning.unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     let printed = format!(
         "{:.4} +/- {:.4}\nwarning: near_limit on {}\n",
@@ -58,7 +57,6 @@ fn warning_example_output_equals_page() -> Result<(), Error> {
     );
     assert!(guide_block(1).contains("warning"));
     assert_eq!(guide_output(1), printed);
-    Ok(())
 }
 
 #[test]
@@ -90,10 +88,16 @@ fn functions_page_names_uncertain_form_for_every_scope_function() {
     let mut found = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let cell = line.split('|').nth(1).unwrap_or_default().trim().trim_matches('`');
-        let name = cell.rsplit('/').next().unwrap_or_default();
-        let head = format!("### {name}\n");
-        let body = pages.split(&head).nth(1).unwrap_or_default();
-        let body = body.split("\n### ").next().unwrap_or_default();
+        let full = cell.rsplit('/').next().unwrap_or_default();
+        let name = full.trim_end_matches("_propagate").trim_end_matches("_u");
+        let body = pages
+            .split("\n### ")
+            .skip(1)
+            .find(|s| {
+                let h = s.lines().next().unwrap_or_default();
+                h.split(", ").any(|x| x.trim_matches('`') == name)
+            })
+            .unwrap_or_default();
         assert!(body.contains("**Uncertain form:**"), "no uncertain line for {name}");
         found += 1;
     }
