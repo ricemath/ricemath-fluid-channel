@@ -9,6 +9,7 @@ fortran/src/ricemath_fluidchannel.f90 (written by tools/gen_fortran_measured.py)
 cannot have a Fortran form goes in EXCLUDED with its reason.
 """
 
+import importlib.util
 import pathlib
 import re
 import sys
@@ -17,18 +18,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULE = ROOT / "fortran" / "src" / "ricemath_fluidchannel.f90"
 
 # name -> reason. "Not written yet" is not a reason. Empty: none of the functions is excluded.
+_spec = importlib.util.spec_from_file_location(
+    "check_ada_uncertainty", ROOT / "tools" / "check_ada_uncertainty.py"
+)
+_ada = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_ada)
+c_functions = _ada.c_functions
+bad_reasons = _ada.bad_reasons
+
 EXCLUDED: dict[str, str] = {}
 
-DECL = re.compile(r"rm_fluidchannel_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\(")
 FORM = re.compile(r"module procedure m_([a-z0-9_]+)")
-
-
-def c_functions(include_dir: pathlib.Path) -> set[str]:
-    """Return the names of the C functions that have an uncertainty form."""
-    names: set[str] = set()
-    for header in sorted(include_dir.glob("*.h")):
-        names.update(DECL.findall(header.read_text(encoding="utf-8")))
-    return names
 
 
 def fortran_forms(text: str) -> set[str]:
@@ -40,13 +40,6 @@ def missing(include_dir: pathlib.Path, text: str, excluded: dict[str, str]) -> l
     """Return the sorted C function names with no Fortran form and no reason."""
     have = fortran_forms(text)
     return sorted(n for n in c_functions(include_dir) if n not in have and n not in excluded)
-
-
-def bad_reasons(excluded: dict[str, str]) -> list[str]:
-    """Return the names whose reason is empty or is 'not written yet'."""
-    return sorted(
-        n for n, why in excluded.items() if not why.strip() or "not written yet" in why.lower()
-    )
 
 
 def self_test() -> int:

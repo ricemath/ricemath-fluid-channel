@@ -455,8 +455,10 @@ def gen_slots(kind: str, args: list[str]) -> list[str]:
         sdf = {"sec": "section_sd", "cul": "culvert_sd"}[kind]
         nmf = {"sec": "section_names", "cul": "culvert_names"}[kind]
         p += [f"    {ctype} :: plain", f"    plain = {plain}({lead})"]
-        p.append(f"    sd = [{', '.join([f'{sdf}({lead})', *own])}]")
-        p.append(f"    names(1:{nlead}) = {nmf}({lead})")
+        p.extend((
+            f"    sd = [{', '.join([f'{sdf}({lead})', *own])}]",
+            f"    names(1:{nlead}) = {nmf}({lead})",
+        ))
     p += [f'    names({nlead + i + 1}) = "{a}"' for i, a in enumerate(args)]
     return p
 
