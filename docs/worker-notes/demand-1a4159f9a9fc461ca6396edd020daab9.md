@@ -1,2 +1,3 @@
 Plan: run cargo fmt on capi/tests/c_release_workflow.rs (fmt diff), check java/package.test.mjs diff vs base, fix gate.
 - 2026-12-25T01:23:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/build.sh, cobol/copy/FCUDATA.cpy, cobol/copy/FCUPROC.cpy, cobol/examples/measured.cob, docs/worker-notes/demand-1a4159f9a9fc461ca6396edd020daab9.md, tests/cobol_measured.rs, tools/gen_cobol_measured.py.
+- 2026-12-25T01:24:20Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/build.sh, cobol/copy/FCUDATA.cpy, cobol/copy/FCUPROC.cpy, cobol/examples/measured.cob, docs/worker-notes/demand-1a4159f9a9fc461ca6396edd020daab9.md, tests/cobol_measured.rs, tools/gen_cobol_measured.py.
