@@ -526,7 +526,7 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
 step "Python source package: contents, install without a C library, replay, free-threaded check"
 {
   rm -rf target/sdist-out
-  (cd python && maturin sdist --out ../target/sdist-out --quiet)
+  (cd python && maturin sdist --out ../target/sdist-out)
   python3 -I - target/sdist-out <<'PYSDIST'
 import sys
 import tarfile
