@@ -18,7 +18,7 @@ LANGS = [
     ("R", HOME + "r/README.md"),
     ("Perl", HOME + "docs/perl.md"),
     ("Java", HOME + "java/README.md"),
-    ("Ada (under construction)", PAGE + "ada"),
+    ("Ada", HOME + "docs/ada.md"),
     ("Kotlin (under construction)", PAGE + "kotlin"),
     ("Fortran", HOME + "fortran/README.md"),
     ("MATLAB and Octave", HOME + "docs/matlab.md"),
@@ -27,6 +27,7 @@ LANGS = [
     ("PHP (under construction)", PAGE + "php"),
     ("Swift (under construction)", PAGE + "swift"),
     ("Visual Basic (under construction)", PAGE + "vb"),
+    ("COBOL", HOME + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
