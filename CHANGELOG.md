@@ -4,6 +4,8 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Ada: `tools/check_ada_uncertainty.py` lists each C function with a `_u` or `_propagate` form that has no Ada Measured overload (46 today, listed in `docs/uncertainty-scope.md`). The gate runs its self-test; the full check joins the gate when the Ada forms are written.
+
 - Ada tests: the reference replay now checks the standard deviation of the new `Hydraulic_Radius` and
   `Centroid_Depth` uncertainty forms against the full reference gradient. New tests cover full correlation,
   the near_limit note, equal nominal bits with the plain call, and the unavailable circular section.
