@@ -49,20 +49,61 @@ S_TOL = mp.mpf(10) ** -45
 K_FLOOR = 16
 K_SOLVER = 64
 NARGS = 8
-COLUMNS = ["function", "variant", *[f"a{i}" for i in range(1, NARGS + 1)], "error", "o",
-           "o_dec", "scale", "k", "x", "mono"]
+COLUMNS = [
+    "function",
+    "variant",
+    *[f"a{i}" for i in range(1, NARGS + 1)],
+    "error",
+    "o",
+    "o_dec",
+    "scale",
+    "k",
+    "x",
+    "mono",
+]
 NAN, INF = float("nan"), float("inf")
-BAD = {"finite": [NAN, INF, -INF], "ge0": [-1.0, NAN, INF], "gt0": [0.0, -1.0, NAN, INF],
-       "nz": [0.0, NAN, INF], "angle": [0.0, -1.0, math.pi, 4.0, NAN]}
+BAD = {
+    "finite": [NAN, INF, -INF],
+    "ge0": [-1.0, NAN, INF],
+    "gt0": [0.0, -1.0, NAN, INF],
+    "nz": [0.0, NAN, INF],
+    "angle": [0.0, -1.0, math.pi, 4.0, NAN],
+}
 G0 = 9.80665
 SEC_MAIN = ["rect/3", "trap/2/1.5", "tri/0.75", "circ/1.2"]
 SEC_GEO = [*SEC_MAIN, "trap/4/1e-6", "circ/0.05"]
-SEC_BAD = ["rect/0", "rect/-1", "rect/nan", "rect/inf", "trap/0/1", "trap/2/-1", "trap/2/nan",
-           "tri/0", "tri/-2", "circ/0", "circ/nan"]
+SEC_BAD = [
+    "rect/0",
+    "rect/-1",
+    "rect/nan",
+    "rect/inf",
+    "trap/0/1",
+    "trap/2/-1",
+    "trap/2/nan",
+    "tri/0",
+    "tri/-2",
+    "circ/0",
+    "circ/nan",
+]
 BARRELS = ["circ/1.2", "box/2/1.5"]
 DEPTH_OPEN = [1e-9, 1e-4, 0.01, 0.3, 1.0, 2.5, 10.0, 1e3]
-CIRC_FRAC = [1e-12, 1e-8, 1e-4, 0.01, 0.1, 0.2298, 0.23, 0.3, 0.5, 0.7, 0.9, 0.938, 0.99,
-             0.999999, 1.0]
+CIRC_FRAC = [
+    1e-12,
+    1e-8,
+    1e-4,
+    0.01,
+    0.1,
+    0.2298,
+    0.23,
+    0.3,
+    0.5,
+    0.7,
+    0.9,
+    0.938,
+    0.99,
+    0.999999,
+    1.0,
+]
 Q_GRID = [1e-6, 1e-3, 0.1, 1.0, 10.0, 100.0, 1e4]
 MULT = [0.2, 0.5, 0.9, 1.1, 2.0, 5.0]
 
@@ -92,17 +133,24 @@ def dims_of(dt: type, variant: str) -> tuple[str, list[Num], int | None]:
 
 def sec_m(fn: Callable[..., Num | None]) -> Callable[..., Num | None]:
     """Wrap a mirror of a sectioned function: (dt, variant, *args)."""
+
     def m(dt: type, variant: str, *a: Num) -> Num | None:
         kind, dims, _ = dims_of(dt, variant)
         return fn(dt, kind, dims, *a)
+
     return m
 
 
 def geo_fn(name: str) -> Fn:
     """Return the definition of a geometric function."""
-    return Fn(["depth"], ["gt0"], lambda v, y: F.geometry_field(name, "o", v, y),
-              lambda v, y: F.geometry_field(name, "s", v, y),
-              lambda v, y: F.geometry_x(name, v, y), sec_m(M.field(name)))
+    return Fn(
+        ["depth"],
+        ["gt0"],
+        lambda v, y: F.geometry_field(name, "o", v, y),
+        lambda v, y: F.geometry_field(name, "s", v, y),
+        lambda v, y: F.geometry_x(name, v, y),
+        sec_m(M.field(name)),
+    )
 
 
 def x_q(v: str, *a: float) -> float | None:
@@ -183,6 +231,7 @@ def x_normal(law: str, v: str, *a: float) -> float | None:
     def f(y: float) -> float:
         ar, p = F.geometry_x("flow_area", v, y), F.geometry_x("wetted_perimeter", v, y)
         return ar * (ar / p) ** expo - target
+
     hi = float(F.max_ratio(law)) * F.split(v)[1][0] if v.startswith("circ") else 1e6
     return x_root(f, 1e-300, hi)
 
@@ -201,8 +250,11 @@ def x_culvert(v: str, *a: float) -> float:
     """Route X of the culvert functions in float64."""
     q, length, n, ke, k, g = a[:6]
     kind, d, _ = F.split(v)
-    ar, p = (d[0] * d[1], 2 * (d[0] + d[1])) if kind == "box" else (
-        math.pi * d[0] ** 2 / 4, math.pi * d[0])
+    ar, p = (
+        (d[0] * d[1], 2 * (d[0] + d[1]))
+        if kind == "box"
+        else (math.pi * d[0] ** 2 / 4, math.pi * d[0])
+    )
     vel = q / ar
     loss = (1 + ke + 2 * g * n * n * length / (k * k * (ar / p) ** (4 / 3))) * vel**2 / (2 * g)
     return loss if len(a) == 6 else a[6] + loss - length * a[7]
@@ -217,91 +269,191 @@ def build() -> dict[str, Fn]:
     """Return the definitions of all functions of the plan."""
     yqg = (["depth", "discharge", "g"], ["gt0", "ge0", "gt0"])
     yqg_inv = (["depth", "discharge", "g"], ["gt0", "gt0", "gt0"])
-    funcs = {name: geo_fn(name) for name in ["flow_area", "wetted_perimeter", "top_width",
-                                              "hydraulic_radius", "centroid_depth"]}
+    funcs = {
+        name: geo_fn(name)
+        for name in [
+            "flow_area",
+            "wetted_perimeter",
+            "top_width",
+            "hydraulic_radius",
+            "centroid_depth",
+        ]
+    }
     funcs["froude_number"] = Fn(*yqg, *mp_fn(F.froude), None, sec_m(M.froude))
     funcs["critical_depth"] = Fn(
-        ["discharge", "g"], ["gt0", "gt0"], *mp_fn(F.critical_depth), F.critical_x,
-        sec_m(M.critical_depth), scale=F.critical_scale)
+        ["discharge", "g"],
+        ["gt0", "gt0"],
+        *mp_fn(F.critical_depth),
+        F.critical_x,
+        sec_m(M.critical_depth),
+        scale=F.critical_scale,
+    )
     funcs["manning_discharge"] = Fn(
-        ["depth", "n", "slope", "k"], ["gt0", "gt0", "ge0", "gt0"],
-        *mp_fn(F.uniform_q, "manning"), x_q, sec_m(M.manning))
+        ["depth", "n", "slope", "k"],
+        ["gt0", "gt0", "ge0", "gt0"],
+        *mp_fn(F.uniform_q, "manning"),
+        x_q,
+        sec_m(M.manning),
+    )
     funcs["chezy_discharge"] = Fn(
-        ["depth", "c", "slope"], ["gt0", "gt0", "ge0"], *mp_fn(F.uniform_q, "chezy"), None,
-        sec_m(M.chezy))
+        ["depth", "c", "slope"],
+        ["gt0", "gt0", "ge0"],
+        *mp_fn(F.uniform_q, "chezy"),
+        None,
+        sec_m(M.chezy),
+    )
     funcs["critical_slope"] = Fn(
-        ["discharge", "n", "k", "g"], ["gt0"] * 4, *mp_fn(F.critical_slope), None,
-        lambda *_: None, scale=F.critical_slope_scale)
+        ["discharge", "n", "k", "g"],
+        ["gt0"] * 4,
+        *mp_fn(F.critical_slope),
+        None,
+        lambda *_: None,
+        scale=F.critical_slope_scale,
+    )
     funcs["normal_depth"] = Fn(
-        ["discharge", "n", "slope", "k"], ["gt0"] * 4, *mp_fn(F.normal, "manning"),
-        lambda v, *a: x_normal("manning", v, *a), lambda *_: None,
-        scale=lambda v, *a: F.normal_scale("manning", v, *a))
+        ["discharge", "n", "slope", "k"],
+        ["gt0"] * 4,
+        *mp_fn(F.normal, "manning"),
+        lambda v, *a: x_normal("manning", v, *a),
+        lambda *_: None,
+        scale=lambda v, *a: F.normal_scale("manning", v, *a),
+    )
     funcs["chezy_normal_depth"] = Fn(
-        ["discharge", "c", "slope"], ["gt0"] * 3, *mp_fn(F.normal, "chezy"),
-        lambda v, *a: x_normal("chezy", v, *a), lambda *_: None,
-        scale=lambda v, *a: F.normal_scale("chezy", v, *a))
-    funcs["specific_energy"] = Fn(*yqg, *mp_fn(lambda r, v, *a: F.energy(
-        F.geo_o if r == "o" else F.geo_s, F.section(v), *a)), x_energy, sec_m(M.energy))
+        ["discharge", "c", "slope"],
+        ["gt0"] * 3,
+        *mp_fn(F.normal, "chezy"),
+        lambda v, *a: x_normal("chezy", v, *a),
+        lambda *_: None,
+        scale=lambda v, *a: F.normal_scale("chezy", v, *a),
+    )
+    funcs["specific_energy"] = Fn(
+        *yqg,
+        *mp_fn(lambda r, v, *a: F.energy(F.geo_o if r == "o" else F.geo_s, F.section(v), *a)),
+        x_energy,
+        sec_m(M.energy),
+    )
     funcs["alternate_depth"] = Fn(
-        *yqg_inv, *mp_fn(F.other_depth, "energy"), lambda v, *a: x_other("energy", v, *a),
-        lambda *_: None, scale=lambda v, *a: F.other_scale("energy", v, *a))
-    funcs["specific_force"] = Fn(*yqg, *mp_fn(lambda r, v, *a: F.force(
-        F.geo_o if r == "o" else F.geo_s, F.section(v), *a)), x_force, sec_m(M.force))
+        *yqg_inv,
+        *mp_fn(F.other_depth, "energy"),
+        lambda v, *a: x_other("energy", v, *a),
+        lambda *_: None,
+        scale=lambda v, *a: F.other_scale("energy", v, *a),
+    )
+    funcs["specific_force"] = Fn(
+        *yqg,
+        *mp_fn(lambda r, v, *a: F.force(F.geo_o if r == "o" else F.geo_s, F.section(v), *a)),
+        x_force,
+        sec_m(M.force),
+    )
     funcs["sequent_depth"] = Fn(
-        *yqg_inv, *mp_fn(F.other_depth, "force"), lambda v, *a: x_other("force", v, *a),
-        lambda *_: None, scale=lambda v, *a: F.other_scale("force", v, *a))
-    funcs["jump_head_loss"] = Fn(*yqg_inv, *mp_fn(F.head_loss), None, lambda *_: None,
-                                 scale=F.head_loss_scale)
+        *yqg_inv,
+        *mp_fn(F.other_depth, "force"),
+        lambda v, *a: x_other("force", v, *a),
+        lambda *_: None,
+        scale=lambda v, *a: F.other_scale("force", v, *a),
+    )
+    funcs["jump_head_loss"] = Fn(
+        *yqg_inv, *mp_fn(F.head_loss), None, lambda *_: None, scale=F.head_loss_scale
+    )
     funcs["friction_slope"] = Fn(
-        ["depth", "discharge", "n", "k"], ["gt0", "ge0", "gt0", "gt0"],
+        ["depth", "discharge", "n", "k"],
+        ["gt0", "ge0", "gt0", "gt0"],
         *mp_fn(lambda r, v, y, *a: F.sf(F.geo_o if r == "o" else F.geo_s, F.section(v), y, *a)),
-        x_sf, sec_m(M.friction))
+        x_sf,
+        sec_m(M.friction),
+    )
     funcs["gvf_slope"] = Fn(
         ["depth", "discharge", "n", "slope", "k", "g"],
-        ["gt0", "ge0", "gt0", "finite", "gt0", "gt0"], *mp_fn(F.gvf_slope), x_gvf,
-        sec_m(M.gvf), scale=F.gvf_scale)
+        ["gt0", "ge0", "gt0", "finite", "gt0", "gt0"],
+        *mp_fn(F.gvf_slope),
+        x_gvf,
+        sec_m(M.gvf),
+        scale=F.gvf_scale,
+    )
     funcs["direct_step_length"] = Fn(
         ["discharge", "n", "slope", "k", "g", "depth_start", "depth_end"],
-        ["gt0", "gt0", "finite", "gt0", "gt0", "gt0", "gt0"], *mp_fn(F.direct_step),
-        x_direct, lambda dt, v, *a: M.direct(dt, *dims_of(dt, v)[:2], dims_of(dt, v)[2], *a),
-        scale=F.direct_step_scale)
+        ["gt0", "gt0", "finite", "gt0", "gt0", "gt0", "gt0"],
+        *mp_fn(F.direct_step),
+        x_direct,
+        lambda dt, v, *a: M.direct(dt, *dims_of(dt, v)[:2], dims_of(dt, v)[2], *a),
+        scale=F.direct_step_scale,
+    )
     funcs["standard_step_depth"] = Fn(
         ["discharge", "n", "slope", "k", "g", "depth", "dx"],
-        ["gt0", "gt0", "finite", "gt0", "gt0", "gt0", "nz"], *mp_fn(F.standard_step), None,
-        lambda *_: None, scale=F.standard_step_scale)
+        ["gt0", "gt0", "finite", "gt0", "gt0", "gt0", "nz"],
+        *mp_fn(F.standard_step),
+        None,
+        lambda *_: None,
+        scale=F.standard_step_scale,
+    )
     weir_args = ["width", "head", "cd", "g"]
     weir_rules = ["gt0", "ge0", "gt0", "gt0"]
-    for name, kind, mfn in [("rectangular_weir_discharge", "rect", M.weir_rect),
-                            ("v_notch_weir_discharge", "vnotch", M.weir_vnotch),
-                            ("broad_crested_weir_discharge", "broad", M.weir_broad)]:
+    for name, kind, mfn in [
+        ("rectangular_weir_discharge", "rect", M.weir_rect),
+        ("v_notch_weir_discharge", "vnotch", M.weir_vnotch),
+        ("broad_crested_weir_discharge", "broad", M.weir_broad),
+    ]:
         args = ["angle", *weir_args[1:]] if kind == "vnotch" else weir_args
         rules = ["angle", *weir_rules[1:]] if kind == "vnotch" else weir_rules
-        funcs[name] = Fn(args, rules, lambda _v, *a, kd=kind: F.weir("o", kd, *a),
-                         lambda _v, *a, kd=kind: F.weir("s", kd, *a),
-                         lambda _v, *a, kd=kind: x_weir(kd, *a),
-                         lambda dt, _v, *a, mf=mfn: mf(dt, *a), sectioned=False)
+        funcs[name] = Fn(
+            args,
+            rules,
+            lambda _v, *a, kd=kind: F.weir("o", kd, *a),
+            lambda _v, *a, kd=kind: F.weir("s", kd, *a),
+            lambda _v, *a, kd=kind: x_weir(kd, *a),
+            lambda dt, _v, *a, mf=mfn: mf(dt, *a),
+            sectioned=False,
+        )
     funcs["rectangular_weir_head"] = Fn(
-        ["width", "discharge", "cd", "g"], weir_rules, lambda _v, *a: F.weir_head("o", *a),
+        ["width", "discharge", "cd", "g"],
+        weir_rules,
+        lambda _v, *a: F.weir_head("o", *a),
         lambda _v, *a: F.weir_head("s", *a),
         lambda _v, b, q, cd, g: (3 * q / (2 * cd * b * math.sqrt(2 * g))) ** (2 / 3),
-        lambda dt, _v, *a: M.weir_head(dt, *a), sectioned=False)
+        lambda dt, _v, *a: M.weir_head(dt, *a),
+        sectioned=False,
+    )
     cul = ["discharge", "length", "n", "entrance_loss", "k", "g"]
     cul_rules = ["ge0", "ge0", "gt0", "ge0", "gt0", "gt0"]
-    funcs["culvert_full_flow_loss"] = Fn(cul, cul_rules, *mp_fn(F.culvert), x_culvert,
-                                         sec_m(M.culvert), scale=F.culvert_scale)
+    funcs["culvert_full_flow_loss"] = Fn(
+        cul, cul_rules, *mp_fn(F.culvert), x_culvert, sec_m(M.culvert), scale=F.culvert_scale
+    )
     funcs["culvert_outlet_control_headwater"] = Fn(
-        [*cul, "outlet_depth", "slope"], [*cul_rules, "ge0", "finite"], *mp_fn(F.culvert),
-        x_culvert, sec_m(M.culvert), scale=F.culvert_scale)
+        [*cul, "outlet_depth", "slope"],
+        [*cul_rules, "ge0", "finite"],
+        *mp_fn(F.culvert),
+        x_culvert,
+        sec_m(M.culvert),
+        scale=F.culvert_scale,
+    )
     return funcs
 
 
 FUNCS = build()
-DEFAULTS = {"depth": 0.5, "discharge": 1.0, "g": G0, "n": 0.013, "slope": 1e-3, "k": 1.0,
-            "c": 50.0, "depth_start": 0.5, "depth_end": 0.6, "dx": 10.0, "width": 2.0,
-            "head": 0.3, "cd": 0.62, "angle": math.pi / 2, "length": 30.0,
-            "entrance_loss": 0.5, "outlet_depth": 1.0}
-DEFAULT_VARIANT = {"direct_step_length": "rect/3@8", "culvert_full_flow_loss": "box/2/1.5",
-                   "culvert_outlet_control_headwater": "box/2/1.5"}
+DEFAULTS = {
+    "depth": 0.5,
+    "discharge": 1.0,
+    "g": G0,
+    "n": 0.013,
+    "slope": 1e-3,
+    "k": 1.0,
+    "c": 50.0,
+    "depth_start": 0.5,
+    "depth_end": 0.6,
+    "dx": 10.0,
+    "width": 2.0,
+    "head": 0.3,
+    "cd": 0.62,
+    "angle": math.pi / 2,
+    "length": 30.0,
+    "entrance_loss": 0.5,
+    "outlet_depth": 1.0,
+}
+DEFAULT_VARIANT = {
+    "direct_step_length": "rect/3@8",
+    "culvert_full_flow_loss": "box/2/1.5",
+    "culvert_outlet_control_headwater": "box/2/1.5",
+}
 
 
 class Typ:
@@ -330,8 +482,13 @@ def rule_ok(typ: Typ, rule: str, v: float) -> bool:
     """Return True when v passes the input rule."""
     if not np.isfinite(v):
         return False
-    checks = {"finite": True, "ge0": v >= 0, "gt0": v > 0, "nz": v != 0,
-              "angle": 0 < v < typ.r(math.pi)}
+    checks = {
+        "finite": True,
+        "ge0": v >= 0,
+        "gt0": v > 0,
+        "nz": v != 0,
+        "angle": 0 < v < typ.r(math.pi),
+    }
     return bool(checks[rule])
 
 
@@ -357,10 +514,19 @@ class Gen:
     def add(self, fname: str, variant: str, args: list[float], **kw: object) -> None:
         """Add one row."""
         a = [*args, *[None] * (NARGS - len(args))]
-        self.rows.append({"function": fname, "variant": variant, "a": a,
-                          "error": kw.get("error", "-"), "o": kw.get("o"),
-                          "scale": kw.get("scale"), "k": kw.get("k"), "x": kw.get("x"),
-                          "mono": "-"})
+        self.rows.append(
+            {
+                "function": fname,
+                "variant": variant,
+                "a": a,
+                "error": kw.get("error", "-"),
+                "o": kw.get("o"),
+                "scale": kw.get("scale"),
+                "k": kw.get("k"),
+                "x": kw.get("x"),
+                "mono": "-",
+            }
+        )
 
     def defaults(self, fname: str) -> list[float]:
         """Return the default arguments of a function, rounded to the type."""
@@ -377,8 +543,9 @@ class Gen:
                 a[i] = bv
                 self.row(fname, variant, a, raw=True)
         if fn.sectioned:
-            for bad in SEC_BAD if not fname.startswith("culvert") else ["box/0/1", "box/2/nan",
-                                                                         "circ/-1"]:
+            for bad in (
+                SEC_BAD if not fname.startswith("culvert") else ["box/0/1", "box/2/nan", "circ/-1"]
+            ):
                 self.row(fname, bad + ("@8" if "@" in variant else ""), base, raw=True)
 
     def outcome(self, fname: str, variant: str, ar: list[float]) -> str | mp.mpf | None:
@@ -387,8 +554,11 @@ class Gen:
         try:
             if fn.sectioned:
                 F.section(variant)
-            bad = [an for an, rule, v in zip(fn.args, fn.rules, ar, strict=True)
-                   if not rule_ok(self.typ, rule, v)]
+            bad = [
+                an
+                for an, rule, v in zip(fn.args, fn.rules, ar, strict=True)
+                if not rule_ok(self.typ, rule, v)
+            ]
             if bad:
                 return f"InvalidInput:{bad[0]}"
             o = fn.o(variant, *[mp.mpf(v) for v in ar])
@@ -412,8 +582,7 @@ class Gen:
             return None
         return o
 
-    def check_s(self, fname: str, variant: str, am: list[mp.mpf], o: mp.mpf,
-                sc: mp.mpf) -> None:
+    def check_s(self, fname: str, variant: str, am: list[mp.mpf], o: mp.mpf, sc: mp.mpf) -> None:
         """Stop when route S differs from route O."""
         fn = FUNCS[fname]
         if fn.s is None:
@@ -444,8 +613,9 @@ class Gen:
         e = abs(float(mp.mpf(float(mv)) - o)) / unit if unit > 0 else float(mv != 0) * 1e300
         self.mirror_err[key] = max(self.mirror_err.get(key, 0.0), e)
 
-    def route_x(self, fname: str, variant: str, ar: list[float], o: mp.mpf,
-                sc: mp.mpf) -> float | None:
+    def route_x(
+        self, fname: str, variant: str, ar: list[float], o: mp.mpf, sc: mp.mpf
+    ) -> float | None:
         """Return the route X value when it is within 1e-6 scale of the oracle."""
         fn = FUNCS[fname]
         if fn.x is None:
@@ -496,8 +666,13 @@ class Gen:
 
     def seed_rows(self) -> None:
         """Rows of the geometry and of the critical flow functions."""
-        for name in ["flow_area", "wetted_perimeter", "top_width", "hydraulic_radius",
-                     "centroid_depth"]:
+        for name in [
+            "flow_area",
+            "wetted_perimeter",
+            "top_width",
+            "hydraulic_radius",
+            "centroid_depth",
+        ]:
             for v in SEC_GEO:
                 for y in self.depths(v):
                     self.row(name, v, [y])
@@ -527,8 +702,13 @@ class Gen:
                 for q in [*Q_GRID[1:6], 1.25, 1.3]:
                     self.row("normal_depth", v, [q, 0.013, s, 1.0])
                     self.row("chezy_normal_depth", v, [q, 50.0, s])
-        for name in ["manning_discharge", "chezy_discharge", "critical_slope", "normal_depth",
-                     "chezy_normal_depth"]:
+        for name in [
+            "manning_discharge",
+            "chezy_discharge",
+            "critical_slope",
+            "normal_depth",
+            "chezy_normal_depth",
+        ]:
             self.bad_rows(name)
 
     def energy_rows(self) -> None:
@@ -550,8 +730,13 @@ class Gen:
         self.row("specific_energy", "rect/3", [1e-4, 5e19, G0])
         self.row("sequent_depth", "rect/3", [2.0, 1e-3, G0])
         self.row("jump_head_loss", "rect/3", [2.0, 1e-3, G0])
-        for name in ["specific_energy", "specific_force", "alternate_depth", "sequent_depth",
-                     "jump_head_loss"]:
+        for name in [
+            "specific_energy",
+            "specific_force",
+            "alternate_depth",
+            "sequent_depth",
+            "jump_head_loss",
+        ]:
             self.bad_rows(name)
 
     def gvf_rows(self) -> None:
@@ -613,8 +798,12 @@ class Gen:
         for th in [0.5, math.pi / 3, math.pi / 2, 2.5]:
             for h in [0.0, 1e-3, 0.1, 1.0]:
                 self.row("v_notch_weir_discharge", "-", [th, h, 0.58, G0])
-        for name in ["rectangular_weir_discharge", "broad_crested_weir_discharge",
-                     "rectangular_weir_head", "v_notch_weir_discharge"]:
+        for name in [
+            "rectangular_weir_discharge",
+            "broad_crested_weir_discharge",
+            "rectangular_weir_head",
+            "v_notch_weir_discharge",
+        ]:
             self.bad_rows(name)
         self.culvert_rows()
 
@@ -678,8 +867,10 @@ class Gen:
 
 def versions() -> str:
     """Return the versions of the tools of the oracle."""
-    return (f"python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, "
-            f"scipy {scipy.__version__}")
+    return (
+        f"python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, "
+        f"scipy {scipy.__version__}"
+    )
 
 
 def write(gen: Gen, path: pathlib.Path, date: str) -> int:
@@ -691,31 +882,50 @@ def write(gen: Gen, path: pathlib.Path, date: str) -> int:
     lines = [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; {versions()}; date {date}",
         f"# type: {gen.typ.name}; eps = {gen.typ.eps!r}; mpmath at {mp.mp.dps} digits",
-        ("# Route O: |y - o| <= k * eps * scale (o: the oracle at the inputs of the row, which"
-         " are values of the type; a row with scale 0 must give exactly o)."),
+        (
+            "# Route O: |y - o| <= k * eps * scale (o: the oracle at the inputs of the row, which"
+            " are values of the type; a row with scale 0 must give exactly o)."
+        ),
         "# Route X: |y - x| <= k * eps * scale + |x - o| where x is given (numpy or scipy).",
-        ("# Route P: column mono: up or down over the rows of one function, variant and a2..a8"
-         " in file order; a step against it may be at most 2 * k * eps * scale (the larger"
-         " bound)."),
-        ("# Column error: InvalidInput:<argument>, OutOfRange:<argument> or NoValue; o, scale"
-         " and k are - there."),
-        ("# Column variant: the section (rect/<width>, trap/<bottom width>/<side slope>,"
-         " tri/<side slope>, circ/<diameter>, box/<span>/<rise>), then @<steps>; - for none."),
+        (
+            "# Route P: column mono: up or down over the rows of one function, variant and a2..a8"
+            " in file order; a step against it may be at most 2 * k * eps * scale (the larger"
+            " bound)."
+        ),
+        (
+            "# Column error: InvalidInput:<argument>, OutOfRange:<argument> or NoValue; o, scale"
+            " and k are - there."
+        ),
+        (
+            "# Column variant: the section (rect/<width>, trap/<bottom width>/<side slope>,"
+            " tri/<side slope>, circ/<diameter>, box/<span>/<rise>), then @<steps>; - for none."
+        ),
         f"# Routes O and S agree to {mp.nstr(gen.s_diff, 3)} relative (limit {mp.nstr(S_TOL, 3)}).",
-        ("# k = the smallest power of two at least 4 times the largest mirror error of the"
-         f" function and section kind, at least {K_FLOOR}; {K_SOLVER} for a solver result."),
+        (
+            "# k = the smallest power of two at least 4 times the largest mirror error of the"
+            f" function and section kind, at least {K_FLOOR}; {K_SOLVER} for a solver result."
+        ),
         "# Counts: " + "; ".join(f"{k} {v}" for k, v in sorted(gen.counts.items())),
-        ("# Largest mirror error in units of eps * scale: "
-         + ", ".join(f"{k} {v:.3g}" for k, v in sorted(worst.items()))),
+        (
+            "# Largest mirror error in units of eps * scale: "
+            + ", ".join(f"{k} {v:.3g}" for k, v in sorted(worst.items()))
+        ),
         "\t".join(COLUMNS),
     ]
     for row in gen.rows:
         o = row["o"]
-        fields = [row["function"], row["variant"], *[text(z) for z in row["a"]], row["error"],
-                  "-" if o is None else text(float(o)),
-                  "-" if o is None else mp.nstr(o, 40, strip_zeros=False),
-                  "-" if o is None else text(float(row["scale"])),
-                  "-" if row["k"] is None else str(row["k"]), text(row["x"]), row["mono"]]
+        fields = [
+            row["function"],
+            row["variant"],
+            *[text(z) for z in row["a"]],
+            row["error"],
+            "-" if o is None else text(float(o)),
+            "-" if o is None else mp.nstr(o, 40, strip_zeros=False),
+            "-" if o is None else text(float(row["scale"])),
+            "-" if row["k"] is None else str(row["k"]),
+            text(row["x"]),
+            row["mono"],
+        ]
         lines.append("\t".join(str(f) for f in fields))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(gen.rows)
@@ -736,9 +946,13 @@ def main() -> None:
         counts[name] = write(gen, FIX / name, args.date)
         print(f"{name}: {counts[name]} rows; S diff {mp.nstr(gen.s_diff, 3)}; {gen.counts}")
     manifest = ["# sha256  rows  path (tools/check_fixtures.py checks this file)"]
-    for rel in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv",
-                "tools/oracle/formulas.py", "tools/oracle/mirror.py",
-                "tools/oracle/gen_fixtures.py"]:
+    for rel in [
+        "tests/fixtures/values.tsv",
+        "tests/fixtures/values_f32.tsv",
+        "tools/oracle/formulas.py",
+        "tools/oracle/mirror.py",
+        "tools/oracle/gen_fixtures.py",
+    ]:
         data = (ROOT / rel).read_bytes()
         rows = counts.get(rel.rsplit("/", 1)[-1], 0)
         manifest.append(f"{hashlib.sha256(data).hexdigest()} {rows} {rel}")

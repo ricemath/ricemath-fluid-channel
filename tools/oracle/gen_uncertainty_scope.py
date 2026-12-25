@@ -15,9 +15,7 @@ def public_functions() -> dict[str, str]:
     lib = (ROOT / "src/lib.rs").read_text()
     for module in re.findall(r"^pub mod (\w+);", lib, re.MULTILINE):
         source = (ROOT / f"src/{module}.rs").read_text()
-        for match in re.finditer(
-            r"^pub fn (\w+).*?\{", source, re.MULTILINE | re.DOTALL
-        ):
+        for match in re.finditer(r"^pub fn (\w+).*?\{", source, re.MULTILINE | re.DOTALL):
             result[f"{module}/{match[1]}"] = match[0]
     source = (ROOT / "src/float.rs").read_text().split("impl Float")[0]
     for name in re.findall(r"^    fn (\w+)\(", source, re.MULTILINE):
@@ -36,11 +34,7 @@ def limits(name: str, signature: str) -> str:
             return (
                 common
                 + "C; y "
-                + (
-                    "> 0"
-                    if "radius" in function or "conveyance" in function
-                    else ">= 0"
-                )
+                + ("> 0" if "radius" in function or "conveyance" in function else ">= 0")
                 + ("; n_main, n_plain, k > 0" if "conveyance" in function else "")
             )
         return common + "c > 0; y " + ("> 0" if "radius" in function else ">= 0")
@@ -99,11 +93,7 @@ def seam_ids(name: str) -> str:
     """Link each scalar function to applicable shared mathematical and representation seams."""
     module, function = name.split("/")
     if module == "shapes":
-        return (
-            "B1"
-            if function.startswith("compound")
-            else "E0 (dry endpoint); no interior seam"
-        )
+        return "B1" if function.startswith("compound") else "E0 (dry endpoint); no interior seam"
     if module == "sediment":
         return "T1" if function.startswith("bedload") else "No interior seam"
     if module == "weir":
@@ -140,13 +130,9 @@ def circle(depth: object, *, series: bool) -> tuple:
         for label in ("G_SERIES", "F_SERIES"):
             body = source.split(f"pub const {label}")[1].split("= [")[1].split("];")[0]
             coefficients = [
-                mp.mpf(float(x.strip().replace("_", "")))
-                for x in body.split(",")
-                if x.strip()
+                mp.mpf(float(x.strip().replace("_", ""))) for x in body.split(",") if x.strip()
             ]
-            polynomials.append(
-                sum(c * phi ** (2 * i) for i, c in enumerate(coefficients))
-            )
+            polynomials.append(sum(c * phi ** (2 * i) for i, c in enumerate(coefficients)))
         area = phi**3 * polynomials[0]
         moment = phi**5 * polynomials[1]
     else:
@@ -196,9 +182,9 @@ def compound(depth: object, *, over: bool) -> dict:
     dcm = am / n1 * (am / pm) ** (mp.mpf(2) / 3)
     if over:
         dcm += ap / n2 * (ap / pp) ** (mp.mpf(2) / 3)
-    scm = area ** (mp.mpf(5) / 3) / (
-        pm * n1 ** mp.mpf("1.5") + pp * n2 ** mp.mpf("1.5")
-    ) ** (mp.mpf(2) / 3)
+    scm = area ** (mp.mpf(5) / 3) / (pm * n1 ** mp.mpf("1.5") + pp * n2 ** mp.mpf("1.5")) ** (
+        mp.mpf(2) / 3
+    )
     return {
         "compound_flow_area": area,
         "compound_wetted_perimeter": perimeter,
@@ -309,9 +295,7 @@ def main() -> None:
         if reason:
             lines.append(f"| `{name}` | out: {reason} | See source | Not applicable |")
         else:
-            lines.append(
-                f"| `{name}` | in scope | {limits(name, signature)} | {seam_ids(name)} |"
-            )
+            lines.append(f"| `{name}` | in scope | {limits(name, signature)} | {seam_ids(name)} |")
     lines += [
         "",
         "## Shared seams",
@@ -424,10 +408,7 @@ def main() -> None:
             "consistent SI units."
         ),
         "",
-        (
-            "| Seam | Function | Input | Step | Left slope | Right slope | Typical "
-            "sigma | Result |"
-        ),
+        ("| Seam | Function | Input | Step | Left slope | Right slope | Typical sigma | Result |"),
         "|---|---|---|---|---|---|---|---|",
     ]
     boundary = 1 - mp.cos(1)
@@ -462,10 +443,7 @@ def main() -> None:
         tau,
         lambda _: {"bedload_eb": mp.mpf(0)},
         lambda t: {
-            "bedload_eb": 40
-            * fall
-            * (t / ((rho_s - rho) * gravity * diameter)) ** 3
-            * scale
+            "bedload_eb": 40 * fall * (t / ((rho_s - rho) * gravity * diameter)) ** 3 * scale
         },
     )
     lines += [

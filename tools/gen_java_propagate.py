@@ -4,6 +4,7 @@ It reads the binary64 plain methods of the FluidChannel.java binding file and re
 between the two GENERATED markers of the same file. Run it from the repository root:
 python3 tools/gen_java_propagate.py (standard library only).
 """
+
 import re
 import sys
 from collections.abc import Iterator
@@ -14,22 +15,59 @@ BEGIN = "    // BEGIN GENERATED PROPAGATE (tools/gen_java_propagate.py)"
 END = "    // END GENERATED PROPAGATE"
 # Group 1: the weirs and the section functions that do not run a section-and-reach struct.
 GROUP = [
-    "rectangularWeirDischarge", "vNotchWeirDischarge", "broadCrestedWeirDischarge",
-    "rectangularWeirHead", "trapezoidalWeirDischarge", "trapezoidalWeirHead", "vNotchWeirHead",
-    "flowArea", "wettedPerimeter", "topWidth", "hydraulicRadius", "centroidDepth",
-    "froudeNumber", "criticalDepth", "specificEnergy", "alternateDepth", "specificForce",
-    "jumpHeadLoss", "minimumSpecificEnergy", "energyDischarge", "maxDischargeAtEnergy",
+    "rectangularWeirDischarge",
+    "vNotchWeirDischarge",
+    "broadCrestedWeirDischarge",
+    "rectangularWeirHead",
+    "trapezoidalWeirDischarge",
+    "trapezoidalWeirHead",
+    "vNotchWeirHead",
+    "flowArea",
+    "wettedPerimeter",
+    "topWidth",
+    "hydraulicRadius",
+    "centroidDepth",
+    "froudeNumber",
+    "criticalDepth",
+    "specificEnergy",
+    "alternateDepth",
+    "specificForce",
+    "jumpHeadLoss",
+    "minimumSpecificEnergy",
+    "energyDischarge",
+    "maxDischargeAtEnergy",
     # Group 2 (the first 15 of the 30 missing functions, in the order of docs/uncertainty-scope.md;
     # sequent_depth has no _propagate entry point in the C header, so it is not in this part).
-    "culvertFullFlowDischarge", "culvertFullFlowLoss", "culvertOutletControlDischarge",
-    "culvertOutletControlHeadwater", "frictionSlope", "gvfSlope", "chezyNormalDepth",
-    "normalDepth", "bedloadEb", "bedloadMpm", "criticalShearStress", "shieldsParameter",
-    "compoundConveyanceDcm", "compoundConveyanceScm",
+    "culvertFullFlowDischarge",
+    "culvertFullFlowLoss",
+    "culvertOutletControlDischarge",
+    "culvertOutletControlHeadwater",
+    "frictionSlope",
+    "gvfSlope",
+    "chezyNormalDepth",
+    "normalDepth",
+    "bedloadEb",
+    "bedloadMpm",
+    "criticalShearStress",
+    "shieldsParameter",
+    "compoundConveyanceDcm",
+    "compoundConveyanceScm",
     # Group 3 (the 15 that remain; sequent_depth has no _propagate entry point in the C header).
-    "compoundFlowArea", "compoundWettedPerimeter", "compoundTopWidth", "compoundHydraulicRadius",
-    "parabolaArea", "parabolaWettedPerimeter", "parabolaTopWidth", "parabolaHydraulicRadius",
-    "standardStepDepth", "chezyCoefficient", "chezyDischarge", "criticalSlope",
-    "manningDischarge", "manningRoughness", "meanBoundaryShearStress",
+    "compoundFlowArea",
+    "compoundWettedPerimeter",
+    "compoundTopWidth",
+    "compoundHydraulicRadius",
+    "parabolaArea",
+    "parabolaWettedPerimeter",
+    "parabolaTopWidth",
+    "parabolaHydraulicRadius",
+    "standardStepDepth",
+    "chezyCoefficient",
+    "chezyDischarge",
+    "criticalSlope",
+    "manningDischarge",
+    "manningRoughness",
+    "meanBoundaryShearStress",
 ]
 # Functions with no plain Java method: name -> (first doc line, [(parameter, doc)]).
 SEDIMENT = [
@@ -141,16 +179,18 @@ def emit(name: str, doc: str, params: str) -> str:
         lines.append(f"     * @param {sv} {sdoc} with measured dimensions\n")
     if reach:
         lines.append("     * @param reach the reach data with measured fields\n")
+    lines.extend(f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars)
     lines.extend(
-        f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars
+        (
+            RESULT,
+            THROWS,
+            f"    public static UncertainResult {name}({mparams}) {{\n",
+            (
+                f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n"
+                "    }\n\n"
+            ),
+        )
     )
-    lines.extend((
-        RESULT,
-        THROWS,
-        f"    public static UncertainResult {name}({mparams}) {{\n",
-        (f"        return {name}Propagate({sec_call}new double[] {{{vals}}}, {sd_expr}, null);\n"
-        "    }\n\n"),
-    ))
     # Propagate
     sec_decl = f"{st} {sv}, " if section else ""
     sec_name = sv if section else "null"
@@ -160,19 +200,27 @@ def emit(name: str, doc: str, params: str) -> str:
     lines.append(f"    /**\n     * {first} Array form of the propagation.\n     *\n")
     if section:
         lines.append(f"     * @param {sv} {sdoc}\n")
-    lines.extend((
-        *(["     * @param reach the reach data\n"] if reach else []),
-        "     * @param values the scalar inputs in plain-call order\n",
-        ("     * @param stdDev the standard deviations: the section dimensions first,"
-        " then the scalar inputs\n"),
-        "     * @param corr the correlation matrix, or null for independent inputs\n",
-        RESULT,
-        THROWS,
-        (f"    public static UncertainResult {name}Propagate({sec_decl}double[] values,"
-        " double[] stdDev, double[][] corr) {\n"),
-        (f'        return Native.propagate("{c}", {sec_name}, values, new String[] {{{names}}},'
-        " stdDev, corr);\n    }\n\n"),
-    ))
+    lines.extend(
+        (
+            *(["     * @param reach the reach data\n"] if reach else []),
+            "     * @param values the scalar inputs in plain-call order\n",
+            (
+                "     * @param stdDev the standard deviations: the section dimensions first,"
+                " then the scalar inputs\n"
+            ),
+            "     * @param corr the correlation matrix, or null for independent inputs\n",
+            RESULT,
+            THROWS,
+            (
+                f"    public static UncertainResult {name}Propagate({sec_decl}double[] values,"
+                " double[] stdDev, double[][] corr) {\n"
+            ),
+            (
+                f'        return Native.propagate("{c}", {sec_name}, values, new String[] {{{names}}},'
+                " stdDev, corr);\n    }\n\n"
+            ),
+        )
+    )
     return "".join(lines)
 
 

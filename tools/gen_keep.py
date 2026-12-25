@@ -44,7 +44,8 @@ def locate(name: str, paths: dict[str, str]) -> str:
         if word.search((SOURCES / file).read_text(encoding="utf-8"))
     ]
     if len(found) != 1:
-        raise SystemExit(f"gen_keep: {name} is in {len(found)} source files of capi/src")
+        message = f"gen_keep: {name} is in {len(found)} source files of capi/src"
+        raise SystemExit(message)
     return f"{CRATE}::{found[0]}{name}"
 
 

@@ -15,9 +15,7 @@ mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def parts(
-    kind: str, p1: float, p2: float, y: float
-) -> tuple[float, float, float, float]:
+def parts(kind: str, p1: float, p2: float, y: float) -> tuple[float, float, float, float]:
     """Return area, perimeter, top width, first moment about the surface."""
     if kind == "rect":
         return p1 * y, p1 + 2 * y, p1, p1 * y * y / 2
@@ -132,9 +130,7 @@ def main() -> None:
         for kind, a, b, c in POINTS:
             p1, p2, y = mp.mpf(a), mp.mpf(b), mp.mpf(c)
 
-            def f(
-                x1: float, x2: float, x3: float, kind: str = kind, name: str = name
-            ) -> float:
+            def f(x1: float, x2: float, x3: float, kind: str = kind, name: str = name) -> float:
                 return output(name, kind, x1, x2, x3)
 
             g1 = mp.diff(f, (p1, p2, y), (1, 0, 0))

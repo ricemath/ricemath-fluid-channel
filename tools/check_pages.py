@@ -38,11 +38,26 @@ FOOTER = (
     f"[Apache Licence 2.0]({HOME}LICENSE-APACHE), at your option.\n\n" + MARK
 )
 BANNED = [
-    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-    "route O", "route X", "not yet published", "names no overlap",
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "java/README.md", "csharp/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "fortran/README.md",
+    "java/README.md",
+    "csharp/README.md",
+]
 NO_NOTES = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE | re.DOTALL
 
@@ -71,8 +86,10 @@ def sections(text: str) -> dict[str, str]:
     """Map a function heading to its body; ignore fenced code examples."""
     text = re.sub(r"^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text, flags=re.MULTILINE | re.DOTALL)
     parts = re.split(r"^#{1,6} +(.*)$", text, flags=re.MULTILINE)
-    return {norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
-            for h, b in zip(parts[1::2], parts[2::2], strict=True)}
+    return {
+        norm(h.replace("`", "").replace("()", "").strip().split(".")[-1]): b
+        for h, b in zip(parts[1::2], parts[2::2], strict=True)
+    }
 
 
 def plain(body: str) -> str | None:
@@ -104,8 +121,11 @@ def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str
         for x in re.split(r"[,\s]+", m.strip(" ."))
         if x
     }
-    heads = re.findall(r"^#{3} +([^\n]+)$" if base == "functions.md" else
-                       r"^#{1,6} +([^\n]+)$", before, re.MULTILINE)
+    heads = re.findall(
+        r"^#{3} +([^\n]+)$" if base == "functions.md" else r"^#{1,6} +([^\n]+)$",
+        before,
+        re.MULTILINE,
+    )
     for fn in funcs:
         key = "new" + fn if name in ("go/README.md", "docs/go.md") and "new" + fn in secs else fn
         count = sum(key in sections(f"### {h}\n") for h in heads) if key in secs else 0

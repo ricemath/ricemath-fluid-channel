@@ -71,7 +71,7 @@ def check_file(text: str) -> tuple[int, list[tuple[int, str, list[str]]]]:
             # An item may follow its attribute on the same line.
             if attribute_depth or code.endswith("]"):
                 continue
-            s = s[s.rindex("]") + 1:].strip()
+            s = s[s.rindex("]") + 1 :].strip()
         if s.startswith("///") and not s.startswith("////"):
             doc.append(s[3:])
             continue

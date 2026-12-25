@@ -47,10 +47,16 @@ def main() -> None:
         digest, rows, rel = line.split(None, 2)
         listed.add(ROOT / rel)
         errors += check_file(rel, digest, rows)
-    errors += [f"{p.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
-               for p in sorted(FIX.iterdir()) if p.name != "MANIFEST" and p not in listed]
-    errors += [f"{rel}: must be listed in tests/fixtures/MANIFEST" for rel in NEEDED
-               if ROOT / rel not in listed]
+    errors += [
+        f"{p.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
+        for p in sorted(FIX.iterdir())
+        if p.name != "MANIFEST" and p not in listed
+    ]
+    errors += [
+        f"{rel}: must be listed in tests/fixtures/MANIFEST"
+        for rel in NEEDED
+        if ROOT / rel not in listed
+    ]
     for e in errors:
         print(f"check_fixtures: {e}", file=sys.stderr)
     if errors:

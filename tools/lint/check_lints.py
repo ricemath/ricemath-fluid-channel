@@ -109,10 +109,21 @@ CheckOptions:
 }
 
 TSCONFIG_OPTIONS = {
-    "strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True,
-    "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True,
-    "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022",
-    "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": [],
+    "strict": True,
+    "allowJs": True,
+    "checkJs": True,
+    "noEmit": True,
+    "noUnusedLocals": True,
+    "noUnusedParameters": True,
+    "noImplicitReturns": True,
+    "noFallthroughCasesInSwitch": True,
+    "exactOptionalPropertyTypes": True,
+    "noImplicitOverride": True,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
 }
 
 NOQA = "# " + "noqa"
@@ -128,8 +139,11 @@ def meaningful(text: str) -> list[str]:
 
 def files(root: pathlib.Path, suffix: str) -> list[pathlib.Path]:
     """Return the files with a suffix below root, without target/, .git/, node_modules/."""
-    return sorted(p for p in root.rglob(f"*{suffix}")
-                  if p.is_file() and not SKIP & set(p.relative_to(root).parts))
+    return sorted(
+        p
+        for p in root.rglob(f"*{suffix}")
+        if p.is_file() and not SKIP & set(p.relative_to(root).parts)
+    )
 
 
 def table(text: str, name: str) -> list[str]:
@@ -145,21 +159,27 @@ def table(text: str, name: str) -> list[str]:
     return out
 
 
-UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
-                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
-SIMD_MODULE = ('#[cfg(feature = "simd")]'
-               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
-               'scalar kernels are the reference"))]mod simd;')
+UNSAFE_POLICY = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+)
+SIMD_MODULE = (
+    '#[cfg(feature = "simd")]'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+    'scalar kernels are the reference"))]mod simd;'
+)
 
 
 def rule1(root: pathlib.Path) -> list[str]:
     """R1: the lint tables and the feature-gated SIMD unsafe policy."""
     cargo = root / "Cargo.toml"
     text = cargo.read_text(encoding="utf-8") if cargo.is_file() else ""
-    faults = [f"Cargo.toml: [{name}] differs from lint standard v1"
-              for name in ("workspace.lints.rust", "workspace.lints.clippy")
-              if table(text, name) != table(RUST_TABLES, name)]
+    faults = [
+        f"Cargo.toml: [{name}] differs from lint standard v1"
+        for name in ("workspace.lints.rust", "workspace.lints.clippy")
+        if table(text, name) != table(RUST_TABLES, name)
+    ]
     for path in files(root, "Cargo.toml"):
         rel = path.relative_to(root)
         lines = meaningful(path.read_text(encoding="utf-8"))
@@ -178,8 +198,10 @@ def rule1(root: pathlib.Path) -> list[str]:
         faults.append("src/lib.rs: needs the sole feature-gated SIMD module exception")
     for path in files(root / "src", ".rs"):
         content = path.read_text(encoding="utf-8")
-        count = sum(bool(re.search(r"\bunsafe_code\b", attribute_body(content, m.end() - 1)))
-                    for m in EXPECT_ATTR.finditer(content))
+        count = sum(
+            bool(re.search(r"\bunsafe_code\b", attribute_body(content, m.end() - 1)))
+            for m in EXPECT_ATTR.finditer(content)
+        )
         if count != (1 if path == lib else 0):
             faults.append(f"{path.relative_to(root)}: unexpected unsafe_code exception")
     return faults
@@ -213,8 +235,8 @@ def attribute_body(text: str, start: int) -> str:
         elif text[i] == ")":
             depth -= 1
             if depth == 0:
-                return text[start + 1:i]
-    return text[start + 1:]
+                return text[start + 1 : i]
+    return text[start + 1 :]
 
 
 def expect_names(text: str) -> tuple[int, int]:
@@ -245,8 +267,11 @@ def rule3_and_counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
         n += text.count("NOLINT") - text.count("NOLINTNEXTLINE")
         if n:
             counts[rel] = n
-    faults += [f"{path.relative_to(root)}: has a noqa comment" for path in files(root, ".py")
-               if NOQA in path.read_text(encoding="utf-8")]
+    faults += [
+        f"{path.relative_to(root)}: has a noqa comment"
+        for path in files(root, ".py")
+        if NOQA in path.read_text(encoding="utf-8")
+    ]
     for suffix in (".c", ".h", ".go"):
         for path in files(root, suffix):
             text = path.read_text(encoding="utf-8")
@@ -267,10 +292,16 @@ def rule4(root: pathlib.Path, counts: dict[str, int]) -> list[str]:
         if rel in base:
             faults.append(f"{rel}: duplicate baseline entry in tools/lint/baseline.txt")
         base[rel] = int(n) if n.isdigit() else -1
-    faults += [f"{rel}: {n} lint exceptions, tools/lint/baseline.txt says {base.get(rel, 0)}"
-               for rel, n in sorted(counts.items()) if base.get(rel) != n]
-    faults += [f"{rel}: tools/lint/baseline.txt says {n}, the file has none"
-               for rel, n in sorted(base.items()) if rel not in counts]
+    faults += [
+        f"{rel}: {n} lint exceptions, tools/lint/baseline.txt says {base.get(rel, 0)}"
+        for rel, n in sorted(counts.items())
+        if base.get(rel) != n
+    ]
+    faults += [
+        f"{rel}: tools/lint/baseline.txt says {n}, the file has none"
+        for rel, n in sorted(base.items())
+        if rel not in counts
+    ]
     return faults
 
 
@@ -302,18 +333,39 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults
-    done = subprocess.run(["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
-                           "--output-format", "json", "--exit-zero", "tools", "tests"],
-                          cwd=root, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            "--exit-zero",
+            "tools",
+            "tests",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     try:
-        found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
-                  f["code"]) for f in json.loads(done.stdout or "[]")}
+        found = {
+            (str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
+            for f in json.loads(done.stdout or "[]")
+        }
     except ValueError:
         return [*faults, f"ruff: no JSON output: {done.stderr.strip()[:200]}"]
-    faults += [f"{rel}: ruff finds {code}, not in tools/lint/ruff-baseline.toml"
-               for rel, code in sorted(found - pairs)]
-    faults += [f"{rel}: tools/lint/ruff-baseline.toml lists {code}, ruff does not find it"
-               for rel, code in sorted(pairs - found)]
+    faults += [
+        f"{rel}: ruff finds {code}, not in tools/lint/ruff-baseline.toml"
+        for rel, code in sorted(found - pairs)
+    ]
+    faults += [
+        f"{rel}: tools/lint/ruff-baseline.toml lists {code}, ruff does not find it"
+        for rel, code in sorted(pairs - found)
+    ]
     return faults
 
 
@@ -330,10 +382,16 @@ def self_test(root: pathlib.Path) -> list[str]:
     faults = []
     mutations = [
         ("src/lib.rs", UNSAFE_POLICY, UNSAFE_POLICY + "\n#[allow(dead_code)]"),
-        ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }',
-         'pedantic = { level = "warn", priority = -1 }'),
-        ("src/lib.rs", UNSAFE_POLICY,
-         UNSAFE_POLICY + '\n#[expect(clippy::unwrap_used, reason = "x")]'),
+        (
+            "Cargo.toml",
+            'pedantic = { level = "deny", priority = -1 }',
+            'pedantic = { level = "warn", priority = -1 }',
+        ),
+        (
+            "src/lib.rs",
+            UNSAFE_POLICY,
+            UNSAFE_POLICY + '\n#[expect(clippy::unwrap_used, reason = "x")]',
+        ),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "copy"

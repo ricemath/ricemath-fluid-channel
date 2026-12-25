@@ -13,10 +13,35 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["section", "critical", "uniform", "normal", "energy", "jump", "gvf", "step", "weir",
-           "culvert", "shapes", "sediment"]
-KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
-        "formula", "range_note", "citations", "validation", "types"]
+MODULES = [
+    "section",
+    "critical",
+    "uniform",
+    "normal",
+    "energy",
+    "jump",
+    "gvf",
+    "step",
+    "weir",
+    "culvert",
+    "shapes",
+    "sediment",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
@@ -25,8 +50,11 @@ def keys_of(fixture_file: str) -> set[str] | None:
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("#")}
+    return {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
 
 
 def module_functions() -> tuple[dict[str, str], list[str]]:
@@ -44,8 +72,7 @@ def module_functions() -> tuple[dict[str, str], list[str]]:
     return fns, errors
 
 
-def check_fixture(where: str, top: dict[str, str], listed: list[str], seen: set[str]
-                  ) -> list[str]:
+def check_fixture(where: str, top: dict[str, str], listed: list[str], seen: set[str]) -> list[str]:
     """Return the faults of the fixture key of one spec; add its file's functions to seen."""
     parts = top["fixture"].split()
     if len(parts) != 2:
@@ -75,8 +102,9 @@ def check_text(where: str, text: str) -> list[str]:
     return errors
 
 
-def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[str, str],
-                 text: str) -> list[str]:
+def check_status(
+    where: str, top: dict[str, str], listed: list[str], fns: dict[str, str], text: str
+) -> list[str]:
     """Return the faults of the status of one spec."""
     mod, status = top["module"], top["status"]
     exist = [fns.get(f) == mod for f in listed]
@@ -92,8 +120,9 @@ def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[s
     return []
 
 
-def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str], seen: set[str]
-               ) -> list[str]:
+def check_spec(
+    spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str], seen: set[str]
+) -> list[str]:
     """Return the faults of one spec file."""
     text = spec.read_text(encoding="utf-8")
     top = dict(re.findall(r"^(\w+):\s*(.*)$", text, re.MULTILINE))
@@ -137,16 +166,24 @@ def main() -> None:
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     for spec in specs:
         errors += check_spec(spec, fns, owner, seen)
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
-               if n not in owner and plain_name(n, owner) is None]
-    errors += [f"tests/fixtures: function {n} is in no spec"
-               for n in sorted(seen - {"function"}) if n not in owner]
+    errors += [
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and plain_name(n, owner) is None
+    ]
+    errors += [
+        f"tests/fixtures: function {n} is in no spec"
+        for n in sorted(seen - {"function"})
+        if n not in owner
+    ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented,"
-          " all consistent")
+    print(
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented,"
+        " all consistent"
+    )
 
 
 if __name__ == "__main__":

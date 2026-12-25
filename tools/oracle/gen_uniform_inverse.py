@@ -39,8 +39,7 @@ def evaluate(name: str, route: str, dt: type, variant: str, *args: np.floating) 
         r = F.geometry_x("hydraulic_radius", rounded, args[0])
         power, sqrt = np.power(r, 2.0 / 3.0), np.sqrt
     else:
-        area, perimeter, _, _ = (F.geo_o if route == "o" else F.geo_s)(
-            F.section(variant), args[0])
+        area, perimeter, _, _ = (F.geo_o if route == "o" else F.geo_s)(F.section(variant), args[0])
         r = area / perimeter
         power, sqrt = r ** (mp.mpf(2) / 3), mp.sqrt
     if name == NAMES[0]:
@@ -72,14 +71,21 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     G.DEFAULTS["density"] = 1000.0
-    arguments = [["depth", "discharge", "slope", "k"], ["depth", "discharge", "slope"],
-                 ["depth", "slope", "density", "g"]]
+    arguments = [
+        ["depth", "discharge", "slope", "k"],
+        ["depth", "discharge", "slope"],
+        ["depth", "slope", "density", "g"],
+    ]
     for name, args in zip(NAMES, arguments, strict=True):
         rules = ["ge0" if a == "slope" and name == NAMES[2] else "gt0" for a in args]
-        G.FUNCS[name] = G.Fn(args, rules, partial(evaluate, name, "o", np.float64),
-                             partial(evaluate, name, "s", np.float64),
-                             partial(evaluate, name, "x", np.float64),
-                             partial(evaluate, name, "m"))
+        G.FUNCS[name] = G.Fn(
+            args,
+            rules,
+            partial(evaluate, name, "o", np.float64),
+            partial(evaluate, name, "s", np.float64),
+            partial(evaluate, name, "x", np.float64),
+            partial(evaluate, name, "m"),
+        )
     for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
         typ = G.Typ(dt)
         F.CFG["round"] = typ.r
@@ -108,7 +114,7 @@ if __name__ == "__main__":
         path.parent.mkdir(parents=True, exist_ok=True)
         count = G.write(gen, path, date)
         header = path.read_text(encoding="utf-8").replace(
-            "tools/oracle/gen_fixtures.py 1.0", "tools/oracle/gen_uniform_inverse.py 1.0")
+            "tools/oracle/gen_fixtures.py 1.0", "tools/oracle/gen_uniform_inverse.py 1.0"
+        )
         path.write_text(header, encoding="utf-8")
         print(f"{path.name}: {count} rows")
-

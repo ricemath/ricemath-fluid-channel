@@ -70,10 +70,22 @@ def rnd(v: float) -> mp.mpf:
 
 # ---- sections ---------------------------------------------------------------------------------
 
-DIMS = {"rect": ["width"], "trap": ["bottom_width", "side_slope"], "tri": ["side_slope"],
-        "circ": ["diameter"], "box": ["span", "rise"]}
-DIM_RULE = {"width": "gt0", "bottom_width": "gt0", "side_slope_trap": "ge0",
-            "side_slope_tri": "gt0", "diameter": "gt0", "span": "gt0", "rise": "gt0"}
+DIMS = {
+    "rect": ["width"],
+    "trap": ["bottom_width", "side_slope"],
+    "tri": ["side_slope"],
+    "circ": ["diameter"],
+    "box": ["span", "rise"],
+}
+DIM_RULE = {
+    "width": "gt0",
+    "bottom_width": "gt0",
+    "side_slope_trap": "ge0",
+    "side_slope_tri": "gt0",
+    "diameter": "gt0",
+    "span": "gt0",
+    "rise": "gt0",
+}
 
 
 def split(variant: str) -> tuple[str, list[float], int | None]:
@@ -112,8 +124,12 @@ def geo_o(sec: Sec, y: mp.mpf) -> Geo:
         return b * y, b + 2 * y, b, b * y * y / 2
     if kind == "trap":
         b, z = d
-        return ((b + z * y) * y, b + 2 * y * mp.sqrt(1 + z * z), b + 2 * z * y,
-                y * y * (3 * b + 2 * z * y) / 6)
+        return (
+            (b + z * y) * y,
+            b + 2 * y * mp.sqrt(1 + z * z),
+            b + 2 * z * y,
+            y * y * (3 * b + 2 * z * y) / 6,
+        )
     if kind == "tri":
         z = d[0]
         return z * y * y, 2 * y * mp.sqrt(1 + z * z), 2 * z * y, z * y**3 / 3
@@ -139,8 +155,9 @@ def polygon(pts: list[tuple[mp.mpf, mp.mpf]], y: mp.mpf) -> Geo:
         cross = x0 * e1 - x1 * e0
         area += cross / 2
         mom += cross * (e0 + e1) / 6
-    perim = sum((mp.hypot(x1 - x0, e1 - e0) for (x0, e0), (x1, e1)
-                 in itertools.pairwise(pts)), mp.mpf(0))
+    perim = sum(
+        (mp.hypot(x1 - x0, e1 - e0) for (x0, e0), (x1, e1) in itertools.pairwise(pts)), mp.mpf(0)
+    )
     top = abs(pts[-1][0] - pts[0][0])
     area, mom = abs(area), abs(mom)
     return area, perim, top, y * area - mom
@@ -173,8 +190,9 @@ def barrel(sec: Sec, route: str) -> tuple[mp.mpf, mp.mpf]:
     if kind == "box":
         if route == "o":
             return d[0] * d[1], 2 * (d[0] + d[1])
-        return polygon([(mp.mpf(0), d[1]), (mp.mpf(0), mp.mpf(0)), (d[0], mp.mpf(0)),
-                        (d[0], d[1])], d[1])[0], 2 * d[0] + 2 * d[1]
+        return polygon(
+            [(mp.mpf(0), d[1]), (mp.mpf(0), mp.mpf(0)), (d[0], mp.mpf(0)), (d[0], d[1])], d[1]
+        )[0], 2 * d[0] + 2 * d[1]
     geo = geo_o if route == "o" else geo_s
     a, p, _, _ = geo(sec, d[0])
     return a, p
@@ -261,12 +279,17 @@ def bracket_up(f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf) -> mp.mpf:
 
 def critical(geo: GeoFn, sec: Sec, q: mp.mpf, g: mp.mpf) -> mp.mpf:
     """Return the critical depth: Q^2 T = g A^3 (log form, falling in y)."""
+
     def f(y: mp.mpf) -> mp.mpf:
         return mp.log(fr2(geo, sec, y, q, g))
+
     if sec[0] == "circ":
         hi = sec[1][0]
-        return root(lambda y: f(y) if y < hi else mp.mpf(-1), bracket_down(
-            lambda y: f(y) if y < hi else mp.mpf(-1), hi), hi)
+        return root(
+            lambda y: f(y) if y < hi else mp.mpf(-1),
+            bracket_down(lambda y: f(y) if y < hi else mp.mpf(-1), hi),
+            hi,
+        )
     if sec[0] == "rect":
         return (q * q / (g * sec[1][0] ** 2)) ** (mp.mpf(1) / 3)
     if sec[0] == "tri":
@@ -297,8 +320,13 @@ def geometry_field(field: str, route: str, variant: str, y: mp.mpf) -> mp.mpf:
     """Return one geometric quantity of route O or S."""
     sec = section(variant)
     a, p, t, m1 = (geo_o if route == "o" else geo_s)(sec, y)
-    return {"flow_area": a, "wetted_perimeter": p, "top_width": t, "hydraulic_radius": a / p,
-            "centroid_depth": m1 / a}[field]
+    return {
+        "flow_area": a,
+        "wetted_perimeter": p,
+        "top_width": t,
+        "hydraulic_radius": a / p,
+        "centroid_depth": m1 / a,
+    }[field]
 
 
 def geometry_x(field: str, variant: str, y: float) -> float | None:
@@ -316,8 +344,15 @@ def geometry_x(field: str, variant: str, y: float) -> float | None:
         a = (b + z * y) * y
         p, t = b + 2 * y * np.sqrt(1 + z * z), b + 2 * z * y
         m1 = y * y * (3 * b + 2 * z * y) / 6
-    return float({"flow_area": a, "wetted_perimeter": p, "top_width": t,
-                  "hydraulic_radius": a / p, "centroid_depth": m1 / a}[field])
+    return float(
+        {
+            "flow_area": a,
+            "wetted_perimeter": p,
+            "top_width": t,
+            "hydraulic_radius": a / p,
+            "centroid_depth": m1 / a,
+        }[field]
+    )
 
 
 def froude(route: str, variant: str, *a: mp.mpf) -> mp.mpf:
@@ -362,9 +397,18 @@ def critical_x(variant: str, q: float, g: float) -> float | None:
 
     def f(y: float) -> float:
         return float(np.log(x_textbook_fr2(variant, y, q, g)))
+
     try:
-        return float(optimize.brentq(f, 1e-300 if kind != "circ" else d[0] * 1e-14, hi,
-                                     xtol=1e-300, rtol=4e-16, maxiter=500))
+        return float(
+            optimize.brentq(
+                f,
+                1e-300 if kind != "circ" else d[0] * 1e-14,
+                hi,
+                xtol=1e-300,
+                rtol=4e-16,
+                maxiter=500,
+            )
+        )
     except ValueError:
         return None
 
@@ -407,6 +451,7 @@ def normal(route: str, law: str, variant: str, *a: mp.mpf) -> mp.mpf:
 
     def f(y: mp.mpf) -> mp.mpf:
         return mp.log(conveyance(geo_o, sec, y, law) / target)
+
     if sec[0] == "circ":
         ym = max_ratio(law) * sec[1][0]
         kmax = conveyance(geo_o, sec, ym, law)
@@ -461,6 +506,7 @@ def other_depth(route: str, kind: str, variant: str, *a: mp.mpf) -> mp.mpf:
 
     def f(y: mp.mpf) -> mp.mpf:
         return fn(geo_o, sec, y, q, g) / h1 - 1
+
     if y1 > yc:
         y2 = root(f, bracket_down(f, yc), yc)
     elif sec[0] == "circ":
@@ -553,8 +599,10 @@ def direct_terms(geo: GeoFn, variant: str, *a: mp.mpf) -> list[tuple[mp.mpf, mp.
 
 def direct_step(route: str, variant: str, *a: mp.mpf) -> mp.mpf:
     """Return the length of the direct step profile; a = (Q, n, S0, k, g, y_start, y_end)."""
-    return sum((de / den for de, den in direct_terms(geo_o if route == "o" else geo_s,
-                                                       variant, *a)), mp.mpf(0))
+    return sum(
+        (de / den for de, den in direct_terms(geo_o if route == "o" else geo_s, variant, *a)),
+        mp.mpf(0),
+    )
 
 
 def direct_step_scale(variant: str, *a: mp.mpf) -> mp.mpf:
@@ -565,8 +613,7 @@ def direct_step_scale(variant: str, *a: mp.mpf) -> mp.mpf:
     return sum((e_big / abs(den) for _, den in direct_terms(geo_o, variant, *a)), mp.mpf(0))
 
 
-def step_parts(variant: str, *a: mp.mpf) -> tuple[Callable[[mp.mpf], mp.mpf], mp.mpf, mp.mpf,
-                                                   bool]:
+def step_parts(variant: str, *a: mp.mpf) -> tuple[Callable[[mp.mpf], mp.mpf], mp.mpf, mp.mpf, bool]:
     """Return F(y) = E(y) - dx Sf(y) / 2, the right side, yc and the subcritical flag."""
     q, n, s0, k, g, y1, dx = a
     sec = section(variant)
@@ -580,6 +627,7 @@ def step_parts(variant: str, *a: mp.mpf) -> tuple[Callable[[mp.mpf], mp.mpf], mp
 
     def f(y: mp.mpf) -> mp.mpf:
         return energy(geo_o, sec, y, q, g) - dx * sf(geo_o, sec, y, q, n, k) / 2
+
     return f, rhs, yc, sub
 
 
@@ -594,6 +642,7 @@ def standard_step(route: str, variant: str, *a: mp.mpf) -> mp.mpf:
 
     def h(y: mp.mpf) -> mp.mpf:
         return f(y) / rhs - 1
+
     if not sub:
         y2 = root(h, bracket_down(h, yc), yc)
     elif sec[0] == "circ":
@@ -608,8 +657,9 @@ def standard_step(route: str, variant: str, *a: mp.mpf) -> mp.mpf:
         return y2
     q, n, s0, k, g, y1, dx = a
     rs = energy(geo_s, sec, y1, q, g) + dx * sf(geo_s, sec, y1, q, n, k) / 2 - s0 * dx
-    return polish(lambda y: (energy(geo_s, sec, y, q, g) - dx * sf(geo_s, sec, y, q, n, k) / 2)
-                  / rs - 1, y2)
+    return polish(
+        lambda y: (energy(geo_s, sec, y, q, g) - dx * sf(geo_s, sec, y, q, n, k) / 2) / rs - 1, y2
+    )
 
 
 def standard_step_scale(variant: str, *a: mp.mpf) -> mp.mpf:
@@ -618,8 +668,12 @@ def standard_step_scale(variant: str, *a: mp.mpf) -> mp.mpf:
     sec = section(variant)
     f, _, _, _ = step_parts(variant, *a)
     y2 = standard_step("o", variant, *a)
-    size = (energy(geo_o, sec, y1, q, g) + abs(dx) * sf(geo_o, sec, y1, q, n, k)
-            + abs(s0 * dx) + abs(f(y2)))
+    size = (
+        energy(geo_o, sec, y1, q, g)
+        + abs(dx) * sf(geo_o, sec, y1, q, n, k)
+        + abs(s0 * dx)
+        + abs(f(y2))
+    )
     return dscale(f, y2, size)
 
 
@@ -669,7 +723,7 @@ def culvert(route: str, variant: str, *a: mp.mpf) -> mp.mpf:
     if route == "o":
         loss = (1 + ke + 2 * g * n * n * length / (k * k * r ** (mp.mpf(4) / 3))) * v * v / (2 * g)
     else:
-        hf = length * (n * q / (k * ar * r ** TWO_THIRDS)) ** 2
+        hf = length * (n * q / (k * ar * r**TWO_THIRDS)) ** 2
         loss = (1 + ke) * v * v / (2 * g) + hf
     if len(a) == 6:
         return loss
