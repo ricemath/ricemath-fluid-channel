@@ -11,7 +11,7 @@ import ctypes as ct
 import functools
 import warnings
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol, cast
 
 from . import _functions
 from ._errors import ERRORS, check
@@ -123,8 +123,8 @@ def prototype(symbol: str, parameters: str, suffix: str) -> Callable[..., int]:
     arguments += [ct.POINTER(scalar)] * 2 + [ct.POINTER(scalar)] * 2
     arguments += [ct.POINTER(ct.c_int32), ct.POINTER(scalar), ct.POINTER(Detail)]
     native = getattr(LIB, symbol)
-    setattr(native, "argtypes", arguments)
-    setattr(native, "restype", ct.c_int32)
+    native.argtypes = arguments
+    native.restype = ct.c_int32
     return native
 
 
@@ -191,8 +191,8 @@ def make(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., A
     return call
 
 
-setattr(LIB.rm_fluidchannel_note_text, "restype", ct.c_char_p)
-setattr(LIB.rm_fluidchannel_note_text, "argtypes", [ct.c_int32])
+LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
+LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
 
 
 def install(name: str, suffix: str) -> Callable[..., object]:
@@ -228,6 +228,13 @@ def wrap_native(native: Callable[..., float], hook: Callable[..., object]) -> Ca
     return function
 
 
-def vars_of(value: object) -> Any:
-    """Return a structure argument as an untyped object for attribute reads."""
-    return value
+class Fields(Protocol):
+    """The two integer fields that are read from a structure argument."""
+
+    kind: int
+    barrel: int
+
+
+def vars_of(value: object) -> Fields:
+    """Return a structure argument as an object with the fields that are read."""
+    return cast("Fields", value)
