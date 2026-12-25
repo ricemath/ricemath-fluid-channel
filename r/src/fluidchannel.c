@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "ricemath_fluid_channel_uncertain.h"
+#include "ricemath_fluidchannel_expansion.h"
 #include "table.h"
 #include "ptable.h"
 

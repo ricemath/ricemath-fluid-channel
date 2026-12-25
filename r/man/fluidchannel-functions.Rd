@@ -40,6 +40,20 @@
 \alias{trapezoidal_weir_discharge}
 \alias{trapezoidal_weir_head}
 \alias{v_notch_weir_head}
+\alias{parabola_area}
+\alias{parabola_wetted_perimeter}
+\alias{parabola_top_width}
+\alias{parabola_hydraulic_radius}
+\alias{compound_flow_area}
+\alias{compound_wetted_perimeter}
+\alias{compound_top_width}
+\alias{compound_hydraulic_radius}
+\alias{compound_conveyance_dcm}
+\alias{compound_conveyance_scm}
+\alias{shields_parameter}
+\alias{critical_shear_stress}
+\alias{bedload_mpm}
+\alias{bedload_eb}
 \title{Open-channel water functions}
 \description{Each function calls the ricemath fluid channel C library. Every function takes the argument \code{single}: when \code{TRUE} the C library works in single precision. The plain words, inputs, units and result of each function are on the R page of the library.}
 \usage{
@@ -83,11 +97,28 @@ mean_boundary_shear_stress(section, depth, slope, density, g, single = FALSE)
 trapezoidal_weir_discharge(width, side_slope, head, cd, g, single = FALSE)
 trapezoidal_weir_head(width, side_slope, discharge, cd, g, single = FALSE)
 v_notch_weir_head(angle, discharge, cd, g, single = FALSE)
+parabola_area(c, depth, single = FALSE)
+parabola_wetted_perimeter(c, depth, single = FALSE)
+parabola_top_width(c, depth, single = FALSE)
+parabola_hydraulic_radius(c, depth, single = FALSE)
+compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE)
+compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE)
+compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE)
+compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE)
+compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, single = FALSE)
+compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, single = FALSE)
+shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, single = FALSE)
+critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, single = FALSE)
+bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, single = FALSE)
+bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, single = FALSE)
 }
 \arguments{
   \item{angle}{A number; see the R page of the library for its unit.}
+  \item{bank_height}{A number; see the R page of the library for its unit.}
+  \item{bottom_width}{A number; see the R page of the library for its unit.}
   \item{c}{A number; see the R page of the library for its unit.}
   \item{cd}{A number; see the R page of the library for its unit.}
+  \item{critical_shields}{A number; see the R page of the library for its unit.}
   \item{culvert}{A list made by the \code{culvert} helper functions of this package.}
   \item{density}{A number; see the R page of the library for its unit.}
   \item{depth}{A number; see the R page of the library for its unit.}
@@ -97,19 +128,28 @@ v_notch_weir_head(angle, discharge, cd, g, single = FALSE)
   \item{dx}{A number; see the R page of the library for its unit.}
   \item{energy}{A number; see the R page of the library for its unit.}
   \item{g}{A number; see the R page of the library for its unit.}
+  \item{grain_diameter}{A number; see the R page of the library for its unit.}
   \item{head}{A number; see the R page of the library for its unit.}
   \item{headwater}{A number; see the R page of the library for its unit.}
   \item{k}{A number; see the R page of the library for its unit.}
+  \item{left_width}{A number; see the R page of the library for its unit.}
   \item{loss}{A number; see the R page of the library for its unit.}
   \item{n}{A number; see the R page of the library for its unit.}
+  \item{n_main}{A number; see the R page of the library for its unit.}
+  \item{n_plain}{A number; see the R page of the library for its unit.}
   \item{outlet_depth}{A number; see the R page of the library for its unit.}
   \item{reach}{A list made by the \code{reach} helper functions of this package.}
+  \item{right_width}{A number; see the R page of the library for its unit.}
   \item{section}{A list made by the \code{section} helper functions of this package.}
+  \item{sediment_density}{A number; see the R page of the library for its unit.}
+  \item{shear_stress}{A number; see the R page of the library for its unit.}
   \item{side_slope}{A number; see the R page of the library for its unit.}
   \item{single}{\code{TRUE} to compute in single precision.}
   \item{slope}{A number; see the R page of the library for its unit.}
   \item{stations}{Numeric vector of distances along the channel.}
   \item{steps}{A number; see the R page of the library for its unit.}
+  \item{viscosity}{A number; see the R page of the library for its unit.}
+  \item{water_density}{A number; see the R page of the library for its unit.}
   \item{width}{A number; see the R page of the library for its unit.}
 }
 \value{A number (a vector for \code{standard_step_profile}). A function stops with an error of class \code{fluidchannel_error} when the C library rejects the input.}
