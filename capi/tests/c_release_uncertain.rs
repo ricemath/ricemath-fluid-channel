@@ -75,6 +75,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn distribution_with_both_headers_links_measured_and_propagate_calls() {
         let dist = root().join("target/c-release-uncertain/dist");
         let include = dist.join("include");
