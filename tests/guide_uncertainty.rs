@@ -35,7 +35,7 @@ fn plain_and_uncertain_example_output_equals_page() {
         "plain: {area:.4}\nuncertain: {:.4} +/- {:.4}\n",
         uncertain.value, uncertain.std_dev
     );
-    assert!(guide_block(0).contains("flow_area_u("), "example 0 is the uncertain call");
+    assert!(guide_block(1).contains("flow_area_u("), "example 0 is the uncertain call");
     assert_eq!(guide_output(0), printed);
 }
 
@@ -55,8 +55,8 @@ fn warning_example_output_equals_page() {
         "{:.4} +/- {:.4}\nwarning: near_limit on {}\n",
         r.value, r.std_dev, w.input
     );
-    assert!(guide_block(1).contains("warning"));
-    assert_eq!(guide_output(1), printed);
+    assert!(guide_block(2).contains("near_limit"));
+    assert_eq!(guide_output(2), printed);
 }
 
 #[test]

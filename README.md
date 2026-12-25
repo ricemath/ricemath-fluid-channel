@@ -2859,6 +2859,19 @@ false
 
 **Method:** The library checks whether the value is finite.
 
+## Numbers with an uncertainty
+
+If an input has a known standard deviation, give a measured number (value, `std_dev`) for each input, in the order of the plain function. The value of the result has the same bits as the plain result. Without it, nothing changes.
+
+```rust,ignore
+// Plain call.
+let area = flow_area(Section::Rectangular { width: 3.0 }, 0.5)?;
+// Uncertain call: the result is 1.5 with std_dev 0.03.
+let r = flow_area_u(Section::Rectangular { width: Measured::exact(3.0) }, Measured::new(0.5, 0.01)?)?;
+```
+
+The [guide](docs/guide/numbers-with-an-uncertainty.md) shows warnings, unavailable outputs and correlated inputs.
+
 ## Accuracy
 
 We compared the results of the crate with results from a slow, exact calculation. That calculation uses 100 digits. A second, independent calculation checked the first one.
