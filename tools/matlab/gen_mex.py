@@ -72,8 +72,8 @@ def measured_calls(known: set[str]) -> list[str]:
             "rm_fluidchannel_error_detail *detail) {\n"
         )
         slot, call = 0, []
-        for index, (ctype, arg) in enumerate(inputs):
-            arg = arg.lstrip("*")
+        for index, (ctype, raw_arg) in enumerate(inputs):
+            arg = raw_arg.lstrip("*")
             if ctype.startswith("const rm_fluidchannel_"):
                 kind = ctype.split("_")[-1]
                 table.append(f"    rm_fluidchannel_{kind} {arg} = {{0}};\n")
@@ -99,7 +99,8 @@ def measured_calls(known: set[str]) -> list[str]:
     table.append("};\n")
     table.append(
         "static MeasuredCall find_measured(const char *command) {\n"
-        "    for (size_t j = 0; j < sizeof(measured_entries) / sizeof(measured_entries[0]); ++j) {\n"
+        "    for (size_t j = 0; j < sizeof(measured_entries) / "
+        "sizeof(measured_entries[0]); ++j) {\n"
         "        if (strcmp(command, measured_entries[j].name) == 0) {\n"
         "            return measured_entries[j].call;\n        }\n    }\n"
         "    return NULL;\n}\n"
