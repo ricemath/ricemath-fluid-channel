@@ -71,33 +71,30 @@ def doc_comment_lines(path: Path) -> list[tuple[int, str]]:
     return [(n, t) for n, t in plain_lines(path) if re.match(r"\s*(///|//!)", t)]
 
 
-def targets(root: Path) -> list[tuple[Path, list[tuple[int, str]]]]:
-    """Return (file, lines to check) for every scanned file under root."""
-    out: list[tuple[Path, list[tuple[int, str]]]] = []
+def markdown_targets(root: Path) -> list[tuple[Path, list[tuple[int, str]]]]:
+    """Return the Markdown files that a user reads, with their lines."""
+    paths = [root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()]
+    paths += sorted(root.glob("*/README.md"))
+    paths += sorted((root / "docs").glob("*.md"))
+    paths += sorted(p for p in (root / "docs" / "pages").rglob("*.md") if p.is_file())
+    return [(p, markdown_lines(p)) for p in paths if p.name not in WORK_NOTES]
 
-    def add_md(path: Path) -> None:
-        if path.name not in WORK_NOTES:
-            out.append((path, markdown_lines(path)))
 
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            add_md(root / name)
-    for path in sorted(root.glob("*/README.md")):
-        add_md(path)
-    for path in sorted((root / "docs").glob("*.md")):
-        add_md(path)
+def page_folder_targets(root: Path) -> list[tuple[Path, list[tuple[int, str]]]]:
+    """Return the non-Markdown files of the user page folders, with their lines."""
+    paths: list[Path] = []
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         base = root / folder
         if base.is_dir():
-            for path in sorted(p for p in base.rglob("*") if p.is_file()):
-                if path.suffix == ".md":
-                    add_md(path)
-                else:
-                    out.append((path, plain_lines(path)))
-    for path in sorted((root / "spec").glob("*.yaml")):
-        out.append((path, spec_lines(path)))
-    for path in sorted((root / "src").rglob("*.rs")):
-        out.append((path, doc_comment_lines(path)))
+            paths += sorted(p for p in base.rglob("*") if p.is_file() and p.suffix != ".md")
+    return [(p, plain_lines(p)) for p in paths]
+
+
+def targets(root: Path) -> list[tuple[Path, list[tuple[int, str]]]]:
+    """Return (file, lines to check) for every scanned file under root."""
+    out = markdown_targets(root) + page_folder_targets(root)
+    out += [(p, spec_lines(p)) for p in sorted((root / "spec").glob("*.yaml"))]
+    out += [(p, doc_comment_lines(p)) for p in sorted((root / "src").rglob("*.rs"))]
     return out
 
 
@@ -124,13 +121,12 @@ def self_test() -> int:
         "- source: \"Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)\"",
         "the row: key of a spec stays",
     ]
-    errors = []
-    for text, expected in bad.items():
-        if check_line(text) != expected:
-            errors.append(f"self-test: expected {expected} for {text!r}, got {check_line(text)}")
-    for text in good:
-        if check_line(text):
-            errors.append(f"self-test: expected pass for {text!r}")
+    errors = [
+        f"self-test: expected {expected} for {text!r}, got {check_line(text)}"
+        for text, expected in bad.items()
+        if check_line(text) != expected
+    ]
+    errors += [f"self-test: expected pass for {text!r}" for text in good if check_line(text)]
     for message in errors:
         print(message, file=sys.stderr)
     if errors:
