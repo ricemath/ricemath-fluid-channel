@@ -1,0 +1,3 @@
+# Worker notes demand-8bad20becfb4424ebf02244ed259ab38
+- Plan: add minimum_specific_energy and standard_step_profile to matlab/ (C-backed mex + .m wrappers), standard_step_profile to excel-xll/, tests first, coverage test, pages, CHANGELOG.
+- Keep src/ spec/ capi/ reference data unchanged. Gate: run only focused tests, not full gate.
