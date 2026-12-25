@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { checkActionPins, checkRetiredRunners, checkWheelsPublish } from './check_wheels_publish.mjs';
+import { checkActionPins, checkExtraJobs, checkRetiredRunners, checkWheelsPublish } from './check_wheels_publish.mjs';
 
 const workflow = readFileSync(new URL('../.github/workflows/wheels.yml', import.meta.url), 'utf8');
 const OLD_PIN = 'pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b';
@@ -78,4 +78,17 @@ test('the workflow files in the repository name no retired macOS runner', () => 
     assert.deepEqual(checkRetiredRunners(file, readFileSync(new URL(file, dir), 'utf8')), []);
   }
   assert.ok(checkRetiredRunners('wheels.yml', workflow.replace('os: macos-15-intel', 'os: macos-13')).length > 0);
+});
+
+test('the workflow has the jobs sdist and freethreaded with extra- artifacts', () => {
+  assert.match(workflow, /^  sdist:\s*$/m);
+  assert.match(workflow, /^  freethreaded:\s*$/m);
+  assert.match(workflow, /name: extra-sdist/);
+  assert.match(workflow, /name: extra-freethreaded-/);
+  assert.deepEqual(checkExtraJobs(workflow.slice(0, workflow.search(/^  publish:\s*$/m))), []);
+});
+
+test('an extra job that uploads a wheels- artifact is rejected', () => {
+  const broken = workflow.replace('name: extra-sdist', 'name: wheels-sdist');
+  assert.ok(checkWheelsPublish(broken).some(error => error.includes('job sdist')));
 });

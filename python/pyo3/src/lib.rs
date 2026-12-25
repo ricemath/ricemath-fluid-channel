@@ -11,6 +11,7 @@ use ricemath_fluid_channel::Error;
 
 mod expansion;
 mod functions;
+mod keep;
 
 /// Name of the module that holds the classes.
 const MODULE: &str = "pyrmathfluidchannel._native_pyo3";
@@ -151,8 +152,11 @@ fn make_class<'py>(
 }
 
 /// Module start: make the classes and the `ERRORS` list, and add the test hooks.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let annotations = PyDict::new(py);

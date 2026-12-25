@@ -36,6 +36,20 @@ export function checkActionPins(name, text) {
   });
 }
 
+// One error for each job of the build part (the text before publish) other than wheels whose
+// artifact names do not all start with extra-.
+export function checkExtraJobs(build) {
+  const jobs = build.slice(build.search(/^jobs:\s*$/m)).split(/^  (?=[a-z][\w-]*:\s*$)/m).slice(1);
+  return jobs.flatMap(job => {
+    const id = job.slice(0, job.indexOf(':'));
+    if (id === 'wheels') return [];
+    const names = [...job.matchAll(/^\s+name:\s*(\S+)\s*$/gm)].map(m => m[1])
+      .filter(name => /^(?:wheels|extra)-/.test(name));
+    return names.every(name => name.startsWith('extra-'))
+      && /actions\/upload-artifact@/.test(job) ? [] : [`job ${id} must upload only artifacts named extra-*`];
+  });
+}
+
 export function checkWheelsPublish(text) {
   const errors = [];
   const publishAt = text.search(/^  publish:\s*$/m);
@@ -68,6 +82,10 @@ export function checkWheelsPublish(text) {
     if (!/uses:\s*pypa\/gh-action-pypi-publish@/.test(publish)) errors.push('publish must use pypa/gh-action-pypi-publish');
     if (!/packages-dir:\s*dist/.test(publish)) errors.push('publish must set packages-dir: dist');
   }
+
+  // Every job besides wheels and publish uploads only artifacts named extra-*: publish takes
+  // wheels-* only, so it need not wait for such a job.
+  errors.push(...checkExtraJobs(build));
 
   // Only publish has id-token: write, and it is there.
   const idTokenLines = text.split('\n').filter(line => /id-token:/.test(line));
