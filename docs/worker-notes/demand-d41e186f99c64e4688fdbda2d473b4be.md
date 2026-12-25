@@ -1,0 +1,1 @@
+- Plan: fix the gate failures listed in the reviews (mex_core.c sign/decl lint, test_coverage.m line length, step profile wrapper indentation, excel coverage clippy, sverif inventory test). Run focused tests only.
