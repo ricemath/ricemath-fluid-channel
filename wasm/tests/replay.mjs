@@ -101,6 +101,43 @@ for (const [file, columns] of [
 }
 assert(checked > 40, `only ${checked} expansion rows`);
 assert.throws(() => extra.f64.parabolaArea(0, 1), FluidChannelError);
+// Forms with an uncertainty: the value equals the plain value; an exact input adds no deviation.
+{
+  const sample = {shearStress: 5, criticalShields: 0.047, sedimentDensity: 2650, waterDensity: 1000,
+    grainDiameter: 0.002, g: 9.81, viscosity: 1e-6, nMain: 0.03, nPlain: 0.06, k: 1,
+    bottomWidth: 4, sideSlope: 0, bankHeight: 1, leftWidth: 10, rightWidth: 6, depth: 2.1, c: 1.5};
+  const names = {parabolaArea: 'c depth', parabolaWettedPerimeter: 'c depth', parabolaTopWidth: 'c depth',
+    parabolaHydraulicRadius: 'c depth',
+    compoundFlowArea: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth',
+    compoundWettedPerimeter: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth',
+    compoundTopWidth: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth',
+    compoundHydraulicRadius: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth',
+    compoundConveyanceDcm: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth nMain nPlain k',
+    compoundConveyanceScm: 'bottomWidth sideSlope bankHeight leftWidth rightWidth depth nMain nPlain k',
+    shieldsParameter: 'shearStress sedimentDensity waterDensity grainDiameter g',
+    criticalShearStress: 'criticalShields sedimentDensity waterDensity grainDiameter g',
+    bedloadMpm: 'shearStress criticalShields sedimentDensity waterDensity grainDiameter g',
+    bedloadEb: 'shearStress criticalShields sedimentDensity waterDensity grainDiameter g viscosity'};
+  for (const precision of ['f64', 'f32']) {
+    for (const [member, list] of Object.entries(names)) {
+      const values = list.split(' ').map(key => sample[key]);
+      const call = extra[precision][member];
+      const plain = call(...values);
+      const exact = call(...values.map(value => ({value, stdDev: 0})));
+      assert.equal(exact.value, plain, `${precision} ${member} value`);
+      assert.equal(exact.stdDev, 0, `${precision} ${member} exact`);
+      assert.equal(exact.gradient.length, values.length, `${precision} ${member} gradient`);
+      const measured = call({value: values[0], stdDev: 0.001}, ...values.slice(1));
+      assert.equal(measured.value, plain, `${precision} ${member} mixed`);
+      assert(measured.stdDev >= 0, `${precision} ${member} deviation`);
+      // One invalid input: a negative deviation.
+      assert.throws(() => call({value: values[0], stdDev: -1}, ...values.slice(1)), FluidChannelError);
+    }
+  }
+  assert.throws(() => extra.f64.parabolaArea({value: 1, stdDev: 0.1}), /wrong argument count/u);
+  assert.throws(() => extra.f64.parabolaArea({value: 0, stdDev: 0.1}, 1), FluidChannelError);
+  console.log('wasm expansion replay: forms with an uncertainty agree with the plain forms');
+}
 assert.equal(extra.f32.parabolaArea(1.5, 4), 16);
 console.log(`wasm expansion replay: ${checked} reference rows agree`);
 if (differences) process.exitCode = 1;

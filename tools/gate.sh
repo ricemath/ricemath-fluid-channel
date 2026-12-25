@@ -443,6 +443,7 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-channel-wasm --example
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/uncertain.mjs
+node wasm/tests/coverage.mjs target/wasm/fluid-channel.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/fluid-channel.wasm > target/wasm/example.actual
