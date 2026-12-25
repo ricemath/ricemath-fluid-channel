@@ -1,5 +1,5 @@
-// Coverage: each plain C function in the header has an Excel XLL UDF, or an exception with a reason.
-// Copyright (c) 2026 Kevin J. Rice
+//! Coverage: each plain C function in the header has an Excel XLL UDF, or an exception with a reason.
+//! Copyright (c) 2026 Kevin J. Rice
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -40,7 +40,7 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
         if path.extension().map_or(false, |e| e == "h") {
             let text = fs::read_to_string(&path).expect("read list");
             for line in text.lines() {
-                for prefix in ["UDF(", "UUDF("] {
+                for prefix in ["UDF(", "UUDF(", "CUDF("] {
                     if let Some(rest) = line.trim_start().strip_prefix(prefix) {
                         let name: String = rest
                             .chars()
