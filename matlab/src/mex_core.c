@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ricemath_fluidchannel_expansion.h"
+#include "ricemath_fluid_channel_uncertain.h"
 typedef int32_t (*Call)(const mxArray **, mwIndex, const mxArray *, rm_fluidchannel_error_detail *);
 typedef struct { const char *name; int count; Call wide; Call narrow; } Entry;
 static void invalid(const char *reason) {
@@ -42,20 +42,30 @@ static double field_value(const mxArray *a, const char *name, mwIndex index) {
     const mxArray *field = mxGetField(a, 0, name);
     return field == NULL ? 0.0 : number(field, index);
 }
-static void shape(const mxArray *a, int *single) {
-    if (mxIsStruct(a)) {
-        if (mxGetNumberOfElements(a) != 1) { invalid("Use a scalar struct with array fields"); }
-        for (int f = 0; f < mxGetNumberOfFields(a); ++f) {
-            const mxArray *field = mxGetFieldByNumber(a, 0, f);
-            if (field == NULL || mxIsStruct(field)) { invalid("Invalid struct field"); }
-            shape(field, single);
-        }
-        return;
+/* Measured: a scalar struct with exactly the fields value and std_dev. Only a struct reaches this. */
+static int is_measured(const mxArray *a) {
+    return mxGetNumberOfFields(a) == 2 && mxGetField(a, 0, "value") != NULL &&
+           mxGetField(a, 0, "std_dev") != NULL;
+}
+static void shape(const mxArray *a, int *single, int *measured);
+static void shape_field(const mxArray *field, int *single, int *measured) {
+    if (field == NULL) { invalid("Invalid struct field"); }
+    if (!mxIsStruct(field)) { shape(field, single, measured); return; }
+    if (mxGetNumberOfElements(field) != 1 || !is_measured(field)) {
+        invalid("Invalid struct field");
     }
-    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
-        invalid("Inputs must be full real single or double arrays");
+    *measured = 1;
+}
+static void shape_struct(const mxArray *a, int *single, int *measured) {
+    if (mxGetNumberOfElements(a) != 1) {
+        invalid("Use a scalar struct; struct arrays are not supported");
     }
-    *single |= mxIsSingle(a);
+    if (is_measured(a)) { *measured = 1; return; }
+    for (int f = 0; f < mxGetNumberOfFields(a); ++f) {
+        shape_field(mxGetFieldByNumber(a, 0, f), single, measured);
+    }
+}
+static void shape_dims(const mxArray *a) {
     const mwSize rank = mxGetNumberOfDimensions(a);
     if (rank > 32) { invalid("At most 32 dimensions are supported"); }
     if (rank > output_rank) { output_rank = rank; }
@@ -66,6 +76,83 @@ static void shape(const mxArray *a, int *single) {
         }
         if (size != 1) { output_dims[d] = size; }
     }
+}
+static void shape(const mxArray *a, int *single, int *measured) {
+    if (mxIsStruct(a)) { shape_struct(a, single, measured); return; }
+    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+        invalid("Inputs must be full real single or double arrays");
+    }
+    *single |= mxIsSingle(a);
+    shape_dims(a);
+}
+/* One measured call: slots hold the section, reach or culvert fields first, then the scalars. */
+enum { MAX_SLOTS = 16 };
+typedef struct {
+    double value, std_dev, sd[MAX_SLOTS], grad[MAX_SLOTS];
+    int32_t note;
+    int count;
+    const char *names[MAX_SLOTS];
+} Record;
+typedef int32_t (*MeasuredCall)(const mxArray **, Record *, rm_fluidchannel_error_detail *);
+typedef struct { const char *name; MeasuredCall call; } MeasuredEntry;
+static double measured_scalar(const mxArray *a, double *deviation) {
+    *deviation = 0.0;
+    if (!mxIsStruct(a)) { return number(a, 0); }
+    if (!is_measured(a)) { invalid("A measured input needs the fields value and std_dev"); }
+    *deviation = number(mxGetField(a, 0, "std_dev"), 0);
+    return number(mxGetField(a, 0, "value"), 0);
+}
+static double scalar_slot(const mxArray *a, Record *r, int slot, const char *name) {
+    r->names[slot] = name;
+    return measured_scalar(a, &r->sd[slot]);
+}
+static double field_slot(const mxArray *a, const char *name, Record *r, int slot) {
+    const mxArray *field = mxGetField(a, 0, name);
+    r->names[slot] = name;
+    r->sd[slot] = 0.0;
+    return field == NULL ? 0.0 : measured_scalar(field, &r->sd[slot]);
+}
+static void section_slots(const mxArray *a, rm_fluidchannel_section *p, Record *r) {
+    if (!mxIsStruct(a)) { invalid("Expected an input struct"); }
+    Record scratch = {0};
+    p->width = field_slot(a, "width", &scratch, 0);
+    p->bottom_width = field_slot(a, "bottom_width", &scratch, 1);
+    p->side_slope = field_slot(a, "side_slope", &scratch, 2);
+    p->diameter = field_slot(a, "diameter", &scratch, 3);
+    p->kind = (int32_t)integer(field_value(a, "kind", 0), INT32_MIN, INT32_MAX);
+    static const int first[4] = {0, 1, 2, 3};
+    static const int second[4] = {-1, 2, -1, -1};
+    for (int s = 0; s < 2; ++s) {
+        r->sd[s] = 0.0;
+        r->names[s] = "";
+        const int *table = s == 0 ? first : second;
+        const int slot = p->kind >= 0 && p->kind < 4 ? table[p->kind] : -1;
+        if (slot >= 0) { r->sd[s] = scratch.sd[slot]; r->names[s] = scratch.names[slot]; }
+    }
+}
+static void reach_slots(const mxArray *a, rm_fluidchannel_reach *p, Record *r, int at) {
+    if (!mxIsStruct(a)) { invalid("Expected an input struct"); }
+    p->discharge = field_slot(a, "discharge", r, at);
+    p->n = field_slot(a, "n", r, at + 1);
+    p->slope = field_slot(a, "slope", r, at + 2);
+    p->k = field_slot(a, "k", r, at + 3);
+    p->g = field_slot(a, "g", r, at + 4);
+}
+static void culvert_slots(const mxArray *a, rm_fluidchannel_culvert *p, Record *r) {
+    if (!mxIsStruct(a)) { invalid("Expected an input struct"); }
+    Record scratch = {0};
+    p->diameter = field_slot(a, "diameter", &scratch, 0);
+    p->span = field_slot(a, "span", &scratch, 1);
+    p->rise = field_slot(a, "rise", &scratch, 2);
+    p->length = field_slot(a, "length", r, 2);
+    p->n = field_slot(a, "n", r, 3);
+    p->entrance_loss = field_slot(a, "entrance_loss", r, 4);
+    p->barrel = (int32_t)integer(field_value(a, "barrel", 0), INT32_MIN, INT32_MAX);
+    const int box = p->barrel == RM_FLUIDCHANNEL_BARREL_BOX;
+    r->sd[0] = scratch.sd[box ? 1 : 0];
+    r->names[0] = box ? "span" : "diameter";
+    r->sd[1] = box ? scratch.sd[2] : 0.0;
+    r->names[1] = box ? "rise" : "";
 }
 #include "ricemath_fluidchannel_mex_table.h"
 static const Entry *find_entry(const char *command) {
@@ -98,12 +185,62 @@ static mxArray *error_detail(int32_t code, const rm_fluidchannel_error_detail *d
     mxSetField(fault, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
     return fault;
 }
+static void note_warning(const Record *r) {
+    const int32_t kind = r->note & 255;
+    const int position = (int)(r->note >> 8);
+    if (kind != 1) { return; }
+    if (position > 0 && position <= r->count) {
+        mexWarnMsgIdAndTxt("ricemath:fluidchannel:near_limit", "near_limit: input %s",
+                           r->names[position - 1]);
+    } else {
+        mexWarnMsgIdAndTxt("ricemath:fluidchannel:near_limit", "near_limit: seam");
+    }
+}
+static void evaluate_measured(const char *command, int nlhs, mxArray *plhs[], const mxArray *prhs[]) {
+    const MeasuredCall call = find_measured(command);
+    if (call == NULL) { invalid("This function has no measured form"); }
+    for (mwSize d = 0; d < output_rank; ++d) {
+        if (output_dims[d] != 1) { invalid("Measured inputs must be scalars"); }
+    }
+    Record record = {0};
+    rm_fluidchannel_error_detail detail = {0};
+    int32_t code = call(prhs + 1, &record, &detail);
+    if (code == 0 && (record.note & 255) == 2) {
+        code = RM_FLUIDCHANNEL_NO_VALUE;
+        detail.code = code;
+        (void)snprintf(detail.reason, sizeof(detail.reason), "%s",
+                       "unavailable: the result has no standard deviation near a seam");
+    }
+    if (code != 0) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        if (nlhs > 1) {
+            mxDestroyArray(plhs[1]);
+            plhs[1] = error_detail(code, &detail);
+        }
+        return;
+    }
+    const char *fields[] = {"value", "std_dev", "gradient"};
+    plhs[0] = mxCreateStructMatrix(1, 1, 3, fields);
+    mxSetField(plhs[0], 0, "value", mxCreateDoubleScalar(record.value));
+    mxSetField(plhs[0], 0, "std_dev", mxCreateDoubleScalar(record.std_dev));
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)record.count, mxREAL);
+    memcpy(mxGetPr(gradient), record.grad, (size_t)record.count * sizeof(double));
+    mxSetField(plhs[0], 0, "gradient", gradient);
+    note_warning(&record);
+}
+
 static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
                      const mxArray *prhs[]) {
     int single = 0;
+    int measured = 0;
     output_rank = 2;
     for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
-    for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single); }
+    for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single, &measured); }
+    if (measured) {
+        if (single) { invalid("Measured inputs use double precision"); }
+        evaluate_measured(entry->name, nlhs, plhs, prhs);
+        return;
+    }
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const Call call = single ? entry->narrow : entry->wide;
     plhs[0] = mxCreateNumericArray(output_rank, output_dims, precision, mxREAL);
