@@ -59,14 +59,17 @@ def markdown_lines(path: Path) -> list[tuple[int, str]]:
 
 
 def plain_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) of every line of a file."""
     return list(enumerate(path.read_text(encoding="utf-8").splitlines(), 1))
 
 
 def spec_lines(path: Path) -> list[tuple[int, str]]:
+    """Return the citation-field lines of a spec file."""
     return [(n, t) for n, t in plain_lines(path) if CITATION_FIELD.match(t)]
 
 
 def doc_comment_lines(path: Path) -> list[tuple[int, str]]:
+    """Return the doc-comment lines of a Rust file."""
     return [(n, t) for n, t in plain_lines(path) if re.match(r"\s*(///|//!)", t)]
 
 
@@ -98,6 +101,7 @@ def targets(root: Path) -> list[tuple[Path, list[tuple[int, str]]]]:
 
 
 def scan(root: Path) -> list[str]:
+    """Return one failure line per user-visible line that breaks a rule."""
     failures: list[str] = []
     for path, lines in targets(root):
         for number, text in lines:
@@ -108,6 +112,7 @@ def scan(root: Path) -> list[str]:
 
 
 def self_test() -> int:
+    """Check that the rules fail on bad text and pass on good text."""
     bad = {
         "a plan row names it": ["plan row"],
         "see the plan rows": ["plan row"],
@@ -117,7 +122,7 @@ def self_test() -> int:
     }
     good = [
         "RM-SECTION-AREA-OK is a COBOL name",
-        "- source: \"Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)\"",
+        '- source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)"',
         "the row: key of a spec stays",
     ]
     errors = [
@@ -135,6 +140,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test, then the scan of the repository."""
     if "--self-test" in argv:
         return self_test()
     if self_test() != 0:
@@ -143,7 +149,10 @@ def main(argv: list[str]) -> int:
     for line in failures:
         print(line, file=sys.stderr)
     if failures:
-        print(f"check_user_text: {len(failures)} user-visible line(s) name work words", file=sys.stderr)
+        print(
+            f"check_user_text: {len(failures)} user-visible line(s) name work words",
+            file=sys.stderr,
+        )
         return 1
     print("check_user_text: OK")
     return 0
