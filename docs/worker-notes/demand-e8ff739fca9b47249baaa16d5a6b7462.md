@@ -2,3 +2,4 @@ Plan: check ada/tests/uncertain_tests.adb against tests/data/uncertain_reference
 Add correlated, seam, near-limit and unavailable cases where the data has them. No pytest in this project: tests are Ada (ada/tests) and Rust.
 Keep tools/gate.sh green.
 - 2026-12-25T06:28:46Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: ada/tests/uncertain_tests.adb, docs/worker-notes/demand-e8ff739fca9b47249baaa16d5a6b7462.md, excel/generated/functions.json, excel/src/register.ts, excel/src/uncertain.ts, excel/tests/addin.test.ts, excel/tests/uncertain.test.ts, excel/tools/addin.mjs.
+- 2026-12-25T06:30:47Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: CHANGELOG.md, ada/tests/uncertain_tests.adb, docs/worker-notes/demand-e8ff739fca9b47249baaa16d5a6b7462.md, excel/generated/functions.json, excel/src/register.ts, excel/src/uncertain.ts, excel/tests/addin.test.ts, excel/tests/uncertain.test.ts, excel/tools/addin.mjs.
