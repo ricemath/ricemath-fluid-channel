@@ -4180,3 +4180,66 @@ warning: called from
     Finished `release` profile [optimized] target(s) in 0.04s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/harness.c.
+158761 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c.
+239647 warnings generated.
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:43:14: error: Excessive padding in 'struct (unnamed at /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:43:14)' (8 padding bytes, where 0 is optimal). Optimal fields order: name, id, length, consider reordering the fields or adding explicit padding members [clang-analyzer-optin.performance.Padding,-warnings-as-errors]
+   43 | static const struct { unsigned id; const char *name; int length; } extra_exports[] = {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:43:14: note: Excessive padding in 'struct (unnamed at /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:43:14)' (8 padding bytes, where 0 is optimal). Optimal fields order: name, id, length, consider reordering the fields or adding explicit padding members
+   43 | static const struct { unsigned id; const char *name; int length; } extra_exports[] = {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:196:5: error: function 'xll_replay' has cognitive complexity of 21 (threshold 20) [readability-function-cognitive-complexity,-warnings-as-errors]
+  196 | int xll_replay(HMODULE module, const char *path) {
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:198:5: note: +1, including nesting penalty of 0, nesting level increased to 1
+  198 |     if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:201:5: note: +1, including nesting penalty of 0, nesting level increased to 1
+  201 |     while (fgets(line, sizeof(line), file) != NULL) {
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:202:9: note: +2, including nesting penalty of 1, nesting level increased to 2
+  202 |         if (strncmp(line, "END ", 4) == 0) { char *end = NULL; errno = 0; unsigned long total = strtoul(line + 4, &end, 10);
+      |         ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:203:79: note: +1
+  203 |             expected = (unsigned)total; ended = errno == 0 && end != line + 4 && strspn(end, "\r\n") == strlen(end); break; }
+      |                                                                               ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:205:9: note: +2, including nesting penalty of 1, nesting level increased to 2
+  205 |         if (outcome == 3) { continue; }
+      |         ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:206:9: note: +2, including nesting penalty of 1, nesting level increased to 2
+  206 |         if (outcome == 2) { ++skipped; continue; }
+      |         ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:208:9: note: +2, including nesting penalty of 1, nesting level increased to 2
+  208 |         if (outcome != 0 && differences++ < 10) { (void)fprintf(stderr, "replay difference row %u: %s\n", count, "mismatched result"); }
+      |         ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:208:26: note: +1
+  208 |         if (outcome != 0 && differences++ < 10) { (void)fprintf(stderr, "replay difference row %u: %s\n", count, "mismatched result"); }
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:210:5: note: +1, including nesting penalty of 0, nesting level increased to 1
+  210 |     if (ended == 0 || count != expected || fgetc(file) != EOF || ferror(file) != 0) { ++differences; }
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:210:63: note: +1
+  210 |     if (ended == 0 || count != expected || fgetc(file) != EOF || ferror(file) != 0) { ++differences; }
+      |                                                               ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:212:5: note: +1, including nesting penalty of 0, nesting level increased to 1
+  212 |     for (size_t i = 0; i < 27; ++i) { if (success[i] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", required_exports[i]); ++differences; } }
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:212:39: note: +2, including nesting penalty of 1, nesting level increased to 2
+  212 |     for (size_t i = 0; i < 27; ++i) { if (success[i] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", required_exports[i]); ++differences; } }
+      |                                       ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:213:5: note: +1, including nesting penalty of 0, nesting level increased to 1
+  213 |     for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+      |     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:214:9: note: +2, including nesting penalty of 1, nesting level increased to 2
+  214 |         if (success[extra_exports[i].id] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", extra_exports[i].name); ++differences; }
+      |         ^
+/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c:217:29: note: +1, including nesting penalty of 0, nesting level increased to 1
+  217 |     return differences == 0 ? 0 : 1;
+      |                             ^
+exit 1
