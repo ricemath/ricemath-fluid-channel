@@ -101,6 +101,13 @@ for _name, _parameters in ADDITIONS.items():
             setattr(getattr(LIB, _symbol), _attribute, _value)
 
 
+# Types that cannot hold an uncertain number: a call with only these types runs with no lookup.
+PLAIN = frozenset({float, int, bool, Section, Reach, Culvert})
+NOT_UNCERTAIN = object()
+# Name -> handler of an argument of another type, set by the uncertain-number layer.
+HOOKS: dict[str, Callable[[tuple[object, ...], dict[str, object]], object]] = {}
+
+
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | None]:
     """Bind Python arguments before making one call with fresh local outputs."""
     signature = Signature(
@@ -113,6 +120,12 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | No
     scalar = ct.c_float if suffix else ct.c_double
 
     def function(*args: object, **kwargs: object) -> float | None:
+        for value in (*args, *kwargs.values()) if kwargs else args:
+            if value.__class__ not in PLAIN:
+                handled = HOOKS[name + suffix](args, kwargs) if name + suffix in HOOKS else NOT_UNCERTAIN
+                if handled is not NOT_UNCERTAIN:
+                    return handled  # type: ignore[return-value]
+                break
         bound = signature.bind(*args, **kwargs)
         values = dict(bound.arguments)
         depths = []

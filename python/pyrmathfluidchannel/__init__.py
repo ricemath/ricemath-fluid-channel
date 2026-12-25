@@ -42,10 +42,6 @@ if _pyo3 is not None:
     globals().update({name: getattr(_pyo3, name) for name in _functions_names + _error_names})
 
 for _name in _functions_names:
-    _plain = getattr(_functions, _name)
-    globals()[_name] = _uncertain.wrap(
-        _name.removesuffix("_f32"),
-        "_f32" if _name.endswith("_f32") else "",
-        globals()[_name],
-        _plain,
-    )
+    _hook = _uncertain.install(_name.removesuffix("_f32"), "_f32" if _name.endswith("_f32") else "")
+    if _pyo3 is not None:
+        globals()[_name] = _uncertain.wrap_native(globals()[_name], _hook)

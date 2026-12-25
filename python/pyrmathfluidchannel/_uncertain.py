@@ -8,16 +8,17 @@ may have a ``covariance(other)`` method; its results give the correlation matrix
 """
 
 import ctypes as ct
+import functools
 import warnings
 from collections.abc import Callable
 from typing import Any
 
 from ._errors import ERRORS, check
-from ._functions import FUNCTIONS, PART2_FUNCTIONS, Barrel, Culvert, Reach, Section
+from . import _functions
+from ._functions import FUNCTIONS, NOT_UNCERTAIN, PART2_FUNCTIONS, Barrel, Culvert, Section
 from ._native import LIB, STRUCTS, Detail
 
 # Types that cannot hold an uncertain number: the plain call runs with no attribute lookup.
-PLAIN = frozenset({float, int, bool, Section, Reach, Culvert})
 STRUCTURED = ("section", "culvert")
 # Gradient and deviation slots of a structure, in C order (an unused slot is ignored).
 SECTION_FIELDS = (
@@ -186,27 +187,34 @@ LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
 LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
 
 
-def wrap(
-    name: str, suffix: str, native: Callable[..., float], plain: Callable[..., float]
-) -> Callable[..., object]:
-    """Return the public function: the plain call, or the uncertain call after a scan."""
+def install(name: str, suffix: str) -> Callable[..., object]:
+    """Register the handler of one ctypes function and return it."""
+    plain = getattr(_functions, name + suffix)
     slow = make(name, suffix, plain)
 
-    def function(*args: object, **kwargs: object) -> object:
-        for value in args:
-            if value.__class__ not in PLAIN:
-                break
-        else:
-            if not kwargs or all(value.__class__ in PLAIN for value in kwargs.values()):
-                return native(*args, **kwargs)
-        if find_uncertain(args, kwargs):
-            if slow is plain:
-                message = f"{name} takes plain numbers: it has no uncertain-number call"
-                raise TypeError(message)
-            return slow(*args, **kwargs)
-        return native(*args, **kwargs)
+    def hook(args: tuple[object, ...], kwargs: dict[str, object]) -> object:
+        if not find_uncertain(args, kwargs):
+            return NOT_UNCERTAIN
+        if slow is plain:
+            message = f"{name} takes plain numbers: it has no uncertain-number call"
+            raise TypeError(message)
+        return slow(*args, **kwargs)
 
-    for attribute in ("__name__", "__doc__", "__signature__", "__qualname__"):
-        if hasattr(plain, attribute):
-            setattr(function, attribute, getattr(plain, attribute))
+    _functions.HOOKS[name + suffix] = hook
+    return hook
+
+
+def wrap_native(native: Callable[..., float], hook: Callable[..., object]) -> Callable[..., object]:
+    """Wrap a compiled function: a refused argument goes to the handler, else it is raised again."""
+
+    @functools.wraps(native)
+    def function(*args: object, **kwargs: object) -> object:
+        try:
+            return native(*args, **kwargs)
+        except TypeError:
+            handled = hook(args, kwargs)
+            if handled is NOT_UNCERTAIN:
+                raise
+            return handled
+
     return function
