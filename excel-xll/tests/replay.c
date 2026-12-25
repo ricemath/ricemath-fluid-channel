@@ -21,6 +21,7 @@ static const char *const required_exports[] = {
     "gvf_slope",
     "standard_step_depth",
     "direct_step_length",
+    "standard_step_profile",
     "culvert_full_flow_loss",
     "culvert_outlet_control_headwater",
     "flow_area",
