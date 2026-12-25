@@ -3795,3 +3795,388 @@ MISS_HIT Metric Summary: 13 file(s) analysed, everything seems fine; 48 file(s) 
 
 == MATLAB: MEX gateway C lint
 4095 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_docs.m
+***** test
+ % Given the document, when the example runs, then script, output, and API agree.
+ test_docs();
+***** test
+ % Given one changed output line, when checked, then the failure names that line.
+ document = fileread('docs/matlab.md');
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ changed = strrep(document, [marker, char(10), '```text', char(10)], ...
+                  [marker, char(10), '```text', char(10), 'changed ']);
+ caught = false;
+ try
+     test_docs(changed);
+ catch fault
+     caught = ~isempty(strfind(fault.message, 'Example output line 1:'));
+ end
+ assert(caught, 'Changed output must fail and name line 1');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_errors.m
+***** test
+ section = struct('kind', 0, 'width', 3);
+ [result, err] = ricemath.fluidchannel.flow_area(section, -1);
+ assert(isempty(result));
+ assert(err.status, 513);
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'depth');
+ assert(err.reason, 'must be at least 0');
+ assert(err.message, 'invalid input depth: must be at least 0');
+ assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; 'field'; 'reason'}));
+ [result, err] = ricemath.fluidchannel.flow_area(section, 2);
+ assert(result, 6);
+ assert(isempty(err));
+ [result, err] = ricemath.fluidchannel.flow_area(section, [1, -1]);
+ assert(isempty(result));
+ assert(err.status, 513);
+***** test
+ % Given fixture errors of each kind, when called in both forms, then details agree.
+ test_replay(true);
+Functions without rows: none; without bindings: culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, max_discharge_at_energy, minimum_specific_energy, profile_class, standard_step_profile
+MATLAB replay: 5410 R lines, 6 replayed, 446 unbound, 0 differences; 4.654 s
+***** test
+ % Given successful empty/single/version calls, when two outputs are used, then err is empty.
+ section = struct('kind', 0, 'width', 3);
+ [value, err] = ricemath.fluidchannel.flow_area(section, zeros(0, 2));
+ assert(size(value), [0, 2]);
+ assert(isempty(err));
+ [value, err] = ricemath.fluidchannel.flow_area(section, single(2));
+ assert(value, single(6));
+ assert(isempty(err));
+ [value, err] = ricemath.fluidchannel.version();
+ assert(ischar(value) && isempty(err));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_excel_docs.m
+***** test
+ % Given the Excel page, when each example is replayed, then the shown value is the result.
+ test_excel_docs();
+***** test
+ % Given one changed result, when replayed, then the check fails.
+ document = fileread('docs/excel-xll.md');
+ changed = regexprep(document, '(=FLUIDCHANNEL.FLOW_AREA\(A1:E1, 1\)\n```\n\n```text\n)', '$1x');
+ caught = false;
+ try
+     test_excel_docs(changed);
+ catch
+     caught = true;
+ end
+ assert(caught, 'A changed result must fail');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_expansion.m
+***** test
+ % Given the reference tables of the Rust tests, when each listed function is
+ % called in f64 and f32, then it agrees with the table as the Rust tests require.
+ % Columns of the table that are the inputs of each function.
+ columns = struct('parabola_area', 1:2, 'parabola_wetted_perimeter', 1:2, ...
+     'parabola_top_width', 1:2, 'parabola_hydraulic_radius', 1:2, ...
+     'compound_flow_area', 1:6, 'compound_wetted_perimeter', 1:6, ...
+     'compound_top_width', 1:6, 'compound_hydraulic_radius', 1:6, ...
+     'compound_conveyance_dcm', 1:9, 'compound_conveyance_scm', 1:9, ...
+     'shields_parameter', [1, 3:6], 'critical_shear_stress', 2:6, ...
+     'bedload_mpm', 1:6, 'bedload_eb', 1:7);
+ [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list-expansion');
+ assert(status, 0);
+ assert(sort(strsplit(strtrim(listed))), sort(fieldnames(columns)'));
+ seen = struct();
+ for file = {'tests/data/shapes.tsv', 'tests/data/sediment.tsv'}
+     rows = strsplit(strtrim(fileread(file{1})), '\n');
+     rows = rows(~strncmp(rows, '#', 1));
+     for index = 2:numel(rows)
+         fields = strsplit(rows{index}, '\t');
+         name = fields{1};
+         args = num2cell(str2double(fields(1 + columns.(name))));
+         expected = str2double(fields{end});
+         call = str2func(['ricemath.fluidchannel.', name]);
+         assert(call(args{:}), expected, 1e-12 * abs(expected));
+         narrow = call(single(args{1}), args{2:end});
+         assert(isa(narrow, 'single'));
+         assert(double(narrow), expected, 1e-5 * abs(expected));
+         seen.(name) = true;
+     end
+ end
+ assert(numel(fieldnames(seen)), 14);
+***** test
+ % Given an array input and a bad input, when a function is called, then the
+ % output has the input shape and the error names the C field.
+ area = ricemath.fluidchannel.parabola_area(1.5, [1, 4]);
+ assert(size(area), [1, 2]);
+ assert(area(2), 16, 1e-12);
+ [value, fault] = ricemath.fluidchannel.parabola_area(0, 4);
+ assert(isempty(value));
+ assert(fault.kind_name, 'invalid_input');
+ assert(fault.field, 'c');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_part1.m
+***** test
+ section = struct('kind', 0, 'width', 3);
+ assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6]);
+ assert(ricemath.fluidchannel.flow_area(section, [1; 2]), [3; 6]);
+ section.width = [3; 4];
+ assert(ricemath.fluidchannel.flow_area(section, [1, 2]), [3, 6; 4, 8]);
+ section.width = 3;
+ assert(isempty(ricemath.fluidchannel.flow_area(section, zeros(0, 2))));
+ assert(ricemath.fluidchannel.flow_area(section, single(2)), single(6));
+ caught = false;
+ try
+     ricemath.fluidchannel.flow_area(section, -1);
+ catch fault
+     caught = strcmp(fault.identifier, 'ricemath:fluidchannel:invalid_input');
+ end
+ assert(caught);
+***** test
+ text = fileread('Cargo.toml');
+ version = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
+ assert(ricemath.fluidchannel.version(), version{1});
+ [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ names = strsplit(strtrim(names));
+ assert(sort(ricemath_fluidchannel_mex('functions')), sort(names));
+ for index = 1:numel(names)
+     assert(exist(fullfile('matlab/generated/+ricemath/+fluidchannel', ...
+                           [names{index}, '.m']), 'file'), 2);
+ end
+***** test
+ % Expected bits come from one Rust fixture_results run, never from the MEX.
+ stream = fileread(getenv('RICEMATH_FLUID_CHANNEL_RESULTS'));
+ rows = strsplit(strtrim(stream), '\n');
+ wanted = {'flow_area', 'manning_discharge', 'rectangular_weir_discharge'};
+ for precision = {'f64', 'f32'}
+     for index = 1:numel(wanted)
+         pattern = sprintf('R\t%s\t%d\t', precision{1}, [11, 0, 23](index));
+         row = rows{find(~cellfun('isempty', strfind(rows, pattern)), 1)};
+         fields = strsplit(row, '\t');
+         hex = strsplit(fields{5}, ',');
+         bits = cellfun(@(h) uint64(hex2dec(h(1:8))) * uint64(2^32) ...
+                        + uint64(hex2dec(h(9:16))), hex);
+         args = typecast(bits, 'double');
+         if strcmp(precision{1}, 'f32')
+             args = single(args);
+         end
+         if index < 3
+             section = cell2struct(num2cell(args(1:5)), ...
+                 {'width', 'bottom_width', 'side_slope', 'diameter', 'kind'}, 2);
+             inputs = [{section}, num2cell(args(6:end))];
+         else
+             inputs = num2cell(args);
+         end
+         value = feval(['ricemath.fluidchannel.', wanted{index}], inputs{:});
+         expected = uint64(sscanf(fields{6}(1:8), '%x')) * uint64(2^32) ...
+                    + uint64(sscanf(fields{6}(9:16), '%x'));
+         assert(typecast(double(value), 'uint64'), expected);
+     end
+ end
+***** error <Integer input> ricemath.fluidchannel.flow_area(struct('kind', NaN), 1)
+***** error <Incompatible broadcast> ricemath.fluidchannel.flow_area(struct('width', [1, 2]), [1, 2, 3])
+***** error <Expected an input struct> ricemath.fluidchannel.flow_area(1, 1)
+***** error <full real> ricemath.fluidchannel.flow_area(struct('kind', 0, 'width', 3), 1i)
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_pkg.m
+***** test
+ % Given a built MEX, when a temporary package is installed and loaded, then it works alone.
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_fluidchannel_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>check_install at line 49 column 5
+    test_pkg at line 5 column 9
+
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_replay.m
+***** test
+ % Given native results, when replayed through wrappers, then bits/status/field agree.
+ test_replay();
+Functions without rows: none; without bindings: culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, max_discharge_at_energy, minimum_specific_energy, profile_class, standard_step_profile
+MATLAB replay: 5410 R lines, 4964 replayed, 446 unbound, 0 differences; 11.481 s
+***** test
+ % Given no results variable, when replay starts, then the failure names the variable.
+ saved = getenv('RICEMATH_FLUID_CHANNEL_RESULTS');
+ restore = onCleanup(@() setenv('RICEMATH_FLUID_CHANNEL_RESULTS', saved));
+ setenv('RICEMATH_FLUID_CHANNEL_RESULTS', '');
+ fail('test_replay()', 'RICEMATH_FLUID_CHANNEL_RESULTS');
+ clear restore
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_shapes.m
+***** test
+ % Given the C API exports profile buffers and an integer profile class,
+ % when skipped bindings are listed, then each unsupported output appears once.
+ [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+ assert(status, 0);
+ assert(sort(strsplit(strtrim(skipped), '\n')), ...
+        {'profile_class', 'standard_step_profile'});
+ header = fileread('capi/include/ricemath_fluidchannel.h');
+ assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile(')));
+ assert(~isempty(strfind(header, 'rm_fluidchannel_standard_step_profile_f32(')));
+ assert(exist('matlab/generated/+ricemath/+fluidchannel/standard_step_profile.m', ...
+              'file'), 0);
+ assert(exist('matlab/generated/+ricemath/+fluidchannel/profile_class.m', ...
+              'file'), 0);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/matlab/tests/test_uncertain.m
+***** function s = section(kind, p1, p2)
+    % Section struct of the reference kind code.
+    switch kind
+        case 'rect'
+            s = struct('kind', 0, 'width', p1);
+        case 'trap'
+            s = struct('kind', 1, 'bottom_width', p1, 'side_slope', p2);
+        case 'tri'
+            s = struct('kind', 2, 'side_slope', p1);
+        otherwise
+            s = struct('kind', 3, 'diameter', p1);
+    end
+***** endfunction
+***** test
+ % Given tests/data/uncertain_reference.tsv, when the section functions run
+ % with a measured depth, then value bits match the plain call and value,
+ % std_dev and gradient agree with the reference (scenario: MATLAB matches
+ % uncertainty references).
+ rows = strsplit(strtrim(fileread('tests/data/uncertain_reference.tsv')), "\n");
+ rows = rows(~strncmp(rows, '#', 1));
+ checked = 0;
+ for index = 1:numel(rows)
+     f = strsplit(rows{index}, "\t");
+     if numel(f) ~= 9
+         continue
+     end
+     v = str2double(f(3:end));
+     s = section(f{2}, v(1), v(2));
+     call = str2func(['ricemath.fluidchannel.', f{1}]);
+     r = call(s, struct('value', v(3), 'std_dev', 0.01));
+     plain = call(s, v(3));
+     assert(typecast(r.value, 'uint64'), typecast(plain, 'uint64'));
+     assert(r.gradient, v(4:6), 1e-9 * max(abs(v(4:6)), 1e-6));
+     assert(r.std_dev, abs(v(6)) * 0.01, 1e-12);
+     exact = call(s, struct('value', v(3), 'std_dev', 0));
+     assert(exact.std_dev, 0);
+     mixed = call(struct('kind', 0, 'width', struct('value', 3, 'std_dev', 0)), v(3));
+     assert(mixed.value, call(struct('kind', 0, 'width', 3), v(3)));
+     checked = checked + 1;
+ end
+ assert(checked, 50);
+***** test
+ % Given plain numbers, when a function runs, then the result is a double
+ % and its bits are unchanged (scenario: Plain MATLAB calls remain unchanged).
+ rect = struct('kind', 0, 'width', 3);
+ r = ricemath.fluidchannel.flow_area(rect, 0.5);
+ assert(class(r), 'double');
+ assert(r, 1.5);
+ r32 = ricemath.fluidchannel.flow_area(rect, single(0.5));
+ assert(class(r32), 'single');
+ try
+     ricemath.fluidchannel.flow_area(rect, -1);
+     assert(false);
+ catch err
+     assert(err.identifier, 'ricemath:fluidchannel:invalid_input');
+ end
+***** test
+ % Given a struct array or a bad std_dev or a rejected point, when the
+ % function runs, then it errors (scenario: MATLAB rejects invalid inputs).
+ rect = struct('kind', 0, 'width', 3);
+ array = struct('value', {0.5, 0.6}, 'std_dev', {0.1, 0.1});
+ try
+     ricemath.fluidchannel.flow_area(rect, array);
+     assert(false);
+ catch err
+     assert(~isempty(strfind(err.message, 'struct array')));
+ end
+ for bad = [-1, Inf, NaN]
+     try
+         ricemath.fluidchannel.flow_area(rect, ...
+             struct('value', 0.5, 'std_dev', bad));
+         assert(false);
+     catch err
+         assert(~isempty(strfind(err.message, 'std_dev')));
+     end
+ end
+ try
+     ricemath.fluidchannel.flow_area(rect, struct('value', -1, 'std_dev', 0.1));
+     assert(false);
+ catch err
+     assert(err.identifier, 'ricemath:fluidchannel:invalid_input');
+ end
+***** test
+ % Given a nominal input whose two-sigma interval leaves its range, when
+ % the function runs, then it returns the result and warns near_limit
+ % (scenario: MATLAB reports input limits).
+ rect = struct('kind', 0, 'width', 3);
+ lastwarn('');
+ r = ricemath.fluidchannel.flow_area(rect, struct('value', 0.5, 'std_dev', 0.3));
+ [message, id] = lastwarn();
+ assert(id, 'ricemath:fluidchannel:near_limit');
+ assert(~isempty(strfind(message, 'depth')));
+ assert(r.value, 1.5);
+ lastwarn('');
+ ricemath.fluidchannel.flow_area(rect, struct('value', 0.5, 'std_dev', 0.01));
+ assert(lastwarn(), '');
+warning: ricemath_fluidchannel_mex: near_limit: input depth
+warning: called from
+    ricemath_fluidchannel_call at line 4 column 6
+    flow_area at line 9 column 6
+    __test__ at line 8 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+***** test
+ % Given a seam within two deviations, when s <= 0.01 u, then near_limit
+ % and a consistent gradient; otherwise the lone output is unavailable
+ % (scenarios: MATLAB preserves corner gradients, reports unavailable).
+ rect = struct('kind', 0, 'width', 3);
+ yc = ricemath.fluidchannel.critical_depth(rect, 2, 9.81);
+ for u = [1e-6, 1e-3, 0.05]
+     lastwarn('');
+     r = ricemath.fluidchannel.sequent_depth(rect, ...
+         struct('value', yc - u, 'std_dev', u), 2, 9.81);
+     [~, id] = lastwarn();
+     assert(id, 'ricemath:fluidchannel:near_limit');
+     assert(r.std_dev, abs(r.gradient(3)) * u, 1e-9 * (1 + r.std_dev));
+ end
+ try
+     ricemath.fluidchannel.alternate_depth(rect, ...
+         struct('value', yc, 'std_dev', 0.001), 2, 9.81);
+     assert(false);
+ catch err
+     assert(err.identifier, 'ricemath:fluidchannel:no_value');
+ end
+warning: ricemath_fluidchannel_mex: near_limit: input depth
+warning: called from
+    ricemath_fluidchannel_call at line 4 column 6
+    sequent_depth at line 9 column 6
+    __test__ at line 10 column 6
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: ricemath_fluidchannel_mex: near_limit: input depth
+warning: called from
+    ricemath_fluidchannel_call at line 4 column 6
+    sequent_depth at line 9 column 6
+    __test__ at line 10 column 6
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: ricemath_fluidchannel_mex: near_limit: input depth
+warning: called from
+    ricemath_fluidchannel_call at line 4 column 6
+    sequent_depth at line 9 column 6
+    __test__ at line 10 column 6
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+***** test
+ % Given the documentation, when its headings are read, then plain usage
+ % comes first and the uncertainty section states the rules (scenario:
+ % MATLAB documents both call forms).
+ text = fileread('docs/matlab.md');
+ plain = strfind(text, '## Functions');
+ extra = strfind(text, '## Measured inputs and uncertainty');
+ assert(~isempty(plain) && ~isempty(extra) && plain(1) < extra(1));
+ assert(~isempty(strfind(text, 'plain calls above do not change')));
+ assert(~isempty(strfind(text, 'independent')));
+ assert(~isempty(strfind(text, 'RiceMath Uncertain')));
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== XLL: cross build with -Werror
