@@ -33,3 +33,8 @@ main = "measured.f90"
 name = "expansion"
 source-dir = "test"
 main = "expansion.f90"
+
+[[test]]
+name = "uncertain_forms"
+source-dir = "test"
+main = "uncertain_forms.f90"

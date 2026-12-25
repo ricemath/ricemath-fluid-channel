@@ -15,12 +15,12 @@ function run(...args: string[]): { status: number | null; text: string } {
   return { status: r.status, text: r.stdout + r.stderr };
 }
 
-await test("functions-json --check passes on the head and the file holds 91 functions", (): void => {
+await test("functions-json --check passes on the head and the file holds 105 functions", (): void => {
   assert.equal(run("functions-json", "--check").status, 0);
   const json = JSON.parse(readFileSync(path("../generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 91);
+  assert.equal(json.functions.length, 105);
 });
 
 await test("one changed @param text fails --check and names the function", (): void => {

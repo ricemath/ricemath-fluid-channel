@@ -3742,7 +3742,7 @@
     {
       "id": "PARABOLA_AREA",
       "name": "PARABOLA_AREA",
-      "description": "Flow area of a parabolic channel.",
+      "description": "Pairs a value and its standard deviation. */ function pair(value: number, stdDev: number): Measure { return { value, stdDev }; }  /** One result row: value, std_dev, note (empty, or the near_limit warning). */ function row(r: MeasuredResult): Cell[][] { const w = r.warnings[0]; return [[r.value, r.stdDev, w === undefined ? \"\" : `near_limit: ${w.input}`]]; }  /** Flow area of a parabolic channel.",
       "parameters": [
         {
           "name": "c",
@@ -3760,6 +3760,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLA_AREA_U",
+      "name": "PARABOLA_AREA_U",
+      "description": "Flow area of a parabolic channel. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -3786,6 +3821,41 @@
       }
     },
     {
+      "id": "PARABOLA_WETTED_PERIMETER_U",
+      "name": "PARABOLA_WETTED_PERIMETER_U",
+      "description": "Wetted perimeter of a parabolic channel. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PARABOLA_TOP_WIDTH",
       "name": "PARABOLA_TOP_WIDTH",
       "description": "Top width of a parabolic channel.",
@@ -3809,6 +3879,41 @@
       }
     },
     {
+      "id": "PARABOLA_TOP_WIDTH_U",
+      "name": "PARABOLA_TOP_WIDTH_U",
+      "description": "Top width of a parabolic channel. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PARABOLA_HYDRAULIC_RADIUS",
       "name": "PARABOLA_HYDRAULIC_RADIUS",
       "description": "Hydraulic radius of a parabolic channel.",
@@ -3829,6 +3934,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLA_HYDRAULIC_RADIUS_U",
+      "name": "PARABOLA_HYDRAULIC_RADIUS_U",
+      "description": "Hydraulic radius of a parabolic channel. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Parabola coefficient c in x = c sqrt(y), greater than 0, a length^(1/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -3879,6 +4019,89 @@
       }
     },
     {
+      "id": "COMPOUND_FLOW_AREA_U",
+      "name": "COMPOUND_FLOW_AREA_U",
+      "description": "Flow area of a compound section. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "COMPOUND_WETTED_PERIMETER",
       "name": "COMPOUND_WETTED_PERIMETER",
       "description": "Wetted perimeter of a compound section.",
@@ -3923,6 +4146,89 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_WETTED_PERIMETER_U",
+      "name": "COMPOUND_WETTED_PERIMETER_U",
+      "description": "Wetted perimeter of a compound section. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -3973,6 +4279,89 @@
       }
     },
     {
+      "id": "COMPOUND_TOP_WIDTH_U",
+      "name": "COMPOUND_TOP_WIDTH_U",
+      "description": "Top width of a compound section. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "COMPOUND_HYDRAULIC_RADIUS",
       "name": "COMPOUND_HYDRAULIC_RADIUS",
       "description": "Hydraulic radius of a compound section.",
@@ -4017,6 +4406,89 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPOUND_HYDRAULIC_RADIUS_U",
+      "name": "COMPOUND_HYDRAULIC_RADIUS_U",
+      "description": "Hydraulic radius of a compound section. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -4085,6 +4557,125 @@
       }
     },
     {
+      "id": "COMPOUND_CONVEYANCE_DCM_U",
+      "name": "COMPOUND_CONVEYANCE_DCM_U",
+      "description": "Conveyance of a compound section, divided-channel method. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main",
+          "description": "Manning n of the main channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain",
+          "description": "Manning n of the floodplains.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Manning unit factor (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main_std_dev",
+          "description": "Standard deviation of n_main, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain_std_dev",
+          "description": "Standard deviation of n_plain, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "COMPOUND_CONVEYANCE_SCM",
       "name": "COMPOUND_CONVEYANCE_SCM",
       "description": "Conveyance of a compound section, single-channel method.",
@@ -4150,6 +4741,125 @@
       }
     },
     {
+      "id": "COMPOUND_CONVEYANCE_SCM_U",
+      "name": "COMPOUND_CONVEYANCE_SCM_U",
+      "description": "Conveyance of a compound section, single-channel method. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "bottom_width",
+          "description": "Bottom width of the main channel, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope of the main channel, horizontal per vertical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height",
+          "description": "Depth of the main channel to the floodplains, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width",
+          "description": "Width of the left floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width",
+          "description": "Width of the right floodplain, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Water depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main",
+          "description": "Manning n of the main channel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain",
+          "description": "Manning n of the floodplains.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Manning unit factor (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bottom_width_std_dev",
+          "description": "Standard deviation of bottom_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bank_height_std_dev",
+          "description": "Standard deviation of bank_height, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_width_std_dev",
+          "description": "Standard deviation of left_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_width_std_dev",
+          "description": "Standard deviation of right_width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_main_std_dev",
+          "description": "Standard deviation of n_main, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_plain_std_dev",
+          "description": "Standard deviation of n_plain, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SHIELDS_PARAMETER",
       "name": "SHIELDS_PARAMETER",
       "description": "Shields parameter.",
@@ -4191,6 +4901,77 @@
       }
     },
     {
+      "id": "SHIELDS_PARAMETER_U",
+      "name": "SHIELDS_PARAMETER_U",
+      "description": "Shields parameter. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shear_stress_std_dev",
+          "description": "Standard deviation of shear_stress, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density_std_dev",
+          "description": "Standard deviation of sediment_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density_std_dev",
+          "description": "Standard deviation of water_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter_std_dev",
+          "description": "Standard deviation of grain_diameter, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CRITICAL_SHEAR_STRESS",
       "name": "CRITICAL_SHEAR_STRESS",
       "description": "Bed shear stress at incipient motion, Pa.",
@@ -4229,6 +5010,77 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_SHEAR_STRESS_U",
+      "name": "CRITICAL_SHEAR_STRESS_U",
+      "description": "Bed shear stress at incipient motion, Pa. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields_std_dev",
+          "description": "Standard deviation of critical_shields, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density_std_dev",
+          "description": "Standard deviation of sediment_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density_std_dev",
+          "description": "Standard deviation of water_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter_std_dev",
+          "description": "Standard deviation of grain_diameter, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -4276,6 +5128,89 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEDLOAD_MPM_U",
+      "name": "BEDLOAD_MPM_U",
+      "description": "Bed load by Meyer-Peter Mueller. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shear_stress_std_dev",
+          "description": "Standard deviation of shear_stress, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields_std_dev",
+          "description": "Standard deviation of critical_shields, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density_std_dev",
+          "description": "Standard deviation of sediment_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density_std_dev",
+          "description": "Standard deviation of water_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter_std_dev",
+          "description": "Standard deviation of grain_diameter, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -4329,6 +5264,101 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEDLOAD_EB_U",
+      "name": "BEDLOAD_EB_U",
+      "description": "Bed load by Einstein-Brown. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "shear_stress",
+          "description": "Bed shear stress, Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields",
+          "description": "Critical Shields parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density",
+          "description": "Sediment density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density",
+          "description": "Water density, kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter",
+          "description": "Grain diameter, m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "Kinematic viscosity of the water, m^2/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shear_stress_std_dev",
+          "description": "Standard deviation of shear_stress, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical_shields_std_dev",
+          "description": "Standard deviation of critical_shields, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sediment_density_std_dev",
+          "description": "Standard deviation of sediment_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "water_density_std_dev",
+          "description": "Standard deviation of water_density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grain_diameter_std_dev",
+          "description": "Standard deviation of grain_diameter, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_std_dev",
+          "description": "Standard deviation of viscosity, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     }
   ]
