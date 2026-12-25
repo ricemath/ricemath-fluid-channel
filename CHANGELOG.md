@@ -4,6 +4,10 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Ada tests: the reference replay now checks the standard deviation of the new `Hydraulic_Radius` and
+  `Centroid_Depth` uncertainty forms against the full reference gradient. New tests cover full correlation,
+  the near_limit note, equal nominal bits with the plain call, and the unavailable circular section.
+
 - Ada: `Section_Uncertain` has Measured overloads for `Hydraulic_Radius` and `Centroid_Depth` (rectangle, trapezoid, triangle). The list of the 49 functions still without an Ada form is in `docs/uncertainty-scope.md`.
 - Python: the 37 functions that have a C `_propagate` entry point (and their `_f32` forms) accept your own number type (with `nominal` and `std_dev` attributes) in place of any scalar argument. New `NearLimitWarning`. Plain calls do not change.
 - R: every function that has a C `_propagate` entry point accepts your own S3 number type (methods `fc_nominal`, `fc_std_dev`, optional `fc_covariance`, and the operators `+`, `-`, `*`) in place of any scalar or section, culvert or reach field. Plain calls do not change. `r/README.md` shows both calls.
