@@ -21,6 +21,7 @@ LANGS = [
     ("Ada (under construction)", PAGE + "ada"),
     ("Kotlin (under construction)", PAGE + "kotlin"),
     ("Fortran", HOME + "fortran/README.md"),
+    ("COBOL", HOME + "cobol/README.md"),
     ("MATLAB and Octave", HOME + "docs/matlab.md"),
     ("C# and .NET", HOME + "csharp/README.md"),
     ("Excel", HOME + "docs/excel-xll.md"),
