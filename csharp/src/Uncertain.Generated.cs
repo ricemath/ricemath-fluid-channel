@@ -15,14 +15,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_flow_area_propagate(in sectionNative, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="FlowArea(Section, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult FlowArea(MeasuredSection section, Measured depth)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev];
         return FlowAreaPropagate(section.Nominal, depth.Value, stdDev, default);
     }
 
@@ -38,14 +38,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_wetted_perimeter_propagate(in sectionNative, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="WettedPerimeter(Section, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult WettedPerimeter(MeasuredSection section, Measured depth)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev];
         return WettedPerimeterPropagate(section.Nominal, depth.Value, stdDev, default);
     }
 
@@ -61,14 +61,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_top_width_propagate(in sectionNative, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="TopWidth(Section, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult TopWidth(MeasuredSection section, Measured depth)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev];
         return TopWidthPropagate(section.Nominal, depth.Value, stdDev, default);
     }
 
@@ -84,14 +84,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_hydraulic_radius_propagate(in sectionNative, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="HydraulicRadius(Section, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult HydraulicRadius(MeasuredSection section, Measured depth)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev];
         return HydraulicRadiusPropagate(section.Nominal, depth.Value, stdDev, default);
     }
 
@@ -107,14 +107,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_centroid_depth_propagate(in sectionNative, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CentroidDepth(Section, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CentroidDepth(MeasuredSection section, Measured depth)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev];
         return CentroidDepthPropagate(section.Nominal, depth.Value, stdDev, default);
     }
 
@@ -130,14 +130,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_specific_energy_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="SpecificEnergy(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult SpecificEnergy(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return SpecificEnergyPropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -153,14 +153,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_specific_force_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="SpecificForce(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult SpecificForce(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return SpecificForcePropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -176,14 +176,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_sequent_depth_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="SequentDepth(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult SequentDepth(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return SequentDepthPropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -199,14 +199,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_froude_number_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="FroudeNumber(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult FroudeNumber(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return FroudeNumberPropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -222,14 +222,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_energy_discharge_propagate(in sectionNative, depth, energy, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "energy", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "energy", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="EnergyDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult EnergyDischarge(MeasuredSection section, Measured depth, Measured energy, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, energy.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, energy.StdDev, g.StdDev];
         return EnergyDischargePropagate(section.Nominal, depth.Value, energy.Value, g.Value, stdDev, default);
     }
 
@@ -245,14 +245,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_alternate_depth_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="AlternateDepth(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult AlternateDepth(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return AlternateDepthPropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -268,14 +268,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_jump_head_loss_propagate(in sectionNative, depth, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="JumpHeadLoss(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult JumpHeadLoss(MeasuredSection section, Measured depth, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, g.StdDev];
         return JumpHeadLossPropagate(section.Nominal, depth.Value, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -291,14 +291,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_critical_depth_propagate(in sectionNative, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CriticalDepth(Section, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CriticalDepth(MeasuredSection section, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), discharge.StdDev, g.StdDev];
         return CriticalDepthPropagate(section.Nominal, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -314,14 +314,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_minimum_specific_energy_propagate(in sectionNative, discharge, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "discharge", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "discharge", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="MinimumSpecificEnergy(Section, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult MinimumSpecificEnergy(MeasuredSection section, Measured discharge, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), discharge.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), discharge.StdDev, g.StdDev];
         return MinimumSpecificEnergyPropagate(section.Nominal, discharge.Value, g.Value, stdDev, default);
     }
 
@@ -337,14 +337,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_max_discharge_at_energy_propagate(in sectionNative, energy, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "energy", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "energy", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="MaxDischargeAtEnergy(Section, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult MaxDischargeAtEnergy(MeasuredSection section, Measured energy, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), energy.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), energy.StdDev, g.StdDev];
         return MaxDischargeAtEnergyPropagate(section.Nominal, energy.Value, g.Value, stdDev, default);
     }
 
@@ -360,14 +360,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_manning_discharge_propagate(in sectionNative, depth, n, slope, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "n", "slope", "k" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "n", "slope", "k"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="ManningDischarge(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult ManningDischarge(MeasuredSection section, Measured depth, Measured n, Measured slope, Measured k)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, n.StdDev, slope.StdDev, k.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, n.StdDev, slope.StdDev, k.StdDev];
         return ManningDischargePropagate(section.Nominal, depth.Value, n.Value, slope.Value, k.Value, stdDev, default);
     }
 
@@ -383,14 +383,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_chezy_discharge_propagate(in sectionNative, depth, c, slope, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "c", "slope" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "c", "slope"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="ChezyDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult ChezyDischarge(MeasuredSection section, Measured depth, Measured c, Measured slope)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, c.StdDev, slope.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, c.StdDev, slope.StdDev];
         return ChezyDischargePropagate(section.Nominal, depth.Value, c.Value, slope.Value, stdDev, default);
     }
 
@@ -406,14 +406,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_critical_slope_propagate(in sectionNative, discharge, n, k, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "discharge", "n", "k", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "discharge", "n", "k", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CriticalSlope(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CriticalSlope(MeasuredSection section, Measured discharge, Measured n, Measured k, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), discharge.StdDev, n.StdDev, k.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), discharge.StdDev, n.StdDev, k.StdDev, g.StdDev];
         return CriticalSlopePropagate(section.Nominal, discharge.Value, n.Value, k.Value, g.Value, stdDev, default);
     }
 
@@ -429,14 +429,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_manning_roughness_propagate(in sectionNative, depth, discharge, slope, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "slope", "k" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "slope", "k"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="ManningRoughness(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult ManningRoughness(MeasuredSection section, Measured depth, Measured discharge, Measured slope, Measured k)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, slope.StdDev, k.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, slope.StdDev, k.StdDev];
         return ManningRoughnessPropagate(section.Nominal, depth.Value, discharge.Value, slope.Value, k.Value, stdDev, default);
     }
 
@@ -452,14 +452,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_chezy_coefficient_propagate(in sectionNative, depth, discharge, slope, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "slope" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "slope"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="ChezyCoefficient(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult ChezyCoefficient(MeasuredSection section, Measured depth, Measured discharge, Measured slope)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, slope.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, slope.StdDev];
         return ChezyCoefficientPropagate(section.Nominal, depth.Value, discharge.Value, slope.Value, stdDev, default);
     }
 
@@ -475,14 +475,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_mean_boundary_shear_stress_propagate(in sectionNative, depth, slope, density, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "slope", "density", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "slope", "density", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="MeanBoundaryShearStress(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult MeanBoundaryShearStress(MeasuredSection section, Measured depth, Measured slope, Measured density, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, slope.StdDev, density.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, slope.StdDev, density.StdDev, g.StdDev];
         return MeanBoundaryShearStressPropagate(section.Nominal, depth.Value, slope.Value, density.Value, g.Value, stdDev, default);
     }
 
@@ -498,14 +498,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_friction_slope_propagate(in sectionNative, depth, discharge, n, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "n", "k" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "n", "k"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="FrictionSlope(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult FrictionSlope(MeasuredSection section, Measured depth, Measured discharge, Measured n, Measured k)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, n.StdDev, k.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, n.StdDev, k.StdDev];
         return FrictionSlopePropagate(section.Nominal, depth.Value, discharge.Value, n.Value, k.Value, stdDev, default);
     }
 
@@ -521,14 +521,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_gvf_slope_propagate(in sectionNative, depth, discharge, n, slope, k, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "depth", "discharge", "n", "slope", "k", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "depth", "discharge", "n", "slope", "k", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="GvfSlope(Section, double, double, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult GvfSlope(MeasuredSection section, Measured depth, Measured discharge, Measured n, Measured slope, Measured k, Measured g)
     {
-        double[] stdDev = { ..section.Slots(), depth.StdDev, discharge.StdDev, n.StdDev, slope.StdDev, k.StdDev, g.StdDev };
+        double[] stdDev = [..section.Slots(), depth.StdDev, discharge.StdDev, n.StdDev, slope.StdDev, k.StdDev, g.StdDev];
         return GvfSlopePropagate(section.Nominal, depth.Value, discharge.Value, n.Value, slope.Value, k.Value, g.Value, stdDev, default);
     }
 
@@ -544,14 +544,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_normal_depth_propagate(in sectionNative, discharge, n, slope, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "discharge", "n", "slope", "k" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "discharge", "n", "slope", "k"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="NormalDepth(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult NormalDepth(MeasuredSection section, Measured discharge, Measured n, Measured slope, Measured k)
     {
-        double[] stdDev = { ..section.Slots(), discharge.StdDev, n.StdDev, slope.StdDev, k.StdDev };
+        double[] stdDev = [..section.Slots(), discharge.StdDev, n.StdDev, slope.StdDev, k.StdDev];
         return NormalDepthPropagate(section.Nominal, discharge.Value, n.Value, slope.Value, k.Value, stdDev, default);
     }
 
@@ -567,14 +567,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_chezy_normal_depth_propagate(in sectionNative, discharge, c, slope, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), "discharge", "c", "slope" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), "discharge", "c", "slope"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="ChezyNormalDepth(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult ChezyNormalDepth(MeasuredSection section, Measured discharge, Measured c, Measured slope)
     {
-        double[] stdDev = { ..section.Slots(), discharge.StdDev, c.StdDev, slope.StdDev };
+        double[] stdDev = [..section.Slots(), discharge.StdDev, c.StdDev, slope.StdDev];
         return ChezyNormalDepthPropagate(section.Nominal, discharge.Value, c.Value, slope.Value, stdDev, default);
     }
 
@@ -591,14 +591,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_standard_step_depth_propagate(in sectionNative, in reachNative, depth, dx, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..SectionNames(section), ..ReachNames(reach), "depth", "dx" });
+            return MeasuredResult.From(note, value, spread, gradient, [..SectionNames(section), ..ReachNames(reach), "depth", "dx"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="StandardStepDepth(Section, Reach, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult StandardStepDepth(MeasuredSection section, MeasuredReach reach, Measured depth, Measured dx)
     {
-        double[] stdDev = { ..section.Slots(), ..reach.Slots(), depth.StdDev, dx.StdDev };
+        double[] stdDev = [..section.Slots(), ..reach.Slots(), depth.StdDev, dx.StdDev];
         return StandardStepDepthPropagate(section.Nominal, reach.Nominal, depth.Value, dx.Value, stdDev, default);
     }
 
@@ -614,14 +614,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_culvert_full_flow_loss_propagate(in culvertNative, discharge, k, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..CulvertNames(culvert), "discharge", "k", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..CulvertNames(culvert), "discharge", "k", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CulvertFullFlowLoss(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CulvertFullFlowLoss(MeasuredCulvert culvert, Measured discharge, Measured k, Measured g)
     {
-        double[] stdDev = { ..culvert.Slots(), discharge.StdDev, k.StdDev, g.StdDev };
+        double[] stdDev = [..culvert.Slots(), discharge.StdDev, k.StdDev, g.StdDev];
         return CulvertFullFlowLossPropagate(culvert.Nominal, discharge.Value, k.Value, g.Value, stdDev, default);
     }
 
@@ -637,14 +637,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_culvert_full_flow_discharge_propagate(in culvertNative, loss, k, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..CulvertNames(culvert), "loss", "k", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, [..CulvertNames(culvert), "loss", "k", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CulvertFullFlowDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CulvertFullFlowDischarge(MeasuredCulvert culvert, Measured loss, Measured k, Measured g)
     {
-        double[] stdDev = { ..culvert.Slots(), loss.StdDev, k.StdDev, g.StdDev };
+        double[] stdDev = [..culvert.Slots(), loss.StdDev, k.StdDev, g.StdDev];
         return CulvertFullFlowDischargePropagate(culvert.Nominal, loss.Value, k.Value, g.Value, stdDev, default);
     }
 
@@ -660,14 +660,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_culvert_outlet_control_headwater_propagate(in culvertNative, discharge, k, g, outletDepth, slope, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..CulvertNames(culvert), "discharge", "k", "g", "outlet_depth", "slope" });
+            return MeasuredResult.From(note, value, spread, gradient, [..CulvertNames(culvert), "discharge", "k", "g", "outlet_depth", "slope"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CulvertOutletControlHeadwater(Section, double, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CulvertOutletControlHeadwater(MeasuredCulvert culvert, Measured discharge, Measured k, Measured g, Measured outletDepth, Measured slope)
     {
-        double[] stdDev = { ..culvert.Slots(), discharge.StdDev, k.StdDev, g.StdDev, outletDepth.StdDev, slope.StdDev };
+        double[] stdDev = [..culvert.Slots(), discharge.StdDev, k.StdDev, g.StdDev, outletDepth.StdDev, slope.StdDev];
         return CulvertOutletControlHeadwaterPropagate(culvert.Nominal, discharge.Value, k.Value, g.Value, outletDepth.Value, slope.Value, stdDev, default);
     }
 
@@ -683,14 +683,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_culvert_outlet_control_discharge_propagate(in culvertNative, headwater, k, g, outletDepth, slope, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { ..CulvertNames(culvert), "headwater", "k", "g", "outlet_depth", "slope" });
+            return MeasuredResult.From(note, value, spread, gradient, [..CulvertNames(culvert), "headwater", "k", "g", "outlet_depth", "slope"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="CulvertOutletControlDischarge(Section, double, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult CulvertOutletControlDischarge(MeasuredCulvert culvert, Measured headwater, Measured k, Measured g, Measured outletDepth, Measured slope)
     {
-        double[] stdDev = { ..culvert.Slots(), headwater.StdDev, k.StdDev, g.StdDev, outletDepth.StdDev, slope.StdDev };
+        double[] stdDev = [..culvert.Slots(), headwater.StdDev, k.StdDev, g.StdDev, outletDepth.StdDev, slope.StdDev];
         return CulvertOutletControlDischargePropagate(culvert.Nominal, headwater.Value, k.Value, g.Value, outletDepth.Value, slope.Value, stdDev, default);
     }
 
@@ -706,14 +706,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_rectangular_weir_discharge_propagate(width, head, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "width", "head", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["width", "head", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="RectangularWeirDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult RectangularWeirDischarge(Measured width, Measured head, Measured cd, Measured g)
     {
-        double[] stdDev = { width.StdDev, head.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [width.StdDev, head.StdDev, cd.StdDev, g.StdDev];
         return RectangularWeirDischargePropagate(width.Value, head.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -729,14 +729,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_v_notch_weir_discharge_propagate(angle, head, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "angle", "head", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["angle", "head", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="VNotchWeirDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult VNotchWeirDischarge(Measured angle, Measured head, Measured cd, Measured g)
     {
-        double[] stdDev = { angle.StdDev, head.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [angle.StdDev, head.StdDev, cd.StdDev, g.StdDev];
         return VNotchWeirDischargePropagate(angle.Value, head.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -752,14 +752,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_broad_crested_weir_discharge_propagate(width, head, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "width", "head", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["width", "head", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="BroadCrestedWeirDischarge(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult BroadCrestedWeirDischarge(Measured width, Measured head, Measured cd, Measured g)
     {
-        double[] stdDev = { width.StdDev, head.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [width.StdDev, head.StdDev, cd.StdDev, g.StdDev];
         return BroadCrestedWeirDischargePropagate(width.Value, head.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -775,14 +775,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_rectangular_weir_head_propagate(width, discharge, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "width", "discharge", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["width", "discharge", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="RectangularWeirHead(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult RectangularWeirHead(Measured width, Measured discharge, Measured cd, Measured g)
     {
-        double[] stdDev = { width.StdDev, discharge.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [width.StdDev, discharge.StdDev, cd.StdDev, g.StdDev];
         return RectangularWeirHeadPropagate(width.Value, discharge.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -798,14 +798,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_trapezoidal_weir_discharge_propagate(width, sideSlope, head, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "width", "side_slope", "head", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["width", "side_slope", "head", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="TrapezoidalWeirDischarge(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult TrapezoidalWeirDischarge(Measured width, Measured sideSlope, Measured head, Measured cd, Measured g)
     {
-        double[] stdDev = { width.StdDev, sideSlope.StdDev, head.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [width.StdDev, sideSlope.StdDev, head.StdDev, cd.StdDev, g.StdDev];
         return TrapezoidalWeirDischargePropagate(width.Value, sideSlope.Value, head.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -821,14 +821,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_trapezoidal_weir_head_propagate(width, sideSlope, discharge, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "width", "side_slope", "discharge", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["width", "side_slope", "discharge", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="TrapezoidalWeirHead(Section, double, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult TrapezoidalWeirHead(Measured width, Measured sideSlope, Measured discharge, Measured cd, Measured g)
     {
-        double[] stdDev = { width.StdDev, sideSlope.StdDev, discharge.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [width.StdDev, sideSlope.StdDev, discharge.StdDev, cd.StdDev, g.StdDev];
         return TrapezoidalWeirHeadPropagate(width.Value, sideSlope.Value, discharge.Value, cd.Value, g.Value, stdDev, default);
     }
 
@@ -844,14 +844,14 @@ public static unsafe partial class FluidChannel
         {
             int code = Native.rm_fluidchannel_v_notch_weir_head_propagate(angle, discharge, cd, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] { "angle", "discharge", "cd", "g" });
+            return MeasuredResult.From(note, value, spread, gradient, ["angle", "discharge", "cd", "g"]);
         }
     }
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="VNotchWeirHead(Section, double, double, double)"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult VNotchWeirHead(Measured angle, Measured discharge, Measured cd, Measured g)
     {
-        double[] stdDev = { angle.StdDev, discharge.StdDev, cd.StdDev, g.StdDev };
+        double[] stdDev = [angle.StdDev, discharge.StdDev, cd.StdDev, g.StdDev];
         return VNotchWeirHeadPropagate(angle.Value, discharge.Value, cd.Value, g.Value, stdDev, default);
     }
 

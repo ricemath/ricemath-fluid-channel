@@ -105,14 +105,14 @@ def method(name, items):
         {{
             int code = Native.rm_fluidchannel_{name}_propagate({", ".join(call)});
             Check(code, in detail);
-            return MeasuredResult.From(note, value, spread, gradient, new[] {{ {", ".join(names)} }});
+            return MeasuredResult.From(note, value, spread, gradient, [{", ".join(names)}]);
         }}
     }}
 
-    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of <see cref="{P}(Section{"".join(", " + {"section": "Section", "culvert": "Culvert", "reach": "Reach"}.get(k, "double") for k, _ in items[1:])})"/>.</summary>
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
     public static MeasuredResult {P}({", ".join(mp)})
     {{
-        double[] stdDev = {{ {", ".join(parts)} }};
+        double[] stdDev = [{", ".join(parts)}];
         return {P}Propagate({", ".join(nominal)}, stdDev, default);
     }}
 '''
