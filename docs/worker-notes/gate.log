@@ -4,25 +4,25 @@ TAP version 13
 # Subtest: a tracked .o file makes the check fail and names the file
 ok 1 - a tracked .o file makes the check fail and names the file
   ---
-  duration_ms: 26.359727
+  duration_ms: 22.211531
   type: 'test'
   ...
 # Subtest: the same repository without the tracked build file passes
 ok 2 - the same repository without the tracked build file passes
   ---
-  duration_ms: 15.788871
+  duration_ms: 18.773632
   type: 'test'
   ...
 # Subtest: each scratch and build pattern is refused when tracked
 ok 3 - each scratch and build pattern is refused when tracked
   ---
-  duration_ms: 291.576949
+  duration_ms: 302.660412
   type: 'test'
   ...
 # Subtest: a copy without git checks its own files and leaves out target/
 ok 4 - a copy without git checks its own files and leaves out target/
   ---
-  duration_ms: 20.00825
+  duration_ms: 16.401785
   type: 'test'
   ...
 1..4
@@ -33,878 +33,878 @@ ok 4 - a copy without git checks its own files and leaves out target/
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 450.693286
+# duration_ms 448.287587
 
 == gate prerequisite regression tests
 TAP version 13
 # Subtest: missing tool c++ fails before cargo
 ok 1 - missing tool c++ fails before cargo
   ---
-  duration_ms: 14.667274
+  duration_ms: 13.891685
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before cargo
 ok 2 - missing tool cargo fails before cargo
   ---
-  duration_ms: 4.901406
+  duration_ms: 9.508777
   type: 'test'
   ...
 # Subtest: missing tool cc fails before cargo
 ok 3 - missing tool cc fails before cargo
   ---
-  duration_ms: 5.655383
+  duration_ms: 7.032235
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before cargo
 ok 4 - missing tool clang-tidy fails before cargo
   ---
-  duration_ms: 5.947674
+  duration_ms: 7.323759
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before cargo
 ok 5 - missing tool cppcheck fails before cargo
   ---
-  duration_ms: 8.526508
+  duration_ms: 7.636885
   type: 'test'
   ...
 # Subtest: missing tool fpm fails before cargo
 ok 6 - missing tool fpm fails before cargo
   ---
-  duration_ms: 24.644821
+  duration_ms: 24.892105
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before cargo
 ok 7 - missing tool g++ fails before cargo
   ---
-  duration_ms: 7.934031
+  duration_ms: 7.802211
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before cargo
 ok 8 - missing tool gcc fails before cargo
   ---
-  duration_ms: 8.110135
+  duration_ms: 7.14447
   type: 'test'
   ...
 # Subtest: missing tool gfortran fails before cargo
 ok 9 - missing tool gfortran fails before cargo
   ---
-  duration_ms: 29.556627
+  duration_ms: 31.514835
   type: 'test'
   ...
 # Subtest: missing tool go fails before cargo
 ok 10 - missing tool go fails before cargo
   ---
-  duration_ms: 8.532595
+  duration_ms: 7.911897
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before cargo
 ok 11 - missing tool gofumpt fails before cargo
   ---
-  duration_ms: 8.376925
+  duration_ms: 6.587762
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before cargo
 ok 12 - missing tool goimports fails before cargo
   ---
-  duration_ms: 7.432506
+  duration_ms: 6.881037
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before cargo
 ok 13 - missing tool golangci-lint fails before cargo
   ---
-  duration_ms: 7.605293
+  duration_ms: 7.435421
   type: 'test'
   ...
 # Subtest: missing tool mh_lint fails before cargo
 ok 14 - missing tool mh_lint fails before cargo
   ---
-  duration_ms: 7.639553
+  duration_ms: 7.234873
   type: 'test'
   ...
 # Subtest: missing tool mh_metric fails before cargo
 ok 15 - missing tool mh_metric fails before cargo
   ---
-  duration_ms: 6.889758
+  duration_ms: 7.27688
   type: 'test'
   ...
 # Subtest: missing tool mh_style fails before cargo
 ok 16 - missing tool mh_style fails before cargo
   ---
-  duration_ms: 7.121477
+  duration_ms: 6.079023
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile fails before cargo
 ok 17 - missing tool mkoctfile fails before cargo
   ---
-  duration_ms: 8.251778
+  duration_ms: 5.779181
   type: 'test'
   ...
 # Subtest: missing tool nm fails before cargo
 ok 18 - missing tool nm fails before cargo
   ---
-  duration_ms: 7.86807
+  duration_ms: 5.95042
   type: 'test'
   ...
 # Subtest: missing tool node fails before cargo
 ok 19 - missing tool node fails before cargo
   ---
-  duration_ms: 8.086175
+  duration_ms: 6.194704
   type: 'test'
   ...
 # Subtest: missing tool octave fails before cargo
 ok 20 - missing tool octave fails before cargo
   ---
-  duration_ms: 9.68338
+  duration_ms: 5.484756
   type: 'test'
   ...
 # Subtest: missing tool perl fails before cargo
 ok 21 - missing tool perl fails before cargo
   ---
-  duration_ms: 9.441621
+  duration_ms: 7.210837
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before cargo
 ok 22 - missing tool perlcritic fails before cargo
   ---
-  duration_ms: 8.171876
+  duration_ms: 7.953508
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before cargo
 ok 23 - missing tool perltidy fails before cargo
   ---
-  duration_ms: 11.457911
+  duration_ms: 7.51878
   type: 'test'
   ...
 # Subtest: missing tool prove fails before cargo
 ok 24 - missing tool prove fails before cargo
   ---
-  duration_ms: 8.953948
+  duration_ms: 8.094675
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before cargo
 ok 25 - missing tool python3 fails before cargo
   ---
-  duration_ms: 12.717595
+  duration_ms: 7.657023
   type: 'test'
   ...
 # Subtest: missing tool R fails before cargo
 ok 26 - missing tool R fails before cargo
   ---
-  duration_ms: 8.761665
+  duration_ms: 8.157127
   type: 'test'
   ...
 # Subtest: missing tool Rscript fails before cargo
 ok 27 - missing tool Rscript fails before cargo
   ---
-  duration_ms: 11.896514
+  duration_ms: 6.67326
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before cargo
 ok 28 - missing tool ruff fails before cargo
   ---
-  duration_ms: 6.780673
+  duration_ms: 7.228956
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before cargo
 ok 29 - missing tool rustup fails before cargo
   ---
-  duration_ms: 7.445057
+  duration_ms: 10.752137
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before cargo
 ok 30 - missing tool staticcheck fails before cargo
   ---
-  duration_ms: 7.476953
+  duration_ms: 7.816883
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before cargo
 ok 31 - missing tool tsc fails before cargo
   ---
-  duration_ms: 5.392617
+  duration_ms: 8.67178
   type: 'test'
   ...
 # Subtest: missing tool wine fails before cargo
 ok 32 - missing tool wine fails before cargo
   ---
-  duration_ms: 5.052545
+  duration_ms: 9.029629
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
 ok 33 - missing tool x86_64-w64-mingw32-gcc fails before cargo
   ---
-  duration_ms: 5.21924
+  duration_ms: 7.898267
   type: 'test'
   ...
 # Subtest: missing target thumbv7em-none-eabihf fails
 ok 34 - missing target thumbv7em-none-eabihf fails
   ---
-  duration_ms: 6.618651
+  duration_ms: 10.039095
   type: 'test'
   ...
 # Subtest: missing target wasm32-unknown-unknown fails
 ok 35 - missing target wasm32-unknown-unknown fails
   ---
-  duration_ms: 10.223122
+  duration_ms: 13.686385
   type: 'test'
   ...
 # Subtest: missing target x86_64-pc-windows-gnu fails
 ok 36 - missing target x86_64-pc-windows-gnu fails
   ---
-  duration_ms: 24.358957
+  duration_ms: 12.920682
   type: 'test'
   ...
 # Subtest: rustup failure is reported
 ok 37 - rustup failure is reported
   ---
-  duration_ms: 10.311057
+  duration_ms: 6.356535
   type: 'test'
   ...
 # Subtest: missing Perl FFI::Platypus is reported
 ok 38 - missing Perl FFI::Platypus is reported
   ---
-  duration_ms: 18.00352
+  duration_ms: 14.889841
   type: 'test'
   ...
 # Subtest: missing Perl Test2::V0 is reported
 ok 39 - missing Perl Test2::V0 is reported
   ---
-  duration_ms: 11.758599
+  duration_ms: 12.374074
   type: 'test'
   ...
 # Subtest: missing Python pytest is reported
 ok 40 - missing Python pytest is reported
   ---
-  duration_ms: 14.183581
+  duration_ms: 16.579468
   type: 'test'
   ...
 # Subtest: missing fmt component is reported
 ok 41 - missing fmt component is reported
   ---
-  duration_ms: 15.363878
+  duration_ms: 24.601211
   type: 'test'
   ...
 # Subtest: missing clippy component is reported
 ok 42 - missing clippy component is reported
   ---
-  duration_ms: 30.695805
+  duration_ms: 26.875457
   type: 'test'
   ...
 # Subtest: all prerequisites allow the gate to reach cargo
 ok 43 - all prerequisites allow the gate to reach cargo
   ---
-  duration_ms: 56.681627
+  duration_ms: 62.302294
   type: 'test'
   ...
 # Subtest: workflow pin check: unpinned
 ok 44 - workflow pin check: unpinned
   ---
-  duration_ms: 47.730281
+  duration_ms: 38.472461
   type: 'test'
   ...
 # Subtest: workflow pin check: pinned
 ok 45 - workflow pin check: pinned
   ---
-  duration_ms: 37.590525
+  duration_ms: 37.139093
   type: 'test'
   ...
 # Subtest: workflow pin check: local action
 ok 46 - workflow pin check: local action
   ---
-  duration_ms: 54.212774
+  duration_ms: 48.863163
   type: 'test'
   ...
 # Subtest: workflow pin check: missing tag
 ok 47 - workflow pin check: missing tag
   ---
-  duration_ms: 46.616988
+  duration_ms: 50.358372
   type: 'test'
   ...
 # Subtest: workflow pin check: short hash
 ok 48 - workflow pin check: short hash
   ---
-  duration_ms: 35.357109
+  duration_ms: 51.273389
   type: 'test'
   ...
 # Subtest: workflow pin check: no workflows
 ok 49 - workflow pin check: no workflows
   ---
-  duration_ms: 41.362656
+  duration_ms: 48.670749
   type: 'test'
   ...
 # Subtest: only repository-file guards can skip checks
 ok 50 - only repository-file guards can skip checks
   ---
-  duration_ms: 0.917065
+  duration_ms: 0.862676
   type: 'test'
   ...
 # Subtest: wheel contents: large valid wheel
 ok 51 - wheel contents: large valid wheel
   ---
-  duration_ms: 259.377488
+  duration_ms: 247.140925
   type: 'test'
   ...
 # Subtest: wheel contents: missing native module
 ok 52 - wheel contents: missing native module
   ---
-  duration_ms: 182.241281
+  duration_ms: 149.487056
   type: 'test'
   ...
 # Subtest: wheel contents: missing C library
 ok 53 - wheel contents: missing C library
   ---
-  duration_ms: 285.693134
+  duration_ms: 274.520226
   type: 'test'
   ...
 # Subtest: wheel contents: invalid archive
 ok 54 - wheel contents: invalid archive
   ---
-  duration_ms: 185.982365
+  duration_ms: 168.981206
   type: 'test'
   ...
 # Subtest: standalone Go copy preserves archive bytes through a text command transport
 ok 55 - standalone Go copy preserves archive bytes through a text command transport
   ---
-  duration_ms: 49.214716
+  duration_ms: 27.315743
   type: 'test'
   ...
 # Subtest: release files: real CITATION.cff and .zenodo.json pass
 ok 56 - release files: real CITATION.cff and .zenodo.json pass
   ---
-  duration_ms: 39.65794
+  duration_ms: 40.260426
   type: 'test'
   ...
 # Subtest: release files: a filled doi in .zenodo.json fails
 ok 57 - release files: a filled doi in .zenodo.json fails
   ---
-  duration_ms: 47.69979
+  duration_ms: 42.916657
   type: 'test'
   ...
 # Subtest: release files: a filled doi in CITATION.cff fails
 ok 58 - release files: a filled doi in CITATION.cff fails
   ---
-  duration_ms: 51.49448
+  duration_ms: 45.988582
   type: 'test'
   ...
 # Subtest: release files: an empty doi string in CITATION.cff passes
 ok 59 - release files: an empty doi string in CITATION.cff passes
   ---
-  duration_ms: 46.029878
+  duration_ms: 44.338662
   type: 'test'
   ...
 # Subtest: release files: a filled creator orcid in .zenodo.json fails
 ok 60 - release files: a filled creator orcid in .zenodo.json fails
   ---
-  duration_ms: 44.031493
+  duration_ms: 40.699793
   type: 'test'
   ...
 # Subtest: release files: a filled publication_date in .zenodo.json fails
 ok 61 - release files: a filled publication_date in .zenodo.json fails
   ---
-  duration_ms: 51.023233
+  duration_ms: 42.025147
   type: 'test'
   ...
 # Subtest: release files: a filled date-released in CITATION.cff fails
 ok 62 - release files: a filled date-released in CITATION.cff fails
   ---
-  duration_ms: 51.409887
+  duration_ms: 38.81016
   type: 'test'
   ...
 # Subtest: release files: a filled orcid in CITATION.cff fails
 ok 63 - release files: a filled orcid in CITATION.cff fails
   ---
-  duration_ms: 45.89927
+  duration_ms: 43.218304
   type: 'test'
   ...
 # Subtest: ci workflow runs the gate on push and pull request with pinned actions
 ok 64 - ci workflow runs the gate on push and pull request with pinned actions
   ---
-  duration_ms: 53.941799
+  duration_ms: 45.887815
   type: 'test'
   ...
 # Subtest: gate-setup installs prerequisite tools and fetches locked crates
 ok 65 - gate-setup installs prerequisite tools and fetches locked crates
   ---
-  duration_ms: 0.460915
+  duration_ms: 0.419134
   type: 'test'
   ...
 # Subtest: crates.io package: the list of this repository passes
 ok 66 - crates.io package: the list of this repository passes
   ---
-  duration_ms: 139.886645
+  duration_ms: 122.663996
   type: 'test'
   ...
 # Subtest: crates.io package: an extra path fails and is named
 ok 67 - crates.io package: an extra path fails and is named
   ---
-  duration_ms: 132.220695
+  duration_ms: 121.822354
   type: 'test'
   ...
 # Subtest: crates.io package: a list without LICENSE-MIT fails
 ok 68 - crates.io package: a list without LICENSE-MIT fails
   ---
-  duration_ms: 115.285117
+  duration_ms: 128.584968
   type: 'test'
   ...
 # Subtest: crates.io package: a failing cargo fails
 ok 69 - crates.io package: a failing cargo fails
   ---
-  duration_ms: 56.695947
+  duration_ms: 56.609601
   type: 'test'
   ...
 # Subtest: release workflow: trusted publishing, tag trigger, pinned actions, no secret
 ok 70 - release workflow: trusted publishing, tag trigger, pinned actions, no secret
   ---
-  duration_ms: 1.037933
+  duration_ms: 1.014333
   type: 'test'
   ...
 # Subtest: release workflow: a stored secret or a check job that runs the gate is rejected
 ok 71 - release workflow: a stored secret or a check job that runs the gate is rejected
   ---
-  duration_ms: 4.294667
+  duration_ms: 4.170048
   type: 'test'
   ...
 # Subtest: release workflow: id-token moved to the check job is rejected
 ok 72 - release workflow: id-token moved to the check job is rejected
   ---
-  duration_ms: 0.648413
+  duration_ms: 0.664871
   type: 'test'
   ...
 # Subtest: release workflow: removing the crates-io environment is rejected
 ok 73 - release workflow: removing the crates-io environment is rejected
   ---
-  duration_ms: 1.454485
+  duration_ms: 0.673108
   type: 'test'
   ...
 # Subtest: setup provides tool c++
 ok 74 - setup provides tool c++
   ---
-  duration_ms: 0.204751
+  duration_ms: 0.188582
   type: 'test'
   ...
 # Subtest: setup provides tool cargo
 ok 75 - setup provides tool cargo
   ---
-  duration_ms: 0.069574
+  duration_ms: 0.07422
   type: 'test'
   ...
 # Subtest: setup provides tool cc
 ok 76 - setup provides tool cc
   ---
-  duration_ms: 0.057798
+  duration_ms: 0.063976
   type: 'test'
   ...
 # Subtest: setup provides tool clang-tidy
 ok 77 - setup provides tool clang-tidy
   ---
-  duration_ms: 0.429701
+  duration_ms: 1.531757
   type: 'test'
   ...
 # Subtest: setup provides tool cppcheck
 ok 78 - setup provides tool cppcheck
   ---
-  duration_ms: 0.115236
+  duration_ms: 0.125967
   type: 'test'
   ...
 # Subtest: setup provides tool fpm
 ok 79 - setup provides tool fpm
   ---
-  duration_ms: 0.092239
+  duration_ms: 0.102156
   type: 'test'
   ...
 # Subtest: setup provides tool g++
 ok 80 - setup provides tool g++
   ---
-  duration_ms: 0.058249
+  duration_ms: 0.070916
   type: 'test'
   ...
 # Subtest: setup provides tool gcc
 ok 81 - setup provides tool gcc
   ---
-  duration_ms: 0.054998
+  duration_ms: 0.061985
   type: 'test'
   ...
 # Subtest: setup provides tool gfortran
 ok 82 - setup provides tool gfortran
   ---
-  duration_ms: 0.098445
+  duration_ms: 0.095491
   type: 'test'
   ...
 # Subtest: setup provides tool go
 ok 83 - setup provides tool go
   ---
-  duration_ms: 0.056988
+  duration_ms: 0.065815
   type: 'test'
   ...
 # Subtest: setup provides tool gofumpt
 ok 84 - setup provides tool gofumpt
   ---
-  duration_ms: 0.106492
+  duration_ms: 0.100721
   type: 'test'
   ...
 # Subtest: setup provides tool goimports
 ok 85 - setup provides tool goimports
   ---
-  duration_ms: 0.115574
+  duration_ms: 0.099898
   type: 'test'
   ...
 # Subtest: setup provides tool golangci-lint
 ok 86 - setup provides tool golangci-lint
   ---
-  duration_ms: 0.103748
+  duration_ms: 0.103599
   type: 'test'
   ...
 # Subtest: setup provides tool mh_lint
 ok 87 - setup provides tool mh_lint
   ---
-  duration_ms: 0.108237
+  duration_ms: 0.106526
   type: 'test'
   ...
 # Subtest: setup provides tool mh_metric
 ok 88 - setup provides tool mh_metric
   ---
-  duration_ms: 0.111518
+  duration_ms: 0.097003
   type: 'test'
   ...
 # Subtest: setup provides tool mh_style
 ok 89 - setup provides tool mh_style
   ---
-  duration_ms: 0.103106
+  duration_ms: 0.107932
   type: 'test'
   ...
 # Subtest: setup provides tool mkoctfile
 ok 90 - setup provides tool mkoctfile
   ---
-  duration_ms: 0.079587
+  duration_ms: 0.079122
   type: 'test'
   ...
 # Subtest: setup provides tool nm
 ok 91 - setup provides tool nm
   ---
-  duration_ms: 0.053545
+  duration_ms: 2.171341
   type: 'test'
   ...
 # Subtest: setup provides tool node
 ok 92 - setup provides tool node
   ---
-  duration_ms: 0.055989
+  duration_ms: 0.091881
   type: 'test'
   ...
 # Subtest: setup provides tool octave
 ok 93 - setup provides tool octave
   ---
-  duration_ms: 0.11503
+  duration_ms: 0.106662
   type: 'test'
   ...
 # Subtest: setup provides tool perl
 ok 94 - setup provides tool perl
   ---
-  duration_ms: 0.072466
+  duration_ms: 0.06125
   type: 'test'
   ...
 # Subtest: setup provides tool perlcritic
 ok 95 - setup provides tool perlcritic
   ---
-  duration_ms: 0.109972
+  duration_ms: 0.090688
   type: 'test'
   ...
 # Subtest: setup provides tool perltidy
 ok 96 - setup provides tool perltidy
   ---
-  duration_ms: 0.083424
+  duration_ms: 0.084762
   type: 'test'
   ...
 # Subtest: setup provides tool prove
 ok 97 - setup provides tool prove
   ---
-  duration_ms: 0.054253
+  duration_ms: 0.070576
   type: 'test'
   ...
 # Subtest: setup provides tool python3
 ok 98 - setup provides tool python3
   ---
-  duration_ms: 0.05559
+  duration_ms: 0.054201
   type: 'test'
   ...
 # Subtest: setup provides tool R
 ok 99 - setup provides tool R
   ---
-  duration_ms: 0.081976
+  duration_ms: 0.102868
   type: 'test'
   ...
 # Subtest: setup provides tool Rscript
 ok 100 - setup provides tool Rscript
   ---
-  duration_ms: 0.085193
+  duration_ms: 0.08921
   type: 'test'
   ...
 # Subtest: setup provides tool ruff
 ok 101 - setup provides tool ruff
   ---
-  duration_ms: 0.093489
+  duration_ms: 0.111113
   type: 'test'
   ...
 # Subtest: setup provides tool rustup
 ok 102 - setup provides tool rustup
   ---
-  duration_ms: 0.063639
+  duration_ms: 0.065558
   type: 'test'
   ...
 # Subtest: setup provides tool staticcheck
 ok 103 - setup provides tool staticcheck
   ---
-  duration_ms: 0.104476
+  duration_ms: 0.096388
   type: 'test'
   ...
 # Subtest: setup provides tool tsc
 ok 104 - setup provides tool tsc
   ---
-  duration_ms: 0.092464
+  duration_ms: 0.08962
   type: 'test'
   ...
 # Subtest: setup provides tool wine
 ok 105 - setup provides tool wine
   ---
-  duration_ms: 0.085193
+  duration_ms: 0.082474
   type: 'test'
   ...
 # Subtest: setup provides tool x86_64-w64-mingw32-gcc
 ok 106 - setup provides tool x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 0.082634
+  duration_ms: 0.097809
   type: 'test'
   ...
 # Subtest: setup provides tool maturin
 ok 107 - setup provides tool maturin
   ---
-  duration_ms: 0.095714
+  duration_ms: 0.103017
   type: 'test'
   ...
 # Subtest: setup provides tool yaml
 ok 108 - setup provides tool yaml
   ---
-  duration_ms: 0.094126
+  duration_ms: 0.118643
   type: 'test'
   ...
 # Subtest: setup provides tool pytest
 ok 109 - setup provides tool pytest
   ---
-  duration_ms: 0.092243
+  duration_ms: 0.095249
   type: 'test'
   ...
 # Subtest: setup provides tool FFI::Platypus
 ok 110 - setup provides tool FFI::Platypus
   ---
-  duration_ms: 0.089232
+  duration_ms: 0.084362
   type: 'test'
   ...
 # Subtest: setup provides tool Test2::V0
 ok 111 - setup provides tool Test2::V0
   ---
-  duration_ms: 0.118966
+  duration_ms: 0.082571
   type: 'test'
   ...
 # Subtest: every tool of the gate loop is known to this test
 ok 112 - every tool of the gate loop is known to this test
   ---
-  duration_ms: 0.439343
+  duration_ms: 0.45181
   type: 'test'
   ...
 # Subtest: setup fetches every Cargo.lock of the repository
 ok 113 - setup fetches every Cargo.lock of the repository
   ---
-  duration_ms: 4.189024
+  duration_ms: 5.033129
   type: 'test'
   ...
 # Subtest: setup without clang-tidy fails and names it
 ok 114 - setup without clang-tidy fails and names it
   ---
-  duration_ms: 0.708857
+  duration_ms: 0.666495
   type: 'test'
   ...
 # Subtest: setup without cppcheck fails and names it
 ok 115 - setup without cppcheck fails and names it
   ---
-  duration_ms: 0.283321
+  duration_ms: 0.303179
   type: 'test'
   ...
 # Subtest: setup without fpm fails and names it
 ok 116 - setup without fpm fails and names it
   ---
-  duration_ms: 0.279843
+  duration_ms: 0.205638
   type: 'test'
   ...
 # Subtest: setup without gfortran fails and names it
 ok 117 - setup without gfortran fails and names it
   ---
-  duration_ms: 0.253777
+  duration_ms: 0.168773
   type: 'test'
   ...
 # Subtest: setup without gofumpt fails and names it
 ok 118 - setup without gofumpt fails and names it
   ---
-  duration_ms: 0.395934
+  duration_ms: 0.247926
   type: 'test'
   ...
 # Subtest: setup without goimports fails and names it
 ok 119 - setup without goimports fails and names it
   ---
-  duration_ms: 0.30951
+  duration_ms: 0.159105
   type: 'test'
   ...
 # Subtest: setup without golangci-lint fails and names it
 ok 120 - setup without golangci-lint fails and names it
   ---
-  duration_ms: 0.246506
+  duration_ms: 0.163891
   type: 'test'
   ...
 # Subtest: setup without mh_lint fails and names it
 ok 121 - setup without mh_lint fails and names it
   ---
-  duration_ms: 0.323982
+  duration_ms: 0.189982
   type: 'test'
   ...
 # Subtest: setup without mh_metric fails and names it
 ok 122 - setup without mh_metric fails and names it
   ---
-  duration_ms: 0.28301
+  duration_ms: 0.13128
   type: 'test'
   ...
 # Subtest: setup without mh_style fails and names it
 ok 123 - setup without mh_style fails and names it
   ---
-  duration_ms: 0.251709
+  duration_ms: 0.109834
   type: 'test'
   ...
 # Subtest: setup without mkoctfile fails and names it
 ok 124 - setup without mkoctfile fails and names it
   ---
-  duration_ms: 0.241966
+  duration_ms: 0.109738
   type: 'test'
   ...
 # Subtest: setup without octave fails and names it
 ok 125 - setup without octave fails and names it
   ---
-  duration_ms: 0.367703
+  duration_ms: 0.197546
   type: 'test'
   ...
 # Subtest: setup without perlcritic fails and names it
 ok 126 - setup without perlcritic fails and names it
   ---
-  duration_ms: 0.265507
+  duration_ms: 0.165784
   type: 'test'
   ...
 # Subtest: setup without perltidy fails and names it
 ok 127 - setup without perltidy fails and names it
   ---
-  duration_ms: 0.216089
+  duration_ms: 0.109218
   type: 'test'
   ...
 # Subtest: setup without R fails and names it
 ok 128 - setup without R fails and names it
   ---
-  duration_ms: 0.212027
+  duration_ms: 0.099171
   type: 'test'
   ...
 # Subtest: setup without Rscript fails and names it
 ok 129 - setup without Rscript fails and names it
   ---
-  duration_ms: 0.230737
+  duration_ms: 0.093062
   type: 'test'
   ...
 # Subtest: setup without ruff fails and names it
 ok 130 - setup without ruff fails and names it
   ---
-  duration_ms: 0.23389
+  duration_ms: 0.09833
   type: 'test'
   ...
 # Subtest: setup without staticcheck fails and names it
 ok 131 - setup without staticcheck fails and names it
   ---
-  duration_ms: 1.805222
+  duration_ms: 1.755992
   type: 'test'
   ...
 # Subtest: setup without tsc fails and names it
 ok 132 - setup without tsc fails and names it
   ---
-  duration_ms: 0.203825
+  duration_ms: 0.230611
   type: 'test'
   ...
 # Subtest: setup without wine fails and names it
 ok 133 - setup without wine fails and names it
   ---
-  duration_ms: 0.174665
+  duration_ms: 0.206185
   type: 'test'
   ...
 # Subtest: setup without x86_64-w64-mingw32-gcc fails and names it
 ok 134 - setup without x86_64-w64-mingw32-gcc fails and names it
   ---
-  duration_ms: 0.162776
+  duration_ms: 0.215167
   type: 'test'
   ...
 # Subtest: setup without maturin fails and names it
 ok 135 - setup without maturin fails and names it
   ---
-  duration_ms: 0.188632
+  duration_ms: 0.17682
   type: 'test'
   ...
 # Subtest: setup without yaml fails and names it
 ok 136 - setup without yaml fails and names it
   ---
-  duration_ms: 0.173723
+  duration_ms: 0.171161
   type: 'test'
   ...
 # Subtest: setup without pytest fails and names it
 ok 137 - setup without pytest fails and names it
   ---
-  duration_ms: 0.172364
+  duration_ms: 0.174656
   type: 'test'
   ...
 # Subtest: setup without FFI::Platypus fails and names it
 ok 138 - setup without FFI::Platypus fails and names it
   ---
-  duration_ms: 0.168274
+  duration_ms: 0.183831
   type: 'test'
   ...
 # Subtest: setup without Test2::V0 fails and names it
 ok 139 - setup without Test2::V0 fails and names it
   ---
-  duration_ms: 0.174959
+  duration_ms: 0.183243
   type: 'test'
   ...
 # Subtest: setup installs Rust target thumbv7em-none-eabihf
 ok 140 - setup installs Rust target thumbv7em-none-eabihf
   ---
-  duration_ms: 0.23357
+  duration_ms: 0.215524
   type: 'test'
   ...
 # Subtest: setup installs Rust target wasm32-unknown-unknown
 ok 141 - setup installs Rust target wasm32-unknown-unknown
   ---
-  duration_ms: 0.087447
+  duration_ms: 0.07328
   type: 'test'
   ...
 # Subtest: setup installs Rust target x86_64-pc-windows-gnu
 ok 142 - setup installs Rust target x86_64-pc-windows-gnu
   ---
-  duration_ms: 0.069572
+  duration_ms: 0.061761
   type: 'test'
   ...
 # Subtest: setup installs Python wheel prerequisites
 ok 143 - setup installs Python wheel prerequisites
   ---
-  duration_ms: 0.270709
+  duration_ms: 0.257999
   type: 'test'
   ...
 # Subtest: setup installs Excel lint tools in the default directory
 ok 144 - setup installs Excel lint tools in the default directory
   ---
-  duration_ms: 41.928753
+  duration_ms: 32.616814
   type: 'test'
   ...
 # Subtest: setup installs Excel lint tools in the configured directory
 ok 145 - setup installs Excel lint tools in the configured directory
   ---
-  duration_ms: 37.585785
+  duration_ms: 30.96258
   type: 'test'
   ...
 1..145
@@ -915,7 +915,7 @@ ok 145 - setup installs Excel lint tools in the configured directory
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2933.45168
+# duration_ms 2782.326174
 
 == workflow actions are pinned by full commit hash
 
@@ -924,97 +924,97 @@ TAP version 13
 # Subtest: the bad publish pin is rejected and names the line
 ok 1 - the bad publish pin is rejected and names the line
   ---
-  duration_ms: 1.253911
+  duration_ms: 1.300593
   type: 'test'
   ...
 # Subtest: a short sha in a uses line is rejected
 ok 2 - a short sha in a uses line is rejected
   ---
-  duration_ms: 0.273073
+  duration_ms: 0.292506
   type: 'test'
   ...
 # Subtest: an uppercase sha in a uses line is rejected
 ok 3 - an uppercase sha in a uses line is rejected
   ---
-  duration_ms: 0.152433
+  duration_ms: 0.160537
   type: 'test'
   ...
 # Subtest: a correct file with 40-hex pins is accepted
 ok 4 - a correct file with 40-hex pins is accepted
   ---
-  duration_ms: 0.742242
+  duration_ms: 0.721146
   type: 'test'
   ...
 # Subtest: the workflow in the repository has no bad pin and no short sha
 ok 5 - the workflow in the repository has no bad pin and no short sha
   ---
-  duration_ms: 0.367088
+  duration_ms: 0.295876
   type: 'test'
   ...
 # Subtest: the workflow in the repository passes
 ok 6 - the workflow in the repository passes
   ---
-  duration_ms: 1.206125
+  duration_ms: 1.330215
   type: 'test'
   ...
 # Subtest: a v* tag trigger is rejected
 ok 7 - a v* tag trigger is rejected
   ---
-  duration_ms: 0.445715
+  duration_ms: 1.418139
   type: 'test'
   ...
 # Subtest: a missing publish job is rejected
 ok 8 - a missing publish job is rejected
   ---
-  duration_ms: 1.402972
+  duration_ms: 0.320568
   type: 'test'
   ...
 # Subtest: an unpinned action is rejected
 ok 9 - an unpinned action is rejected
   ---
-  duration_ms: 0.522378
+  duration_ms: 0.695205
   type: 'test'
   ...
 # Subtest: id-token outside the publish job is rejected
 ok 10 - id-token outside the publish job is rejected
   ---
-  duration_ms: 0.570713
+  duration_ms: 0.688823
   type: 'test'
   ...
 # Subtest: a publish job without the build dependency is rejected
 ok 11 - a publish job without the build dependency is rejected
   ---
-  duration_ms: 0.321881
+  duration_ms: 0.322958
   type: 'test'
   ...
 # Subtest: a retired macOS runner in any workflow file is rejected
 ok 12 - a retired macOS runner in any workflow file is rejected
   ---
-  duration_ms: 0.245913
+  duration_ms: 0.216508
   type: 'test'
   ...
 # Subtest: the current macOS runners are accepted
 ok 13 - the current macOS runners are accepted
   ---
-  duration_ms: 0.111208
+  duration_ms: 0.120018
   type: 'test'
   ...
 # Subtest: the workflow files in the repository name no retired macOS runner
 ok 14 - the workflow files in the repository name no retired macOS runner
   ---
-  duration_ms: 3.668515
+  duration_ms: 1.228186
   type: 'test'
   ...
 # Subtest: the workflow has the jobs sdist and freethreaded with extra- artifacts
 ok 15 - the workflow has the jobs sdist and freethreaded with extra- artifacts
   ---
-  duration_ms: 0.677388
+  duration_ms: 0.473816
   type: 'test'
   ...
 # Subtest: an extra job that uploads a wheels- artifact is rejected
 ok 16 - an extra job that uploads a wheels- artifact is rejected
   ---
-  duration_ms: 0.495285
+  duration_ms: 0.860191
   type: 'test'
   ...
 1..16
@@ -1025,7 +1025,7 @@ ok 16 - an extra job that uploads a wheels- artifact is rejected
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 124.455285
+# duration_ms 82.313792
 .github/workflows/wheels.yml: publish job checks pass
 
 == npm publish job: tag only, environment npm, manual run is a dry run (npm.yml)
@@ -1063,25 +1063,25 @@ TAP version 13
 # Subtest: ARM64 prerequisites: all present
 ok 1 - ARM64 prerequisites: all present
   ---
-  duration_ms: 6.578735
+  duration_ms: 5.276113
   type: 'test'
   ...
 # Subtest: ARM64 prerequisites: qemu-aarch64
 ok 2 - ARM64 prerequisites: qemu-aarch64
   ---
-  duration_ms: 4.594836
+  duration_ms: 3.723795
   type: 'test'
   ...
 # Subtest: ARM64 prerequisites: aarch64-linux-gnu-gcc
 ok 3 - ARM64 prerequisites: aarch64-linux-gnu-gcc
   ---
-  duration_ms: 2.585111
+  duration_ms: 2.394014
   type: 'test'
   ...
 # Subtest: ARM64 prerequisites: aarch64-unknown-linux-gnu
 ok 4 - ARM64 prerequisites: aarch64-unknown-linux-gnu
   ---
-  duration_ms: 2.60496
+  duration_ms: 2.418167
   type: 'test'
   ...
 1..4
@@ -1092,104 +1092,18 @@ ok 4 - ARM64 prerequisites: aarch64-unknown-linux-gnu
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 102.708076
+# duration_ms 101.299453
 
 == cargo clippy -D warnings
-    Checking libm v0.2.16
     Checking ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
-    Checking ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
-    Checking ricemath-fluid-channel-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/wasm)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.83s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
 
 == lint standard v1
 lint standard v1: ok, 10 baseline exceptions
 lint standard v1: self-test ok, 3 mutations rejected
 
 == C lint v1
-    Finished `release` profile [optimized] target(s) in 0.05s
+    Finished `release` profile [optimized] target(s) in 0.06s
 [1/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/examples/example.c.
 1481 warnings generated.
 [2/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/measured.c.
-6438 warnings generated.
-[3/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/measured_coexist.c.
-7878 warnings generated.
-[4/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/smoke.c.
-11638 warnings generated.
-[5/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/tests/uncertain.c.
-15617 warnings generated.
-
-== JavaScript lint v1
-
-== Python: package name prefix is pyrmath
-
-== Python lint v1
-All checks passed!
-
-== shell lint v1
-
-== cargo test
-   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
-   Compiling ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
-   Compiling ricemath-fluid-channel-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/wasm)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.23s
-     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-channel/3c267a7acce44926/out/ricemath_fluid_channel-3c267a7acce44926)
-
-running 30 tests
-test critical::tests::checks_in_order ... ok
-test error::tests::errors_display ... ok
-test error::tests::value_checks ... ok
-test float::tests::constants ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test normal::tests::mutation_peak_endpoint_is_a_valid_root ... ok
-test normal::tests::mutation_unit_target_uses_the_lower_bracket ... ok
-test critical::tests::the_froude_number_is_one_at_the_critical_depth ... ok
-test section::tests::checks_in_order ... ok
-test float::tests::libm_functions_are_used ... ok
-test section::tests::series_meet_the_closed_forms_at_one ... ok
-test solve::tests::a_step_function_stops_at_the_jump ... ok
-test solve::tests::ends_and_no_value ... ok
-test section::tests::full_and_half_circle ... ok
-test solve::tests::errors_pass_through ... ok
-test solve::tests::exact_targets_return_before_residual_sign_tests ... ok
-test error::tests::checks ... ok
-test solve::tests::growth ... ok
-test solve::tests::mutation_illinois_probes_both_directions ... ok
-test solve::tests::mutation_rounding_selects_nearest_residual_and_breaks_ties_low ... ok
-test solve::tests::mutation_refinement_at_exact_width_tolerance ... ok
-test solve::tests::mutation_safeguard_rejects_nonfinite_secant ... ok
-test solve::tests::mutation_safeguard_rejects_secant_rounded_to_lower_end ... ok
-test solve::tests::mutation_step_limit_is_an_error_not_a_nearby_root ... ok
-test solve::tests::mutation_subnormal_midpoint_stagnation_chooses_nearest_end ... ok
-test solve::tests::rising_and_falling ... ok
-test tests::version_is_set ... ok
-test solve::tests::mutation_downward_growth_stops_before_evaluating_zero ... ok
-test solve::tests::mutation_growth_stops_without_evaluating_an_outside_point ... ok
-test solve::tests::mutation_stagnant_growth_obeys_exact_step_limit ... ok
-
-test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/batch.rs (target/debug/build/ricemath-fluid-channel/9d20a6ccb4c77b75/out/batch-9d20a6ccb4c77b75)
-
-running 2 tests
-test common::helpers_are_used ... ok
-test fixture_bits_errors_and_lengths ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-     Running tests/bench_doc.rs (target/debug/build/ricemath-fluid-channel/4317bddcb2b5c542/out/bench_doc-4317bddcb2b5c542)
-
-running 3 tests
-test document_names_the_command_and_the_setup ... ok
-test readme_shows_the_feature_and_same_bits ... ok
-test table_has_three_measures_for_each_function_and_size ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/cobol_measured.rs (target/debug/build/ricemath-fluid-channel/3b7c5aa727969758/out/cobol_measured-3b7c5aa727969758)
-
-running 4 tests
-test page_shows_plain_first_then_measured ... ok
-test every_propagate_function_has_a_u_entry ... ok
-51 measured entries
-test generated_copybooks_are_current ... ok
-    Finished `release` profile [optimized] target(s) in 0.09s
