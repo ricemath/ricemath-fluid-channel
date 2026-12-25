@@ -20,7 +20,12 @@ from ._native import LIB, STRUCTS, Detail
 PLAIN = frozenset({float, int, bool, Section, Reach, Culvert})
 STRUCTURED = ("section", "culvert")
 # Gradient and deviation slots of a structure, in C order (an unused slot is ignored).
-SECTION_FIELDS = (("width", ""), ("bottom_width", "side_slope"), ("side_slope", ""), ("diameter", ""))
+SECTION_FIELDS = (
+    ("width", ""),
+    ("bottom_width", "side_slope"),
+    ("side_slope", ""),
+    ("diameter", ""),
+)
 UNAVAILABLE = 2
 NEAR_LIMIT = 1
 
@@ -98,7 +103,7 @@ def correlation(values: list[object], deviations: list[float]) -> list[float] | 
     return matrix if found else None
 
 
-def prototype(symbol: str, parameters: str, suffix: str) -> Any:  # noqa: ANN401
+def prototype(symbol: str, parameters: str, suffix: str) -> Any:
     """Return the C function with its ctypes prototype set."""
     scalar = ct.c_float if suffix else ct.c_double
     arguments: list[type] = []
@@ -181,11 +186,11 @@ LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
 LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
 
 
-def wrap(name: str, suffix: str, native: Callable[..., float], plain: Callable[..., float]) -> Any:  # noqa: ANN401
+def wrap(name: str, suffix: str, native: Callable[..., float], plain: Callable[..., float]) -> Any:
     """Return the public function: the plain call, or the uncertain call after a scan."""
     slow = make(name, suffix, plain)
 
-    def function(*args: object, **kwargs: object) -> Any:  # noqa: ANN401
+    def function(*args: object, **kwargs: object) -> Any:
         for value in args:
             if value.__class__ not in PLAIN:
                 break

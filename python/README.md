@@ -1749,7 +1749,7 @@ The package does not import a number package.
 
 ```python
 section = channel.Section(width=3.0, kind=channel.SectionKind.RECTANGULAR)
-plain = channel.flow_area(section, 0.5)             # 1.5, a float
+plain = channel.flow_area(section, 0.5)  # 1.5, a float
 measured = channel.flow_area(section, Depth(0.5, 0.01))  # Depth is your number type
 ```
 

@@ -132,7 +132,10 @@ def test_mixed_python_arguments() -> None:
                 down[key] = arguments[key] - half  # type: ignore[operator]
                 slopes.append((function(**up) - function(**down)) / (2.0 * half) * steps[key])
             expected = math.sqrt(sum(s * s for s in slopes))
-            assert result.std_dev == pytest.approx(expected, rel=1e-3, abs=1e-12), (name, combination)
+            assert result.std_dev == pytest.approx(expected, rel=1e-3, abs=1e-12), (
+                name,
+                combination,
+            )
 
 
 @pytest.mark.filterwarnings("ignore::pyrmathfluidchannel.NearLimitWarning")

@@ -44,5 +44,8 @@ if _pyo3 is not None:
 for _name in _functions_names:
     _plain = getattr(_functions, _name)
     globals()[_name] = _uncertain.wrap(
-        _name.removesuffix("_f32"), "_f32" if _name.endswith("_f32") else "", globals()[_name], _plain
+        _name.removesuffix("_f32"),
+        "_f32" if _name.endswith("_f32") else "",
+        globals()[_name],
+        _plain,
     )
