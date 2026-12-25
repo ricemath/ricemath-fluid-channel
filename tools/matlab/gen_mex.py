@@ -46,6 +46,68 @@ def bind_expansion(files: dict[str, str], table: list[str]) -> list[str]:
     return extra
 
 
+def propagate_declarations() -> list[tuple[str, list[tuple[str, str]]]]:
+    """Return name and (type, name) inputs of each f64 _propagate declaration."""
+    text = (ROOT / "capi/include/ricemath_fluid_channel_uncertain.h").read_text()
+    found = []
+    for name, signature in re.findall(r"int32_t rm_fluidchannel_(\w+)_propagate\(([^;]+)\);", text):
+        params = signature.split(", ")
+        stop = next(i for i, p in enumerate(params) if p.endswith(" *std_dev"))
+        found.append((name, [tuple(p.rsplit(" ", 1)) for p in params[:stop]]))
+    return found
+
+
+LEADS = {"section": 2, "reach": 5, "culvert": 5}
+
+
+def measured_calls(known: set[str]) -> list[str]:
+    """Return the C text of the measured calls and their dispatch table."""
+    table, names = [], []
+    for name, inputs in propagate_declarations():
+        if name not in known:
+            continue
+        names.append(name)
+        table.append(
+            f"static int32_t mcall_{name}(const mxArray **a, Record *r, "
+            "rm_fluidchannel_error_detail *detail) {\n"
+        )
+        slot, call = 0, []
+        for index, (ctype, raw_arg) in enumerate(inputs):
+            arg = raw_arg.lstrip("*")
+            if ctype.startswith("const rm_fluidchannel_"):
+                kind = ctype.split("_")[-1]
+                table.append(f"    rm_fluidchannel_{kind} {arg} = {{0}};\n")
+                if kind == "reach":
+                    table.append(f"    reach_slots(a[{index}], &{arg}, r, {slot});\n")
+                else:
+                    table.append(f"    {kind}_slots(a[{index}], &{arg}, r);\n")
+                call.append(f"&{arg}")
+                slot += LEADS[kind]
+            else:
+                table.append(
+                    f'    const double {arg} = scalar_slot(a[{index}], r, {slot}, "{arg}");\n'
+                )
+                call.append(arg)
+                slot += 1
+        table.append(f"    r->count = {slot};\n")
+        call += ["r->sd", "NULL", "&r->value", "&r->std_dev", "&r->note", "r->grad", "detail"]
+        table.append(
+            f"    return rm_fluidchannel_{name}_propagate({', '.join(call)});\n}}\n"
+        )
+    table.append("static const MeasuredEntry measured_entries[] = {\n")
+    table += [f'    {{"{name}", mcall_{name}}},\n' for name in names]
+    table.append("};\n")
+    table.append(
+        "static MeasuredCall find_measured(const char *command) {\n"
+        "    for (size_t j = 0; j < sizeof(measured_entries) / "
+        "sizeof(measured_entries[0]); ++j) {\n"
+        "        if (strcmp(command, measured_entries[j].name) == 0) {\n"
+        "            return measured_entries[j].call;\n        }\n    }\n"
+        "    return NULL;\n}\n"
+    )
+    return table
+
+
 def add_tables(
     files: dict[str, str], table: list[str], entries: list[str], extra: list[str]
 ) -> None:
@@ -122,6 +184,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             table.append(f"    return rm_fluidchannel_{name}{suffix}({', '.join(call)});\n}}\n")
     extra = bind_expansion(files, table)
     add_tables(files, table, entries, extra)
+    table += measured_calls(set(entries) | set(extra))
     code = "".join(table)
     code = re.sub(r"\(int32_t\)(field_value\([^;]+?\))",
                   r"(int32_t)integer(\1, INT32_MIN, INT32_MAX)", code)
