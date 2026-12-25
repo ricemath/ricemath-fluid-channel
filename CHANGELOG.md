@@ -4,6 +4,10 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Ada tests: the reference replay now checks the standard deviation of the new `Hydraulic_Radius` and
+  `Centroid_Depth` uncertainty forms against the full reference gradient. New tests cover full correlation,
+  the near_limit note, equal nominal bits with the plain call, and the unavailable circular section.
+
 - Ada: `Section_Uncertain` has Measured overloads for `Hydraulic_Radius` and `Centroid_Depth` (rectangle, trapezoid, triangle). The list of the 49 functions still without an Ada form is in `docs/uncertainty-scope.md`.
 - Python: the 37 functions that have a C `_propagate` entry point (and their `_f32` forms) accept your own number type (with `nominal` and `std_dev` attributes) in place of any scalar argument. New `NearLimitWarning`. Plain calls do not change.
 - Python: the release workflow builds a source package (it needs Rust, no built C library) and wheels for free-threaded Python 3.14t; both are build artifacts and are not on PyPI yet.
