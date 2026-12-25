@@ -111,7 +111,7 @@ package body Missing_Tests is
          begin
             Assert (not N.Success and then Message (N.Fault) = "invalid input slope: must be greater than 0",
                     "normal slope");
-            Assert (not C.Success and then Message (C.Fault) = "invalid input c: must be greater than 0",
+            Assert (not C.Success and then Message (C.Fault) = "invalid input c: must be at least 0",
                     "chezy c");
          end;
          declare
