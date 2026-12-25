@@ -2876,7 +2876,7 @@ The [guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/gu
 
 We compared the results of the crate with results from a slow, exact calculation. That calculation uses 100 digits. A second, independent calculation checked the first one.
 
-- [The validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) lists 27 functions with 2,342 test rows for each number type. Of these rows, 665 are rows that must give an error for `f64`, and 666 for `f32`.
+- [The validation report](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/validation-report.json) lists each function that has reference rows. For each function and number type it gives the rows, the rows that must give an error, the rows that were also compared with a second method, and the largest error in units of the machine epsilon.
 - We also compared 998 `f64` rows and 954 `f32` rows with the textbook forms in the numpy and scipy packages. Some functions have no such rows.
 - Other tests check properties: scaling, steady growth, balances and inverse round trips. See [tests/](https://github.com/ricemath/ricemath-fluid-channel/blob/main/tests/).
 - The error is measured in units of machine epsilon times a scale of the row. It is not a percentage and not a count of last-place units.

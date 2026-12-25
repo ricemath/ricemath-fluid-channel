@@ -3,7 +3,9 @@
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 
-use ricemath_fluid_channel::culvert::{culvert_full_flow_discharge, culvert_outlet_control_discharge};
+use ricemath_fluid_channel::culvert::{
+    culvert_full_flow_discharge, culvert_outlet_control_discharge,
+};
 use ricemath_fluid_channel::energy::{
     energy_discharge, max_discharge_at_energy, minimum_specific_energy,
 };
@@ -553,13 +555,7 @@ fn data_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 13]> 
                     stations.push(a6 * i);
                 }
                 let mut depths = vec![T::ZERO; stations.len()];
-                standard_step_profile(
-                    common::section::<T>(v)?,
-                    reach,
-                    a5,
-                    &stations,
-                    &mut depths,
-                )?;
+                standard_step_profile(common::section::<T>(v)?, reach, a5, &stations, &mut depths)?;
                 Ok(depths.last().copied().unwrap_or(T::ZERO))
             }
         ),
