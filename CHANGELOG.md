@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- MATLAB and Octave: scalar measured inputs (a struct with `value` and `std_dev`) in every in-scope function, in the place of a number, returning `value`, `std_dev` and `gradient`; `near_limit` warnings; see `docs/matlab.md`. Plain calls do not change.
 - Ada: new units `Normal` (`Normal_Depth`, `Chezy_Normal_Depth`), `Jump` (`Specific_Force`, `Sequent_Depth`, `Jump_Head_Loss`) and `Profile_Class` (`Classify`), and the procedure `Step.Standard_Step_Profile`. They replay the reference files in f32 and f64. The measured forms of these functions are not written in Ada.
 - Java: measured overloads and `...Propagate` methods for `culvertFullFlowDischarge`, `culvertFullFlowLoss`, `culvertOutletControlDischarge`, `culvertOutletControlHeadwater`, `frictionSlope`, `gvfSlope`, `chezyNormalDepth`, `normalDepth`, `bedloadEb`, `bedloadMpm`, `criticalShearStress`, `shieldsParameter`, `compoundConveyanceDcm` and `compoundConveyanceScm`. New record `MeasuredCulvert`. Plain calls do not change.
 

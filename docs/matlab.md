@@ -1219,6 +1219,57 @@ fprintf('%s\n', ricemath.fluidchannel.version());
 
 - **Method:** The call returns the version text of the C library.
 
+## Measured inputs and uncertainty
+
+The plain calls above do not change. A call with only numbers takes the numeric path, returns the same type and the same bits as before, and does not look at structs for a measured value.
+
+A measured input is a scalar struct with the two fields `value` and `std_dev` (a standard deviation in the unit of the input). Put it in the place of a number, in the argument order of the plain call. Plain numbers and measured structs may be mixed in one call. A section, reach or culvert struct may hold measured fields in the same way. A struct array is rejected. The result is one struct with `value`, `std_dev` and `gradient`.
+
+Plain call and measured call, side by side:
+
+```matlab
+rect = struct('kind', 0, 'width', 3);
+area = ricemath.fluidchannel.flow_area(rect, 0.5)
+```
+
+```text
+area = 1.5000
+```
+
+```matlab
+rect = struct('kind', 0, 'width', struct('value', 3, 'std_dev', 0.02));
+depth = struct('value', 0.5, 'std_dev', 0.01);
+r = ricemath.fluidchannel.flow_area(rect, depth);
+disp([r.value, r.std_dev])
+disp(r.gradient)
+```
+
+```text
+   1.5000   0.0316
+   0.5000        0   3.0000
+```
+
+The `value` field has the same bits as the plain call. The inputs are independent: the record treats each `std_dev` as unrelated to the others, and `std_dev` is the square root of the sum of (gradient times deviation) squared. The `gradient` has one entry per input in the order of the C library (section fields first, then the scalar arguments in call order; an unused section slot has gradient 0).
+
+For inputs that are correlated, use the gradient `g` and your own covariance matrix `C` (deviations on the diagonal): the standard deviation is `sqrt(g * C * g')`. For example, with a correlation of 0.5 between width and depth:
+
+```matlab
+s = [0.02, 0, 0.01];
+C = diag(s) * [1 0 0.5; 0 1 0; 0.5 0 1] * diag(s);
+sd = sqrt(r.gradient * C * r.gradient')
+```
+
+Give a temperature or other offset as a difference with its own deviation, not as two absolute measured values, when the two are correlated.
+
+Errors and warnings:
+
+- A negative, infinite or NaN `std_dev` raises an error that names `std_dev`. A nominal point that the core rejects raises the core error with its reason.
+- If the nominal input is in range but its interval of two standard deviations leaves the range, the call returns the full result and issues a warning with the identifier `ricemath:fluidchannel:near_limit` that names the input.
+- Near a seam of the function (a corner or a jump), the warning is also `near_limit`; the `std_dev` then includes the step of the seam, and the whole `gradient` comes from one side. If the seam is too close for a result, the output is unavailable: the call raises a `no_value` error that says so.
+- Measured inputs use double precision. A function with no measured form raises an error.
+
+MATLAB cannot tell a RiceMath Uncertain handle that is carried in a plain double from any other number. Such a value is read as a plain number, and its uncertainty is lost without a message. Pass a measured struct instead.
+
 ## Errors
 
 Every function has two output forms:
