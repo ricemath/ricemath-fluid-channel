@@ -1092,3 +1092,472 @@ static const Entry expansion_entries[] = {
     {"bedload_mpm", 6, call_bedload_mpm, call_bedload_mpm_f32},
     {"bedload_eb", 7, call_bedload_eb, call_bedload_eb_f32},
 };
+static int32_t mcall_flow_area(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    r->count = 3;
+    return rm_fluidchannel_flow_area_propagate(&section, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_wetted_perimeter(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    r->count = 3;
+    return rm_fluidchannel_wetted_perimeter_propagate(&section, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_top_width(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    r->count = 3;
+    return rm_fluidchannel_top_width_propagate(&section, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_hydraulic_radius(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    r->count = 3;
+    return rm_fluidchannel_hydraulic_radius_propagate(&section, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_centroid_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    r->count = 3;
+    return rm_fluidchannel_centroid_depth_propagate(&section, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_specific_energy(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_specific_energy_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_specific_force(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_specific_force_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_sequent_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_sequent_depth_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_froude_number(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_froude_number_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_alternate_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_alternate_depth_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_jump_head_loss(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_jump_head_loss_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_critical_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double discharge = scalar_slot(a[1], r, 2, "discharge");
+    const double g = scalar_slot(a[2], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_critical_depth_propagate(&section, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_manning_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double n = scalar_slot(a[2], r, 3, "n");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    const double k = scalar_slot(a[4], r, 5, "k");
+    r->count = 6;
+    return rm_fluidchannel_manning_discharge_propagate(&section, depth, n, slope, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_chezy_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double c = scalar_slot(a[2], r, 3, "c");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    r->count = 5;
+    return rm_fluidchannel_chezy_discharge_propagate(&section, depth, c, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_critical_slope(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double discharge = scalar_slot(a[1], r, 2, "discharge");
+    const double n = scalar_slot(a[2], r, 3, "n");
+    const double k = scalar_slot(a[3], r, 4, "k");
+    const double g = scalar_slot(a[4], r, 5, "g");
+    r->count = 6;
+    return rm_fluidchannel_critical_slope_propagate(&section, discharge, n, k, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_manning_roughness(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    const double k = scalar_slot(a[4], r, 5, "k");
+    r->count = 6;
+    return rm_fluidchannel_manning_roughness_propagate(&section, depth, discharge, slope, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_chezy_coefficient(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    r->count = 5;
+    return rm_fluidchannel_chezy_coefficient_propagate(&section, depth, discharge, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_mean_boundary_shear_stress(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double slope = scalar_slot(a[2], r, 3, "slope");
+    const double density = scalar_slot(a[3], r, 4, "density");
+    const double g = scalar_slot(a[4], r, 5, "g");
+    r->count = 6;
+    return rm_fluidchannel_mean_boundary_shear_stress_propagate(&section, depth, slope, density, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_friction_slope(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double n = scalar_slot(a[3], r, 4, "n");
+    const double k = scalar_slot(a[4], r, 5, "k");
+    r->count = 6;
+    return rm_fluidchannel_friction_slope_propagate(&section, depth, discharge, n, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_gvf_slope(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double discharge = scalar_slot(a[2], r, 3, "discharge");
+    const double n = scalar_slot(a[3], r, 4, "n");
+    const double slope = scalar_slot(a[4], r, 5, "slope");
+    const double k = scalar_slot(a[5], r, 6, "k");
+    const double g = scalar_slot(a[6], r, 7, "g");
+    r->count = 8;
+    return rm_fluidchannel_gvf_slope_propagate(&section, depth, discharge, n, slope, k, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_normal_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double discharge = scalar_slot(a[1], r, 2, "discharge");
+    const double n = scalar_slot(a[2], r, 3, "n");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    const double k = scalar_slot(a[4], r, 5, "k");
+    r->count = 6;
+    return rm_fluidchannel_normal_depth_propagate(&section, discharge, n, slope, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_chezy_normal_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double discharge = scalar_slot(a[1], r, 2, "discharge");
+    const double c = scalar_slot(a[2], r, 3, "c");
+    const double slope = scalar_slot(a[3], r, 4, "slope");
+    r->count = 5;
+    return rm_fluidchannel_chezy_normal_depth_propagate(&section, discharge, c, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_standard_step_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    rm_fluidchannel_reach reach = {0};
+    reach_slots(a[1], &reach, r, 2);
+    const double depth = scalar_slot(a[2], r, 7, "depth");
+    const double dx = scalar_slot(a[3], r, 8, "dx");
+    r->count = 9;
+    return rm_fluidchannel_standard_step_depth_propagate(&section, &reach, depth, dx, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_culvert_full_flow_loss(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_culvert culvert = {0};
+    culvert_slots(a[0], &culvert, r);
+    const double discharge = scalar_slot(a[1], r, 5, "discharge");
+    const double k = scalar_slot(a[2], r, 6, "k");
+    const double g = scalar_slot(a[3], r, 7, "g");
+    r->count = 8;
+    return rm_fluidchannel_culvert_full_flow_loss_propagate(&culvert, discharge, k, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_culvert_outlet_control_headwater(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_culvert culvert = {0};
+    culvert_slots(a[0], &culvert, r);
+    const double discharge = scalar_slot(a[1], r, 5, "discharge");
+    const double k = scalar_slot(a[2], r, 6, "k");
+    const double g = scalar_slot(a[3], r, 7, "g");
+    const double outlet_depth = scalar_slot(a[4], r, 8, "outlet_depth");
+    const double slope = scalar_slot(a[5], r, 9, "slope");
+    r->count = 10;
+    return rm_fluidchannel_culvert_outlet_control_headwater_propagate(&culvert, discharge, k, g, outlet_depth, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_rectangular_weir_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double width = scalar_slot(a[0], r, 0, "width");
+    const double head = scalar_slot(a[1], r, 1, "head");
+    const double cd = scalar_slot(a[2], r, 2, "cd");
+    const double g = scalar_slot(a[3], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_rectangular_weir_discharge_propagate(width, head, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_v_notch_weir_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double angle = scalar_slot(a[0], r, 0, "angle");
+    const double head = scalar_slot(a[1], r, 1, "head");
+    const double cd = scalar_slot(a[2], r, 2, "cd");
+    const double g = scalar_slot(a[3], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_v_notch_weir_discharge_propagate(angle, head, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_broad_crested_weir_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double width = scalar_slot(a[0], r, 0, "width");
+    const double head = scalar_slot(a[1], r, 1, "head");
+    const double cd = scalar_slot(a[2], r, 2, "cd");
+    const double g = scalar_slot(a[3], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_broad_crested_weir_discharge_propagate(width, head, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_rectangular_weir_head(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double width = scalar_slot(a[0], r, 0, "width");
+    const double discharge = scalar_slot(a[1], r, 1, "discharge");
+    const double cd = scalar_slot(a[2], r, 2, "cd");
+    const double g = scalar_slot(a[3], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_rectangular_weir_head_propagate(width, discharge, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_trapezoidal_weir_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double width = scalar_slot(a[0], r, 0, "width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double head = scalar_slot(a[2], r, 2, "head");
+    const double cd = scalar_slot(a[3], r, 3, "cd");
+    const double g = scalar_slot(a[4], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_trapezoidal_weir_discharge_propagate(width, side_slope, head, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_trapezoidal_weir_head(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double width = scalar_slot(a[0], r, 0, "width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double discharge = scalar_slot(a[2], r, 2, "discharge");
+    const double cd = scalar_slot(a[3], r, 3, "cd");
+    const double g = scalar_slot(a[4], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_trapezoidal_weir_head_propagate(width, side_slope, discharge, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_v_notch_weir_head(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double angle = scalar_slot(a[0], r, 0, "angle");
+    const double discharge = scalar_slot(a[1], r, 1, "discharge");
+    const double cd = scalar_slot(a[2], r, 2, "cd");
+    const double g = scalar_slot(a[3], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_v_notch_weir_head_propagate(angle, discharge, cd, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_parabola_area(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double c = scalar_slot(a[0], r, 0, "c");
+    const double depth = scalar_slot(a[1], r, 1, "depth");
+    r->count = 2;
+    return rm_fluidchannel_parabola_area_propagate(c, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_parabola_wetted_perimeter(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double c = scalar_slot(a[0], r, 0, "c");
+    const double depth = scalar_slot(a[1], r, 1, "depth");
+    r->count = 2;
+    return rm_fluidchannel_parabola_wetted_perimeter_propagate(c, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_parabola_top_width(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double c = scalar_slot(a[0], r, 0, "c");
+    const double depth = scalar_slot(a[1], r, 1, "depth");
+    r->count = 2;
+    return rm_fluidchannel_parabola_top_width_propagate(c, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_parabola_hydraulic_radius(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double c = scalar_slot(a[0], r, 0, "c");
+    const double depth = scalar_slot(a[1], r, 1, "depth");
+    r->count = 2;
+    return rm_fluidchannel_parabola_hydraulic_radius_propagate(c, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_flow_area(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    r->count = 6;
+    return rm_fluidchannel_compound_flow_area_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_wetted_perimeter(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    r->count = 6;
+    return rm_fluidchannel_compound_wetted_perimeter_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_top_width(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    r->count = 6;
+    return rm_fluidchannel_compound_top_width_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_hydraulic_radius(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    r->count = 6;
+    return rm_fluidchannel_compound_hydraulic_radius_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_conveyance_dcm(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    const double n_main = scalar_slot(a[6], r, 6, "n_main");
+    const double n_plain = scalar_slot(a[7], r, 7, "n_plain");
+    const double k = scalar_slot(a[8], r, 8, "k");
+    r->count = 9;
+    return rm_fluidchannel_compound_conveyance_dcm_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_compound_conveyance_scm(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double bottom_width = scalar_slot(a[0], r, 0, "bottom_width");
+    const double side_slope = scalar_slot(a[1], r, 1, "side_slope");
+    const double bank_height = scalar_slot(a[2], r, 2, "bank_height");
+    const double left_width = scalar_slot(a[3], r, 3, "left_width");
+    const double right_width = scalar_slot(a[4], r, 4, "right_width");
+    const double depth = scalar_slot(a[5], r, 5, "depth");
+    const double n_main = scalar_slot(a[6], r, 6, "n_main");
+    const double n_plain = scalar_slot(a[7], r, 7, "n_plain");
+    const double k = scalar_slot(a[8], r, 8, "k");
+    r->count = 9;
+    return rm_fluidchannel_compound_conveyance_scm_propagate(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_shields_parameter(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = scalar_slot(a[0], r, 0, "shear_stress");
+    const double sediment_density = scalar_slot(a[1], r, 1, "sediment_density");
+    const double water_density = scalar_slot(a[2], r, 2, "water_density");
+    const double grain_diameter = scalar_slot(a[3], r, 3, "grain_diameter");
+    const double g = scalar_slot(a[4], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_shields_parameter_propagate(shear_stress, sediment_density, water_density, grain_diameter, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_critical_shear_stress(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double critical_shields = scalar_slot(a[0], r, 0, "critical_shields");
+    const double sediment_density = scalar_slot(a[1], r, 1, "sediment_density");
+    const double water_density = scalar_slot(a[2], r, 2, "water_density");
+    const double grain_diameter = scalar_slot(a[3], r, 3, "grain_diameter");
+    const double g = scalar_slot(a[4], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_critical_shear_stress_propagate(critical_shields, sediment_density, water_density, grain_diameter, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_bedload_mpm(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = scalar_slot(a[0], r, 0, "shear_stress");
+    const double critical_shields = scalar_slot(a[1], r, 1, "critical_shields");
+    const double sediment_density = scalar_slot(a[2], r, 2, "sediment_density");
+    const double water_density = scalar_slot(a[3], r, 3, "water_density");
+    const double grain_diameter = scalar_slot(a[4], r, 4, "grain_diameter");
+    const double g = scalar_slot(a[5], r, 5, "g");
+    r->count = 6;
+    return rm_fluidchannel_bedload_mpm_propagate(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_bedload_eb(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    const double shear_stress = scalar_slot(a[0], r, 0, "shear_stress");
+    const double critical_shields = scalar_slot(a[1], r, 1, "critical_shields");
+    const double sediment_density = scalar_slot(a[2], r, 2, "sediment_density");
+    const double water_density = scalar_slot(a[3], r, 3, "water_density");
+    const double grain_diameter = scalar_slot(a[4], r, 4, "grain_diameter");
+    const double g = scalar_slot(a[5], r, 5, "g");
+    const double viscosity = scalar_slot(a[6], r, 6, "viscosity");
+    r->count = 7;
+    return rm_fluidchannel_bedload_eb_propagate(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static const MeasuredEntry measured_entries[] = {
+    {"flow_area", mcall_flow_area},
+    {"wetted_perimeter", mcall_wetted_perimeter},
+    {"top_width", mcall_top_width},
+    {"hydraulic_radius", mcall_hydraulic_radius},
+    {"centroid_depth", mcall_centroid_depth},
+    {"specific_energy", mcall_specific_energy},
+    {"specific_force", mcall_specific_force},
+    {"sequent_depth", mcall_sequent_depth},
+    {"froude_number", mcall_froude_number},
+    {"alternate_depth", mcall_alternate_depth},
+    {"jump_head_loss", mcall_jump_head_loss},
+    {"critical_depth", mcall_critical_depth},
+    {"manning_discharge", mcall_manning_discharge},
+    {"chezy_discharge", mcall_chezy_discharge},
+    {"critical_slope", mcall_critical_slope},
+    {"manning_roughness", mcall_manning_roughness},
+    {"chezy_coefficient", mcall_chezy_coefficient},
+    {"mean_boundary_shear_stress", mcall_mean_boundary_shear_stress},
+    {"friction_slope", mcall_friction_slope},
+    {"gvf_slope", mcall_gvf_slope},
+    {"normal_depth", mcall_normal_depth},
+    {"chezy_normal_depth", mcall_chezy_normal_depth},
+    {"standard_step_depth", mcall_standard_step_depth},
+    {"culvert_full_flow_loss", mcall_culvert_full_flow_loss},
+    {"culvert_outlet_control_headwater", mcall_culvert_outlet_control_headwater},
+    {"rectangular_weir_discharge", mcall_rectangular_weir_discharge},
+    {"v_notch_weir_discharge", mcall_v_notch_weir_discharge},
+    {"broad_crested_weir_discharge", mcall_broad_crested_weir_discharge},
+    {"rectangular_weir_head", mcall_rectangular_weir_head},
+    {"trapezoidal_weir_discharge", mcall_trapezoidal_weir_discharge},
+    {"trapezoidal_weir_head", mcall_trapezoidal_weir_head},
+    {"v_notch_weir_head", mcall_v_notch_weir_head},
+    {"parabola_area", mcall_parabola_area},
+    {"parabola_wetted_perimeter", mcall_parabola_wetted_perimeter},
+    {"parabola_top_width", mcall_parabola_top_width},
+    {"parabola_hydraulic_radius", mcall_parabola_hydraulic_radius},
+    {"compound_flow_area", mcall_compound_flow_area},
+    {"compound_wetted_perimeter", mcall_compound_wetted_perimeter},
+    {"compound_top_width", mcall_compound_top_width},
+    {"compound_hydraulic_radius", mcall_compound_hydraulic_radius},
+    {"compound_conveyance_dcm", mcall_compound_conveyance_dcm},
+    {"compound_conveyance_scm", mcall_compound_conveyance_scm},
+    {"shields_parameter", mcall_shields_parameter},
+    {"critical_shear_stress", mcall_critical_shear_stress},
+    {"bedload_mpm", mcall_bedload_mpm},
+    {"bedload_eb", mcall_bedload_eb},
+};
+static MeasuredCall find_measured(const char *command) {
+    for (size_t j = 0; j < sizeof(measured_entries) / sizeof(measured_entries[0]); ++j) {
+        if (strcmp(command, measured_entries[j].name) == 0) {
+            return measured_entries[j].call;
+        }
+    }
+    return NULL;
+}

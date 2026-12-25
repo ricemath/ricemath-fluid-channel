@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ricemath_fluidchannel_expansion.h"
+#include "ricemath_fluid_channel_uncertain.h"
 typedef int32_t (*Call)(const mxArray **, mwIndex, const mxArray *, rm_fluidchannel_error_detail *);
 typedef struct { const char *name; int count; Call wide; Call narrow; } Entry;
 static void invalid(const char *reason) {
@@ -181,36 +181,6 @@ static mxArray *error_detail(int32_t code, const rm_fluidchannel_error_detail *d
     mxSetField(fault, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
     return fault;
 }
-static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
-                     const mxArray *prhs[]) {
-    int single = 0;
-    int measured = 0;
-    output_rank = 2;
-    for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
-    for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single, &measured); }
-    if (measured) {
-        if (single) { invalid("Measured inputs use double precision"); }
-        evaluate_measured(entry->name, nlhs, plhs, prhs);
-        return;
-    }
-    const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    const Call call = single ? entry->narrow : entry->wide;
-    plhs[0] = mxCreateNumericArray(output_rank, output_dims, precision, mxREAL);
-    for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(plhs[0]); ++i) {
-        rm_fluidchannel_error_detail detail = {0};
-        const int32_t code = call(prhs + 1, i, plhs[0], &detail);
-        if (code != 0) {
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-            if (nlhs > 1) {
-                mxDestroyArray(plhs[1]);
-                plhs[1] = error_detail(code, &detail);
-            }
-            return;
-        }
-    }
-}
-
 static void note_warning(const Record *r) {
     const int32_t kind = r->note & 255;
     const int position = (int)(r->note >> 8);
@@ -253,6 +223,36 @@ static void evaluate_measured(const char *command, int nlhs, mxArray *plhs[], co
     memcpy(mxGetPr(gradient), record.grad, (size_t)record.count * sizeof(double));
     mxSetField(plhs[0], 0, "gradient", gradient);
     note_warning(&record);
+}
+
+static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
+                     const mxArray *prhs[]) {
+    int single = 0;
+    int measured = 0;
+    output_rank = 2;
+    for (mwSize d = 0; d < 32; ++d) { output_dims[d] = 1; }
+    for (int j = 1; j < nrhs; ++j) { shape(prhs[j], &single, &measured); }
+    if (measured) {
+        if (single) { invalid("Measured inputs use double precision"); }
+        evaluate_measured(entry->name, nlhs, plhs, prhs);
+        return;
+    }
+    const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    const Call call = single ? entry->narrow : entry->wide;
+    plhs[0] = mxCreateNumericArray(output_rank, output_dims, precision, mxREAL);
+    for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(plhs[0]); ++i) {
+        rm_fluidchannel_error_detail detail = {0};
+        const int32_t code = call(prhs + 1, i, plhs[0], &detail);
+        if (code != 0) {
+            mxDestroyArray(plhs[0]);
+            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            if (nlhs > 1) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = error_detail(code, &detail);
+            }
+            return;
+        }
+    }
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
