@@ -106,7 +106,7 @@ def gen_udf(fs: list[dict]) -> str:
         out.append(f"XLOPER12 *WINAPI xll_{n}_U({args}) {{")
         out.append("    int32_t code = 0; rm_measured_out out = {0};")
         if f["struct"]:
-            out.append(f"    rm_fluidchannel_{f['struct']}_u s = {{{{0}}}};")
+            out.append(f"    rm_fluidchannel_{f['struct']}_u s = {{" + ", ".join(["{0, 0}"] * (4 if f["struct"] == "section" else 6)) + ", 0};")
             out.append(f"    code = unpack_{f['struct']}_u(input, input_sd, &s);")
             out.append("    if (code != 0) { return finish(code, 0); }")
         if f["reach"]:
@@ -128,7 +128,7 @@ def gen_cases(fs: list[dict]) -> str:
         args, _ = signature(f)
         n = f["name"]
         out.append(f"static int ucase_{n}(HMODULE module, int bad) {{")
-        bare = ", ".join(a.rsplit(" ", 1)[0].replace("XLOPER12 *", "XLOPER12 *") for a in args.split(", "))
+        bare = ", ".join(re.sub(r"\w+$", "", a).strip() for a in args.split(", "))
         out.append(f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;")
         out.append(f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");')
         out.append("    memcpy((void *)&call, (const void *)&address, sizeof(call));")

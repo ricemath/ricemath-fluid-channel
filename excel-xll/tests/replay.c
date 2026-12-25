@@ -66,7 +66,7 @@ static int ucase_check(const char *name, int bad, int32_t status, const rm_measu
     const XLOPER12 *cells = answer->val.array.lparray; const double expected[2] = {out->value, out->std_dev};
     for (size_t i = 0; i < 2; ++i) {
         if (cells[i].xltype != xltypeNum || memcmp(&cells[i].val.num, &expected[i], sizeof(double)) != 0) {
-            (void)fprintf(stderr, "uncertain %s: cell %zu differs\n", name, i); return 1;
+            (void)fprintf(stderr, "uncertain %s: cell %u differs\n", name, (unsigned)i); return 1;
         }
     }
     const char *note = rm_fluidchannel_note_text(out->note); const XCHAR *text = cells[2].val.str;

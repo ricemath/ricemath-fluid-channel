@@ -2,7 +2,7 @@
 __declspec(dllexport) XLOPER12 *WINAPI xll_flow_area_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd);
 XLOPER12 *WINAPI xll_flow_area_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_flow_area_u(&s, (rm_measured){depth, depth_sd}, &out, NULL);
@@ -11,7 +11,7 @@ XLOPER12 *WINAPI xll_flow_area_U(XLOPER12 *input, XLOPER12 *input_sd, double dep
 __declspec(dllexport) XLOPER12 *WINAPI xll_wetted_perimeter_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd);
 XLOPER12 *WINAPI xll_wetted_perimeter_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_wetted_perimeter_u(&s, (rm_measured){depth, depth_sd}, &out, NULL);
@@ -20,7 +20,7 @@ XLOPER12 *WINAPI xll_wetted_perimeter_U(XLOPER12 *input, XLOPER12 *input_sd, dou
 __declspec(dllexport) XLOPER12 *WINAPI xll_top_width_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd);
 XLOPER12 *WINAPI xll_top_width_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_top_width_u(&s, (rm_measured){depth, depth_sd}, &out, NULL);
@@ -29,7 +29,7 @@ XLOPER12 *WINAPI xll_top_width_U(XLOPER12 *input, XLOPER12 *input_sd, double dep
 __declspec(dllexport) XLOPER12 *WINAPI xll_hydraulic_radius_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd);
 XLOPER12 *WINAPI xll_hydraulic_radius_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_hydraulic_radius_u(&s, (rm_measured){depth, depth_sd}, &out, NULL);
@@ -38,7 +38,7 @@ XLOPER12 *WINAPI xll_hydraulic_radius_U(XLOPER12 *input, XLOPER12 *input_sd, dou
 __declspec(dllexport) XLOPER12 *WINAPI xll_centroid_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd);
 XLOPER12 *WINAPI xll_centroid_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double depth_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_centroid_depth_u(&s, (rm_measured){depth, depth_sd}, &out, NULL);
@@ -47,7 +47,7 @@ XLOPER12 *WINAPI xll_centroid_depth_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_specific_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_specific_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_specific_energy_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -56,7 +56,7 @@ XLOPER12 *WINAPI xll_specific_energy_U(XLOPER12 *input, XLOPER12 *input_sd, doub
 __declspec(dllexport) XLOPER12 *WINAPI xll_specific_force_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_specific_force_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_specific_force_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -65,7 +65,7 @@ XLOPER12 *WINAPI xll_specific_force_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_sequent_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_sequent_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_sequent_depth_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -74,7 +74,7 @@ XLOPER12 *WINAPI xll_sequent_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double
 __declspec(dllexport) XLOPER12 *WINAPI xll_froude_number_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_froude_number_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_froude_number_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -83,7 +83,7 @@ XLOPER12 *WINAPI xll_froude_number_U(XLOPER12 *input, XLOPER12 *input_sd, double
 __declspec(dllexport) XLOPER12 *WINAPI xll_energy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double energy, double g, double depth_sd, double energy_sd, double g_sd);
 XLOPER12 *WINAPI xll_energy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double energy, double g, double depth_sd, double energy_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_energy_discharge_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){energy, energy_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -92,7 +92,7 @@ XLOPER12 *WINAPI xll_energy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, dou
 __declspec(dllexport) XLOPER12 *WINAPI xll_alternate_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_alternate_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_alternate_depth_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -101,7 +101,7 @@ XLOPER12 *WINAPI xll_alternate_depth_U(XLOPER12 *input, XLOPER12 *input_sd, doub
 __declspec(dllexport) XLOPER12 *WINAPI xll_jump_head_loss_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_jump_head_loss_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double g, double depth_sd, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_jump_head_loss_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -110,7 +110,7 @@ XLOPER12 *WINAPI xll_jump_head_loss_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_critical_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double g, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_critical_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double g, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_critical_depth_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -119,7 +119,7 @@ XLOPER12 *WINAPI xll_critical_depth_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_minimum_specific_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double g, double discharge_sd, double g_sd);
 XLOPER12 *WINAPI xll_minimum_specific_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double g, double discharge_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_minimum_specific_energy_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -128,7 +128,7 @@ XLOPER12 *WINAPI xll_minimum_specific_energy_U(XLOPER12 *input, XLOPER12 *input_
 __declspec(dllexport) XLOPER12 *WINAPI xll_max_discharge_at_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double energy, double g, double energy_sd, double g_sd);
 XLOPER12 *WINAPI xll_max_discharge_at_energy_U(XLOPER12 *input, XLOPER12 *input_sd, double energy, double g, double energy_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_max_discharge_at_energy_u(&s, (rm_measured){energy, energy_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -137,7 +137,7 @@ XLOPER12 *WINAPI xll_max_discharge_at_energy_U(XLOPER12 *input, XLOPER12 *input_
 __declspec(dllexport) XLOPER12 *WINAPI xll_manning_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double n, double slope, double k, double depth_sd, double n_sd, double slope_sd, double k_sd);
 XLOPER12 *WINAPI xll_manning_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double n, double slope, double k, double depth_sd, double n_sd, double slope_sd, double k_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_manning_discharge_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){n, n_sd}, (rm_measured){slope, slope_sd}, (rm_measured){k, k_sd}, &out, NULL);
@@ -146,7 +146,7 @@ XLOPER12 *WINAPI xll_manning_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, do
 __declspec(dllexport) XLOPER12 *WINAPI xll_chezy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double c, double slope, double depth_sd, double c_sd, double slope_sd);
 XLOPER12 *WINAPI xll_chezy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double c, double slope, double depth_sd, double c_sd, double slope_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_chezy_discharge_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){c, c_sd}, (rm_measured){slope, slope_sd}, &out, NULL);
@@ -155,7 +155,7 @@ XLOPER12 *WINAPI xll_chezy_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, doub
 __declspec(dllexport) XLOPER12 *WINAPI xll_critical_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double k, double g, double discharge_sd, double n_sd, double k_sd, double g_sd);
 XLOPER12 *WINAPI xll_critical_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double k, double g, double discharge_sd, double n_sd, double k_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_critical_slope_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){n, n_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -164,7 +164,7 @@ XLOPER12 *WINAPI xll_critical_slope_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_manning_roughness_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double slope, double k, double depth_sd, double discharge_sd, double slope_sd, double k_sd);
 XLOPER12 *WINAPI xll_manning_roughness_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double slope, double k, double depth_sd, double discharge_sd, double slope_sd, double k_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_manning_roughness_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){slope, slope_sd}, (rm_measured){k, k_sd}, &out, NULL);
@@ -173,7 +173,7 @@ XLOPER12 *WINAPI xll_manning_roughness_U(XLOPER12 *input, XLOPER12 *input_sd, do
 __declspec(dllexport) XLOPER12 *WINAPI xll_chezy_coefficient_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double slope, double depth_sd, double discharge_sd, double slope_sd);
 XLOPER12 *WINAPI xll_chezy_coefficient_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double slope, double depth_sd, double discharge_sd, double slope_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_chezy_coefficient_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){slope, slope_sd}, &out, NULL);
@@ -182,7 +182,7 @@ XLOPER12 *WINAPI xll_chezy_coefficient_U(XLOPER12 *input, XLOPER12 *input_sd, do
 __declspec(dllexport) XLOPER12 *WINAPI xll_mean_boundary_shear_stress_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double slope, double density, double g, double depth_sd, double slope_sd, double density_sd, double g_sd);
 XLOPER12 *WINAPI xll_mean_boundary_shear_stress_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double slope, double density, double g, double depth_sd, double slope_sd, double density_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_mean_boundary_shear_stress_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){slope, slope_sd}, (rm_measured){density, density_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -191,7 +191,7 @@ XLOPER12 *WINAPI xll_mean_boundary_shear_stress_U(XLOPER12 *input, XLOPER12 *inp
 __declspec(dllexport) XLOPER12 *WINAPI xll_friction_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double n, double k, double depth_sd, double discharge_sd, double n_sd, double k_sd);
 XLOPER12 *WINAPI xll_friction_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double n, double k, double depth_sd, double discharge_sd, double n_sd, double k_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_friction_slope_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){n, n_sd}, (rm_measured){k, k_sd}, &out, NULL);
@@ -200,7 +200,7 @@ XLOPER12 *WINAPI xll_friction_slope_U(XLOPER12 *input, XLOPER12 *input_sd, doubl
 __declspec(dllexport) XLOPER12 *WINAPI xll_gvf_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double n, double slope, double k, double g, double depth_sd, double discharge_sd, double n_sd, double slope_sd, double k_sd, double g_sd);
 XLOPER12 *WINAPI xll_gvf_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double depth, double discharge, double n, double slope, double k, double g, double depth_sd, double discharge_sd, double n_sd, double slope_sd, double k_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_gvf_slope_u(&s, (rm_measured){depth, depth_sd}, (rm_measured){discharge, discharge_sd}, (rm_measured){n, n_sd}, (rm_measured){slope, slope_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -209,7 +209,7 @@ XLOPER12 *WINAPI xll_gvf_slope_U(XLOPER12 *input, XLOPER12 *input_sd, double dep
 __declspec(dllexport) XLOPER12 *WINAPI xll_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double slope, double k, double discharge_sd, double n_sd, double slope_sd, double k_sd);
 XLOPER12 *WINAPI xll_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double slope, double k, double discharge_sd, double n_sd, double slope_sd, double k_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_normal_depth_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){n, n_sd}, (rm_measured){slope, slope_sd}, (rm_measured){k, k_sd}, &out, NULL);
@@ -218,7 +218,7 @@ XLOPER12 *WINAPI xll_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double 
 __declspec(dllexport) XLOPER12 *WINAPI xll_chezy_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double c, double slope, double discharge_sd, double c_sd, double slope_sd);
 XLOPER12 *WINAPI xll_chezy_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double c, double slope, double discharge_sd, double c_sd, double slope_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_chezy_normal_depth_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){c, c_sd}, (rm_measured){slope, slope_sd}, &out, NULL);
@@ -227,7 +227,7 @@ XLOPER12 *WINAPI xll_chezy_normal_depth_U(XLOPER12 *input, XLOPER12 *input_sd, d
 __declspec(dllexport) XLOPER12 *WINAPI xll_standard_step_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double slope, double k, double g, double depth, double dx, double discharge_sd, double n_sd, double slope_sd, double k_sd, double g_sd, double depth_sd, double dx_sd);
 XLOPER12 *WINAPI xll_standard_step_depth_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double n, double slope, double k, double g, double depth, double dx, double discharge_sd, double n_sd, double slope_sd, double k_sd, double g_sd, double depth_sd, double dx_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_section_u s = {{0}};
+    rm_fluidchannel_section_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_section_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     rm_fluidchannel_reach_u r = {{discharge, discharge_sd}, {n, n_sd}, {slope, slope_sd}, {k, k_sd}, {g, g_sd}};
@@ -237,7 +237,7 @@ XLOPER12 *WINAPI xll_standard_step_depth_U(XLOPER12 *input, XLOPER12 *input_sd, 
 __declspec(dllexport) XLOPER12 *WINAPI xll_culvert_full_flow_loss_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double k, double g, double discharge_sd, double k_sd, double g_sd);
 XLOPER12 *WINAPI xll_culvert_full_flow_loss_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double k, double g, double discharge_sd, double k_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_culvert_u s = {{0}};
+    rm_fluidchannel_culvert_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_culvert_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_culvert_full_flow_loss_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -246,7 +246,7 @@ XLOPER12 *WINAPI xll_culvert_full_flow_loss_U(XLOPER12 *input, XLOPER12 *input_s
 __declspec(dllexport) XLOPER12 *WINAPI xll_culvert_full_flow_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double loss, double k, double g, double loss_sd, double k_sd, double g_sd);
 XLOPER12 *WINAPI xll_culvert_full_flow_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double loss, double k, double g, double loss_sd, double k_sd, double g_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_culvert_u s = {{0}};
+    rm_fluidchannel_culvert_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_culvert_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_culvert_full_flow_discharge_u(&s, (rm_measured){loss, loss_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, &out, NULL);
@@ -255,7 +255,7 @@ XLOPER12 *WINAPI xll_culvert_full_flow_discharge_U(XLOPER12 *input, XLOPER12 *in
 __declspec(dllexport) XLOPER12 *WINAPI xll_culvert_outlet_control_headwater_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double k, double g, double outlet_depth, double slope, double discharge_sd, double k_sd, double g_sd, double outlet_depth_sd, double slope_sd);
 XLOPER12 *WINAPI xll_culvert_outlet_control_headwater_U(XLOPER12 *input, XLOPER12 *input_sd, double discharge, double k, double g, double outlet_depth, double slope, double discharge_sd, double k_sd, double g_sd, double outlet_depth_sd, double slope_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_culvert_u s = {{0}};
+    rm_fluidchannel_culvert_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_culvert_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_culvert_outlet_control_headwater_u(&s, (rm_measured){discharge, discharge_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, (rm_measured){outlet_depth, outlet_depth_sd}, (rm_measured){slope, slope_sd}, &out, NULL);
@@ -264,7 +264,7 @@ XLOPER12 *WINAPI xll_culvert_outlet_control_headwater_U(XLOPER12 *input, XLOPER1
 __declspec(dllexport) XLOPER12 *WINAPI xll_culvert_outlet_control_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double headwater, double k, double g, double outlet_depth, double slope, double headwater_sd, double k_sd, double g_sd, double outlet_depth_sd, double slope_sd);
 XLOPER12 *WINAPI xll_culvert_outlet_control_discharge_U(XLOPER12 *input, XLOPER12 *input_sd, double headwater, double k, double g, double outlet_depth, double slope, double headwater_sd, double k_sd, double g_sd, double outlet_depth_sd, double slope_sd) {
     int32_t code = 0; rm_measured_out out = {0};
-    rm_fluidchannel_culvert_u s = {{0}};
+    rm_fluidchannel_culvert_u s = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0};
     code = unpack_culvert_u(input, input_sd, &s);
     if (code != 0) { return finish(code, 0); }
     code = rm_fluidchannel_culvert_outlet_control_discharge_u(&s, (rm_measured){headwater, headwater_sd}, (rm_measured){k, k_sd}, (rm_measured){g, g_sd}, (rm_measured){outlet_depth, outlet_depth_sd}, (rm_measured){slope, slope_sd}, &out, NULL);

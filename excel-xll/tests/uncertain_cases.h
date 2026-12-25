@@ -1,6 +1,6 @@
 /* Written by tools/gen_xll_uncertain.py: do not edit. Each case: UDF against the C call. */
 static int ucase_flow_area(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_flow_area_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_flow_area_U\n"); return 1; }
@@ -15,7 +15,7 @@ static int ucase_flow_area(HMODULE module, int bad) {
     return ucase_check("flow_area", bad, status, &out, call(&range[0], &range[1], depth, depth_sd));
 }
 static int ucase_wetted_perimeter(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_wetted_perimeter_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_wetted_perimeter_U\n"); return 1; }
@@ -30,7 +30,7 @@ static int ucase_wetted_perimeter(HMODULE module, int bad) {
     return ucase_check("wetted_perimeter", bad, status, &out, call(&range[0], &range[1], depth, depth_sd));
 }
 static int ucase_top_width(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_top_width_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_top_width_U\n"); return 1; }
@@ -45,7 +45,7 @@ static int ucase_top_width(HMODULE module, int bad) {
     return ucase_check("top_width", bad, status, &out, call(&range[0], &range[1], depth, depth_sd));
 }
 static int ucase_hydraulic_radius(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_hydraulic_radius_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_hydraulic_radius_U\n"); return 1; }
@@ -60,7 +60,7 @@ static int ucase_hydraulic_radius(HMODULE module, int bad) {
     return ucase_check("hydraulic_radius", bad, status, &out, call(&range[0], &range[1], depth, depth_sd));
 }
 static int ucase_centroid_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_centroid_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_centroid_depth_U\n"); return 1; }
@@ -75,7 +75,7 @@ static int ucase_centroid_depth(HMODULE module, int bad) {
     return ucase_check("centroid_depth", bad, status, &out, call(&range[0], &range[1], depth, depth_sd));
 }
 static int ucase_specific_energy(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_specific_energy_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_specific_energy_U\n"); return 1; }
@@ -92,7 +92,7 @@ static int ucase_specific_energy(HMODULE module, int bad) {
     return ucase_check("specific_energy", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_specific_force(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_specific_force_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_specific_force_U\n"); return 1; }
@@ -109,7 +109,7 @@ static int ucase_specific_force(HMODULE module, int bad) {
     return ucase_check("specific_force", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_sequent_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_sequent_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_sequent_depth_U\n"); return 1; }
@@ -126,7 +126,7 @@ static int ucase_sequent_depth(HMODULE module, int bad) {
     return ucase_check("sequent_depth", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_froude_number(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_froude_number_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_froude_number_U\n"); return 1; }
@@ -143,7 +143,7 @@ static int ucase_froude_number(HMODULE module, int bad) {
     return ucase_check("froude_number", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_energy_discharge(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_energy_discharge_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_energy_discharge_U\n"); return 1; }
@@ -160,7 +160,7 @@ static int ucase_energy_discharge(HMODULE module, int bad) {
     return ucase_check("energy_discharge", bad, status, &out, call(&range[0], &range[1], depth, energy, g, depth_sd, energy_sd, g_sd));
 }
 static int ucase_alternate_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_alternate_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_alternate_depth_U\n"); return 1; }
@@ -177,7 +177,7 @@ static int ucase_alternate_depth(HMODULE module, int bad) {
     return ucase_check("alternate_depth", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_jump_head_loss(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_jump_head_loss_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_jump_head_loss_U\n"); return 1; }
@@ -194,7 +194,7 @@ static int ucase_jump_head_loss(HMODULE module, int bad) {
     return ucase_check("jump_head_loss", bad, status, &out, call(&range[0], &range[1], depth, discharge, g, depth_sd, discharge_sd, g_sd));
 }
 static int ucase_critical_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_critical_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_critical_depth_U\n"); return 1; }
@@ -210,7 +210,7 @@ static int ucase_critical_depth(HMODULE module, int bad) {
     return ucase_check("critical_depth", bad, status, &out, call(&range[0], &range[1], discharge, g, discharge_sd, g_sd));
 }
 static int ucase_minimum_specific_energy(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_minimum_specific_energy_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_minimum_specific_energy_U\n"); return 1; }
@@ -226,7 +226,7 @@ static int ucase_minimum_specific_energy(HMODULE module, int bad) {
     return ucase_check("minimum_specific_energy", bad, status, &out, call(&range[0], &range[1], discharge, g, discharge_sd, g_sd));
 }
 static int ucase_max_discharge_at_energy(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_max_discharge_at_energy_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_max_discharge_at_energy_U\n"); return 1; }
@@ -242,7 +242,7 @@ static int ucase_max_discharge_at_energy(HMODULE module, int bad) {
     return ucase_check("max_discharge_at_energy", bad, status, &out, call(&range[0], &range[1], energy, g, energy_sd, g_sd));
 }
 static int ucase_manning_discharge(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_manning_discharge_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_manning_discharge_U\n"); return 1; }
@@ -260,7 +260,7 @@ static int ucase_manning_discharge(HMODULE module, int bad) {
     return ucase_check("manning_discharge", bad, status, &out, call(&range[0], &range[1], depth, n, slope, k, depth_sd, n_sd, slope_sd, k_sd));
 }
 static int ucase_chezy_discharge(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_chezy_discharge_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_chezy_discharge_U\n"); return 1; }
@@ -277,7 +277,7 @@ static int ucase_chezy_discharge(HMODULE module, int bad) {
     return ucase_check("chezy_discharge", bad, status, &out, call(&range[0], &range[1], depth, c, slope, depth_sd, c_sd, slope_sd));
 }
 static int ucase_critical_slope(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_critical_slope_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_critical_slope_U\n"); return 1; }
@@ -295,7 +295,7 @@ static int ucase_critical_slope(HMODULE module, int bad) {
     return ucase_check("critical_slope", bad, status, &out, call(&range[0], &range[1], discharge, n, k, g, discharge_sd, n_sd, k_sd, g_sd));
 }
 static int ucase_manning_roughness(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_manning_roughness_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_manning_roughness_U\n"); return 1; }
@@ -313,7 +313,7 @@ static int ucase_manning_roughness(HMODULE module, int bad) {
     return ucase_check("manning_roughness", bad, status, &out, call(&range[0], &range[1], depth, discharge, slope, k, depth_sd, discharge_sd, slope_sd, k_sd));
 }
 static int ucase_chezy_coefficient(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_chezy_coefficient_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_chezy_coefficient_U\n"); return 1; }
@@ -330,7 +330,7 @@ static int ucase_chezy_coefficient(HMODULE module, int bad) {
     return ucase_check("chezy_coefficient", bad, status, &out, call(&range[0], &range[1], depth, discharge, slope, depth_sd, discharge_sd, slope_sd));
 }
 static int ucase_mean_boundary_shear_stress(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_mean_boundary_shear_stress_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_mean_boundary_shear_stress_U\n"); return 1; }
@@ -348,7 +348,7 @@ static int ucase_mean_boundary_shear_stress(HMODULE module, int bad) {
     return ucase_check("mean_boundary_shear_stress", bad, status, &out, call(&range[0], &range[1], depth, slope, density, g, depth_sd, slope_sd, density_sd, g_sd));
 }
 static int ucase_friction_slope(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_friction_slope_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_friction_slope_U\n"); return 1; }
@@ -366,7 +366,7 @@ static int ucase_friction_slope(HMODULE module, int bad) {
     return ucase_check("friction_slope", bad, status, &out, call(&range[0], &range[1], depth, discharge, n, k, depth_sd, discharge_sd, n_sd, k_sd));
 }
 static int ucase_gvf_slope(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_gvf_slope_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_gvf_slope_U\n"); return 1; }
@@ -386,7 +386,7 @@ static int ucase_gvf_slope(HMODULE module, int bad) {
     return ucase_check("gvf_slope", bad, status, &out, call(&range[0], &range[1], depth, discharge, n, slope, k, g, depth_sd, discharge_sd, n_sd, slope_sd, k_sd, g_sd));
 }
 static int ucase_normal_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_normal_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_normal_depth_U\n"); return 1; }
@@ -404,7 +404,7 @@ static int ucase_normal_depth(HMODULE module, int bad) {
     return ucase_check("normal_depth", bad, status, &out, call(&range[0], &range[1], discharge, n, slope, k, discharge_sd, n_sd, slope_sd, k_sd));
 }
 static int ucase_chezy_normal_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_chezy_normal_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_chezy_normal_depth_U\n"); return 1; }
@@ -421,7 +421,7 @@ static int ucase_chezy_normal_depth(HMODULE module, int bad) {
     return ucase_check("chezy_normal_depth", bad, status, &out, call(&range[0], &range[1], discharge, c, slope, discharge_sd, c_sd, slope_sd));
 }
 static int ucase_standard_step_depth(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_standard_step_depth_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_standard_step_depth_U\n"); return 1; }
@@ -443,7 +443,7 @@ static int ucase_standard_step_depth(HMODULE module, int bad) {
     return ucase_check("standard_step_depth", bad, status, &out, call(&range[0], &range[1], discharge, n, slope, k, g, depth, dx, discharge_sd, n_sd, slope_sd, k_sd, g_sd, depth_sd, dx_sd));
 }
 static int ucase_culvert_full_flow_loss(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_culvert_full_flow_loss_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_culvert_full_flow_loss_U\n"); return 1; }
@@ -460,7 +460,7 @@ static int ucase_culvert_full_flow_loss(HMODULE module, int bad) {
     return ucase_check("culvert_full_flow_loss", bad, status, &out, call(&range[0], &range[1], discharge, k, g, discharge_sd, k_sd, g_sd));
 }
 static int ucase_culvert_full_flow_discharge(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_culvert_full_flow_discharge_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_culvert_full_flow_discharge_U\n"); return 1; }
@@ -477,7 +477,7 @@ static int ucase_culvert_full_flow_discharge(HMODULE module, int bad) {
     return ucase_check("culvert_full_flow_discharge", bad, status, &out, call(&range[0], &range[1], loss, k, g, loss_sd, k_sd, g_sd));
 }
 static int ucase_culvert_outlet_control_headwater(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_culvert_outlet_control_headwater_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_culvert_outlet_control_headwater_U\n"); return 1; }
@@ -496,7 +496,7 @@ static int ucase_culvert_outlet_control_headwater(HMODULE module, int bad) {
     return ucase_check("culvert_outlet_control_headwater", bad, status, &out, call(&range[0], &range[1], discharge, k, g, outlet_depth, slope, discharge_sd, k_sd, g_sd, outlet_depth_sd, slope_sd));
 }
 static int ucase_culvert_outlet_control_discharge(HMODULE module, int bad) {
-    XLOPER12 *(WINAPI *call)(XLOPER12, XLOPER12, double, double, double, double, double, double, double, double, double, double) = NULL;
+    XLOPER12 *(WINAPI *call)(XLOPER12 *, XLOPER12 *, double, double, double, double, double, double, double, double, double, double) = NULL;
     FARPROC address = GetProcAddress(module, "xll_culvert_outlet_control_discharge_U");
     memcpy((void *)&call, (const void *)&address, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_culvert_outlet_control_discharge_U\n"); return 1; }
