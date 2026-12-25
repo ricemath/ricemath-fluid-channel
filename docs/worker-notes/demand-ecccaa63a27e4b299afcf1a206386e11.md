@@ -1,1 +1,2 @@
 - Plan: fix gate red items (mex_core.c sign-conv/lint, mxGetNumberOfElements cast, excel coverage clippy, cross_binding inventory test, MISS_HIT style, check_pages), then add standard_step_profile list bindings. Focused tests only.
+- gcc + cppcheck on mex_core.c pass now; checking clang-tidy, octave
