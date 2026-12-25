@@ -341,6 +341,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_keep.py --check
 printf '#include "ricemath_fluidchannel.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 
 step "C library: release build"
@@ -520,6 +521,35 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
   )
 }
 
+
+step "Python source package: contents, install without a C library, replay, free-threaded check"
+{
+  rm -rf target/sdist-out
+  (cd python && maturin sdist --out ../target/sdist-out --quiet)
+  python3 -I - target/sdist-out <<'PYSDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"gate: ERROR: expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [member.name.split("/", 1)[1] for member in archive.getmembers() if "/" in member.name]
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+bad = [name for name in names if name.endswith(banned)]
+if bad:
+    raise SystemExit(f"gate: ERROR: built files in the source package: {bad}")
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(name.startswith(folder) and name.endswith(".rs") for name in names):
+        raise SystemExit(f"gate: ERROR: no Rust source under {folder} in the source package")
+for name in ("Cargo.toml", "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if name not in names:
+        raise SystemExit(f"gate: ERROR: {name} is not in the source package")
+PYSDIST
+  bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+  cargo check "${PYO3[@]}" --no-default-features --features free-threaded
+}
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r f; do
