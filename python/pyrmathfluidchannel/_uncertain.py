@@ -13,8 +13,8 @@ import warnings
 from collections.abc import Callable
 from typing import Any
 
-from ._errors import ERRORS, check
 from . import _functions
+from ._errors import ERRORS, check
 from ._functions import FUNCTIONS, NOT_UNCERTAIN, PART2_FUNCTIONS, Barrel, Culvert, Section
 from ._native import LIB, STRUCTS, Detail
 

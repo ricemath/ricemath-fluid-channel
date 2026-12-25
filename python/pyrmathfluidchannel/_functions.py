@@ -108,6 +108,15 @@ NOT_UNCERTAIN = object()
 HOOKS: dict[str, Callable[[tuple[object, ...], dict[str, object]], object]] = {}
 
 
+def divert(key: str, args: tuple[object, ...], kwargs: dict[str, object]) -> object:
+    """Hand an argument of another type to the handler; plain arguments cost one class test each."""
+    for value in (*args, *kwargs.values()) if kwargs else args:
+        if value.__class__ not in PLAIN:
+            hook = HOOKS.get(key)
+            return NOT_UNCERTAIN if hook is None else hook(args, kwargs)
+    return NOT_UNCERTAIN
+
+
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | None]:
     """Bind Python arguments before making one call with fresh local outputs."""
     signature = Signature(
@@ -120,12 +129,9 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., float | No
     scalar = ct.c_float if suffix else ct.c_double
 
     def function(*args: object, **kwargs: object) -> float | None:
-        for value in (*args, *kwargs.values()) if kwargs else args:
-            if value.__class__ not in PLAIN:
-                handled = HOOKS[name + suffix](args, kwargs) if name + suffix in HOOKS else NOT_UNCERTAIN
-                if handled is not NOT_UNCERTAIN:
-                    return handled  # type: ignore[return-value]
-                break
+        handled = divert(name + suffix, args, kwargs)
+        if handled is not NOT_UNCERTAIN:
+            return handled  # type: ignore[return-value]
         bound = signature.bind(*args, **kwargs)
         values = dict(bound.arguments)
         depths = []
