@@ -148,6 +148,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`manning_discharge`](#ricemathfluidchannelmanning_discharge) | `ricemath.fluidchannel.manning_discharge(section, depth, n, slope, k)` |
 | [`manning_roughness`](#ricemathfluidchannelmanning_roughness) | `ricemath.fluidchannel.manning_roughness(section, depth, discharge, slope, k)` |
 | [`mean_boundary_shear_stress`](#ricemathfluidchannelmean_boundary_shear_stress) | `ricemath.fluidchannel.mean_boundary_shear_stress(section, depth, slope, density, g)` |
+| [`minimum_specific_energy`](#ricemathfluidchannelminimum_specific_energy) | `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)` |
 | [`normal_depth`](#ricemathfluidchannelnormal_depth) | `ricemath.fluidchannel.normal_depth(section, discharge, n, slope, k)` |
 | [`profile_class`](#ricemathfluidchannelprofile_class) | `ricemath.fluidchannel.profile_class(section, depth, discharge, n, slope, k, g)` |
 | [`rectangular_weir_discharge`](#ricemathfluidchannelrectangular_weir_discharge) | `ricemath.fluidchannel.rectangular_weir_discharge(width, head, cd, g)` |
@@ -783,6 +784,23 @@ fprintf('%.12g\n', value);
 ```
 
 - **Method:** The library multiplies density, gravity, hydraulic radius and slope.
+
+### `ricemath.fluidchannel.minimum_specific_energy`
+
+**In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+
+- **Call:** `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | scalar struct | none | The shape of the channel. | Fields as in the section table above; kind is 0, 1, 2 or 3. |
+| `discharge` | double or single array | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `g` | double or single array | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The minimum specific energy, in length units. Class: `double` array of the broadcast shape of the inputs. If any input is `single`, the call uses single precision and the result is a `single` array.
+- **Errors:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative. The call throws an error with an identifier `ricemath:fluidchannel:<kind>` (see [Errors](#errors)). Correct the input that the message names.
+- **Method:** The library finds the critical depth for the discharge and takes the specific energy at that depth.
 
 ### `ricemath.fluidchannel.normal_depth`
 
