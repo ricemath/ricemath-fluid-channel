@@ -2,3 +2,4 @@
 - 10 min: mex_core.c compiles clean with gate gcc flags; Octave test_pkg wrapper check is the failing piece; fixing Rust fmt/clippy in excel_xll_coverage.rs and MISS_HIT style next.
 - 13 min: rust coverage + sverif tests pass, clippy clean, MISS_HIT clean; running mkoctfile + octave tests
 - 16 min: octave test_replay shows 2 differences (investigating); other focused octave tests pass
+- 19 min: replay diff = native row with 0 stations (status 0); MEX rejects empty stations. Deciding: accept empty stations in mex_core (status 0 match).

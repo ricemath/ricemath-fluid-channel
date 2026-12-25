@@ -264,8 +264,8 @@ static void evaluate(const Entry *entry, int nlhs, mxArray *plhs[], int nrhs,
 static void plain_vector_check(const mxArray *a) {
     if (!mxIsDouble(a) && !mxIsSingle(a)) { invalid("stations must be a real double or single vector"); }
     if (mxIsComplex(a) || mxIsSparse(a)) { invalid("stations must be a full real vector"); }
-    if (mxGetNumberOfElements(a) == 0) { invalid("stations must not be empty"); }
-    if (mxGetM(a) != 1 && mxGetN(a) != 1) { invalid("stations must be a vector"); }
+    /* An empty list is passed on: the C library names it as InvalidInput:stations with detail. */
+    if (mxGetNumberOfElements(a) != 0 && mxGetM(a) != 1 && mxGetN(a) != 1) { invalid("stations must be a vector"); }
 }
 static double plain_at(const mxArray *a, mwIndex i) {
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i]
@@ -292,8 +292,8 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     if (single) {
         rm_fluidchannel_section_f32 section = {0};
         rm_fluidchannel_reach_f32 reach = {0};
-        float *stations = mxMalloc(n * sizeof(float));
-        float *depths = mxMalloc(n * sizeof(float));
+        float *stations = mxMalloc((n ? n : 1) * sizeof(float));
+        float *depths = mxMalloc((n ? n : 1) * sizeof(float));
         for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, (mwIndex)i); }
         section.width = (float)field_value(section_in, "width", 0);
         section.bottom_width = (float)field_value(section_in, "bottom_width", 0);
@@ -313,7 +313,7 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     } else {
         rm_fluidchannel_section section = {0};
         rm_fluidchannel_reach reach = {0};
-        double *stations = mxMalloc(n * sizeof(double));
+        double *stations = mxMalloc((n ? n : 1) * sizeof(double));
         for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, (mwIndex)i); }
         section.width = field_value(section_in, "width", 0);
         section.bottom_width = field_value(section_in, "bottom_width", 0);
