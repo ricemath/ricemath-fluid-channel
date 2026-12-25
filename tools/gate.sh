@@ -259,6 +259,9 @@ python3 -I tools/check_specs.py
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "Ada uncertainty coverage check: self-test (removed form fails, reasons are real)"
+python3 -I tools/check_ada_uncertainty.py --self-test
+
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
