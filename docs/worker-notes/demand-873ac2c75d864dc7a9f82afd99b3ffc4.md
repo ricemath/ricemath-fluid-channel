@@ -3,3 +3,4 @@
 - docs_examples.rs rewritten with Result tests; running clippy on capi tests.
 - capi clippy --tests passes (exit 0). Next: focused tests + root test clippy.
 - root test clippy passes. Running root focused tests.
+- Launcher auto-snapshots commits; my changes are in HEAD. Running restricted-PATH check on touched binaries.
