@@ -262,7 +262,7 @@ mod common {
         function: &str,
         f: F,
     ) -> io::Result<Report> {
-        replay_table(Table::read::<T>()?, function, f)
+        replay_table(&Table::read::<T>()?, function, f)
     }
 
     /// Replays a data file of `tests/data/` (f64 file, f32 file) in the same way.
@@ -276,11 +276,11 @@ mod common {
         } else {
             files[1]
         };
-        replay_table(Table::read_file(&format!("../data/{name}"))?, function, f)
+        replay_table(&Table::read_file(&format!("../data/{name}"))?, function, f)
     }
 
     fn replay_table<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
-        table: Table,
+        table: &Table,
         function: &str,
         f: F,
     ) -> io::Result<Report> {
@@ -300,7 +300,7 @@ mod common {
             }
             state.report.rows += 1;
             let variant = table.cell(row, cv)?;
-            let row_args = args::<T>(&table, row)?;
+            let row_args = args::<T>(table, row)?;
             let at = format!(
                 "{} {function} variant={variant} args={:?}",
                 table.name,
@@ -318,7 +318,7 @@ mod common {
                 continue;
             }
             match got {
-                Ok(y) => state.value_row::<T>(&table, row, &at, y.to_f64())?,
+                Ok(y) => state.value_row::<T>(table, row, &at, y.to_f64())?,
                 Err(err) => state
                     .failures
                     .push(format!("{at}: expected a value, got the error {err:?}")),
@@ -490,7 +490,7 @@ fn remaining_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 
     ])
 }
 
-fn data_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 13]> {
+fn data_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 7]> {
     Ok([
         data_replay!(
             "culvert_inverse",
@@ -559,6 +559,11 @@ fn data_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 13]> 
                 Ok(depths.last().copied().unwrap_or(T::ZERO))
             }
         ),
+    ])
+}
+
+fn data_reports_more<T: Float>() -> io::Result<[(&'static str, common::Report); 6]> {
+    Ok([
         data_replay!(
             "uniform_inverse",
             chezy_coefficient,
@@ -642,10 +647,12 @@ fn write_report(out: &mut impl Write) -> io::Result<()> {
     for ((name, f64_report), (other_name, f32_report)) in reports::<f64>()?
         .chain(batch_reports::<f64>()?)
         .chain(data_reports::<f64>()?)
+        .chain(data_reports_more::<f64>()?)
         .zip(
             reports::<f32>()?
                 .chain(batch_reports::<f32>()?)
-                .chain(data_reports::<f32>()?),
+                .chain(data_reports::<f32>()?)
+                .chain(data_reports_more::<f32>()?),
         )
     {
         if name != other_name {
