@@ -1,7 +1,7 @@
 //! The examples of the guide page "Numbers with an uncertainty" run here, and the page text is checked.
 
-use ricemath_fluid_channel::uncertain::{Measured, WarningKind};
 use ricemath_fluid_channel::section::{Section, flow_area, flow_area_u};
+use ricemath_fluid_channel::uncertain::{Measured, WarningKind};
 
 const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -35,7 +35,10 @@ fn plain_and_uncertain_example_output_equals_page() {
         "plain: {area:.4}\nuncertain: {:.4} +/- {:.4}\n",
         uncertain.value, uncertain.std_dev
     );
-    assert!(guide_block(1).contains("flow_area_u("), "example 0 is the uncertain call");
+    assert!(
+        guide_block(1).contains("flow_area_u("),
+        "example 0 is the uncertain call"
+    );
     assert_eq!(guide_output(1), printed);
 }
 
@@ -64,7 +67,13 @@ fn page_sections_and_order() {
     // Given the page, when reading its headings, then the second section says nothing changes.
     let heads: Vec<&str> = GUIDE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(heads[1], "## Without uncertainty nothing changes");
-    for word in ["independent", "first order", "unavailable", "correlat", "std_dev"] {
+    for word in [
+        "independent",
+        "first order",
+        "unavailable",
+        "correlat",
+        "std_dev",
+    ] {
         assert!(GUIDE.contains(word), "missing {word}");
     }
 }
@@ -87,7 +96,12 @@ fn functions_page_names_uncertain_form_for_every_scope_function() {
     let pages = include_str!("../docs/pages/functions.md");
     let mut found = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
-        let cell = line.split('|').nth(1).unwrap_or_default().trim().trim_matches('`');
+        let cell = line
+            .split('|')
+            .nth(1)
+            .unwrap_or_default()
+            .trim()
+            .trim_matches('`');
         let full = cell.rsplit('/').next().unwrap_or_default();
         let name = full.trim_end_matches("_propagate").trim_end_matches("_u");
         let body = pages
@@ -98,7 +112,10 @@ fn functions_page_names_uncertain_form_for_every_scope_function() {
                 h.split(", ").any(|x| x.trim_matches('`') == name)
             })
             .unwrap_or_default();
-        assert!(body.contains("**Uncertain form:**"), "no uncertain line for {name}");
+        assert!(
+            body.contains("**Uncertain form:**"),
+            "no uncertain line for {name}"
+        );
         found += 1;
     }
     assert!(found >= 60, "found {found}");
