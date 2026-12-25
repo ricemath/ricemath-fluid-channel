@@ -93,7 +93,14 @@ await test("every expansion _u form agrees with the plain function and the slope
           continue; // the difference leaves the domain of the function
         }
         const sdv = zeros.map((_, i) => (i === k ? u : 0));
-        const result = measured(...inputs, ...sdv)[0] ?? [];
+        let result: (number | string)[];
+        try {
+          result = measured(...inputs, ...sdv)[0] ?? [];
+        } catch (error) {
+          // The library refuses a spread at a step of the function (no_value).
+          assert.ok(error instanceof ExcelError && error.message.includes("no_value"), line);
+          continue;
+        }
         if (result[2] !== "") continue; // near a limit: the slope is one-sided, the note says so
         const got = result[1] as number;
         const want = Math.abs(slope) * u;
