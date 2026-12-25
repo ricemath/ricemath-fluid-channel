@@ -133,7 +133,7 @@ func uniRun[T Float](spec uniSpec, s Section[T], args []T, stdDev []T, corr [][]
 	if err != nil {
 		return failed[T](err)
 	}
-	grad := spec.grad(v, float64(value), flowGeo(geo))
+	grad := spec.grad(v, float64(value), (*flowGeo)(&geo))
 	ysd := 0.0
 	if spec.hasDepth {
 		ysd = sd[2]

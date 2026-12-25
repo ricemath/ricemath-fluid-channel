@@ -3,7 +3,7 @@ package fluidchannel
 import "math"
 
 // frictionParts gives Sf and its gradient over (dim 1, dim 2, depth, Q, n, k).
-func frictionParts(h *flowGeo, q, n, k float64) (float64, [6]float64) {
+func frictionParts(h *flowGeo, q, n, k float64) (slope float64, grad [6]float64) {
 	a, p := h[0].v, h[1].v
 	c := n * n * math.Cbrt(p) * p / (k * k * (a * a * a) * math.Cbrt(a))
 	sf := c * q * q
@@ -19,7 +19,7 @@ func frictionParts(h *flowGeo, q, n, k float64) (float64, [6]float64) {
 
 // flowSetup runs the checks in the order of the Rust gvf forms: deviations and matrix first,
 // then the plain call; the BadStdDev error names "std_dev".
-func flowSetup[T Float](stdDev []T, corr [][]T, n int, plain func() (T, error)) ([]float64, [][]float64, T, error) {
+func flowSetup[T Float](stdDev []T, corr [][]T, n int, plain func() (T, error)) (sdOut []float64, corrOut [][]float64, value T, err error) {
 	var zero T
 	if len(stdDev) != n {
 		return nil, nil, zero, &InvalidInputError{"std_dev", "must have the length of the inputs"}
@@ -48,7 +48,7 @@ func frictionRun[T Float](s Section[T], depth, q, n, k T, stdDev []T, corr [][]T
 	if err != nil {
 		return failed[T](err)
 	}
-	_, grad := frictionParts(flowGeo(geo), qf, nf, kf)
+	_, grad := frictionParts((*flowGeo)(&geo), qf, nf, kf)
 	sn := sectionSlotNames(s64)
 	w := sectionNearLimit(s64, y, [3]float64{sd[0], sd[1], sd[2]})
 	if w == "" {
@@ -70,7 +70,7 @@ func gvfRun[T Float](s Section[T], depth, q, n, slope, k, g T, stdDev []T, corr 
 	}
 	h := flowGeo(gg)
 	a, top := h[0].v, h[2].v
-	sf, df := frictionParts(h, qf, nf, kf)
+	sf, df := frictionParts(&h, qf, nf, kf)
 	f2 := qf * qf * top / (gf * a * a * a)
 	var d2 [8]float64
 	for i := 0; i < 3; i++ {
@@ -103,7 +103,7 @@ func gvfRun[T Float](s Section[T], depth, q, n, slope, k, g T, stdDev []T, corr 
 
 // normalGrad gives the gradient of a normal depth over (dim 1, dim 2, Q, second, slope, third)
 // for the target Q second / (third sqrt(slope)) = A^ea / P^ep.
-func normalGrad(s64 Section[float64], y float64, t [4]float64, ea, ep float64) ([6]float64, error) {
+func normalGrad(s64 Section[float64], y float64, t [4]float64, ea, ep float64) (grad [6]float64, err error) {
 	gg, err := sectionGeometryGrad(s64, y)
 	if err != nil {
 		return [6]float64{}, err
@@ -138,7 +138,7 @@ func normalRun[T Float](s Section[T], q, n, slope, k T, stdDev []T, corr [][]T, 
 		return failed[T](&InvalidInputError{"std_dev", "must have the length of the inputs"})
 	}
 	sd := stdDevs(stdDev)
-	if _, err := uncertainValidate([]string{"std_dev", "std_dev", "std_dev", "std_dev", "std_dev", "std_dev"}, sd, corr); err != nil {
+	if _, err = uncertainValidate([]string{"std_dev", "std_dev", "std_dev", "std_dev", "std_dev", "std_dev"}, sd, corr); err != nil {
 		return failed[T](err)
 	}
 	s64 := sectionToF64(s)
@@ -161,7 +161,7 @@ func chezyNormalRun[T Float](s Section[T], q, c, slope T, stdDev []T, corr [][]T
 		return failed[T](&InvalidInputError{"std_dev", "must have the length of the inputs"})
 	}
 	sd := stdDevs(stdDev)
-	if _, err := uncertainValidate([]string{"std_dev", "std_dev", "std_dev", "std_dev", "std_dev"}, sd, corr); err != nil {
+	if _, err = uncertainValidate([]string{"std_dev", "std_dev", "std_dev", "std_dev", "std_dev"}, sd, corr); err != nil {
 		return failed[T](err)
 	}
 	s64 := sectionToF64(s)
@@ -176,7 +176,7 @@ func chezyNormalRun[T Float](s Section[T], q, c, slope T, stdDev []T, corr [][]T
 		[]string{sn[0], sn[1], "discharge", "c", "slope"}, sd, corr, onlyUsed, w)
 }
 
-func measuredSplit[T Float](s SectionU[T], in ...Measured[T]) (Section[T], []T, []T) {
+func measuredSplit[T Float](s SectionU[T], in ...Measured[T]) (section Section[T], values, deviations []T) {
 	p, sds := s.split()
 	vals := make([]T, len(in))
 	sd := make([]T, 0, 2+len(in))
