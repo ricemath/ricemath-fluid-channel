@@ -178,6 +178,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The area of the water, in length squared.
 - **It fails when:** An input is not a finite number, a size is out of range, or the depth is 0, negative or above the diameter of a circle. It also fails when the result is too large for the number type.
 - **Method:** The library uses the area formula of the shape.
+- **Uncertain form:** `flow_area_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### wetted_perimeter
 
@@ -191,6 +192,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The length of the wet wall, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
 - **Method:** The library uses the perimeter formula of the shape.
+- **Uncertain form:** `wetted_perimeter_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### top_width
 
@@ -204,6 +206,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The width of the surface, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
 - **Method:** The library uses the surface width formula of the shape.
+- **Uncertain form:** `top_width_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### hydraulic_radius
 
@@ -217,6 +220,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The hydraulic radius, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
 - **Method:** The library divides the flow area by the wetted perimeter.
+- **Uncertain form:** `hydraulic_radius_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### centroid_depth
 
@@ -230,6 +234,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The depth of the centre of the water area below the surface, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
 - **Method:** The library uses the centroid formula of the shape.
+- **Uncertain form:** `centroid_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ## Critical flow
 
@@ -245,6 +250,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The Froude number, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
 - **Method:** The library divides the speed of the water by the speed of a small wave.
+- **Uncertain form:** `froude_number_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### critical_depth
 
@@ -258,6 +264,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The critical depth, in length units.
 - **It fails when:** An input is not finite, the section is out of range, the discharge or `g` is 0 or negative, or the solver does not find an answer.
 - **Method:** The library solves the critical flow equation, with a closed form for a rectangle and a triangle and a search for other shapes.
+- **Uncertain form:** `critical_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ## Uniform flow
 
@@ -273,6 +280,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, `n` or `k` is 0 or negative, or the slope is negative.
 - **Method:** The library uses the Manning equation.
+- **Uncertain form:** `manning_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; n, k > 0; slope >= 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### chezy_discharge
 
@@ -286,6 +294,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, `c` is 0 or negative, or the slope is negative.
 - **Method:** The library uses the Chezy equation.
+- **Uncertain form:** `chezy_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; c > 0; slope >= 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### critical_slope
 
@@ -299,6 +308,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The critical slope, a number without unit.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `k` or `g` is 0 or negative.
 - **Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
+- **Uncertain form:** `critical_slope_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, n, k, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### manning_roughness
 
@@ -312,6 +322,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The Manning roughness `n`, in s/m^(1/3) with SI inputs.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge, the slope or `k` is 0 or negative.
 - **Method:** The library turns the Manning equation around to give `n`.
+- **Uncertain form:** `manning_roughness_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, slope, k > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### chezy_coefficient
 
@@ -325,6 +336,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The Chezy coefficient, in square root of length per time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or the slope is 0 or negative.
 - **Method:** The library turns the Chezy equation around to give the coefficient.
+- **Uncertain form:** `chezy_coefficient_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, slope > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### mean_boundary_shear_stress
 
@@ -338,6 +350,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The shear stress, in force for each unit of area.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the slope is negative, or the density or `g` is 0 or negative.
 - **Method:** The library multiplies density, gravity, hydraulic radius and slope.
+- **Uncertain form:** `mean_boundary_shear_stress_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; slope >= 0; density, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ## Normal depth
 
@@ -353,6 +366,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer.
 - **Method:** The library solves the Manning equation for the depth with a bracketing search.
+- **Uncertain form:** `normal_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, n, slope, k > 0; circular Q <= Qmax). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); circular normal depth near the maximum discharge; a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### chezy_normal_depth
 
@@ -366,6 +380,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `c` or `slope` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry.
 - **Method:** The library solves the Chezy equation for the depth with a bracketing search.
+- **Uncertain form:** `chezy_normal_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, c, slope > 0; circular Q <= Qmax). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); circular normal depth near the maximum discharge; a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ## Energy and hydraulic jump
 
@@ -381,6 +396,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The specific energy, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
 - **Method:** The library adds the depth and the speed head.
+- **Uncertain form:** `specific_energy_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### alternate_depth
 
@@ -394,6 +410,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The alternate depth, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no other depth has this energy.
 - **Method:** The library searches for the second depth with the same specific energy, on the other side of the critical depth.
+- **Uncertain form:** `alternate_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, g > 0; equal-energy root must fit the circle). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); depth at critical depth (the two roots merge); a circle root that reaches the diameter. Jumps: none, so no output is unavailable here.
 
 ### minimum_specific_energy
 
@@ -407,6 +424,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The minimum specific energy, in length units.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative.
 - **Method:** The library finds the critical depth and gives the energy there.
+- **Uncertain form:** `minimum_specific_energy_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### energy_discharge
 
@@ -420,6 +438,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the energy is below the depth, or `energy` or `g` is 0 or negative.
 - **Method:** The library finds the speed from the energy left after the depth, and multiplies it by the flow area.
+- **Uncertain form:** `energy_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; E >= y; g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### max_discharge_at_energy
 
@@ -433,6 +452,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The largest discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section is out of range, or `energy` or `g` is 0 or negative.
 - **Method:** The library finds the depth where the discharge is largest and gives the discharge there.
+- **Uncertain form:** `max_discharge_at_energy_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; E, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### specific_force
 
@@ -446,6 +466,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The specific force, in length cubed.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `g` is 0 or negative.
 - **Method:** The library adds the momentum term and the pressure term.
+- **Uncertain form:** `specific_force_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### sequent_depth
 
@@ -459,6 +480,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The sequent depth, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or `g` is 0 or negative. For a circle, it fails when no depth has the same specific force.
 - **Method:** The library finds the other depth that has the same specific force.
+- **Uncertain form:** `sequent_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, g > 0; equal-force root must fit the circle). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); depth at critical depth (the two roots merge); a circle root that reaches the diameter. Jumps: none, so no output is unavailable here.
 - **With uncertainty:** `sequent_depth_u` takes one measured number for each input and gives the depth with its standard deviation; `sequent_depth_propagate` also gives the gradient.
 
 ### jump_head_loss
@@ -473,6 +495,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The energy loss, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge or `g` is 0 or negative, or there is no sequent depth.
 - **Method:** The library uses the rectangular jump loss relation or the energy difference between the shallow and deep sides.
+- **Uncertain form:** `jump_head_loss_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, g > 0; sequent root must exist). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); depth at critical depth (the two roots merge); a circle root that reaches the diameter. Jumps: none, so no output is unavailable here.
 
 ## Gradually varied flow
 
@@ -488,6 +511,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The friction slope, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n` or `k` is 0 or negative.
 - **Method:** The library uses the Manning equation to find the slope that gives this discharge.
+- **Uncertain form:** `friction_slope_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; n, k > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### gvf_slope
 
@@ -501,6 +525,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The change of depth for each unit of length, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n`, `k` or `g` is 0 or negative. It fails when the flow is exactly critical.
 - **Method:** The library divides the difference between the bed slope and the friction slope by one minus the square of the Froude number.
+- **Uncertain form:** `gvf_slope_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; n, k, g > 0; slope finite; Fr != 1). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); Froude number 1 (no value). Jumps: none, so no output is unavailable here.
 
 ### direct_step_length
 
@@ -514,6 +539,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The distance along the channel, in length units.
 - **It fails when:** An input is not finite, the section or a depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, `steps` is 0, or the average friction slope equals the bed slope in a step.
 - **Method:** The library adds up the length of each equal depth step with the direct step method.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### profile_class
 
@@ -527,6 +553,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** A `Profile` value, one of the 12 classes: M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge, `n`, `k` or `g` is 0 or negative. It fails when the depth equals the normal depth or the critical depth exactly.
 - **Method:** The library compares the depth with the normal depth and the critical depth.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### standard_step_depth
 
@@ -540,6 +567,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The depth at the new place, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits.
 - **Method:** The library solves the energy balance between the two places with a bracketing search.
+- **Uncertain form:** `standard_step_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, n, k, g > 0; slope finite; dx > 0 if y > yc, dx < 0 otherwise; a root must exist on the selected branch). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); depth at critical depth (the two roots merge); a circle root that reaches the diameter. Jumps: none, so no output is unavailable here.
 
 ### standard_step_profile
 
@@ -553,6 +581,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** Nothing is returned. The function writes one depth for each station into `depths`.
 - **It fails when:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay.
 - **Method:** The library calls `standard_step_depth` for each station, one after the other.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ## Parabola, compound sections and sediment
 
@@ -632,6 +661,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the weir equation with the head to the power 3/2.
+- **Uncertain form:** `rectangular_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### v_notch_weir_discharge
 
@@ -645,6 +675,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the V-notch equation with the head to the power 5/2.
+- **Uncertain form:** `v_notch_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### broad_crested_weir_discharge
 
@@ -658,6 +689,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the equation for critical flow over the weir crest.
+- **Uncertain form:** `broad_crested_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### trapezoidal_weir_discharge
 
@@ -671,6 +703,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `head` is negative.
 - **Method:** The library adds the flow of the rectangle and of the two side triangles.
+- **Uncertain form:** `trapezoidal_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### rectangular_weir_head
 
@@ -684,6 +717,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `discharge` is negative.
 - **Method:** The library turns the rectangular weir equation around.
+- **Uncertain form:** `rectangular_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### v_notch_weir_head
 
@@ -697,6 +731,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `discharge` is negative.
 - **Method:** The library turns the V-notch equation around.
+- **Uncertain form:** `v_notch_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### trapezoidal_weir_head
 
@@ -710,6 +745,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `discharge` is negative.
 - **Method:** The library searches for the head that gives the discharge, starting from the rectangular head.
+- **Uncertain form:** `trapezoidal_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ## Culverts
 
@@ -727,6 +763,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The head loss, in length units.
 - **It fails when:** An input is not finite, the culvert has a bad size, the discharge is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
+- **Uncertain form:** `culvert_full_flow_loss_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_outlet_control_headwater
 
@@ -740,6 +777,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The headwater level, in length units.
 - **It fails when:** An input is not finite, the culvert has a bad size, the discharge or the outlet depth is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
+- **Uncertain form:** `culvert_outlet_control_headwater_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_full_flow_discharge
 
@@ -753,6 +791,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the culvert has a bad size, the loss is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library turns the full flow loss equation around.
+- **Uncertain form:** `culvert_full_flow_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_outlet_control_discharge
 
@@ -766,6 +805,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the culvert has a bad size, the outlet depth is negative, `k` or `g` is 0 or negative, or the available head is negative.
 - **Method:** The library finds the available head and turns the loss equation around.
+- **Uncertain form:** `culvert_outlet_control_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ## Numbers with an uncertainty
 
@@ -795,6 +835,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The value as `f32` or `f64`; conversion to `f32` can round it.
 - **It fails when:** It returns no error. A value too large for `f32` becomes infinity.
 - **Method:** The library uses a Rust number conversion.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### to_f64
 
@@ -808,6 +849,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The same value as `f64`, with no rounding for finite input.
 - **It fails when:** It returns no error; infinity and NaN stay special values.
 - **Method:** The library widens the number to `f64`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### abs
 
@@ -821,6 +863,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The size without a sign, in the same units.
 - **It fails when:** It returns no error; NaN stays NaN.
 - **Method:** The library clears the sign bit.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### min
 
@@ -834,6 +877,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The smaller value; it returns `other` if the values compare equal or either is NaN.
 - **It fails when:** It returns no error; `other` can be NaN.
 - **Method:** The library compares the two numbers.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### max
 
@@ -847,6 +891,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The larger value; it returns `other` if the values compare equal or either is NaN.
 - **It fails when:** It returns no error; `other` can be NaN.
 - **Method:** The library compares the two numbers.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### sqrt
 
@@ -860,6 +905,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The square root; its unit is the square root of the input unit.
 - **It fails when:** It returns no error; a negative input gives NaN.
 - **Method:** The library calls the square root function in `libm`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### cbrt
 
@@ -873,6 +919,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The cube root; its unit is the cube root of the input unit.
 - **It fails when:** It returns no error; NaN stays NaN.
 - **Method:** The library calls the cube root function in `libm`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### powf
 
@@ -886,6 +933,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The base raised to `p`; its unit is the input unit raised to `p`.
 - **It fails when:** It returns no error; an undefined real power can give NaN, and an overflow can give infinity.
 - **Method:** The library calls the power function in `libm`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### asin
 
@@ -899,6 +947,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** An angle in radians from -pi/2 to pi/2 for input in range.
 - **It fails when:** It returns no error; an input outside -1 to 1 gives NaN.
 - **Method:** The library calls the inverse sine function in `libm`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### tan
 
@@ -912,6 +961,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The tangent, a number without unit.
 - **It fails when:** It returns no error; infinity gives NaN, and values near a vertical angle can be very large.
 - **Method:** The library calls the tangent function in `libm`.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### hypot
 
@@ -925,6 +975,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The longest side length, in the same units.
 - **It fails when:** It returns no error; overflow can give infinity, and special inputs follow `libm` rules.
 - **Method:** The library calls the hypotenuse function in `libm` without first squaring both inputs.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### is_nan
 
@@ -938,6 +989,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** `true` for NaN; `false` for all other values.
 - **It fails when:** It cannot fail.
 - **Method:** The library checks the number type for NaN.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### is_finite
 
@@ -951,6 +1003,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** `true` if the value is neither infinity nor NaN; otherwise `false`.
 - **It fails when:** It cannot fail.
 - **Method:** The library checks whether the value is finite.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### rectangular_weir_discharge_batch
 
@@ -964,6 +1017,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### broad_crested_weir_discharge_batch
 
@@ -977,6 +1031,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ### batch_kernel
 
@@ -990,6 +1045,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** The text `scalar`.
 - **It fails when:** This function does not fail.
 - **Method:** Returns the name of the current batch method.
+- **Uncertain form:** none. This function takes plain numbers only.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
