@@ -4,6 +4,8 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Fortran: 14 new functions (`fc_parabola_*`, `fc_compound_*`, `fc_shields_parameter`, `fc_critical_shear_stress`, `fc_bedload_mpm`, `fc_bedload_eb`), tested against the reference data. COBOL has a user page, `cobol/README.md`, and `tools/gate.sh` builds and runs its tests.
+
 - Java: measured overloads and `...Propagate` methods for `culvertFullFlowDischarge`, `culvertFullFlowLoss`, `culvertOutletControlDischarge`, `culvertOutletControlHeadwater`, `frictionSlope`, `gvfSlope`, `chezyNormalDepth`, `normalDepth`, `bedloadEb`, `bedloadMpm`, `criticalShearStress`, `shieldsParameter`, `compoundConveyanceDcm` and `compoundConveyanceScm`. New record `MeasuredCulvert`. Plain calls do not change.
 
 - Ada: measured overloads of `Flow_Area`, `Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid, triangle) with standard deviation, gradient and `near_limit` notes. Plain calls do not change.

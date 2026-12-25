@@ -495,6 +495,31 @@ The headings below are the Rust names. Put `fc_` in front to get the Fortran nam
 - The Fortran tests call the C library and compare each result with the reference rows of the Rust tests.
 - These checks show agreement on the reference rows only. They do not show accuracy for all inputs.
 
+### Parabola, compound sections and sediment
+
+These 14 calls take 
+
+| Name | Inputs | Result |
+|---|---|---|
+| `parabola_area` | `c`, `depth` | area, m^2 |
+| `parabola_wetted_perimeter` | `c`, `depth` | wet length, m |
+| `parabola_top_width` | `c`, `depth` | surface width, m |
+| `parabola_hydraulic_radius` | `c`, `depth` (above 0) | m |
+| `compound_flow_area` | `bottom_width`, `side_slope`, `bank_height`, `left_width`, `right_width`, `depth` | area, m^2 |
+| `compound_wetted_perimeter` | the same six | m |
+| `compound_top_width` | the same six | m |
+| `compound_hydraulic_radius` | the same six (`depth` above 0) | m |
+| `compound_conveyance_dcm` | the six, then `n_main`, `n_plain`, `k` | conveyance, m^3/s |
+| `compound_conveyance_scm` | the six, then `n_main`, `n_plain`, `k` | conveyance, m^3/s |
+| `shields_parameter` | `shear_stress` (Pa), `sediment_density`, `water_density` (kg/m^3), `grain_diameter` (m), `g` | no unit |
+| `critical_shear_stress` | `critical_shields`, the two densities, `grain_diameter`, `g` | Pa |
+| `bedload_mpm` | `shear_stress`, `critical_shields`, the two densities, `grain_diameter`, `g` | bed load, m^2/s |
+| `bedload_eb` | the same six, then `viscosity` (m^2/s) | bed load, m^2/s |
+
+For example, a parabola with `c` = 1.5 and `depth` = 4.0 gives an area of 16.0 m^2. A grain of 0.002 m in a stress of 5 Pa gives a Shields parameter of 0.15445 and, with a critical value of 0.047, a bed load of 1.01396e-4 m^2/s (`bedload_mpm`). `fortran/test/expansion.f90` checks each of these functions against the reference data.
+
+These 14 functions have no measured form in Fortran yet: the generic names accept `fc_measured` only for the functions that the generator `tools/gen_fortran_measured.py` lists. Use the plain call.
+
 ## Measured inputs and uncertainty
 
 The plain calls above do not change. Each call keeps its name, its arguments, its errors and its result bits.
