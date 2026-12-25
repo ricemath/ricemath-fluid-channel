@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Python: the release workflow builds a source package (it needs Rust, no built C library) and wheels for free-threaded Python 3.14t; both are build artifacts and are not on PyPI yet.
 - Fortran: 14 new functions (`fc_parabola_*`, `fc_compound_*`, `fc_shields_parameter`, `fc_critical_shear_stress`, `fc_bedload_mpm`, `fc_bedload_eb`), tested against the reference data. COBOL has a user page, `cobol/README.md`, and `tools/gate.sh` builds and runs its tests.
 - C release: add the Windows on ARM64 archive and the `x86-64-v3` and `x86-64-v4` archives for Linux and Windows. The normal archive stays the recommended one.
 - Ada: new units `Normal` (`Normal_Depth`, `Chezy_Normal_Depth`), `Jump` (`Specific_Force`, `Sequent_Depth`, `Jump_Head_Loss`) and `Profile_Class` (`Classify`), and the procedure `Step.Standard_Step_Profile`. They replay the reference files in f32 and f64. The measured forms of these functions are not written in Ada.

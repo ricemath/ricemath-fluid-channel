@@ -158,3 +158,9 @@ print(channel.BACKEND, channel.__version__)
 The package does not convert units.
 Use one consistent system of units in each call.
 The [Python document](python.md) lists the arguments of each function.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources, and `pip` builds it with Rust and maturin; it holds no built C library, because the pyo3 module file keeps every C function and the ctypes layer loads that file as its last choice.
+The wheel for free-threaded Python 3.14t is built with `--no-default-features --features free-threaded`, which turns off the abi3 feature and declares that the module does not need the GIL.
+Both are built by `.github/workflows/wheels.yml` as the jobs `sdist` and `freethreaded`; their artifacts are named `extra-...`, so the `publish` job does not upload them.

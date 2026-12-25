@@ -24,6 +24,12 @@ pip install pyrmathfluidchannel
 - Wheels for Windows: x86-64 (amd64).
 - A wheel needs no other Python package.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (CPython 3.11 and later) | wheel (abi3) | on PyPI |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheel for 3.14t | built by the release workflow, not on PyPI yet |
+
 Import the package in your program with this line:
 
 ```python
