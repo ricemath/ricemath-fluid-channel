@@ -279,7 +279,7 @@ export async function load(source) {
 }
 
 // Parabola, compound-section and sediment functions, in the order of the module's numbers.
-/** @typedef {Record<string, (...args: number[]) => number>} Expansion */
+/** @typedef {Record<string, (...args: any[]) => any>} Expansion */
 /** @type {readonly (readonly [string, number])[]} */
 const expansion = [
   ['parabolaArea', 2], ['parabolaWettedPerimeter', 2], ['parabolaTopWidth', 2],
@@ -296,12 +296,36 @@ const expansion = [
  */
 export async function loadExpansion(source) {
   const {memory, invoke, send} = bind((await load(source)).exports);
+  const section = 'bottom_width side_slope bank_height left_width right_width depth';
+  const sediment = 'sediment_density water_density grain_diameter g';
+  /** Input names of each member, as in the C header (the slots of an uncertainty note). */
+  const inputNames = [
+    'c depth', 'c depth', 'c depth', 'c depth', section, section, section, section,
+    `${section} n_main n_plain k`, `${section} n_main n_plain k`,
+    `shear_stress ${sediment}`, `critical_shields ${sediment}`,
+    `shear_stress critical_shields ${sediment}`, `shear_stress critical_shields ${sediment} viscosity`,
+  ].map(names => names.split(' '));
   /** @param {string} callExport @returns {Expansion} */
   const precision = (callExport) => Object.freeze(/** @type {Expansion} */ (Object.fromEntries(
-    expansion.map(([member, count], index) => [member, (/** @type {number[]} */ ...args) => {
+    expansion.map(([member, count], index) => [member, (/** @type {unknown[]} */ ...args) => {
       if (args.length !== count) badCall(`wrong argument count: ${member}`);
-      send(callExport, index, args);
-      return new DataView(memory.buffer).getFloat64(invoke('result_ptr'), true);
+      if (args.every(isNumber)) {
+        send(callExport, index, args);
+        return new DataView(memory.buffer).getFloat64(invoke('result_ptr'), true);
+      }
+      // At least one input is a record { value, stdDev }: the call with an uncertainty.
+      const names = /** @type {string[]} */ (inputNames[index]);
+      const values = args.map((item, i) => (isNumber(item) ? item : measuredValue(names[i] ?? '', item)));
+      const deviations = args.map(item => (isNumber(item) ? 0 : /** @type {Measure} */ (item).stdDev));
+      send(`${callExport}_u`, index, [...values, ...deviations]);
+      const start = invoke('result_ptr');
+      const view = new DataView(memory.buffer);
+      const result = Array.from({length: invoke('result_len')}, (_, k) => view.getFloat64(start + 8 * k, true));
+      const note = /** @type {number} */ (result[2]);
+      const warnings = note === 0 ? [] : [{kind: 'near_limit', input: names[note - 1] ?? ''}];
+      for (const w of warnings) console.warn(`${member}: near_limit: ${w.input}`);
+      return {value: /** @type {number} */ (result[0]), stdDev: /** @type {number} */ (result[1]),
+        gradient: result.slice(3), inputs: names, warnings};
     }]))));
   return Object.freeze({f64: precision('expansion_call'), f32: precision('expansion_call_f32')});
 }
