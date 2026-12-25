@@ -4,6 +4,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Make a minimal repository with the standard configuration and its SIMD exception.
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn repository(name: &str) -> PathBuf {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -29,6 +33,9 @@ fn repository(name: &str) -> PathBuf {
 
 /// Return the checker status and all diagnostics.
 fn check(root: &Path, self_test: bool) -> Option<(bool, String)> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let mut command = Command::new("python3");
     command
         .arg("-I")

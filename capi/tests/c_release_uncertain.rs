@@ -5,8 +5,12 @@
 //! point is declared and exported, the plain header is unchanged, and the binding inventories read only
 //! the plain header.
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
+    use crate::tool_present::tool_present;
     use std::collections::BTreeSet;
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -99,6 +103,9 @@ mod tests {
         let plain_only = "#include \"ricemath_fluidchannel.h\"\nint main(void) { double v = 0.0; return (int)rm_fluidchannel_rectangular_weir_discharge(2.0, 0.3, 0.6, 9.81, &v, 0) != 0; }\n";
         let mut sources: Vec<String> = programs.iter().map(|code| format!("{code}\n")).collect();
         sources.push(plain_only.to_owned());
+        if !tool_present("cc", "--version") {
+            return;
+        }
         for (index, source) in sources.iter().enumerate() {
             let src = dist.join(format!("example{index}.c"));
             let exe = dist.join(format!("example{index}"));
@@ -142,6 +149,9 @@ mod tests {
         let mut names = declared(&read(PLAIN));
         names.extend(declared(&read(EXPANSION)));
         names.extend(uncertain.iter().cloned());
+        if !tool_present("nm", "--version") {
+            return;
+        }
         let listing = Command::new("nm")
             .args(["-g", "--defined-only"])
             .arg(library())
