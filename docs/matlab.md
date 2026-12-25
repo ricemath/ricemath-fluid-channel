@@ -149,6 +149,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`manning_roughness`](#ricemathfluidchannelmanning_roughness) | `ricemath.fluidchannel.manning_roughness(section, depth, discharge, slope, k)` |
 | [`mean_boundary_shear_stress`](#ricemathfluidchannelmean_boundary_shear_stress) | `ricemath.fluidchannel.mean_boundary_shear_stress(section, depth, slope, density, g)` |
 | [`minimum_specific_energy`](#ricemathfluidchannelminimum_specific_energy) | `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)` |
+| [`standard_step_profile`](#ricemathfluidchannelstandard_step_profile) | `ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)` |
 | [`normal_depth`](#ricemathfluidchannelnormal_depth) | `ricemath.fluidchannel.normal_depth(section, discharge, n, slope, k)` |
 | [`profile_class`](#ricemathfluidchannelprofile_class) | `ricemath.fluidchannel.profile_class(section, depth, discharge, n, slope, k, g)` |
 | [`rectangular_weir_discharge`](#ricemathfluidchannelrectangular_weir_discharge) | `ricemath.fluidchannel.rectangular_weir_discharge(width, head, cd, g)` |
@@ -165,7 +166,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`version`](#ricemathfluidchannelversion) | `ricemath.fluidchannel.version()` |
 | [`wetted_perimeter`](#ricemathfluidchannelwetted_perimeter) | `ricemath.fluidchannel.wetted_perimeter(section, depth)` |
 
-Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, powf, sqrt, standard_step_profile, tan, to_f64.
+Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, powf, sqrt, tan, to_f64.
 
 These functions are in the Rust library. This package does not have them yet.
 
@@ -1343,7 +1344,7 @@ To report a fault or ask a question, open an issue on the [issues page](https://
 
 ## Technical notes
 
-The C functions `standard_step_profile` (slice or buffer binding), `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
+The C functions `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
 
 #### Bits
 Each element calls C directly, preserving Rust result bits for its precision; the Rust core uses `libm`. Single inputs run in f32; casting a double result to single is a different

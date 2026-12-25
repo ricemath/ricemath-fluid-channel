@@ -122,6 +122,7 @@ The table lists every function, its arguments in order and its result unit. Each
 | `FLUIDCHANNEL.GVF_SLOPE` | `section, depth, Q, n, slope, k, g` | dimensionless |
 | `FLUIDCHANNEL.DIRECT_STEP_LENGTH` | `section, Q, n, slope, k, g, depths, steps` | L |
 | `FLUIDCHANNEL.STANDARD_STEP_DEPTH` | `section, Q, n, slope, k, g, depth, dx` | L |
+| `FLUIDCHANNEL.STANDARD_STEP_PROFILE` | `section, reach (Q, n, slope, k, g), depth, stations` (a range of one column) | L, one value per station |
 | `FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE` | `width, head, cd, g` | L³/T |
 | `FLUIDCHANNEL.V_NOTCH_WEIR_DISCHARGE` | `angle, head, cd, g` | L³/T |
 | `FLUIDCHANNEL.BROAD_CRESTED_WEIR_DISCHARGE` | `width, head, cd, g` | L³/T |
@@ -141,9 +142,9 @@ The table lists every function, its arguments in order and its result unit. Each
 | `FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD` | `width, side_slope, Q, cd, g` | L |
 | `FLUIDCHANNEL.V_NOTCH_WEIR_HEAD` | `angle, Q, cd, g` | L |
 
-Not in this language: abs, asin, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, sqrt, standard_step_profile, tan, to_f64.
+Not in this language: abs, asin, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, sqrt, tan, to_f64.
 
-These functions are in the Rust library. This add-in does not have them. `standard_step_profile` gives one depth for each station, so it returns a list; a cell function returns one number. Use `FLUIDCHANNEL.STANDARD_STEP_DEPTH` for one step. The other names are Rust helpers, not hydraulic functions.
+These functions are in the Rust library. This add-in does not have them. `FLUIDCHANNEL.STANDARD_STEP_PROFILE` gives one depth for each station in a range, and spills into a column of cells. It takes at most 256 stations. Use `FLUIDCHANNEL.STANDARD_STEP_DEPTH` for one step. The other names are Rust helpers, not hydraulic functions.
 
 ### The range inputs
 
@@ -986,6 +987,17 @@ A2:G2 = 1, 0, 0, 20, 0.012, 0.5, 0
 - **Method:** The library finds the critical depth and gives the energy there.
 - **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
 - **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.MINIMUM_SPECIFIC_ENERGY(section, 2, 9.81)` shows 0.534738.
+
+### `FLUIDCHANNEL.STANDARD_STEP_PROFILE`
+
+**In plain words:** Gives the water depth at each station (distance) along a reach, from one column of station cells.
+
+- **Call:** `=FLUIDCHANNEL.STANDARD_STEP_PROFILE(section, reach, depth, stations)`
+- **Inputs:** `section` (as for `flow_area`, five cells); `reach` (discharge, n, slope, k, g, five cells as for `STANDARD_STEP_DEPTH`); `depth` (the depth at the first station); `stations` (a range of one column with 1 to 256 numbers, in order).
+- **Result:** A column of depths, one for each station. The cells spill down from the formula cell.
+- **It fails when:** An input is not finite, a station is not a number, the range is empty or has more than 256 cells, or the C library gives an error for the step.
+- **Method:** The library runs the standard step method for each station.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
 
 ### `FLUIDCHANNEL.ENERGY_DISCHARGE`
 
