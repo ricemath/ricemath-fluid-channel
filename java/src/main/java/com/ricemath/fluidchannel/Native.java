@@ -239,9 +239,9 @@ final class Native {
      * @param corr the correlation matrix, or null for independent inputs
      * @return the result
      */
-    static UncertainResult propagate(String name, Section section, double[] a, String[] names, double[] stdDev,
+    static UncertainResult propagate(String name, NativeStruct section, double[] a, String[] names, double[] stdDev,
             double[][] corr) {
-        int slots = section == null ? 0 : 2;
+        int slots = section == null ? 0 : section instanceof Culvert ? 5 : 2;
         int n = slots + a.length;
         if (stdDev == null || stdDev.length != n) {
             throw new FluidChannelException(ErrorKind.INVALID_INPUT, "std_dev", "must have one value for each input",
@@ -329,7 +329,13 @@ final class Native {
         }
     }
 
-    private static String sectionSlot(Section section, int slot) {
+    private static String sectionSlot(NativeStruct struct, int slot) {
+        if (struct instanceof Culvert c) {
+            String[] box = {"span", "rise", "length", "n", "entrance_loss"};
+            String[] circ = {"diameter", "unused", "length", "n", "entrance_loss"};
+            return c.barrel() == Culvert.Barrel.BOX ? box[slot] : circ[slot];
+        }
+        Section section = (Section) struct;
         String[] pair = switch (section.kind()) {
             case RECTANGULAR -> new String[] {"width", "unused"};
             case TRAPEZOIDAL -> new String[] {"bottom_width", "side_slope"};
