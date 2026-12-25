@@ -13,6 +13,9 @@ const TARGETS: [&str; 6] = [
     "aarch64-pc-windows-msvc",
 ];
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 fn read(relative: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     fs::read_to_string(root.join(relative)).unwrap_or_default()
@@ -156,6 +159,9 @@ fn given_archive_docs_when_read_then_table_lists_normal_archive_first() {
 
 #[test]
 fn given_identical_files_when_packed_twice_then_both_archive_formats_are_repeatable() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let workflow = read(".github/workflows/c-release.yml");
     let script = workflow
         .split_once("          python - <<'PY'\n")
