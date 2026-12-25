@@ -1398,6 +1398,26 @@ printf "%.6g\n", $value;
 
 - **Method:** The library finds the available head and turns the loss equation around.
 
+## Measured inputs and uncertainty
+
+The plain calls above do not change: same names, same arguments, same errors, same result types and same bits. This section is optional.
+
+Give any numeric argument as a record `{ value => ..., std_dev => ... }` instead of a number. You can mix records and numbers in the usual argument order. A section or culvert record can hold records in its number fields. The call then returns a hash reference with `value`, `std_dev`, `gradient`, `inputs` and `warnings`. Plain arguments return a plain number.
+
+```perl
+use Math::RiceMath::FluidChannel qw(flow_area);
+
+my $section = { kind => 0, width => 3 };
+my $plain   = flow_area( $section, 0.5 );                              # 1.5
+my $result  = flow_area( $section, { value => 0.5, std_dev => 0.01 } ); # value 1.5, std_dev 0.03
+```
+
+- **Independence:** the library treats every record as an independent input. `std_dev` is the quadrature sum of the gradient terms.
+- **Correlated inputs:** use the gradient `g` in `inputs` order (a rectangle section gives `width`, an unused slot and `depth`). For a covariance matrix `C`, the variance is the sum of `g[i] * C[i][j] * g[j]`.
+- **Limits:** if the interval of two standard deviations leaves the range of an input, the call returns the full result and `carp` reports `near_limit` with the input name. The same warning appears in `warnings`.
+- **Errors:** a negative, infinite or NaN `std_dev` throws an error that names `std_dev`. A RiceMath `Uncertain` object throws an error about lost correlations. A nominal point that the core rejects keeps the core reason. An output with no value near a seam throws `no_value`.
+- **Not supported:** `direct_step_length`, `profile_class` and `standard_step_profile` take plain numbers only.
+
 ## Errors
 
 A failed call throws an object of a class under `Math::RiceMath::FluidChannel::Error`. Catch it with `eval`. Save `$@` at once (or `$EVAL_ERROR` from `English`). Check `ref` before you call `->isa`. The classes are `InvalidInput`, `OutOfRange`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic` and `UnknownError`.

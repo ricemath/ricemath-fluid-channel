@@ -383,6 +383,7 @@ msec! { rm_fluidchannel_specific_force_u, rm_fluidchannel_specific_force_f32_u, 
 msec! { rm_fluidchannel_froude_number_u, rm_fluidchannel_froude_number_f32_u, uncertain_flow::froude_number_propagate, 5, depth, discharge, g }
 msec! { rm_fluidchannel_energy_discharge_u, rm_fluidchannel_energy_discharge_f32_u, uncertain_flow::energy_discharge_propagate, 5, depth, energy, g }
 msec! { rm_fluidchannel_alternate_depth_u, rm_fluidchannel_alternate_depth_f32_u, uncertain_flow::alternate_depth_propagate, 5, depth, discharge, g }
+msec! { rm_fluidchannel_sequent_depth_u, rm_fluidchannel_sequent_depth_f32_u, uncertain_flow::sequent_depth_propagate, 5, depth, discharge, g }
 msec! { rm_fluidchannel_jump_head_loss_u, rm_fluidchannel_jump_head_loss_f32_u, uncertain_flow::jump_head_loss_propagate, 5, depth, discharge, g }
 msec! { rm_fluidchannel_critical_depth_u, rm_fluidchannel_critical_depth_f32_u, uncertain_flow::critical_depth_propagate, 4, discharge, g }
 msec! { rm_fluidchannel_minimum_specific_energy_u, rm_fluidchannel_minimum_specific_energy_f32_u, uncertain_flow::minimum_specific_energy_propagate, 4, discharge, g }
