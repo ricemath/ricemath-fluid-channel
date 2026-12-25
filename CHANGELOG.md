@@ -5,6 +5,7 @@ This file lists what is new for a user of each release. The newest release is fi
 ## Unreleased
 
 - Fortran: 14 new functions (`fc_parabola_*`, `fc_compound_*`, `fc_shields_parameter`, `fc_critical_shear_stress`, `fc_bedload_mpm`, `fc_bedload_eb`), tested against the reference data. COBOL has a user page, `cobol/README.md`, and `tools/gate.sh` builds and runs its tests.
+- C release: add the Windows on ARM64 archive and the `x86-64-v3` and `x86-64-v4` archives for Linux and Windows. The normal archive stays the recommended one.
 - Ada: new units `Normal` (`Normal_Depth`, `Chezy_Normal_Depth`), `Jump` (`Specific_Force`, `Sequent_Depth`, `Jump_Head_Loss`) and `Profile_Class` (`Classify`), and the procedure `Step.Standard_Step_Profile`. They replay the reference files in f32 and f64. The measured forms of these functions are not written in Ada.
 - Java: measured overloads and `...Propagate` methods for `culvertFullFlowDischarge`, `culvertFullFlowLoss`, `culvertOutletControlDischarge`, `culvertOutletControlHeadwater`, `frictionSlope`, `gvfSlope`, `chezyNormalDepth`, `normalDepth`, `bedloadEb`, `bedloadMpm`, `criticalShearStress`, `shieldsParameter`, `compoundConveyanceDcm` and `compoundConveyanceScm`. New record `MeasuredCulvert`. Plain calls do not change.
 

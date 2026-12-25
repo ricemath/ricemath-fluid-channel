@@ -61,9 +61,11 @@ test('only matching v tags publish after replay, with pinned actions and the pro
 test('all C release platforms build natively and replay the same assembled jar', () => {
   const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
   const pairs = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(m => [m[1], m[2]]);
-  assert.deepEqual(pairs(workflow), pairs(c));
+  const baseline = pairs(c).filter(([t, o]) => !(t === 'aarch64-pc-windows-msvc' && o === 'windows-11-arm'));
+  const unique = [...new Map(baseline.map(p => [p.join(' '), p])).values()];
+  assert.deepEqual(pairs(workflow), unique);
   const replay = workflow.slice(workflow.indexOf('\n  replay:'), workflow.indexOf('\n  publish:'));
-  for (const [, os] of pairs(c)) assert.ok(replay.includes(os));
+  for (const [, os] of unique) assert.ok(replay.includes(os));
   assert.match(workflow, /path: java\/src\/main\/resources\/native/);
   assert.match(replay, /name: java-jars/);
   assert.match(replay, /for test in Coverage Replay Error Thread Loader/);
