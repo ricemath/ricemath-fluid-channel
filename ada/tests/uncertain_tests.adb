@@ -223,6 +223,46 @@ package body Uncertain_Tests is
                  Corr => M.Unc.Identity (4)).Std_Dev = R.Std_Dev, "identity correlation");
    end Test_Measured_Forms;
 
+   --  Given the measured forms of the section and culvert functions, when they run, then the
+   --  value equals the plain call, the gradient is the analytic one for a power law, and an
+   --  invalid input or a bad deviation is an error.
+   procedure Test_Section_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Plain : constant M.Uniform_Plain.Result := M.Uniform_Plain.Manning_Discharge
+        ((M.Uniform_Plain.Shapes.Rectangular, 3.0), 1.2, 0.013, 0.001, 1.0);
+      R : constant M.Result := M.Manning_Discharge
+        ((M.Rectangular, Mv (3.0, 0.02)), Mv (1.2, 0.01), Mv (0.013, 0.001), Mv (0.001), Mv (1.0));
+      Energy : constant M.Result := M.Specific_Energy
+        ((M.Trapezoidal, Mv (2.0), Mv (1.5)), Mv (0.8), Mv (3.0, 0.1), Mv (9.81));
+      Plain_Energy : constant M.Energy_Plain.Result := M.Energy_Plain.Specific_Energy
+        ((M.Energy_Plain.Shapes.Trapezoidal, 2.0, 1.5), 0.8, 3.0, 9.81);
+      Loss : constant M.Result := M.Culvert_Full_Flow_Loss
+        ((Kind => M.Box_Barrel, Length => Mv (30.0), N => Mv (0.013), Entrance_Loss => Mv (0.5),
+          Span => Mv (2.0), Rise => Mv (1.5)), Mv (4.0, 0.1), Mv (1.0), Mv (9.81));
+      Plain_Loss : constant M.Culvert_Plain.Result := M.Culvert_Plain.Culvert_Full_Flow_Loss
+        ((Shape => (M.Culvert_Plain.Shapes.Box_Barrel, 2.0, 1.5), Length => 30.0, N => 0.013,
+          Entrance_Loss => 0.5), 4.0, 1.0, 9.81);
+   begin
+      Assert (R.Success and then Plain.Success and then R.Value = Plain.Value, "manning is plain");
+      Assert (R.Count = 5 and then abs (R.Gradient (4) - 0.5 * R.Value / 0.001) <= 1.0e-6 * R.Value
+              and then abs (R.Gradient (3) + R.Value / 0.013) <= 1.0e-6 * R.Value
+              and then R.Std_Dev > 0.0, "manning gradient");
+      Assert (Energy.Success and then Plain_Energy.Success and then Energy.Value = Plain_Energy.Value
+              and then Energy.Count = 5, "energy is plain");
+      Assert (Loss.Success and then Plain_Loss.Success and then Loss.Value = Plain_Loss.Value
+              and then Loss.Count = 8, "culvert loss is plain");
+      Assert (not M.Manning_Discharge
+                ((M.Rectangular, Mv (-3.0)), Mv (1.2), Mv (0.013), Mv (0.001), Mv (1.0)).Success,
+              "invalid section");
+      Assert (not M.Froude_Number
+                ((M.Circular, Mv (1.0)), Mv (0.5, -1.0), Mv (1.0), Mv (9.81)).Success,
+              "negative deviation");
+      Assert (not M.Culvert_Full_Flow_Discharge
+                ((Kind => M.Circular_Barrel, Length => Mv (30.0), N => Mv (0.013),
+                  Entrance_Loss => Mv (0.5), Barrel_Diameter => Mv (1.0)),
+                 Mv (-1.0), Mv (1.0), Mv (9.81)).Success, "invalid loss");
+   end Test_Section_Forms;
+
    overriding function Name (T : Uncertain_Test_Case) return AUnit.Message_String is
      (AUnit.Format ("uncertain"));
 
@@ -234,5 +274,6 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Near_Limit'Access, "uncertain near limit and correlation");
       Register_Routine (T, Test_New_Forms'Access, "uncertain new forms correlated near limit");
       Register_Routine (T, Test_Measured_Forms'Access, "uncertain measured forms");
+      Register_Routine (T, Test_Section_Forms'Access, "uncertain section and culvert forms");
    end Register_Tests;
 end Uncertain_Tests;
