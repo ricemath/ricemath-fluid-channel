@@ -256,6 +256,12 @@ pub(crate) fn geometry<T: Float>(section: Section<T>, depth: T) -> Result<Geomet
 /// [`hydraulic_radius`] returns area divided by wetted perimeter.
 ///
 /// Reading aid: [Cross section (geometry)](https://en.wikipedia.org/wiki/Cross_section_(geometry)).
+///
+/// # References
+///
+/// Method: `docs/methods/section.md`, section `flow_area`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.area)
 }
@@ -294,6 +300,12 @@ pub fn flow_area<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
 /// [`hydraulic_radius`] combines area and wetted perimeter.
 ///
 /// Reading aid: [Wetted perimeter](https://en.wikipedia.org/wiki/Wetted_perimeter).
+///
+/// # References
+///
+/// Method: `docs/methods/section.md`, section `wetted_perimeter`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.perimeter)
 }
@@ -334,6 +346,12 @@ pub fn wetted_perimeter<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 /// [`crate::froude_number`] uses top width to measure the flow regime.
 ///
 /// Reading aid: [Cross section (geometry)](https://en.wikipedia.org/wiki/Cross_section_(geometry)).
+///
+/// # References
+///
+/// Method: `docs/methods/section.md`, section `top_width`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     value(geometry(section, depth)?.top_width)
 }
@@ -372,6 +390,12 @@ pub fn top_width<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
 /// [`crate::manning_discharge`] uses hydraulic radius for uniform flow.
 ///
 /// Reading aid: [Hydraulic radius](https://en.wikipedia.org/wiki/Hydraulic_radius).
+///
+/// # References
+///
+/// Method: `docs/methods/section.md`, section `hydraulic_radius`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     let g = geometry(section, depth)?;
     value(g.area / g.perimeter)
@@ -411,6 +435,12 @@ pub fn hydraulic_radius<T: Float>(section: Section<T>, depth: T) -> Result<T, Er
 /// [`crate::specific_force`] includes the hydrostatic moment about the surface.
 ///
 /// Reading aid: [Centroid](https://en.wikipedia.org/wiki/Centroid).
+///
+/// # References
+///
+/// Method: `docs/methods/section.md`, section `centroid_depth`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn centroid_depth<T: Float>(section: Section<T>, depth: T) -> Result<T, Error> {
     let g = geometry(section, depth)?;
     value(g.first_moment / g.area)

@@ -239,7 +239,7 @@ class Register:
         for name in sorted(self.public):
             _, entry = self.entry(name)
             for ref in (entry or {}).get("refs", []):
-                if name not in out[ref["work"]]:
+                if name not in out.setdefault(ref["work"], []):
                     out[ref["work"]].append(name)
         return out
 
@@ -290,6 +290,8 @@ class Register:
             out.append(f"Same method as [`{entry['of']}`]; see its record.")
         else:
             out.append(f"Method: `{file}`, section `{head}`.")
+        if entry.get("refs") or entry["kind"] != "same-as":
+            out.append("")
         for ref in entry.get("refs", []):
             out.append(f"- {self.ref_text(ref)}.")
         if entry["kind"] != "same-as" and not entry.get("refs"):
@@ -372,8 +374,10 @@ class Register:
         done, total = self.counts()
         line = (f"Sources: {done} of {total} public functions have a complete record of source and "
                 f"method; see the [list of sources]({HOME}docs/pages/bibliography.md).{MARK}")
-        lines = [x for x in (self.root / "README.md").read_text(encoding="utf-8").split("\n")
-                 if not x.endswith(MARK)]
+        lines = (self.root / "README.md").read_text(encoding="utf-8").split("\n")
+        while any(x.endswith(MARK) for x in lines):
+            at = next(i for i, x in enumerate(lines) if x.endswith(MARK))
+            del lines[at:at + 2]
         at = max(i for i, x in enumerate(lines) if x == "---")
         return "\n".join([*lines[:at], line, "", *lines[at:]])
 
@@ -393,6 +397,7 @@ def run(root: Path, write: bool) -> int:
     faults = reg.check()
     if write:
         for rel, text in reg.outputs().items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         print(f"bibliography: written; {len(faults)} fault(s)")
         return 0
@@ -450,12 +455,13 @@ def self_test() -> int:
             reg = Register(root)
             if label == "good" or label == "file differs":
                 for rel, text in reg.outputs().items():
+                    (root / rel).parent.mkdir(parents=True, exist_ok=True)
                     (root / rel).write_text(text, encoding="utf-8")
                 if label == "file differs":
                     (root / "docs/pages/bibliography.md").write_text("old\n", encoding="utf-8")
             faults = reg.check() + [
                 f"{r}: differs from the generated" for r, t in Register(root).outputs().items()
-                if (root / r).read_text(encoding="utf-8") != t]
+                if not (root / r).exists() or (root / r).read_text(encoding="utf-8") != t]
             ok = (not faults) if not want else any(want in f for f in faults)
             print(f"self-test {label}: {'ok' if ok else 'FAILED ' + str(faults)}")
             bad += not ok

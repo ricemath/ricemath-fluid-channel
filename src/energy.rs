@@ -77,6 +77,12 @@ use crate::solve::{Grow, solve_monotone};
 /// - [`specific_force`](crate::specific_force): evaluate momentum instead of energy.
 ///
 /// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
+///
+/// # References
+///
+/// Method: `docs/methods/energy.md`, section `specific_energy`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn specific_energy<T: Float>(
     section: Section<T>,
     depth: T,
@@ -127,6 +133,12 @@ pub fn specific_energy<T: Float>(
 /// - [`sequent_depth`](crate::sequent_depth): find an equal-momentum depth.
 ///
 /// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
+///
+/// # References
+///
+/// Method: `docs/methods/energy.md`, section `alternate_depth`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn alternate_depth<T: Float>(
     section: Section<T>,
     depth: T,
@@ -186,6 +198,12 @@ pub fn alternate_depth<T: Float>(
 /// - [`max_discharge_at_energy`]: the inverse, the largest discharge at an energy.
 ///
 /// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
+///
+/// # References
+///
+/// Method: `docs/methods/energy.md`, section `minimum_specific_energy`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn minimum_specific_energy<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -232,6 +250,12 @@ pub fn minimum_specific_energy<T: Float>(
 /// - [`max_discharge_at_energy`]: the largest discharge over all depths.
 ///
 /// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
+///
+/// # References
+///
+/// Method: `docs/methods/energy.md`, section `energy_discharge`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn energy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -281,6 +305,12 @@ pub fn energy_discharge<T: Float>(
 /// - [`energy_discharge`]: the discharge at a chosen depth.
 ///
 /// Reading aid: [Hydraulic head](https://en.wikipedia.org/wiki/Hydraulic_head).
+///
+/// # References
+///
+/// Method: `docs/methods/energy.md`, section `max_discharge_at_energy`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -> Result<T, Error> {
     check_section(section)?;
     check_positive("energy", energy)?;

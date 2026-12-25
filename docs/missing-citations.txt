@@ -1,51 +1,23 @@
-Measured::exact	no full derivation yet
-Measured::new	no full derivation yet
-Measured::std_dev	no full derivation yet
-Measured::value	no full derivation yet
-alternate_depth	no full derivation yet
-batch_kernel	no full derivation yet
 bedload_eb	the published relation; the source was not read
 bedload_mpm	the published relation; the source was not read
 broad_crested_weir_discharge	next part
 broad_crested_weir_discharge_batch	same as broad_crested_weir_discharge, which is not complete
 broad_crested_weir_discharge_propagate	next part
 broad_crested_weir_discharge_u	next part
-centroid_depth	no full derivation yet
 chezy_coefficient	textbook relation; the source was not read
 chezy_discharge	textbook relation; the source was not read
 chezy_normal_depth	textbook relation; the source was not read
 compound_conveyance_dcm	textbook relation; the source was not read
 compound_conveyance_scm	textbook relation; the source was not read
-compound_flow_area	no full derivation yet
-compound_hydraulic_radius	no full derivation yet
-compound_top_width	no full derivation yet
-compound_wetted_perimeter	no full derivation yet
-critical_depth	no full derivation yet
-critical_shear_stress	no full derivation yet
 critical_slope	textbook relation; the source was not read
 culvert_full_flow_discharge	textbook relation; the source was not read
 culvert_full_flow_loss	textbook relation; the source was not read
 culvert_outlet_control_discharge	textbook relation; the source was not read
 culvert_outlet_control_headwater	textbook relation; the source was not read
-direct_step_length	no full derivation yet
-energy_discharge	no full derivation yet
-flow_area	no full derivation yet
 friction_slope	textbook relation; the source was not read
-froude_number	no full derivation yet
-gvf_slope	no full derivation yet
-hydraulic_radius	no full derivation yet
-jump_head_loss	no full derivation yet
 manning_discharge	textbook relation; the source was not read
 manning_roughness	textbook relation; the source was not read
-max_discharge_at_energy	no full derivation yet
-mean_boundary_shear_stress	no full derivation yet
-minimum_specific_energy	no full derivation yet
 normal_depth	textbook relation; the source was not read
-parabola_area	no full derivation yet
-parabola_hydraulic_radius	no full derivation yet
-parabola_top_width	no full derivation yet
-parabola_wetted_perimeter	no full derivation yet
-profile_class	no full derivation yet
 rectangular_weir_discharge	next part
 rectangular_weir_discharge_batch	same as rectangular_weir_discharge, which is not complete
 rectangular_weir_discharge_propagate	next part
@@ -53,15 +25,10 @@ rectangular_weir_discharge_u	next part
 rectangular_weir_head	next part
 rectangular_weir_head_propagate	next part
 rectangular_weir_head_u	next part
-sequent_depth	no full derivation yet
-shields_parameter	no full derivation yet
-specific_energy	no full derivation yet
-specific_force	no full derivation yet
 standard_step_depth	textbook relation; the source was not read
 standard_step_depth_propagate	same as standard_step_depth, which is not complete
 standard_step_depth_u	same as standard_step_depth, which is not complete
 standard_step_profile	textbook method; the source was not read
-top_width	no full derivation yet
 trapezoidal_weir_discharge	next part
 trapezoidal_weir_discharge_propagate	next part
 trapezoidal_weir_discharge_u	next part
@@ -74,4 +41,3 @@ v_notch_weir_discharge_u	next part
 v_notch_weir_head	next part
 v_notch_weir_head_propagate	next part
 v_notch_weir_head_u	next part
-wetted_perimeter	no full derivation yet
