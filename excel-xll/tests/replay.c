@@ -65,7 +65,9 @@ static int ucase_check(const char *name, int bad, int32_t status, const rm_measu
     }
     const XLOPER12 *cells = answer->val.array.lparray; const double expected[2] = {out->value, out->std_dev};
     for (size_t i = 0; i < 2; ++i) {
-        if (cells[i].xltype != xltypeNum || memcmp(&cells[i].val.num, &expected[i], sizeof(double)) != 0) {
+        uint64_t got_bits = 0; uint64_t want_bits = 0;
+        memcpy(&got_bits, &cells[i].val.num, sizeof(got_bits)); memcpy(&want_bits, &expected[i], sizeof(want_bits));
+        if (cells[i].xltype != xltypeNum || got_bits != want_bits) {
             (void)fprintf(stderr, "uncertain %s: cell %u differs\n", name, (unsigned)i); return 1;
         }
     }

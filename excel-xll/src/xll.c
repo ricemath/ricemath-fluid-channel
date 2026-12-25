@@ -2,6 +2,7 @@
 #include "ricemath_fluidchannel.h"
 #include "ricemath_fluidchannel_expansion.h" // IWYU pragma: keep
 #include "ricemath_fluid_channel_uncertain.h"
+#include <math.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -163,13 +164,12 @@ static int32_t unpack_culvert_u(XLOPER12 *input, XLOPER12 *input_sd, rm_fluidcha
     rm_fluidchannel_culvert_u value = {{v[0], d[0]}, {v[1], d[1]}, {v[2], d[2]}, {v[3], d[3]}, {v[4], d[4]}, {v[5], d[5]}, (int32_t)v[6]};
     *culvert = value; return 0;
 }
-static void text(XLOPER12 *value, XCHAR *buffer, const char *source);
 static XLOPER12 *finish_u(int32_t code, const rm_measured_out *out) {
     static _Thread_local XLOPER12 cells[3]; static _Thread_local XCHAR note[256];
     if (code != 0) { return finish(code, 0); }
     const double numbers[2] = {out->value, out->std_dev};
     for (size_t i = 0; i < 2; ++i) {
-        if (numbers[i] == numbers[i] && numbers[i] - numbers[i] == 0) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
+        if (isfinite(numbers[i])) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
         else { cells[i].xltype = xltypeErr; cells[i].val.err = xlerrNum; }
     }
     text(&cells[2], note, rm_fluidchannel_note_text(out->note));
