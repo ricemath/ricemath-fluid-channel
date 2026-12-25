@@ -77,10 +77,10 @@ def slots(parameters: dict[str, object]) -> list[tuple[str, object]]:
     items: list[tuple[str, object]] = []
     for key, value in parameters.items():
         if isinstance(value, Section):
-            fields = SECTION_FIELDS[int(vars_of(value).kind)]
+            fields = SECTION_FIELDS[vars_of(value).kind]
             items += [(field, getattr(value, field, 0.0) if field else 0.0) for field in fields]
         elif isinstance(value, Culvert):
-            box = int(vars_of(value).barrel) == Barrel.BOX
+            box = vars_of(value).barrel == Barrel.BOX
             first = ("span", "rise") if box else ("diameter", "")
             items += [(field, getattr(value, field) if field else 0.0) for field in first]
             items += [(field, getattr(value, field)) for field in ("length", "n", "entrance_loss")]
@@ -111,6 +111,12 @@ def correlation(values: list[object], deviations: list[float]) -> list[float] | 
     return matrix if found else None
 
 
+def configure(native: object, arguments: list[type], result: type) -> None:
+    """Set the ctypes prototype of a C function."""
+    for attribute, value in (("argtypes", arguments), ("restype", result)):
+        setattr(native, attribute, value)
+
+
 def prototype(symbol: str, parameters: str, suffix: str) -> Callable[..., int]:
     """Return the C function with its ctypes prototype set."""
     scalar = ct.c_float if suffix else ct.c_double
@@ -123,8 +129,7 @@ def prototype(symbol: str, parameters: str, suffix: str) -> Callable[..., int]:
     arguments += [ct.POINTER(scalar)] * 2 + [ct.POINTER(scalar)] * 2
     arguments += [ct.POINTER(ct.c_int32), ct.POINTER(scalar), ct.POINTER(Detail)]
     native = getattr(LIB, symbol)
-    native.argtypes = arguments
-    native.restype = ct.c_int32
+    configure(native, arguments, ct.c_int32)
     return native
 
 
@@ -191,8 +196,7 @@ def make(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., A
     return call
 
 
-LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
-LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
+configure(LIB.rm_fluidchannel_note_text, [ct.c_int32], ct.c_char_p)
 
 
 def install(name: str, suffix: str) -> Callable[..., object]:
