@@ -28,6 +28,9 @@ public enum ErrorKind
 
     /// <summary>The C library file could not be loaded.</summary>
     LibraryNotFound = 8,
+
+    /// <summary>An output of a call with measured inputs is unavailable.</summary>
+    Unavailable = 9,
 }
 
 /// <summary>Thrown when the library rejects an input or cannot give a result.</summary>

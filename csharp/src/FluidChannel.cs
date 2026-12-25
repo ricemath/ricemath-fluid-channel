@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.FluidChannel;
 
 /// <summary>Open channel hydraulics: sections, flow, depths, jumps, weirs, culverts.</summary>
-public static unsafe class FluidChannel
+public static unsafe partial class FluidChannel
 {
     static FluidChannel()
     {

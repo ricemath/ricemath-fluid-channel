@@ -79,6 +79,17 @@ plain: 1.5000 m^2
 measured: 1.5000 m^2, std dev 0.0300 m^2
 ```
 
+**C#: plain call and measured call**
+
+```csharp
+// Plain call.
+double area = FluidChannel.FlowArea(Section.Rectangle(3.0), 0.5);
+// Measured call: same method name, same argument order.
+MeasuredResult r = FluidChannel.FlowArea(
+    MeasuredSection.Rectangle(Measured.Exact(3.0)), new Measured(0.5, 0.01));
+// r.Value, r.StdDev, r.Gradient, r.Warnings
+```
+
 In JavaScript, Perl and MATLAB the library treats the inputs as independent. In the other languages you can give correlations (see below).
 
 ## How a warning looks
@@ -104,7 +115,7 @@ fn main() {
 warning: near_limit on depth
 ```
 
-Python gives a `NearLimitWarning`. Java returns the warning in `warnings()`. Other languages give the warning in their own warning field or message.
+Python gives a `NearLimitWarning`. Java returns the warning in `warnings()`. C# returns it in `Warnings`. Other languages give the warning in their own warning field or message.
 
 Some functions change their formula at a point, called a seam. If your nominal value is within 2 `std_dev` of a seam, the library compares the two sides. When the value step across the seam is small (a corner), you get the result with the `near_limit` warning, and the larger `std_dev` of the two sides is given. The result is never smaller than the safe value.
 
