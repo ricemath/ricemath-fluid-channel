@@ -3,7 +3,7 @@ package fluidchannel
 import "math"
 
 // frictionParts gives Sf and its gradient over (dim 1, dim 2, depth, Q, n, k).
-func frictionParts(h flowGeo, q, n, k float64) (float64, [6]float64) {
+func frictionParts(h *flowGeo, q, n, k float64) (float64, [6]float64) {
 	a, p := h[0].v, h[1].v
 	c := n * n * math.Cbrt(p) * p / (k * k * (a * a * a) * math.Cbrt(a))
 	sf := c * q * q

@@ -17,7 +17,7 @@ func sectionDims(s Section[float64]) [2]float64 {
 	return [2]float64{s.Diameter, 0}
 }
 
-func areaRadius(g flowGeo) (a float64, ag [3]float64, r float64, rg [3]float64) {
+func areaRadius(g *flowGeo) (a float64, ag [3]float64, r float64, rg [3]float64) {
 	a, ag = g[0].v, g[0].g
 	p, pg := g[1].v, g[1].g
 	r = a / p
@@ -35,34 +35,34 @@ func dSqrt(p, s float64) float64 {
 }
 
 // uniKernel gives the gradient over all slots from the nominal slot values v, the plain value and the geometry.
-type uniKernel func(v []float64, p float64, g flowGeo) []float64
+type uniKernel func(v []float64, p float64, g *flowGeo) []float64
 
-func manningQGrad(v []float64, p float64, g flowGeo) []float64 {
+func manningQGrad(v []float64, p float64, g *flowGeo) []float64 {
 	a, ag, r, rg := areaRadius(g)
 	s := func(i int) float64 { return p * (ag[i]/a + 2.0/3.0*rg[i]/r) }
 	return []float64{s(0), s(1), s(2), -p / v[3], dSqrt(p, v[4]), p / v[5]}
 }
 
-func chezyQGrad(v []float64, p float64, g flowGeo) []float64 {
+func chezyQGrad(v []float64, p float64, g *flowGeo) []float64 {
 	a, ag, r, rg := areaRadius(g)
 	s := func(i int) float64 { return p * (ag[i]/a + 0.5*rg[i]/r) }
 	return []float64{s(0), s(1), s(2), p / v[3], dSqrt(p, v[4])}
 }
 
-func chezyCGrad(v []float64, p float64, g flowGeo) []float64 {
+func chezyCGrad(v []float64, p float64, g *flowGeo) []float64 {
 	a, ag, r, rg := areaRadius(g)
 	s := func(i int) float64 { return -p * (ag[i]/a + 0.5*rg[i]/r) }
 	return []float64{s(0), s(1), s(2), p / v[3], -dSqrt(p, v[4])}
 }
 
-func shearGrad(v []float64, _ float64, g flowGeo) []float64 {
+func shearGrad(v []float64, _ float64, g *flowGeo) []float64 {
 	_, _, r, rg := areaRadius(g)
 	s, rho, gr := v[3], v[4], v[5]
 	k := rho * gr * s
 	return []float64{k * rg[0], k * rg[1], k * rg[2], rho * gr * r, gr * r * s, rho * r * s}
 }
 
-func criticalSlopeGrad(v []float64, p float64, g flowGeo) []float64 {
+func criticalSlopeGrad(v []float64, p float64, g *flowGeo) []float64 {
 	a, ag, r, rg := areaRadius(g)
 	t, tg := g[2].v, g[2].g
 	q, gg := v[2], v[5]
