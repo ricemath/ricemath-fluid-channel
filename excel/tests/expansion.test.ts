@@ -95,7 +95,7 @@ await test("every expansion _u form agrees with the plain function and the slope
         const sdv = zeros.map((_, i) => (i === k ? u : 0));
         const got = (measured(...inputs, ...sdv)[0] ?? [])[1] as number;
         const want = Math.abs(slope) * u;
-        assert.ok(Math.abs(got - want) <= 1e-4 * Math.max(want, 1e-12), `${line} input ${String(k)}`);
+        assert.ok(Math.abs(got - want) <= 1e-4 * Math.max(want, 1e-12), `${line} input ${String(k)} got ${String(got)} want ${String(want)}`);
       }
       seen.add(name);
     }
