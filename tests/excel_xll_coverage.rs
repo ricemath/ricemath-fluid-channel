@@ -44,7 +44,7 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for entry in fs::read_dir(root.join("excel-xll/src")).expect("excel-xll/src") {
         let path = entry.expect("entry").path();
-        if path.extension().map_or(false, |e| e == "h") {
+        if path.extension().is_some_and(|e| e == "h") {
             let text = fs::read_to_string(&path).expect("read list");
             for line in text.lines() {
                 for prefix in ["UDF(", "UUDF(", "CUDF("] {
@@ -78,11 +78,7 @@ fn every_header_function_has_an_excel_udf_or_a_reason() {
             missing.push(name);
         }
     }
-    assert!(
-        missing.is_empty(),
-        "excel-xll has no UDF for: {:?}",
-        missing
-    );
+    assert!(missing.is_empty(), "excel-xll has no UDF for: {missing:?}");
 }
 
 #[test]
