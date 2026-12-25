@@ -3345,3 +3345,26 @@ Found 5 errors.
    Compiling libc v0.2.191
    Compiling syn v3.0.10
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathfluidchannel-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 25.62s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Checking once_cell v1.21.4
+    Checking ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+   Compiling pyo3-macros v0.30.1
