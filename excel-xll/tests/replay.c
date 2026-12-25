@@ -40,12 +40,12 @@ static const char *const required_exports[] = {
     "rectangular_weir_head",
 };
 /* Functions of the later rows: the fixture id, the name and the number of arguments. */
-static const struct { unsigned id; const char *name; int length; } extra_exports[] = {
-    {27, "culvert_full_flow_discharge", 10}, {28, "culvert_outlet_control_discharge", 12},
-    {29, "minimum_specific_energy", 7}, {30, "energy_discharge", 8}, {31, "max_discharge_at_energy", 7},
-    {32, "profile_class", 11}, {34, "manning_roughness", 9}, {35, "chezy_coefficient", 8},
-    {36, "mean_boundary_shear_stress", 9}, {37, "trapezoidal_weir_discharge", 5},
-    {38, "trapezoidal_weir_head", 5}, {39, "v_notch_weir_head", 4},
+static const struct { const char *name; unsigned id; int length; } extra_exports[] = {
+    {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
+    {"minimum_specific_energy", 29, 7}, {"energy_discharge", 30, 8}, {"max_discharge_at_energy", 31, 7},
+    {"profile_class", 32, 11}, {"manning_roughness", 34, 9}, {"chezy_coefficient", 35, 8},
+    {"mean_boundary_shear_stress", 36, 9}, {"trapezoidal_weir_discharge", 37, 5},
+    {"trapezoidal_weir_head", 38, 5}, {"v_notch_weir_head", 39, 4},
 };
 #define EXTRA_COUNT (sizeof(extra_exports) / sizeof(extra_exports[0]))
 #define ID_LIMIT 40
@@ -193,6 +193,13 @@ static int replay_line(HMODULE module, char *line, unsigned *success) {
     if (strcmp(fields[1], "f64") != 0) { return 1; }
     return replay_row(module, fields, success);
 }
+static unsigned missing_extra_replays(const unsigned *success) {
+    unsigned missing = 0;
+    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+        if (success[extra_exports[i].id] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", extra_exports[i].name); ++missing; }
+    }
+    return missing;
+}
 int xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
@@ -210,9 +217,7 @@ int xll_replay(HMODULE module, const char *path) {
     if (ended == 0 || count != expected || fgetc(file) != EOF || ferror(file) != 0) { ++differences; }
     (void)fclose(file);
     for (size_t i = 0; i < 27; ++i) { if (success[i] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", required_exports[i]); ++differences; } }
-    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
-        if (success[extra_exports[i].id] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", extra_exports[i].name); ++differences; }
-    }
+    differences += missing_extra_replays(success);
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u total R lines, %u differences\n", tested, skipped, count, differences);
     return differences == 0 ? 0 : 1;
 }
