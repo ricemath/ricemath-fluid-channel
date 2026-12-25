@@ -47,6 +47,8 @@ function archive = build_pkg(out_dir, mex_file)
     for entry = strsplit(strtrim(names))
         fprintf(stream, ' ricemath.fluidchannel.%s\n', entry{1});
     end
+    % Hand-written wrappers in matlab/src (not produced by the generator).
+    fprintf(stream, ' ricemath.fluidchannel.standard_step_profile\n');
     clear close_index;
     archive = fullfile(out_dir, [name, '.tar.gz']);
     tar(archive, {name}, staging);

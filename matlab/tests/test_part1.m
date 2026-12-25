@@ -27,7 +27,7 @@ end
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(names));
-%! assert(sort(ricemath_fluidchannel_mex('functions')), sort(names));
+%! assert(sort(ricemath_fluidchannel_mex('functions')), sort([names, {'standard_step_profile'}]));
 %! for index = 1:numel(names)
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+fluidchannel', ...
 %!                           [names{index}, '.m']), 'file'), 2);
