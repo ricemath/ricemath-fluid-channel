@@ -241,7 +241,25 @@ final class Native {
      */
     static UncertainResult propagate(String name, NativeStruct section, double[] a, String[] names, double[] stdDev,
             double[][] corr) {
+        return propagate(name, section, null, a, names, stdDev, corr);
+    }
+
+    /**
+     * Calls a _propagate function that takes a section and a reach.
+     *
+     * @param name the function name without prefix and without the _propagate suffix
+     * @param section the section
+     * @param reach the reach, or null when the function has none
+     * @param a the scalar inputs in plain-call order
+     * @param names the names of the scalar inputs
+     * @param stdDev the standard deviations: section slots, reach fields, then the scalars
+     * @param corr the correlation matrix, or null for independent inputs
+     * @return the result
+     */
+    static UncertainResult propagate(String name, NativeStruct section, Reach reach, double[] a, String[] names,
+            double[] stdDev, double[][] corr) {
         int slots = section == null ? 0 : section instanceof Culvert ? 5 : 2;
+        slots += reach == null ? 0 : 5;
         int n = slots + a.length;
         if (stdDev == null || stdDev.length != n) {
             throw new FluidChannelException(ErrorKind.INVALID_INPUT, "std_dev", "must have one value for each input",
@@ -261,6 +279,9 @@ final class Native {
         if (section != null) {
             types.add(ValueLayout.ADDRESS);
         }
+        if (reach != null) {
+            types.add(ValueLayout.ADDRESS);
+        }
         for (int i = 0; i < a.length; i++) {
             types.add(ValueLayout.JAVA_DOUBLE);
         }
@@ -274,6 +295,9 @@ final class Native {
             List<Object> args = new ArrayList<>();
             if (section != null) {
                 args.add(copyStructs(arena, false, new NativeStruct[] {section})[0]);
+            }
+            if (reach != null) {
+                args.add(copyStructs(arena, false, new NativeStruct[] {reach})[0]);
             }
             for (double v : a) {
                 args.add(Double.valueOf(v));
@@ -312,7 +336,8 @@ final class Native {
             int at = (code2 >> 8) - 1;
             String[] all = new String[n];
             for (int i = 0; i < n; i++) {
-                all[i] = i >= slots ? names[i - slots] : sectionSlot(section, i);
+                all[i] = i >= slots ? names[i - slots] : i >= slots - (reach == null ? 0 : 5)
+                        ? new String[] {"discharge", "n", "slope", "k", "g"}[i - (slots - 5)] : sectionSlot(section, i);
             }
             String where = at >= 0 && at < n ? ": " + all[at] : "";
             if (kind == 2) {

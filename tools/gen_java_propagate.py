@@ -25,6 +25,11 @@ GROUP = [
     "culvertOutletControlHeadwater", "frictionSlope", "gvfSlope", "chezyNormalDepth",
     "normalDepth", "bedloadEb", "bedloadMpm", "criticalShearStress", "shieldsParameter",
     "compoundConveyanceDcm", "compoundConveyanceScm",
+    # Group 3 (the 15 that remain; sequent_depth has no _propagate entry point in the C header).
+    "compoundFlowArea", "compoundWettedPerimeter", "compoundTopWidth", "compoundHydraulicRadius",
+    "parabolaArea", "parabolaWettedPerimeter", "parabolaTopWidth", "parabolaHydraulicRadius",
+    "standardStepDepth", "chezyCoefficient", "chezyDischarge", "criticalSlope",
+    "manningDischarge", "manningRoughness", "meanBoundaryShearStress",
 ]
 # Functions with no plain Java method: name -> (first doc line, [(parameter, doc)]).
 SEDIMENT = [
@@ -44,6 +49,11 @@ COMPOUND = [
     ("nPlain", "Manning roughness of the plains, above 0"),
     ("k", "unit factor of the Manning equation (1 for SI)"),
 ]
+PARABOLA = [
+    ("c", "shape coefficient of the parabola, above 0"),
+    ("depth", "water depth, in length units"),
+]
+COMPOUND6 = COMPOUND[:6]
 TAU = ("shearStress", "bed shear stress, in force per area")
 THETA = ("criticalShields", "critical Shields parameter, no unit")
 VISC = ("viscosity", "kinematic viscosity, in length squared per time")
@@ -55,6 +65,14 @@ EXTRA = {
     "bedloadEb": ("Engelund and Hansen " + RATE, [TAU, THETA, *SEDIMENT, VISC]),
     "compoundConveyanceDcm": ("Divided-channel conveyance of a compound section.", COMPOUND),
     "compoundConveyanceScm": ("Single-channel conveyance of a compound section.", COMPOUND),
+    "compoundFlowArea": ("Flow area of a compound section.", COMPOUND6),
+    "compoundWettedPerimeter": ("Wetted perimeter of a compound section.", COMPOUND6),
+    "compoundTopWidth": ("Top width of a compound section.", COMPOUND6),
+    "compoundHydraulicRadius": ("Hydraulic radius of a compound section.", COMPOUND6),
+    "parabolaArea": ("Flow area of a parabolic section.", PARABOLA),
+    "parabolaWettedPerimeter": ("Wetted perimeter of a parabolic section.", PARABOLA),
+    "parabolaTopWidth": ("Top width of a parabolic section.", PARABOLA),
+    "parabolaHydraulicRadius": ("Hydraulic radius of a parabolic section.", PARABOLA),
 }
 METHOD = re.compile(
     r"    /\*\*\n((?:     \*.*\n)+?)     \*/\n"
@@ -97,25 +115,32 @@ def emit(name: str, doc: str, params: str) -> str:
     sv = section[0][1] if section else "section"
     st = section[0][0] if section else "Section"
     sdoc = "the channel shape" if st == "Section" else "the culvert"
+    reach = any(p[0] == "Reach" for p in plist)
     scalars = [p[1] for p in plist if p[0] == "double"]
     c = snake(name)
     names = ", ".join(f'"{snake(s)}"' for s in scalars)
     lines = []
     # Measured overload
     mparams = ", ".join(
-        f"Measured{p[0]} {p[1]}" if p[0] in ("Section", "Culvert") else "Measured " + p[1]
+        f"Measured{p[0]} {p[1]}" if p[0] in ("Section", "Culvert", "Reach") else "Measured " + p[1]
         for p in plist
     )
     sec_call = f"{sv}.{sv}(), " if section else ""
+    if reach:
+        sec_call += "reach.reach(), "
     vals = ", ".join(s + ".value()" for s in scalars)
     sds = ", ".join(s + ".stdDev()" for s in scalars)
     sd_expr = f"{sv}.stdDevs({sds})" if section else f"new double[] {{{sds}}}"
+    if reach:
+        sd_expr = f"reach.stdDevs({sv}.stdDevs(), {sds})"
     lines.append(
         f"    /**\n     * {first} Measured form: the result carries the propagated"
         " standard deviation.\n     *\n",
     )
     if section:
         lines.append(f"     * @param {sv} {sdoc} with measured dimensions\n")
+    if reach:
+        lines.append("     * @param reach the reach data with measured fields\n")
     lines.extend(
         f"     * @param {s} {pdoc[s].rstrip('.')} as a measured number\n" for s in scalars
     )
@@ -129,10 +154,14 @@ def emit(name: str, doc: str, params: str) -> str:
     # Propagate
     sec_decl = f"{st} {sv}, " if section else ""
     sec_name = sv if section else "null"
+    if reach:
+        sec_decl += "Reach reach, "
+        sec_name += ", reach"
     lines.append(f"    /**\n     * {first} Array form of the propagation.\n     *\n")
     if section:
         lines.append(f"     * @param {sv} {sdoc}\n")
     lines.extend((
+        *(["     * @param reach the reach data\n"] if reach else []),
         "     * @param values the scalar inputs in plain-call order\n",
         ("     * @param stdDev the standard deviations: the section dimensions first,"
         " then the scalar inputs\n"),
