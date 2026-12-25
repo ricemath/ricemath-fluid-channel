@@ -3080,3 +3080,47 @@ all doctests ran in 1.26s; merged doctests compilation took 1.13s
 == cargo doc, warnings are errors
     Checking ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
  Documenting ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Checking ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+ Documenting ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+ Documenting ricemath-fluid-channel-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.75s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/target/doc/ricemath_fluid_channel/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.07s
+
+== C library: the header is generated and valid C99
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+410 checks
+
+== C library: C99 uncertainty propagation test
+uncertain: 751 checks, ok
+
+== C library: C99 measured call test
+ok: 719 checks
+
+== C library: the header names equal the exported symbols
+
+== C library: no_std code on the host
+   Compiling ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.27s
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+   Compiling ricemath-fluid-channel-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi)
+    Finished `release` profile [optimized] target(s) in 9.26s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
