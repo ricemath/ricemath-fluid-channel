@@ -32,6 +32,7 @@
        01 A-TABLE.
           05 A COMP-2 OCCURS 8 TIMES.
        01 Y COMP-2.
+       01 CLASS-OUT BINARY-LONG.
        01 O-VAL COMP-2.
        01 SCALE-V COMP-2.
        01 K-VAL COMP-2.
@@ -98,6 +99,10 @@
                MOVE WS-ENV TO WS-PATH
            END-IF
            PERFORM REPLAY-FIXTURE
+           MOVE "../tests/data/culvert_inverse.tsv" TO WS-PATH
+           PERFORM REPLAY-FIXTURE
+           MOVE "../tests/data/profile_class.tsv" TO WS-PATH
+           PERFORM REPLAY-FIXTURE
            PERFORM CHECK-RELATED
            PERFORM CHECK-ERRORS
            PERFORM CHECK-F32-AND-TEXT
@@ -107,6 +112,7 @@
                DISPLAY "FAIL"
                MOVE 1 TO RETURN-CODE
            ELSE
+               MOVE 0 TO RETURN-CODE
                DISPLAY "PASS"
            END-IF
            STOP RUN.
@@ -341,6 +347,27 @@
                    BY VALUE A(8)
                    BY REFERENCE Y BY REFERENCE FC-ERROR-DETAIL
                    RETURNING STATUS-V
+           WHEN "culvert_full_flow_discharge"
+               CALL "rm_fluidchannel_culvert_full_flow_discharge" USING
+                   BY REFERENCE FC-CULVERT BY VALUE A(1) BY VALUE A(5)
+                   BY VALUE A(6)
+                   BY REFERENCE Y BY REFERENCE FC-ERROR-DETAIL
+                   RETURNING STATUS-V
+           WHEN "culvert_outlet_control_discharge"
+               CALL "rm_fluidchannel_culvert_outlet_control_discharge"
+                   USING BY REFERENCE FC-CULVERT BY VALUE A(1)
+                   BY VALUE A(5) BY VALUE A(6) BY VALUE A(7)
+                   BY VALUE A(8)
+                   BY REFERENCE Y BY REFERENCE FC-ERROR-DETAIL
+                   RETURNING STATUS-V
+           WHEN "profile_class"
+               CALL "rm_fluidchannel_profile_class" USING
+                   BY REFERENCE FC-SECTION BY VALUE A(1) BY VALUE A(2)
+                   BY VALUE A(3) BY VALUE A(4) BY VALUE A(5)
+                   BY VALUE A(6)
+                   BY REFERENCE CLASS-OUT BY REFERENCE FC-ERROR-DETAIL
+                   RETURNING STATUS-V
+               MOVE CLASS-OUT TO Y
            WHEN OTHER
                MOVE "unknown function" TO MSG-LABEL
                PERFORM FAIL-PARA
