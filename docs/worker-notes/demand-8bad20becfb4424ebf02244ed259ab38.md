@@ -4,3 +4,4 @@
 - XLL plan: static-buffer array result (no xlAutoFree), range input via xlCoerce; mirror direct_step_length.
 - done: XLL udf_list/xll.c/replay.c/harness.c edits. next: CHANGELOG, pages, coverage
 - done: CHANGELOG, excel-xll.md, matlab.md table. next: mingw compile check
+- mingw syntax-check of xll.c and harness.c passed
