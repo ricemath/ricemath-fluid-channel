@@ -9,7 +9,7 @@ LIB="target/release/libricemath_fluid_channel_capi.a"
 for prog in tests/replay tests/expansion examples/example examples/measured; do
   name=$(basename "$prog")
   cobc -x -free -fstatic-call -I cobol/copy "cobol/$prog.cob" "$LIB" -ldl -lpthread -lm \
-    -o "target/cobol/$name" 2>&1
+    -o "target/cobol/$name" 2>/dev/null
 done
 (cd cobol && ../target/cobol/replay)
 (cd cobol && ../target/cobol/expansion)
