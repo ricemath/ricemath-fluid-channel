@@ -3,8 +3,15 @@
 use std::path::Path;
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 /// Run the check on `root`; return whether it passed, and its output.
 fn run(root: &Path) -> Option<(bool, String)> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
     let done = Command::new("python3")
         .arg("-I")
@@ -25,6 +32,9 @@ fn run(root: &Path) -> Option<(bool, String)> {
 
 /// Run the check on a scratch crate whose only source file holds `source`.
 fn run_on(name: &str, source: &str) -> Option<(bool, String)> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let written = std::fs::create_dir_all(root.join("src/sub"))
         .and_then(|()| std::fs::write(root.join("src/sub/x.rs"), source));

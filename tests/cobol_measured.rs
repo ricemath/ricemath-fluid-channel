@@ -2,6 +2,10 @@
 
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn propagate_names() -> Vec<String> {
     let h = std::fs::read_to_string("capi/include/ricemath_fluid_channel_uncertain.h").unwrap();
     h.lines()
@@ -24,6 +28,9 @@ fn every_propagate_function_has_a_u_entry() {
 
 #[test]
 fn generated_copybooks_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let st = Command::new("python3")
         .args(["-I", "tools/gen_cobol_measured.py", "--check"])
         .status()
@@ -48,8 +55,9 @@ fn page_shows_plain_first_then_measured() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn measured_example_output() {
-    if Command::new("cobc").arg("--version").output().is_err() {
+    if !tool_present("cobc", "--version") {
         return;
     }
     let build = Command::new("cargo")
