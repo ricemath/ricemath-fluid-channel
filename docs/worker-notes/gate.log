@@ -3319,4 +3319,34 @@ Found 5 errors.
 ........................................................................ [ 27%]
 ................................................s..s.................... [ 55%]
 ........................................................................ [ 83%]
-........................................
+...........................................                              [100%]
+257 passed, 2 skipped in 9.45s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install, import _native_pyo3 and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/local/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathfluidchannel/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathfluidchannel-0.1.2-cp311-abi3-linux_x86_64.whl
+................                                                         [100%]
+16 passed in 0.92s
+
+== Python source package: contents, install without a C library, replay, free-threaded check
+error: manifest path `Cargo.toml` does not exist
+🍹 Building a mixed python/rust project
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/capi/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/python/pyo3/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+📦 Built source distribution to /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/target/sdist-out/pyrmathfluidchannel-0.1.2.tar.gz
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /tmp/skybuild-worker-demand-0696fe51df3542c28999dd868f9da141/sdist-check.LZXpp1/venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
