@@ -104,7 +104,10 @@ await test("every expansion _u form agrees with the plain function and the slope
         if (result[2] !== "") continue; // near a limit: the slope is one-sided, the note says so
         const got = result[1] as number;
         const want = Math.abs(slope) * u;
-        assert.ok(Math.abs(got - want) <= 1e-4 * Math.max(want, 1e-12), `${line} input ${String(k)} got ${String(got)} want ${String(want)}`);
+        assert.ok(
+          Math.abs(got - want) <= 1e-4 * Math.max(want, 1e-12),
+          `${line} input ${String(k)} got ${String(got)} want ${String(want)}`,
+        );
       }
       seen.add(name);
     }

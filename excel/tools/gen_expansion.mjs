@@ -105,11 +105,23 @@ export function expansionSource() {
     const uargs = [...args, ...args.map((a) => `${a}_std_dev`)];
     const utyped = uargs.map((a) => `${a}: number`);
     const udoc = DOC[name].replace(/\.$/, "");
-    out.push("", "/**", ` * ${udoc}. With a standard deviation for each input; returns a row: value, std_dev, note.`);
+    out.push(
+      "",
+      "/**",
+      ` * ${udoc}. With a standard deviation for each input; returns a row: value, std_dev, note.`,
+    );
     out.push(` * @customfunction ${name.toUpperCase()}_U`);
     out.push(...args.map((a) => ` * @param ${a} ${ARG[a]}`));
-    out.push(...args.map((a) => ` * @param ${a}_std_dev Standard deviation of ${a}, in its unit; an empty cell counts as 0.`));
-    out.push(" * @returns One row: value, std_dev, note. The note is empty or holds the near_limit warning.", " */");
+    out.push(
+      ...args.map(
+        (a) =>
+          ` * @param ${a}_std_dev Standard deviation of ${a}, in its unit; an empty cell counts as 0.`,
+      ),
+    );
+    out.push(
+      " * @returns One row: value, std_dev, note. The note is empty or holds the near_limit warning.",
+      " */",
+    );
     const udecl = `export function ${name}_u(${utyped.join(", ")}): Cell[][] {`;
     if (udecl.length <= 100) out.push(udecl);
     else out.push(`export function ${name}_u(`, ...rows(utyped, "  "), "): Cell[][] {");
