@@ -6,7 +6,7 @@
 use super::{Fault, capi, run_with};
 use ricemath_fluid_channel::shapes::{self, Compound};
 use ricemath_fluid_channel::uncertain::{Propagated, UncertainError};
-use ricemath_fluid_channel::{Error, Float, sediment};
+use ricemath_fluid_channel::{Error, Float, sediment, uncertain_sediment};
 
 /// The parameter names of a compound function.
 macro_rules! section {
@@ -116,9 +116,10 @@ fn finish_u<T: Float, const N: usize>(
 ) -> Result<(), Fault> {
     let r = result.map_err(|e| super::uncertain::fault_of(e, params))?;
     let note = r.output.warning.map_or(0.0, |w| {
-        params.iter().position(|n| *n == w.input).map_or(-1.0, |p| {
-            f64::from(u32::try_from(p + 1).unwrap_or(0))
-        })
+        params
+            .iter()
+            .position(|n| *n == w.input)
+            .map_or(-1.0, |p| f64::from(u32::try_from(p + 1).unwrap_or(0)))
     });
     out.extend([r.output.value.to_f64(), r.output.std_dev.to_f64(), note]);
     out.extend(r.gradient.iter().map(|g| g.to_f64()));
@@ -201,21 +202,36 @@ pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
             let [a0, a1, a2, a3, a4] = head::<T, 5>(a)?;
             let sd = head::<T, 5>(sd)?;
             let r = if function == 10 {
-                sediment::shields_parameter_propagate(a0, a1, a2, a3, a4, sd, None)
+                uncertain_sediment::shields_parameter_propagate(a0, a1, a2, a3, a4, sd, None)
             } else {
-                sediment::critical_shear_stress_propagate(a0, a1, a2, a3, a4, sd, None)
+                uncertain_sediment::critical_shear_stress_propagate(a0, a1, a2, a3, a4, sd, None)
             };
             finish_u(r, &params, out)
         }
         12 => {
             let [a0, a1, a2, a3, a4, a5] = head::<T, 6>(a)?;
-            let r = sediment::bedload_mpm_propagate(a0, a1, a2, a3, a4, a5, head::<T, 6>(sd)?, None);
+            let r = uncertain_sediment::bedload_mpm_propagate(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                head::<T, 6>(sd)?,
+                None,
+            );
             finish_u(r, &params, out)
         }
         _ => {
             let [a0, a1, a2, a3, a4, a5, a6] = head::<T, 7>(a)?;
-            let r = sediment::bedload_eb_propagate(
-                a0, a1, a2, a3, a4, a5, a6,
+            let r = uncertain_sediment::bedload_eb_propagate(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
                 head::<T, 7>(sd)?,
                 None,
             );
@@ -285,6 +301,39 @@ mod tests {
         ));
         assert!(matches!(
             call::<f64>(14, &[1.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+    }
+
+    #[test]
+    fn uncertainty_forms_keep_the_plain_value() {
+        for (function, (name, names)) in (0_u32..).zip(TABLE) {
+            let mut plain = sample(names);
+            // A depth that is not at the bank height, where the compound functions have a seam.
+            if let Some(i) = names.split(' ').position(|p| p == "depth") {
+                plain[i] = 2.1;
+            }
+            let mut args = plain.clone();
+            args.extend(plain.iter().map(|_| 0.001));
+            let (mut base, mut out) = (Vec::new(), Vec::new());
+            assert!(call::<f64>(function, &plain, &mut base).is_ok(), "{name}");
+            assert!(call_u::<f64>(function, &args, &mut out).is_ok(), "{name}");
+            assert_eq!(out.first(), base.first(), "{name}");
+            assert_eq!(out.len(), 3 + plain.len(), "{name}");
+            assert!(out.get(1).is_some_and(|u| *u >= 0.0), "{name}");
+            assert!(call_u::<f32>(function, &args, &mut out).is_ok(), "{name}");
+            // One invalid input, a negative deviation.
+            args[plain.len()] = -1.0;
+            assert!(call_u::<f64>(function, &args, &mut out).is_err(), "{name}");
+            assert!(out.is_empty(), "{name}");
+            assert!(matches!(
+                call_u::<f64>(function, &plain, &mut out),
+                Err(Fault::BadCall(_))
+            ));
+        }
+        let mut out = Vec::new();
+        assert!(matches!(
+            call_u::<f64>(14, &[], &mut out),
             Err(Fault::BadCall(_))
         ));
     }
