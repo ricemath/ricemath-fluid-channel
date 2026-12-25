@@ -3,6 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as core from "./functions.ts";
 import * as extra from "./expansion.ts";
+import * as uncertain from "./uncertain.ts";
 
 // The few parts of the host objects that this page uses; there is no typings package.
 type ErrorCode = "invalidNumber" | "notAvailable" | "invalidValue";
@@ -24,7 +25,7 @@ const CODES: Readonly<Record<ExcelErrorCode, ErrorCode>> = {
   "#VALUE!": "invalidValue",
 };
 
-const f = { ...core, ...extra };
+const f = { ...core, ...extra, ...uncertain };
 
 // One map: the id in functions.json -> the function. The test keeps the two lists equal.
 const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
@@ -82,6 +83,43 @@ const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
   CRITICAL_SHEAR_STRESS: f.critical_shear_stress,
   BEDLOAD_MPM: f.bedload_mpm,
   BEDLOAD_EB: f.bedload_eb,
+  MANNING_DISCHARGE_U: f.manning_discharge_u,
+  CHEZY_DISCHARGE_U: f.chezy_discharge_u,
+  CRITICAL_SLOPE_U: f.critical_slope_u,
+  NORMAL_DEPTH_U: f.normal_depth_u,
+  CHEZY_NORMAL_DEPTH_U: f.chezy_normal_depth_u,
+  FRICTION_SLOPE_U: f.friction_slope_u,
+  GVF_SLOPE_U: f.gvf_slope_u,
+  STANDARD_STEP_DEPTH_U: f.standard_step_depth_u,
+  CULVERT_FULL_FLOW_LOSS_U: f.culvert_full_flow_loss_u,
+  CULVERT_OUTLET_CONTROL_HEADWATER_U: f.culvert_outlet_control_headwater_u,
+  CULVERT_FULL_FLOW_DISCHARGE_U: f.culvert_full_flow_discharge_u,
+  CULVERT_OUTLET_CONTROL_DISCHARGE_U: f.culvert_outlet_control_discharge_u,
+  FLOW_AREA_U: f.flow_area_u,
+  WETTED_PERIMETER_U: f.wetted_perimeter_u,
+  TOP_WIDTH_U: f.top_width_u,
+  HYDRAULIC_RADIUS_U: f.hydraulic_radius_u,
+  CENTROID_DEPTH_U: f.centroid_depth_u,
+  FROUDE_NUMBER_U: f.froude_number_u,
+  CRITICAL_DEPTH_U: f.critical_depth_u,
+  SPECIFIC_ENERGY_U: f.specific_energy_u,
+  ALTERNATE_DEPTH_U: f.alternate_depth_u,
+  SPECIFIC_FORCE_U: f.specific_force_u,
+  SEQUENT_DEPTH_U: f.sequent_depth_u,
+  JUMP_HEAD_LOSS_U: f.jump_head_loss_u,
+  RECTANGULAR_WEIR_DISCHARGE_U: f.rectangular_weir_discharge_u,
+  V_NOTCH_WEIR_DISCHARGE_U: f.v_notch_weir_discharge_u,
+  BROAD_CRESTED_WEIR_DISCHARGE_U: f.broad_crested_weir_discharge_u,
+  RECTANGULAR_WEIR_HEAD_U: f.rectangular_weir_head_u,
+  TRAPEZOIDAL_WEIR_DISCHARGE_U: f.trapezoidal_weir_discharge_u,
+  TRAPEZOIDAL_WEIR_HEAD_U: f.trapezoidal_weir_head_u,
+  V_NOTCH_WEIR_HEAD_U: f.v_notch_weir_head_u,
+  MINIMUM_SPECIFIC_ENERGY_U: f.minimum_specific_energy_u,
+  ENERGY_DISCHARGE_U: f.energy_discharge_u,
+  MAX_DISCHARGE_AT_ENERGY_U: f.max_discharge_at_energy_u,
+  MANNING_ROUGHNESS_U: f.manning_roughness_u,
+  CHEZY_COEFFICIENT_U: f.chezy_coefficient_u,
+  MEAN_BOUNDARY_SHEAR_STRESS_U: f.mean_boundary_shear_stress_u,
 };
 
 await Office.onReady();

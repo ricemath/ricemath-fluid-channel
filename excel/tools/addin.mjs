@@ -60,7 +60,13 @@ export function parseSource(text) {
     }
     const desc = description.join(" ").trim();
     if (desc === "") fail(`${id}: the block has no description`);
-    const types = { Grid: "matrix", "number[][]": "matrix", N: "scalar", number: "scalar" };
+    const types = {
+      Grid: "matrix",
+      "number[][]": "matrix",
+      "Cell[][]": "matrix",
+      N: "scalar",
+      number: "scalar",
+    };
     const dim = (t) => types[t.trim()] ?? fail(`${id}: unknown type ${t}`);
     const parameters = m[3]
       .split(",")
