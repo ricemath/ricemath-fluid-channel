@@ -2,8 +2,8 @@
 
 The pyo3 module links the capi crate as a Rust library. A used static that holds the address of
 each exported function makes the linker keep the exports in the module file, so the ctypes layer
-can load that file as the C library. Usage: gen_keep.py [--check | --self-test]; --check writes nothing and fails
-when keep.rs differs from the generated text.
+can load that file as the C library. Usage: gen_keep.py [--check | --self-test]; --check writes
+nothing and fails when keep.rs differs from the generated text.
 """
 
 import re
