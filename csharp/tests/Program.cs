@@ -40,6 +40,12 @@ internal static class Program
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
         Run("error", Errors);
+        Run("uncertain plain calls", UncertainTests.PlainCallsStayPlain);
+        Run("uncertain replay", () => UncertainTests.Replay(root));
+        Run("uncertain correlated", UncertainTests.Correlated);
+        Run("uncertain bad std_dev", UncertainTests.BadStdDev);
+        Run("uncertain near_limit", UncertainTests.NearLimit);
+        Run("uncertain readme", () => UncertainTests.ReadmeOutput(root));
         Run("threads", Threads);
         Run("loader", Loader);
         if (failures != 0)

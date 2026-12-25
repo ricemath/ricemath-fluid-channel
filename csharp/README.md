@@ -575,6 +575,36 @@ must be greater than 0
 1
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument and no new package.
+
+A caller who has a measured number for each input can use the method of the same name with one `Measured(value, stdDev)` for each input, in the order of the plain call. A section, culvert or reach has a measured form: `MeasuredSection`, `MeasuredCulvert`, `MeasuredReach`. `Measured.Exact(x)` is an exact input (standard deviation 0). The standard deviation has the unit of its input.
+
+```csharp
+using RiceMath.FluidChannel;
+
+double plain = FluidChannel.FlowArea(Section.Circle(2.0), 1.0);
+MeasuredResult u = FluidChannel.FlowArea(
+    MeasuredSection.Circle(new Measured(2.0, 0.01)), new Measured(1.0, 0.02));
+MeasuredResult near = FluidChannel.FlowArea(
+    MeasuredSection.Circle(Measured.Exact(2.0)), new Measured(1.99, 0.05));
+Console.WriteLine(plain.ToString("F6"));
+Console.WriteLine(u.Value.ToString("F6") + " +/- " + u.StdDev.ToString("F6"));
+Console.WriteLine(near.Warnings[0]);
+```
+
+<!-- uncertain-output -->
+```text
+EXAMPLE_OUTPUT
+```
+
+The value of an uncertain result has the same bits as the plain result. `MeasuredResult` has `Value`, `StdDev`, `Gradient` (the partial derivatives in the order of the inputs; a section, culvert or reach gives its fields first), `Warnings` and `IsAvailable`.
+
+A warning `near_limit: depth` means that the nominal value plus or minus 2 standard deviations leaves the range of that input. The full result is still given, and `ToString()` shows the warning. A nominal value outside the range is an error, as in the plain call. When an output is unavailable (a jump in the formula), `IsAvailable` is false, `Reason` says why, and reading `Value`, `StdDev` or `Gradient` throws `FluidChannelException` with `ErrorKind.Unavailable`. A standard deviation that is negative, infinite or NaN gives a `FluidChannelException` that names `std_dev`.
+
+The method with the ending `Propagate` takes the plain arguments, a `ReadOnlySpan<double>` of standard deviations and a row-major correlation matrix (an empty span for independent inputs), for example `FluidChannel.FlowAreaPropagate(section, depth, stdDev, corr)`. It calls the C function with `_propagate` at the end.
+
 ## Number types
 
 - Give numbers as C# `double` or `float` values. A call with `double` arguments uses the binary64 form. A call with only `float` arguments uses the binary32 form.
