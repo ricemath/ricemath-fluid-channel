@@ -150,7 +150,8 @@ def test_workflow_builds_without_publish() -> None:
     steps = [step for job in jobs.values() for step in job["steps"]]
     matrix = jobs["wheels"]["strategy"]["matrix"]["include"]
     # Then the template builds with the maturin module for the required platforms
-    assert sum("-m maturin build --release --locked" in step.get("run", "") for step in steps) == 2
+    # Two steps of the job wheels (image and runner) and one of the job freethreaded.
+    assert sum("-m maturin build --release --locked" in step.get("run", "") for step in steps) == 3
     assert {(row["os"], row["name"]) for row in matrix} >= PLATFORMS
     # with no secrets, and the only publish step is the trusted-publishing step of the publish job
     assert "secrets" not in text

@@ -1,6 +1,7 @@
 """C layouts, ordered prototypes and repository-local library loading."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -18,14 +19,23 @@ def library_name() -> str:
     return f"libricemath_fluid_channel_capi.{extension}"
 
 
+def module_file() -> str | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    return spec.origin if spec is not None else None
+
+
 def load() -> ct.CDLL:
-    """Load an explicit override, else the wheel library in _lib/, else target/release."""
+    """Load an override, else _lib/, else target/release, else the file of the pyo3 module."""
     filename = library_name()
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_FLUID_CHANNEL_LIB")
     # An explicit override is the only candidate: a wrong override must fail, not fall back.
+    module = module_file()
     candidates = [override] if override else [str(bundled), str(default)]
+    if module and not override:
+        candidates.append(module)
     errors = []
     for selected in candidates:
         try:
@@ -34,7 +44,7 @@ def load() -> ct.CDLL:
             errors.append(f"{selected}: {error}")
     message = (
         f"RICEMATH_FLUID_CHANNEL_LIB={override}; wheel library={bundled}; "
-        f"repository library={default}; " + "; ".join(errors)
+        f"repository library={default}; pyo3 module file={module}; " + "; ".join(errors)
     )
     raise LibraryNotFoundError(message)
 

@@ -44,13 +44,12 @@ Wheels = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pyth
 Changelog = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md"
 
 [tool.maturin]
-# The pyo3 crate pins pyo3 with the abi3-py311 feature: one wheel per platform for CPython 3.11+.
+# The pyo3 crate enables pyo3/abi3-py311 in its default feature abi3: one wheel per platform for CPython 3.11+.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidchannel._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathfluidchannel"]
-features = ["pyo3/abi3-py311"]
 # The build copies the C library of capi/ into pyrmathfluidchannel/_lib/ first (tools/gate.sh and
 # .github/workflows/wheels.yml): the ctypes layer is the fallback.
 include = [{ path = "pyrmathfluidchannel/_lib/*", format = "wheel" }]
