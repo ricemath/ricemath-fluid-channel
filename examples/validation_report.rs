@@ -3,6 +3,18 @@
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 
+use ricemath_fluid_channel::culvert::{culvert_full_flow_discharge, culvert_outlet_control_discharge};
+use ricemath_fluid_channel::energy::{
+    energy_discharge, max_discharge_at_energy, minimum_specific_energy,
+};
+use ricemath_fluid_channel::gvf::profile_class;
+use ricemath_fluid_channel::step::{Reach, standard_step_profile};
+use ricemath_fluid_channel::uniform::{
+    chezy_coefficient, manning_roughness, mean_boundary_shear_stress,
+};
+use ricemath_fluid_channel::weir::{
+    trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_head,
+};
 use ricemath_fluid_channel::{
     Barrel, Culvert, Error, Float, alternate_depth, broad_crested_weir_discharge, centroid_depth,
     chezy_discharge, chezy_normal_depth, critical_depth, critical_slope, culvert_full_flow_loss,
@@ -248,7 +260,28 @@ mod common {
         function: &str,
         f: F,
     ) -> io::Result<Report> {
-        let table = Table::read::<T>()?;
+        replay_table(Table::read::<T>()?, function, f)
+    }
+
+    /// Replays a data file of `tests/data/` (f64 file, f32 file) in the same way.
+    pub(super) fn replay_data<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
+        files: [&str; 2],
+        function: &str,
+        f: F,
+    ) -> io::Result<Report> {
+        let name = if T::MANTISSA_DIGITS == 53 {
+            files[0]
+        } else {
+            files[1]
+        };
+        replay_table(Table::read_file(&format!("../data/{name}"))?, function, f)
+    }
+
+    fn replay_table<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
+        table: Table,
+        function: &str,
+        f: F,
+    ) -> io::Result<Report> {
         let (cf, cv, ce) = (
             table.col("function")?,
             table.col("variant")?,
@@ -346,6 +379,23 @@ macro_rules! replay {
     };
 }
 
+macro_rules! data_replay {
+    ($file:literal, $name:ident, $v:ident, [$($a:ident),*], $body:expr) => {
+        (stringify!($name), common::replay_data::<T, _>(
+            [concat!($file, ".tsv"), concat!($file, "_f32.tsv")],
+            stringify!($name),
+            |$v, args| {
+                let &[$($a),*] = args else {
+                    return Err(Error::InvalidInput {
+                        name: "args", reason: "wrong fixture argument count",
+                    });
+                };
+                $body
+            },
+        )?)
+    };
+}
+
 macro_rules! section_replay {
     ($name:ident, [$($a:ident),*]) => {
         replay!($name, v, [$($a),*], $name(common::section::<T>(v)?, $($a),*))
@@ -438,6 +488,126 @@ fn remaining_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 
     ])
 }
 
+fn data_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 13]> {
+    Ok([
+        data_replay!(
+            "culvert_inverse",
+            culvert_full_flow_discharge,
+            v,
+            [a0, a1, a2, a3, a4, a5],
+            culvert_full_flow_discharge(pipe(barrel(v)?, a1, a2, a3), a0, a4, a5)
+        ),
+        data_replay!(
+            "culvert_inverse",
+            culvert_outlet_control_discharge,
+            v,
+            [a0, a1, a2, a3, a4, a5, a6, a7],
+            culvert_outlet_control_discharge(pipe(barrel(v)?, a1, a2, a3), a0, a4, a5, a6, a7)
+        ),
+        data_replay!(
+            "energy_curve",
+            energy_discharge,
+            v,
+            [a0, a1, a2],
+            energy_discharge(common::section::<T>(v)?, a0, a1, a2)
+        ),
+        data_replay!(
+            "energy_curve",
+            max_discharge_at_energy,
+            v,
+            [a0, a1],
+            max_discharge_at_energy(common::section::<T>(v)?, a0, a1)
+        ),
+        data_replay!(
+            "energy_curve",
+            minimum_specific_energy,
+            v,
+            [a0, a1],
+            minimum_specific_energy(common::section::<T>(v)?, a0, a1)
+        ),
+        data_replay!(
+            "profile_class",
+            profile_class,
+            v,
+            [a0, a1, a2, a3, a4, a5],
+            profile_class(common::section::<T>(v)?, a0, a1, a2, a3, a4, a5)
+                .map(|p| T::from_f64(f64::from(p as u8 + 1)))
+        ),
+        data_replay!(
+            "step_profile",
+            standard_step_profile,
+            v,
+            [a0, a1, a2, a3, a4, a5, a6, a7],
+            {
+                let reach = Reach {
+                    discharge: a0,
+                    n: a1,
+                    slope: a2,
+                    k: a3,
+                    g: a4,
+                };
+                let mut stations = Vec::new();
+                let mut i = T::ZERO;
+                while i < a7 {
+                    i = i + T::ONE;
+                    stations.push(a6 * i);
+                }
+                let mut depths = vec![T::ZERO; stations.len()];
+                standard_step_profile(
+                    common::section::<T>(v)?,
+                    reach,
+                    a5,
+                    &stations,
+                    &mut depths,
+                )?;
+                Ok(depths.last().copied().unwrap_or(T::ZERO))
+            }
+        ),
+        data_replay!(
+            "uniform_inverse",
+            chezy_coefficient,
+            v,
+            [a0, a1, a2],
+            chezy_coefficient(common::section::<T>(v)?, a0, a1, a2)
+        ),
+        data_replay!(
+            "uniform_inverse",
+            manning_roughness,
+            v,
+            [a0, a1, a2, a3],
+            manning_roughness(common::section::<T>(v)?, a0, a1, a2, a3)
+        ),
+        data_replay!(
+            "uniform_inverse",
+            mean_boundary_shear_stress,
+            v,
+            [a0, a1, a2, a3],
+            mean_boundary_shear_stress(common::section::<T>(v)?, a0, a1, a2, a3)
+        ),
+        data_replay!(
+            "weir_heads",
+            trapezoidal_weir_discharge,
+            _v,
+            [a0, a1, a2, a3, a4],
+            trapezoidal_weir_discharge(a0, a1, a2, a3, a4)
+        ),
+        data_replay!(
+            "weir_heads",
+            trapezoidal_weir_head,
+            _v,
+            [a0, a1, a2, a3, a4],
+            trapezoidal_weir_head(a0, a1, a2, a3, a4)
+        ),
+        data_replay!(
+            "weir_heads",
+            v_notch_weir_head,
+            _v,
+            [a0, a1, a2, a3],
+            v_notch_weir_head(a0, a1, a2, a3)
+        ),
+    ])
+}
+
 fn reports<T: Float>() -> io::Result<impl Iterator<Item = (&'static str, common::Report)>> {
     Ok(geometry_reports::<T>()?
         .into_iter()
@@ -475,7 +645,12 @@ fn write_report(out: &mut impl Write) -> io::Result<()> {
     let mut separator = "";
     for ((name, f64_report), (other_name, f32_report)) in reports::<f64>()?
         .chain(batch_reports::<f64>()?)
-        .zip(reports::<f32>()?.chain(batch_reports::<f32>()?))
+        .chain(data_reports::<f64>()?)
+        .zip(
+            reports::<f32>()?
+                .chain(batch_reports::<f32>()?)
+                .chain(data_reports::<f32>()?),
+        )
     {
         if name != other_name {
             return Err(io::Error::other(format!(
@@ -542,14 +717,14 @@ mod tests {
     }
 
     #[test]
-    fn report_has_58_entries_and_repeats_exact_bytes() -> io::Result<()> {
+    fn report_has_84_entries_and_repeats_exact_bytes() -> io::Result<()> {
         let mut first = Vec::new();
         let mut second = Vec::new();
         write_report(&mut first)?;
         write_report(&mut second)?;
         assert_eq!(first, second);
         let text = String::from_utf8(first).map_err(io::Error::other)?;
-        assert_eq!(text.lines().filter(|l| l.starts_with("  {")).count(), 58);
+        assert_eq!(text.lines().filter(|l| l.starts_with("  {")).count(), 84);
         Ok(())
     }
 }
