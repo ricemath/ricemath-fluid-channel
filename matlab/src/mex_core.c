@@ -47,30 +47,25 @@ static int is_measured(const mxArray *a) {
     return mxGetNumberOfFields(a) == 2 && mxGetField(a, 0, "value") != NULL &&
            mxGetField(a, 0, "std_dev") != NULL;
 }
-static void shape(const mxArray *a, int *single, int *measured) {
-    if (mxIsStruct(a)) {
-        if (mxGetNumberOfElements(a) != 1) {
-            invalid("Use a scalar struct; struct arrays are not supported");
-        }
-        if (is_measured(a)) { *measured = 1; return; }
-        for (int f = 0; f < mxGetNumberOfFields(a); ++f) {
-            const mxArray *field = mxGetFieldByNumber(a, 0, f);
-            if (field == NULL) { invalid("Invalid struct field"); }
-            if (mxIsStruct(field)) {
-                if (mxGetNumberOfElements(field) != 1 || !is_measured(field)) {
-                    invalid("Invalid struct field");
-                }
-                *measured = 1;
-                continue;
-            }
-            shape(field, single, measured);
-        }
-        return;
+static void shape(const mxArray *a, int *single, int *measured);
+static void shape_field(const mxArray *field, int *single, int *measured) {
+    if (field == NULL) { invalid("Invalid struct field"); }
+    if (!mxIsStruct(field)) { shape(field, single, measured); return; }
+    if (mxGetNumberOfElements(field) != 1 || !is_measured(field)) {
+        invalid("Invalid struct field");
     }
-    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
-        invalid("Inputs must be full real single or double arrays");
+    *measured = 1;
+}
+static void shape_struct(const mxArray *a, int *single, int *measured) {
+    if (mxGetNumberOfElements(a) != 1) {
+        invalid("Use a scalar struct; struct arrays are not supported");
     }
-    *single |= mxIsSingle(a);
+    if (is_measured(a)) { *measured = 1; return; }
+    for (int f = 0; f < mxGetNumberOfFields(a); ++f) {
+        shape_field(mxGetFieldByNumber(a, 0, f), single, measured);
+    }
+}
+static void shape_dims(const mxArray *a) {
     const mwSize rank = mxGetNumberOfDimensions(a);
     if (rank > 32) { invalid("At most 32 dimensions are supported"); }
     if (rank > output_rank) { output_rank = rank; }
@@ -81,6 +76,14 @@ static void shape(const mxArray *a, int *single, int *measured) {
         }
         if (size != 1) { output_dims[d] = size; }
     }
+}
+static void shape(const mxArray *a, int *single, int *measured) {
+    if (mxIsStruct(a)) { shape_struct(a, single, measured); return; }
+    if ((!mxIsDouble(a) && !mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+        invalid("Inputs must be full real single or double arrays");
+    }
+    *single |= mxIsSingle(a);
+    shape_dims(a);
 }
 /* One measured call: slots hold the section, reach or culvert fields first, then the scalars. */
 enum { MAX_SLOTS = 16 };
@@ -122,7 +125,8 @@ static void section_slots(const mxArray *a, rm_fluidchannel_section *p, Record *
     for (int s = 0; s < 2; ++s) {
         r->sd[s] = 0.0;
         r->names[s] = "";
-        const int slot = p->kind >= 0 && p->kind < 4 ? (s == 0 ? first[p->kind] : second[p->kind]) : -1;
+        const int *table = s == 0 ? first : second;
+        const int slot = p->kind >= 0 && p->kind < 4 ? table[p->kind] : -1;
         if (slot >= 0) { r->sd[s] = scratch.sd[slot]; r->names[s] = scratch.names[slot]; }
     }
 }
