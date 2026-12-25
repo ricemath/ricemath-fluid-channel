@@ -182,10 +182,8 @@ class Register:
         if entry is None:
             if name in self.gaps:
                 return []
-            return [
-                f'{name}: no entry; add ["{name}"] to functions.toml or a line '
-                "`name<TAB>reason` to docs/missing-citations.txt"
-            ]
+            where = "docs/missing-citations.txt"
+            return [f'{name}: no entry; add ["{name}"] to functions.toml or a line to {where}']
         done = self.complete(name)
         if done and name in self.gaps:
             return [f"{name}: complete; remove it from docs/missing-citations.txt"]
@@ -363,7 +361,7 @@ class Register:
             ]
         return "\n".join(out)
 
-    def rustdoc(self, name: str, entry: dict) -> list[str]:
+    def rustdoc(self, entry: dict) -> list[str]:
         """Return the lines of the `# References` part."""
         file, _, head = entry.get("method", "").partition("#")
         out = ["# References", ""]
@@ -373,61 +371,56 @@ class Register:
             out.append(f"Method: `{file}`, section `{head}`.")
         if entry.get("refs") or entry["kind"] != "same-as":
             out.append("")
-        for ref in entry.get("refs", []):
-            out.append(f"- {self.ref_text(ref)}.")
+        out.extend(f"- {self.ref_text(ref)}." for ref in entry.get("refs", []))
         if entry["kind"] != "same-as" and not entry.get("refs"):
             out.append(
                 "- Source: defined or derived in the method section; no outside source is needed."
             )
         return out
 
+    def rust_targets(self, rel: str, lines: list[str]) -> list[tuple[int, str, str]]:
+        """Return (line, indent, name) of each public function of a file that has an entry."""
+        owner = None
+        targets = []
+        for i, line in enumerate(lines):
+            if line.startswith("#[cfg(test)]"):
+                break
+            if line.startswith(("impl", "}")):
+                m = IMPL.match(line) if line.startswith("impl") else None
+                owner = m.group(1) if m and " for " not in line else None
+            m = PUB_FN.match(line)
+            if not m or m.group(1) not in ("", "    "):
+                continue
+            name = m.group(2) if m.group(1) == "" else f"{owner}::{m.group(2)}"
+            if self.public.get(name, ("", ""))[1] == rel and self.entry(name)[1] is not None:
+                targets.append((i, m.group(1), name))
+        return targets
+
+    def patch_block(self, lines: list[str], i: int, indent: str, entry: dict) -> None:
+        """Replace the `# References` part of the doc block above line i."""
+        j = i
+        while lines[j - 1].strip().startswith("#["):
+            j -= 1
+        k = j
+        while lines[k - 1].strip().startswith("///"):
+            k -= 1
+        block = lines[k:j]
+        for n, b in enumerate(block):
+            if b.strip() == "/// # References":
+                block = block[:n]
+                while block and block[-1].strip() == "///":
+                    block.pop()
+                break
+        new = [f"{indent}///" if b == "" else f"{indent}/// {b}" for b in self.rustdoc(entry)]
+        lines[k:j] = block + ([f"{indent}///"] if block else []) + new
+
     def patch_rust(self) -> dict[str, str]:
         """Return the new text of each src file whose `# References` part changes."""
         files: dict[str, str] = {}
         for rel in sorted({f for _, f in self.public.values()}):
-            text = (self.root / rel).read_text(encoding="utf-8")
-            lines = text.split("\n")
-            owner = None
-            targets = []
-            for i, line in enumerate(lines):
-                if line.startswith("#[cfg(test)]"):
-                    break
-                if line.startswith(("impl", "}")):
-                    m = IMPL.match(line) if line.startswith("impl") else None
-                    owner = m.group(1) if m and " for " not in line else None
-                m = PUB_FN.match(line)
-                if m and m.group(1) in ("", "    "):
-                    name = (
-                        m.group(2)
-                        if m.group(1) == ""
-                        else f"{owner}::{m.group(2)}"
-                        if owner
-                        else None
-                    )
-                    if name and self.public.get(name, ("", ""))[1] == rel:
-                        targets.append((i, m.group(1), name))
-            for i, indent, name in reversed(targets):
-                _, entry = self.entry(name)
-                if entry is None:
-                    continue
-                j = i
-                while lines[j - 1].strip().startswith("#["):
-                    j -= 1
-                k = j
-                while lines[k - 1].strip().startswith("///"):
-                    k -= 1
-                block = lines[k:j]
-                for n, b in enumerate(block):
-                    if b.strip() == "/// # References":
-                        block = block[:n]
-                        while block and block[-1].strip() == "///":
-                            block.pop()
-                        break
-                new = [
-                    f"{indent}///" if b == "" else f"{indent}/// {b}"
-                    for b in self.rustdoc(name, entry)
-                ]
-                lines[k:j] = block + ([f"{indent}///"] if block else []) + new
+            lines = (self.root / rel).read_text(encoding="utf-8").split("\n")
+            for i, indent, name in reversed(self.rust_targets(rel, lines)):
+                self.patch_block(lines, i, indent, self.entry(name)[1])
             files[rel] = "\n".join(lines)
         return files
 
@@ -489,7 +482,7 @@ class Register:
         return out
 
 
-def run(root: Path, write: bool) -> int:
+def run(root: Path, *, write: bool) -> int:
     """Run --check or --write on a root."""
     reg = Register(root)
     faults = reg.check()
@@ -502,7 +495,7 @@ def run(root: Path, write: bool) -> int:
     for rel, text in reg.outputs().items():
         if (root / rel).read_text(encoding="utf-8") != text:
             faults.append(
-                f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                f"{rel}: differs from the generated text; run tools/bibliography.py --write"
             )
     for fault in faults:
         print(f"bibliography: {fault}", file=sys.stderr)
@@ -598,7 +591,7 @@ def self_test() -> int:
         with tempfile.TemporaryDirectory() as tmp:
             root = sample(Path(tmp), funcs, gaps, first, extra)
             reg = Register(root)
-            if label == "good" or label == "file differs":
+            if label in {"good", "file differs"}:
                 for rel, text in reg.outputs().items():
                     (root / rel).parent.mkdir(parents=True, exist_ok=True)
                     (root / rel).write_text(text, encoding="utf-8")
@@ -622,9 +615,9 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     if "--write" in argv:
-        return run(root, True)
+        return run(root, write=True)
     if "--check" in argv:
-        return run(root, False)
+        return run(root, write=False)
     print(__doc__, file=sys.stderr)
     return 2
 
