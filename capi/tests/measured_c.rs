@@ -13,9 +13,9 @@
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 
-use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
