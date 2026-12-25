@@ -4119,3 +4119,239 @@ warning: called from
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/harness.c.
 158761 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/excel-xll/tests/replay.c.
+239645 warnings generated.
+
+== XLL: UDF harness under wine
+XLL replay: 2677 f64 rows, 28 unregistered, 5410 total R lines, 0 differences
+FLUIDCHANNEL.FLOW_AREA = 3
+FLUIDCHANNEL.SPECIFIC_ENERGY = 1.02265262204
+FLUIDCHANNEL.RECTANGULAR_WEIR_DISCHARGE = 1.2945980071
+FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
+XLL: 53 registrations, 0 failures
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions-json --check passes on the head and the file holds 91 functions
+ok 1 - functions-json --check passes on the head and the file holds 91 functions
+  ---
+  duration_ms: 76.310005
+  type: 'test'
+  ...
+# Subtest: one changed @param text fails --check and names the function
+ok 2 - one changed @param text fails --check and names the function
+  ---
+  duration_ms: 55.240282
+  type: 'test'
+  ...
+# Subtest: a @param without text fails and names the function
+ok 3 - a @param without text fails and names the function
+  ---
+  duration_ms: 56.400779
+  type: 'test'
+  ...
+# Subtest: check-manifest passes on the manifest
+ok 4 - check-manifest passes on the manifest
+  ---
+  duration_ms: 58.640496
+  type: 'test'
+  ...
+# Subtest: a wrong namespace or a missing resource fails check-manifest
+ok 5 - a wrong namespace or a missing resource fails check-manifest
+  ---
+  duration_ms: 123.132728
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 6 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 9.165463
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 7 - engine() before setEngine throws
+  ---
+  duration_ms: 1.480892
+  type: 'test'
+  ...
+# Subtest: functions of the culvert row equal the wrapper bit for bit
+ok 8 - functions of the culvert row equal the wrapper bit for bit
+  ---
+  duration_ms: 23.455265
+  type: 'test'
+  ...
+# Subtest: one invalid input throws \#NUM! naming the input
+ok 9 - one invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 14.059025
+  type: 'test'
+  ...
+# Subtest: the example output equals the block after the marker
+ok 10 - the example output equals the block after the marker
+  ---
+  duration_ms: 183.365618
+  type: 'test'
+  ...
+# Subtest: the ts block equals the source of the example
+ok 11 - the ts block equals the source of the example
+  ---
+  duration_ms: 0.451204
+  type: 'test'
+  ...
+# Subtest: the page has the user-page structure and no banned words
+ok 12 - the page has the user-page structure and no banned words
+  ---
+  duration_ms: 1.615815
+  type: 'test'
+  ...
+# Subtest: every function has a section with the 7 fields and a checked example
+ok 13 - every function has a section with the 7 fields and a checked example
+  ---
+  duration_ms: 31.504234
+  type: 'test'
+  ...
+# Subtest: every expansion function agrees with the reference tables of the Rust tests
+ok 14 - every expansion function agrees with the reference tables of the Rust tests
+  ---
+  duration_ms: 24.241582
+  type: 'test'
+  ...
+# Subtest: an invalid expansion input throws \#NUM! naming the input
+ok 15 - an invalid expansion input throws \#NUM! naming the input
+  ---
+  duration_ms: 13.119213
+  type: 'test'
+  ...
+# Subtest: each part 3 member equals its wrapper for two distinct valid inputs
+ok 16 - each part 3 member equals its wrapper for two distinct valid inputs
+  ---
+  duration_ms: 45.119961
+  type: 'test'
+  ...
+# Subtest: module errors, invalid counts, depth ranges and reach shapes give Excel errors
+ok 17 - module errors, invalid counts, depth ranges and reach shapes give Excel errors
+  ---
+  duration_ms: 1.886431
+  type: 'test'
+  ...
+# replayed 2705 R lines; all f64 members covered
+# Subtest: every R line of a bound function gives the same bits or the mapped error
+ok 18 - every R line of a bound function gives the same bits or the mapped error
+  ---
+  duration_ms: 157.599001
+  type: 'test'
+  ...
+# Subtest: a missing custom function fails and names the wrapper member
+ok 19 - a missing custom function fails and names the wrapper member
+  ---
+  duration_ms: 1.91457
+  type: 'test'
+  ...
+# Subtest: the fixture files are read with \# lines skipped
+ok 20 - the fixture files are read with \# lines skipped
+  ---
+  duration_ms: 69.736002
+  type: 'test'
+  ...
+# flowArea: near_limit: depth
+# Subtest: _U value and std_dev agree with tests/data/uncertain_reference.tsv
+ok 21 - _U value and std_dev agree with tests/data/uncertain_reference.tsv
+  ---
+  duration_ms: 18.977222
+  type: 'test'
+  ...
+# Subtest: _U with an empty std_dev cell counts it as 0
+ok 22 - _U with an empty std_dev cell counts it as 0
+  ---
+  duration_ms: 4.239644
+  type: 'test'
+  ...
+# Subtest: _U with a bad std_dev names std_dev; near_limit is a note
+ok 23 - _U with a bad std_dev names std_dev; near_limit is a note
+  ---
+  duration_ms: 3.095102
+  type: 'test'
+  ...
+# Subtest: plain functions are unchanged next to the _U ones
+ok 24 - plain functions are unchanged next to the _U ones
+  ---
+  duration_ms: 0.335088
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 973.920041
+
+== Excel: add-in build
+
+== Fortran: fpm build and test (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+UNKNOWN SHORT KEYWORD: -j
+KEYWORD      SHORT PRESENT VALUE
+version         v  F        [F]
+verbose         V  F        [F]
+usage           u  F        [F]
+target             F        [" "]
+runner-args        F        [" "]
+runner             F        [" "]
+profile            F        [" "]
+no-prune           F        [F]
+list               F        [F]
+link-flag          F        [" "]
+help            h  F        [F]
+flag               F        [" "]
+directory       C  F        [" "]
+cxx-flag           F        [" "]
+cxx-compiler       F        [" "]
+config-file        F        [" "]
+compiler           F        ["gfortran"]
+c-flag             F        [" "]
+c-compiler         F        [" "]
+archiver           F        [" "]
+
+UNNAMED
+000001[test                                                                                                                                                                                                                                                                                                                                        ]
+UNKNOWN SHORT KEYWORD: -j
+KEYWORD      SHORT PRESENT VALUE
+version         v  F        [F]
+verbose         V  F        [F]
+usage           u  F        [F]
+target             F        [" "]
+runner-args        F        [" "]
+runner             F        [" "]
+profile            F        [" "]
+no-prune           F        [F]
+list               F        [F]
+link-flag          F        [" "]
+help            h  F        [F]
+flag               F        [" "]
+example            F        [F]
+directory       C  F        [" "]
+cxx-flag           F        [" "]
+cxx-compiler       F        [" "]
+config-file        F        [" "]
+compiler           F        ["gfortran"]
+c-flag             F        [" "]
+c-compiler         F        [" "]
+archiver           F        [" "]
+all                F        [F]
+
+UNNAMED
+000001[run                                                                                                                                                                                                                                                                                                                                         ]
+
+== Ada: AUnit tests (ada/tests.gpr) built in a clean folder and run from the repository root
