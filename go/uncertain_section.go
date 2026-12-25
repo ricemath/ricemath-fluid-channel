@@ -10,7 +10,7 @@ type SectionU[T Float] struct {
 }
 
 // split gives the plain section and the standard deviations of its dimension slots.
-func (s SectionU[T]) split() (Section[T], [2]T) {
+func (s SectionU[T]) split() (value Section[T], stdDev [2]T) {
 	p := Section[T]{
 		Kind: s.Kind, Width: s.Width.Value, BottomWidth: s.BottomWidth.Value,
 		SideSlope: s.SideSlope.Value, Diameter: s.Diameter.Value,

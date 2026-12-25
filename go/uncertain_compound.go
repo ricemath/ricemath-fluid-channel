@@ -69,8 +69,14 @@ const (
 
 var compoundNames = []string{"bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"}
 
-// compoundParts evaluates the parts of the section with the branches fixed.
-func compoundDn(p []float64, overOn, lf, rf bool) (area, per, top, am, pm, ap, pp dn) {
+// compoundPieces holds the parts of the section: the totals, then the main channel and the floodplain.
+type compoundPieces struct {
+	area, per, top, am, pm, ap, pp dn
+}
+
+// compoundDn evaluates the parts of the section with the branches fixed.
+func compoundDn(p []float64, overOn, lf, rf bool) compoundPieces {
+	var top, am, pm, ap, pp dn
 	n := len(p)
 	d := func(i int) dn { return dnVar(p[i], i, n) }
 	b, z, h, l, r, y := d(0), d(1), d(2), d(3), d(4), d(5)
@@ -95,11 +101,12 @@ func compoundDn(p []float64, overOn, lf, rf bool) (area, per, top, am, pm, ap, p
 		}
 		top = wide.add(l).add(r)
 	}
-	return am.add(ap), pm.add(pp), top, am, pm, ap, pp
+	return compoundPieces{am.add(ap), pm.add(pp), top, am, pm, ap, pp}
 }
 
 func compoundEval(out compoundOut, p []float64, overOn, lf, rf bool) dn {
-	area, per, top, _, _, _, _ := compoundDn(p, overOn, lf, rf)
+	parts := compoundDn(p, overOn, lf, rf)
+	area, per, top := parts.area, parts.per, parts.top
 	switch out {
 	case cmpArea:
 		return area
@@ -115,7 +122,8 @@ func compoundEval(out compoundOut, p []float64, overOn, lf, rf bool) dn {
 
 func conveyanceEval(scm bool, p []float64, overOn, lf, rf bool) dn {
 	n := len(p)
-	_, _, _, am, pm, ap, pp := compoundDn(p, overOn, lf, rf)
+	parts := compoundDn(p, overOn, lf, rf)
+	am, pm, ap, pp := parts.am, parts.pm, parts.ap, parts.pp
 	nm, np, k := dnVar(p[6], 6, n), dnVar(p[7], 7, n), dnVar(p[8], 8, n)
 	zero := dnCst(0, n)
 	part := func(nn, a, per dn) dn {
@@ -161,7 +169,7 @@ func compoundWarning(p, sd []float64, radius bool, near [3]bool) string {
 
 // compoundCore combines the seams of the depth at the bank and of both floodplain widths,
 // as the Rust forms do, and returns the standard deviation and gradient.
-func compoundCore(eval func(overOn, lf, rf bool) dn, p, sd []float64, r [][]float64) (float64, []float64, [3]bool, error) {
+func compoundCore(eval func(overOn, lf, rf bool) dn, p, sd []float64, r [][]float64) (std float64, grad []float64, near [3]bool, err error) {
 	rho := func(i, j int) float64 {
 		if r == nil {
 			return 0
@@ -171,7 +179,7 @@ func compoundCore(eval func(overOn, lf, rf bool) dn, p, sd []float64, r [][]floa
 	nominal := [3]bool{p[5] > p[2], p[3] > 0, p[4] > 0}
 	varQ := sd[5]*sd[5] + sd[2]*sd[2] - 2*rho(5, 2)*sd[5]*sd[2]
 	sdQ := math.Sqrt(math.Max(varQ, 0))
-	near := [3]bool{sdQ > 0 && math.Abs(p[5]-p[2]) <= 2*sdQ, sd[3] > 0 && p[3] <= 2*sd[3], sd[4] > 0 && p[4] <= 2*sd[4]}
+	near = [3]bool{sdQ > 0 && math.Abs(p[5]-p[2]) <= 2*sdQ, sd[3] > 0 && p[3] <= 2*sd[3], sd[4] > 0 && p[4] <= 2*sd[4]}
 	base := eval(nominal[0], nominal[1], nominal[2])
 	bestStd, bestGrad, step, worst := math.NaN(), base.g, 0.0, -1.0
 	for mask := 0; mask < 8; mask++ {
@@ -186,13 +194,13 @@ func compoundCore(eval func(overOn, lf, rf bool) dn, p, sd []float64, r [][]floa
 		}
 	}
 	if near[0] || near[1] || near[2] {
-		std, g, err := compoundJump(bestStd, step, bestGrad)
-		return std, g, near, err
+		std, grad, err = compoundJump(bestStd, step, bestGrad)
+		return std, grad, near, err
 	}
 	return bestStd, bestGrad, near, nil
 }
 
-func compoundJump(bestStd, step float64, bestGrad []float64) (float64, []float64, error) {
+func compoundJump(bestStd, step float64, bestGrad []float64) (std float64, grad []float64, err error) {
 	if step > 0.01*bestStd || (bestStd == 0 && step > 0) {
 		return 0, nil, &UnavailableError{"a jump of the output lies within 2 standard deviations of the nominal point"}
 	}
@@ -292,7 +300,7 @@ func conveyanceRun[T Float](scm bool, c Compound[T], depth, nMain, nPlain, k T, 
 	return compoundFinish(value, std, grad, w, onlyUsed)
 }
 
-func (c CompoundU[T]) split() (Compound[T], []T) {
+func (c CompoundU[T]) split() (value Compound[T], stdDev []T) {
 	p := Compound[T]{c.BottomWidth.Value, c.SideSlope.Value, c.BankHeight.Value, c.LeftWidth.Value, c.RightWidth.Value}
 	return p, []T{c.BottomWidth.StdDev, c.SideSlope.StdDev, c.BankHeight.StdDev, c.LeftWidth.StdDev, c.RightWidth.StdDev}
 }
