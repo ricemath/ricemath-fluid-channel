@@ -11,6 +11,9 @@ import sys
 OUT = (pathlib.Path(__file__).resolve().parent.parent
        / "fortran" / "src" / "ricemath_fluidchannel.f90")
 
+COMPOUND = ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]
+BEDLOAD = ["shear_stress", "critical_shields", "sediment_density", "water_density",
+           "grain_diameter", "g"]
 SECTION = [
     ("flow_area", ["depth"]), ("wetted_perimeter", ["depth"]), ("top_width", ["depth"]),
     ("hydraulic_radius", ["depth"]), ("centroid_depth", ["depth"]),
@@ -18,7 +21,8 @@ SECTION = [
     ("specific_energy", ["depth", "discharge", "g"]),
     ("specific_force", ["depth", "discharge", "g"]),
     ("alternate_depth", ["depth", "discharge", "g"]),
-    ("jump_head_loss", ["depth", "discharge", "g"]), ("energy_discharge", ["depth", "energy", "g"]),
+    ("jump_head_loss", ["depth", "discharge", "g"]),
+    ("sequent_depth", ["depth", "discharge", "g"]), ("energy_discharge", ["depth", "energy", "g"]),
     ("critical_depth", ["discharge", "g"]), ("minimum_specific_energy", ["discharge", "g"]),
     ("max_discharge_at_energy", ["energy", "g"]),
     ("manning_discharge", ["depth", "n", "slope", "k"]),
@@ -46,7 +50,24 @@ PLAIN = [
     ("trapezoidal_weir_discharge", ["width", "side_slope", "head", "cd", "g"]),
     ("trapezoidal_weir_head", ["width", "side_slope", "discharge", "cd", "g"]),
     ("v_notch_weir_head", ["angle", "discharge", "cd", "g"]),
+    ("parabola_area", ["c", "depth"]),
+    ("parabola_wetted_perimeter", ["c", "depth"]),
+    ("parabola_top_width", ["c", "depth"]),
+    ("parabola_hydraulic_radius", ["c", "depth"]),
+    ("compound_flow_area", COMPOUND),
+    ("compound_wetted_perimeter", COMPOUND),
+    ("compound_top_width", COMPOUND),
+    ("compound_hydraulic_radius", COMPOUND),
+    ("compound_conveyance_dcm", COMPOUND + ["n_main", "n_plain", "k"]),
+    ("compound_conveyance_scm", COMPOUND + ["n_main", "n_plain", "k"]),
+    ("shields_parameter", ["shear_stress", "sediment_density", "water_density", "grain_diameter", "g"]),
+    ("critical_shear_stress",
+     ["critical_shields", "sediment_density", "water_density", "grain_diameter", "g"]),
+    ("bedload_mpm", BEDLOAD),
+    ("bedload_eb", BEDLOAD + ["viscosity"]),
 ]
+# A section and a reach lead the inputs: section slots, then discharge, n, slope, k, g.
+SECTION_REACH = [("standard_step_depth", ["depth", "dx"])]
 
 HEAD = """\
 !> Fortran binding of the C library, with measured (value and standard deviation) calls.
@@ -245,6 +266,17 @@ contains
     end if
   end function culvert_names
 
+  pure function reach_sd(r) result(sd)
+    type(fc_reach_u), intent(in) :: r
+    real(c_double) :: sd(5)
+    sd = [r%discharge%std_dev, r%n%std_dev, r%slope%std_dev, r%k%std_dev, r%g%std_dev]
+  end function reach_sd
+
+  pure function reach_names() result(names)
+    character(len=24) :: names(5)
+    names = [character(len=24) :: "discharge", "n", "slope", "k", "g"]
+  end function reach_names
+
   pure function reach_plain(r) result(p)
     type(fc_reach_u), intent(in) :: r
     type(fc_reach) :: p
@@ -340,21 +372,26 @@ def tail_args(args: list[str]) -> str:
 
 def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], str]:
     """Return (public generic, interface body text, module procedure text)."""
-    lead = {"sec": "section", "cul": "culvert", "none": None}[kind]
-    nlead = {"sec": 2, "cul": 5, "none": 0}[kind]
+    lead = {"sec": "section", "cul": "culvert", "sr": "section", "none": None}[kind]
+    nlead = {"sec": 2, "cul": 5, "sr": 7, "none": 0}[kind]
     n = nlead + len(args)
     cname = f"rm_fluidchannel_{name}_propagate"
     cproc = f"c_p_{name}"
     mproc = f"m_{name}"
-    ctype = {"sec": "type(fc_section)", "cul": "type(fc_culvert)"}.get(kind)
-    mtype = {"sec": "type(fc_section_u)", "cul": "type(fc_culvert_u)"}.get(kind)
+    ctype = {"sec": "type(fc_section)", "cul": "type(fc_culvert)", "sr": "type(fc_section)"}.get(kind)
+    mtype = {"sec": "type(fc_section_u)", "cul": "type(fc_culvert_u)",
+             "sr": "type(fc_section_u)"}.get(kind)
     lead_arg = f"{lead}, " if lead else ""
+    if kind == "sr":
+        lead_arg = "section, reach, "
     cargs = "std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail"
     iface = [f"    function {cproc}({lead_arg}{tail_args(args)}{cargs}) result(status) &",
              f'        bind(c, name="{cname}")',
              "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail"]
     if lead:
         iface.append(f"      {ctype}, intent(in) :: {lead}")
+    if kind == "sr":
+        iface.append("      type(fc_reach), intent(in) :: reach")
     iface.extend(f"      real(c_double), value :: {a}" for a in args)
     iface += ["      real(c_double), intent(in) :: std_dev(*)",
               "      type(c_ptr), value :: corr",
@@ -367,6 +404,8 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
     p = [f"  function {mproc}({lead_arg}{tail_args(args)}out, detail, corr) result(status)"]
     if lead:
         p.append(f"    {mtype}, intent(in) :: {lead}")
+    if kind == "sr":
+        p.append("    type(fc_reach_u), intent(in) :: reach")
     p.extend(f"    type(fc_measured), intent(in) :: {a}" for a in args)
     p += ["    type(fc_measured_out), intent(out) :: out",
           "    type(fc_error_detail), intent(out), optional :: detail",
@@ -379,8 +418,12 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
           "    type(fc_error_detail) :: det",
           "    integer(c_int32_t) :: note",
           "    character(len=24) :: names(nin)"]
-    nmf = {"sec": "section_names", "cul": "culvert_names"}.get(kind, "")
-    if lead:
+    nmf = {"sec": "section_names", "cul": "culvert_names", "sr": "section_names"}.get(kind, "")
+    if kind == "sr":
+        p += ["    type(fc_section) :: plain", "    type(fc_reach) :: plain_reach",
+              "    plain = section_plain(section)", "    plain_reach = reach_plain(reach)"]
+        sdlist = ", ".join(["section_sd(section)", "reach_sd(reach)"] + [f"{a}%std_dev" for a in args])
+    elif lead:
         p.append(f"    {ctype} :: plain")
         plain = {"sec": "section_plain", "cul": "culvert_plain"}[kind]
         sdf = {"sec": "section_sd", "cul": "culvert_sd"}[kind]
@@ -394,10 +437,15 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
     if kind == "none":
         p.append(f"    names = [character(len=24) :: {nmlist}]")
     else:
-        p.append(f"    names(1:{nlead}) = {nmf}({lead})")
+        if kind == "sr":
+            p.append("    names(1:2) = section_names(section)")
+            p.append("    names(3:7) = reach_names()")
+        else:
+            p.append(f"    names(1:{nlead}) = {nmf}({lead})")
         for i, a in enumerate(args):
             p.append(f'    names({nlead + i + 1}) = "{a}"')
-    call_args = f"{'plain, ' if lead else ''}{''.join(a + '%value, ' for a in args)}"
+    call_args = f"{'plain, ' if lead else ''}{'plain_reach, ' if kind == 'sr' else ''}"
+    call_args += "".join(a + "%value, " for a in args)
     p += ["    call corr_pointer(corr, nin, ct, cp, det, status)",
           "    if (status == FC_OK) then",
           f"      status = {cproc}({call_args}sd, cp, v, s, note, grad, det)",
@@ -411,7 +459,8 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
 def main() -> None:
     """Write or check the generated Fortran module."""
     ifaces, procs, generics = [], [], []
-    for kind, table in (("sec", SECTION), ("cul", CULVERT), ("none", PLAIN)):
+    for kind, table in (("sec", SECTION), ("cul", CULVERT), ("sr", SECTION_REACH),
+                        ("none", PLAIN)):
         for name, args in table:
             i, p, m = gen(kind, name, args)
             ifaces += i
@@ -422,7 +471,7 @@ def main() -> None:
             )
     ctor = [("rectangle", "u"), ("trapezoid", "u"), ("triangle", "u"), ("circle", "u"),
             ("circular_barrel", "u"), ("box_barrel", "u")]
-    names = [c for c, _ in ctor] + [n for t in (SECTION, CULVERT, PLAIN) for n, _ in t]
+    names = [c for c, _ in ctor] + [n for t in (SECTION, CULVERT, SECTION_REACH, PLAIN) for n, _ in t]
     renames = ", &\n".join(f"    plain_fc_{n} => fc_{n}" for n in names)
     text = HEAD.replace("@RENAMES@", renames)
     privates = "".join(f"  private :: plain_fc_{n}\n" for n in names)
