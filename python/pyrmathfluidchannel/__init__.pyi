@@ -1,7 +1,7 @@
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Literal
+from typing import Literal, Protocol, TypeVar, overload
 
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
@@ -13,6 +13,7 @@ __all__ = [
     "LibraryNotFoundError",
     "NoConvergenceError",
     "NoValueError",
+    "NearLimitWarning",
     "NullPointerError",
     "OutOfRangeError",
     "PanicError",
@@ -105,6 +106,17 @@ __version__: str
 # The layer in use: the compiled pyo3 module, else the ctypes fallback.
 BACKEND: Literal["pyo3", "ctypes"]
 
+class Uncertain(Protocol):
+    nominal: float
+    std_dev: float
+    def __add__(self, other: Uncertain | float, /) -> Uncertain: ...
+    def __sub__(self, other: Uncertain | float, /) -> Uncertain: ...
+    def __mul__(self, other: float, /) -> Uncertain: ...
+
+_U = TypeVar("_U", bound=Uncertain)
+
+class NearLimitWarning(UserWarning): ...
+
 @dataclass(frozen=True)
 class Section:
     width: float = 0.0
@@ -141,21 +153,58 @@ class Barrel(IntEnum):
     CIRCULAR = 0
     BOX = 1
 
+@overload
 def normal_depth(section: Section, discharge: float, n: float, slope: float, k: float) -> float: ...
+@overload
+def normal_depth(section: Section, discharge: float | _U, n: float | _U, slope: float | _U, k: float | _U) -> _U: ...
+@overload
 def chezy_normal_depth(section: Section, discharge: float, c: float, slope: float) -> float: ...
+@overload
+def chezy_normal_depth(section: Section, discharge: float | _U, c: float | _U, slope: float | _U) -> _U: ...
+@overload
 def culvert_full_flow_loss(culvert: Culvert, discharge: float, k: float, g: float) -> float: ...
+@overload
+def culvert_full_flow_loss(culvert: Culvert, discharge: float | _U, k: float | _U, g: float | _U) -> _U: ...
+@overload
 def culvert_outlet_control_headwater(
     culvert: Culvert, discharge: float, k: float, g: float, outlet_depth: float, slope: float
 ) -> float: ...
+@overload
+def culvert_outlet_control_headwater(
+    culvert: Culvert, discharge: float | _U, k: float | _U, g: float | _U, outlet_depth: float | _U, slope: float | _U
+) -> _U: ...
+@overload
 def flow_area(section: Section, depth: float) -> float: ...
+@overload
+def flow_area(section: Section, depth: float | _U) -> _U: ...
+@overload
 def froude_number(section: Section, depth: float, discharge: float, g: float) -> float: ...
+@overload
+def froude_number(section: Section, depth: float | _U, discharge: float | _U, g: float | _U) -> _U: ...
+@overload
 def critical_depth(section: Section, discharge: float, g: float) -> float: ...
+@overload
+def critical_depth(section: Section, discharge: float | _U, g: float | _U) -> _U: ...
+@overload
 def culvert_full_flow_discharge(culvert: Culvert, loss: float, k: float, g: float) -> float: ...
+@overload
+def culvert_full_flow_discharge(culvert: Culvert, loss: float | _U, k: float | _U, g: float | _U) -> _U: ...
+@overload
 def culvert_outlet_control_discharge(
     culvert: Culvert, headwater: float, k: float, g: float, outlet_depth: float, slope: float
 ) -> float: ...
+@overload
+def culvert_outlet_control_discharge(
+    culvert: Culvert, headwater: float | _U, k: float | _U, g: float | _U, outlet_depth: float | _U, slope: float | _U
+) -> _U: ...
+@overload
 def energy_discharge(section: Section, depth: float, energy: float, g: float) -> float: ...
+@overload
+def energy_discharge(section: Section, depth: float | _U, energy: float | _U, g: float | _U) -> _U: ...
+@overload
 def max_discharge_at_energy(section: Section, energy: float, g: float) -> float: ...
+@overload
+def max_discharge_at_energy(section: Section, energy: float | _U, g: float | _U) -> _U: ...
 
 class FluidChannelError(Exception):
     status: int
@@ -210,15 +259,25 @@ culvert_outlet_control_discharge_f32 = culvert_outlet_control_discharge
 energy_discharge_f32 = energy_discharge
 max_discharge_at_energy_f32 = max_discharge_at_energy
 
+@overload
 def friction_slope(
     section: Section, depth: float, discharge: float, n: float, k: float
 ) -> float: ...
+@overload
+def friction_slope(
+    section: Section, depth: float | _U, discharge: float | _U, n: float | _U, k: float | _U
+) -> _U: ...
 
 friction_slope_f32 = friction_slope
 
+@overload
 def gvf_slope(
     section: Section, depth: float, discharge: float, n: float, slope: float, k: float, g: float
 ) -> float: ...
+@overload
+def gvf_slope(
+    section: Section, depth: float | _U, discharge: float | _U, n: float | _U, slope: float | _U, k: float | _U, g: float | _U
+) -> _U: ...
 
 gvf_slope_f32 = gvf_slope
 
@@ -241,6 +300,7 @@ def profile_class(
 
 profile_class_f32 = profile_class
 
+@overload
 def standard_step_depth(
     section: Section,
     discharge: float,
@@ -251,6 +311,17 @@ def standard_step_depth(
     depth: float,
     dx: float,
 ) -> float: ...
+@overload
+def standard_step_depth(
+    section: Section,
+    discharge: float | _U,
+    n: float | _U,
+    slope: float | _U,
+    k: float | _U,
+    g: float | _U,
+    depth: float | _U,
+    dx: float | _U,
+) -> _U: ...
 
 standard_step_depth_f32 = standard_step_depth
 
@@ -270,58 +341,102 @@ def manning_discharge(
 
 manning_discharge_f32 = manning_discharge
 
+@overload
 def chezy_discharge(section: Section, depth: float, c: float, slope: float) -> float: ...
+@overload
+def chezy_discharge(section: Section, depth: float | _U, c: float | _U, slope: float | _U) -> _U: ...
 
 chezy_discharge_f32 = chezy_discharge
 
+@overload
 def critical_slope(section: Section, discharge: float, n: float, k: float, g: float) -> float: ...
+@overload
+def critical_slope(section: Section, discharge: float | _U, n: float | _U, k: float | _U, g: float | _U) -> _U: ...
 
 critical_slope_f32 = critical_slope
 
+@overload
 def manning_roughness(
     section: Section, depth: float, discharge: float, slope: float, k: float
 ) -> float: ...
+@overload
+def manning_roughness(
+    section: Section, depth: float | _U, discharge: float | _U, slope: float | _U, k: float | _U
+) -> _U: ...
 
 manning_roughness_f32 = manning_roughness
 
+@overload
 def chezy_coefficient(section: Section, depth: float, discharge: float, slope: float) -> float: ...
+@overload
+def chezy_coefficient(section: Section, depth: float | _U, discharge: float | _U, slope: float | _U) -> _U: ...
 
 chezy_coefficient_f32 = chezy_coefficient
 
+@overload
 def mean_boundary_shear_stress(
     section: Section, depth: float, slope: float, density: float, g: float
 ) -> float: ...
+@overload
+def mean_boundary_shear_stress(
+    section: Section, depth: float | _U, slope: float | _U, density: float | _U, g: float | _U
+) -> _U: ...
 
 mean_boundary_shear_stress_f32 = mean_boundary_shear_stress
 
+@overload
 def rectangular_weir_discharge(width: float, head: float, cd: float, g: float) -> float: ...
+@overload
+def rectangular_weir_discharge(width: float | _U, head: float | _U, cd: float | _U, g: float | _U) -> _U: ...
 
 rectangular_weir_discharge_f32 = rectangular_weir_discharge
 
+@overload
 def v_notch_weir_discharge(angle: float, head: float, cd: float, g: float) -> float: ...
+@overload
+def v_notch_weir_discharge(angle: float | _U, head: float | _U, cd: float | _U, g: float | _U) -> _U: ...
 
 v_notch_weir_discharge_f32 = v_notch_weir_discharge
 
+@overload
 def broad_crested_weir_discharge(width: float, head: float, cd: float, g: float) -> float: ...
+@overload
+def broad_crested_weir_discharge(width: float | _U, head: float | _U, cd: float | _U, g: float | _U) -> _U: ...
 
 broad_crested_weir_discharge_f32 = broad_crested_weir_discharge
 
+@overload
 def rectangular_weir_head(width: float, discharge: float, cd: float, g: float) -> float: ...
+@overload
+def rectangular_weir_head(width: float | _U, discharge: float | _U, cd: float | _U, g: float | _U) -> _U: ...
 
 rectangular_weir_head_f32 = rectangular_weir_head
 
+@overload
 def trapezoidal_weir_discharge(
     width: float, side_slope: float, head: float, cd: float, g: float
 ) -> float: ...
+@overload
+def trapezoidal_weir_discharge(
+    width: float | _U, side_slope: float | _U, head: float | _U, cd: float | _U, g: float | _U
+) -> _U: ...
 
 trapezoidal_weir_discharge_f32 = trapezoidal_weir_discharge
 
+@overload
 def trapezoidal_weir_head(
     width: float, side_slope: float, discharge: float, cd: float, g: float
 ) -> float: ...
+@overload
+def trapezoidal_weir_head(
+    width: float | _U, side_slope: float | _U, discharge: float | _U, cd: float | _U, g: float | _U
+) -> _U: ...
 
 trapezoidal_weir_head_f32 = trapezoidal_weir_head
 
+@overload
 def v_notch_weir_head(angle: float, discharge: float, cd: float, g: float) -> float: ...
+@overload
+def v_notch_weir_head(angle: float | _U, discharge: float | _U, cd: float | _U, g: float | _U) -> _U: ...
 
 v_notch_weir_head_f32 = v_notch_weir_head
