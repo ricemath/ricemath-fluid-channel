@@ -34,8 +34,7 @@ MARK = " <!-- bibliography -->"
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading in the form that GitHub uses."""
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def public_functions(root: Path) -> dict[str, tuple[str, str]]:
@@ -420,7 +419,9 @@ class Register:
         for rel in sorted({f for _, f in self.public.values()}):
             lines = (self.root / rel).read_text(encoding="utf-8").split("\n")
             for i, indent, name in reversed(self.rust_targets(rel, lines)):
-                self.patch_block(lines, i, indent, self.entry(name)[1])
+                entry = self.entry(name)[1]
+                if entry is not None:
+                    self.patch_block(lines, i, indent, entry)
             files[rel] = "\n".join(lines)
         return files
 
@@ -470,12 +471,14 @@ class Register:
 
     def outputs(self) -> dict[str, str]:
         """Return path -> text of each generated file."""
-        out = {
-            "docs/bibliography/works.bib": self.bib(),
-            "docs/pages/bibliography.md": self.page(),
-            "README.md": self.patch_readme(),
-            **self.patch_rust(),
-        }
+        out = (
+            {
+                "docs/bibliography/works.bib": self.bib(),
+                "docs/pages/bibliography.md": self.page(),
+                "README.md": self.patch_readme(),
+            }
+            | self.patch_rust()
+        )
         page = self.patch_functions_page()
         if page is not None:
             out["docs/pages/functions.md"] = page
