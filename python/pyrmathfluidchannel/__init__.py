@@ -8,7 +8,8 @@ present (the wheel holds it). Else they come from the ctypes layer over the C li
 import importlib
 from types import ModuleType
 
-from . import _errors, _functions, _native
+from . import _errors, _functions, _native, _uncertain
+from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._functions import Barrel as Barrel
 from ._functions import Reach as Reach
 from ._functions import SectionKind as SectionKind
@@ -30,6 +31,7 @@ _error_names = [name for name in vars(_errors) if name.endswith("Error")]
 _exports = [
     *_error_names,
     *["Section", "Reach", "Culvert", "SectionKind", "Barrel", "LibraryNotFoundError"],
+    "NearLimitWarning",
     *_functions_names,
 ]
 globals()["__all__"] = _exports
@@ -38,3 +40,9 @@ for _module in (_errors, _functions, _native):
 if _pyo3 is not None:
     # The records stay the ctypes classes: the pyo3 functions read their fields by name.
     globals().update({name: getattr(_pyo3, name) for name in _functions_names + _error_names})
+
+for _name in _functions_names:
+    _plain = getattr(_functions, _name)
+    globals()[_name] = _uncertain.wrap(
+        _name.removesuffix("_f32"), "_f32" if _name.endswith("_f32") else "", globals()[_name], _plain
+    )
