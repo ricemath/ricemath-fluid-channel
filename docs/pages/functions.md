@@ -599,6 +599,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 
 **Example:** `c = 1.5`, `depth = 4.0` gives area 16.0 m^2, wetted perimeter 10.46484 m, top width 6.0 m and hydraulic radius 1.52893 m.
 
+**Languages:** R, Java and C# have these functions with the names and units above (R: `parabola_area(c, depth)`, Java: `parabolaArea`, C#: `ParabolaArea`). The pages of those languages give the calls.
+
 **Uncertain form:** `parabola_area_u`, `parabola_wetted_perimeter_u`, `parabola_top_width_u`, `parabola_hydraulic_radius_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; c > 0; y >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius
