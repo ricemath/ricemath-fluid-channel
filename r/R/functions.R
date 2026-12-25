@@ -319,3 +319,6 @@ v_notch_weir_head <- function(angle, discharge, cd, g, single = FALSE) {
   }
   .fc_run("v_notch_weir_head", NULL, NULL, as.numeric(c(angle, discharge, cd, g)), single)
 }
+
+# Functions that have an uncertain-number call in the C library.
+.propagating <- c("flow_area", "wetted_perimeter", "top_width", "hydraulic_radius", "centroid_depth", "specific_energy", "specific_force", "sequent_depth", "froude_number", "energy_discharge", "alternate_depth", "jump_head_loss", "critical_depth", "minimum_specific_energy", "max_discharge_at_energy", "manning_discharge", "chezy_discharge", "critical_slope", "manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress", "friction_slope", "gvf_slope", "normal_depth", "chezy_normal_depth", "standard_step_depth", "culvert_full_flow_loss", "culvert_full_flow_discharge", "culvert_outlet_control_headwater", "culvert_outlet_control_discharge", "rectangular_weir_discharge", "v_notch_weir_discharge", "broad_crested_weir_discharge", "rectangular_weir_head", "trapezoidal_weir_discharge", "trapezoidal_weir_head", "v_notch_weir_head")

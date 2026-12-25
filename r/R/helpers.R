@@ -82,20 +82,29 @@ culvert_box <- function(span, rise, length, n, entrance_loss) {
   .Call(C_fc_call, name, prefix, reach, as.numeric(args), isTRUE(single))
 }
 
+.fc_error <- function(name, status, kind, field, text = NULL) {
+  structure(
+    class = c("fluidchannel_error", "error", "condition"),
+    list(
+      message = if (is.null(text)) {
+        sprintf("%s: %s (status %d%s)", name, kind, status,
+                if (nzchar(field)) paste0(", field ", field) else "")
+      } else {
+        text
+      },
+      call = NULL, status = status, kind = kind, field = field
+    )
+  )
+}
+
+.fc_raise <- function(name, status, field) {
+  kind <- .Call(C_fc_error_kind_name, as.integer(status %% 256L))
+  stop(.fc_error(name, status, kind, field))
+}
+
 .fc_run <- function(name, prefix, reach, args, single) {
   answer <- .fc_call(name, prefix, reach, args, single)
-  if (answer$status != 0L) {
-    kind <- .Call(C_fc_error_kind_name, as.integer(answer$status %% 256L))
-    condition <- structure(
-      class = c("fluidchannel_error", "error", "condition"),
-      list(
-        message = sprintf("%s: %s (status %d%s)", name, kind, answer$status,
-                          if (nzchar(answer$field)) paste0(", field ", answer$field) else ""),
-        call = NULL, status = answer$status, kind = kind, field = answer$field
-      )
-    )
-    stop(condition)
-  }
+  if (answer$status != 0L) .fc_raise(name, answer$status, answer$field)
   answer$value
 }
 
