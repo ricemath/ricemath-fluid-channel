@@ -32,7 +32,7 @@ DEFAULTS = {
     "shear_stress": 5.0, "critical_shields": 0.05, "sediment_density": 2650.0,
     "water_density": 1000.0, "n_main": 0.03, "n_plain": 0.04, "grain_diameter": 0.002, "viscosity": 1e-6,
 }
-OVERRIDES = {"compound_flow_area": {"depth": 1.5}}
+OVERRIDES = {"compound_flow_area": {"depth": 1.5}, "standard_step_depth": {"dx": -5.0}}
 STRUCT_VALUES = {
     "section": [3.0, 0.0, 0.0, 0.0, 0], "culvert": [1.2, 0.0, 0.0, 30.0, 0.013, 0.5, 0],
 }

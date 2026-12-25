@@ -437,7 +437,7 @@ static int ucase_standard_step_depth(HMODULE module, int bad) {
     double k = 1.0; double k_sd = 0.01;
     double g = 9.81; double g_sd = 0.0981;
     double depth = 0.3; double depth_sd = 0.003;
-    double dx = 5.0; double dx_sd = 0.05;
+    double dx = -5.0; double dx_sd = -0.05;
     if (bad != 0) { dx_sd = -1.0; }
     int32_t status = rm_fluidchannel_standard_step_depth_u(&s, &r, (rm_measured){depth, depth_sd}, (rm_measured){dx, dx_sd}, &out, NULL);
     return ucase_check("standard_step_depth", bad, status, &out, call(&range[0], &range[1], discharge, n, slope, k, g, depth, dx, discharge_sd, n_sd, slope_sd, k_sd, g_sd, depth_sd, dx_sd));
