@@ -78,6 +78,21 @@ FLUIDCHANNEL.FLOW_AREA (depth -1) = #NUM!
 The batch functions are available in the Rust library only.
 Not in this language: rectangular_weir_discharge_batch, broad_crested_weir_discharge_batch, batch_kernel.
 
+## Numbers with an uncertainty (the `_U` forms)
+
+Each function of the XLL that has a form with an uncertainty in the C library has a second function with the ending `_U`. For example, `FLUIDCHANNEL.FLOW_AREA_U`. There are 51 of them. They have the same inputs as the plain function, and then one standard deviation for each input.
+
+- A section or a culvert is a range, as in the plain function. Its standard deviations are a second range of the same size. The last cell is the kind. Excel ignores it, but it must hold a number.
+- Each other input is one cell. The standard deviations of these inputs follow in the same order, after all the inputs.
+- The result is one row of three cells: the value, the standard deviation and a note. The note is text, for example `no note` or `near_limit: input 2`.
+- `standard_step_depth` gives the reach (discharge, n, slope, k, g) as five single cells, in the same way as the plain function.
+- A bad input gives a cell error, as in the plain function. A standard deviation that is below zero gives `#NUM!`.
+- A value that is not a number gives the error `#NUM!` in its cell.
+
+Example: `=FLUIDCHANNEL.FLOW_AREA_U(A1:E1, A2:E2, 0.3, 0.01)`. Row 1 holds the section. Row 2 holds the standard deviations of the section. The depth is 0.3 and its standard deviation is 0.01.
+
+The functions that take a callback are not in the XLL, and none of the 51 forms needs one.
+
 ## Functions
 
 Use one consistent set of units in each call. L is length and T is time. `g` is L/T². `slope` and side slopes have no unit. Angles are in radians. `n` is the Manning roughness that you give (s/m^(1/3) in SI), `k` is its unit factor (1 for SI, 1.486 for US customary units), `c` is the Chezy coefficient (L^(1/2)/T) and `cd` is the weir coefficient. There are no design-code factors or coefficient tables.
