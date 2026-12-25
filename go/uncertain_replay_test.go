@@ -24,7 +24,11 @@ func readUncertainTable(t *testing.T) []uncertainRow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	var rows []uncertainRow
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

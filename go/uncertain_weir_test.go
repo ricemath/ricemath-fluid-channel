@@ -99,7 +99,10 @@ func TestUncertainWeirGradientsMatchDifferences(t *testing.T) {
 		if r.Err != nil {
 			t.Fatalf("%s: %v", c.name, r.Err)
 		}
-		want, _ := c.plain(c.v)
+		want, perr := c.plain(c.v)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		if math.Float64bits(r.Value) != math.Float64bits(want) {
 			t.Errorf("%s: value bits differ", c.name)
 		}
@@ -108,8 +111,14 @@ func TestUncertainWeirGradientsMatchDifferences(t *testing.T) {
 			p, q := append([]float64{}, c.v...), append([]float64{}, c.v...)
 			p[i] += h
 			q[i] -= h
-			a, _ := c.plain(p)
-			b, _ := c.plain(q)
+			a, perr := c.plain(p)
+			if perr != nil {
+				t.Fatal(perr)
+			}
+			b, perr := c.plain(q)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			d := (a - b) / (2 * h)
 			if math.Abs(d-r.Gradient[i]) > 1e-6*math.Max(1, math.Abs(d)) {
 				t.Errorf("%s slot %d: gradient %g, difference %g", c.name, i, r.Gradient[i], d)

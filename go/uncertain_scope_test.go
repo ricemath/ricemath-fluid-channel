@@ -30,12 +30,18 @@ func TestUncertainScopeIsComplete(t *testing.T) {
 		t.Skip("docs/uncertainty-scope.md is not next to this module")
 	}
 	var src strings.Builder
-	files, _ := filepath.Glob("*.go")
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, _ := os.ReadFile(filepath.Clean(f))
+		b, rerr := os.ReadFile(filepath.Clean(f))
+		if rerr != nil {
+			t.Fatal(rerr)
+		}
 		src.Write(b)
 	}
 	row := regexp.MustCompile("(?m)^\\| `[a-z_]+/([a-z_0-9]+)` \\| in scope")
@@ -60,7 +66,10 @@ func TestUncertainScopeIsComplete(t *testing.T) {
 
 // TestUncertainDocExample keeps the plain and uncertain calls of docs/go.md equal in value.
 func TestUncertainDocExample(t *testing.T) {
-	plain, _ := FlowArea(NewSectionRectangular(3.0), 0.5)
+	plain, perr := FlowArea(NewSectionRectangular(3.0), 0.5)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	u := FlowAreaU(
 		SectionU[float64]{Kind: SectionRectangular, Width: Measured[float64]{Value: 3.0, StdDev: 0.03}},
 		Measured[float64]{Value: 0.5, StdDev: 0.01},
