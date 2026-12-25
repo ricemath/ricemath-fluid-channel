@@ -156,6 +156,31 @@
                RETURNING FC-U-STATUS
            END-IF
            .
+       SEQUENT-DEPTH-U.
+           IF FC-U-CORR-USED = 0
+           CALL "rm_fluidchannel_sequent_depth_propagate" USING
+               BY REFERENCE FC-SECTION
+               BY VALUE FC-U-X(1)
+               BY VALUE FC-U-X(2)
+               BY VALUE FC-U-X(3)
+               BY REFERENCE FC-U-STD(1) BY VALUE FC-U-NULL
+               BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
+               BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
+               BY REFERENCE FC-ERROR-DETAIL
+               RETURNING FC-U-STATUS
+           ELSE
+           CALL "rm_fluidchannel_sequent_depth_propagate" USING
+               BY REFERENCE FC-SECTION
+               BY VALUE FC-U-X(1)
+               BY VALUE FC-U-X(2)
+               BY VALUE FC-U-X(3)
+               BY REFERENCE FC-U-STD(1) BY REFERENCE FC-U-CORR(1)
+               BY REFERENCE FC-U-VALUE BY REFERENCE FC-U-STD-DEV
+               BY REFERENCE FC-U-NOTE BY REFERENCE FC-U-GRAD(1)
+               BY REFERENCE FC-ERROR-DETAIL
+               RETURNING FC-U-STATUS
+           END-IF
+           .
        FROUDE-NUMBER-U.
            IF FC-U-CORR-USED = 0
            CALL "rm_fluidchannel_froude_number_propagate" USING
