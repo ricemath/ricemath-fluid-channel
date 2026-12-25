@@ -39,52 +39,73 @@ is
       end case;
    end record;
 
-   No_Correlation : constant Correlation := (1 .. 0 => (1 .. 0 => 0.0));
+   No_Correlation : constant Correlation (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
 
    type Measured_Compound is record
       Bottom_Width, Side_Slope, Bank_Height, Left_Width, Right_Width : Measured;
    end record;
 
    function Rectangular_Weir_Discharge
-     (Width, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Width, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function V_Notch_Weir_Discharge
-     (Angle, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Angle, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Broad_Crested_Weir_Discharge
-     (Width, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Width, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Rectangular_Weir_Head
-     (Width, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Width, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Trapezoidal_Weir_Discharge
-     (Width, Side_Slope, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Width, Side_Slope, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Trapezoidal_Weir_Head
-     (Width, Side_Slope, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Width, Side_Slope, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function V_Notch_Weir_Head
-     (Angle, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Angle, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Parabola_Area
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Parabola_Top_Width
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Parabola_Wetted_Perimeter
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Parabola_Hydraulic_Radius
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Shields_Parameter
-     (Tau, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Tau, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Critical_Shear_Stress
-     (Theta_C, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Theta_C, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Bedload_Mpm
-     (Tau, Theta_C, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Tau, Theta_C, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Bedload_Eb
-     (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Flow_Area
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Wetted_Perimeter
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Top_Width
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Hydraulic_Radius
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Conveyance_Dcm
-     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured;
+      Corr : Correlation := No_Correlation) return Result;
    function Compound_Conveyance_Scm
-     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured; Corr : Correlation := No_Correlation) return Result;
+     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured;
+      Corr : Correlation := No_Correlation) return Result;
 end Ricemath_Fluid_Channel.Measured_Forms;

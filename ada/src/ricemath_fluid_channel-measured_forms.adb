@@ -147,7 +147,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Run;
 
    function Rectangular_Weir_Discharge
-     (Width, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Width, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.Rectangular_Weir_Discharge (X (1), X (2), X (3), X (4))));
    begin
@@ -155,7 +156,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Rectangular_Weir_Discharge;
 
    function V_Notch_Weir_Discharge
-     (Angle, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Angle, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.V_Notch_Weir_Discharge (X (1), X (2), X (3), X (4))));
    begin
@@ -163,7 +165,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end V_Notch_Weir_Discharge;
 
    function Broad_Crested_Weir_Discharge
-     (Width, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Width, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.Broad_Crested_Weir_Discharge (X (1), X (2), X (3), X (4))));
    begin
@@ -171,7 +174,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Broad_Crested_Weir_Discharge;
 
    function Rectangular_Weir_Head
-     (Width, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Width, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.Rectangular_Weir_Head (X (1), X (2), X (3), X (4))));
    begin
@@ -179,23 +183,30 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Rectangular_Weir_Head;
 
    function Trapezoidal_Weir_Discharge
-     (Width, Side_Slope, Head, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Width, Side_Slope, Head, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.Trapezoidal_Weir_Discharge (X (1), X (2), X (3), X (4), X (5))));
    begin
-      return Run (Eval'Access, [Width, Side_Slope, Head, Cd, G], "width side_slope head cd g", Corr);
+      return Run (Eval'Access,
+        [Width, Side_Slope, Head, Cd, G],
+        "width side_slope head cd g", Corr);
    end Trapezoidal_Weir_Discharge;
 
    function Trapezoidal_Weir_Head
-     (Width, Side_Slope, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Width, Side_Slope, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.Trapezoidal_Weir_Head (X (1), X (2), X (3), X (4), X (5))));
    begin
-      return Run (Eval'Access, [Width, Side_Slope, Discharge, Cd, G], "width side_slope discharge cd g", Corr);
+      return Run (Eval'Access,
+        [Width, Side_Slope, Discharge, Cd, G],
+        "width side_slope discharge cd g", Corr);
    end Trapezoidal_Weir_Head;
 
    function V_Notch_Weir_Head
-     (Angle, Discharge, Cd, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Angle, Discharge, Cd, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Weir (Weir_Plain.V_Notch_Weir_Head (X (1), X (2), X (3), X (4))));
    begin
@@ -203,7 +214,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end V_Notch_Weir_Head;
 
    function Parabola_Area
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Parabola_Area (X (1), X (2))));
    begin
@@ -211,7 +223,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Parabola_Area;
 
    function Parabola_Top_Width
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Parabola_Top_Width (X (1), X (2))));
    begin
@@ -219,7 +232,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Parabola_Top_Width;
 
    function Parabola_Wetted_Perimeter
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Parabola_Wetted_Perimeter (X (1), X (2))));
    begin
@@ -227,7 +241,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Parabola_Wetted_Perimeter;
 
    function Parabola_Hydraulic_Radius
-     (C, Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (C, Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Parabola_Hydraulic_Radius (X (1), X (2))));
    begin
@@ -235,7 +250,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Parabola_Hydraulic_Radius;
 
    function Shields_Parameter
-     (Tau, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Tau, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Shields_Parameter (X (1), X (2), X (3), X (4), X (5))));
    begin
@@ -243,7 +259,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Shields_Parameter;
 
    function Critical_Shear_Stress
-     (Theta_C, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Theta_C, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Critical_Shear_Stress (X (1), X (2), X (3), X (4), X (5))));
    begin
@@ -251,7 +268,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Critical_Shear_Stress;
 
    function Bedload_Mpm
-     (Tau, Theta_C, Rho_S, Rho, D, G : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Tau, Theta_C, Rho_S, Rho, D, G : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Bedload_Mpm (X (1), X (2), X (3), X (4), X (5), X (6))));
    begin
@@ -259,15 +277,20 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Bedload_Mpm;
 
    function Bedload_Eb
-     (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Tau, Theta_C, Rho_S, Rho, D, G, Viscosity : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
-        (Of_Expansion (Expansion_Plain.Bedload_Eb (X (1), X (2), X (3), X (4), X (5), X (6), X (7))));
+        (Of_Expansion (Expansion_Plain.Bedload_Eb
+           (X (1), X (2), X (3), X (4), X (5), X (6), X (7))));
    begin
-      return Run (Eval'Access, [Tau, Theta_C, Rho_S, Rho, D, G, Viscosity], "tau theta_c rho_s rho d g viscosity", Corr);
+      return Run (Eval'Access,
+        [Tau, Theta_C, Rho_S, Rho, D, G, Viscosity],
+        "tau theta_c rho_s rho d g viscosity", Corr);
    end Bedload_Eb;
 
    function Compound_Flow_Area
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Flow_Area
            ((X (1), X (2), X (3), X (4), X (5)), X (6))));
@@ -280,7 +303,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Compound_Flow_Area;
 
    function Compound_Wetted_Perimeter
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Wetted_Perimeter
            ((X (1), X (2), X (3), X (4), X (5)), X (6))));
@@ -293,7 +317,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Compound_Wetted_Perimeter;
 
    function Compound_Top_Width
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Top_Width
            ((X (1), X (2), X (3), X (4), X (5)), X (6))));
@@ -306,7 +331,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Compound_Top_Width;
 
    function Compound_Hydraulic_Radius
-     (Item : Measured_Compound; Depth : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Hydraulic_Radius
            ((X (1), X (2), X (3), X (4), X (5)), X (6))));
@@ -319,7 +345,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Compound_Hydraulic_Radius;
 
    function Compound_Conveyance_Dcm
-     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Conveyance_Dcm
            ((X (1), X (2), X (3), X (4), X (5)), X (6), X (7), X (8), X (9))));
@@ -332,7 +359,8 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
    end Compound_Conveyance_Dcm;
 
    function Compound_Conveyance_Scm
-     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured; Corr : Correlation := No_Correlation) return Result is
+     (Item : Measured_Compound; Depth, N_Main, N_Plain, K : Measured;
+      Corr : Correlation := No_Correlation) return Result is
       function Eval (X : Vector) return Sample is
         (Of_Expansion (Expansion_Plain.Compound_Conveyance_Scm
            ((X (1), X (2), X (3), X (4), X (5)), X (6), X (7), X (8), X (9))));
