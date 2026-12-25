@@ -133,6 +133,46 @@ fn head<T: Float, const N: usize>(a: &[T]) -> Result<[T; N], Fault> {
         .ok_or(Fault::BadCall("wrong count"))
 }
 
+/// The uncertainty form of functions 4 to 9 (the compound sections).
+fn compound_u<T: Float>(
+    function: u32,
+    a: &[T],
+    sd: &[T],
+    params: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let &[b, s, h, l, rt, y, ref rest @ ..] = a else {
+        return Err(Fault::BadCall("wrong count"));
+    };
+    let c = Compound {
+        bottom_width: b,
+        side_slope: s,
+        bank_height: h,
+        left_width: l,
+        right_width: rt,
+    };
+    if function <= 7 {
+        let sd = head::<T, 6>(sd)?;
+        let r = match function {
+            4 => shapes::compound_flow_area_propagate(&c, y, sd, None),
+            5 => shapes::compound_wetted_perimeter_propagate(&c, y, sd, None),
+            6 => shapes::compound_top_width_propagate(&c, y, sd, None),
+            _ => shapes::compound_hydraulic_radius_propagate(&c, y, sd, None),
+        };
+        return finish_u(r, params, out);
+    }
+    let &[m, p, k] = rest else {
+        return Err(Fault::BadCall("wrong count"));
+    };
+    let sd = head::<T, 9>(sd)?;
+    let r = if function == 8 {
+        shapes::compound_conveyance_dcm_propagate(&c, y, m, p, k, sd, None)
+    } else {
+        shapes::compound_conveyance_scm_propagate(&c, y, m, p, k, sd, None)
+    };
+    finish_u(r, params, out)
+}
+
 /// Call the uncertainty form of an expansion function. The list holds the plain arguments, then
 /// one standard deviation for each; the inputs are independent. The result list is
 /// `[value, std_dev, note, gradient...]`.
@@ -166,38 +206,7 @@ pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
             };
             finish_u(r, &params, out)
         }
-        4..=9 => {
-            let &[b, s, h, l, rt, y, ref rest @ ..] = a else {
-                return Err(Fault::BadCall("wrong count"));
-            };
-            let c = Compound {
-                bottom_width: b,
-                side_slope: s,
-                bank_height: h,
-                left_width: l,
-                right_width: rt,
-            };
-            if function <= 7 {
-                let sd = head::<T, 6>(sd)?;
-                let r = match function {
-                    4 => shapes::compound_flow_area_propagate(&c, y, sd, None),
-                    5 => shapes::compound_wetted_perimeter_propagate(&c, y, sd, None),
-                    6 => shapes::compound_top_width_propagate(&c, y, sd, None),
-                    _ => shapes::compound_hydraulic_radius_propagate(&c, y, sd, None),
-                };
-                return finish_u(r, &params, out);
-            }
-            let &[m, p, k] = rest else {
-                return Err(Fault::BadCall("wrong count"));
-            };
-            let sd = head::<T, 9>(sd)?;
-            let r = if function == 8 {
-                shapes::compound_conveyance_dcm_propagate(&c, y, m, p, k, sd, None)
-            } else {
-                shapes::compound_conveyance_scm_propagate(&c, y, m, p, k, sd, None)
-            };
-            finish_u(r, &params, out)
-        }
+        4..=9 => compound_u(function, a, sd, &params, out),
         10 | 11 => {
             let [a0, a1, a2, a3, a4] = head::<T, 5>(a)?;
             let sd = head::<T, 5>(sd)?;
