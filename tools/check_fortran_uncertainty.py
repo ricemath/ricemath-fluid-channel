@@ -44,8 +44,9 @@ def missing(include_dir: pathlib.Path, text: str, excluded: dict[str, str]) -> l
 
 def bad_reasons(excluded: dict[str, str]) -> list[str]:
     """Return the names whose reason is empty or is 'not written yet'."""
-    return sorted(n for n, why in excluded.items()
-                  if not why.strip() or "not written yet" in why.lower())
+    return sorted(
+        n for n, why in excluded.items() if not why.strip() or "not written yet" in why.lower()
+    )
 
 
 def self_test() -> int:
