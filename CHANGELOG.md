@@ -4,6 +4,8 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Excel (Office.js): the 14 parabola, compound-section and sediment functions have a `_U` form with a standard deviation for each input. Fortran: the same 14 functions, `sequent_depth` and `standard_step_depth` take `fc_measured` inputs.
+
 - JavaScript: the 14 parabola, compound-section and sediment functions take `{ value, stdDev }` inputs. Ada: 40 weir, parabola, compound-section, sediment, section and culvert functions have a Measured form (`Measured_Forms`).
 
 - R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number; `standard_step_profile` stays out because a cell holds one number); R has a user page.
