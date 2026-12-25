@@ -12,7 +12,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 - JavaScript: the 14 parabola, compound-section and sediment functions take `{ value, stdDev }` inputs. Ada: 40 weir, parabola, compound-section, sediment, section and culvert functions have a Measured form (`Measured_Forms`).
 
-- R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number; `standard_step_profile` stays out because a cell holds one number); R has a user page.
+- R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number); R has a user page.
 
 - C#: each in-scope method that has a C `_propagate` function (37 today) has an overload of the same name with one `Measured(value, stdDev)` for each input (`MeasuredSection`, `MeasuredCulvert`, `MeasuredReach` for sections, culverts and reaches), and a `...Propagate` method with spans and a correlation matrix. `MeasuredResult` has `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable`; the new error kind `ErrorKind.Unavailable` is for an unavailable output. Plain calls do not change. The overloads are written by `tools/gen_csharp_uncertain.py`.
 
