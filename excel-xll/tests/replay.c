@@ -201,15 +201,24 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
     }
     return (XLOPER12){.xltype = 0};
 }
+static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
+_Static_assert(sizeof(required_lengths) / sizeof(required_lengths[0]) == sizeof(required_exports) / sizeof(required_exports[0]),
+               "one length per required export");
+
+/* Looks up the export name and argument count for a numeric id; returns NULL when the id is unknown. */
+static const char *find_export(unsigned long id, int *length) {
+    if (id < sizeof(required_exports) / sizeof(required_exports[0])) { *length = required_lengths[id]; return required_exports[id]; }
+    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+        if (extra_exports[i].id == id) { *length = extra_exports[i].length; return extra_exports[i].name; }
+    }
+    return NULL;
+}
+
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
-    const char *name = NULL; int length = 0;
-    static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
-    if (id < sizeof(lengths) / sizeof(lengths[0]) && id < sizeof(required_exports) / sizeof(required_exports[0])) { name = required_exports[id]; length = lengths[id]; }
-    for (size_t i = 0; name == NULL && i < EXTRA_COUNT; ++i) {
-        if (extra_exports[i].id == id) { name = extra_exports[i].name; length = extra_exports[i].length; }
-    }
+    int length = 0;
+    const char *name = find_export(id, &length);
     if (name == NULL) { return 2; }
     double args[32] = {0}; double expected[1] = {0};
     int count = parse_bits(f[4], args, 32); int outputs = parse_bits(f[5], expected, 1);
