@@ -18,7 +18,7 @@ citations:
   - source: "The geometry of the rectangle, trapezoid, triangle and circular segment as the hydraulics and geometry textbooks give it; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)"
     locator: "missing"
     read: none
   - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
