@@ -25,6 +25,7 @@ module ricemath_fluidchannel
     plain_fc_specific_force => fc_specific_force, &
     plain_fc_alternate_depth => fc_alternate_depth, &
     plain_fc_jump_head_loss => fc_jump_head_loss, &
+    plain_fc_sequent_depth => fc_sequent_depth, &
     plain_fc_energy_discharge => fc_energy_discharge, &
     plain_fc_critical_depth => fc_critical_depth, &
     plain_fc_minimum_specific_energy => fc_minimum_specific_energy, &
@@ -43,13 +44,28 @@ module ricemath_fluidchannel
     plain_fc_culvert_full_flow_discharge => fc_culvert_full_flow_discharge, &
     plain_fc_culvert_outlet_control_headwater => fc_culvert_outlet_control_headwater, &
     plain_fc_culvert_outlet_control_discharge => fc_culvert_outlet_control_discharge, &
+    plain_fc_standard_step_depth => fc_standard_step_depth, &
     plain_fc_rectangular_weir_discharge => fc_rectangular_weir_discharge, &
     plain_fc_v_notch_weir_discharge => fc_v_notch_weir_discharge, &
     plain_fc_broad_crested_weir_discharge => fc_broad_crested_weir_discharge, &
     plain_fc_rectangular_weir_head => fc_rectangular_weir_head, &
     plain_fc_trapezoidal_weir_discharge => fc_trapezoidal_weir_discharge, &
     plain_fc_trapezoidal_weir_head => fc_trapezoidal_weir_head, &
-    plain_fc_v_notch_weir_head => fc_v_notch_weir_head
+    plain_fc_v_notch_weir_head => fc_v_notch_weir_head, &
+    plain_fc_parabola_area => fc_parabola_area, &
+    plain_fc_parabola_wetted_perimeter => fc_parabola_wetted_perimeter, &
+    plain_fc_parabola_top_width => fc_parabola_top_width, &
+    plain_fc_parabola_hydraulic_radius => fc_parabola_hydraulic_radius, &
+    plain_fc_compound_flow_area => fc_compound_flow_area, &
+    plain_fc_compound_wetted_perimeter => fc_compound_wetted_perimeter, &
+    plain_fc_compound_top_width => fc_compound_top_width, &
+    plain_fc_compound_hydraulic_radius => fc_compound_hydraulic_radius, &
+    plain_fc_compound_conveyance_dcm => fc_compound_conveyance_dcm, &
+    plain_fc_compound_conveyance_scm => fc_compound_conveyance_scm, &
+    plain_fc_shields_parameter => fc_shields_parameter, &
+    plain_fc_critical_shear_stress => fc_critical_shear_stress, &
+    plain_fc_bedload_mpm => fc_bedload_mpm, &
+    plain_fc_bedload_eb => fc_bedload_eb
   implicit none
   private :: plain_fc_rectangle
   private :: plain_fc_trapezoid
@@ -67,6 +83,7 @@ module ricemath_fluidchannel
   private :: plain_fc_specific_force
   private :: plain_fc_alternate_depth
   private :: plain_fc_jump_head_loss
+  private :: plain_fc_sequent_depth
   private :: plain_fc_energy_discharge
   private :: plain_fc_critical_depth
   private :: plain_fc_minimum_specific_energy
@@ -85,6 +102,7 @@ module ricemath_fluidchannel
   private :: plain_fc_culvert_full_flow_discharge
   private :: plain_fc_culvert_outlet_control_headwater
   private :: plain_fc_culvert_outlet_control_discharge
+  private :: plain_fc_standard_step_depth
   private :: plain_fc_rectangular_weir_discharge
   private :: plain_fc_v_notch_weir_discharge
   private :: plain_fc_broad_crested_weir_discharge
@@ -92,6 +110,20 @@ module ricemath_fluidchannel
   private :: plain_fc_trapezoidal_weir_discharge
   private :: plain_fc_trapezoidal_weir_head
   private :: plain_fc_v_notch_weir_head
+  private :: plain_fc_parabola_area
+  private :: plain_fc_parabola_wetted_perimeter
+  private :: plain_fc_parabola_top_width
+  private :: plain_fc_parabola_hydraulic_radius
+  private :: plain_fc_compound_flow_area
+  private :: plain_fc_compound_wetted_perimeter
+  private :: plain_fc_compound_top_width
+  private :: plain_fc_compound_hydraulic_radius
+  private :: plain_fc_compound_conveyance_dcm
+  private :: plain_fc_compound_conveyance_scm
+  private :: plain_fc_shields_parameter
+  private :: plain_fc_critical_shear_stress
+  private :: plain_fc_bedload_mpm
+  private :: plain_fc_bedload_eb
 
   integer, parameter, public :: FC_MAX_INPUTS = 16
   integer(c_int32_t), parameter, public :: FC_NOTE_NONE = 0, FC_NOTE_NEAR_LIMIT = 1, &
@@ -175,6 +207,10 @@ module ricemath_fluidchannel
     procedure :: plain_fc_jump_head_loss
     module procedure m_jump_head_loss
   end interface fc_jump_head_loss
+  interface fc_sequent_depth
+    procedure :: plain_fc_sequent_depth
+    module procedure m_sequent_depth
+  end interface fc_sequent_depth
   interface fc_energy_discharge
     procedure :: plain_fc_energy_discharge
     module procedure m_energy_discharge
@@ -247,6 +283,10 @@ module ricemath_fluidchannel
     procedure :: plain_fc_culvert_outlet_control_discharge
     module procedure m_culvert_outlet_control_discharge
   end interface fc_culvert_outlet_control_discharge
+  interface fc_standard_step_depth
+    procedure :: plain_fc_standard_step_depth
+    module procedure m_standard_step_depth
+  end interface fc_standard_step_depth
   interface fc_rectangular_weir_discharge
     procedure :: plain_fc_rectangular_weir_discharge
     module procedure m_rectangular_weir_discharge
@@ -275,6 +315,62 @@ module ricemath_fluidchannel
     procedure :: plain_fc_v_notch_weir_head
     module procedure m_v_notch_weir_head
   end interface fc_v_notch_weir_head
+  interface fc_parabola_area
+    procedure :: plain_fc_parabola_area
+    module procedure m_parabola_area
+  end interface fc_parabola_area
+  interface fc_parabola_wetted_perimeter
+    procedure :: plain_fc_parabola_wetted_perimeter
+    module procedure m_parabola_wetted_perimeter
+  end interface fc_parabola_wetted_perimeter
+  interface fc_parabola_top_width
+    procedure :: plain_fc_parabola_top_width
+    module procedure m_parabola_top_width
+  end interface fc_parabola_top_width
+  interface fc_parabola_hydraulic_radius
+    procedure :: plain_fc_parabola_hydraulic_radius
+    module procedure m_parabola_hydraulic_radius
+  end interface fc_parabola_hydraulic_radius
+  interface fc_compound_flow_area
+    procedure :: plain_fc_compound_flow_area
+    module procedure m_compound_flow_area
+  end interface fc_compound_flow_area
+  interface fc_compound_wetted_perimeter
+    procedure :: plain_fc_compound_wetted_perimeter
+    module procedure m_compound_wetted_perimeter
+  end interface fc_compound_wetted_perimeter
+  interface fc_compound_top_width
+    procedure :: plain_fc_compound_top_width
+    module procedure m_compound_top_width
+  end interface fc_compound_top_width
+  interface fc_compound_hydraulic_radius
+    procedure :: plain_fc_compound_hydraulic_radius
+    module procedure m_compound_hydraulic_radius
+  end interface fc_compound_hydraulic_radius
+  interface fc_compound_conveyance_dcm
+    procedure :: plain_fc_compound_conveyance_dcm
+    module procedure m_compound_conveyance_dcm
+  end interface fc_compound_conveyance_dcm
+  interface fc_compound_conveyance_scm
+    procedure :: plain_fc_compound_conveyance_scm
+    module procedure m_compound_conveyance_scm
+  end interface fc_compound_conveyance_scm
+  interface fc_shields_parameter
+    procedure :: plain_fc_shields_parameter
+    module procedure m_shields_parameter
+  end interface fc_shields_parameter
+  interface fc_critical_shear_stress
+    procedure :: plain_fc_critical_shear_stress
+    module procedure m_critical_shear_stress
+  end interface fc_critical_shear_stress
+  interface fc_bedload_mpm
+    procedure :: plain_fc_bedload_mpm
+    module procedure m_bedload_mpm
+  end interface fc_bedload_mpm
+  interface fc_bedload_eb
+    procedure :: plain_fc_bedload_eb
+    module procedure m_bedload_eb
+  end interface fc_bedload_eb
   interface fc_rectangle
     procedure :: plain_fc_rectangle
     module procedure rectangle_u
@@ -441,6 +537,21 @@ module ricemath_fluidchannel
       type(fc_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_p_jump_head_loss
+    function c_p_sequent_depth(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_sequent_depth_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      type(fc_section), intent(in) :: section
+      real(c_double), value :: depth
+      real(c_double), value :: discharge
+      real(c_double), value :: g
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_sequent_depth
     function c_p_energy_discharge(section, depth, energy, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_energy_discharge_propagate")
       import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
@@ -721,6 +832,21 @@ module ricemath_fluidchannel
       type(fc_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_p_culvert_outlet_control_discharge
+    function c_p_standard_step_depth(section, reach, depth, dx, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_standard_step_depth_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      type(fc_section), intent(in) :: section
+      type(fc_reach), intent(in) :: reach
+      real(c_double), value :: depth
+      real(c_double), value :: dx
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_standard_step_depth
     function c_p_rectangular_weir_discharge(width, head, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_rectangular_weir_discharge_propagate")
       import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
@@ -828,6 +954,233 @@ module ricemath_fluidchannel
       type(fc_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_p_v_notch_weir_head
+    function c_p_parabola_area(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_area_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_parabola_area
+    function c_p_parabola_wetted_perimeter(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_wetted_perimeter_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_parabola_wetted_perimeter
+    function c_p_parabola_top_width(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_top_width_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_parabola_top_width
+    function c_p_parabola_hydraulic_radius(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_hydraulic_radius_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_parabola_hydraulic_radius
+    function c_p_compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_flow_area_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_flow_area
+    function c_p_compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_wetted_perimeter_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_wetted_perimeter
+    function c_p_compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_top_width_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_top_width
+    function c_p_compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_hydraulic_radius_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_hydraulic_radius
+    function c_p_compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_conveyance_dcm_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), value :: n_main
+      real(c_double), value :: n_plain
+      real(c_double), value :: k
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_conveyance_dcm
+    function c_p_compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_conveyance_scm_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), value :: n_main
+      real(c_double), value :: n_plain
+      real(c_double), value :: k
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_compound_conveyance_scm
+    function c_p_shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_shields_parameter_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_shields_parameter
+    function c_p_critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_critical_shear_stress_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_critical_shear_stress
+    function c_p_bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_bedload_mpm_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_bedload_mpm
+    function c_p_bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidchannel_bedload_eb_propagate")
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), value :: viscosity
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev
+      integer(c_int32_t), intent(out) :: out_note
+      real(c_double), intent(out) :: out_grad(*)
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_p_bedload_eb
   end interface
 
 contains
@@ -967,6 +1320,17 @@ contains
       names = [character(len=24) :: "diameter", "", "length", "n", "entrance_loss"]
     end if
   end function culvert_names
+
+  pure function reach_sd(r) result(sd)
+    type(fc_reach_u), intent(in) :: r
+    real(c_double) :: sd(5)
+    sd = [r%discharge%std_dev, r%n%std_dev, r%slope%std_dev, r%k%std_dev, r%g%std_dev]
+  end function reach_sd
+
+  pure function reach_names() result(names)
+    character(len=24) :: names(5)
+    names = [character(len=24) :: "discharge", "n", "slope", "k", "g"]
+  end function reach_names
 
   pure function reach_plain(r) result(p)
     type(fc_reach_u), intent(in) :: r
@@ -1343,6 +1707,37 @@ contains
     if (present(detail)) detail = det
     if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_jump_head_loss
+
+  function m_sequent_depth(section, depth, discharge, g, out, detail, corr) result(status)
+    type(fc_section_u), intent(in) :: section
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured), intent(in) :: discharge
+    type(fc_measured), intent(in) :: g
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    type(fc_section) :: plain
+    plain = section_plain(section)
+    sd = [section_sd(section), depth%std_dev, discharge%std_dev, g%std_dev]
+    names(1:2) = section_names(section)
+    names(3) = "depth"
+    names(4) = "discharge"
+    names(5) = "g"
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_sequent_depth(plain, depth%value, discharge%value, g%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_sequent_depth
 
   function m_energy_discharge(section, depth, energy, g, out, detail, corr) result(status)
     type(fc_section_u), intent(in) :: section
@@ -1922,6 +2317,39 @@ contains
     if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_culvert_outlet_control_discharge
 
+  function m_standard_step_depth(section, reach, depth, dx, out, detail, corr) result(status)
+    type(fc_section_u), intent(in) :: section
+    type(fc_reach_u), intent(in) :: reach
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured), intent(in) :: dx
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 9
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    type(fc_section) :: plain
+    type(fc_reach) :: plain_reach
+    plain = section_plain(section)
+    plain_reach = reach_plain(reach)
+    sd = [section_sd(section), reach_sd(reach), depth%std_dev, dx%std_dev]
+    names(1:2) = section_names(section)
+    names(3:7) = reach_names()
+    names(8) = "depth"
+    names(9) = "dx"
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_standard_step_depth(plain, plain_reach, depth%value, dx%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_standard_step_depth
+
   function m_rectangular_weir_discharge(width, head, cd, g, out, detail, corr) result(status)
     type(fc_measured), intent(in) :: width
     type(fc_measured), intent(in) :: head
@@ -2105,5 +2533,386 @@ contains
     if (present(detail)) detail = det
     if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
   end function m_v_notch_weir_head
+
+  function m_parabola_area(c, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: c
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 2
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [c%std_dev, depth%std_dev]
+    names = [character(len=24) :: "c", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_parabola_area(c%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_parabola_area
+
+  function m_parabola_wetted_perimeter(c, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: c
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 2
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [c%std_dev, depth%std_dev]
+    names = [character(len=24) :: "c", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_parabola_wetted_perimeter(c%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_parabola_wetted_perimeter
+
+  function m_parabola_top_width(c, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: c
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 2
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [c%std_dev, depth%std_dev]
+    names = [character(len=24) :: "c", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_parabola_top_width(c%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_parabola_top_width
+
+  function m_parabola_hydraulic_radius(c, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: c
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 2
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [c%std_dev, depth%std_dev]
+    names = [character(len=24) :: "c", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_parabola_hydraulic_radius(c%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_parabola_hydraulic_radius
+
+  function m_compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_flow_area(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_flow_area
+
+  function m_compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_wetted_perimeter(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_wetted_perimeter
+
+  function m_compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_top_width(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_top_width
+
+  function m_compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_hydraulic_radius(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_hydraulic_radius
+
+  function m_compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured), intent(in) :: n_main
+    type(fc_measured), intent(in) :: n_plain
+    type(fc_measured), intent(in) :: k
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 9
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev, n_main%std_dev, n_plain%std_dev, k%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_conveyance_dcm(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, n_main%value, n_plain%value, k%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_conveyance_dcm
+
+  function m_compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: bottom_width
+    type(fc_measured), intent(in) :: side_slope
+    type(fc_measured), intent(in) :: bank_height
+    type(fc_measured), intent(in) :: left_width
+    type(fc_measured), intent(in) :: right_width
+    type(fc_measured), intent(in) :: depth
+    type(fc_measured), intent(in) :: n_main
+    type(fc_measured), intent(in) :: n_plain
+    type(fc_measured), intent(in) :: k
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 9
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [bottom_width%std_dev, side_slope%std_dev, bank_height%std_dev, left_width%std_dev, right_width%std_dev, depth%std_dev, n_main%std_dev, n_plain%std_dev, k%std_dev]
+    names = [character(len=24) :: "bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_compound_conveyance_scm(bottom_width%value, side_slope%value, bank_height%value, left_width%value, right_width%value, depth%value, n_main%value, n_plain%value, k%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_compound_conveyance_scm
+
+  function m_shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: shear_stress
+    type(fc_measured), intent(in) :: sediment_density
+    type(fc_measured), intent(in) :: water_density
+    type(fc_measured), intent(in) :: grain_diameter
+    type(fc_measured), intent(in) :: g
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [shear_stress%std_dev, sediment_density%std_dev, water_density%std_dev, grain_diameter%std_dev, g%std_dev]
+    names = [character(len=24) :: "shear_stress", "sediment_density", "water_density", "grain_diameter", "g"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_shields_parameter(shear_stress%value, sediment_density%value, water_density%value, grain_diameter%value, g%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_shields_parameter
+
+  function m_critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: critical_shields
+    type(fc_measured), intent(in) :: sediment_density
+    type(fc_measured), intent(in) :: water_density
+    type(fc_measured), intent(in) :: grain_diameter
+    type(fc_measured), intent(in) :: g
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 5
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [critical_shields%std_dev, sediment_density%std_dev, water_density%std_dev, grain_diameter%std_dev, g%std_dev]
+    names = [character(len=24) :: "critical_shields", "sediment_density", "water_density", "grain_diameter", "g"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_critical_shear_stress(critical_shields%value, sediment_density%value, water_density%value, grain_diameter%value, g%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_critical_shear_stress
+
+  function m_bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: shear_stress
+    type(fc_measured), intent(in) :: critical_shields
+    type(fc_measured), intent(in) :: sediment_density
+    type(fc_measured), intent(in) :: water_density
+    type(fc_measured), intent(in) :: grain_diameter
+    type(fc_measured), intent(in) :: g
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 6
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [shear_stress%std_dev, critical_shields%std_dev, sediment_density%std_dev, water_density%std_dev, grain_diameter%std_dev, g%std_dev]
+    names = [character(len=24) :: "shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_bedload_mpm(shear_stress%value, critical_shields%value, sediment_density%value, water_density%value, grain_diameter%value, g%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_bedload_mpm
+
+  function m_bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, out, detail, corr) result(status)
+    type(fc_measured), intent(in) :: shear_stress
+    type(fc_measured), intent(in) :: critical_shields
+    type(fc_measured), intent(in) :: sediment_density
+    type(fc_measured), intent(in) :: water_density
+    type(fc_measured), intent(in) :: grain_diameter
+    type(fc_measured), intent(in) :: g
+    type(fc_measured), intent(in) :: viscosity
+    type(fc_measured_out), intent(out) :: out
+    type(fc_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    integer, parameter :: nin = 7
+    real(c_double) :: sd(nin), grad(nin), v, s
+    real(c_double), target :: ct(nin, nin)
+    type(c_ptr) :: cp
+    type(fc_error_detail) :: det
+    integer(c_int32_t) :: note
+    character(len=24) :: names(nin)
+    sd = [shear_stress%std_dev, critical_shields%std_dev, sediment_density%std_dev, water_density%std_dev, grain_diameter%std_dev, g%std_dev, viscosity%std_dev]
+    names = [character(len=24) :: "shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g", "viscosity"]
+    call corr_pointer(corr, nin, ct, cp, det, status)
+    if (status == FC_OK) then
+      status = c_p_bedload_eb(shear_stress%value, critical_shields%value, sediment_density%value, water_density%value, grain_diameter%value, g%value, viscosity%value, sd, cp, v, s, note, grad, det)
+    end if
+    if (present(detail)) detail = det
+    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)
+  end function m_bedload_eb
 
 end module ricemath_fluidchannel
