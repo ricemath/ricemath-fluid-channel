@@ -8,8 +8,14 @@ use std::path::Path;
 // Names with no XLL UDF, each with its reason. Helpers are not hydraulic functions.
 const EXCEPTIONS: &[(&str, &str)] = &[
     ("error_kind", "error code helper, not a hydraulic function"),
-    ("error_kind_name", "error name helper, not a hydraulic function"),
-    ("version", "library version helper, not a hydraulic function"),
+    (
+        "error_kind_name",
+        "error name helper, not a hydraulic function",
+    ),
+    (
+        "version",
+        "library version helper, not a hydraulic function",
+    ),
 ];
 
 fn plain_header_names(header: &str) -> BTreeSet<String> {
@@ -24,7 +30,8 @@ fn plain_header_names(header: &str) -> BTreeSet<String> {
             .collect();
         let after = &rest[name.len()..];
         if after.starts_with('(') && !name.is_empty() {
-            let plain = !(name.ends_with("_f32") || name.ends_with("_u") || name.ends_with("_propagate"));
+            let plain =
+                !(name.ends_with("_f32") || name.ends_with("_u") || name.ends_with("_propagate"));
             if plain {
                 names.insert(name);
             }
@@ -44,7 +51,9 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
                     if let Some(rest) = line.trim_start().strip_prefix(prefix) {
                         let name: String = rest
                             .chars()
-                            .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_')
+                            .take_while(|c| {
+                                c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_'
+                            })
                             .collect();
                         if !name.is_empty() {
                             names.insert(name);
@@ -60,7 +69,8 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
 #[test]
 fn every_header_function_has_an_excel_udf_or_a_reason() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h")).expect("header");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h")).expect("header");
     let udfs = udf_names(root);
     let mut missing = Vec::new();
     for name in plain_header_names(&header) {
@@ -68,7 +78,11 @@ fn every_header_function_has_an_excel_udf_or_a_reason() {
             missing.push(name);
         }
     }
-    assert!(missing.is_empty(), "excel-xll has no UDF for: {:?}", missing);
+    assert!(
+        missing.is_empty(),
+        "excel-xll has no UDF for: {:?}",
+        missing
+    );
 }
 
 #[test]
