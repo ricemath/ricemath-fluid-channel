@@ -80,10 +80,8 @@ def curve_f(route: str, sec: F.Sec, y: mp.mpf) -> mp.mpf:
 
 def max_root(route: str, sec: F.Sec, e: mp.mpf) -> mp.mpf:
     """Return the depth where y + A / (2 T) = E."""
-
     def f(y: mp.mpf) -> mp.mpf:
         return curve_f("o", sec, y) / e - 1
-
     if sec[0] == "circ":
         d = sec[1][0]
         y = F.root(f, d * mp.mpf(10) ** -30, d * (1 - mp.mpf(10) ** -60))
@@ -117,11 +115,9 @@ def x_min(v: str, q: float, g: float) -> float | None:
         a = F.geometry_x("flow_area", v, y)
         t = F.geometry_x("top_width", v, y)
         return float(2 * np.log(q) + np.log(t) - np.log(g) - 3 * np.log(a))
-
     try:
-        yc = float(
-            optimize.brentq(f, lo, hi, xtol=1e-300, rtol=4 * np.finfo(float).eps, maxiter=500)
-        )
+        yc = float(optimize.brentq(f, lo, hi, xtol=1e-300,
+                                  rtol=4 * np.finfo(float).eps, maxiter=500))
     except ValueError:
         return None
     return G.x_energy(v, yc, q, g)
@@ -138,12 +134,10 @@ def x_max(v: str, e: float, g: float) -> float | None:
 
     def f(y: float) -> float:
         return y + F.geometry_x("flow_area", v, y) / (2 * F.geometry_x("top_width", v, y)) - e
-
     lo, hi = (d[0] * 1e-14, d[0] * (1 - 1e-15)) if kind == "circ" else (1e-300, e)
     try:
-        y = float(
-            optimize.brentq(f, lo, hi, xtol=1e-300, rtol=4 * np.finfo(float).eps, maxiter=500)
-        )
+        y = float(optimize.brentq(f, lo, hi, xtol=1e-300,
+                                 rtol=4 * np.finfo(float).eps, maxiter=500))
     except ValueError:
         return None
     a, t = F.geometry_x("flow_area", v, y), F.geometry_x("top_width", v, y)
@@ -157,23 +151,15 @@ def mp_pair(fn: Callable[..., mp.mpf]) -> tuple[Callable[..., mp.mpf], Callable[
 
 def register() -> None:
     """Add the three functions to the table of gen_fixtures."""
-
     def no_mirror(*_: object) -> None:
         return None
-
     G.FUNCS["minimum_specific_energy"] = G.Fn(
-        ["discharge", "g"], ["gt0", "gt0"], *mp_pair(min_energy), x_min, no_mirror
-    )
+        ["discharge", "g"], ["gt0", "gt0"], *mp_pair(min_energy), x_min, no_mirror)
     G.FUNCS["energy_discharge"] = G.Fn(
-        ["depth", "energy", "g"],
-        ["gt0", "finite", "gt0"],
-        *mp_pair(energy_q),
-        x_energy_q,
-        no_mirror,
-    )
+        ["depth", "energy", "g"], ["gt0", "finite", "gt0"], *mp_pair(energy_q), x_energy_q,
+        no_mirror)
     G.FUNCS["max_discharge_at_energy"] = G.Fn(
-        ["energy", "g"], ["gt0", "gt0"], *mp_pair(max_q), x_max, no_mirror, scale=max_scale
-    )
+        ["energy", "g"], ["gt0", "gt0"], *mp_pair(max_q), x_max, no_mirror, scale=max_scale)
     G.DEFAULTS["energy"] = 1.0
 
 
@@ -204,27 +190,18 @@ def write(gen: Curve, path: pathlib.Path, date: str) -> int:
         f"# generator: tools/oracle/gen_energy_curve.py {VERSION}; {G.versions()}; date {date}",
         f"# type: {gen.typ.name}; eps = {gen.typ.eps!r}; mpmath at {mp.mp.dps} digits",
         "# Route O: |y - o| <= k * eps * scale; route X: |y - x| <= k * eps * scale + |x - o|.",
-        (
-            f"# bound: k = {K_SOLVER} (a solver result, design point C8); route S agrees with route O"
-            f" to {mp.nstr(gen.s_diff, 3)} relative (limit {mp.nstr(G.S_TOL, 3)})."
-        ),
+        (f"# bound: k = {K_SOLVER} (a solver result, design point C8); route S agrees with route O"
+         f" to {mp.nstr(gen.s_diff, 3)} relative (limit {mp.nstr(G.S_TOL, 3)})."),
         "# Column error: InvalidInput:<argument> or NoValue; o, scale and k are - there.",
         "\t".join(G.COLUMNS),
     ]
     for row in gen.rows:
         o = row["o"]
-        fields = [
-            row["function"],
-            row["variant"],
-            *[G.text(z) for z in row["a"]],
-            row["error"],
-            "-" if o is None else G.text(float(o)),
-            "-" if o is None else mp.nstr(o, 40, strip_zeros=False),
-            "-" if o is None else G.text(float(row["scale"])),
-            "-" if row["k"] is None else str(row["k"]),
-            G.text(row["x"]),
-            row["mono"],
-        ]
+        fields = [row["function"], row["variant"], *[G.text(z) for z in row["a"]], row["error"],
+                  "-" if o is None else G.text(float(o)),
+                  "-" if o is None else mp.nstr(o, 40, strip_zeros=False),
+                  "-" if o is None else G.text(float(row["scale"])),
+                  "-" if row["k"] is None else str(row["k"]), G.text(row["x"]), row["mono"]]
         lines.append("\t".join(str(f) for f in fields))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(gen.rows)

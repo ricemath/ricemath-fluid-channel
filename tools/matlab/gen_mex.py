@@ -8,13 +8,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 # These exports postdate the row's 760bc75aca1b scope.
-LATER = {
-    "culvert_full_flow_discharge",
-    "culvert_outlet_control_discharge",
-    "minimum_specific_energy",
-    "energy_discharge",
-    "max_discharge_at_energy",
-}
+LATER = {"culvert_full_flow_discharge", "culvert_outlet_control_discharge",
+         "minimum_specific_energy", "energy_discharge", "max_discharge_at_energy"}
 EXPANSION = ROOT / "capi/include/ricemath_fluidchannel_expansion.h"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
@@ -81,14 +76,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         params = [p.rsplit(" ", 1) for p in signature.split(", ")]
         if any(
-            "[" in p
-            or "callback" in p
-            or "size_t" in p
-            or (
-                "*" in p
-                and not p.startswith("const rm_fluidchannel_")
-                and p not in {"double *out", "rm_fluidchannel_error_detail *detail"}
-            )
+            "[" in p or "callback" in p or "size_t" in p
+            or ("*" in p and not p.startswith("const rm_fluidchannel_")
+                and p not in {"double *out", "rm_fluidchannel_error_detail *detail"})
             for p in signature.split(", ")
         ):
             skipped.append(name)
@@ -133,10 +123,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     extra = bind_expansion(files, table)
     add_tables(files, table, entries, extra)
     code = "".join(table)
-    code = re.sub(
-        r"\(int32_t\)(field_value\([^;]+?\))", r"(int32_t)integer(\1, INT32_MIN, INT32_MAX)", code
-    )
-    code = re.sub(r"\(uint32_t\)(number\([^;]+?\))", r"(uint32_t)integer(\1, 0, UINT32_MAX)", code)
+    code = re.sub(r"\(int32_t\)(field_value\([^;]+?\))",
+                  r"(int32_t)integer(\1, INT32_MIN, INT32_MAX)", code)
+    code = re.sub(r"\(uint32_t\)(number\([^;]+?\))",
+                  r"(uint32_t)integer(\1, 0, UINT32_MAX)", code)
     files["ricemath_fluidchannel_mex_table.h"] = "/* Generated; do not edit. */\n" + code
     files["+ricemath/+fluidchannel/version.m"] = (
         "function varargout = version()\n% VERSION C library version.\n"
@@ -174,11 +164,8 @@ def main() -> None:
         if args.check:
             if old != new or name not in files:
                 diff = difflib.unified_diff(
-                    old.splitlines(keepends=True),
-                    new.splitlines(keepends=True),
-                    fromfile=name,
-                    tofile=name + " (generated)",
-                )
+                    old.splitlines(keepends=True), new.splitlines(keepends=True),
+                    fromfile=name, tofile=name + " (generated)")
                 print("".join(diff))
                 print(f"generated mismatch: {name}")
                 bad = True

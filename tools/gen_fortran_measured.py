@@ -5,28 +5,21 @@ Run: python3 -I tools/gen_fortran_measured.py          (writes the file)
 The plain bindings stay in ricemath_fluidchannel_plain.f90 and are re-exported unchanged.
 Each measured call passes the plain-order inputs to the C _propagate function of the same name.
 """
-
 import pathlib
 import sys
 
-OUT = (
-    pathlib.Path(__file__).resolve().parent.parent / "fortran" / "src" / "ricemath_fluidchannel.f90"
-)
+OUT = (pathlib.Path(__file__).resolve().parent.parent
+       / "fortran" / "src" / "ricemath_fluidchannel.f90")
 
 SECTION = [
-    ("flow_area", ["depth"]),
-    ("wetted_perimeter", ["depth"]),
-    ("top_width", ["depth"]),
-    ("hydraulic_radius", ["depth"]),
-    ("centroid_depth", ["depth"]),
+    ("flow_area", ["depth"]), ("wetted_perimeter", ["depth"]), ("top_width", ["depth"]),
+    ("hydraulic_radius", ["depth"]), ("centroid_depth", ["depth"]),
     ("froude_number", ["depth", "discharge", "g"]),
     ("specific_energy", ["depth", "discharge", "g"]),
     ("specific_force", ["depth", "discharge", "g"]),
     ("alternate_depth", ["depth", "discharge", "g"]),
-    ("jump_head_loss", ["depth", "discharge", "g"]),
-    ("energy_discharge", ["depth", "energy", "g"]),
-    ("critical_depth", ["discharge", "g"]),
-    ("minimum_specific_energy", ["discharge", "g"]),
+    ("jump_head_loss", ["depth", "discharge", "g"]), ("energy_discharge", ["depth", "energy", "g"]),
+    ("critical_depth", ["discharge", "g"]), ("minimum_specific_energy", ["discharge", "g"]),
     ("max_discharge_at_energy", ["energy", "g"]),
     ("manning_discharge", ["depth", "n", "slope", "k"]),
     ("chezy_discharge", ["depth", "c", "slope"]),
@@ -357,41 +350,35 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
     mtype = {"sec": "type(fc_section_u)", "cul": "type(fc_culvert_u)"}.get(kind)
     lead_arg = f"{lead}, " if lead else ""
     cargs = "std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail"
-    iface = [
-        f"    function {cproc}({lead_arg}{tail_args(args)}{cargs}) result(status) &",
-        f'        bind(c, name="{cname}")',
-        "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail",
-    ]
+    iface = [f"    function {cproc}({lead_arg}{tail_args(args)}{cargs}) result(status) &",
+             f'        bind(c, name="{cname}")',
+             "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail"]
     if lead:
         iface.append(f"      {ctype}, intent(in) :: {lead}")
     iface.extend(f"      real(c_double), value :: {a}" for a in args)
-    iface += [
-        "      real(c_double), intent(in) :: std_dev(*)",
-        "      type(c_ptr), value :: corr",
-        "      real(c_double), intent(out) :: out_value, out_std_dev",
-        "      integer(c_int32_t), intent(out) :: out_note",
-        "      real(c_double), intent(out) :: out_grad(*)",
-        "      type(fc_error_detail), intent(out), optional :: detail",
-        "      integer(c_int32_t) :: status",
-        f"    end function {cproc}",
-    ]
+    iface += ["      real(c_double), intent(in) :: std_dev(*)",
+              "      type(c_ptr), value :: corr",
+              "      real(c_double), intent(out) :: out_value, out_std_dev",
+              "      integer(c_int32_t), intent(out) :: out_note",
+              "      real(c_double), intent(out) :: out_grad(*)",
+              "      type(fc_error_detail), intent(out), optional :: detail",
+              "      integer(c_int32_t) :: status",
+              f"    end function {cproc}"]
     p = [f"  function {mproc}({lead_arg}{tail_args(args)}out, detail, corr) result(status)"]
     if lead:
         p.append(f"    {mtype}, intent(in) :: {lead}")
     p.extend(f"    type(fc_measured), intent(in) :: {a}" for a in args)
-    p += [
-        "    type(fc_measured_out), intent(out) :: out",
-        "    type(fc_error_detail), intent(out), optional :: detail",
-        "    real(c_double), intent(in), optional :: corr(:, :)",
-        "    integer(c_int32_t) :: status",
-        f"    integer, parameter :: nin = {n}",
-        "    real(c_double) :: sd(nin), grad(nin), v, s",
-        "    real(c_double), target :: ct(nin, nin)",
-        "    type(c_ptr) :: cp",
-        "    type(fc_error_detail) :: det",
-        "    integer(c_int32_t) :: note",
-        "    character(len=24) :: names(nin)",
-    ]
+    p += ["    type(fc_measured_out), intent(out) :: out",
+          "    type(fc_error_detail), intent(out), optional :: detail",
+          "    real(c_double), intent(in), optional :: corr(:, :)",
+          "    integer(c_int32_t) :: status",
+          f"    integer, parameter :: nin = {n}",
+          "    real(c_double) :: sd(nin), grad(nin), v, s",
+          "    real(c_double), target :: ct(nin, nin)",
+          "    type(c_ptr) :: cp",
+          "    type(fc_error_detail) :: det",
+          "    integer(c_int32_t) :: note",
+          "    character(len=24) :: names(nin)"]
     nmf = {"sec": "section_names", "cul": "culvert_names"}.get(kind, "")
     if lead:
         p.append(f"    {ctype} :: plain")
@@ -411,15 +398,13 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
         for i, a in enumerate(args):
             p.append(f'    names({nlead + i + 1}) = "{a}"')
     call_args = f"{'plain, ' if lead else ''}{''.join(a + '%value, ' for a in args)}"
-    p += [
-        "    call corr_pointer(corr, nin, ct, cp, det, status)",
-        "    if (status == FC_OK) then",
-        f"      status = {cproc}({call_args}sd, cp, v, s, note, grad, det)",
-        "    end if",
-        "    if (present(detail)) detail = det",
-        "    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)",
-        f"  end function {mproc}",
-    ]
+    p += ["    call corr_pointer(corr, nin, ct, cp, det, status)",
+          "    if (status == FC_OK) then",
+          f"      status = {cproc}({call_args}sd, cp, v, s, note, grad, det)",
+          "    end if",
+          "    if (present(detail)) detail = det",
+          "    if (status == FC_OK) call fill_out(out, v, s, note, grad, nin, names)",
+          f"  end function {mproc}"]
     return iface, p, mproc
 
 
@@ -435,14 +420,8 @@ def main() -> None:
                 f"  interface fc_{name}\n    procedure :: plain_fc_{name}\n"
                 f"    module procedure {m}\n  end interface fc_{name}"
             )
-    ctor = [
-        ("rectangle", "u"),
-        ("trapezoid", "u"),
-        ("triangle", "u"),
-        ("circle", "u"),
-        ("circular_barrel", "u"),
-        ("box_barrel", "u"),
-    ]
+    ctor = [("rectangle", "u"), ("trapezoid", "u"), ("triangle", "u"), ("circle", "u"),
+            ("circular_barrel", "u"), ("box_barrel", "u")]
     names = [c for c, _ in ctor] + [n for t in (SECTION, CULVERT, PLAIN) for n, _ in t]
     renames = ", &\n".join(f"    plain_fc_{n} => fc_{n}" for n in names)
     text = HEAD.replace("@RENAMES@", renames)

@@ -27,12 +27,11 @@ def roots(v: str, a: list[mp.mpf], *, oracle: bool) -> tuple[mp.mpf, mp.mpf | No
     """Return critical and (for a positive bed slope) normal depths by O or X."""
     _, q, n, s, k, g = a
     if oracle:
-        return (
-            F.critical_depth("o", v, q, g),
-            F.normal("o", "manning", v, q, n, s, k) if s > 0 else None,
-        )
+        return (F.critical_depth("o", v, q, g),
+                F.normal("o", "manning", v, q, n, s, k) if s > 0 else None)
     top = float(F.section(v)[1][0]) if v.startswith("circ") else 100.0
-    yc = brentq(lambda y: np.log(F.x_textbook_fr2(v, y, q, g)), 1e-8, top * (1 - 1e-12), xtol=1e-14)
+    yc = brentq(lambda y: np.log(F.x_textbook_fr2(v, y, q, g)),
+                1e-8, top * (1 - 1e-12), xtol=1e-14)
     if s <= 0:
         return yc, None
     target = q * n / (k * np.sqrt(s))
@@ -40,7 +39,6 @@ def roots(v: str, a: list[mp.mpf], *, oracle: bool) -> tuple[mp.mpf, mp.mpf | No
     def conveyance(y: float) -> float:
         ar = F.geometry_x("flow_area", v, y)
         return ar * (ar / F.geometry_x("wetted_perimeter", v, y)) ** (2 / 3)
-
     hi = 100.0
     if v.startswith("circ"):
         theta = brentq(lambda t: 5 * t * (1 - np.cos(t)) - 2 * (t - np.sin(t)), 4, 6)
@@ -113,35 +111,25 @@ def generate(date: str, dtype: Callable[[float], float]) -> None:
             boundaries = sorted([yc] if yn is None else [yc, yn])
             edges = [mp.mpf(0), *boundaries, boundaries[-1] * 2]
             for lo, hi in pairwise(edges):
-                rows.extend(
-                    row(v, list(map(F.rnd, [lo + fraction * (hi - lo), *a[1:]])))
-                    for fraction in (0.33, 0.67)
-                )
+                rows.extend(row(v, list(map(F.rnd, [lo + fraction * (hi - lo), *a[1:]])))
+                            for fraction in (0.33, 0.67))
     for pos, val in ((0, np.nan), (1, 0), (2, 0), (4, 0), (5, 0), (1, 100)):
         a = [1, 1, 0.013, 1e-4, 1, 9.81]
         a[pos] = val
         rows.append(row("circ/3", list(map(F.rnd, a))))
     kind = "f32" if dtype is not float else "f64"
     suffix = "_f32" if kind == "f32" else ""
-    header = (
-        f"# generator: tools/oracle/gen_profile_class.py 1.0; date {date}; type {kind}\n"
-        f"# python {platform.python_version()}, mpmath {mp.__version__}, "
-        f"numpy {np.__version__}, "
-        f"scipy {version('scipy')}; precision 100 digits\n"
-        "# O: mpmath roots; X: scipy brentq; exact indices, scale = k = 0.\n"
-        "# Only separated depth/root comparisons (>1e-6 relative) with O/X agreement.\n"
-    )
+    header = (f"# generator: tools/oracle/gen_profile_class.py 1.0; date {date}; type {kind}\n"
+              f"# python {platform.python_version()}, mpmath {mp.__version__}, "
+              f"numpy {np.__version__}, "
+              f"scipy {version('scipy')}; precision 100 digits\n"
+              "# O: mpmath roots; X: scipy brentq; exact indices, scale = k = 0.\n"
+              "# Only separated depth/root comparisons (>1e-6 relative) with O/X agreement.\n")
     columns = "function variant a1 a2 a3 a4 a5 a6 a7 a8 error o o_dec scale k x mono"
     path = ROOT / f"tests/data/profile_class{suffix}.tsv"
     path.parent.mkdir(exist_ok=True)
-    path.write_text(
-        header
-        + columns.replace(" ", "\t")
-        + "\n"
-        + "\n".join(r for r in rows if r is not None)
-        + "\n",
-        encoding="utf-8",
-    )
+    path.write_text(header + columns.replace(" ", "\t") + "\n"
+                    + "\n".join(r for r in rows if r is not None) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

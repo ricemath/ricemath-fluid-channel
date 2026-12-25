@@ -40,12 +40,14 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = check() if check else True\n"
-            "import pyrmathfluidchannel\n"
-            "after = check() if check else True\n"
-            "print(before, after)\n",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "before = check() if check else True\n"
+                "import pyrmathfluidchannel\n"
+                "after = check() if check else True\n"
+                "print(before, after)\n"
+            ),
         ],
         capture_output=True,
         text=True,

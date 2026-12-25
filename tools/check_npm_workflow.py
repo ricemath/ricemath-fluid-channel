@@ -94,18 +94,12 @@ def publish_failures(lines: list[str]) -> list[Failure]:
 
 def tag_failures(lines: list[str]) -> list[Failure]:
     """Check rule 2: the tag pattern is npm-v*."""
-    found = [
-        (number, match.group(1))
-        for number, line in enumerate(lines, start=1)
-        if (match := TAGS_RE.match(line))
-    ]
+    found = [(number, match.group(1)) for number, line in enumerate(lines, start=1)
+             if (match := TAGS_RE.match(line))]
     if not found:
         return [(1, "tag pattern is not npm-v*: no tags: line under on: push:")]
-    return [
-        (number, "tag pattern is not npm-v*")
-        for number, value in found
-        if "'npm-v*'" not in value and '"npm-v*"' not in value
-    ]
+    return [(number, "tag pattern is not npm-v*") for number, value in found
+            if "'npm-v*'" not in value and '"npm-v*"' not in value]
 
 
 def version_failures(lines: list[str]) -> list[Failure]:
@@ -179,38 +173,24 @@ def self_test() -> int:
     """Check that the good file passes and that each rule's bad file fails with its rule."""
     cases = [
         ("good file", GOOD, None),
-        (
-            "publish on workflow_dispatch",
-            GOOD.replace(
-                "if: github.event_name == 'push' && github.ref_type", "if: github.ref_type"
-            ),
-            "can run on workflow_dispatch",
-        ),
-        (
-            "publish without environment npm",
-            GOOD.replace("    environment: npm\n", ""),
-            "no environment: npm",
-        ),
-        (
-            "tag pattern not npm-v*",
-            GOOD.replace("tags: ['npm-v*']", "tags: ['npm-*']"),
-            "tag pattern is not npm-v*",
-        ),
-        (
-            "tag/version check missing",
-            GOOD.replace('expected="npm-v${version}"', 'expected="x${version}"'),
-            "tag/version check missing",
-        ),
-        (
-            "action not pinned by sha",
-            GOOD.replace(CHECKOUT, "actions/checkout@v4"),
-            "not pinned by a 40-character sha",
-        ),
-        (
-            "workflow_dispatch removed",
-            GOOD.replace("  workflow_dispatch:\n", ""),
-            "workflow_dispatch trigger is missing",
-        ),
+        ("publish on workflow_dispatch",
+         GOOD.replace("if: github.event_name == 'push' && github.ref_type", "if: github.ref_type"),
+         "can run on workflow_dispatch"),
+        ("publish without environment npm",
+         GOOD.replace("    environment: npm\n", ""),
+         "no environment: npm"),
+        ("tag pattern not npm-v*",
+         GOOD.replace("tags: ['npm-v*']", "tags: ['npm-*']"),
+         "tag pattern is not npm-v*"),
+        ("tag/version check missing",
+         GOOD.replace('expected="npm-v${version}"', 'expected="x${version}"'),
+         "tag/version check missing"),
+        ("action not pinned by sha",
+         GOOD.replace(CHECKOUT, "actions/checkout@v4"),
+         "not pinned by a 40-character sha"),
+        ("workflow_dispatch removed",
+         GOOD.replace("  workflow_dispatch:\n", ""),
+         "workflow_dispatch trigger is missing"),
     ]
     errors = [error for error in (case_error(*case) for case in cases) if error]
     for error in errors:
