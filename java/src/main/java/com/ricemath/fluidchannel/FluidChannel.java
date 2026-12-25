@@ -1152,6 +1152,432 @@ public final class FluidChannel {
         return (float) Native.call(true, "v_notch_weir_head", new NativeStruct[] {}, new double[] {angle, discharge, cd, g}, -1);
     }
 
+    /**
+     * Shields parameter, no unit.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double shieldsParameter(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g) {
+        return Native.call(false, "shields_parameter", new NativeStruct[] {}, new double[] {shearStress, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Shields parameter, no unit. Binary32 form.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float shieldsParameter(float shearStress, float sedimentDensity, float waterDensity, float grainDiameter, float g) {
+        return (float) Native.call(true, "shields_parameter", new NativeStruct[] {}, new double[] {shearStress, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Critical bed shear stress in force per area.
+     *
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double criticalShearStress(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g) {
+        return Native.call(false, "critical_shear_stress", new NativeStruct[] {}, new double[] {criticalShields, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Critical bed shear stress in force per area. Binary32 form.
+     *
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float criticalShearStress(float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g) {
+        return (float) Native.call(true, "critical_shear_stress", new NativeStruct[] {}, new double[] {criticalShields, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double bedloadMpm(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g) {
+        return Native.call(false, "bedload_mpm", new NativeStruct[] {}, new double[] {shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Meyer-Peter and Mueller bed-load rate, in volume per unit of time and width. Binary32 form.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float bedloadMpm(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g) {
+        return (float) Native.call(true, "bedload_mpm", new NativeStruct[] {}, new double[] {shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g}, -1);
+    }
+
+    /**
+     * Engelund and Hansen bed-load rate, in volume per unit of time and width.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @param viscosity kinematic viscosity, in length squared per time
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double bedloadEb(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity) {
+        return Native.call(false, "bedload_eb", new NativeStruct[] {}, new double[] {shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, viscosity}, -1);
+    }
+
+    /**
+     * Engelund and Hansen bed-load rate, in volume per unit of time and width. Binary32 form.
+     *
+     * @param shearStress bed shear stress, in force per area
+     * @param criticalShields critical Shields parameter, no unit
+     * @param sedimentDensity sediment grain density, in mass per volume
+     * @param waterDensity water density, in mass per volume
+     * @param grainDiameter grain diameter, in length units
+     * @param g gravity, in length per time squared
+     * @param viscosity kinematic viscosity, in length squared per time
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float bedloadEb(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g, float viscosity) {
+        return (float) Native.call(true, "bedload_eb", new NativeStruct[] {}, new double[] {shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, viscosity}, -1);
+    }
+
+    /**
+     * Divided-channel conveyance of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @param nMain Manning roughness of the main channel, above 0
+     * @param nPlain Manning roughness of the plains, above 0
+     * @param k unit factor of the Manning equation (1 for SI)
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundConveyanceDcm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k) {
+        return Native.call(false, "compound_conveyance_dcm", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k}, -1);
+    }
+
+    /**
+     * Divided-channel conveyance of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @param nMain Manning roughness of the main channel, above 0
+     * @param nPlain Manning roughness of the plains, above 0
+     * @param k unit factor of the Manning equation (1 for SI)
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundConveyanceDcm(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k) {
+        return (float) Native.call(true, "compound_conveyance_dcm", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k}, -1);
+    }
+
+    /**
+     * Single-channel conveyance of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @param nMain Manning roughness of the main channel, above 0
+     * @param nPlain Manning roughness of the plains, above 0
+     * @param k unit factor of the Manning equation (1 for SI)
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundConveyanceScm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k) {
+        return Native.call(false, "compound_conveyance_scm", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k}, -1);
+    }
+
+    /**
+     * Single-channel conveyance of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @param nMain Manning roughness of the main channel, above 0
+     * @param nPlain Manning roughness of the plains, above 0
+     * @param k unit factor of the Manning equation (1 for SI)
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundConveyanceScm(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k) {
+        return (float) Native.call(true, "compound_conveyance_scm", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k}, -1);
+    }
+
+    /**
+     * Flow area of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundFlowArea(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth) {
+        return Native.call(false, "compound_flow_area", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Flow area of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundFlowArea(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth) {
+        return (float) Native.call(true, "compound_flow_area", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Wetted perimeter of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundWettedPerimeter(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth) {
+        return Native.call(false, "compound_wetted_perimeter", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Wetted perimeter of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundWettedPerimeter(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth) {
+        return (float) Native.call(true, "compound_wetted_perimeter", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Top width of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundTopWidth(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth) {
+        return Native.call(false, "compound_top_width", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Top width of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundTopWidth(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth) {
+        return (float) Native.call(true, "compound_top_width", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Hydraulic radius of a compound section.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double compoundHydraulicRadius(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth) {
+        return Native.call(false, "compound_hydraulic_radius", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Hydraulic radius of a compound section. Binary32 form.
+     *
+     * @param bottomWidth bottom width of the main channel, in length units
+     * @param sideSlope side slope of the main channel, no unit
+     * @param bankHeight bank height, in length units
+     * @param leftWidth width of the left plain, in length units
+     * @param rightWidth width of the right plain, in length units
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float compoundHydraulicRadius(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth) {
+        return (float) Native.call(true, "compound_hydraulic_radius", new NativeStruct[] {}, new double[] {bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth}, -1);
+    }
+
+    /**
+     * Flow area of a parabolic section.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double parabolaArea(double c, double depth) {
+        return Native.call(false, "parabola_area", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Flow area of a parabolic section. Binary32 form.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float parabolaArea(float c, float depth) {
+        return (float) Native.call(true, "parabola_area", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Wetted perimeter of a parabolic section.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double parabolaWettedPerimeter(double c, double depth) {
+        return Native.call(false, "parabola_wetted_perimeter", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Wetted perimeter of a parabolic section. Binary32 form.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float parabolaWettedPerimeter(float c, float depth) {
+        return (float) Native.call(true, "parabola_wetted_perimeter", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Top width of a parabolic section.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double parabolaTopWidth(double c, double depth) {
+        return Native.call(false, "parabola_top_width", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Top width of a parabolic section. Binary32 form.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float parabolaTopWidth(float c, float depth) {
+        return (float) Native.call(true, "parabola_top_width", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Hydraulic radius of a parabolic section.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static double parabolaHydraulicRadius(double c, double depth) {
+        return Native.call(false, "parabola_hydraulic_radius", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
+    /**
+     * Hydraulic radius of a parabolic section. Binary32 form.
+     *
+     * @param c shape coefficient of the parabola, above 0
+     * @param depth water depth, in length units
+     * @return the result
+     * @throws FluidChannelException when the library rejects an input
+     */
+    public static float parabolaHydraulicRadius(float c, float depth) {
+        return (float) Native.call(true, "parabola_hydraulic_radius", new NativeStruct[] {}, new double[] {c, depth}, -1);
+    }
+
     // BEGIN GENERATED PROPAGATE (tools/gen_java_propagate.py)
 
     /**
