@@ -273,7 +273,7 @@ static double plain_at(const mxArray *a, mwIndex i) {
 }
 /* Single precision branch: copies the inputs to float, calls the f32 C API and copies the depths out. */
 static int32_t standard_step_profile_f32(const mxArray *section_in, const mxArray *reach_in, const mxArray *depth_in,
-                                         const mxArray *stations_in, size_t n, mxArray *out,
+                                         const mxArray *stations_in, size_t n, const mxArray *out,
                                          rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_section_f32 section = {0};
     rm_fluidchannel_reach_f32 reach = {0};
@@ -301,7 +301,7 @@ static int32_t standard_step_profile_f32(const mxArray *section_in, const mxArra
 
 /* Double precision branch: calls the f64 C API with the vector and writes the depths into the output. */
 static int32_t standard_step_profile_f64(const mxArray *section_in, const mxArray *reach_in, const mxArray *depth_in,
-                                         const mxArray *stations_in, size_t n, mxArray *out,
+                                         const mxArray *stations_in, size_t n, const mxArray *out,
                                          rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_section section = {0};
     rm_fluidchannel_reach reach = {0};
