@@ -234,9 +234,9 @@ def test_python_rejected_arguments(deviation: float) -> None:
     """Test python rejected arguments."""
     # Given a bad deviation
     # When Python evaluates the call
+    bad = Num(0.5)
+    bad.fixed = deviation
     with pytest.raises(channel.InvalidInputError, match="std_dev"):
-        bad = Num(0.5)
-        bad.fixed = deviation
         channel.flow_area(RECT, bad)
 
 
@@ -257,13 +257,14 @@ def test_python_signatures_and_examples() -> None:
     pages = [(ROOT / "docs/python.md").read_text(), (ROOT / "python/README.md").read_text()]
     # When their signatures and examples are checked
     aliases = dict(re.findall(r"^(\w+) = (\w+)$", stub, re.MULTILINE))
-    for name in IN_SCOPE:
+    for scoped in IN_SCOPE:
         # Then each plain stub signature precedes its uncertain overload
-        name = aliases.get(name, name)
+        name = aliases.get(scoped, scoped)
         first = stub.index(f"def {name}(")
         assert "@overload" in stub[max(0, first - 12) : first]
         second = stub.index(f"def {name}(", first + 1)
-        assert "-> float" in stub[first:second] and "_U" in stub[second : second + 400]
+        assert "-> float" in stub[first:second]
+        assert "_U" in stub[second : second + 400]
     for page in pages:
         section = page.index("## Uncertain numbers")
         assert "uncertain" not in page[:section].lower().replace("uncertain.", "")
