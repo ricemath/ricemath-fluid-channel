@@ -193,7 +193,7 @@ SEXP fc_propagate(SEXP name, SEXP prefix, SEXP reach, SEXP args, SEXP sd, SEXP c
     memset(&detail, 0, sizeof detail);
     memset(out, 0, sizeof out);
     code = (use32 ? entry->w32 : entry->w64)(p1, p2, REAL(args), n, REAL(sd),
-        corr == R_NilValue ? NULL : REAL(corr), corr == R_NilValue ? 0 : m, out, &note, &detail);
+        corr == R_NilValue ? NULL : REAL(corr), m, out, &note, &detail);
     detail.field[sizeof detail.field - 1] = '\0';
 
     PROTECT(result = allocVector(VECSXP, 6));

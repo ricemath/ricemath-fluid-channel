@@ -148,7 +148,7 @@ def propagate_wrapper(name: str, params: list[str], *, single: bool) -> tuple[st
         else:
             call.append(f"v[{index}]")
             index += 1
-    call += ["sd", "(m ? cr : NULL)", "&ov", "&os", "note", "gr", "d"]
+    call += ["sd", "(c ? cr : NULL)", "&ov", "&os", "note", "gr", "d"]
     lines = [
         (
             f"static int32_t pw_{name}{tag}(const void *p1, const void *p2, const double *a,"
@@ -167,7 +167,7 @@ def propagate_wrapper(name: str, params: list[str], *, single: bool) -> tuple[st
         "    }",
         f"    for (k = 0; k < n; k++) {{ v[k] = ({real})a[k]; gr[k] = 0; }}",
         f"    for (k = 0; k < m; k++) {{ sd[k] = ({real})s[k]; }}",
-        f"    for (k = 0; k < m * m; k++) {{ cr[k] = ({real})c[k]; }}",
+        f"    for (k = 0; c && k < m * m; k++) {{ cr[k] = ({real})c[k]; }}",
         f"    code = rm_fluidchannel_{name}_propagate{tag}({', '.join(call)});",
         "    out[0] = (double)ov;",
         "    out[1] = (double)os;",

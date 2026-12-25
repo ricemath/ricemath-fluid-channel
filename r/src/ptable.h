@@ -14,8 +14,8 @@ static int32_t pw_flow_area(const void *p1, const void *p2, const double *a, siz
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_flow_area_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_flow_area_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -35,8 +35,8 @@ static int32_t pw_flow_area_f32(const void *p1, const void *p2, const double *a,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_flow_area_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_flow_area_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -56,8 +56,8 @@ static int32_t pw_wetted_perimeter(const void *p1, const void *p2, const double 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_wetted_perimeter_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_wetted_perimeter_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -77,8 +77,8 @@ static int32_t pw_wetted_perimeter_f32(const void *p1, const void *p2, const dou
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_wetted_perimeter_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_wetted_perimeter_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -98,8 +98,8 @@ static int32_t pw_top_width(const void *p1, const void *p2, const double *a, siz
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_top_width_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_top_width_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -119,8 +119,8 @@ static int32_t pw_top_width_f32(const void *p1, const void *p2, const double *a,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_top_width_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_top_width_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -140,8 +140,8 @@ static int32_t pw_hydraulic_radius(const void *p1, const void *p2, const double 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_hydraulic_radius_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_hydraulic_radius_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -161,8 +161,8 @@ static int32_t pw_hydraulic_radius_f32(const void *p1, const void *p2, const dou
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_hydraulic_radius_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_hydraulic_radius_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -182,8 +182,8 @@ static int32_t pw_centroid_depth(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_centroid_depth_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_centroid_depth_propagate((const rm_fluidchannel_section *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -203,8 +203,8 @@ static int32_t pw_centroid_depth_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_centroid_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_centroid_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -224,8 +224,8 @@ static int32_t pw_specific_energy(const void *p1, const void *p2, const double *
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_specific_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_specific_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -245,8 +245,8 @@ static int32_t pw_specific_energy_f32(const void *p1, const void *p2, const doub
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_specific_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_specific_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -266,8 +266,8 @@ static int32_t pw_specific_force(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_specific_force_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_specific_force_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -287,8 +287,8 @@ static int32_t pw_specific_force_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_specific_force_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_specific_force_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -308,8 +308,8 @@ static int32_t pw_sequent_depth(const void *p1, const void *p2, const double *a,
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_sequent_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_sequent_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -329,8 +329,8 @@ static int32_t pw_sequent_depth_f32(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_sequent_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_sequent_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -350,8 +350,8 @@ static int32_t pw_froude_number(const void *p1, const void *p2, const double *a,
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_froude_number_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_froude_number_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -371,8 +371,8 @@ static int32_t pw_froude_number_f32(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_froude_number_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_froude_number_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -392,8 +392,8 @@ static int32_t pw_energy_discharge(const void *p1, const void *p2, const double 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_energy_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_energy_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -413,8 +413,8 @@ static int32_t pw_energy_discharge_f32(const void *p1, const void *p2, const dou
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_energy_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_energy_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -434,8 +434,8 @@ static int32_t pw_alternate_depth(const void *p1, const void *p2, const double *
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_alternate_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_alternate_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -455,8 +455,8 @@ static int32_t pw_alternate_depth_f32(const void *p1, const void *p2, const doub
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_alternate_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_alternate_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -476,8 +476,8 @@ static int32_t pw_jump_head_loss(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_jump_head_loss_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_jump_head_loss_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -497,8 +497,8 @@ static int32_t pw_jump_head_loss_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_jump_head_loss_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_jump_head_loss_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -518,8 +518,8 @@ static int32_t pw_critical_depth(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_critical_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_critical_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -539,8 +539,8 @@ static int32_t pw_critical_depth_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_critical_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_critical_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -560,8 +560,8 @@ static int32_t pw_minimum_specific_energy(const void *p1, const void *p2, const 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_minimum_specific_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_minimum_specific_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -581,8 +581,8 @@ static int32_t pw_minimum_specific_energy_f32(const void *p1, const void *p2, co
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_minimum_specific_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_minimum_specific_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -602,8 +602,8 @@ static int32_t pw_max_discharge_at_energy(const void *p1, const void *p2, const 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_max_discharge_at_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_max_discharge_at_energy_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -623,8 +623,8 @@ static int32_t pw_max_discharge_at_energy_f32(const void *p1, const void *p2, co
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_max_discharge_at_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_max_discharge_at_energy_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -644,8 +644,8 @@ static int32_t pw_manning_discharge(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_manning_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_manning_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -665,8 +665,8 @@ static int32_t pw_manning_discharge_f32(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_manning_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_manning_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -686,8 +686,8 @@ static int32_t pw_chezy_discharge(const void *p1, const void *p2, const double *
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_chezy_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_chezy_discharge_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -707,8 +707,8 @@ static int32_t pw_chezy_discharge_f32(const void *p1, const void *p2, const doub
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_chezy_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_chezy_discharge_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -728,8 +728,8 @@ static int32_t pw_critical_slope(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_critical_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_critical_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -749,8 +749,8 @@ static int32_t pw_critical_slope_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_critical_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_critical_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -770,8 +770,8 @@ static int32_t pw_manning_roughness(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_manning_roughness_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_manning_roughness_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -791,8 +791,8 @@ static int32_t pw_manning_roughness_f32(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_manning_roughness_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_manning_roughness_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -812,8 +812,8 @@ static int32_t pw_chezy_coefficient(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_chezy_coefficient_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_chezy_coefficient_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -833,8 +833,8 @@ static int32_t pw_chezy_coefficient_f32(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_chezy_coefficient_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_chezy_coefficient_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -854,8 +854,8 @@ static int32_t pw_mean_boundary_shear_stress(const void *p1, const void *p2, con
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_mean_boundary_shear_stress_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_mean_boundary_shear_stress_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -875,8 +875,8 @@ static int32_t pw_mean_boundary_shear_stress_f32(const void *p1, const void *p2,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_mean_boundary_shear_stress_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_mean_boundary_shear_stress_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -896,8 +896,8 @@ static int32_t pw_friction_slope(const void *p1, const void *p2, const double *a
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_friction_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_friction_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -917,8 +917,8 @@ static int32_t pw_friction_slope_f32(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_friction_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_friction_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -938,8 +938,8 @@ static int32_t pw_gvf_slope(const void *p1, const void *p2, const double *a, siz
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_gvf_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], v[4], v[5], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_gvf_slope_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], v[4], v[5], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -959,8 +959,8 @@ static int32_t pw_gvf_slope_f32(const void *p1, const void *p2, const double *a,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_gvf_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], v[4], v[5], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_gvf_slope_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], v[4], v[5], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -980,8 +980,8 @@ static int32_t pw_normal_depth(const void *p1, const void *p2, const double *a, 
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_normal_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_normal_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1001,8 +1001,8 @@ static int32_t pw_normal_depth_f32(const void *p1, const void *p2, const double 
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_normal_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_normal_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1022,8 +1022,8 @@ static int32_t pw_chezy_normal_depth(const void *p1, const void *p2, const doubl
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_chezy_normal_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_chezy_normal_depth_propagate((const rm_fluidchannel_section *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1043,8 +1043,8 @@ static int32_t pw_chezy_normal_depth_f32(const void *p1, const void *p2, const d
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_chezy_normal_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_chezy_normal_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1064,8 +1064,8 @@ static int32_t pw_standard_step_depth(const void *p1, const void *p2, const doub
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_standard_step_depth_propagate((const rm_fluidchannel_section *)p1, (const rm_fluidchannel_reach *)p2, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_standard_step_depth_propagate((const rm_fluidchannel_section *)p1, (const rm_fluidchannel_reach *)p2, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1085,8 +1085,8 @@ static int32_t pw_standard_step_depth_f32(const void *p1, const void *p2, const 
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_standard_step_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, (const rm_fluidchannel_reach_f32 *)p2, v[0], v[1], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_standard_step_depth_propagate_f32((const rm_fluidchannel_section_f32 *)p1, (const rm_fluidchannel_reach_f32 *)p2, v[0], v[1], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1106,8 +1106,8 @@ static int32_t pw_culvert_full_flow_loss(const void *p1, const void *p2, const d
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_culvert_full_flow_loss_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_culvert_full_flow_loss_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1127,8 +1127,8 @@ static int32_t pw_culvert_full_flow_loss_f32(const void *p1, const void *p2, con
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_culvert_full_flow_loss_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_culvert_full_flow_loss_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1148,8 +1148,8 @@ static int32_t pw_culvert_full_flow_discharge(const void *p1, const void *p2, co
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_culvert_full_flow_discharge_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_culvert_full_flow_discharge_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1169,8 +1169,8 @@ static int32_t pw_culvert_full_flow_discharge_f32(const void *p1, const void *p2
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_culvert_full_flow_discharge_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_culvert_full_flow_discharge_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1190,8 +1190,8 @@ static int32_t pw_culvert_outlet_control_headwater(const void *p1, const void *p
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_culvert_outlet_control_headwater_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_culvert_outlet_control_headwater_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1211,8 +1211,8 @@ static int32_t pw_culvert_outlet_control_headwater_f32(const void *p1, const voi
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_culvert_outlet_control_headwater_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_culvert_outlet_control_headwater_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1232,8 +1232,8 @@ static int32_t pw_culvert_outlet_control_discharge(const void *p1, const void *p
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_culvert_outlet_control_discharge_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_culvert_outlet_control_discharge_propagate((const rm_fluidchannel_culvert *)p1, v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1253,8 +1253,8 @@ static int32_t pw_culvert_outlet_control_discharge_f32(const void *p1, const voi
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_culvert_outlet_control_discharge_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_culvert_outlet_control_discharge_propagate_f32((const rm_fluidchannel_culvert_f32 *)p1, v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1274,8 +1274,8 @@ static int32_t pw_rectangular_weir_discharge(const void *p1, const void *p2, con
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_rectangular_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_rectangular_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1295,8 +1295,8 @@ static int32_t pw_rectangular_weir_discharge_f32(const void *p1, const void *p2,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_rectangular_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_rectangular_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1316,8 +1316,8 @@ static int32_t pw_v_notch_weir_discharge(const void *p1, const void *p2, const d
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_v_notch_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_v_notch_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1337,8 +1337,8 @@ static int32_t pw_v_notch_weir_discharge_f32(const void *p1, const void *p2, con
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_v_notch_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_v_notch_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1358,8 +1358,8 @@ static int32_t pw_broad_crested_weir_discharge(const void *p1, const void *p2, c
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_broad_crested_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_broad_crested_weir_discharge_propagate(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1379,8 +1379,8 @@ static int32_t pw_broad_crested_weir_discharge_f32(const void *p1, const void *p
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_broad_crested_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_broad_crested_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1400,8 +1400,8 @@ static int32_t pw_rectangular_weir_head(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_rectangular_weir_head_propagate(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_rectangular_weir_head_propagate(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1421,8 +1421,8 @@ static int32_t pw_rectangular_weir_head_f32(const void *p1, const void *p2, cons
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_rectangular_weir_head_propagate_f32(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_rectangular_weir_head_propagate_f32(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1442,8 +1442,8 @@ static int32_t pw_trapezoidal_weir_discharge(const void *p1, const void *p2, con
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_trapezoidal_weir_discharge_propagate(v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_trapezoidal_weir_discharge_propagate(v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1463,8 +1463,8 @@ static int32_t pw_trapezoidal_weir_discharge_f32(const void *p1, const void *p2,
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_trapezoidal_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_trapezoidal_weir_discharge_propagate_f32(v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1484,8 +1484,8 @@ static int32_t pw_trapezoidal_weir_head(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_trapezoidal_weir_head_propagate(v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_trapezoidal_weir_head_propagate(v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1505,8 +1505,8 @@ static int32_t pw_trapezoidal_weir_head_f32(const void *p1, const void *p2, cons
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_trapezoidal_weir_head_propagate_f32(v[0], v[1], v[2], v[3], v[4], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_trapezoidal_weir_head_propagate_f32(v[0], v[1], v[2], v[3], v[4], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1526,8 +1526,8 @@ static int32_t pw_v_notch_weir_head(const void *p1, const void *p2, const double
     }
     for (k = 0; k < n; k++) { v[k] = (double)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (double)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (double)c[k]; }
-    code = rm_fluidchannel_v_notch_weir_head_propagate(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (double)c[k]; }
+    code = rm_fluidchannel_v_notch_weir_head_propagate(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
@@ -1547,8 +1547,8 @@ static int32_t pw_v_notch_weir_head_f32(const void *p1, const void *p2, const do
     }
     for (k = 0; k < n; k++) { v[k] = (float)a[k]; gr[k] = 0; }
     for (k = 0; k < m; k++) { sd[k] = (float)s[k]; }
-    for (k = 0; k < m * m; k++) { cr[k] = (float)c[k]; }
-    code = rm_fluidchannel_v_notch_weir_head_propagate_f32(v[0], v[1], v[2], v[3], sd, (m ? cr : NULL), &ov, &os, note, gr, d);
+    for (k = 0; c && k < m * m; k++) { cr[k] = (float)c[k]; }
+    code = rm_fluidchannel_v_notch_weir_head_propagate_f32(v[0], v[1], v[2], v[3], sd, (c ? cr : NULL), &ov, &os, note, gr, d);
     out[0] = (double)ov;
     out[1] = (double)os;
     for (k = 0; k < m; k++) { out[2 + k] = (double)gr[k]; }
