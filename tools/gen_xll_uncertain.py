@@ -144,10 +144,10 @@ def gen_cases(fs: list[dict]) -> str:
             m = "{" + ", ".join(f"{{fields[{i}], deviations[{i}]}}" for i in range(ln - 1)) + f", (int32_t)fields[{ln - 1}]}}"
             out.append(f"    rm_fluidchannel_{k}_u s = {m};")
         if f["reach"]:
-            r = ", ".join(f"{{{value_of(f, s)!r}, {value_of(f, s) * 0.01!r}}}" for s in REACH)
+            r = ", ".join(f"{{{value_of(f, s)!r}, {abs(value_of(f, s)) * 0.01!r}}}" for s in REACH)
             out.append(f"    rm_fluidchannel_reach_u r = {{{r}}};")
         for s in f["scalars"]:
-            out.append(f"    double {s} = {value_of(f, s)!r}; double {s}_sd = {value_of(f, s) * 0.01!r};")
+            out.append(f"    double {s} = {value_of(f, s)!r}; double {s}_sd = {abs(value_of(f, s)) * 0.01!r};")
         last = f["scalars"][-1]
         out.append(f"    if (bad != 0) {{ {last}_sd = -1.0; }}")
         out.append(f"    int32_t status = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);")
