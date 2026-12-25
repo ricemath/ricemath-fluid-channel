@@ -269,6 +269,9 @@ python3 -I tools/check_ada_uncertainty.py --self-test
 step "Fortran uncertainty coverage check (each C uncertainty form has a measured generic; removed form fails)"
 python3 -I tools/check_fortran_uncertainty.py
 python3 -I tools/check_fortran_uncertainty.py --self-test
+python3 -I tools/check_xll_uncertainty.py
+python3 -I tools/check_xll_uncertainty.py --self-test
+python3 -I tools/gen_xll_uncertain.py --check
 
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test

@@ -1,6 +1,7 @@
 #include "replay.h"
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
+#include "ricemath_fluid_channel_uncertain.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -49,6 +50,38 @@ static const struct { const char *name; unsigned id; int length; } extra_exports
 };
 #define EXTRA_COUNT (sizeof(extra_exports) / sizeof(extra_exports[0]))
 #define ID_LIMIT 40
+/* Uncertain forms: each UDF is compared with the C call on the same inputs, and one bad deviation must give an error. */
+static void make_range(XLOPER12 *range, XLOPER12 *cells, const double *values, int32_t length) {
+    range->xltype = xltypeMulti; range->val.array.lparray = cells; range->val.array.rows = 1; range->val.array.columns = length;
+    for (int32_t i = 0; i < length; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+}
+static int ucase_check(const char *name, int bad, int32_t status, const rm_measured_out *out, const XLOPER12 *answer) {
+    if (bad != 0) {
+        if (status == 0 || answer->xltype != xltypeErr) { (void)fprintf(stderr, "uncertain %s: bad deviation not an error\n", name); return 1; }
+        return 0;
+    }
+    if (status != 0 || answer->xltype != xltypeMulti || answer->val.array.rows != 1 || answer->val.array.columns != 3) {
+        (void)fprintf(stderr, "uncertain %s: status %d, type %u\n", name, (int)status, (unsigned)answer->xltype); return 1;
+    }
+    const XLOPER12 *cells = answer->val.array.lparray; const double expected[2] = {out->value, out->std_dev};
+    for (size_t i = 0; i < 2; ++i) {
+        uint64_t got_bits = 0; uint64_t want_bits = 0;
+        memcpy(&got_bits, &cells[i].val.num, sizeof(got_bits)); memcpy(&want_bits, &expected[i], sizeof(want_bits));
+        if (cells[i].xltype != xltypeNum || got_bits != want_bits) {
+            (void)fprintf(stderr, "uncertain %s: cell %u differs\n", name, (unsigned)i); return 1;
+        }
+    }
+    const char *note = rm_fluidchannel_note_text(out->note); const XCHAR *text = cells[2].val.str;
+    if (cells[2].xltype != xltypeStr || text[0] != strlen(note)) { (void)fprintf(stderr, "uncertain %s: note differs\n", name); return 1; }
+    for (size_t i = 0; i < strlen(note); ++i) { if (text[i + 1] != (unsigned char)note[i]) { return 1; } }
+    return 0;
+}
+#include "uncertain_cases.h"
+int xll_uncertain_replay(HMODULE module) {
+    int failures = uncertain_cases(module);
+    (void)printf("XLL uncertain forms: %d failures\n", failures);
+    return failures;
+}
 int xll_replay_coverage(HMODULE module) {
     int failures = 0;
     static const char *const symbols[] = {

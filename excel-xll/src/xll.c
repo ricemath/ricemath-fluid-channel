@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_fluidchannel.h"
 #include "ricemath_fluidchannel_expansion.h" // IWYU pragma: keep
+#include "ricemath_fluid_channel_uncertain.h"
+#include <float.h>
+#include <math.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -147,6 +150,34 @@ static void text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     value->xltype = xltypeStr; value->val.str = buffer;
 }
+/* Uncertain forms (the ending _U): the C library gives value, std_dev and a note code; the UDF gives them as a 1 x 3 range. */
+static int32_t unpack_section_u(XLOPER12 *input, XLOPER12 *input_sd, rm_fluidchannel_section_u *section) {
+    double v[5] = {0}; double d[5] = {0}; int32_t code = unpack(input, v, 5, 3);
+    if (code == 0) { code = unpack(input_sd, d, 5, -1); }
+    if (code != 0) { return code; }
+    rm_fluidchannel_section_u value = {{v[0], d[0]}, {v[1], d[1]}, {v[2], d[2]}, {v[3], d[3]}, (int32_t)v[4]};
+    *section = value; return 0;
+}
+static int32_t unpack_culvert_u(XLOPER12 *input, XLOPER12 *input_sd, rm_fluidchannel_culvert_u *culvert) {
+    double v[7] = {0}; double d[7] = {0}; int32_t code = unpack(input, v, 7, 1);
+    if (code == 0) { code = unpack(input_sd, d, 7, -1); }
+    if (code != 0) { return code; }
+    rm_fluidchannel_culvert_u value = {{v[0], d[0]}, {v[1], d[1]}, {v[2], d[2]}, {v[3], d[3]}, {v[4], d[4]}, {v[5], d[5]}, (int32_t)v[6]};
+    *culvert = value; return 0;
+}
+static XLOPER12 *finish_u(int32_t code, const rm_measured_out *out) {
+    static _Thread_local XLOPER12 cells[3]; static _Thread_local XCHAR note[256];
+    if (code != 0) { return finish(code, 0); }
+    const double numbers[2] = {out->value, out->std_dev};
+    for (size_t i = 0; i < 2; ++i) {
+        if (fabs(numbers[i]) <= DBL_MAX) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
+        else { cells[i].xltype = xltypeErr; cells[i].val.err = xlerrNum; }
+    }
+    text(&cells[2], note, rm_fluidchannel_note_text(out->note));
+    result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#include "uncertain_udf.h"
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     const char *strings[] = {function, type, name, "", "1", "ricemath fluidchannel", "", "", help};
     XLOPER12 values[9] = {0}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
@@ -174,6 +205,9 @@ int WINAPI xlAutoOpen(void) {
 #define CUDF(fn, id, help) ok &= register_udf(&module, "xll_" #fn, TYPE_S6, "FLUIDCHANNEL." #id, help);
 #include "class_list.h"
 #undef CUDF
+#define UUDF(fn, id, type, help) ok &= register_udf(&module, "xll_" #fn "_U", type, "FLUIDCHANNEL." #id "_U", help);
+#include "uncertain_list.h"
+#undef UUDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
