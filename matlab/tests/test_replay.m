@@ -103,12 +103,14 @@ function inputs = wrapper_inputs(id, args)
     elseif ismember(id, [24:27, 38:40])
         inputs = num2cell(args);
         return
-    elseif id == 33
-        % standard_step_profile: section(5), reach(5), depth, then stations as a vector.
+    elseif id == 34
+        % standard_step_profile: section(5), reach(5), depth, station count m, m stations,
+        % then m output slots that the wrapper does not take.
         section = cell2struct(num2cell(args(1:5)), {'width', 'bottom_width', 'side_slope', ...
                                                     'diameter', 'kind'}, 2);
         reach = cell2struct(num2cell(args(6:10)), {'discharge', 'n', 'slope', 'k', 'g'}, 2);
-        inputs = {section, reach, args(11), args(12:end)};
+        m = args(12);
+        inputs = {section, reach, args(11), args(13:12 + m)};
         return
     else
         fields = {'width', 'bottom_width', 'side_slope', 'diameter', 'kind'};
