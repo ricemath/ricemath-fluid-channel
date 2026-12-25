@@ -162,6 +162,8 @@ Weir and culvert calls are independent alternatives for their own structures.
 
 **New in Ada:** `normal_depth`, `chezy_normal_depth`, `specific_force`, `sequent_depth`, `jump_head_loss`, `profile_class` and `standard_step_profile` are now in the Ada package (units `Normal`, `Jump`, `Profile_Class` and `Step`). `profile_class` is `Profile_Class.Classify` and `standard_step_profile` is a procedure with an `out` array. The measured forms of these functions are not yet in Ada. See [the Ada page](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/ada.md).
 
+**New in Ada and JavaScript:** the weir, parabola, compound-section and sediment functions (21) have a Measured form in Ada (`Measured_Forms`). The 14 parabola, compound-section and sediment functions have a form with `{ value, stdDev }` in JavaScript. 19 Ada functions that take a section or a culvert are not yet written.
+
 ## Sections and geometry
 
 These functions measure the water in a section at a given depth.
