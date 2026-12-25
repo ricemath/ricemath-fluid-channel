@@ -164,7 +164,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`version`](#ricemathfluidchannelversion) | `ricemath.fluidchannel.version()` |
 | [`wetted_perimeter`](#ricemathfluidchannelwetted_perimeter) | `ricemath.fluidchannel.wetted_perimeter(section, depth)` |
 
-Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, minimum_specific_energy, powf, sqrt, standard_step_profile, tan, to_f64.
+Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, powf, sqrt, standard_step_profile, tan, to_f64.
 
 These functions are in the Rust library. This package does not have them yet.
 
@@ -1325,7 +1325,7 @@ To report a fault or ask a question, open an issue on the [issues page](https://
 
 ## Technical notes
 
-The C functions `standard_step_profile` (slice or buffer binding), `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `minimum_specific_energy`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
+The C functions `standard_step_profile` (slice or buffer binding), `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
 
 #### Bits
 Each element calls C directly, preserving Rust result bits for its precision; the Rust core uses `libm`. Single inputs run in f32; casting a double result to single is a different
