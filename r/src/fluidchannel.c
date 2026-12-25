@@ -4,8 +4,9 @@
 #include <R_ext/Rdynload.h>
 #include <math.h>
 #include <string.h>
-#include "ricemath_fluidchannel.h"
+#include "ricemath_fluid_channel_uncertain.h"
 #include "table.h"
+#include "ptable.h"
 
 static int whole(double x)
 {
@@ -133,6 +134,97 @@ SEXP fc_call(SEXP name, SEXP prefix, SEXP reach, SEXP args, SEXP single)
     return result;
 }
 
+/* fc_propagate(name, prefix, reach, args, sd, corr, single) calls the _propagate entry point.
+ * sd has one value per input slot (structure fields first, in the C order); corr is NULL or a
+ * row-major matrix of that size. It returns list(status, value, std_dev, note, grad, field). */
+SEXP fc_propagate(SEXP name, SEXP prefix, SEXP reach, SEXP args, SEXP sd, SEXP corr, SEXP single)
+{
+    const fc_pentry *entry = NULL;
+    size_t i, n, m;
+    rm_fluidchannel_section sec;
+    rm_fluidchannel_section_f32 sec32;
+    rm_fluidchannel_culvert cul;
+    rm_fluidchannel_culvert_f32 cul32;
+    rm_fluidchannel_reach rch;
+    rm_fluidchannel_reach_f32 rch32;
+    rm_fluidchannel_error_detail detail;
+    const void *p1 = NULL, *p2 = NULL;
+    double out[2 + FC_MAX_PROP];
+    int32_t note = 0, code;
+    int use32;
+    SEXP result, names, grad;
+
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1 || TYPEOF(args) != REALSXP
+        || TYPEOF(sd) != REALSXP || TYPEOF(single) != LGLSXP || XLENGTH(single) != 1) {
+        error("bad call");
+    }
+    m = (size_t)XLENGTH(sd);
+    if (m > FC_MAX_PROP || (corr != R_NilValue
+        && (TYPEOF(corr) != REALSXP || (size_t)XLENGTH(corr) != m * m))) {
+        error("bad deviations");
+    }
+    for (i = 0; i < sizeof fc_ptable / sizeof fc_ptable[0]; i++) {
+        if (strcmp(fc_ptable[i].name, CHAR(STRING_ELT(name, 0))) == 0) {
+            entry = &fc_ptable[i];
+        }
+    }
+    if (entry == NULL) {
+        error("unknown function");
+    }
+    use32 = LOGICAL(single)[0] == 1;
+    if (entry->prefix == 1) {
+        if (TYPEOF(prefix) != REALSXP || !fill_section(prefix, &sec, &sec32)) {
+            error("bad section");
+        }
+        p1 = use32 ? (const void *)&sec32 : (const void *)&sec;
+    } else if (entry->prefix == 2) {
+        if (TYPEOF(prefix) != REALSXP || !fill_culvert(prefix, &cul, &cul32)) {
+            error("bad culvert");
+        }
+        p1 = use32 ? (const void *)&cul32 : (const void *)&cul;
+    }
+    if (entry->reach) {
+        if (TYPEOF(reach) != REALSXP || !fill_reach(reach, &rch, &rch32)) {
+            error("bad reach");
+        }
+        p2 = use32 ? (const void *)&rch32 : (const void *)&rch;
+    }
+    n = (size_t)XLENGTH(args);
+    memset(&detail, 0, sizeof detail);
+    memset(out, 0, sizeof out);
+    code = (use32 ? entry->w32 : entry->w64)(p1, p2, REAL(args), n, REAL(sd),
+        corr == R_NilValue ? NULL : REAL(corr), corr == R_NilValue ? 0 : m, out, &note, &detail);
+    detail.field[sizeof detail.field - 1] = '\0';
+
+    PROTECT(result = allocVector(VECSXP, 6));
+    PROTECT(names = allocVector(STRSXP, 6));
+    SET_STRING_ELT(names, 0, mkChar("status"));
+    SET_STRING_ELT(names, 1, mkChar("value"));
+    SET_STRING_ELT(names, 2, mkChar("std_dev"));
+    SET_STRING_ELT(names, 3, mkChar("note"));
+    SET_STRING_ELT(names, 4, mkChar("grad"));
+    SET_STRING_ELT(names, 5, mkChar("field"));
+    setAttrib(result, R_NamesSymbol, names);
+    PROTECT(grad = allocVector(REALSXP, (R_xlen_t)m));
+    for (i = 0; i < m; i++) {
+        REAL(grad)[i] = out[2 + i];
+    }
+    SET_VECTOR_ELT(result, 0, ScalarInteger((int)code));
+    SET_VECTOR_ELT(result, 1, ScalarReal(out[0]));
+    SET_VECTOR_ELT(result, 2, ScalarReal(out[1]));
+    SET_VECTOR_ELT(result, 3, ScalarInteger((int)note));
+    SET_VECTOR_ELT(result, 4, grad);
+    SET_VECTOR_ELT(result, 5, mkString(detail.field));
+    UNPROTECT(3);
+    return result;
+}
+
+SEXP fc_note_text(SEXP note)
+{
+    const char *text = rm_fluidchannel_note_text((int32_t)asInteger(note));
+    return mkString(text == NULL ? "" : text);
+}
+
 SEXP fc_version(void)
 {
     return mkString(rm_fluidchannel_version());
@@ -145,6 +237,8 @@ SEXP fc_error_kind_name(SEXP code)
 
 static const R_CallMethodDef call_methods[] = {
     {"fc_call", (DL_FUNC)&fc_call, 5},
+    {"fc_propagate", (DL_FUNC)&fc_propagate, 7},
+    {"fc_note_text", (DL_FUNC)&fc_note_text, 1},
     {"fc_version", (DL_FUNC)&fc_version, 0},
     {"fc_error_kind_name", (DL_FUNC)&fc_error_kind_name, 1},
     {NULL, NULL, 0}
