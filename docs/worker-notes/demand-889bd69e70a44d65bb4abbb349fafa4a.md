@@ -5,3 +5,4 @@ code read done; writing tools/bibliography.py then register + methods
 tool + register generator done; writing docs/methods/*.md
 register + methods + tool done; next: gate wiring, AGENTS rule, README, tests, focused checks
 tests+gate+AGENTS done; running focused cargo tests
+final: lint clean, tests pass; committing
