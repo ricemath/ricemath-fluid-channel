@@ -1,0 +1,4 @@
+# Worker notes demand-05bb3cb4e989418dbaf4d9a8e01af2c8
+Plan: make tests needing cc/cobc/python3/bash skip when missing (tool_present helper), gate exports RICEMATH_REPO_TESTS=1 already.
+Fix gate review findings: clippy (eprintln, expect), cargo fmt diff in capi/tests/docs_examples.rs.
+Verify with focused tests only; not the whole gate.
