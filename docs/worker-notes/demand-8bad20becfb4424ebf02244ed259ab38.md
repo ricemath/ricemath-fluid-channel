@@ -5,3 +5,4 @@
 - done: XLL udf_list/xll.c/replay.c/harness.c edits. next: CHANGELOG, pages, coverage
 - done: CHANGELOG, excel-xll.md, matlab.md table. next: mingw compile check
 - mingw syntax-check of xll.c and harness.c passed
+- replay.c: profile invoke via one-station range; gcc strict check run

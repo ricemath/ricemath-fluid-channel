@@ -131,6 +131,7 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define REPLAY_S6 REPLAY_S4, a[9], a[10]
 #define REPLAY_STEP REPLAY_S6, a[11]
 #define REPLAY_DIRECT &ctx->input, a[5], a[6], a[7], a[8], a[9], &ctx->pair, a[12]
+#define REPLAY_PROFILE &ctx->input, a[5], a[6], a[7], a[8], a[9], a[10], &ctx->stations
 #define REPLAY_WEIR a[0], a[1], a[2], a[3]
 #define REPLAY_WEIR5 a[0], a[1], a[2], a[3], a[4]
 #define CORE_SECTION &ctx->section, a[5]
@@ -142,10 +143,12 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define CORE_DIRECT &ctx->section, &ctx->reach, a[10], a[11], (uint32_t)a[12]
 #define CORE_LOSS &ctx->culvert, a[7], a[8], a[9]
 #define CORE_HEAD CORE_LOSS, a[10], a[11]
+#define CORE_PROFILE &ctx->section, &ctx->reach, a[10], ctx->station_value, 1, 1
 #define CORE_WEIR REPLAY_WEIR
 #define CORE_WEIR5 REPLAY_WEIR5
 typedef struct {
     XLOPER12 cells[7]; XLOPER12 input; XLOPER12 depths[2]; XLOPER12 pair;
+    XLOPER12 station_cells[1]; XLOPER12 stations; double station_value[1];
     rm_fluidchannel_section section; rm_fluidchannel_culvert culvert; rm_fluidchannel_reach reach;
 } ReplayInput;
 static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
@@ -158,6 +161,10 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
     ctx->section = (rm_fluidchannel_section){a[0], a[1], a[2], a[3], (int32_t)a[4]};
     ctx->culvert = (rm_fluidchannel_culvert){a[0], a[1], a[2], a[3], a[4], a[5], (int32_t)a[6]};
     ctx->reach = (rm_fluidchannel_reach){a[5], a[6], a[7], a[8], a[9]};
+    ctx->station_value[0] = a[11];
+    ctx->station_cells[0].xltype = xltypeNum; ctx->station_cells[0].val.num = a[11];
+    ctx->stations.xltype = xltypeMulti; ctx->stations.val.array.lparray = ctx->station_cells;
+    ctx->stations.val.array.rows = 1; ctx->stations.val.array.columns = 1;
 }
 #define UDF(fn, id, shape, help) \
     static XLOPER12 invoke_##fn(HMODULE module, ReplayInput *ctx, double *a, double *value, int32_t *status) { \
@@ -166,7 +173,9 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
         if (call == NULL) { return (XLOPER12){.xltype = 0}; } \
         (void)ctx; if (*status == 0) { *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); } \
         const XLOPER12 *raw = call(REPLAY_##shape); XLOPER12 copy = {.xltype = raw->xltype}; \
-        if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy; }
+        if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } \
+        else if (raw->xltype == xltypeMulti) { copy.xltype = xltypeNum; copy.val.num = raw->val.array.lparray[0].val.num; } \
+        else { copy.val.err = raw->val.err; } return copy; }
 #include "udf_list.h"
 #undef UDF
 /* The profile class gives an integer in the C library and the same number in the UDF. */
