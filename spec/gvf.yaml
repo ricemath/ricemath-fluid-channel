@@ -16,7 +16,7 @@ citations:
   - source: "The gradually varied flow equation and the direct step method as the open-channel hydraulics textbooks give them; no source text was read"
     locator: "missing"
     read: none
-  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)"
     locator: "missing"
     read: none
   - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"

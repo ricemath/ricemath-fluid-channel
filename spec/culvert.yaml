@@ -12,10 +12,10 @@ fixture: values.tsv culvert_full_flow_loss
 formula: "H = (1 + ke + 2 g n^2 L / (k^2 R^(4/3))) V^2 / (2 g), V = Q / A, R = A / P of the full barrel; HW = outlet_depth + H - L S"
 range_note: "barrel diameter, span, rise finite and > 0; length, entrance_loss, discharge, outlet_depth finite and >= 0; n, k, g finite and > 0; slope finite; no inlet control equations and no coefficient tables in 0.1"
 citations:
-  - source: "The energy equation of a full culvert barrel (entrance, friction and exit losses) as the hydraulics textbooks give it; no source text was read. The FHWA manual HDS-5 (named by the plan row) was not read"
+  - source: "The energy equation of a full culvert barrel (entrance, friction and exit losses) as the hydraulics textbooks give it; no source text was read. The FHWA manual HDS-5 was not read"
     locator: "missing"
     read: none
-  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (named by the plan row FLUID-4; not read in the seed session)"
+  - source: "Chow, V. T., Open-Channel Hydraulics, McGraw-Hill, 1959 (not read)"
     locator: "missing"
     read: none
   - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
