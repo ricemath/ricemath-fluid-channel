@@ -2164,3 +2164,919 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
    Compiling libm v0.2.16
     Checking ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.87s
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.44s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-channel/7b5c7438dc80e171/out/batch-7b5c7438dc80e171)
+
+running 2 tests
+test common::helpers_are_used ... ok
+test fixture_bits_errors_and_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-channel/31bbdccee82601b4/out/ricemath_fluid_channel-31bbdccee82601b4)
+
+running 1 test
+test simd::forced_scalar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.04s
+
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-channel/a6cf4b6b955a4875/out/batch-a6cf4b6b955a4875)
+
+running 2 tests
+test common::helpers_are_used ... ok
+test fixture_bits_errors_and_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.29s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-channel/7d4e6dec08a15229/out/ricemath_fluid_channel-7d4e6dec08a15229)
+
+running 29 tests
+test critical::tests::checks_in_order ... ok
+test error::tests::checks ... ok
+test error::tests::value_checks ... ok
+test critical::tests::the_froude_number_is_one_at_the_critical_depth ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test normal::tests::mutation_peak_endpoint_is_a_valid_root ... ok
+test normal::tests::mutation_unit_target_uses_the_lower_bracket ... ok
+test section::tests::checks_in_order ... ok
+test section::tests::full_and_half_circle ... ok
+test solve::tests::a_step_function_stops_at_the_jump ... ok
+test solve::tests::ends_and_no_value ... ok
+test solve::tests::errors_pass_through ... ok
+test section::tests::series_meet_the_closed_forms_at_one ... ok
+test solve::tests::exact_targets_return_before_residual_sign_tests ... ok
+test solve::tests::mutation_downward_growth_stops_before_evaluating_zero ... ok
+test solve::tests::mutation_growth_stops_without_evaluating_an_outside_point ... ok
+test solve::tests::mutation_illinois_probes_both_directions ... ok
+test solve::tests::growth ... ok
+test solve::tests::mutation_refinement_at_exact_width_tolerance ... ok
+test solve::tests::mutation_rounding_selects_nearest_residual_and_breaks_ties_low ... ok
+test solve::tests::mutation_safeguard_rejects_nonfinite_secant ... ok
+test solve::tests::mutation_safeguard_rejects_secant_rounded_to_lower_end ... ok
+test solve::tests::mutation_step_limit_is_an_error_not_a_nearby_root ... ok
+test solve::tests::mutation_stagnant_growth_obeys_exact_step_limit ... ok
+test solve::tests::mutation_subnormal_midpoint_stagnation_chooses_nearest_end ... ok
+test solve::tests::rising_and_falling ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-channel/ff214f96ef01b90d/out/batch-ff214f96ef01b90d)
+
+running 2 tests
+test common::helpers_are_used ... ok
+test fixture_bits_errors_and_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/bench_doc.rs (target/debug/build/ricemath-fluid-channel/12c09ed0356cf7d7/out/bench_doc-12c09ed0356cf7d7)
+
+running 3 tests
+test document_names_the_command_and_the_setup ... ok
+test readme_shows_the_feature_and_same_bits ... ok
+test table_has_three_measures_for_each_function_and_size ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cobol_measured.rs (target/debug/build/ricemath-fluid-channel/0714a201a8febde9/out/cobol_measured-0714a201a8febde9)
+
+running 4 tests
+test page_shows_plain_first_then_measured ... ok
+test every_propagate_function_has_a_u_entry ... ok
+51 measured entries
+test generated_copybooks_are_current ... ok
+    Finished `release` profile [optimized] target(s) in 0.05s
+test measured_example_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/critical.rs (target/debug/build/ricemath-fluid-channel/c9cad66130b6090b/out/critical-c9cad66130b6090b)
+
+running 6 tests
+test critical_depth_order ... ok
+test critical_flow_balance ... ok
+test checks_in_order ... ok
+test replay_f32 ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/culvert.rs (target/debug/build/ricemath-fluid-channel/531da987d8069dcb/out/culvert-531da987d8069dcb)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test headwater_falls_with_slope ... ok
+test loss_rises_with_discharge_and_length ... ok
+test zero_discharge_and_rejected_inputs ... ok
+test zero_length_is_entrance_and_exit ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/culvert_inverse.rs (target/debug/build/ricemath-fluid-channel/b31fa3e9a90f1233/out/culvert_inverse-b31fa3e9a90f1233)
+
+running 3 tests
+test replay_f32_routes_o_x_p ... ok
+test replay_f64_routes_o_x_p ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-channel/01cf13557d712f34/out/doc_examples-01cf13557d712f34)
+
+running 69 tests
+test channel_section_geometry_block_1 ... ok
+test all_guides_have_sections_and_executable_blocks ... ok
+test hydraulic_jump_sequent_depth_and_head_loss_block_1 ... ok
+test manning_chezy_discharge_and_normal_depth_block_1 ... ok
+test culvert_outlet_control_headwater_block_1 ... ok
+test froude_number_and_critical_depth_block_1 ... ok
+test package_and_repository_search_metadata ... ok
+test gradually_varied_flow_direct_and_standard_step_block_1 ... ok
+test readme_example_0_runs_and_prints_its_result ... ok
+test readme_example_10_runs_and_prints_its_result ... ok
+test readme_example_11_runs_and_prints_its_result ... ok
+test readme_example_12_runs_and_prints_its_result ... ok
+test readme_example_13_runs_and_prints_its_result ... ok
+test readme_example_14_runs_and_prints_its_result ... ok
+test readme_example_15_runs_and_prints_its_result ... ok
+test readme_example_16_runs_and_prints_its_result ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_example_17_runs_and_prints_its_result ... ok
+test readme_example_18_runs_and_prints_its_result ... ok
+test readme_example_19_runs_and_prints_its_result ... ok
+test readme_example_20_runs_and_prints_its_result ... ok
+test readme_example_1_runs_and_prints_its_result ... ok
+test readme_example_23_runs_and_prints_its_result ... ok
+test readme_example_21_runs_and_prints_its_result ... ok
+test readme_example_22_runs_and_prints_its_result ... ok
+test readme_example_24_runs_and_prints_its_result ... ok
+test readme_example_25_runs_and_prints_its_result ... ok
+test readme_example_26_runs_and_prints_its_result ... ok
+test readme_example_27_runs_and_prints_its_result ... ok
+test readme_example_28_runs_and_prints_its_result ... ok
+test readme_example_2_runs_and_prints_its_result ... ok
+test readme_example_30_runs_and_prints_its_result ... ok
+test readme_example_32_runs_and_prints_its_result ... ok
+test readme_example_31_runs_and_prints_its_result ... ok
+test readme_example_34_runs_and_prints_its_result ... ok
+test readme_example_36_runs_and_prints_its_result ... ok
+test readme_example_29_runs_and_prints_its_result ... ok
+test readme_example_33_runs_and_prints_its_result ... ok
+test readme_example_38_runs_and_prints_its_result ... ok
+test readme_example_3_runs_and_prints_its_result ... ok
+test readme_example_37_runs_and_prints_its_result ... ok
+test readme_example_35_runs_and_prints_its_result ... ok
+test readme_example_40_runs_and_prints_its_result ... ok
+test readme_example_41_runs_and_prints_its_result ... ok
+test readme_example_42_runs_and_prints_its_result ... ok
+test readme_example_43_runs_and_prints_its_result ... ok
+test readme_example_44_runs_and_prints_its_result ... ok
+test readme_example_45_runs_and_prints_its_result ... ok
+test readme_example_46_runs_and_prints_its_result ... ok
+test readme_example_39_runs_and_prints_its_result ... ok
+test readme_example_47_runs_and_prints_its_result ... ok
+test readme_example_48_runs_and_prints_its_result ... ok
+test readme_example_50_runs_and_prints_its_result ... ok
+test readme_example_4_runs_and_prints_its_result ... ok
+test readme_example_51_runs_and_prints_its_result ... ok
+test readme_example_49_runs_and_prints_its_result ... ok
+test readme_example_53_runs_and_prints_its_result ... ok
+test readme_example_52_runs_and_prints_its_result ... ok
+test readme_example_54_runs_and_prints_its_result ... ok
+test readme_example_5_runs_and_prints_its_result ... ok
+test readme_example_6_runs_and_prints_its_result ... ok
+test readme_example_9_runs_and_prints_its_result ... ok
+test readme_example_7_runs_and_prints_its_result ... ok
+test readme_example_8_runs_and_prints_its_result ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test specific_energy_and_alternate_depth_block_1 ... ok
+test weir_discharge_and_head_block_1 ... ok
+test readme_rust_blocks_match_executable_examples ... ok
+test readme_sections_and_root_function_index ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/energy.rs (target/debug/build/ricemath-fluid-channel/2161d7ec2ad8ef7c/out/energy-2161d7ec2ad8ef7c)
+
+running 9 tests
+test circle_has_no_alternate_above_full_depth_energy ... ok
+test alternate_depth_preserves_energy_and_round_trips ... ok
+test f32_agrees_with_f64_at_same_inputs ... ok
+test energy_is_least_at_critical_depth ... ok
+test velocity_form_avoids_discharge_squared_overflow ... ok
+test zero_discharge_energy_is_depth_and_has_no_alternate ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/energy_curve.rs (target/debug/build/ricemath-fluid-channel/722ef30e38f0d608/out/energy_curve-722ef30e38f0d608)
+
+running 7 tests
+test energy_below_depth_is_invalid ... ok
+test rectangle_maximum_has_closed_form ... ok
+test discharge_at_the_root_is_the_maximum_and_less_off_it ... ok
+test minimum_energy_inverts_maximum_discharge ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-channel/9599eb9e70b75ea8/out/fixtures-9599eb9e70b75ea8)
+
+running 4 tests
+test the_hard_cases_have_rows ... ok
+test common::helpers_are_used ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-channel/ef884824648cb46e/out/fn_docs-ef884824648cb46e)
+
+running 15 tests
+test a_complete_function_passes ... ok
+test a_multiline_public_declaration_is_checked ... ok
+test citation_locator_check_keeps_records_separate ... ok
+test a_tree_without_public_functions_fails ... ok
+test an_undocumented_method_fails_and_a_crate_function_does_not ... ok
+test every_spec_states_range_and_citation_status ... ok
+test a_heading_in_a_code_fence_does_not_count ... ok
+test every_unread_spec_citation_has_a_missing_locator ... ok
+test the_documented_function_count_agrees_with_the_inventory ... ok
+test the_number_type_policy_is_in_the_crate_docs_and_the_plan ... ok
+test the_step_profile_doc_states_the_f32_rule_and_the_citation_status ... ok
+test version_and_the_float_items_have_an_example_or_a_reason ... ok
+test errors_is_needed_only_for_a_result ... ok
+test the_crate_passes ... ok
+test each_missing_section_fails_with_file_and_line ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/fortran_docs.rs (target/debug/build/ricemath-fluid-channel/1ddcba1b2922619b/out/fortran_docs-1ddcba1b2922619b)
+
+running 1 test
+test fortran_page_plain_first_then_measured_section ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/guide_uncertainty.rs (target/debug/build/ricemath-fluid-channel/964ce6cfddbf91a2/out/guide_uncertainty-964ce6cfddbf91a2)
+
+running 5 tests
+test readme_plain_call_comes_first ... ok
+test page_sections_and_order ... ok
+test plain_and_uncertain_example_output_equals_page ... ok
+test warning_example_output_equals_page ... ok
+test functions_page_names_uncertain_form_for_every_scope_function ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gvf.rs (target/debug/build/ricemath-fluid-channel/06f90e28e7d2d3d9/out/gvf-06f90e28e7d2d3d9)
+
+running 8 tests
+test direct_steps_converge_on_a_mild_subcritical_profile ... ok
+test friction_falls_with_depth_and_profile_is_level_at_normal_depth ... ok
+test f32_agrees_with_f64_at_the_same_inputs ... ok
+test reversing_depths_reverses_length ... ok
+test zero_steps_and_zero_denominator_are_errors ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/java_docs.rs (target/debug/build/ricemath-fluid-channel/cf593e711283bd2e/out/java_docs-cf593e711283bd2e)
+
+running 2 tests
+test java_page_plain_first_then_measured_section ... ok
+test gate_runs_java_tests_and_reference_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jump.rs (target/debug/build/ricemath-fluid-channel/90b9720d668a8f32/out/jump-90b9720d668a8f32)
+
+running 7 tests
+test force_minimum_conjugacy_and_energy_balance ... ok
+test rectangular_belanger_and_loss_order ... ok
+test f32_agrees_with_f64_at_identical_inputs ... ok
+test zero_discharge_is_invalid_for_sequent_depth ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-fluid-channel/fe9f2d8e309c4b46/out/lint_standard-fe9f2d8e309c4b46)
+
+running 5 tests
+test duplicate_baseline_entries_fail ... ok
+test standard_configuration_and_mutation_self_test_pass ... ok
+test conditional_allow_and_expect_without_reason_fail ... ok
+test exception_counts_include_each_lint_and_suppression_marker ... ok
+test unsafe_policy_is_limited_to_the_feature_module ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/mutants_10_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/d16a84a250354148/out/mutants_10_gvf_critical-d16a84a250354148)
+
+running 4 tests
+test critical_depth_gives_unit_froude_for_all_sections ... ok
+test standard_step_profile_rejects_zero_stations ... ok
+test profile_class_on_a_zone_boundary_is_an_error ... ok
+test standard_step_depth_rejects_zero_and_wrong_sign_dx ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_critical_step.rs (target/debug/build/ricemath-fluid-channel/b539c1ce3c4b6dae/out/mutants_2_critical_step-b539c1ce3c4b6dae)
+
+running 18 tests
+test alternate_depth_keeps_exact_integer_energy_partners ... ok
+test critical_step_accepts_an_exact_root_on_its_branch ... ok
+test energy_endpoints_are_inclusive ... ok
+test extreme_gravity_keeps_the_critical_seed_finite ... ok
+test circular_alternate_depth_can_end_at_the_diameter ... ok
+test circular_standard_step_accepts_the_full_depth_endpoint ... ok
+test float_equal_arguments_keep_the_second_zero_sign ... ok
+test maximum_energy_requires_a_representable_critical_depth ... ok
+test nan_classification_rejects_finite_values_and_infinities ... ok
+test nonunit_discharge_preserves_exact_uniform_flow ... ok
+test small_circular_energy_maximum_has_a_valid_bracket ... ok
+test stationary_steps_keep_exact_initial_upper_endpoints ... ok
+test tiny_critical_root_does_not_probe_a_far_overflowing_upper_depth ... ok
+test underflowed_critical_depth_is_not_zero_success ... ok
+test vertical_trapezoid_has_the_rectangular_critical_depth_at_extreme_scales ... ok
+test f32_roots_keep_correctly_rounded_oracle_bits ... ok
+test f64_roots_keep_correctly_rounded_oracle_bits ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_3_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/4ccc08fe141ee7e9/out/mutants_3_gvf_critical-4ccc08fe141ee7e9)
+
+running 15 tests
+test circle_series_boundary_matches_independent_strip_quadrature ... ok
+test circular_jump_can_end_exactly_at_the_crown ... ok
+test circular_jump_rejects_a_partner_above_the_crown ... ok
+test critical_triangular_jump_does_not_probe_an_overflowing_lower_depth ... ok
+test critical_jump_returns_the_same_depth ... ok
+test high_order_circle_coefficients_keep_their_negative_signs ... ok
+test large_rectangular_limit_does_not_probe_twice_the_upper_bound ... ok
+test rectangular_limit_keeps_exact_square_heads ... ok
+test rectangular_limit_brackets_nearby_discharges ... ok
+test rectangular_crest_inverse_at_exact_unit_head ... ok
+test triangular_jump_has_exact_momentum_pair ... ok
+test zero_side_slope_critical_root_is_exact ... ok
+test weir_oracle_bits_are_preserved_under_power_of_two_scaling ... ok
+test common::helpers_are_used ... ok
+test roots_keep_correctly_rounded_oracle_bits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_4_step_culvert.rs (target/debug/build/ricemath-fluid-channel/b8636273340525ce/out/mutants_4_step_culvert-b8636273340525ce)
+
+running 2 tests
+test signed_zero_distances_fail_before_sign_comparisons ... ok
+test nonunit_manning_factor_has_exact_loss_and_discharge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/5defbbe1f7a816e2/out/mutants_5_gvf_critical-5defbbe1f7a816e2)
+
+running 6 tests
+test energy_maximum_at_the_exact_lower_bound_keeps_its_bits ... ok
+test profile_class_neighbours_of_the_critical_depth_take_their_zones ... ok
+test profile_class_rejects_the_exact_critical_depth_on_every_slope ... ok
+test profile_class_rejects_the_exact_normal_depth_and_splits_its_neighbours ... ok
+test standard_step_profile_rejects_signed_zero_stations ... ok
+test standard_step_rejects_both_signed_zero_lengths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/eddd57652a5c9c2b/out/mutants_6_gvf_critical-eddd57652a5c9c2b)
+
+running 6 tests
+test max_discharge_at_energy_with_the_bound_exactly_on_target ... ok
+test profile_class_at_critical_depth_is_a_zone_boundary ... ok
+test profile_class_at_normal_depth_is_a_zone_boundary ... ok
+test standard_step_depth_rejects_zero_dx_before_the_sign_test ... ok
+test standard_step_profile_rejects_a_zero_station_before_the_sign_test ... ok
+test trapezoid_with_exact_unit_froude_at_the_rectangular_guess_returns_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/9e4d937c43a85994/out/mutants_7_gvf_critical-9e4d937c43a85994)
+
+running 3 tests
+test energy_maximum_keeps_an_exact_lower_bound_when_the_upper_bound_overflows ... ok
+test full_circular_pipe_has_a_froude_number_of_exactly_zero ... ok
+test circular_critical_depth_is_inside_the_pipe_with_unit_froude ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/7c279157096de6a3/out/mutants_8_gvf_critical-7c279157096de6a3)
+
+running 2 tests
+test trapezoid_with_a_far_start_still_reaches_unit_froude_f32 ... ok
+test trapezoid_with_a_far_start_still_reaches_unit_froude_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_gvf_critical.rs (target/debug/build/ricemath-fluid-channel/5ee1181a99c90ea4/out/mutants_9_gvf_critical-5ee1181a99c90ea4)
+
+running 1 test
+test profile_class_at_the_critical_depth_is_an_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normal.rs (target/debug/build/ricemath-fluid-channel/089de56502774ff2/out/normal-089de56502774ff2)
+
+running 8 tests
+test circle_ratios_are_the_peak ... ok
+test depth_follows_discharge_and_slope ... ok
+test f32_agrees_with_f64 ... ok
+test no_value_and_zero_slope ... ok
+test round_trip ... ok
+test replay_f32 ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-fluid-channel/6bdaea3f1f242cde/out/plain_api_unchanged-6bdaea3f1f242cde)
+
+running 4 tests
+test baseline_has_three_points_per_scalar_function_in_both_precisions ... ok
+test plain_signatures_and_result_bits_are_unchanged ... ok
+test scope_table_covers_every_public_function ... ok
+test changed_or_missing_pins_name_the_function_and_additions_pass ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/profile_class.rs (target/debug/build/ricemath-fluid-channel/b30f3544e741d171/out/profile_class-b30f3544e741d171)
+
+running 4 tests
+test critical_bed_classes_and_horizontal_boundaries ... ok
+test depth_order_and_boundaries ... ok
+test replay_both_types ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-channel/d00025af3166a8b8/out/readme_for_users-d00025af3166a8b8)
+
+running 6 tests
+test rust_code_lines_are_at_most_72_characters ... ok
+test first_line_and_introduction ... ok
+test each_function_section_has_all_its_parts ... ok
+test links_are_absolute_and_no_repository_work_text ... ok
+test tables_fit_the_narrow_column ... ok
+test sections_in_page_order_and_release_notes_and_footer ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-channel/a5c43253bbeedf04/out/replay_guard-a5c43253bbeedf04)
+
+running 10 tests
+test replay_rejects_a_missing_depth_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test common::helpers_are_used ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_textbook_belanger_form - should panic ... ok
+test replay_rejects_the_textbook_circle_area - should panic ... ok
+test replay_rejects_the_textbook_specific_energy_in_f32 - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/section.rs (target/debug/build/ricemath-fluid-channel/17b97be43e0fdd93/out/section-17b97be43e0fdd93)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test circle_halves_are_complements ... ok
+test scaling ... ok
+test trapezoid_is_rectangle_plus_triangle ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/sediment.rs (target/debug/build/ricemath-fluid-channel/f7dbd66e7914889d/out/sediment-f7dbd66e7914889d)
+
+running 4 tests
+test bad_inputs_are_errors ... ok
+test the_two_methods_differ ... ok
+test reference_values_f64_and_f32 ... ok
+test no_transport_at_or_below_the_critical_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shapes.rs (target/debug/build/ricemath-fluid-channel/897b217750dadba4/out/shapes-897b217750dadba4)
+
+running 5 tests
+test bad_inputs_return_errors ... ok
+test reference_values_f32 ... ok
+test single_channel_equals_division_without_floodplain ... ok
+test methods_differ_on_a_wide_floodplain ... ok
+test reference_values_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/step.rs (target/debug/build/ricemath-fluid-channel/bbd9d893c36054fd/out/step-bbd9d893c36054fd)
+
+running 8 tests
+test f32_agrees_with_f64_at_same_inputs ... ok
+test mild_slope_depth_falls_upstream ... ok
+test direction_and_zero_distance ... ok
+test energy_balance_on_both_branches ... ok
+test small_steps_and_half_steps ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/step_profile.rs (target/debug/build/ricemath-fluid-channel/ea011fb08071e527/out/step_profile-ea011fb08071e527)
+
+running 7 tests
+test bad_stations_and_lengths_are_invalid ... ok
+test depths_are_monotone_on_a_mild_slope ... ok
+test earlier_depths_are_kept_on_a_step_error ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test profile_is_bit_identical_to_a_loop_of_steps ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-channel/919de827c0c9f016/out/sverif-919de827c0c9f016)
+
+running 9 tests
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test cross_binding_coverage_inventory ... ok
+test later_functions_are_reexported ... ok
+test nonfinite_inputs_have_typed_errors ... ok
+test v_notch_angle_domain_is_checked ... ok
+test common::helpers_are_used ... ok
+test generated_header_and_freshness ... ok
+test every_function_has_three_fresh_inputs_not_in_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-fluid-channel/272df97c6f4cba03/out/uncertain-272df97c6f4cba03)
+
+running 7 tests
+test bad_inputs_are_refused ... ok
+test four_input_gradient_matches_central_difference_and_value_bits ... ok
+test near_limit_names_the_input ... ok
+test no_slope_at_zero_discharge ... ok
+test trapezoidal_gradients_match_central_difference ... ok
+test u_form_has_the_plain_bits_and_a_positive_std_dev ... ok
+test monte_carlo_agrees_with_linear_propagation_for_correlated_inputs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertain_conveyance.rs (target/debug/build/ricemath-fluid-channel/8489a6977cdfb28c/out/uncertain_conveyance-8489a6977cdfb28c)
+
+running 2 tests
+test conveyance_gradient_matches_differences ... ok
+test conveyance_seam_at_bank ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_flow.rs (target/debug/build/ricemath-fluid-channel/4779a7f274098ffd/out/uncertain_flow-4779a7f274098ffd)
+
+running 6 tests
+test culvert_gradients_match_the_plain_function ... ok
+test near_limit_and_no_slope_cases ... ok
+test quantity_gradients_match_the_plain_function ... ok
+test depth_gradients_match_the_plain_function ... ok
+test exact_inputs_give_zero_and_bad_std_dev_is_refused ... ok
+test monte_carlo_agrees_with_a_correlated_input ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertain_gvf.rs (target/debug/build/ricemath-fluid-channel/c65fb4c630785487/out/uncertain_gvf-c65fb4c630785487)
+
+running 5 tests
+test friction_gradient ... ok
+test bits_zero_and_errors ... ok
+test gvf_gradient ... ok
+test normal_depth_gradients ... ok
+test gvf_pole_is_unavailable ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_jump.rs (target/debug/build/ricemath-fluid-channel/d343ca56101e0d6c/out/uncertain_jump-d343ca56101e0d6c)
+
+running 4 tests
+test gradient_matches_central_differences_both_sides ... ok
+test near_critical_depth_warns_and_far_does_not ... ok
+test value_bits_equal_plain_and_exact_gives_zero ... ok
+test reference_rows_agree_at_1e9 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_section.rs (target/debug/build/ricemath-fluid-channel/faf04e81cfc07ddb/out/uncertain_section-faf04e81cfc07ddb)
+
+running 8 tests
+test all_exact_gives_zero_and_value_bits_match ... ok
+test near_limit_for_each_input_with_a_range ... ok
+test nominal_outside_range_is_the_plain_error ... ok
+test rectangle_area_std_dev_by_hand ... ok
+test bad_std_dev_and_bad_correlation ... ok
+test reference_table_agrees_at_1e9 ... ok
+test f32_value_bits_match_plain ... ok
+test full_circle_edge_has_no_slope_for_a_width ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_sediment.rs (target/debug/build/ricemath-fluid-channel/45f3998116de429c/out/uncertain_sediment-45f3998116de429c)
+
+running 6 tests
+test eb_jump_is_unavailable ... ok
+test gradients_match_differences ... ok
+test mpm_corner_linked_inputs ... ok
+test value_bits_and_exact_inputs ... ok
+test near_limit_and_errors ... ok
+test mpm_corner_not_below_monte_carlo ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/uncertain_sequent.rs (target/debug/build/ricemath-fluid-channel/fd2dd4acf2d3bd39/out/uncertain_sequent-fd2dd4acf2d3bd39)
+
+running 4 tests
+test gradient_matches_central_differences_both_sides ... ok
+test near_critical_depth_warns_and_far_does_not ... ok
+test value_bits_equal_plain_and_exact_gives_zero ... ok
+test reference_rows_agree_at_1e9 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_shapes.rs (target/debug/build/ricemath-fluid-channel/bfa4386b35b50674/out/uncertain_shapes-bfa4386b35b50674)
+
+running 7 tests
+test compound_jump_at_the_bank_is_unavailable_for_a_single_output ... ok
+test compound_near_limit_names_the_input ... ok
+test compound_gradient_matches_central_difference_on_both_sides ... ok
+test parabola_u_adds_in_quadrature_and_correlation_changes_it ... ok
+test parabola_no_slope_at_dry_depth_and_near_limit ... ok
+test parabola_gradient_matches_central_difference_and_value_bits ... ok
+test compound_area_corner_at_the_bank_matches_monte_carlo ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertain_uniform.rs (target/debug/build/ricemath-fluid-channel/7af2a2d8525f5b45/out/uncertain_uniform-7af2a2d8525f5b45)
+
+running 4 tests
+test zero_slope_is_unavailable_only_when_uncertain ... ok
+test value_bits_and_exact_inputs ... ok
+test manning_chezy_gradients_match_differences ... ok
+test critical_slope_gradient_uses_the_implicit_depth ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uniform.rs (target/debug/build/ricemath-fluid-channel/8d3f252398dcb80d/out/uniform-8d3f252398dcb80d)
+
+running 9 tests
+test chezy_matches_manning_on_a_circle ... ok
+test checks_in_order ... ok
+test f32_matches_f64 ... ok
+test manning_discharge_scales_with_k_and_n ... ok
+test manning_discharge_rises_with_depth_and_slope ... ok
+test manning_at_the_critical_slope_equals_the_discharge ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/uniform_inverse.rs (target/debug/build/ricemath-fluid-channel/d937d6dd2515e336/out/uniform_inverse-d937d6dd2515e336)
+
+running 3 tests
+test replay_f32_routes_o_x_p ... ok
+test replay_f64_routes_o_x_p ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/weir.rs (target/debug/build/ricemath-fluid-channel/71f3454d78ce9b04/out/weir-71f3454d78ce9b04)
+
+running 11 tests
+test f32_agrees_with_f64 ... ok
+test discharge_scales_with_cd_and_width ... ok
+test discharge_rises_with_head ... ok
+test rectangular_head_round_trip ... ok
+test invalid_input_order_is_preserved ... ok
+test v_notch_at_a_right_angle ... ok
+test zero_coefficient_is_invalid ... ok
+test zero_head_and_invalid_angles ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/weir_heads.rs (target/debug/build/ricemath-fluid-channel/8f9ce3030e0cc257/out/weir_heads-8f9ce3030e0cc257)
+
+running 3 tests
+test route_p ... ok
+test replay_both_types ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests ricemath_fluid_channel
+
+running 157 tests
+test src/batch.rs - batch::broad_crested_weir_discharge_batch (line 96) ... ok
+test src/batch.rs - batch::batch_kernel (line 37) ... ok
+test src/critical.rs - critical::critical_depth (line 98) ... ok
+test src/batch.rs - batch::rectangular_weir_discharge_batch (line 64) ... ok
+test src/critical.rs - critical::froude_number (line 50) ... ok
+test src/culvert.rs - culvert::culvert_outlet_control_discharge (line 261) ... ok
+test src/culvert.rs - culvert::culvert_outlet_control_headwater (line 135) ... ok
+test src/culvert.rs - culvert::culvert_full_flow_loss (line 81) ... ok
+test src/culvert.rs - culvert::culvert_full_flow_discharge (line 219) ... ok
+test src/energy.rs - energy::alternate_depth (line 114) ... ok
+test src/energy.rs - energy::energy_discharge (line 220) ... ok
+test src/energy.rs - energy::max_discharge_at_energy (line 269) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/energy.rs - energy::specific_energy (line 65) ... ok
+test src/gvf.rs - gvf::direct_step_length (line 191) ... ok
+test src/gvf.rs - gvf::friction_slope (line 79) ... ok
+test src/jump.rs - jump::jump_head_loss (line 197) ... ok
+test src/gvf.rs - gvf::profile_class (line 312) ... ok
+test src/gvf.rs - gvf::gvf_slope (line 129) ... ok
+test src/jump.rs - jump::sequent_depth (line 126) ... ok
+test src/energy.rs - energy::minimum_specific_energy (line 174) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/jump.rs - jump::specific_force (line 77) ... ok
+test src/lib.rs - (line 46) ... ok
+test src/lib.rs - VERSION (line 132) ... ok
+test src/normal.rs - normal::chezy_normal_depth (line 191) ... ok
+test src/normal.rs - normal::normal_depth (line 127) ... ok
+test src/section.rs - section::hydraulic_radius (line 360) ... ok
+test src/section.rs - section::centroid_depth (line 399) ... ok
+test src/section.rs - section::top_width (line 321) ... ok
+test src/section.rs - section::flow_area (line 244) ... ok
+test src/section.rs - section::wetted_perimeter (line 282) ... ok
+test src/sediment.rs - sediment::bedload_mpm (line 134) ... ok
+test src/sediment.rs - sediment::bedload_eb (line 177) ... ok
+test src/sediment.rs - sediment::shields_parameter (line 61) ... ok
+test src/sediment.rs - sediment::critical_shear_stress (line 97) ... ok
+test src/shapes.rs - shapes::compound_conveyance_dcm (line 372) ... ok
+test src/shapes.rs - shapes::compound_conveyance_dcm_propagate (line 1201) ... ok
+test src/shapes.rs - shapes::compound_conveyance_scm (line 411) ... ok
+test src/shapes.rs - shapes::compound_conveyance_dcm_u (line 1145) ... ok
+test src/shapes.rs - shapes::compound_conveyance_scm_propagate (line 1201) ... ok
+test src/shapes.rs - shapes::compound_conveyance_scm_u (line 1145) ... ok
+test src/shapes.rs - shapes::compound_flow_area (line 226) ... ok
+test src/shapes.rs - shapes::compound_flow_area_u (line 883) ... ok
+test src/shapes.rs - shapes::compound_flow_area_propagate (line 924) ... ok
+test src/shapes.rs - shapes::compound_hydraulic_radius (line 322) ... ok
+test src/shapes.rs - shapes::compound_top_width (line 291) ... ok
+test src/shapes.rs - shapes::compound_hydraulic_radius_u (line 883) ... ok
+test src/shapes.rs - shapes::compound_hydraulic_radius_propagate (line 924) ... ok
+test src/shapes.rs - shapes::compound_top_width_propagate (line 924) ... ok
+test src/shapes.rs - shapes::compound_top_width_u (line 883) ... ok
+test src/shapes.rs - shapes::compound_wetted_perimeter_u (line 883) ... ok
+test src/shapes.rs - shapes::compound_wetted_perimeter_propagate (line 924) ... ok
+test src/shapes.rs - shapes::parabola_area (line 98) ... ok
+test src/shapes.rs - shapes::parabola_area_propagate (line 658) ... ok
+test src/shapes.rs - shapes::parabola_area_u (line 634) ... ok
+test src/shapes.rs - shapes::compound_wetted_perimeter (line 259) ... ok
+test src/shapes.rs - shapes::parabola_hydraulic_radius (line 196) ... ok
+test src/shapes.rs - shapes::parabola_hydraulic_radius_propagate (line 658) ... ok
+test src/shapes.rs - shapes::parabola_hydraulic_radius_u (line 634) ... ok
+test src/shapes.rs - shapes::parabola_top_width (line 129) ... ok
+test src/shapes.rs - shapes::parabola_top_width_propagate (line 658) ... ok
+test src/shapes.rs - shapes::parabola_top_width_u (line 634) ... ok
+test src/shapes.rs - shapes::parabola_wetted_perimeter_u (line 634) ... ok
+test src/step.rs - step::standard_step_depth (line 89) ... ok
+test src/shapes.rs - shapes::parabola_wetted_perimeter_propagate (line 658) ... ok
+test src/step.rs - step::standard_step_depth_propagate (line 542) ... ok
+test src/shapes.rs - shapes::parabola_wetted_perimeter (line 161) ... ok
+test src/step.rs - step::standard_step_profile (line 222) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 37) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 63) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 110) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 89) ... ok
+test src/step.rs - step::standard_step_depth_u (line 467) ... ok
+test src/uncertain_flow.rs - uncertain_flow::alternate_depth_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::alternate_depth_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_full_flow_discharge_u (line 1153) ... ok
+test src/uncertain_flow.rs - uncertain_flow::critical_depth_propagate (line 730) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_full_flow_discharge_propagate (line 1151) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_full_flow_loss_u (line 1153) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_outlet_control_discharge_propagate (line 1151) ... ok
+test src/uncertain_flow.rs - uncertain_flow::critical_depth_u (line 697) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_outlet_control_headwater_propagate (line 1151) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_full_flow_loss_propagate (line 1151) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_outlet_control_discharge_u (line 1153) ... ok
+test src/uncertain_flow.rs - uncertain_flow::culvert_outlet_control_headwater_u (line 1153) ... ok
+test src/uncertain_flow.rs - uncertain_flow::energy_discharge_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::froude_number_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::jump_head_loss_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::jump_head_loss_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::max_discharge_at_energy_propagate (line 730) ... ok
+test src/uncertain_flow.rs - uncertain_flow::energy_discharge_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::max_discharge_at_energy_u (line 697) ... ok
+test src/uncertain_flow.rs - uncertain_flow::froude_number_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::minimum_specific_energy_propagate (line 730) ... ok
+test src/uncertain_flow.rs - uncertain_flow::minimum_specific_energy_u (line 697) ... ok
+test src/uncertain_flow.rs - uncertain_flow::sequent_depth_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::specific_energy_u (line 623) ... ok
+test src/uncertain_flow.rs - uncertain_flow::specific_energy_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::sequent_depth_propagate (line 657) ... ok
+test src/uncertain_flow.rs - uncertain_flow::specific_force_propagate (line 657) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::friction_slope_propagate (line 358) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::chezy_normal_depth_u (line 324) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::friction_slope_u (line 324) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::gvf_slope_propagate (line 358) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::normal_depth_propagate (line 358) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::gvf_slope_u (line 324) ... ok
+test src/uncertain_flow.rs - uncertain_flow::specific_force_u (line 623) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::chezy_normal_depth_propagate (line 358) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::bedload_eb_propagate (line 359) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::bedload_eb_u (line 331) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::bedload_mpm_propagate (line 359) ... ok
+test src/uncertain_gvf.rs - uncertain_gvf::normal_depth_u (line 324) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::bedload_mpm_u (line 331) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::shields_parameter_propagate (line 359) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::critical_shear_stress_propagate (line 359) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::shields_parameter_u (line 331) ... ok
+test src/uniform.rs - uniform::chezy_coefficient (line 272) ... ok
+test src/uniform.rs - uniform::chezy_coefficient_propagate (line 580) ... ok
+test src/uniform.rs - uniform::chezy_coefficient_u (line 528) ... ok
+test src/uncertain_sediment.rs - uncertain_sediment::critical_shear_stress_u (line 331) ... ok
+test src/uniform.rs - uniform::chezy_discharge (line 126) ... ok
+test src/uniform.rs - uniform::chezy_discharge_u (line 528) ... ok
+test src/uniform.rs - uniform::chezy_discharge_propagate (line 580) ... ok
+test src/uniform.rs - uniform::critical_slope (line 178) ... ok
+test src/uniform.rs - uniform::critical_slope_u (line 528) ... ok
+test src/uniform.rs - uniform::critical_slope_propagate (line 580) ... ok
+test src/uniform.rs - uniform::manning_discharge (line 72) ... ok
+test src/uniform.rs - uniform::manning_discharge_propagate (line 580) ... ok
+test src/uniform.rs - uniform::manning_roughness (line 229) ... ok
+test src/uniform.rs - uniform::manning_discharge_u (line 528) ... ok
+test src/uniform.rs - uniform::manning_roughness_propagate (line 580) ... ok
+test src/uniform.rs - uniform::mean_boundary_shear_stress (line 314) ... ok
+test src/uniform.rs - uniform::manning_roughness_u (line 528) ... ok
+test src/uniform.rs - uniform::mean_boundary_shear_stress_propagate (line 580) ... ok
+test src/uniform.rs - uniform::mean_boundary_shear_stress_u (line 528) ... ok
+test src/weir.rs - weir::broad_crested_weir_discharge_u (line 732) ... ok
+test src/weir.rs - weir::broad_crested_weir_discharge_propagate (line 787) ... ok
+test src/weir.rs - weir::broad_crested_weir_discharge (line 166) ... ok
+test src/weir.rs - weir::rectangular_weir_discharge (line 62) ... ok
+test src/weir.rs - weir::rectangular_weir_discharge_u (line 522) ... ok
+test src/weir.rs - weir::rectangular_weir_head (line 209) ... ok
+test src/weir.rs - weir::trapezoidal_weir_discharge (line 243) ... ok
+test src/weir.rs - weir::rectangular_weir_head_u (line 837) ... ok
+test src/weir.rs - weir::rectangular_weir_head_propagate (line 897) ... ok
+test src/weir.rs - weir::trapezoidal_weir_discharge_propagate (line 1017) ... ok
+test src/weir.rs - weir::trapezoidal_weir_discharge_u (line 947) ... ok
+test src/weir.rs - weir::trapezoidal_weir_head_u (line 1075) ... ok
+test src/weir.rs - weir::rectangular_weir_discharge_propagate (line 577) ... ok
+test src/weir.rs - weir::trapezoidal_weir_head (line 277) ... ok
+test src/weir.rs - weir::trapezoidal_weir_head_propagate (line 1145) ... ok
+test src/weir.rs - weir::v_notch_weir_discharge_u (line 627) ... ok
+test src/weir.rs - weir::v_notch_weir_head_propagate (line 1263) ... ok
+test src/weir.rs - weir::v_notch_weir_discharge_propagate (line 682) ... ok
+test src/weir.rs - weir::v_notch_weir_discharge (line 106) ... ok
+test src/weir.rs - weir::v_notch_weir_head (line 317) ... ok
+test src/weir.rs - weir::v_notch_weir_head_u (line 1203) ... ok
+
+test result: ok. 157 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+all doctests ran in 1.26s; merged doctests compilation took 1.13s
+
+== cargo doc, warnings are errors
+    Checking ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
+ Documenting ricemath-fluid-channel v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work)
