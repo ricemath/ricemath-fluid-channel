@@ -423,7 +423,7 @@ sediment_u!(
 sediment_u!(
     #[expect(
         clippy::too_many_arguments,
-        reason = "one argument for each input of the plain function, then the deviations and the matrix"
+        reason = "public signature: one argument for each input of the plain function, then the deviations and the matrix; changing it would break the API"
     )]
     bedload_eb_u,
     bedload_eb_propagate,
