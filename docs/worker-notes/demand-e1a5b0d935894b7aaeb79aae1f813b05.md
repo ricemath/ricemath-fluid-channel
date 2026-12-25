@@ -1,2 +1,3 @@
 - 19:47 Plan: fix review failures first (cargo fmt on tests/excel_xll_coverage.rs, check_pages faults for standardstepprofile in docs/matlab.md and docs/excel-xll.md), then run focused checks only.
 - 19:47 rustfmt'd tests/excel_xll_coverage.rs; check_pages ok. Running coverage test.
+- 19:47 committed fmt fix; coverage test passes; check_pages ok. Stopping.
