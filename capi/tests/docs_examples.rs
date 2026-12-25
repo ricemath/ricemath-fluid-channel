@@ -171,7 +171,12 @@ mod tests {
         assert!(text.find("### Units").ok_or("units")? < propagate);
         assert!(text.find("### Valid warnings").ok_or("warnings")? < propagate);
         let plain_end = page.find("\n## Help\n").ok_or("plain portion")?;
-        assert!(plain_end < page.find("\n## Numbers with an uncertainty\n").ok_or("section")?);
+        assert!(
+            plain_end
+                < page
+                    .find("\n## Numbers with an uncertainty\n")
+                    .ok_or("section")?
+        );
         Ok(())
     }
 }
