@@ -1046,6 +1046,24 @@ fprintf('%.12g\n', value);
 
 - **Method:** The library solves the energy balance between the two places with a bracketing search.
 
+### `ricemath.fluidchannel.standard_step_profile`
+
+**In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+
+- **Call:** `depths = ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | scalar struct | none | The shape of the channel. | Fields as in the section table above; kind is 0, 1, 2 or 3. |
+| `reach` | scalar struct | none | The flow data of the reach. | Each field has the limit of its own name. |
+| `depth` | double or single scalar | L | Water depth at the first station. | known depth, above 0 |
+| `stations` | real vector | L | Distances from the start; positive upstream for slow flow, negative downstream for fast flow. | a nonempty list of finite nonzero values of one sign, strictly growing in size |
+
+- **Result:** A column vector with one depth for each station, in length units. Class: `double`, or `single` when any input is `single`.
+- **Errors:** An input is not finite, the stations are empty or not in order, the section or reach is out of range, or a step fails. The call throws an error with an identifier `ricemath:fluidchannel:<kind>` (see [Errors](#errors)). Correct the input that the message names.
+- **Method:** The library runs the standard step method for each station, starting from the known depth.
+
 ### `ricemath.fluidchannel.top_width`
 
 **In plain words:** Tells you how wide the water surface is, when you know the shape and the depth.

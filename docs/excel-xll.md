@@ -990,7 +990,7 @@ A2:G2 = 1, 0, 0, 20, 0.012, 0.5, 0
 
 ### `FLUIDCHANNEL.STANDARD_STEP_PROFILE`
 
-**In plain words:** Gives the water depth at each station (distance) along a reach, from one column of station cells.
+**In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
 
 - **Call:** `=FLUIDCHANNEL.STANDARD_STEP_PROFILE(section, reach, depth, stations)`
 - **Inputs:** `section` (as for `flow_area`, five cells); `reach` (discharge, n, slope, k, g, five cells as for `STANDARD_STEP_DEPTH`); `depth` (the depth at the first station); `stations` (a range of one column with 1 to 256 numbers, in order).
