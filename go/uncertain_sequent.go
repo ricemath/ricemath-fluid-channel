@@ -14,8 +14,8 @@ var kernelSequent depthKernel = func(s Section[float64], y1, q, g, y2 float64, s
 	if err != nil {
 		return [5]float64{}, "", err
 	}
-	p1, q1, g1 := forceParts(h1, q, g)
-	p2, q2, g2 := forceParts(h2, q, g)
+	p1, q1, g1 := forceParts(&h1, q, g)
+	p2, q2, g2 := forceParts(&h2, q, g)
 	yc, err := CriticalDepth(s, q, g)
 	if err != nil {
 		return [5]float64{}, "", err
