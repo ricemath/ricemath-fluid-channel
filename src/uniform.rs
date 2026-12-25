@@ -347,6 +347,11 @@ enum Rng {
 
 type Geo = [Dv; 4];
 
+/// Element `i` of a fixed array; `NAN` for an index out of range (no caller passes one).
+fn at<const K: usize>(x: &[f64; K], i: usize) -> f64 {
+    x.get(i).copied().unwrap_or(f64::NAN)
+}
+
 /// The shape of one form: whether slot 2 is a depth, the names and ranges of slots 2 and up.
 struct Setup {
     has_depth: bool,
@@ -358,7 +363,7 @@ struct Setup {
 fn area_radius(g: &Geo) -> (f64, [f64; 3], f64, [f64; 3]) {
     let ((a, ag), (p, pg)) = (g[0], g[1]);
     let r = a / p;
-    (a, ag, r, [0, 1, 2].map(|i| (ag[i] - r * pg[i]) / p))
+    (a, ag, r, [0, 1, 2].map(|i| (at(&ag, i) - r * at(&pg, i)) / p))
 }
 
 /// The slope of a result `p` that has `sqrt(S)` as a factor; infinite at `S = 0`.
@@ -372,27 +377,27 @@ fn d_sqrt(p: f64, s: f64) -> f64 {
 
 fn manning_q_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
     let (a, ag, r, rg) = area_radius(g);
-    let s = |i: usize| p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    let s = |i: usize| p * (at(&ag, i) / a + 2.0 / 3.0 * at(&rg, i) / r);
     [s(0), s(1), s(2), -p / v[3], d_sqrt(p, v[4]), p / v[5]]
 }
 
 fn chezy_q_grad(v: &[f64; 5], p: f64, g: &Geo) -> [f64; 5] {
     let (a, ag, r, rg) = area_radius(g);
-    let s = |i: usize| p * (ag[i] / a + 0.5 * rg[i] / r);
+    let s = |i: usize| p * (at(&ag, i) / a + 0.5 * at(&rg, i) / r);
     [s(0), s(1), s(2), p / v[3], d_sqrt(p, v[4])]
 }
 
 /// Slots: section, depth, discharge, slope, k.
 fn manning_n_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
     let (a, ag, r, rg) = area_radius(g);
-    let s = |i: usize| p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    let s = |i: usize| p * (at(&ag, i) / a + 2.0 / 3.0 * at(&rg, i) / r);
     [s(0), s(1), s(2), -p / v[3], d_sqrt(p, v[4]), p / v[5]]
 }
 
 /// Slots: section, depth, discharge, slope.
 fn chezy_c_grad(v: &[f64; 5], p: f64, g: &Geo) -> [f64; 5] {
     let (a, ag, r, rg) = area_radius(g);
-    let s = |i: usize| -p * (ag[i] / a + 0.5 * rg[i] / r);
+    let s = |i: usize| -p * (at(&ag, i) / a + 0.5 * at(&rg, i) / r);
     [s(0), s(1), s(2), p / v[3], -d_sqrt(p, v[4])]
 }
 
@@ -416,10 +421,10 @@ fn critical_slope_grad(v: &[f64; 6], p: f64, g: &Geo) -> [f64; 6] {
     let (a, ag, r, rg) = area_radius(g);
     let (t, tg) = g[2];
     let (q, gg) = (v[2], v[5]);
-    let part = |i: usize| -2.0 * p * (ag[i] / a + 2.0 / 3.0 * rg[i] / r);
+    let part = |i: usize| -2.0 * p * (at(&ag, i) / a + 2.0 / 3.0 * at(&rg, i) / r);
     let sy = part(2);
     let gy = tg[2] / t - 3.0 * ag[2] / a;
-    let dy = |i: usize| -(tg[i] / t - 3.0 * ag[i] / a) / gy;
+    let dy = |i: usize| -(at(&tg, i) / t - 3.0 * at(&ag, i) / a) / gy;
     [
         part(0) + sy * dy(0),
         part(1) + sy * dy(1),
@@ -456,7 +461,14 @@ fn uni_run<T: Float, const N: usize>(
     let (has_depth, tail) = (setup.has_depth, setup.tail);
     let sn = slot_names(&section);
     let names: [&'static str; N] =
-        core::array::from_fn(|i| if i < 2 { sn[i] } else { tail[i - 2].0 });
+        core::array::from_fn(|i| {
+            if i < 2 {
+                sn.get(i).copied()
+            } else {
+                tail.get(i - 2).map(|t| t.0)
+            }
+            .unwrap_or("")
+        });
     let sd = std_dev.map(Float::to_f64);
     bad_sd(&sd, names)?;
     let r = to_f64_matrix(corr);
@@ -464,10 +476,10 @@ fn uni_run<T: Float, const N: usize>(
         check_correlation(r)?;
     }
     let y = if has_depth {
-        v[2]
+        at(&v, 2)
     } else {
         // The critical depth in f64 (the plain call has accepted the inputs).
-        critical_depth(section, v[2], v[N - 1]).unwrap_or(1.0)
+        critical_depth(section, at(&v, 2), at(&v, N - 1)).unwrap_or(1.0)
     };
     let geo = geometry_grad(section, y)?;
     let mut gr = grad(&v, plain.to_f64(), &geo);
@@ -480,18 +492,21 @@ fn uni_run<T: Float, const N: usize>(
     }
     let gs = gr.map(|x| if x.is_finite() { x } else { 0.0 });
     let std = std_dev_of(&gs, &sd, r.as_ref());
-    let ysd = if has_depth { sd[2] } else { 0.0 };
-    let mut warn = near_limit(section, y, [sd[0], sd[1], ysd]);
+    let ysd = if has_depth { at(&sd, 2) } else { 0.0 };
+    let mut warn = near_limit(section, y, [at(&sd, 0), at(&sd, 1), ysd]);
     if warn.is_none() {
         let first = if has_depth { 3 } else { 2 };
         for i in first..N {
-            let lo = v[i] - 2.0 * sd[i];
-            let hit = match tail[i - 2].1 {
+            let lo = at(&v, i) - 2.0 * at(&sd, i);
+            let Some(&(_, range)) = tail.get(i - 2) else {
+                continue;
+            };
+            let hit = match range {
                 Rng::Pos => lo <= 0.0,
                 Rng::NonNeg => lo < 0.0,
             };
             if hit {
-                warn = Some(names[i]);
+                warn = names.get(i).copied();
                 break;
             }
         }
