@@ -29,4 +29,5 @@ end
 %! end
 %! assert(isempty(missing), ['MATLAB folder has no function for: ' strjoin(missing, ', ')]);
 %! assert(exist('matlab/generated/+ricemath/+fluidchannel/minimum_specific_energy.m', 'file') == 2);
-%! assert(exist('matlab/src/+ricemath/+fluidchannel/standard_step_profile.m', 'file') == 2);
+%! assert(exist('matlab/src/+ricemath/+fluidchannel/standard_step_profile.m', ...
+%!        'file') == 2);
