@@ -318,6 +318,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

@@ -3,8 +3,14 @@
 //! The C test replays `tests/data/uncertain_reference.tsv` through both precisions of the
 //! `_propagate` entry points and checks covariance, invalid inputs, notes, seams and the layout.
 
+#![cfg(all(unix, not(target_env = "musl")))]
+
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn library() -> Option<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -19,6 +25,9 @@ fn library() -> Option<PathBuf> {
 
 #[test]
 fn c_propagate_test_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("workspace root");

@@ -4,7 +4,16 @@
 //! `capi/tests/measured_coexist.c` is built as C99 and as C++ with both include orders against a
 //! second header that defines the same guarded types. A plain-header-only program must not see
 //! any measured type.
+//!
+//! The tests compile C programs, so they run on Unix only and not on musl. Each test first
+//! checks that its compiler starts; in the gate a missing compiler is an error.
 
+#![cfg(all(unix, not(target_env = "musl")))]
+
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
+use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -84,6 +93,9 @@ fn run(exe: &Path, args: &[&str]) {
 
 #[test]
 fn c_measured_test_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let exe = build(
         "cc",
         &["-std=c99", "-pedantic"],
@@ -95,6 +107,9 @@ fn c_measured_test_passes() {
 
 #[test]
 fn shared_measured_types_coexist_in_c99_and_cpp() {
+    if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+        return;
+    }
     for order in ["-DORDER=1", "-DORDER=2"] {
         let c = build(
             "cc",
@@ -115,6 +130,9 @@ fn shared_measured_types_coexist_in_c99_and_cpp() {
 
 #[test]
 fn plain_header_exposes_no_measured_type() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let source = out_dir().join("plain_only.c");
     std::fs::write(
         &source,

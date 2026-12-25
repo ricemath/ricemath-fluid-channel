@@ -1,8 +1,12 @@
 //! Given docs/c-api.md, when its examples are compiled and run, then each output equals the text block after it.
 //! The Quick start programs are complete. The function examples run inside `main` after the set-up block of `## Functions`.
 
-#[cfg(test)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
+#[cfg(all(test, unix, not(target_env = "musl")))]
 mod tests {
+    use super::tool_present::tool_present;
     use core::fmt::Write as _;
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -84,6 +88,9 @@ mod tests {
 
     #[test]
     fn quick_start_programs_print_the_text_after_them() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
         let programs: Vec<_> = pairs(&section(&page, "Quick start"), "c")
             .into_iter()
@@ -100,6 +107,9 @@ mod tests {
 
     #[test]
     fn every_function_example_prints_the_text_after_it() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
         let functions = section(&page, "Functions");
         let setup = functions
@@ -136,6 +146,9 @@ mod tests {
 
     #[test]
     fn uncertainty_section_examples_print_the_text_after_them() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
         let text = section(&page, "Numbers with an uncertainty");
         let programs = pairs(&text, "c");
