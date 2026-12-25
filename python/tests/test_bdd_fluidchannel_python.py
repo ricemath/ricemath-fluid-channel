@@ -135,6 +135,7 @@ def test_mixed_python_arguments() -> None:
             assert result.std_dev == pytest.approx(expected, rel=1e-3, abs=1e-12), (name, combination)
 
 
+@pytest.mark.filterwarnings("ignore::pyrmathfluidchannel.NearLimitWarning")
 def test_mixed_arguments_match_reference_file() -> None:
     # Given the reference rows of flow_area and top_width with unit deviations
     kinds = {"rect": 0, "trap": 1, "tri": 2, "circ": 3}

@@ -175,6 +175,7 @@ failures, or one of its specific subclasses:
 | `NullPointerError` | 5, null_pointer | ValueError |
 | `PanicError` | 6, panic | ArithmeticError |
 | `UnknownError` | 7 or unknown kind | Exception |
+| `NearLimitWarning` | A warning, not an error: see the last section | UserWarning |
 | `LibraryNotFoundError` | ctypes loader failure, before a C call | OSError; outside FluidChannelError |
 
 Every `FluidChannelError` carries `status` (full integer C code), `kind` (low
