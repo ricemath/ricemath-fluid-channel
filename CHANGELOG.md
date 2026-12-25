@@ -71,5 +71,5 @@ The first release of the Rust crate `ricemath-fluid-channel`.
 - Gradually varied flow: `friction_slope`, `gvf_slope`, `direct_step_length`, `profile_class`, `standard_step_depth` and `standard_step_profile`.
 - Weirs: rectangular, V-notch, broad-crested and trapezoidal discharge, and the head of each. You give the weir coefficient.
 - Culverts under outlet control with a full barrel: `culvert_full_flow_loss`, `culvert_outlet_control_headwater`, `culvert_full_flow_discharge` and `culvert_outlet_control_discharge`. There are no inlet-control equations and no coefficient tables.
-- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), allocates no memory, uses no `unsafe` code and has `libm` as its only dependency.
+- The functions work in `f32` and `f64`. The crate runs without the standard library (`no_std`), allocates no memory, uses no `unsafe` code in the default build (the optional feature `simd` uses it in `src/simd/` only) and has `libm` as its only dependency.
 - Roughness and weir coefficients are inputs. The crate has no table of values.
