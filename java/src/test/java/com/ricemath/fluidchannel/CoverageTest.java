@@ -50,6 +50,7 @@ public final class CoverageTest {
      */
     public static void main(String[] args) throws Exception {
         String header = Files.readString(Path.of(System.getProperty("header", "capi/include/ricemath_fluidchannel.h")));
+        header += Files.readString(Path.of(System.getProperty("expansion", "capi/include/ricemath_fluidchannel_expansion.h")));
         String readme = Files.readString(Path.of(System.getProperty("readme", "java/README.md")));
         Matcher m = Pattern.compile("^(?:int32_t |const char \\*)(rm_fluidchannel_[a-z0-9_]+)\\(", Pattern.MULTILINE)
                 .matcher(header);
