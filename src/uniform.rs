@@ -363,7 +363,12 @@ struct Setup {
 fn area_radius(g: &Geo) -> (f64, [f64; 3], f64, [f64; 3]) {
     let ((a, ag), (p, pg)) = (g[0], g[1]);
     let r = a / p;
-    (a, ag, r, [0, 1, 2].map(|i| (at(&ag, i) - r * at(&pg, i)) / p))
+    (
+        a,
+        ag,
+        r,
+        [0, 1, 2].map(|i| (at(&ag, i) - r * at(&pg, i)) / p),
+    )
 }
 
 /// The slope of a result `p` that has `sqrt(S)` as a factor; infinite at `S = 0`.
@@ -460,15 +465,14 @@ fn uni_run<T: Float, const N: usize>(
     let plain = plain?;
     let (has_depth, tail) = (setup.has_depth, setup.tail);
     let sn = slot_names(&section);
-    let names: [&'static str; N] =
-        core::array::from_fn(|i| {
-            if i < 2 {
-                sn.get(i).copied()
-            } else {
-                tail.get(i - 2).map(|t| t.0)
-            }
-            .unwrap_or("")
-        });
+    let names: [&'static str; N] = core::array::from_fn(|i| {
+        if i < 2 {
+            sn.get(i).copied()
+        } else {
+            tail.get(i - 2).map(|t| t.0)
+        }
+        .unwrap_or("")
+    });
     let sd = std_dev.map(Float::to_f64);
     bad_sd(&sd, names)?;
     let r = to_f64_matrix(corr);

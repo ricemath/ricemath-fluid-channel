@@ -389,17 +389,7 @@ fn step_run<T: Float>(
 ) -> Result<Propagated<T, 9>, UncertainError> {
     let plain = plain?;
     let [sn0, sn1, _] = slot_names(&section);
-    let names: [&'static str; 9] = [
-        sn0,
-        sn1,
-        "discharge",
-        "n",
-        "slope",
-        "k",
-        "g",
-        "depth",
-        "dx",
-    ];
+    let names: [&'static str; 9] = [sn0, sn1, "discharge", "n", "slope", "k", "g", "depth", "dx"];
     let sd = std_dev.map(Float::to_f64);
     bad_sd(&sd, names)?;
     let r = to_f64_matrix(corr);
