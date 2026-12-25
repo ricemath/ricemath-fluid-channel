@@ -5,7 +5,10 @@ This file lists what is new for a user of each release. The newest release is fi
 ## Unreleased
 
 - C release: add the Windows on ARM64 archive and the `x86-64-v3` and `x86-64-v4` archives for Linux and Windows. The normal archive stays the recommended one.
+- Java: measured overloads and `...Propagate` methods for `culvertFullFlowDischarge`, `culvertFullFlowLoss`, `culvertOutletControlDischarge`, `culvertOutletControlHeadwater`, `frictionSlope`, `gvfSlope`, `chezyNormalDepth`, `normalDepth`, `bedloadEb`, `bedloadMpm`, `criticalShearStress`, `shieldsParameter`, `compoundConveyanceDcm` and `compoundConveyanceScm`. New record `MeasuredCulvert`. Plain calls do not change.
+
 - Ada: measured overloads of `Flow_Area`, `Wetted_Perimeter` and `Top_Width` (rectangle, trapezoid, triangle) with standard deviation, gradient and `near_limit` notes. Plain calls do not change.
+- Fortran: the generic names `fc_<name>` also take `fc_measured` inputs (and an optional correlation matrix) and give `fc_measured_out` with standard deviation, gradient and a note read by `fc_note_text`. Plain calls do not change. The replay test reads all 17 columns of the fixture.
 
 - Add the C# and .NET assembly `RiceMath.FluidChannel` (folder `csharp/`) with a page, examples in C#, F# and Visual Basic, and tests.
 - Pin plain Rust and C function signatures and f32/f64 result bits before adding uncertain numbers.
