@@ -2,6 +2,7 @@
 #include "ricemath_fluidchannel.h"
 #include "ricemath_fluidchannel_expansion.h" // IWYU pragma: keep
 #include "ricemath_fluid_channel_uncertain.h"
+#include <float.h>
 #include <math.h>
 #include <string.h>
 #include <minwindef.h>
@@ -169,7 +170,7 @@ static XLOPER12 *finish_u(int32_t code, const rm_measured_out *out) {
     if (code != 0) { return finish(code, 0); }
     const double numbers[2] = {out->value, out->std_dev};
     for (size_t i = 0; i < 2; ++i) {
-        if (isfinite(numbers[i])) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
+        if (fabs(numbers[i]) <= DBL_MAX) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
         else { cells[i].xltype = xltypeErr; cells[i].val.err = xlerrNum; }
     }
     text(&cells[2], note, rm_fluidchannel_note_text(out->note));
