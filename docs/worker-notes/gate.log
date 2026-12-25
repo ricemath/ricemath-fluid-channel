@@ -3124,3 +3124,24 @@ ok: 719 checks
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-channel	3.240s
+ok  	ricemath.com/fluid-channel/cgo	1.199s
+?   	ricemath.com/fluid-channel/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-channel	0.012s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-channel/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkCulvertFullFlowLossGo-32     	       1	     13978 ns/op
+BenchmarkCulvertFullFlowLossCgo-32    	       1	     47343 ns/op
+BenchmarkManningDischargeGo-32        	       1	      3683 ns/op
+BenchmarkManningDischargeCgo-32       	       1	     10762 ns/op
+PASS
+ok  	ricemath.com/fluid-channel/cgo	0.083s
+?   	ricemath.com/fluid-channel/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
