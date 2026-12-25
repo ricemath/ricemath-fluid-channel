@@ -22,7 +22,7 @@ _spec = importlib.util.spec_from_file_location(
     "check_ada_uncertainty", ROOT / "tools" / "check_ada_uncertainty.py"
 )
 if _spec is None or _spec.loader is None:
-    raise ImportError("cannot load tools/check_ada_uncertainty.py")
+    sys.exit("cannot load tools/check_ada_uncertainty.py")
 _ada = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_ada)
 c_functions = _ada.c_functions
