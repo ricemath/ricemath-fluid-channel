@@ -18,7 +18,7 @@ end
 %!     assert(depths(i), y, 1e-12 * max(1, abs(y)));
 %! end
 
-%!error <stations must not be empty>
+%!error <invalid input stations>
 %! % Given an empty station list, when standard_step_profile runs, then the caller gets an error.
 %! section = struct('kind', 0, 'width', 3);
 %! reach = struct('discharge', 2, 'n', 0.03, 'slope', 1e-3, 'k', 1, 'g', 9.80665);
