@@ -2870,7 +2870,7 @@ let area = flow_area(Section::Rectangular { width: 3.0 }, 0.5)?;
 let r = flow_area_u(Section::Rectangular { width: Measured::exact(3.0) }, Measured::new(0.5, 0.01)?)?;
 ```
 
-The [guide](docs/guide/numbers-with-an-uncertainty.md) shows warnings, unavailable outputs and correlated inputs.
+The [guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows warnings, unavailable outputs and correlated inputs.
 
 ## Accuracy
 
