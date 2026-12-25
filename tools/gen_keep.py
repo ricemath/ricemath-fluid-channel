@@ -2,7 +2,7 @@
 
 The pyo3 module links the capi crate as a Rust library. A used static that holds the address of
 each exported function makes the linker keep the exports in the module file, so the ctypes layer
-can load that file as the C library. Usage: gen_keep.py [--check]; --check writes nothing and fails
+can load that file as the C library. Usage: gen_keep.py [--check | --self-test]; --check writes nothing and fails
 when keep.rs differs from the generated text.
 """
 
@@ -49,10 +49,10 @@ def locate(name: str, paths: dict[str, str]) -> str:
     return f"{CRATE}::{found[0]}{name}"
 
 
-def render() -> str:
-    """Return the text of keep.rs."""
+def render(skip: str = "") -> str:
+    """Return the text of keep.rs; skip names a function to leave out (for the self test)."""
     paths = module_paths()
-    names = exported_names()
+    names = [name for name in exported_names() if name != skip]
     lines = [
         "//! Pointers to every C function of the capi crate, so that the linker keeps them.",
         "//!",
@@ -75,6 +75,13 @@ def render() -> str:
 
 def main() -> int:
     """Write keep.rs, or with --check compare it."""
+    if "--self-test" in sys.argv[1:]:
+        # A header function that is missing from keep.rs must make the check fail.
+        missing = render(skip=exported_names()[0]) == TARGET.read_text(encoding="utf-8")
+        if missing or render() != TARGET.read_text(encoding="utf-8"):
+            print("gen_keep: self test failed", file=sys.stderr)
+            return 1
+        return 0
     text = render()
     if "--check" in sys.argv[1:]:
         if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != text:

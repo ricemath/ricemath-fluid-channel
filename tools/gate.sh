@@ -342,6 +342,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_keep.py --check
+python3 -I tools/gen_keep.py --self-test
 printf '#include "ricemath_fluidchannel.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 
 step "C library: release build"
