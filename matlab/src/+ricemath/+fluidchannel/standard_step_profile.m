@@ -8,5 +8,6 @@ function varargout = standard_step_profile(section, reach, depth, stations)
     % Errors: ricemath:fluidchannel:<C kind name>, with C field and reason.
     % Copyright (c) 2026 Kevin J. Rice
     args = {'standard_step_profile', section, reach, depth, stations};
-    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call(args{:});
+    [varargout{1:max(1, nargout)}] = ...
+        ricemath_fluidchannel_call(args{:});
 end
