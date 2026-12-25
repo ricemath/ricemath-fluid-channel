@@ -28,3 +28,8 @@ main = "example.f90"
 name = "measured"
 source-dir = "test"
 main = "measured.f90"
+
+[[test]]
+name = "expansion"
+source-dir = "test"
+main = "expansion.f90"

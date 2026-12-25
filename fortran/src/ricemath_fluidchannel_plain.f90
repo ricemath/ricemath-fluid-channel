@@ -111,6 +111,20 @@ module ricemath_fluidchannel_plain
     fc_broad_crested_weir_discharge, &
     fc_rectangular_weir_head, &
     fc_culvert_full_flow_discharge, &
+    fc_parabola_area, &
+    fc_parabola_wetted_perimeter, &
+    fc_parabola_top_width, &
+    fc_parabola_hydraulic_radius, &
+    fc_compound_flow_area, &
+    fc_compound_wetted_perimeter, &
+    fc_compound_top_width, &
+    fc_compound_hydraulic_radius, &
+    fc_compound_conveyance_dcm, &
+    fc_compound_conveyance_scm, &
+    fc_shields_parameter, &
+    fc_critical_shear_stress, &
+    fc_bedload_mpm, &
+    fc_bedload_eb, &
     fc_culvert_outlet_control_discharge, &
     fc_minimum_specific_energy, &
     fc_energy_discharge, &
@@ -432,6 +446,177 @@ module ricemath_fluidchannel_plain
       type(fc_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function fc_culvert_full_flow_discharge
+    function fc_parabola_area(c, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_area")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_parabola_area
+    function fc_parabola_wetted_perimeter(c, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_wetted_perimeter")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_parabola_wetted_perimeter
+    function fc_parabola_top_width(c, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_top_width")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_parabola_top_width
+    function fc_parabola_hydraulic_radius(c, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_parabola_hydraulic_radius")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: c
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_parabola_hydraulic_radius
+    function fc_compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_flow_area")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_flow_area
+    function fc_compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_wetted_perimeter")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_wetted_perimeter
+    function fc_compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_top_width")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_top_width
+    function fc_compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_hydraulic_radius")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_hydraulic_radius
+    function fc_compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_conveyance_dcm")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), value :: n_main
+      real(c_double), value :: n_plain
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_conveyance_dcm
+    function fc_compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_compound_conveyance_scm")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: bottom_width
+      real(c_double), value :: side_slope
+      real(c_double), value :: bank_height
+      real(c_double), value :: left_width
+      real(c_double), value :: right_width
+      real(c_double), value :: depth
+      real(c_double), value :: n_main
+      real(c_double), value :: n_plain
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_compound_conveyance_scm
+    function fc_shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_shields_parameter")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_shields_parameter
+    function fc_critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_critical_shear_stress")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_critical_shear_stress
+    function fc_bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_bedload_mpm")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_bedload_mpm
+    function fc_bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, out, detail) result(status) &
+        bind(c, name="rm_fluidchannel_bedload_eb")
+      import :: c_int32_t, c_double, fc_error_detail
+      real(c_double), value :: shear_stress
+      real(c_double), value :: critical_shields
+      real(c_double), value :: sediment_density
+      real(c_double), value :: water_density
+      real(c_double), value :: grain_diameter
+      real(c_double), value :: g
+      real(c_double), value :: viscosity
+      real(c_double), intent(out) :: out
+      type(fc_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function fc_bedload_eb
     function fc_culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope, out, detail) result(status) &
         bind(c, name="rm_fluidchannel_culvert_outlet_control_discharge")
       import :: c_int32_t, c_size_t, c_double, fc_section, fc_reach, fc_culvert, fc_error_detail

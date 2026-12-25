@@ -554,6 +554,70 @@ These functions measure the water in a section at a given depth.
 - **It fails when:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay.
 - **Method:** The library calls `standard_step_depth` for each station, one after the other.
 
+## Parabola, compound sections and sediment
+
+These 14 functions work on a parabola section, a compound section (a trapezoid main channel with a flat floodplain on each side) and on loose bed material. All lengths are in metres, stresses in pascals, densities in kg/m^3, and `g` in m/s^2. Each call fails with `invalid_input` when an input is out of range. The text of each call says which. They are in the Fortran module and the COBOL copybooks. Each result below is a row of the reference data, checked to a relative 1e-13.
+
+### parabola_area, parabola_wetted_perimeter, parabola_top_width, parabola_hydraulic_radius
+
+**In plain words:** Give the shape constant `c` and the depth. The parabola is `x = c * sqrt(y)`. You get the area, wetted length, water-surface width or area divided by wetted length.
+
+**Inputs:** `c` (m^0.5, above 0) and `depth` (m, at least 0; above 0 for the hydraulic radius).
+
+**Result:** One number: m^2, m, m or m.
+
+**It fails when:** `c` is not above 0, or `depth` is negative (or 0 for the hydraulic radius).
+
+**Example:** `c = 1.5`, `depth = 4.0` gives area 16.0 m^2, wetted perimeter 10.46484 m, top width 6.0 m and hydraulic radius 1.52893 m.
+
+### compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius
+
+**In plain words:** A compound section has a trapezoid main channel and a flat floodplain on each side. These calls give its area, wetted length, top width or hydraulic radius at one depth.
+
+**Inputs:** `bottom_width`, `side_slope` (horizontal per vertical), `bank_height`, `left_width`, `right_width` and `depth`, all in m except the slope.
+
+**Result:** One number: m^2, m, m or m.
+
+**It fails when:** `bottom_width` or `bank_height` is not above 0, `side_slope`, a floodplain width or `depth` is negative (`depth` 0 also fails for the hydraulic radius).
+
+**Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5` gives area 14.0 m^2, wetted perimeter 23.0 m, top width 20.0 m and hydraulic radius 0.608696 m.
+
+### compound_conveyance_dcm, compound_conveyance_scm
+
+**In plain words:** Conveyance tells how much water the section carries per unit of the square root of the slope. The divided channel method (`dcm`) adds the conveyance of the main channel and of each floodplain. The single channel method (`scm`) treats the whole section as one channel.
+
+**Inputs:** the six section inputs above, then `n_main` and `n_plain` (Manning n, s/m^(1/3)) and `k` (unit factor, 1.0 for SI).
+
+**Result:** One number in m^3/s.
+
+**It fails when:** `depth`, `n_main`, `n_plain` or `k` is not above 0, or a section input fails as above.
+
+**Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5, 0.03, 0.06, 1.0` gives 280.66766 (`dcm`) and 189.54699 (`scm`).
+
+### shields_parameter, critical_shear_stress
+
+**In plain words:** The Shields parameter compares the bed shear stress with the weight of a grain. `critical_shear_stress` gives the stress at which the grain starts to move.
+
+**Inputs:** `shear_stress` (Pa) or `critical_shields` (no unit), `sediment_density`, `water_density` (kg/m^3), `grain_diameter` (m) and `g` (m/s^2).
+
+**Result:** One number: no unit, or Pa.
+
+**It fails when:** a density, the diameter or `g` is not above 0, the sediment is not denser than the water, or the stress or critical Shields value is negative.
+
+**Example:** `5.0 Pa`, `2650`, `1000`, `0.002 m`, `9.81` gives a Shields parameter of 0.15445. A critical Shields value of 0.047 gives a critical stress of 1.521531 Pa.
+
+### bedload_mpm, bedload_eb
+
+**In plain words:** Bed load is the volume of grains that the water rolls along the bed, per metre of width and per second. `mpm` is the Meyer-Peter and Muller formula. `eb` is the Engelund and Fredsoe formula, which also needs the water viscosity.
+
+**Inputs:** `shear_stress` (Pa), `critical_shields`, `sediment_density`, `water_density`, `grain_diameter`, `g`, and for `eb` also `viscosity` (m^2/s).
+
+**Result:** One number in m^2/s.
+
+**It fails when:** a density, the diameter, `g` or the viscosity is not above 0, the sediment is not denser than the water, or the stress or critical Shields value is negative.
+
+**Example:** `5.0`, `0.047`, `2650`, `1000`, `0.002`, `9.81` gives `mpm` 1.01396e-4 m^2/s and, with viscosity 1.0e-6, `eb` 4.24257e-5 m^2/s.
+
 ## Weirs
 
 ### rectangular_weir_discharge
