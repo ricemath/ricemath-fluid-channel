@@ -1,6 +1,6 @@
 # FLUIDCHANNEL, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-channel/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how water moves through a ditch, a stream or a pipe.
 It finds the water depth, the water speed and the amount of water that can pass.
@@ -935,6 +935,150 @@ A2:G2 = 1, 0, 0, 20, 0.012, 0.5, 0
 ```
 
 - **Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
+
+### `FLUIDCHANNEL.CULVERT_FULL_FLOW_DISCHARGE`
+
+**In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
+
+- **Call:** `=FLUIDCHANNEL.CULVERT_FULL_FLOW_DISCHARGE(culvert, loss, k, g)`
+- **Inputs:** `culvert` (a `Culvert` value); `loss` (head loss, length, 0 or more); `k` (unit factor, above 0); `g` (gravity, above 0).
+- **Result:** The discharge, in volume each unit of time.
+- **It fails when:** An input is not finite, the culvert has a bad size, the loss is negative, or `k` or `g` is 0 or negative.
+- **Method:** The library turns the full flow loss equation around.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `culvert: 1.2, 0, 0, 20, 0.013, 0.5, 0` the cell `=FLUIDCHANNEL.CULVERT_FULL_FLOW_DISCHARGE(culvert, 0.3, 1, 9.81)` shows 2.0282.
+
+### `FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_DISCHARGE`
+
+**In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
+
+- **Call:** `=FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_DISCHARGE(culvert, headwater, k, g, outlet_depth, slope)`
+- **Inputs:** `culvert` (a `Culvert` value); `headwater` (water level above the inlet floor, length, any finite number); `k` (unit factor, above 0); `g` (gravity, above 0); `outlet_depth` (length, 0 or more); `slope` (barrel slope, any finite number).
+- **Result:** The discharge, in volume each unit of time.
+- **It fails when:** An input is not finite, the culvert has a bad size, the outlet depth is negative, `k` or `g` is 0 or negative, or the available head is negative.
+- **Method:** The library finds the available head and turns the loss equation around.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `culvert: 1.2, 0, 0, 20, 0.013, 0.5, 0` the cell `=FLUIDCHANNEL.CULVERT_OUTLET_CONTROL_DISCHARGE(culvert, 1.5, 1, 9.81, 0.4, 0.001)` shows 3.9189.
+
+### `FLUIDCHANNEL.MINIMUM_SPECIFIC_ENERGY`
+
+**In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+
+- **Call:** `=FLUIDCHANNEL.MINIMUM_SPECIFIC_ENERGY(section, Q, g)`
+- **Inputs:** `section` (as for `flow_area`); `discharge` (volume per time, above 0); `g` (gravity, above 0).
+- **Result:** The minimum specific energy, in length units.
+- **It fails when:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative.
+- **Method:** The library finds the critical depth and gives the energy there.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.MINIMUM_SPECIFIC_ENERGY(section, 2, 9.81)` shows 0.534738.
+
+### `FLUIDCHANNEL.ENERGY_DISCHARGE`
+
+**In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
+
+- **Call:** `=FLUIDCHANNEL.ENERGY_DISCHARGE(section, depth, energy, g)`
+- **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `energy` (length, above 0, and not below the depth); `g` (gravity, above 0).
+- **Result:** The discharge, in volume each unit of time.
+- **It fails when:** An input is not finite, the section or the depth is out of range, the energy is below the depth, or `energy` or `g` is 0 or negative.
+- **Method:** The library finds the speed from the energy left after the depth, and multiplies it by the flow area.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.ENERGY_DISCHARGE(section, 1, 2, 9.81)` shows 13.2883.
+
+### `FLUIDCHANNEL.MAX_DISCHARGE_AT_ENERGY`
+
+**In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
+
+- **Call:** `=FLUIDCHANNEL.MAX_DISCHARGE_AT_ENERGY(section, energy, g)`
+- **Inputs:** `section` (as for `flow_area`); `energy` (length, above 0); `g` (gravity, above 0).
+- **Result:** The largest discharge, in volume each unit of time.
+- **It fails when:** An input is not finite, the section is out of range, or `energy` or `g` is 0 or negative.
+- **Method:** The library finds the depth where the discharge is largest and gives the discharge there.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.MAX_DISCHARGE_AT_ENERGY(section, 2, 9.81)` shows 14.4665.
+
+### `FLUIDCHANNEL.PROFILE_CLASS`
+
+**In plain words:** Tells you the type of the water surface curve, for example M1 or S2, when you know the depth, the discharge and the bed. The type shows if the water rises or falls along the channel.
+
+- **Call:** `=FLUIDCHANNEL.PROFILE_CLASS(section, depth, Q, n, slope, k, g)`
+- **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `n` (Manning roughness, above 0); `slope` (bed slope, any finite number, negative for an adverse bed); `k` (unit factor, above 0); `g` (gravity, above 0).
+- **Result:** A number from 1 to 12 for one of the 12 classes (the class names are in the list): M1, M2, M3, S1, S2, S3, C1, C3, H2, H3, A2 and A3. M means a mild slope, S a steep slope, C a critical slope, H a level bed and A a bed that rises along the flow. Zone 1 is above both normal and critical depths, zone 2 is between them, and zone 3 is below both. For a level or rising bed, zone 2 is above critical depth and zone 3 is below it.
+- **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge, `n`, `k` or `g` is 0 or negative. It fails when the depth equals the normal depth or the critical depth exactly.
+- **Method:** The library compares the depth with the normal depth and the critical depth.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.PROFILE_CLASS(section, 1.2, 5, 0.013, 0.001, 1, 9.81)` shows 1 (the class code of the C library).
+
+### `FLUIDCHANNEL.MANNING_ROUGHNESS`
+
+**In plain words:** Tells you the Manning roughness of a channel, when you measured the discharge, the depth and the slope.
+
+- **Call:** `=FLUIDCHANNEL.MANNING_ROUGHNESS(section, depth, Q, slope, k)`
+- **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0); `k` (unit factor, above 0).
+- **Result:** The Manning roughness `n`, in s/m^(1/3) with SI inputs.
+- **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge, the slope or `k` is 0 or negative.
+- **Method:** The library turns the Manning equation around to give `n`.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.MANNING_ROUGHNESS(section, 1, 2, 0.001, 1)` shows 0.0337437.
+
+### `FLUIDCHANNEL.CHEZY_COEFFICIENT`
+
+**In plain words:** Tells you the Chezy coefficient of a channel, when you measured the discharge, the depth and the slope.
+
+- **Call:** `=FLUIDCHANNEL.CHEZY_COEFFICIENT(section, depth, Q, slope)`
+- **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `discharge` (volume per time, above 0); `slope` (no unit, above 0).
+- **Result:** The Chezy coefficient, in square root of length per time.
+- **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or the slope is 0 or negative.
+- **Method:** The library turns the Chezy equation around to give the coefficient.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.CHEZY_COEFFICIENT(section, 1, 2, 0.001)` shows 27.2166.
+
+### `FLUIDCHANNEL.MEAN_BOUNDARY_SHEAR_STRESS`
+
+**In plain words:** Tells you the average drag force of the water on the channel wall, for each unit of wall area. You need it to check if the wall will wear away.
+
+- **Call:** `=FLUIDCHANNEL.MEAN_BOUNDARY_SHEAR_STRESS(section, depth, slope, density, g)`
+- **Inputs:** `section` (as for `flow_area`); `depth` (length, above 0); `slope` (no unit, 0 or more); `density` (mass of water for each unit of volume, above 0); `g` (gravity, above 0).
+- **Result:** The shear stress, in force for each unit of area.
+- **It fails when:** An input is not finite, the section or the depth is out of range, the slope is negative, or the density or `g` is 0 or negative.
+- **Method:** The library multiplies density, gravity, hydraulic radius and slope.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** with `section: 3, 0, 0, 0, 0` the cell `=FLUIDCHANNEL.MEAN_BOUNDARY_SHEAR_STRESS(section, 1, 0.001, 1000, 9.81)` shows 5.886.
+
+### `FLUIDCHANNEL.TRAPEZOIDAL_WEIR_DISCHARGE`
+
+**In plain words:** Tells you how much water flows over a weir with a trapezoid opening, when you know its width, side slope and head.
+
+- **Call:** `=FLUIDCHANNEL.TRAPEZOIDAL_WEIR_DISCHARGE(width, side_slope, head, cd, g)`
+- **Inputs:** `width` (bottom width, length, above 0); `side_slope` (horizontal over vertical, 0 or more); `head` (length, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
+- **Result:** The discharge, in volume each unit of time.
+- **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `head` is negative.
+- **Method:** The library adds the flow of the rectangle and of the two side triangles.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** the cell `=FLUIDCHANNEL.TRAPEZOIDAL_WEIR_DISCHARGE(2, 1, 0.5, 0.62, 9.81)` shows 1.55352.
+
+### `FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD`
+
+**In plain words:** Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope.
+
+- **Call:** `=FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD(width, side_slope, Q, cd, g)`
+- **Inputs:** `width` (bottom width, length, above 0); `side_slope` (0 or more); `discharge` (volume per time, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
+- **Result:** The head, in length units.
+- **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `discharge` is negative.
+- **Method:** The library searches for the head that gives the discharge, starting from the rectangular head.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** the cell `=FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD(2, 1, 1, 0.62, 9.81)` shows 0.382793.
+
+### `FLUIDCHANNEL.V_NOTCH_WEIR_HEAD`
+
+**In plain words:** Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle.
+
+- **Call:** `=FLUIDCHANNEL.V_NOTCH_WEIR_HEAD(angle, Q, cd, g)`
+- **Inputs:** `angle` (in radians, above 0 and below pi); `discharge` (volume per time, 0 or more); `cd` (weir coefficient, above 0); `g` (gravity, above 0).
+- **Result:** The head, in length units.
+- **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `discharge` is negative.
+- **Method:** The library turns the V-notch equation around.
+- **Errors in the cell:** a bad input gives `#NUM!`; a cell that is not a number gives `#VALUE!`.
+- **Example:** the cell `=FLUIDCHANNEL.V_NOTCH_WEIR_HEAD(1.5707963267948966, 0.5, 0.6, 9.81)` shows 0.659156.
 
 ## Errors
 
