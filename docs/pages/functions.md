@@ -599,6 +599,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 
 **Example:** `c = 1.5`, `depth = 4.0` gives area 16.0 m^2, wetted perimeter 10.46484 m, top width 6.0 m and hydraulic radius 1.52893 m.
 
+**Uncertain form:** `parabola_area_u`, `parabola_wetted_perimeter_u`, `parabola_top_width_u`, `parabola_hydraulic_radius_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; c > 0; y >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
+
 ### compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius
 
 **In plain words:** A compound section has a trapezoid main channel and a flat floodplain on each side. These calls give its area, wetted length, top width or hydraulic radius at one depth.
@@ -610,6 +612,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 **It fails when:** `bottom_width` or `bank_height` is not above 0, `side_slope`, a floodplain width or `depth` is negative (`depth` 0 also fails for the hydraulic radius).
 
 **Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5` gives area 14.0 m^2, wetted perimeter 23.0 m, top width 20.0 m and hydraulic radius 0.608696 m.
+
+**Uncertain form:** `compound_flow_area_u`, `compound_wetted_perimeter_u`, `compound_top_width_u`, `compound_hydraulic_radius_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid compound section; y >= 0). Corners that give a warning: compound depth at the bank height. Jump: `compound_wetted_perimeter` is unavailable when the depth is within 2 std_dev of the bank height; `compound_top_width` is unavailable when the depth is within 2 std_dev of the bank height; `compound_hydraulic_radius` is unavailable when the depth is within 2 std_dev of the bank height.
 
 ### compound_conveyance_dcm, compound_conveyance_scm
 
@@ -623,6 +627,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 
 **Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5, 0.03, 0.06, 1.0` gives 280.66766 (`dcm`) and 189.54699 (`scm`).
 
+**Uncertain form:** `compound_conveyance_dcm_u`, `compound_conveyance_scm_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid compound section; y > 0; n_main, n_plain, k > 0). Corners that give a warning: compound depth at the bank height. Jump: `compound_conveyance_scm` is unavailable when the depth is within 2 std_dev of the bank height.
+
 ### shields_parameter, critical_shear_stress
 
 **In plain words:** The Shields parameter compares the bed shear stress with the weight of a grain. `critical_shear_stress` gives the stress at which the grain starts to move.
@@ -634,6 +640,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 **It fails when:** a density, the diameter or `g` is not above 0, the sediment is not denser than the water, or the stress or critical Shields value is negative.
 
 **Example:** `5.0 Pa`, `2650`, `1000`, `0.002 m`, `9.81` gives a Shields parameter of 0.15445. A critical Shields value of 0.047 gives a critical stress of 1.521531 Pa.
+
+**Uncertain form:** `shields_parameter_u`, `critical_shear_stress_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; rho_s > rho > 0; d, g > 0; tau, theta_c >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### bedload_mpm, bedload_eb
 
@@ -648,6 +656,8 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 **Example:** `5.0`, `0.047`, `2650`, `1000`, `0.002`, `9.81` gives `mpm` 1.01396e-4 m^2/s and, with viscosity 1.0e-6, `eb` 4.24257e-5 m^2/s.
 
 ## Weirs
+
+**Uncertain form:** `bedload_mpm_u`, `bedload_eb_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; rho_s > rho > 0; d, g > 0; tau, theta_c >= 0; only named arguments apply). Corners that give a warning: sediment stress at the critical value. Jump: `bedload_eb` is unavailable when the shear stress is within 2 std_dev of the critical value.
 
 ### rectangular_weir_discharge
 
