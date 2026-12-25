@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Crate_Tests;
@@ -94,7 +95,7 @@ package body Uncertain_Tests is
                            Assert (RU.Success and then Near (RU.Value, R.Value),
                                    Name & ": uncertain nominal equals exact nominal");
                            if Name in "hydraulic_radius" | "centroid_depth" then
-                              Assert (Near (RU.Std_Dev, Long_Float'Sqrt (Var)),
+                              Assert (Near (RU.Std_Dev, Ada.Numerics.Long_Elementary_Functions.Sqrt (Var)),
                                       Name & ": deviation from full gradient");
                            end if;
                         end;
