@@ -7,12 +7,11 @@ import inspect
 import math
 import re
 import sys
-import warnings
 from pathlib import Path
 
 import pyrmathfluidchannel as channel
 import pytest
-from pyrmathfluidchannel import _errors, _functions, _uncertain
+from pyrmathfluidchannel import _functions, _uncertain
 
 ROOT = Path(__file__).resolve().parents[2]
 RECT = channel.Section(width=3.0, kind=0)
@@ -33,20 +32,24 @@ class Num:
     """A caller number: an affine form over independent unit sources, with its covariance."""
 
     def __init__(self, nominal: float, terms: dict[object, float] | None = None, sd: float = 0.0):
+        """Init."""
         self.nominal = nominal
         self.fixed: float | None = None
         self.terms = dict(terms) if terms is not None else {self: sd}
 
     @property
     def std_dev(self) -> float:
+        """Std dev."""
         if self.fixed is not None:
             return self.fixed
         return math.sqrt(sum(c * c for c in self.terms.values()))
 
     def covariance(self, other: "Num") -> float:
+        """Covariance."""
         return sum(c * other.terms.get(key, 0.0) for key, c in self.terms.items())
 
     def combine(self, other: object, sign: float, scale: float = 1.0) -> "Num":
+        """Combine."""
         if not isinstance(other, Num):
             return Num(self.nominal + sign * scale * float(other), self.terms)  # type: ignore[arg-type]
         keys = self.terms.keys() | other.terms.keys()
@@ -54,14 +57,17 @@ class Num:
         return Num(self.nominal + sign * other.nominal, terms)
 
     def __add__(self, other: object) -> "Num":
+        """Add."""
         return self.combine(other, 1.0)
 
     __radd__ = __add__
 
     def __sub__(self, other: object) -> "Num":
+        """Sub."""
         return self.combine(other, -1.0)
 
     def __mul__(self, factor: float) -> "Num":
+        """Mul."""
         return Num(self.nominal * factor, {k: c * factor for k, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -89,6 +95,7 @@ def plain_cases() -> list[tuple[str, dict[str, object]]]:
 
 
 def test_plain_python_compatibility(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test plain python compatibility."""
     # Given plain arguments for every in-scope Python function
     cases = plain_cases()
     assert len(cases) >= 25
@@ -109,6 +116,7 @@ def test_plain_python_compatibility(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_mixed_python_arguments() -> None:
+    """Test mixed python arguments."""
     # Given an offline number class with nominal, std_dev and arithmetic operators
     for name, arguments in plain_cases():
         function = getattr(channel, name)
@@ -140,6 +148,7 @@ def test_mixed_python_arguments() -> None:
 
 @pytest.mark.filterwarnings("ignore::pyrmathfluidchannel.NearLimitWarning")
 def test_mixed_arguments_match_reference_file() -> None:
+    """Test mixed arguments match reference file."""
     # Given the reference rows of flow_area and top_width with unit deviations
     kinds = {"rect": 0, "trap": 1, "tri": 2, "circ": 3}
     rows = [
@@ -164,6 +173,7 @@ def test_mixed_arguments_match_reference_file() -> None:
 
 
 def test_python_correlation_survives_calls() -> None:
+    """Test python correlation survives calls."""
     # Given two correlated inputs and one shared input used in two calls
     source = Num(0.0, {"s": 1.0})
     depth_a = Num(0.5, {"s": 0.01, "a": 0.002})
@@ -188,6 +198,7 @@ def test_python_correlation_survives_calls() -> None:
 
 
 def test_python_near_limit() -> None:
+    """Test python near limit."""
     # Given a C near_limit note at an input limit
     head = Num(0.3, sd=0.2)
     assert issubclass(channel.NearLimitWarning, UserWarning)
@@ -200,6 +211,7 @@ def test_python_near_limit() -> None:
 
 
 def test_python_unavailable_outputs() -> None:
+    """Test python unavailable outputs."""
     # Given a C failure
     with pytest.raises(channel.FluidChannelError, match="depth") as failed:
         channel.flow_area(RECT, Num(-0.5, sd=0.01))
@@ -213,6 +225,7 @@ def test_python_unavailable_outputs() -> None:
 
 @pytest.mark.parametrize("deviation", [-1.0, math.inf, math.nan])
 def test_python_rejected_arguments(deviation: float) -> None:
+    """Test python rejected arguments."""
     # Given a bad deviation
     # When Python evaluates the call
     with pytest.raises(channel.InvalidInputError, match="std_dev"):
@@ -222,6 +235,7 @@ def test_python_rejected_arguments(deviation: float) -> None:
 
 
 def test_python_rejected_batch_array() -> None:
+    """Test python rejected batch array."""
     # Given an uncertain element in a batch array
     reach = channel.Reach(1.0, 0.013, 0.001, 1.0, 9.81)
     # When Python evaluates the call
@@ -231,6 +245,7 @@ def test_python_rejected_batch_array() -> None:
 
 
 def test_python_signatures_and_examples() -> None:
+    """Test python signatures and examples."""
     # Given the Python stubs and user pages
     stub = (ROOT / "python/pyrmathfluidchannel/__init__.pyi").read_text()
     pages = [(ROOT / "docs/python.md").read_text(), (ROOT / "python/README.md").read_text()]

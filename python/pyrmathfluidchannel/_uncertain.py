@@ -64,7 +64,7 @@ def failure(kind: int, name: str, reason: str, position: int | None = None) -> E
     return ERRORS[kind](status, detail)
 
 
-def slots(name: str, parameters: dict[str, object]) -> list[tuple[str, object]]:
+def slots(parameters: dict[str, object]) -> list[tuple[str, object]]:
     """List (input name, argument) in the C order of the standard deviation array."""
     items: list[tuple[str, object]] = []
     for key, value in parameters.items():
@@ -103,7 +103,7 @@ def correlation(values: list[object], deviations: list[float]) -> list[float] | 
     return matrix if found else None
 
 
-def prototype(symbol: str, parameters: str, suffix: str) -> Any:
+def prototype(symbol: str, parameters: str, suffix: str) -> Callable[..., int]:
     """Return the C function with its ctypes prototype set."""
     scalar = ct.c_float if suffix else ct.c_double
     arguments: list[type] = []
@@ -133,7 +133,7 @@ def make(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., A
 
     def call(*args: object, **kwargs: object) -> object:
         bound = dict(signature.bind(*args, **kwargs).arguments)
-        items = slots(name, bound)
+        items = slots(bound)
         nominals = [float(item.nominal) if is_uncertain(item) else float(item) for _, item in items]  # type: ignore[arg-type,attr-defined]
         deviations = [float(item.std_dev) if is_uncertain(item) else 0.0 for _, item in items]  # type: ignore[arg-type,attr-defined]
         values = [item for _, item in items]
@@ -186,11 +186,13 @@ LIB.rm_fluidchannel_note_text.restype = ct.c_char_p
 LIB.rm_fluidchannel_note_text.argtypes = [ct.c_int32]
 
 
-def wrap(name: str, suffix: str, native: Callable[..., float], plain: Callable[..., float]) -> Any:
+def wrap(
+    name: str, suffix: str, native: Callable[..., float], plain: Callable[..., float]
+) -> Callable[..., object]:
     """Return the public function: the plain call, or the uncertain call after a scan."""
     slow = make(name, suffix, plain)
 
-    def function(*args: object, **kwargs: object) -> Any:
+    def function(*args: object, **kwargs: object) -> object:
         for value in args:
             if value.__class__ not in PLAIN:
                 break
@@ -199,7 +201,8 @@ def wrap(name: str, suffix: str, native: Callable[..., float], plain: Callable[.
                 return native(*args, **kwargs)
         if find_uncertain(args, kwargs):
             if slow is plain:
-                raise TypeError(f"{name} takes plain numbers: it has no uncertain-number call")
+                message = f"{name} takes plain numbers: it has no uncertain-number call"
+                raise TypeError(message)
             return slow(*args, **kwargs)
         return native(*args, **kwargs)
 

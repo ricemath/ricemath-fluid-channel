@@ -9,10 +9,10 @@ import importlib
 from types import ModuleType
 
 from . import _errors, _functions, _native, _uncertain
-from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._functions import Barrel as Barrel
 from ._functions import Reach as Reach
 from ._functions import SectionKind as SectionKind
+from ._uncertain import NearLimitWarning as NearLimitWarning
 
 # The import of _native_pyo3 fails when the module is absent or its import is blocked.
 _pyo3: ModuleType | None
