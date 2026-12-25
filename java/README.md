@@ -1,6 +1,6 @@
 # ricemath-fluid-channel for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-channel/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how water moves through a ditch, a stream or a pipe.
 It finds the water depth, the water speed and the amount of water that can pass.
@@ -513,6 +513,75 @@ Not in this language: abs, asin, batch_kernel, broad_crested_weir_discharge_batc
 - **Result:** The length of the wet wall, in length units.
 - **It fails when:** An input is not finite, a size is out of range, or the depth is out of range.
 - **Method:** The library uses the perimeter formula of the shape.
+
+## Parabola, compound-section and sediment functions
+
+These fourteen methods of `FluidChannel` take plain numbers in SI units. Each has a `double` form and a `float` form, and a Measured form for numbers with an uncertainty.
+
+### `parabola_area, parabola_wetted_perimeter, parabola_top_width, parabola_hydraulic_radius`
+
+- **Call:** `double FluidChannel.parabolaArea(double c, double depth)`
+- **Call:** `double FluidChannel.parabolaWettedPerimeter(double c, double depth)`
+- **Call:** `double FluidChannel.parabolaTopWidth(double c, double depth)`
+- **Call:** `double FluidChannel.parabolaHydraulicRadius(double c, double depth)`
+- **Inputs:** `c` (m^0.5, above 0) and `depth` (m, at least 0; above 0 for the hydraulic radius).
+- **Result:** One number: m^2, m, m or m.
+- **It fails when:** `c` is not above 0, or `depth` is negative (or 0 for the hydraulic radius).
+- **Example:** `c = 1.5`, `depth = 4.0` gives area 16.0 m^2, wetted perimeter 10.46484 m, top width 6.0 m and hydraulic radius 1.52893 m.
+
+### `compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius`
+
+- **Call:** `double FluidChannel.compoundFlowArea(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)`
+- **Call:** `double FluidChannel.compoundWettedPerimeter(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)`
+- **Call:** `double FluidChannel.compoundTopWidth(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)`
+- **Call:** `double FluidChannel.compoundHydraulicRadius(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth)`
+- **Inputs:** `bottom_width`, `side_slope` (horizontal per vertical), `bank_height`, `left_width`, `right_width` and `depth`, all in m except the slope.
+- **Result:** One number: m^2, m, m or m.
+- **It fails when:** `bottom_width` or `bank_height` is not above 0, `side_slope`, a floodplain width or `depth` is negative (`depth` 0 also fails for the hydraulic radius).
+- **Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5` gives area 14.0 m^2, wetted perimeter 23.0 m, top width 20.0 m and hydraulic radius 0.608696 m.
+
+### `compound_conveyance_dcm, compound_conveyance_scm`
+
+- **Call:** `double FluidChannel.compoundConveyanceDcm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k)`
+- **Call:** `double FluidChannel.compoundConveyanceScm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k)`
+- **Inputs:** the six section inputs above, then `n_main` and `n_plain` (Manning n, s/m^(1/3)) and `k` (unit factor, 1.0 for SI).
+- **Result:** One number in m^3/s.
+- **It fails when:** `depth`, `n_main`, `n_plain` or `k` is not above 0, or a section input fails as above.
+- **Example:** `4.0, 0.0, 1.0, 10.0, 6.0, 1.5, 0.03, 0.06, 1.0` gives 280.66766 (`dcm`) and 189.54699 (`scm`).
+
+### `shields_parameter, critical_shear_stress`
+
+- **Call:** `double FluidChannel.shieldsParameter(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g)`
+- **Call:** `double FluidChannel.criticalShearStress(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g)`
+- **Inputs:** `shear_stress` (Pa) or `critical_shields` (no unit), `sediment_density`, `water_density` (kg/m^3), `grain_diameter` (m) and `g` (m/s^2).
+- **Result:** One number: no unit, or Pa.
+- **It fails when:** a density, the diameter or `g` is not above 0, the sediment is not denser than the water, or the stress or critical Shields value is negative.
+- **Example:** `5.0 Pa`, `2650`, `1000`, `0.002 m`, `9.81` gives a Shields parameter of 0.15445. A critical Shields value of 0.047 gives a critical stress of 1.521531 Pa.
+
+### `bedload_mpm, bedload_eb`
+
+- **Call:** `double FluidChannel.bedloadMpm(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g)`
+- **Call:** `double FluidChannel.bedloadEb(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity)`
+- **Inputs:** `shear_stress` (Pa), `critical_shields`, `sediment_density`, `water_density`, `grain_diameter`, `g`, and for `eb` also `viscosity` (m^2/s).
+- **Result:** One number in m^2/s.
+- **It fails when:** a density, the diameter, `g` or the viscosity is not above 0, the sediment is not denser than the water, or the stress or critical Shields value is negative.
+- **Example:** `5.0`, `0.047`, `2650`, `1000`, `0.002`, `9.81` gives `mpm` 1.01396e-4 m^2/s and, with viscosity 1.0e-6, `eb` 4.24257e-5 m^2/s.
+
+A bad input throws `FluidChannelException`; the C library does not call back, so nothing crosses the call.
+
+```java
+System.out.println(FluidChannel.parabolaArea(1.5, 4.0));
+System.out.println(FluidChannel.compoundFlowArea(4.0, 0.0, 1.0, 10.0, 6.0, 1.5));
+System.out.println(FluidChannel.compoundTopWidth(4.0, 0.0, 1.0, 10.0, 6.0, 1.5));
+```
+
+Output:
+
+```text
+16.0
+14.0
+20.0
+```
 
 ## Errors
 

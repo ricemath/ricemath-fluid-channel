@@ -276,7 +276,7 @@ fn cross_binding_coverage_inventory() {
             "XLL",
             "excel-xll/src/udf_list.h",
             include_str!("../excel-xll/src/udf_list.h"),
-            27,
+            38,
         ),
     ] {
         let mut present = 0;

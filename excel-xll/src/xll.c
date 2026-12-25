@@ -99,6 +99,11 @@ static XLOPER12 *weir_result(WeirFn call, ARGS_WEIR) {
     double value = 0; int32_t code = call(a, b, c, d, &value, NULL); return finish(code, value);
 }
 #define HELPER_WEIR weir_result
+typedef int32_t (*Weir5Fn)(double, double, double, double, double, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *weir5_result(Weir5Fn call, ARGS_WEIR5) {
+    double value = 0; int32_t code = call(a, b, c, d, e, &value, NULL); return finish(code, value);
+}
+#define HELPER_WEIR5 weir5_result
 #define REACH_VALUE rm_fluidchannel_reach reach = {a, b, c, d, e}
 typedef int32_t (*StepFn)(const rm_fluidchannel_section *, const rm_fluidchannel_reach *, double, double, double *, rm_fluidchannel_error_detail *);
 static XLOPER12 *step_result(StepFn call, ARGS_STEP) {
@@ -119,6 +124,16 @@ static XLOPER12 *direct_result(DirectFn call, ARGS_DIRECT) {
     XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return HELPER_##shape(rm_fluidchannel_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#define CUDF(fn, id, help) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_S6); \
+    XLOPER12 *WINAPI xll_##fn(ARGS_S6) { \
+        double fields[5] = {0}; int32_t code = unpack(input, fields, 5, 3); \
+        if (code != 0) { return finish(code, 0); } \
+        rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]}; \
+        int32_t kind = 0; code = rm_fluidchannel_##fn(&section, a, b, c, d, e, f, &kind, NULL); \
+        return finish(code, (double)kind); }
+#include "class_list.h"
+#undef CUDF
 #define XUDF(fn, id, count, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_E##count); \
     XLOPER12 *WINAPI xll_##fn(ARGS_E##count) { double value = 0; \
@@ -156,6 +171,9 @@ int WINAPI xlAutoOpen(void) {
 #define XUDF(fn, id, count, help) ok &= register_udf(&module, "xll_" #fn, TYPE_E##count, "FLUIDCHANNEL." #id, help);
 #include "expansion_list.h"
 #undef XUDF
+#define CUDF(fn, id, help) ok &= register_udf(&module, "xll_" #fn, TYPE_S6, "FLUIDCHANNEL." #id, help);
+#include "class_list.h"
+#undef CUDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, 1, release, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);

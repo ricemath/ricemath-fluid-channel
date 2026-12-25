@@ -15,7 +15,7 @@ LANGS = [
     ("Python", HOME + "python/README.md"),
     ("JavaScript and TypeScript", HOME + "wasm/js/README.md"),
     ("C", HOME + "docs/c-api.md"),
-    ("R (under construction)", PAGE + "r"),
+    ("R", HOME + "r/README.md"),
     ("Perl", HOME + "docs/perl.md"),
     ("Java", HOME + "java/README.md"),
     ("Ada (under construction)", PAGE + "ada"),
@@ -42,7 +42,7 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "java/README.md", "csharp/README.md"]
+         "java/README.md", "csharp/README.md", "r/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE | re.DOTALL
 

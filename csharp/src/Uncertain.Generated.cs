@@ -855,4 +855,326 @@ public static unsafe partial class FluidChannel
         return VNotchWeirHeadPropagate(angle.Value, discharge.Value, cd.Value, g.Value, stdDev, default);
     }
 
+    /// <summary>Calls <c>rm_fluidchannel_parabola_area_propagate</c>: nominal inputs, 2 standard deviations and an optional row-major 2 x 2 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult ParabolaAreaPropagate(double c, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 2);
+
+        var gradient = new double[2];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_parabola_area_propagate(c, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["c", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult ParabolaArea(Measured c, Measured depth)
+    {
+        double[] stdDev = [c.StdDev, depth.StdDev];
+        return ParabolaAreaPropagate(c.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_wetted_perimeter_propagate</c>: nominal inputs, 2 standard deviations and an optional row-major 2 x 2 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult ParabolaWettedPerimeterPropagate(double c, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 2);
+
+        var gradient = new double[2];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_parabola_wetted_perimeter_propagate(c, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["c", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult ParabolaWettedPerimeter(Measured c, Measured depth)
+    {
+        double[] stdDev = [c.StdDev, depth.StdDev];
+        return ParabolaWettedPerimeterPropagate(c.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_top_width_propagate</c>: nominal inputs, 2 standard deviations and an optional row-major 2 x 2 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult ParabolaTopWidthPropagate(double c, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 2);
+
+        var gradient = new double[2];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_parabola_top_width_propagate(c, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["c", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult ParabolaTopWidth(Measured c, Measured depth)
+    {
+        double[] stdDev = [c.StdDev, depth.StdDev];
+        return ParabolaTopWidthPropagate(c.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_parabola_hydraulic_radius_propagate</c>: nominal inputs, 2 standard deviations and an optional row-major 2 x 2 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult ParabolaHydraulicRadiusPropagate(double c, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 2);
+
+        var gradient = new double[2];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_parabola_hydraulic_radius_propagate(c, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["c", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult ParabolaHydraulicRadius(Measured c, Measured depth)
+    {
+        double[] stdDev = [c.StdDev, depth.StdDev];
+        return ParabolaHydraulicRadiusPropagate(c.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_flow_area_propagate</c>: nominal inputs, 6 standard deviations and an optional row-major 6 x 6 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundFlowAreaPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 6);
+
+        var gradient = new double[6];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_flow_area_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundFlowArea(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev];
+        return CompoundFlowAreaPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_wetted_perimeter_propagate</c>: nominal inputs, 6 standard deviations and an optional row-major 6 x 6 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundWettedPerimeterPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 6);
+
+        var gradient = new double[6];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_wetted_perimeter_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundWettedPerimeter(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev];
+        return CompoundWettedPerimeterPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_top_width_propagate</c>: nominal inputs, 6 standard deviations and an optional row-major 6 x 6 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundTopWidthPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 6);
+
+        var gradient = new double[6];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_top_width_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundTopWidth(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev];
+        return CompoundTopWidthPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_hydraulic_radius_propagate</c>: nominal inputs, 6 standard deviations and an optional row-major 6 x 6 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundHydraulicRadiusPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 6);
+
+        var gradient = new double[6];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_hydraulic_radius_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundHydraulicRadius(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev];
+        return CompoundHydraulicRadiusPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_dcm_propagate</c>: nominal inputs, 9 standard deviations and an optional row-major 9 x 9 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundConveyanceDcmPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 9);
+
+        var gradient = new double[9];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_conveyance_dcm_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundConveyanceDcm(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth, Measured nMain, Measured nPlain, Measured k)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev, nMain.StdDev, nPlain.StdDev, k.StdDev];
+        return CompoundConveyanceDcmPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, nMain.Value, nPlain.Value, k.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_compound_conveyance_scm_propagate</c>: nominal inputs, 9 standard deviations and an optional row-major 9 x 9 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CompoundConveyanceScmPropagate(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 9);
+
+        var gradient = new double[9];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_compound_conveyance_scm_propagate(bottomWidth, sideSlope, bankHeight, leftWidth, rightWidth, depth, nMain, nPlain, k, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", "n_main", "n_plain", "k"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CompoundConveyanceScm(Measured bottomWidth, Measured sideSlope, Measured bankHeight, Measured leftWidth, Measured rightWidth, Measured depth, Measured nMain, Measured nPlain, Measured k)
+    {
+        double[] stdDev = [bottomWidth.StdDev, sideSlope.StdDev, bankHeight.StdDev, leftWidth.StdDev, rightWidth.StdDev, depth.StdDev, nMain.StdDev, nPlain.StdDev, k.StdDev];
+        return CompoundConveyanceScmPropagate(bottomWidth.Value, sideSlope.Value, bankHeight.Value, leftWidth.Value, rightWidth.Value, depth.Value, nMain.Value, nPlain.Value, k.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_shields_parameter_propagate</c>: nominal inputs, 5 standard deviations and an optional row-major 5 x 5 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult ShieldsParameterPropagate(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 5);
+
+        var gradient = new double[5];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_shields_parameter_propagate(shearStress, sedimentDensity, waterDensity, grainDiameter, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["shear_stress", "sediment_density", "water_density", "grain_diameter", "g"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult ShieldsParameter(Measured shearStress, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g)
+    {
+        double[] stdDev = [shearStress.StdDev, sedimentDensity.StdDev, waterDensity.StdDev, grainDiameter.StdDev, g.StdDev];
+        return ShieldsParameterPropagate(shearStress.Value, sedimentDensity.Value, waterDensity.Value, grainDiameter.Value, g.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_critical_shear_stress_propagate</c>: nominal inputs, 5 standard deviations and an optional row-major 5 x 5 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult CriticalShearStressPropagate(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 5);
+
+        var gradient = new double[5];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_critical_shear_stress_propagate(criticalShields, sedimentDensity, waterDensity, grainDiameter, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["critical_shields", "sediment_density", "water_density", "grain_diameter", "g"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult CriticalShearStress(Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g)
+    {
+        double[] stdDev = [criticalShields.StdDev, sedimentDensity.StdDev, waterDensity.StdDev, grainDiameter.StdDev, g.StdDev];
+        return CriticalShearStressPropagate(criticalShields.Value, sedimentDensity.Value, waterDensity.Value, grainDiameter.Value, g.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_mpm_propagate</c>: nominal inputs, 6 standard deviations and an optional row-major 6 x 6 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult BedloadMpmPropagate(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 6);
+
+        var gradient = new double[6];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_bedload_mpm_propagate(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult BedloadMpm(Measured shearStress, Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g)
+    {
+        double[] stdDev = [shearStress.StdDev, criticalShields.StdDev, sedimentDensity.StdDev, waterDensity.StdDev, grainDiameter.StdDev, g.StdDev];
+        return BedloadMpmPropagate(shearStress.Value, criticalShields.Value, sedimentDensity.Value, waterDensity.Value, grainDiameter.Value, g.Value, stdDev, default);
+    }
+
+    /// <summary>Calls <c>rm_fluidchannel_bedload_eb_propagate</c>: nominal inputs, 7 standard deviations and an optional row-major 7 x 7 correlation matrix (empty for independent inputs).</summary>
+    public static MeasuredResult BedloadEbPropagate(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        CheckLengths(stdDev, corr, 7);
+
+        var gradient = new double[7];
+        fixed (double* sd = stdDev)
+        fixed (double* cr = corr)
+        fixed (double* gp = gradient)
+        {
+            int code = Native.rm_fluidchannel_bedload_eb_propagate(shearStress, criticalShields, sedimentDensity, waterDensity, grainDiameter, g, viscosity, sd, cr, out double value, out double spread, out int note, gp, out NativeDetail detail);
+            Check(code, in detail);
+            return MeasuredResult.From(note, value, spread, gradient, ["shear_stress", "critical_shields", "sediment_density", "water_density", "grain_diameter", "g", "viscosity"]);
+        }
+    }
+
+    /// <summary>The same calculation with one <see cref="Measured"/> number for each input, in the order of the plain call.</summary>
+    public static MeasuredResult BedloadEb(Measured shearStress, Measured criticalShields, Measured sedimentDensity, Measured waterDensity, Measured grainDiameter, Measured g, Measured viscosity)
+    {
+        double[] stdDev = [shearStress.StdDev, criticalShields.StdDev, sedimentDensity.StdDev, waterDensity.StdDev, grainDiameter.StdDev, g.StdDev, viscosity.StdDev];
+        return BedloadEbPropagate(shearStress.Value, criticalShields.Value, sedimentDensity.Value, waterDensity.Value, grainDiameter.Value, g.Value, viscosity.Value, stdDev, default);
+    }
+
 }

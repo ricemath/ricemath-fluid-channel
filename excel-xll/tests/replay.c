@@ -39,6 +39,16 @@ static const char *const required_exports[] = {
     "broad_crested_weir_discharge",
     "rectangular_weir_head",
 };
+/* Functions of the later rows: the fixture id, the name and the number of arguments. */
+static const struct { const char *name; unsigned id; int length; } extra_exports[] = {
+    {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
+    {"minimum_specific_energy", 29, 7}, {"energy_discharge", 30, 8}, {"max_discharge_at_energy", 31, 7},
+    {"profile_class", 32, 11}, {"manning_roughness", 34, 9}, {"chezy_coefficient", 35, 8},
+    {"mean_boundary_shear_stress", 36, 9}, {"trapezoidal_weir_discharge", 37, 5},
+    {"trapezoidal_weir_head", 38, 5}, {"v_notch_weir_head", 39, 4},
+};
+#define EXTRA_COUNT (sizeof(extra_exports) / sizeof(extra_exports[0]))
+#define ID_LIMIT 40
 int xll_replay_coverage(HMODULE module) {
     int failures = 0;
     static const char *const symbols[] = {
@@ -52,6 +62,12 @@ int xll_replay_coverage(HMODULE module) {
         for (size_t j = 0; j < sizeof(symbols) / sizeof(symbols[0]); ++j) { if (strcmp(symbols[j], symbol) == 0) { found = 1; } }
         if (found == 0 || GetProcAddress(module, symbol) == NULL) {
             (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_%s\n", required_exports[i]); ++failures;
+        }
+    }
+    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+        char symbol[128]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", extra_exports[i].name);
+        if (GetProcAddress(module, symbol) == NULL) {
+            (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_%s\n", extra_exports[i].name); ++failures;
         }
     }
     return failures;
@@ -82,6 +98,7 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define REPLAY_STEP REPLAY_S6, a[11]
 #define REPLAY_DIRECT &ctx->input, a[5], a[6], a[7], a[8], a[9], &ctx->pair, a[12]
 #define REPLAY_WEIR a[0], a[1], a[2], a[3]
+#define REPLAY_WEIR5 a[0], a[1], a[2], a[3], a[4]
 #define CORE_SECTION &ctx->section, a[5]
 #define CORE_S2 &ctx->section, a[5], a[6]
 #define CORE_S3 CORE_S2, a[7]
@@ -92,6 +109,7 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define CORE_LOSS &ctx->culvert, a[7], a[8], a[9]
 #define CORE_HEAD CORE_LOSS, a[10], a[11]
 #define CORE_WEIR REPLAY_WEIR
+#define CORE_WEIR5 REPLAY_WEIR5
 typedef struct {
     XLOPER12 cells[7]; XLOPER12 input; XLOPER12 depths[2]; XLOPER12 pair;
     rm_fluidchannel_section section; rm_fluidchannel_culvert culvert; rm_fluidchannel_reach reach;
@@ -117,8 +135,19 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
         if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy; }
 #include "udf_list.h"
 #undef UDF
+/* The profile class gives an integer in the C library and the same number in the UDF. */
+static XLOPER12 invoke_class(HMODULE module, ReplayInput *ctx, double *a, double *value, int32_t *status) {
+    XLOPER12 *(WINAPI *call)(ARGS_S6) = NULL; FARPROC address = GetProcAddress(module, "xll_profile_class");
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    if (call == NULL) { return (XLOPER12){.xltype = 0}; }
+    int32_t kind = 0;
+    if (*status == 0) { *status = rm_fluidchannel_profile_class(CORE_S6, &kind, NULL); *value = (double)kind; }
+    const XLOPER12 *raw = call(REPLAY_S6); XLOPER12 copy = {.xltype = raw->xltype};
+    if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy;
+}
 static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *value, int32_t *status) {
     static ReplayInput ctx; prepare(&ctx, a, strncmp(name, "culvert_", 8) == 0 ? 7 : 5);
+    if (strcmp(name, "profile_class") == 0) { return invoke_class(module, &ctx, a, value, status); }
     static const struct { const char *name; XLOPER12 (*call)(HMODULE, ReplayInput *, double *, double *, int32_t *); } calls[] = {
 #define UDF(fn, id, shape, help) {#fn, invoke_##fn},
 #include "udf_list.h"
@@ -132,16 +161,23 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
-    if (id >= sizeof(required_exports) / sizeof(required_exports[0])) { return 2; }
+    const char *name = NULL; int length = 0;
+    static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
+    if (id < sizeof(required_exports) / sizeof(required_exports[0])) { name = required_exports[id]; length = lengths[id]; }
+    for (size_t i = 0; name == NULL && i < EXTRA_COUNT; ++i) {
+        if (extra_exports[i].id == id) { name = extra_exports[i].name; length = extra_exports[i].length; }
+    }
+    if (name == NULL) { return 2; }
     double args[32] = {0}; double expected[1] = {0};
     int count = parse_bits(f[4], args, 32); int outputs = parse_bits(f[5], expected, 1);
     long status = strtol(f[6], &end, 10);
-    static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
-    if (*end != '\0' || count != lengths[id] || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
+    if (*end != '\0' || count != length || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
     double c_value = 0; int32_t c_status = (int32_t)status;
-    XLOPER12 result_value = invoke(module, required_exports[id], args, &c_value, &c_status);
+    XLOPER12 result_value = invoke(module, name, args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;
     if (answer->xltype == 0) { return 1; }
+    /* The result stream holds the profile class as a zero-based index; the C library gives 1 to 12. */
+    if (id == 32 && status == 0) { expected[0] += 1; }
     if (status == 0) {
         if (c_status != 0 || same_bits(answer, c_value) == 0 || same_bits(answer, expected[0]) == 0) { return 1; }
         ++success[id]; return 0;
@@ -157,10 +193,17 @@ static int replay_line(HMODULE module, char *line, unsigned *success) {
     if (strcmp(fields[1], "f64") != 0) { return 1; }
     return replay_row(module, fields, success);
 }
+static unsigned missing_extra_replays(const unsigned *success) {
+    unsigned missing = 0;
+    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+        if (success[extra_exports[i].id] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", extra_exports[i].name); ++missing; }
+    }
+    return missing;
+}
 int xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
-    char line[16384]; unsigned success[27] = {0}; unsigned count = 0; unsigned tested = 0;
+    char line[16384]; unsigned success[ID_LIMIT] = {0}; unsigned count = 0; unsigned tested = 0;
     unsigned skipped = 0; unsigned differences = 0; unsigned expected = 0; int ended = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { char *end = NULL; errno = 0; unsigned long total = strtoul(line + 4, &end, 10);
@@ -174,6 +217,7 @@ int xll_replay(HMODULE module, const char *path) {
     if (ended == 0 || count != expected || fgetc(file) != EOF || ferror(file) != 0) { ++differences; }
     (void)fclose(file);
     for (size_t i = 0; i < 27; ++i) { if (success[i] == 0) { (void)fprintf(stderr, "no successful replay: %s\n", required_exports[i]); ++differences; } }
+    differences += missing_extra_replays(success);
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u total R lines, %u differences\n", tested, skipped, count, differences);
     return differences == 0 ? 0 : 1;
 }

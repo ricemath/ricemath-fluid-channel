@@ -623,7 +623,7 @@ mkdir -p target/java/classes
 bash java/build-jar.sh
 ruff check --config tools/lint/ruff-baseline.toml java/publish.py
 node --test java/package.test.mjs
-for t in Coverage Replay Error Thread Measured Propagate PropagateMore PropagateLast Scope DocsExample; do
+for t in Coverage Expansion Replay Error Thread Measured Propagate PropagateMore PropagateLast Scope DocsExample; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \
     -cp target/java/classes:target/java/test-classes "com.ricemath.fluidchannel.${t}Test"
 done

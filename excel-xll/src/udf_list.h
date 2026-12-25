@@ -23,6 +23,9 @@
 #define ARGS_WEIR double a, double b, double c, double d
 #define PASS_WEIR a, b, c, d
 #define TYPE_WEIR "QBBBB$"
+#define ARGS_WEIR5 double a, double b, double c, double d, double e
+#define PASS_WEIR5 a, b, c, d, e
+#define TYPE_WEIR5 "QBBBBB$"
 #endif
 UDF(culvert_full_flow_loss, CULVERT_FULL_FLOW_LOSS, LOSS, "Full-barrel loss (length); culvert: diameter,span,rise,length,n,entrance_loss,barrel; discharge (volume/time),k,g (length/time^2).")
 UDF(culvert_outlet_control_headwater, CULVERT_OUTLET_CONTROL_HEADWATER, HEAD, "Headwater (length); culvert: diameter,span,rise,length,n,entrance_loss,barrel; discharge (volume/time),k,g (length/time^2),outlet_depth (length),slope (dimensionless).")
@@ -51,3 +54,14 @@ UDF(rectangular_weir_discharge, RECTANGULAR_WEIR_DISCHARGE, WEIR, "rectangular w
 UDF(v_notch_weir_discharge, V_NOTCH_WEIR_DISCHARGE, WEIR, "v notch weir discharge; angle, head, cd, g; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(broad_crested_weir_discharge, BROAD_CRESTED_WEIR_DISCHARGE, WEIR, "broad crested weir discharge; width, head, cd, g; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(rectangular_weir_head, RECTANGULAR_WEIR_HEAD, WEIR, "rectangular weir head; width, discharge, cd, g; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
+UDF(culvert_full_flow_discharge, CULVERT_FULL_FLOW_DISCHARGE, LOSS, "Full-barrel discharge (volume/time); culvert: diameter,span,rise,length,n,entrance_loss,barrel; head loss (length),k,g (length/time^2).")
+UDF(culvert_outlet_control_discharge, CULVERT_OUTLET_CONTROL_DISCHARGE, HEAD, "Outlet-control discharge (volume/time); culvert: diameter,span,rise,length,n,entrance_loss,barrel; headwater (length),k,g (length/time^2),outlet_depth (length),slope (dimensionless).")
+UDF(minimum_specific_energy, MINIMUM_SPECIFIC_ENERGY, S2, "Minimum specific energy (length); section: width,bottom_width,side_slope,diameter,kind; discharge (volume/time), g (length/time^2).")
+UDF(energy_discharge, ENERGY_DISCHARGE, S3, "Discharge at a given energy and depth (volume/time); section: width,bottom_width,side_slope,diameter,kind; depth (length), energy (length), g (length/time^2).")
+UDF(max_discharge_at_energy, MAX_DISCHARGE_AT_ENERGY, S2, "Largest discharge at an energy (volume/time); section: width,bottom_width,side_slope,diameter,kind; energy (length), g (length/time^2).")
+UDF(manning_roughness, MANNING_ROUGHNESS, S4, "Manning roughness n; section: width,bottom_width,side_slope,diameter,kind; depth (length), discharge (volume/time), slope (dimensionless), k.")
+UDF(chezy_coefficient, CHEZY_COEFFICIENT, S3, "Chezy coefficient (length^(1/2)/time); section: width,bottom_width,side_slope,diameter,kind; depth (length), discharge (volume/time), slope (dimensionless).")
+UDF(mean_boundary_shear_stress, MEAN_BOUNDARY_SHEAR_STRESS, S4, "Mean boundary shear stress (force/area); section: width,bottom_width,side_slope,diameter,kind; depth (length), slope (dimensionless), density (mass/volume), g (length/time^2).")
+UDF(trapezoidal_weir_discharge, TRAPEZOIDAL_WEIR_DISCHARGE, WEIR5, "Trapezoidal weir discharge (volume/time); bottom width (length), side_slope, head (length), cd, g (length/time^2).")
+UDF(trapezoidal_weir_head, TRAPEZOIDAL_WEIR_HEAD, WEIR5, "Trapezoidal weir head (length); bottom width (length), side_slope, discharge (volume/time), cd, g (length/time^2).")
+UDF(v_notch_weir_head, V_NOTCH_WEIR_HEAD, WEIR, "V-notch weir head (length); angle (rad), discharge (volume/time), cd, g (length/time^2).")

@@ -254,4 +254,88 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     internal static partial int rm_fluidchannel_v_notch_weir_head_f32(float angle, float discharge, float cd, float g, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_area(double c, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_area_f32(float c, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_wetted_perimeter(double c, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_wetted_perimeter_f32(float c, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_top_width(double c, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_top_width_f32(float c, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_hydraulic_radius(double c, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_parabola_hydraulic_radius_f32(float c, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_flow_area(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_flow_area_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_wetted_perimeter(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_wetted_perimeter_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_top_width(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_top_width_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_hydraulic_radius(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_hydraulic_radius_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_dcm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_dcm_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_scm(double bottomWidth, double sideSlope, double bankHeight, double leftWidth, double rightWidth, double depth, double nMain, double nPlain, double k, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_compound_conveyance_scm_f32(float bottomWidth, float sideSlope, float bankHeight, float leftWidth, float rightWidth, float depth, float nMain, float nPlain, float k, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_shields_parameter(double shearStress, double sedimentDensity, double waterDensity, double grainDiameter, double g, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_shields_parameter_f32(float shearStress, float sedimentDensity, float waterDensity, float grainDiameter, float g, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_critical_shear_stress(double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_critical_shear_stress_f32(float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_mpm(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_mpm_f32(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_eb(double shearStress, double criticalShields, double sedimentDensity, double waterDensity, double grainDiameter, double g, double viscosity, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_fluidchannel_bedload_eb_f32(float shearStress, float criticalShields, float sedimentDensity, float waterDensity, float grainDiameter, float g, float viscosity, out float result, out NativeDetail detail);
 }

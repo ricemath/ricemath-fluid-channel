@@ -320,5 +320,117 @@ v_notch_weir_head <- function(angle, discharge, cd, g, single = FALSE) {
   .fc_run("v_notch_weir_head", NULL, NULL, as.numeric(c(angle, discharge, cd, g)), single)
 }
 
+parabola_area <- function(c, depth, single = FALSE) {
+  if (is.object(c) || is.object(depth)) {
+    handled <- .fc_uncertain("parabola_area", list(c = c, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("parabola_area", NULL, NULL, as.numeric(c(c, depth)), single)
+}
+
+parabola_wetted_perimeter <- function(c, depth, single = FALSE) {
+  if (is.object(c) || is.object(depth)) {
+    handled <- .fc_uncertain("parabola_wetted_perimeter", list(c = c, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("parabola_wetted_perimeter", NULL, NULL, as.numeric(c(c, depth)), single)
+}
+
+parabola_top_width <- function(c, depth, single = FALSE) {
+  if (is.object(c) || is.object(depth)) {
+    handled <- .fc_uncertain("parabola_top_width", list(c = c, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("parabola_top_width", NULL, NULL, as.numeric(c(c, depth)), single)
+}
+
+parabola_hydraulic_radius <- function(c, depth, single = FALSE) {
+  if (is.object(c) || is.object(depth)) {
+    handled <- .fc_uncertain("parabola_hydraulic_radius", list(c = c, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("parabola_hydraulic_radius", NULL, NULL, as.numeric(c(c, depth)), single)
+}
+
+compound_flow_area <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth)) {
+    handled <- .fc_uncertain("compound_flow_area", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_flow_area", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth)), single)
+}
+
+compound_wetted_perimeter <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth)) {
+    handled <- .fc_uncertain("compound_wetted_perimeter", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_wetted_perimeter", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth)), single)
+}
+
+compound_top_width <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth)) {
+    handled <- .fc_uncertain("compound_top_width", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_top_width", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth)), single)
+}
+
+compound_hydraulic_radius <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth)) {
+    handled <- .fc_uncertain("compound_hydraulic_radius", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_hydraulic_radius", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth)), single)
+}
+
+compound_conveyance_dcm <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth) || is.object(n_main) || is.object(n_plain) || is.object(k)) {
+    handled <- .fc_uncertain("compound_conveyance_dcm", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth, n_main = n_main, n_plain = n_plain, k = k), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_conveyance_dcm", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k)), single)
+}
+
+compound_conveyance_scm <- function(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, single = FALSE) {
+  if (is.object(bottom_width) || is.object(side_slope) || is.object(bank_height) || is.object(left_width) || is.object(right_width) || is.object(depth) || is.object(n_main) || is.object(n_plain) || is.object(k)) {
+    handled <- .fc_uncertain("compound_conveyance_scm", list(bottom_width = bottom_width, side_slope = side_slope, bank_height = bank_height, left_width = left_width, right_width = right_width, depth = depth, n_main = n_main, n_plain = n_plain, k = k), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("compound_conveyance_scm", NULL, NULL, as.numeric(c(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k)), single)
+}
+
+shields_parameter <- function(shear_stress, sediment_density, water_density, grain_diameter, g, single = FALSE) {
+  if (is.object(shear_stress) || is.object(sediment_density) || is.object(water_density) || is.object(grain_diameter) || is.object(g)) {
+    handled <- .fc_uncertain("shields_parameter", list(shear_stress = shear_stress, sediment_density = sediment_density, water_density = water_density, grain_diameter = grain_diameter, g = g), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("shields_parameter", NULL, NULL, as.numeric(c(shear_stress, sediment_density, water_density, grain_diameter, g)), single)
+}
+
+critical_shear_stress <- function(critical_shields, sediment_density, water_density, grain_diameter, g, single = FALSE) {
+  if (is.object(critical_shields) || is.object(sediment_density) || is.object(water_density) || is.object(grain_diameter) || is.object(g)) {
+    handled <- .fc_uncertain("critical_shear_stress", list(critical_shields = critical_shields, sediment_density = sediment_density, water_density = water_density, grain_diameter = grain_diameter, g = g), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("critical_shear_stress", NULL, NULL, as.numeric(c(critical_shields, sediment_density, water_density, grain_diameter, g)), single)
+}
+
+bedload_mpm <- function(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, single = FALSE) {
+  if (is.object(shear_stress) || is.object(critical_shields) || is.object(sediment_density) || is.object(water_density) || is.object(grain_diameter) || is.object(g)) {
+    handled <- .fc_uncertain("bedload_mpm", list(shear_stress = shear_stress, critical_shields = critical_shields, sediment_density = sediment_density, water_density = water_density, grain_diameter = grain_diameter, g = g), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("bedload_mpm", NULL, NULL, as.numeric(c(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g)), single)
+}
+
+bedload_eb <- function(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, single = FALSE) {
+  if (is.object(shear_stress) || is.object(critical_shields) || is.object(sediment_density) || is.object(water_density) || is.object(grain_diameter) || is.object(g) || is.object(viscosity)) {
+    handled <- .fc_uncertain("bedload_eb", list(shear_stress = shear_stress, critical_shields = critical_shields, sediment_density = sediment_density, water_density = water_density, grain_diameter = grain_diameter, g = g, viscosity = viscosity), single)
+    if (!identical(handled, .not_uncertain)) return(handled)
+  }
+  .fc_run("bedload_eb", NULL, NULL, as.numeric(c(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity)), single)
+}
+
 # Functions that have an uncertain-number call in the C library.
-.propagating <- c("flow_area", "wetted_perimeter", "top_width", "hydraulic_radius", "centroid_depth", "specific_energy", "specific_force", "sequent_depth", "froude_number", "energy_discharge", "alternate_depth", "jump_head_loss", "critical_depth", "minimum_specific_energy", "max_discharge_at_energy", "manning_discharge", "chezy_discharge", "critical_slope", "manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress", "friction_slope", "gvf_slope", "normal_depth", "chezy_normal_depth", "standard_step_depth", "culvert_full_flow_loss", "culvert_full_flow_discharge", "culvert_outlet_control_headwater", "culvert_outlet_control_discharge", "rectangular_weir_discharge", "v_notch_weir_discharge", "broad_crested_weir_discharge", "rectangular_weir_head", "trapezoidal_weir_discharge", "trapezoidal_weir_head", "v_notch_weir_head")
+.propagating <- c("flow_area", "wetted_perimeter", "top_width", "hydraulic_radius", "centroid_depth", "specific_energy", "specific_force", "sequent_depth", "froude_number", "energy_discharge", "alternate_depth", "jump_head_loss", "critical_depth", "minimum_specific_energy", "max_discharge_at_energy", "manning_discharge", "chezy_discharge", "critical_slope", "manning_roughness", "chezy_coefficient", "mean_boundary_shear_stress", "friction_slope", "gvf_slope", "normal_depth", "chezy_normal_depth", "standard_step_depth", "culvert_full_flow_loss", "culvert_full_flow_discharge", "culvert_outlet_control_headwater", "culvert_outlet_control_discharge", "rectangular_weir_discharge", "v_notch_weir_discharge", "broad_crested_weir_discharge", "rectangular_weir_head", "trapezoidal_weir_discharge", "trapezoidal_weir_head", "v_notch_weir_head", "parabola_area", "parabola_wetted_perimeter", "parabola_top_width", "parabola_hydraulic_radius", "compound_flow_area", "compound_wetted_perimeter", "compound_top_width", "compound_hydraulic_radius", "compound_conveyance_dcm", "compound_conveyance_scm", "shields_parameter", "critical_shear_stress", "bedload_mpm", "bedload_eb")
