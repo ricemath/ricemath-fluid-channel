@@ -77,10 +77,10 @@ def slots(parameters: dict[str, object]) -> list[tuple[str, object]]:
     items: list[tuple[str, object]] = []
     for key, value in parameters.items():
         if isinstance(value, Section):
-            fields = SECTION_FIELDS[int(getattr(value, "kind"))]
+            fields = SECTION_FIELDS[int(vars_of(value).kind)]
             items += [(field, getattr(value, field, 0.0) if field else 0.0) for field in fields]
         elif isinstance(value, Culvert):
-            box = int(getattr(value, "barrel")) == Barrel.BOX
+            box = int(vars_of(value).barrel) == Barrel.BOX
             first = ("span", "rise") if box else ("diameter", "")
             items += [(field, getattr(value, field) if field else 0.0) for field in first]
             items += [(field, getattr(value, field)) for field in ("length", "n", "entrance_loss")]
@@ -225,3 +225,8 @@ def wrap_native(native: Callable[..., float], hook: Callable[..., object]) -> Ca
             return handled
 
     return function
+
+
+def vars_of(value: object) -> Any:
+    """Return a structure argument as an untyped object for attribute reads."""
+    return value
