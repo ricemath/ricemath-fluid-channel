@@ -407,6 +407,9 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
@@ -586,7 +589,7 @@ mkdir -p target/java/classes
 bash java/build-jar.sh
 ruff check --config tools/lint/ruff-baseline.toml java/publish.py
 node --test java/package.test.mjs
-for t in Coverage Replay Error Thread Measured Propagate PropagateMore; do
+for t in Coverage Replay Error Thread Measured Propagate PropagateMore PropagateLast Scope DocsExample; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-channel.lib="$PWD/target/release/libricemath_fluid_channel_capi.so" \
     -cp target/java/classes:target/java/test-classes "com.ricemath.fluidchannel.${t}Test"
 done
