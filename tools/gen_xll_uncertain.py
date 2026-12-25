@@ -22,9 +22,7 @@ OUT_LIST = ROOT / "excel-xll" / "src" / "uncertain_list.h"
 OUT_UDF = ROOT / "excel-xll" / "src" / "uncertain_udf.h"
 OUT_CASES = ROOT / "excel-xll" / "tests" / "uncertain_cases.h"
 
-DECL = re.compile(
-    r"int32_t rm_fluidchannel_([a-z0-9_]+?)_u\((.*?), rm_measured_out \*out,"
-)
+DECL = re.compile(r"int32_t rm_fluidchannel_([a-z0-9_]+?)_u\((.*?), rm_measured_out \*out,")
 # Typical inputs for the replay test (not expected results: the expected value is the C call).
 DEFAULTS = {
     "depth": 0.3,
@@ -101,9 +99,7 @@ def signature(f: dict) -> tuple[str, str]:
     if f["struct"]:
         args += ["XLOPER12 *input", "XLOPER12 *input_sd"]
         types += "QQ"
-    args += [f"double {s}" for s in f["scalars"]] + [
-        f"double {s}_sd" for s in f["scalars"]
-    ]
+    args += [f"double {s}" for s in f["scalars"]] + [f"double {s}_sd" for s in f["scalars"]]
     types += "B" * (2 * len(f["scalars"])) + "$"
     return ", ".join(args), types
 
@@ -123,14 +119,18 @@ def call_args(f: dict) -> str:
 
 
 def gen_list(fs: list[dict]) -> str:
-    out = [
-        "/* Written by tools/gen_xll_uncertain.py: do not edit. One row for each form with an uncertainty. */"
-    ]
+    """Return the list file text: one row for each form with an uncertainty."""
+    banner = (
+        "/* Written by tools/gen_xll_uncertain.py: do not edit. "
+        "One row for each form with an uncertainty. */"
+    )
+    out = [banner]
     for f in fs:
         _, types = signature(f)
-        help_text = f"Uncertain form of {f['name']}: gives value, std_dev, note. " + (
-            "Inputs: "
-            + (f"{f['struct']} range, its std_dev range, " if f["struct"] else "")
+        lead = f"{f['struct']} range, its std_dev range, " if f["struct"] else ""
+        help_text = (
+            f"Uncertain form of {f['name']}: gives value, std_dev, note. Inputs: "
+            + lead
             + ", ".join(f["scalars"])
             + "; then one std_dev for each of these scalars."
         )
@@ -139,87 +139,109 @@ def gen_list(fs: list[dict]) -> str:
 
 
 def gen_udf(fs: list[dict]) -> str:
+    """Return the C text of the UDF wrappers."""
     out = ["/* Written by tools/gen_xll_uncertain.py: do not edit. */"]
     for f in fs:
         args, _ = signature(f)
         n = f["name"]
-        out.extend((f"__declspec(dllexport) XLOPER12 *WINAPI xll_{n}_U({args});", f"XLOPER12 *WINAPI xll_{n}_U({args}) {{"))
+        out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{n}_U({args});")
+        out.append(f"XLOPER12 *WINAPI xll_{n}_U({args}) {{")
         out.append("    int32_t code = 0; rm_measured_out out = {0};")
         if f["struct"]:
-            out.append(
-                f"    rm_fluidchannel_{f['struct']}_u s = {{"
-                + ", ".join(["{0, 0}"] * (4 if f["struct"] == "section" else 6))
-                + ", 0};"
-            )
-            out.extend((f"    code = unpack_{f['struct']}_u(input, input_sd, &s);", "    if (code != 0) { return finish(code, 0); }"))
+            zeros = ", ".join(["{0, 0}"] * (4 if f["struct"] == "section" else 6))
+            out.append(f"    rm_fluidchannel_{f['struct']}_u s = {{{zeros}, 0}};")
+            out.append(f"    code = unpack_{f['struct']}_u(input, input_sd, &s);")
+            out.append("    if (code != 0) { return finish(code, 0); }")
         if f["reach"]:
             r = ", ".join(f"{{{s}, {s}_sd}}" for s in REACH)
             out.append(f"    rm_fluidchannel_reach_u r = {{{r}}};")
-        out.extend((f"    code = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);", "    return finish_u(code, &out);"))
+        out.append(f"    code = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);")
+        out.append("    return finish_u(code, &out);")
         out.append("}")
     return "\n".join(out) + "\n"
 
 
 def value_of(f: dict, name: str) -> float:
+    """Return the test value of one scalar input."""
     return OVERRIDES.get(f["name"], {}).get(name, DEFAULTS[name])
 
 
-def gen_cases(fs: list[dict]) -> str:
-    out = [
-        "/* Written by tools/gen_xll_uncertain.py: do not edit. Each case: UDF against the C call. */"
+def struct_lines(f: dict) -> list[str]:
+    """Return the C lines that build the struct input of one case."""
+    k = f["struct"]
+    ln = STRUCT_LEN[k]
+    fields = ", ".join(repr(v * 1.0) for v in STRUCT_VALUES[k])
+    devs = ", ".join(["0.01"] * ln)
+    pairs = ", ".join(f"{{fields[{i}], deviations[{i}]}}" for i in range(ln - 1))
+    return [
+        f"    static const double fields[{ln}] = {{{fields}}};",
+        f"    static const double deviations[{ln}] = {{{devs}}};",
+        f"    make_range(&range[0], cells[0], fields, {ln});"
+        f" make_range(&range[1], cells[1], deviations, {ln});",
+        f"    rm_fluidchannel_{k}_u s = {{{pairs}, (int32_t)fields[{ln - 1}]}};",
     ]
+
+
+def case_lines(f: dict) -> list[str]:
+    """Return the C lines of one UDF case."""
+    args, _ = signature(f)
+    n = f["name"]
+    out = [f"static int ucase_{n}(HMODULE module, int bad) {{"]
+    bare = ", ".join(re.sub(r"\w+$", "", a).strip() for a in args.split(", "))
+    out.append(f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;")
+    out.append(f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");')
+    out.append("    memcpy((void *)&call, (const void *)&address, sizeof(call));")
+    missing = '    if (call == NULL) { (void)fprintf(stderr, "missing UDF row: '
+    out.append(missing + f'rm_fluidchannel_{n}_U\\n"); return 1; }}')
+    decl = "    rm_measured_out out = {0}; XLOPER12 cells[2][7]; XLOPER12 range[2];"
+    out.append(decl + " (void)cells; (void)range;")
+    if f["struct"]:
+        out.extend(struct_lines(f))
+    if f["reach"]:
+        r = ", ".join(f"{{{value_of(f, s)!r}, {abs(value_of(f, s)) * 0.01!r}}}" for s in REACH)
+        out.append(f"    rm_fluidchannel_reach_u r = {{{r}}};")
+    out.extend(
+        f"    double {s} = {value_of(f, s)!r}; double {s}_sd = {abs(value_of(f, s)) * 0.01!r};"
+        for s in f["scalars"]
+    )
+    last = f["scalars"][-1]
+    out.append(f"    if (bad != 0) {{ {last}_sd = -1.0; }}")
+    out.append(f"    int32_t status = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);")
+    call_in = ", ".join(
+        (["&range[0]", "&range[1]"] if f["struct"] else [])
+        + f["scalars"]
+        + [f"{s}_sd" for s in f["scalars"]]
+    )
+    out.append(f'    return ucase_check("{n}", bad, status, &out, call({call_in}));')
+    out.append("}")
+    return out
+
+
+def gen_cases(fs: list[dict]) -> str:
+    """Return the C text of the UDF cases."""
+    banner = (
+        "/* Written by tools/gen_xll_uncertain.py: do not edit. "
+        "Each case: UDF against the C call. */"
+    )
+    out = [banner]
     for f in fs:
-        args, _ = signature(f)
-        n = f["name"]
-        out.append(f"static int ucase_{n}(HMODULE module, int bad) {{")
-        bare = ", ".join(re.sub(r"\w+$", "", a).strip() for a in args.split(", "))
-        out.extend((f"    XLOPER12 *(WINAPI *call)({bare}) = NULL;", f'    FARPROC address = GetProcAddress(module, "xll_{n}_U");'))
-        out.extend(("    memcpy((void *)&call, (const void *)&address, sizeof(call));", '    if (call == NULL) { (void)fprintf(stderr, "missing UDF row: rm_fluidchannel_'
-            + n
-            + '_U\\n"); return 1; }', "    rm_measured_out out = {0}; XLOPER12 cells[2][7]; XLOPER12 range[2]; (void)cells; (void)range;"))
-        if f["struct"]:
-            k = f["struct"]
-            vals = STRUCT_VALUES[k]
-            ln = STRUCT_LEN[k]
-            out.extend((f"    static const double fields[{ln}] = {{{', '.join(repr(v * 1.0) for v in vals)}}};", f"    static const double deviations[{ln}] = {{{', '.join(['0.01'] * ln)}}};", f"    make_range(&range[0], cells[0], fields, {ln}); make_range(&range[1], cells[1], deviations, {ln});"))
-            m = (
-                "{"
-                + ", ".join(f"{{fields[{i}], deviations[{i}]}}" for i in range(ln - 1))
-                + f", (int32_t)fields[{ln - 1}]}}"
-            )
-            out.append(f"    rm_fluidchannel_{k}_u s = {m};")
-        if f["reach"]:
-            r = ", ".join(
-                f"{{{value_of(f, s)!r}, {abs(value_of(f, s)) * 0.01!r}}}" for s in REACH
-            )
-            out.append(f"    rm_fluidchannel_reach_u r = {{{r}}};")
-        for s in f["scalars"]:
-            out.append(
-                f"    double {s} = {value_of(f, s)!r}; double {s}_sd = {abs(value_of(f, s)) * 0.01!r};"
-            )
-        last = f["scalars"][-1]
-        out.extend((f"    if (bad != 0) {{ {last}_sd = -1.0; }}", f"    int32_t status = rm_fluidchannel_{n}_u({call_args(f)}, &out, NULL);"))
-        call_in = ", ".join(
-            (["&range[0]", "&range[1]"] if f["struct"] else [])
-            + f["scalars"]
-            + [f"{s}_sd" for s in f["scalars"]]
-        )
-        out.extend((f'    return ucase_check("{n}", bad, status, &out, call({call_in}));', "}"))
+        out.extend(case_lines(f))
     out.append("static int uncertain_cases(HMODULE module) {\n    int failures = 0;")
-    for f in fs:
-        out.append(
-            f"    failures += ucase_{f['name']}(module, 0) + ucase_{f['name']}(module, 1);"
-        )
+    out.extend(
+        f"    failures += ucase_{f['name']}(module, 0) + ucase_{f['name']}(module, 1);" for f in fs
+    )
     out.append("    return failures;\n}")
     return "\n".join(out) + "\n"
 
 
 def outputs() -> dict[pathlib.Path, str]:
+    """Return each output path with its text."""
     fs = forms()
     return {OUT_LIST: gen_list(fs), OUT_UDF: gen_udf(fs), OUT_CASES: gen_cases(fs)}
 
 
 def main() -> int:
+    """Write the outputs, or check them with --check."""
     files = outputs()
     if "--check" in sys.argv:
         for path, text in files.items():

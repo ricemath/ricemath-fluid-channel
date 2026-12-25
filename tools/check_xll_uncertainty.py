@@ -65,7 +65,8 @@ def main() -> int:
         return self_test()
     lines = [f"{n} has no real reason" for n in bad_reasons(EXCLUDED)]
     text = LIST.read_text(encoding="utf-8")
-    lines += [f"no XLL uncertainty form for {n}" for n in uncovered(ROOT / "capi" / "include", text)]
+    missing = uncovered(ROOT / "capi" / "include", text)
+    lines += [f"no XLL uncertainty form for {n}" for n in missing]
     for line in lines:
         print(f"check_xll_uncertainty: {line}", file=sys.stderr)
     return 1 if lines else 0
