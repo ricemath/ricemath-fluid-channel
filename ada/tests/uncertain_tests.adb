@@ -219,7 +219,7 @@ package body Uncertain_Tests is
                 (Mv (2.0), Mv (0.5), Mv (0.6), Mv (9.81), Corr => M.Unc.Identity (3)).Success,
               "wrong correlation size");
       Assert (M.Rectangular_Weir_Discharge
-                (Mv (2.0, 0.01), Mv (0.5), Mv (0.6), Mv (9.81),
+                (Mv (2.0, 0.01), Mv (0.5, 0.005), Mv (0.6), Mv (9.81),
                  Corr => M.Unc.Identity (4)).Std_Dev = R.Std_Dev, "identity correlation");
    end Test_Measured_Forms;
 
