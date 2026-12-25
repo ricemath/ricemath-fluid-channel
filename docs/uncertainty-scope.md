@@ -172,3 +172,62 @@ The root-branch identities above hold for every smooth section: differentiating 
 The C wrappers expose the same formulas in f64 and f32; their numeric inputs inherit the matching Rust limits and seams. Output pointers, status/error helpers, version helpers and array/batch entry points are outside this proposal. Both C headers and Rust declarations are pinned by tests/plain_api_unchanged.rs; its header gives the explicit regeneration command. The scope coverage test checks every public Rust function and Float method against the table above.
 
 No library source, coefficient choice, design-code factor or caller uncertainty distribution changes here.
+
+## Ada overloads: functions with a C uncertainty form
+
+List made from `capi/include/` (a `_u` or `_propagate` name; the `_f32` form counted with its f64 form): 54 functions.
+Ada has Measured overloads for 5 of them: `flow_area`, `wetted_perimeter`, `top_width`, `hydraulic_radius`, `centroid_depth` (rectangle, trapezoid, triangle; a circular section returns No_Value because the circle seams are not written yet).
+
+Missing in `ada/` (49):
+
+- `alternate_depth`
+- `bedload_eb`
+- `bedload_mpm`
+- `broad_crested_weir_discharge`
+- `chezy_coefficient`
+- `chezy_discharge`
+- `chezy_normal_depth`
+- `compound_conveyance_dcm`
+- `compound_conveyance_scm`
+- `compound_flow_area`
+- `compound_hydraulic_radius`
+- `compound_top_width`
+- `compound_wetted_perimeter`
+- `critical_depth`
+- `critical_shear_stress`
+- `critical_slope`
+- `culvert`
+- `culvert_full_flow_discharge`
+- `culvert_full_flow_loss`
+- `culvert_outlet_control_discharge`
+- `culvert_outlet_control_headwater`
+- `energy_discharge`
+- `friction_slope`
+- `froude_number`
+- `gvf_slope`
+- `jump_head_loss`
+- `manning_discharge`
+- `manning_roughness`
+- `max_discharge_at_energy`
+- `mean_boundary_shear_stress`
+- `minimum_specific_energy`
+- `normal_depth`
+- `parabola_area`
+- `parabola_hydraulic_radius`
+- `parabola_top_width`
+- `parabola_wetted_perimeter`
+- `reach`
+- `rectangular_weir_discharge`
+- `rectangular_weir_head`
+- `section`
+- `sequent_depth`
+- `shields_parameter`
+- `specific_energy`
+- `specific_force`
+- `standard_step_depth`
+- `trapezoidal_weir_discharge`
+- `trapezoidal_weir_head`
+- `v_notch_weir_discharge`
+- `v_notch_weir_head`
+
+None is excluded for a design reason. They remain open because `Uncertain.Max_Inputs` is 4 and the gradient arrays have fixed size 4: a function with five or more measured inputs needs that limit raised first, and each function needs its own gradient and tests. The circular section also remains open.
