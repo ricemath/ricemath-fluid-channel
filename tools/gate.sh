@@ -787,6 +787,6 @@ require_tool cobc
 cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
 bash cobol/build.sh > target/cobol-gate.txt 2>&1 || { cat target/cobol-gate.txt; fail "a COBOL test failed or did not build"; }
 cat target/cobol-gate.txt
-grep -q '^PASS$' target/cobol-gate.txt || fail "the COBOL replay test printed no PASS"
+[ "$(grep -c '^PASS$' target/cobol-gate.txt)" -ge 2 ] || fail "a COBOL test printed no PASS"
 
 printf '\nGATE GREEN\n'
