@@ -803,11 +803,7 @@ fn compound_run<T: Float>(
             .copied()
             .unwrap_or(0.0)
     };
-    let nominal = Seams {
-        over: at(5) > at(2),
-        left: at(3) > 0.0,
-        right: at(4) > 0.0,
-    };
+    let nominal = (at(5) > at(2), at(3) > 0.0, at(4) > 0.0);
     // Seams: depth at the bank height, and each floodplain width at 0.
     let var_q = sdv(5) * sdv(5) + sdv(2) * sdv(2) - 2.0 * rho(5, 2) * sdv(5) * sdv(2);
     let sd_q = libm::sqrt(var_q.max(0.0));
@@ -1111,7 +1107,11 @@ fn conveyance_run<T: Float>(
             .copied()
             .unwrap_or(0.0)
     };
-    let nominal = (at(5) > at(2), at(3) > 0.0, at(4) > 0.0);
+    let nominal = Seams {
+        over: at(5) > at(2),
+        left: at(3) > 0.0,
+        right: at(4) > 0.0,
+    };
     let var_q = sdv(5) * sdv(5) + sdv(2) * sdv(2) - 2.0 * rho(5, 2) * sdv(5) * sdv(2);
     let sd_q = libm::sqrt(var_q.max(0.0));
     let near = [
