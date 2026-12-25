@@ -50,12 +50,15 @@ package body Uncertain_Tests is
                      elsif Kind = "trap" then (U.Plain.Shapes.Trapezoidal, (P1, 0.0), (P2, 0.0))
                      else (U.Plain.Shapes.Triangular, (P1, 0.0)));
                begin
-                  if Kind /= "circ" and then Name in "flow_area" | "wetted_perimeter" | "top_width"
+                  if Kind /= "circ" and then Name in "flow_area" | "wetted_perimeter" | "top_width" | "hydraulic_radius"
+                    | "centroid_depth"
                   then
                      declare
                         R : constant U.Result :=
                           (if Name = "flow_area" then U.Flow_Area (M, (Y, 0.0))
                            elsif Name = "wetted_perimeter" then U.Wetted_Perimeter (M, (Y, 0.0))
+                           elsif Name = "hydraulic_radius" then U.Hydraulic_Radius (M, (Y, 0.0))
+                           elsif Name = "centroid_depth" then U.Centroid_Depth (M, (Y, 0.0))
                            else U.Top_Width (M, (Y, 0.0)));
                      begin
                         Count := Count + 1;

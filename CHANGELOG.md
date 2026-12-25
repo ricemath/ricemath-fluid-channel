@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- Ada: `Section_Uncertain` has Measured overloads for `Hydraulic_Radius` and `Centroid_Depth` (rectangle, trapezoid, triangle). The list of the 49 functions still without an Ada form is in `docs/uncertainty-scope.md`.
 - Python: the 37 functions that have a C `_propagate` entry point (and their `_f32` forms) accept your own number type (with `nominal` and `std_dev` attributes) in place of any scalar argument. New `NearLimitWarning`. Plain calls do not change.
 - Python: the release workflow builds a source package (it needs Rust, no built C library) and wheels for free-threaded Python 3.14t; both are build artifacts and are not on PyPI yet.
 - MATLAB and Octave: scalar measured inputs (a struct with `value` and `std_dev`) in every in-scope function, in the place of a number, returning `value`, `std_dev` and `gradient`; `near_limit` warnings; see `docs/matlab.md`. Plain calls do not change.
