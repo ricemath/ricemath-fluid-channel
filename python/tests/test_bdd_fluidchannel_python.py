@@ -5,6 +5,7 @@ pytest-bdd is not installed on the gate machine: the Given, When and Then steps 
 
 import inspect
 import math
+import re
 import sys
 import warnings
 from pathlib import Path
@@ -33,10 +34,13 @@ class Num:
 
     def __init__(self, nominal: float, terms: dict[object, float] | None = None, sd: float = 0.0):
         self.nominal = nominal
+        self.fixed: float | None = None
         self.terms = dict(terms) if terms is not None else {self: sd}
 
     @property
     def std_dev(self) -> float:
+        if self.fixed is not None:
+            return self.fixed
         return math.sqrt(sum(c * c for c in self.terms.values()))
 
     def covariance(self, other: "Num") -> float:
@@ -115,7 +119,7 @@ def test_mixed_python_arguments() -> None:
             replaced = dict(arguments)
             steps = {}
             for key in combination:
-                steps[key] = 1e-4 * (abs(arguments[key]) + 1.0)  # type: ignore[arg-type]
+                steps[key] = 1e-3 * abs(arguments[key])  # type: ignore[arg-type]
                 replaced[key] = Num(arguments[key], sd=steps[key])  # type: ignore[arg-type]
             result = function(**replaced)
             # Then the nominal keeps the plain bits and the deviation follows the gradient
@@ -123,9 +127,10 @@ def test_mixed_python_arguments() -> None:
             slopes = []
             for key in combination:
                 up, down = dict(arguments), dict(arguments)
-                up[key] = arguments[key] + steps[key]  # type: ignore[operator]
-                down[key] = arguments[key] - steps[key]  # type: ignore[operator]
-                slopes.append((function(**up) - function(**down)) / 2.0)
+                half = steps[key] * 1e-3  # a small difference: the gradient, not the curvature
+                up[key] = arguments[key] + half  # type: ignore[operator]
+                down[key] = arguments[key] - half  # type: ignore[operator]
+                slopes.append((function(**up) - function(**down)) / (2.0 * half) * steps[key])
             expected = math.sqrt(sum(s * s for s in slopes))
             assert result.std_dev == pytest.approx(expected, rel=1e-3, abs=1e-12), (name, combination)
 
@@ -207,7 +212,9 @@ def test_python_rejected_arguments(deviation: float) -> None:
     # Given a bad deviation
     # When Python evaluates the call
     with pytest.raises(channel.InvalidInputError, match="std_dev"):
-        channel.flow_area(RECT, Num(0.5, {"s": deviation}))
+        bad = Num(0.5)
+        bad.fixed = deviation
+        channel.flow_area(RECT, bad)
 
 
 def test_python_rejected_batch_array() -> None:
@@ -224,11 +231,14 @@ def test_python_signatures_and_examples() -> None:
     stub = (ROOT / "python/pyrmathfluidchannel/__init__.pyi").read_text()
     pages = [(ROOT / "docs/python.md").read_text(), (ROOT / "python/README.md").read_text()]
     # When their signatures and examples are checked
+    aliases = dict(re.findall(r"^(\w+) = (\w+)$", stub, re.MULTILINE))
     for name in IN_SCOPE:
         # Then each plain stub signature precedes its uncertain overload
+        name = aliases.get(name, name)
         first = stub.index(f"def {name}(")
         assert "@overload" in stub[max(0, first - 12) : first]
-        assert stub.index(f"def {name}(", first + 1) > first
+        second = stub.index(f"def {name}(", first + 1)
+        assert "-> float" in stub[first:second] and "_U" in stub[second : second + 400]
     for page in pages:
         section = page.index("## Uncertain numbers")
         assert "uncertain" not in page[:section].lower().replace("uncertain.", "")

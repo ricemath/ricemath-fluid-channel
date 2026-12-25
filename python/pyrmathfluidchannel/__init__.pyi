@@ -335,9 +335,14 @@ def standard_step_profile(
 
 standard_step_profile_f32 = standard_step_profile
 
+@overload
 def manning_discharge(
     section: Section, depth: float, n: float, slope: float, k: float
 ) -> float: ...
+@overload
+def manning_discharge(
+    section: Section, depth: float | _U, n: float | _U, slope: float | _U, k: float | _U
+) -> _U: ...
 
 manning_discharge_f32 = manning_discharge
 
