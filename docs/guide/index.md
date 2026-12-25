@@ -34,6 +34,10 @@ The groups below follow the [README](../../README.md). SI units are examples; us
 | What is triangular notch, V-notch, or broad-crested weir discharge? | `v_notch_weir_discharge`, `broad_crested_weir_discharge` | [Weir flow](weir-discharge-and-head.md) |
 | What is full-pipe culvert loss or outlet-control headwater above the inlet invert? | `culvert_full_flow_loss`, `culvert_outlet_control_headwater` | [Full-barrel culvert](culvert-outlet-control-headwater.md) |
 
+## Numbers with an uncertainty
+
+When an input has a known standard deviation, read [Numbers with an uncertainty](numbers-with-an-uncertainty.md). Every call above stays the same without it.
+
 ## Check assumptions and validation
 
 The crate implements pure mechanics; roughness and coefficients are caller inputs. [Release scope](../../PLAN.md) excludes design-code factors, culvert inlet control, and part-full culvert flow. Each page gives input domains, errors, pitfalls, and fixture results from the [validation report](../validation-report.json). Run the matching examples in [tests/doc_examples.rs](../../tests/doc_examples.rs).
