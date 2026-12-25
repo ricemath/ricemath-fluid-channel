@@ -1485,6 +1485,2261 @@
       }
     },
     {
+      "id": "MANNING_DISCHARGE_U",
+      "name": "MANNING_DISCHARGE_U",
+      "description": "Reads one number; an empty cell counts as 0. */ function num(cell: unknown, what: string): number { if (cell === undefined || cell === null || cell === \"\") { return 0; } if (typeof cell !== \"number\") { throw new ExcelError(\"#VALUE!\", `${what}: expected a number`); } return cell; }  /** Reads a standard deviation; an empty cell counts as 0. */ function sd(cell: unknown, what: string): number { return num(cell, `${what} std_dev`); }  /** Pairs a value and its standard deviation. */ function m(value: number, stdDev: number, what: string): Measure { return { value: num(value, what), stdDev: sd(stdDev, what) }; }  function oneRow(range: unknown[][], count: number, what: string): unknown[] { const row = range[0]; if (range.length !== 1 || row?.length !== count) { throw new ExcelError(\"#VALUE!\", `${what}: expected one row of ${String(count)} cells`); } return row; }  function toSection(range: Grid, spread: Grid): MeasuredSection { const v = oneRow(range, SECTION_FIELDS, \"section\"); const s = oneRow(spread, SECTION_FIELDS, \"section std_dev\"); const kind = v[4]; if (typeof kind !== \"number\" || !Number.isInteger(kind) || kind < 0 || kind > 3) { throw new ExcelError( \"#NUM!\", \"kind: must be 0 (rectangle), 1 (trapezoid), 2 (triangle) or 3 (circle)\", ); } return { width: m(num(v[0], \"width\"), num(s[0], \"width\"), \"width\"), bottom_width: m(num(v[1], \"bottom_width\"), num(s[1], \"bottom_width\"), \"bottom_width\"), side_slope: m(num(v[2], \"side_slope\"), num(s[2], \"side_slope\"), \"side_slope\"), diameter: m(num(v[3], \"diameter\"), num(s[3], \"diameter\"), \"diameter\"), kind, }; }  function toCulvert(range: Grid, spread: Grid): MeasuredCulvert { const v = oneRow(range, CULVERT_FIELDS, \"culvert\"); const s = oneRow(spread, CULVERT_FIELDS, \"culvert std_dev\"); const barrel = v[6]; if (barrel !== 0 && barrel !== 1) { throw new ExcelError(\"#NUM!\", \"barrel: must be 0 (circle) or 1 (box)\"); } const f = (i: number, what: string): Measure => m(num(v[i], what), num(s[i], what), what); return { diameter: f(0, \"diameter\"), span: f(1, \"span\"), rise: f(2, \"rise\"), length: f(3, \"length\"), n: f(4, \"n\"), entrance_loss: f(5, \"entrance_loss\"), barrel, }; }  /** One result row: value, std_dev, note (empty, or the near_limit warning). */ function row(r: MeasuredResult): Cell[][] { const w = r.warnings[0]; return [[r.value, r.stdDev, w === undefined ? \"\" : `near_limit: ${w.input}`]]; }  /** Discharge by Manning. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEZY_DISCHARGE_U",
+      "name": "CHEZY_DISCHARGE_U",
+      "description": "Discharge by Chezy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chezy coefficient, greater than 0, in length to the power one half per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_SLOPE_U",
+      "name": "CRITICAL_SLOPE_U",
+      "description": "Critical slope of a section. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_DEPTH_U",
+      "name": "NORMAL_DEPTH_U",
+      "description": "Normal depth by Manning. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEZY_NORMAL_DEPTH_U",
+      "name": "CHEZY_NORMAL_DEPTH_U",
+      "description": "Normal depth by Chezy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chezy coefficient, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRICTION_SLOPE_U",
+      "name": "FRICTION_SLOPE_U",
+      "description": "Friction slope by Manning. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GVF_SLOPE_U",
+      "name": "GVF_SLOPE_U",
+      "description": "Slope of the water surface of gradually varied flow. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STANDARD_STEP_DEPTH_U",
+      "name": "STANDARD_STEP_DEPTH_U",
+      "description": "Depth at the next station by the standard step method. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Manning roughness, greater than 0, in the unit system of k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, finite, dimensionless (negative for an adverse bed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Known depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Step length, finite and nonzero, a length; positive upstream for subcritical flow, negative downstream for supercritical flow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx_std_dev",
+          "description": "Standard deviation of dx, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CULVERT_FULL_FLOW_LOSS_U",
+      "name": "CULVERT_FULL_FLOW_LOSS_U",
+      "description": "function toCulvert(range: number[][]): Culvert { const row = range[0]; if (range.length !== 1 || row?.length !== CULVERT_FIELDS) { throw new ExcelError(\"#VALUE!\", `culvert: expected one row of ${String(CULVERT_FIELDS)} cells`); } const [diameter, span, rise, length, n, entranceLoss, barrel] = row as [ number, number, number, number, number, number, number, ]; if (barrel !== 0 && barrel !== 1) { throw new ExcelError(\"#NUM!\", \"barrel: must be 0 (circle) or 1 (box)\"); } return { diameter, span, rise, length, n, entrance_loss: entranceLoss, barrel }; }  /** Head loss of a barrel that flows full. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "culvert_std_dev",
+          "description": "Standard deviation of culvert, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CULVERT_OUTLET_CONTROL_HEADWATER_U",
+      "name": "CULVERT_OUTLET_CONTROL_HEADWATER_U",
+      "description": "Headwater depth of a culvert under outlet control. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth",
+          "description": "Depth at the outlet, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Barrel slope, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "culvert_std_dev",
+          "description": "Standard deviation of culvert, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth_std_dev",
+          "description": "Standard deviation of outlet_depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CULVERT_FULL_FLOW_DISCHARGE_U",
+      "name": "CULVERT_FULL_FLOW_DISCHARGE_U",
+      "description": "Discharge of a barrel that flows full, from a head loss. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loss",
+          "description": "Head loss, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "culvert_std_dev",
+          "description": "Standard deviation of culvert, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loss_std_dev",
+          "description": "Standard deviation of loss, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CULVERT_OUTLET_CONTROL_DISCHARGE_U",
+      "name": "CULVERT_OUTLET_CONTROL_DISCHARGE_U",
+      "description": "Discharge of a culvert under outlet control, from a headwater depth. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "culvert",
+          "description": "One row: diameter, span, rise, length, n, entrance_loss, barrel (0 circle, 1 box); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "headwater",
+          "description": "Headwater depth, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth",
+          "description": "Depth at the outlet, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Barrel slope, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "culvert_std_dev",
+          "description": "Standard deviation of culvert, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "headwater_std_dev",
+          "description": "Standard deviation of headwater, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outlet_depth_std_dev",
+          "description": "Standard deviation of outlet_depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLOW_AREA_U",
+      "name": "FLOW_AREA_U",
+      "description": "function toSection(range: Grid): Section { const row = range[0]; if (range.length !== 1 || row?.length !== SECTION_FIELDS) { throw new ExcelError(\"#VALUE!\", `section: expected one row of ${String(SECTION_FIELDS)} cells`); } const [width, bottomWidth, sideSlope, diameter, kind] = row as [N, N, N, N, N]; if (!Number.isInteger(kind) || kind < 0 || kind > 3) { throw new ExcelError( \"#NUM!\", \"kind: must be 0 (rectangle), 1 (trapezoid), 2 (triangle) or 3 (circle)\", ); } return { width, bottom_width: bottomWidth, side_slope: sideSlope, diameter, kind }; }  /** Area of flow. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WETTED_PERIMETER_U",
+      "name": "WETTED_PERIMETER_U",
+      "description": "Wetted perimeter. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TOP_WIDTH_U",
+      "name": "TOP_WIDTH_U",
+      "description": "Top width of the water surface. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HYDRAULIC_RADIUS_U",
+      "name": "HYDRAULIC_RADIUS_U",
+      "description": "Hydraulic radius. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CENTROID_DEPTH_U",
+      "name": "CENTROID_DEPTH_U",
+      "description": "Depth of the centroid of the flow area. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROUDE_NUMBER_U",
+      "name": "FROUDE_NUMBER_U",
+      "description": "Froude number. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_DEPTH_U",
+      "name": "CRITICAL_DEPTH_U",
+      "description": "Critical depth. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPECIFIC_ENERGY_U",
+      "name": "SPECIFIC_ENERGY_U",
+      "description": "Specific energy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALTERNATE_DEPTH_U",
+      "name": "ALTERNATE_DEPTH_U",
+      "description": "Alternate depth with the same specific energy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPECIFIC_FORCE_U",
+      "name": "SPECIFIC_FORCE_U",
+      "description": "Specific force. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEQUENT_DEPTH_U",
+      "name": "SEQUENT_DEPTH_U",
+      "description": "Sequent depth of a hydraulic jump. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JUMP_HEAD_LOSS_U",
+      "name": "JUMP_HEAD_LOSS_U",
+      "description": "Head loss of a hydraulic jump. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_WEIR_DISCHARGE_U",
+      "name": "RECTANGULAR_WEIR_DISCHARGE_U",
+      "description": "Discharge over a rectangular weir. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head_std_dev",
+          "description": "Standard deviation of head, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "V_NOTCH_WEIR_DISCHARGE_U",
+      "name": "V_NOTCH_WEIR_DISCHARGE_U",
+      "description": "Discharge over a V-notch weir. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Full notch angle, greater than 0 and less than pi, in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the notch, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head_std_dev",
+          "description": "Standard deviation of head, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BROAD_CRESTED_WEIR_DISCHARGE_U",
+      "name": "BROAD_CRESTED_WEIR_DISCHARGE_U",
+      "description": "Discharge over a broad-crested weir. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head_std_dev",
+          "description": "Standard deviation of head, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_WEIR_HEAD_U",
+      "name": "RECTANGULAR_WEIR_HEAD_U",
+      "description": "Head over a rectangular weir from a discharge. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRAPEZOIDAL_WEIR_DISCHARGE_U",
+      "name": "TRAPEZOIDAL_WEIR_DISCHARGE_U",
+      "description": "Discharge over a trapezoidal weir. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope, horizontal per vertical, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head",
+          "description": "Head over the crest, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "head_std_dev",
+          "description": "Standard deviation of head, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRAPEZOIDAL_WEIR_HEAD_U",
+      "name": "TRAPEZOIDAL_WEIR_HEAD_U",
+      "description": "Head over a trapezoidal weir from a discharge. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Crest width, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope",
+          "description": "Side slope, horizontal per vertical, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "side_slope_std_dev",
+          "description": "Standard deviation of side_slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "V_NOTCH_WEIR_HEAD_U",
+      "name": "V_NOTCH_WEIR_HEAD_U",
+      "description": "Head over a V-notch weir from a discharge. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Full notch angle, greater than 0 and less than pi, in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Caller-supplied discharge coefficient, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_std_dev",
+          "description": "Standard deviation of cd, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MINIMUM_SPECIFIC_ENERGY_U",
+      "name": "MINIMUM_SPECIFIC_ENERGY_U",
+      "description": "Minimum specific energy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, at least 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENERGY_DISCHARGE_U",
+      "name": "ENERGY_DISCHARGE_U",
+      "description": "Discharge at a depth and a specific energy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, at least 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy",
+          "description": "Specific energy, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy_std_dev",
+          "description": "Standard deviation of energy, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAX_DISCHARGE_AT_ENERGY_U",
+      "name": "MAX_DISCHARGE_AT_ENERGY_U",
+      "description": "Largest discharge at a specific energy. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "energy",
+          "description": "Specific energy, greater than 0, a length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "energy_std_dev",
+          "description": "Standard deviation of energy, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MANNING_ROUGHNESS_U",
+      "name": "MANNING_ROUGHNESS_U",
+      "description": "Manning roughness from a known flow. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Unit constant, greater than 0 (1 in SI, 1.486 in US customary units).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_std_dev",
+          "description": "Standard deviation of k, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEZY_COEFFICIENT_U",
+      "name": "CHEZY_COEFFICIENT_U",
+      "description": "Chezy coefficient from a known flow. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge",
+          "description": "Discharge, greater than 0, in the unit of the lengths cubed per second.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, greater than 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_std_dev",
+          "description": "Standard deviation of discharge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_BOUNDARY_SHEAR_STRESS_U",
+      "name": "MEAN_BOUNDARY_SHEAR_STRESS_U",
+      "description": "Mean shear stress on the boundary. With a standard deviation for each input; returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "One row: width, bottom_width, side_slope, diameter, kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle); lengths in the caller's unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth",
+          "description": "Depth, greater than 0, a length (at most the diameter for a circle).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope",
+          "description": "Bed slope, at least 0, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Fluid density, greater than 0, in mass per volume.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, greater than 0, in the unit of the lengths per second squared.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section_std_dev",
+          "description": "Standard deviation of section, in its unit; an empty cell counts as 0; same shape as the input (the kind cell is ignored).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "depth_std_dev",
+          "description": "Standard deviation of depth, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slope_std_dev",
+          "description": "Standard deviation of slope, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density_std_dev",
+          "description": "Standard deviation of density, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PARABOLA_AREA",
       "name": "PARABOLA_AREA",
       "description": "Flow area of a parabolic channel.",
