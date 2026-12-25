@@ -387,7 +387,7 @@ def gen(kind: str, name: str, args: list[str]) -> tuple[list[str], list[str], st
     cargs = "std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail"
     iface = [f"    function {cproc}({lead_arg}{tail_args(args)}{cargs}) result(status) &",
              f'        bind(c, name="{cname}")',
-             "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail"]
+             "      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail"]
     if lead:
         iface.append(f"      {ctype}, intent(in) :: {lead}")
     if kind == "sr":

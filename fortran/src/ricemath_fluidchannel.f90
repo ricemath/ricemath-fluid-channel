@@ -399,7 +399,7 @@ module ricemath_fluidchannel
   interface
     function c_p_flow_area(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_flow_area_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -412,7 +412,7 @@ module ricemath_fluidchannel
     end function c_p_flow_area
     function c_p_wetted_perimeter(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_wetted_perimeter_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -425,7 +425,7 @@ module ricemath_fluidchannel
     end function c_p_wetted_perimeter
     function c_p_top_width(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_top_width_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -438,7 +438,7 @@ module ricemath_fluidchannel
     end function c_p_top_width
     function c_p_hydraulic_radius(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_hydraulic_radius_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -451,7 +451,7 @@ module ricemath_fluidchannel
     end function c_p_hydraulic_radius
     function c_p_centroid_depth(section, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_centroid_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -464,7 +464,7 @@ module ricemath_fluidchannel
     end function c_p_centroid_depth
     function c_p_froude_number(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_froude_number_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -479,7 +479,7 @@ module ricemath_fluidchannel
     end function c_p_froude_number
     function c_p_specific_energy(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_specific_energy_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -494,7 +494,7 @@ module ricemath_fluidchannel
     end function c_p_specific_energy
     function c_p_specific_force(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_specific_force_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -509,7 +509,7 @@ module ricemath_fluidchannel
     end function c_p_specific_force
     function c_p_alternate_depth(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_alternate_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -524,7 +524,7 @@ module ricemath_fluidchannel
     end function c_p_alternate_depth
     function c_p_jump_head_loss(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_jump_head_loss_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -539,7 +539,7 @@ module ricemath_fluidchannel
     end function c_p_jump_head_loss
     function c_p_sequent_depth(section, depth, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_sequent_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -554,7 +554,7 @@ module ricemath_fluidchannel
     end function c_p_sequent_depth
     function c_p_energy_discharge(section, depth, energy, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_energy_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: energy
@@ -569,7 +569,7 @@ module ricemath_fluidchannel
     end function c_p_energy_discharge
     function c_p_critical_depth(section, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_critical_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: discharge
       real(c_double), value :: g
@@ -583,7 +583,7 @@ module ricemath_fluidchannel
     end function c_p_critical_depth
     function c_p_minimum_specific_energy(section, discharge, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_minimum_specific_energy_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: discharge
       real(c_double), value :: g
@@ -597,7 +597,7 @@ module ricemath_fluidchannel
     end function c_p_minimum_specific_energy
     function c_p_max_discharge_at_energy(section, energy, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_max_discharge_at_energy_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: energy
       real(c_double), value :: g
@@ -611,7 +611,7 @@ module ricemath_fluidchannel
     end function c_p_max_discharge_at_energy
     function c_p_manning_discharge(section, depth, n, slope, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_manning_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: n
@@ -627,7 +627,7 @@ module ricemath_fluidchannel
     end function c_p_manning_discharge
     function c_p_chezy_discharge(section, depth, c, slope, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_chezy_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: c
@@ -642,7 +642,7 @@ module ricemath_fluidchannel
     end function c_p_chezy_discharge
     function c_p_critical_slope(section, discharge, n, k, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_critical_slope_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: discharge
       real(c_double), value :: n
@@ -658,7 +658,7 @@ module ricemath_fluidchannel
     end function c_p_critical_slope
     function c_p_manning_roughness(section, depth, discharge, slope, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_manning_roughness_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -674,7 +674,7 @@ module ricemath_fluidchannel
     end function c_p_manning_roughness
     function c_p_chezy_coefficient(section, depth, discharge, slope, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_chezy_coefficient_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -689,7 +689,7 @@ module ricemath_fluidchannel
     end function c_p_chezy_coefficient
     function c_p_mean_boundary_shear_stress(section, depth, slope, density, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_mean_boundary_shear_stress_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: slope
@@ -705,7 +705,7 @@ module ricemath_fluidchannel
     end function c_p_mean_boundary_shear_stress
     function c_p_friction_slope(section, depth, discharge, n, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_friction_slope_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -721,7 +721,7 @@ module ricemath_fluidchannel
     end function c_p_friction_slope
     function c_p_gvf_slope(section, depth, discharge, n, slope, k, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_gvf_slope_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: depth
       real(c_double), value :: discharge
@@ -739,7 +739,7 @@ module ricemath_fluidchannel
     end function c_p_gvf_slope
     function c_p_normal_depth(section, discharge, n, slope, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_normal_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: discharge
       real(c_double), value :: n
@@ -755,7 +755,7 @@ module ricemath_fluidchannel
     end function c_p_normal_depth
     function c_p_chezy_normal_depth(section, discharge, c, slope, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_chezy_normal_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       real(c_double), value :: discharge
       real(c_double), value :: c
@@ -770,7 +770,7 @@ module ricemath_fluidchannel
     end function c_p_chezy_normal_depth
     function c_p_culvert_full_flow_loss(culvert, discharge, k, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_culvert_full_flow_loss_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_culvert), intent(in) :: culvert
       real(c_double), value :: discharge
       real(c_double), value :: k
@@ -785,7 +785,7 @@ module ricemath_fluidchannel
     end function c_p_culvert_full_flow_loss
     function c_p_culvert_full_flow_discharge(culvert, loss, k, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_culvert_full_flow_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_culvert), intent(in) :: culvert
       real(c_double), value :: loss
       real(c_double), value :: k
@@ -800,7 +800,7 @@ module ricemath_fluidchannel
     end function c_p_culvert_full_flow_discharge
     function c_p_culvert_outlet_control_headwater(culvert, discharge, k, g, outlet_depth, slope, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_culvert_outlet_control_headwater_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_culvert), intent(in) :: culvert
       real(c_double), value :: discharge
       real(c_double), value :: k
@@ -817,7 +817,7 @@ module ricemath_fluidchannel
     end function c_p_culvert_outlet_control_headwater
     function c_p_culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_culvert_outlet_control_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_culvert), intent(in) :: culvert
       real(c_double), value :: headwater
       real(c_double), value :: k
@@ -834,7 +834,7 @@ module ricemath_fluidchannel
     end function c_p_culvert_outlet_control_discharge
     function c_p_standard_step_depth(section, reach, depth, dx, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_standard_step_depth_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       type(fc_section), intent(in) :: section
       type(fc_reach), intent(in) :: reach
       real(c_double), value :: depth
@@ -849,7 +849,7 @@ module ricemath_fluidchannel
     end function c_p_standard_step_depth
     function c_p_rectangular_weir_discharge(width, head, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_rectangular_weir_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: width
       real(c_double), value :: head
       real(c_double), value :: cd
@@ -864,7 +864,7 @@ module ricemath_fluidchannel
     end function c_p_rectangular_weir_discharge
     function c_p_v_notch_weir_discharge(angle, head, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_v_notch_weir_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: angle
       real(c_double), value :: head
       real(c_double), value :: cd
@@ -879,7 +879,7 @@ module ricemath_fluidchannel
     end function c_p_v_notch_weir_discharge
     function c_p_broad_crested_weir_discharge(width, head, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_broad_crested_weir_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: width
       real(c_double), value :: head
       real(c_double), value :: cd
@@ -894,7 +894,7 @@ module ricemath_fluidchannel
     end function c_p_broad_crested_weir_discharge
     function c_p_rectangular_weir_head(width, discharge, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_rectangular_weir_head_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: width
       real(c_double), value :: discharge
       real(c_double), value :: cd
@@ -909,7 +909,7 @@ module ricemath_fluidchannel
     end function c_p_rectangular_weir_head
     function c_p_trapezoidal_weir_discharge(width, side_slope, head, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_trapezoidal_weir_discharge_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: width
       real(c_double), value :: side_slope
       real(c_double), value :: head
@@ -925,7 +925,7 @@ module ricemath_fluidchannel
     end function c_p_trapezoidal_weir_discharge
     function c_p_trapezoidal_weir_head(width, side_slope, discharge, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_trapezoidal_weir_head_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: width
       real(c_double), value :: side_slope
       real(c_double), value :: discharge
@@ -941,7 +941,7 @@ module ricemath_fluidchannel
     end function c_p_trapezoidal_weir_head
     function c_p_v_notch_weir_head(angle, discharge, cd, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_v_notch_weir_head_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: angle
       real(c_double), value :: discharge
       real(c_double), value :: cd
@@ -956,7 +956,7 @@ module ricemath_fluidchannel
     end function c_p_v_notch_weir_head
     function c_p_parabola_area(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_parabola_area_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: c
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -969,7 +969,7 @@ module ricemath_fluidchannel
     end function c_p_parabola_area
     function c_p_parabola_wetted_perimeter(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_parabola_wetted_perimeter_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: c
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -982,7 +982,7 @@ module ricemath_fluidchannel
     end function c_p_parabola_wetted_perimeter
     function c_p_parabola_top_width(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_parabola_top_width_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: c
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -995,7 +995,7 @@ module ricemath_fluidchannel
     end function c_p_parabola_top_width
     function c_p_parabola_hydraulic_radius(c, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_parabola_hydraulic_radius_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: c
       real(c_double), value :: depth
       real(c_double), intent(in) :: std_dev(*)
@@ -1008,7 +1008,7 @@ module ricemath_fluidchannel
     end function c_p_parabola_hydraulic_radius
     function c_p_compound_flow_area(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_flow_area_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1025,7 +1025,7 @@ module ricemath_fluidchannel
     end function c_p_compound_flow_area
     function c_p_compound_wetted_perimeter(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_wetted_perimeter_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1042,7 +1042,7 @@ module ricemath_fluidchannel
     end function c_p_compound_wetted_perimeter
     function c_p_compound_top_width(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_top_width_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1059,7 +1059,7 @@ module ricemath_fluidchannel
     end function c_p_compound_top_width
     function c_p_compound_hydraulic_radius(bottom_width, side_slope, bank_height, left_width, right_width, depth, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_hydraulic_radius_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1076,7 +1076,7 @@ module ricemath_fluidchannel
     end function c_p_compound_hydraulic_radius
     function c_p_compound_conveyance_dcm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_conveyance_dcm_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1096,7 +1096,7 @@ module ricemath_fluidchannel
     end function c_p_compound_conveyance_dcm
     function c_p_compound_conveyance_scm(bottom_width, side_slope, bank_height, left_width, right_width, depth, n_main, n_plain, k, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_compound_conveyance_scm_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: bottom_width
       real(c_double), value :: side_slope
       real(c_double), value :: bank_height
@@ -1116,7 +1116,7 @@ module ricemath_fluidchannel
     end function c_p_compound_conveyance_scm
     function c_p_shields_parameter(shear_stress, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_shields_parameter_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: shear_stress
       real(c_double), value :: sediment_density
       real(c_double), value :: water_density
@@ -1132,7 +1132,7 @@ module ricemath_fluidchannel
     end function c_p_shields_parameter
     function c_p_critical_shear_stress(critical_shields, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_critical_shear_stress_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: critical_shields
       real(c_double), value :: sediment_density
       real(c_double), value :: water_density
@@ -1148,7 +1148,7 @@ module ricemath_fluidchannel
     end function c_p_critical_shear_stress
     function c_p_bedload_mpm(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_bedload_mpm_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: shear_stress
       real(c_double), value :: critical_shields
       real(c_double), value :: sediment_density
@@ -1165,7 +1165,7 @@ module ricemath_fluidchannel
     end function c_p_bedload_mpm
     function c_p_bedload_eb(shear_stress, critical_shields, sediment_density, water_density, grain_diameter, g, viscosity, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidchannel_bedload_eb_propagate")
-      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_error_detail
+      import :: c_int32_t, c_double, c_ptr, fc_section, fc_culvert, fc_reach, fc_error_detail
       real(c_double), value :: shear_stress
       real(c_double), value :: critical_shields
       real(c_double), value :: sediment_density
