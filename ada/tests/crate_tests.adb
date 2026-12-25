@@ -348,6 +348,11 @@ package body Crate_Tests is
    end Gvf_Tests;
    package body Gvf_Tests is separate;
 
+   package Missing_Tests is
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Missing_Tests;
+   package body Missing_Tests is separate;
+
    package Uniform_Weir_Tests is
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Uniform_Weir_Tests;
@@ -362,6 +367,7 @@ package body Crate_Tests is
    overriding procedure Register_Tests (T : in out Crate_Test_Case) is
    begin
       Register_Routine (T, Gvf_Tests.Properties'Access, "GVF and step fixtures and properties");
+      Register_Routine (T, Missing_Tests.Properties'Access, "normal, jump, profile class and step profile fixtures");
       Register_Routine (T, Uniform_Weir_Tests.Properties'Access, "uniform and weir fixtures and edges");
       Register_Routine (T, Energy_Tests.Properties'Access, "energy fixtures and properties");
       Register_Routine (T, Critical_Tests.Properties'Access, "critical fixtures f32/f64, balance and error order");
