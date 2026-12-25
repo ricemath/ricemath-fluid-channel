@@ -177,7 +177,7 @@ func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64)
 		return [5]float64{}, "", err
 	}
 	r := math.Sqrt(2 * g * (e - y))
-	grad := [5]float64{r * h.ga[0], r * h.ga[1], r*h.ga[2] - h.a*g/r, h.a * g / r, h.a * (e - y) / r}
+	grad = [5]float64{r * h.ga[0], r * h.ga[1], r*h.ga[2] - h.a*g/r, h.a * g / r, h.a * (e - y) / r}
 	w := sectionNearLimit(s, y, [3]float64{sd[0], sd[1], sd[2]})
 	if w == "" {
 		w = lowerWarn([]float64{g}, []float64{sd[4]}, []string{"g"}, []uint8{1})
