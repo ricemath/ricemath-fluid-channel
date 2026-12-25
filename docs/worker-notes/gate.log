@@ -3350,3 +3350,97 @@ warning: manifest has no documentation, homepage or repository
 🐍 Found CPython 3.14 at /tmp/skybuild-worker-demand-0696fe51df3542c28999dd868f9da141/sdist-check.LZXpp1/venv/bin/python
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathfluidchannel/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /tmp/skybuild-worker-demand-0696fe51df3542c28999dd868f9da141/sdist-check.LZXpp1/wheels/pyrmathfluidchannel-0.1.2-cp311-abi3-manylinux_2_35_x86_64.whl
+..........                                                               [100%]
+10 passed in 0.94s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/FluidChannel.pm syntax OK
+perl/lib/Math/RiceMath/FluidChannel/Error.pm syntax OK
+perl/lib/Math/RiceMath/FluidChannel/Expansion.pm syntax OK
+perl/lib/Math/RiceMath/FluidChannel/FFI.pm syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-expansion.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-uncertain.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/lib/Math/RiceMath/FluidChannel.pm source OK
+perl/lib/Math/RiceMath/FluidChannel/FFI.pm source OK
+perl/lib/Math/RiceMath/FluidChannel/Expansion.pm source OK
+perl/lib/Math/RiceMath/FluidChannel/Error.pm source OK
+perl/examples/example.pl source OK
+perl/t/30-uncertain.t source OK
+perl/t/20-docs.t source OK
+perl/t/22-pod.t source OK
+perl/t/02-part2.t source OK
+perl/t/21-dist.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/04-expansion.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests and standalone CPAN tarball outside the repository
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ....... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/01-smoke.t ...... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ...... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ...... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/04-expansion.t .. ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t ..... ok
+perl/t/20-docs.t ....... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/21-dist.t ....... ok
+perl/t/22-pod.t ........ ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/30-uncertain.t .. ok
+All tests successful.
+Files=10, Tests=6303,  5 wallclock secs ( 0.36 usr  0.04 sys +  4.60 cusr  0.69 csys =  5.69 CPU)
+Result: PASS
+
+== R: install the package from r/ and run testthat against the fixture results
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemathfluidchannel’ ...
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-14ubuntu1~24~ppa1) 15.2.0’
+make: Nothing to be done for 'all'.
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-165278-0916ce694ee34a599ccd0a874278b5cf/demand-0696fe51df3542c28999dd868f9da141-20261225-033907/work/target/r/library/00LOCK-r/00new/ricemathfluidchannel/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathfluidchannel)
