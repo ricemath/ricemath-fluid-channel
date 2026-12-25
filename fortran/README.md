@@ -518,7 +518,7 @@ These 14 calls take
 
 For example, a parabola with `c` = 1.5 and `depth` = 4.0 gives an area of 16.0 m^2. A grain of 0.002 m in a stress of 5 Pa gives a Shields parameter of 0.15445 and, with a critical value of 0.047, a bed load of 1.01396e-4 m^2/s (`bedload_mpm`). `fortran/test/expansion.f90` checks each of these functions against the reference data.
 
-These 14 functions have no measured form in Fortran yet: the generic names accept `fc_measured` only for the functions that the generator `tools/gen_fortran_measured.py` lists. Use the plain call.
+These 14 functions, `sequent_depth` and `standard_step_depth` also take `fc_measured` inputs in the same argument order. They return an `fc_measured_out`, as the other measured calls do. For `standard_step_depth`, give the reach as an `fc_reach_u`. `fortran/test/uncertain_forms.f90` checks each form against the reference data, its gradient against a central difference of the plain function, and one invalid input.
 
 ## Measured inputs and uncertainty
 

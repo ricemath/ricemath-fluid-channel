@@ -118,6 +118,14 @@ Every example below uses an array constant, such as `{0,2,1.5,0,1}`, in place of
 | [`FLUIDCHANNEL.TRAPEZOIDAL_WEIR_HEAD`](#fluidchanneltrapezoidal_weir_head) | Tells you how high the water rises over a trapezoid weir, when you know the discharge, the width and the side slope. |
 | [`FLUIDCHANNEL.V_NOTCH_WEIR_HEAD`](#fluidchannelv_notch_weir_head) | Tells you how high the water rises in a V-notch, when you know the discharge and the notch angle. |
 
+## Functions with an uncertainty for parabola, compound-section and sediment inputs
+
+The 14 functions for a parabola, a compound section and loose bed material have a form for numbers that you measured. Add `_U` to the name: `FLUIDCHANNEL.PARABOLA_AREA_U`, `FLUIDCHANNEL.PARABOLA_WETTED_PERIMETER_U`, `FLUIDCHANNEL.PARABOLA_TOP_WIDTH_U`, `FLUIDCHANNEL.PARABOLA_HYDRAULIC_RADIUS_U`, `FLUIDCHANNEL.COMPOUND_FLOW_AREA_U`, `FLUIDCHANNEL.COMPOUND_WETTED_PERIMETER_U`, `FLUIDCHANNEL.COMPOUND_TOP_WIDTH_U`, `FLUIDCHANNEL.COMPOUND_HYDRAULIC_RADIUS_U`, `FLUIDCHANNEL.COMPOUND_CONVEYANCE_DCM_U`, `FLUIDCHANNEL.COMPOUND_CONVEYANCE_SCM_U`, `FLUIDCHANNEL.SHIELDS_PARAMETER_U`, `FLUIDCHANNEL.CRITICAL_SHEAR_STRESS_U`, `FLUIDCHANNEL.BEDLOAD_MPM_U`, `FLUIDCHANNEL.BEDLOAD_EB_U`.
+
+Each form takes the arguments of the plain function. After them, it takes one standard deviation for each of them, in the same order and in the same unit. An empty cell counts as 0. The form gives one row of three cells: the value, its standard deviation and a note. The note is empty, or it says `near_limit: ` and the name of the input that is near a limit.
+
+For example, `=FLUIDCHANNEL.PARABOLA_AREA_U(1.5, 4, 0.01, 0.02)` gives the area of a parabola, its standard deviation and a note. An invalid input gives `#NUM!`, as for the plain function. A function with a step, such as `bedload_mpm` at the critical Shields parameter, gives `#NUM!` when a standard deviation is not 0 at the step.
+
 ### `FLUIDCHANNEL.CULVERT_FULL_FLOW_LOSS`
 
 **In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.

@@ -587,7 +587,7 @@ These functions measure the water in a section at a given depth.
 
 ## Parabola, compound sections and sediment
 
-These 14 functions work on a parabola section, a compound section (a trapezoid main channel with a flat floodplain on each side) and on loose bed material. All lengths are in metres, stresses in pascals, densities in kg/m^3, and `g` in m/s^2. Each call fails with `invalid_input` when an input is out of range. The text of each call says which. They are in the Fortran module and the COBOL copybooks. Each result below is a row of the reference data, checked to a relative 1e-13.
+These 14 functions work on a parabola section, a compound section (a trapezoid main channel with a flat floodplain on each side) and on loose bed material. All lengths are in metres, stresses in pascals, densities in kg/m^3, and `g` in m/s^2. Each call fails with `invalid_input` when an input is out of range. The text of each call says which. They are in the Fortran module and the COBOL copybooks. The Fortran module and the Excel add-in (as `FLUIDCHANNEL.<NAME>_U`) also take numbers with an uncertainty for each of them. Each result below is a row of the reference data, checked to a relative 1e-13.
 
 ### parabola_area, parabola_wetted_perimeter, parabola_top_width, parabola_hydraulic_radius
 
