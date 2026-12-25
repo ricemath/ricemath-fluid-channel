@@ -271,6 +271,59 @@ static double plain_at(const mxArray *a, mwIndex i) {
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i]
                          : ((const double *)mxGetData(a))[i];
 }
+/* Single precision branch: copies the inputs to float, calls the f32 C API and copies the depths out. */
+static int32_t standard_step_profile_f32(const mxArray *section_in, const mxArray *reach_in, const mxArray *depth_in,
+                                         const mxArray *stations_in, size_t n, mxArray *out,
+                                         rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section_f32 section = {0};
+    rm_fluidchannel_reach_f32 reach = {0};
+    float *stations = mxMalloc((n ? n : 1) * sizeof(float));
+    float *depths = mxMalloc((n ? n : 1) * sizeof(float));
+    int32_t code = 0;
+    for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, (mwIndex)i); }
+    section.width = (float)field_value(section_in, "width", 0);
+    section.bottom_width = (float)field_value(section_in, "bottom_width", 0);
+    section.side_slope = (float)field_value(section_in, "side_slope", 0);
+    section.diameter = (float)field_value(section_in, "diameter", 0);
+    section.kind = (int32_t)integer(field_value(section_in, "kind", 0), INT32_MIN, INT32_MAX);
+    reach.discharge = (float)field_value(reach_in, "discharge", 0);
+    reach.n = (float)field_value(reach_in, "n", 0);
+    reach.slope = (float)field_value(reach_in, "slope", 0);
+    reach.k = (float)field_value(reach_in, "k", 0);
+    reach.g = (float)field_value(reach_in, "g", 0);
+    code = rm_fluidchannel_standard_step_profile_f32(&section, &reach, (float)number(depth_in, 0), stations, n, n,
+                                                     depths, detail);
+    memcpy(mxGetData(out), depths, n * sizeof(float));
+    mxFree(stations);
+    mxFree(depths);
+    return code;
+}
+
+/* Double precision branch: calls the f64 C API with the vector and writes the depths into the output. */
+static int32_t standard_step_profile_f64(const mxArray *section_in, const mxArray *reach_in, const mxArray *depth_in,
+                                         const mxArray *stations_in, size_t n, mxArray *out,
+                                         rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    rm_fluidchannel_reach reach = {0};
+    double *stations = mxMalloc((n ? n : 1) * sizeof(double));
+    int32_t code = 0;
+    for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, (mwIndex)i); }
+    section.width = field_value(section_in, "width", 0);
+    section.bottom_width = field_value(section_in, "bottom_width", 0);
+    section.side_slope = field_value(section_in, "side_slope", 0);
+    section.diameter = field_value(section_in, "diameter", 0);
+    section.kind = (int32_t)integer(field_value(section_in, "kind", 0), INT32_MIN, INT32_MAX);
+    reach.discharge = field_value(reach_in, "discharge", 0);
+    reach.n = field_value(reach_in, "n", 0);
+    reach.slope = field_value(reach_in, "slope", 0);
+    reach.k = field_value(reach_in, "k", 0);
+    reach.g = field_value(reach_in, "g", 0);
+    code = rm_fluidchannel_standard_step_profile(&section, &reach, number(depth_in, 0), stations, n, n,
+                                                 mxGetPr(out), detail);
+    mxFree(stations);
+    return code;
+}
+
 static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray *prhs[]) {
     const mxArray *section_in = prhs[1];
     const mxArray *reach_in = prhs[2];
@@ -290,44 +343,9 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     int32_t code = 0;
     plhs[0] = mxCreateNumericMatrix(rows, cols, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     if (single) {
-        rm_fluidchannel_section_f32 section = {0};
-        rm_fluidchannel_reach_f32 reach = {0};
-        float *stations = mxMalloc((n ? n : 1) * sizeof(float));
-        float *depths = mxMalloc((n ? n : 1) * sizeof(float));
-        for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, (mwIndex)i); }
-        section.width = (float)field_value(section_in, "width", 0);
-        section.bottom_width = (float)field_value(section_in, "bottom_width", 0);
-        section.side_slope = (float)field_value(section_in, "side_slope", 0);
-        section.diameter = (float)field_value(section_in, "diameter", 0);
-        section.kind = (int32_t)integer(field_value(section_in, "kind", 0), INT32_MIN, INT32_MAX);
-        reach.discharge = (float)field_value(reach_in, "discharge", 0);
-        reach.n = (float)field_value(reach_in, "n", 0);
-        reach.slope = (float)field_value(reach_in, "slope", 0);
-        reach.k = (float)field_value(reach_in, "k", 0);
-        reach.g = (float)field_value(reach_in, "g", 0);
-        code = rm_fluidchannel_standard_step_profile_f32(&section, &reach, (float)number(depth_in, 0),
-                                                         stations, n, n, depths, &detail);
-        memcpy(mxGetData(plhs[0]), depths, n * sizeof(float));
-        mxFree(stations);
-        mxFree(depths);
+        code = standard_step_profile_f32(section_in, reach_in, depth_in, stations_in, n, plhs[0], &detail);
     } else {
-        rm_fluidchannel_section section = {0};
-        rm_fluidchannel_reach reach = {0};
-        double *stations = mxMalloc((n ? n : 1) * sizeof(double));
-        for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, (mwIndex)i); }
-        section.width = field_value(section_in, "width", 0);
-        section.bottom_width = field_value(section_in, "bottom_width", 0);
-        section.side_slope = field_value(section_in, "side_slope", 0);
-        section.diameter = field_value(section_in, "diameter", 0);
-        section.kind = (int32_t)integer(field_value(section_in, "kind", 0), INT32_MIN, INT32_MAX);
-        reach.discharge = field_value(reach_in, "discharge", 0);
-        reach.n = field_value(reach_in, "n", 0);
-        reach.slope = field_value(reach_in, "slope", 0);
-        reach.k = field_value(reach_in, "k", 0);
-        reach.g = field_value(reach_in, "g", 0);
-        code = rm_fluidchannel_standard_step_profile(&section, &reach, number(depth_in, 0), stations, n, n,
-                                                     mxGetPr(plhs[0]), &detail);
-        mxFree(stations);
+        code = standard_step_profile_f64(section_in, reach_in, depth_in, stations_in, n, plhs[0], &detail);
     }
     if (code != 0) {
         mxDestroyArray(plhs[0]);
