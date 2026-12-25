@@ -596,7 +596,9 @@ Console.WriteLine(near.Warnings[0]);
 
 <!-- uncertain-output -->
 ```text
-EXAMPLE_OUTPUT
+1.570796
+1.570796 +/- 0.040405
+near_limit: depth
 ```
 
 The value of an uncertain result has the same bits as the plain result. `MeasuredResult` has `Value`, `StdDev`, `Gradient` (the partial derivatives in the order of the inputs; a section, culvert or reach gives its fields first), `Warnings` and `IsAvailable`.

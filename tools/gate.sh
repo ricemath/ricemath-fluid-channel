@@ -640,6 +640,7 @@ if grep -qiE 'warning|error' target/java/javadoc.txt; then cat target/java/javad
 step "C#: dotnet build (no package source), dotnet format, console tests with the C library"
 require_tool dotnet
 cargo build --offline --locked $J --release -p ricemath-fluid-channel-capi
+python3 -I tools/gen_csharp_uncertain.py --check
 rm -rf target/csharp
 dotnet build csharp/tests/Tests.csproj -c Release --nologo -v q
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
