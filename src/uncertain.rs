@@ -12,6 +12,8 @@
 use core::fmt;
 
 use crate::error::Error;
+#[cfg(not(feature = "std"))]
+use crate::float::Float;
 
 pub use num_core::Fraction;
 pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
