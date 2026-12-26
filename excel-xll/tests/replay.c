@@ -248,9 +248,7 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     rm_fluidchannel_section section = {a[0], a[1], a[2], a[3], (int32_t)a[4]};
     rm_fluidchannel_reach reach = {a[5], a[6], a[7], a[8], a[9]};
     double c_values[32] = {0};
-    int32_t dbg = rm_fluidchannel_standard_step_profile(&section, &reach, a[10], a + 12, n, n, c_values, NULL);
-    (void)fprintf(stderr, "DBG c=%d type=%d rows=%d cols=%d n=%u\n", (int)dbg, (int)answer->xltype, (int)answer->val.array.rows, (int)answer->val.array.columns, (unsigned)n);
-    if (dbg != 0) { return 1; }
+    if (rm_fluidchannel_standard_step_profile(&section, &reach, a[10], a + 12, n, n, c_values, NULL) != 0) { return 1; }
     if (answer->xltype != xltypeMulti || answer->val.array.rows != (int32_t)n || answer->val.array.columns != 1) { return 1; }
     for (size_t i = 0; i < n; ++i) {
         const XLOPER12 *cell = &answer->val.array.lparray[i];
