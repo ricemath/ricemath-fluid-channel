@@ -1,0 +1,1 @@
+- Plan: the Alpine script already has no single quote (line 121); fix rustfmt in tests/alpine_config_quotes.rs, run that test, check the old form fails.
