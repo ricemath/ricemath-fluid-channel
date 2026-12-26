@@ -2,8 +2,9 @@
 /** @typedef {{diameter: number, span: number, rise: number, length: number, n: number, entrance_loss: number, barrel: number}} Culvert */
 /** @typedef {{discharge: number, n: number, slope: number, k: number, g: number}} Reach */
 /** @typedef {number | readonly number[]} Result */
+/** @typedef {{value: number, stdDev: number, gradient: number[], inputs: string[], warnings: {kind: string, input: string}[]}} Measured */
 /** @typedef {number | Section | Culvert | Reach | readonly number[]} Argument */
-/** @typedef {{call: (name: string, args: ArrayLike<number>) => Result} & Record<string, (...args: any[]) => Result>} Functions */
+/** @typedef {{call: (name: string, args: ArrayLike<number>) => Result} & Record<string, (...args: any[]) => Result | Measured>} Functions */
 
 /** C error kinds; a core status also encodes the argument position. */
 export const STATUS = Object.freeze({OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2,
