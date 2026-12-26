@@ -1,4 +1,5 @@
-use ricemath_fluid_channel::*;
+#![allow(missing_docs)]
+use ricemath_fluid_channel::*; use ricemath_fluid_channel::step::Reach;
 #[test]
 fn probe() {
     let section = Section::Rectangular { width: 3.0_f64 };
