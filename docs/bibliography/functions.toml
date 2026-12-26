@@ -19,24 +19,24 @@ kind = "derived"
 method = "docs/methods/critical.md#critical_depth"
 
 ["culvert_full_flow_loss"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/culvert.md#culvert_full_flow_loss"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["culvert_outlet_control_headwater"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/culvert.md#culvert_outlet_control_headwater"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["culvert_full_flow_discharge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/culvert.md#culvert_full_flow_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["culvert_outlet_control_discharge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/culvert.md#culvert_outlet_control_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["specific_energy"]
 kind = "definition"
@@ -61,7 +61,8 @@ method = "docs/methods/energy.md#max_discharge_at_energy"
 ["friction_slope"]
 kind = "textbook"
 method = "docs/methods/gvf.md#friction_slope"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["gvf_slope"]
 kind = "derived"
@@ -88,14 +89,14 @@ kind = "derived"
 method = "docs/methods/jump.md#jump_head_loss"
 
 ["normal_depth"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/normal.md#normal_depth"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["chezy_normal_depth"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/normal.md#chezy_normal_depth"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["flow_area"]
 kind = "definition"
@@ -170,22 +171,25 @@ method = "docs/methods/shapes.md#compound_hydraulic_radius"
 ["compound_conveyance_dcm"]
 kind = "textbook"
 method = "docs/methods/shapes.md#compound_conveyance_dcm"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["compound_conveyance_scm"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/shapes.md#compound_conveyance_scm"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["standard_step_depth"]
 kind = "textbook"
 method = "docs/methods/step.md#standard_step_depth"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["standard_step_profile"]
 kind = "algorithm"
 method = "docs/methods/step.md#standard_step_profile"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "algorithm"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["standard_step_depth_u"]
 kind = "same-as"
@@ -198,27 +202,30 @@ of = "standard_step_depth"
 ["manning_discharge"]
 kind = "textbook"
 method = "docs/methods/uniform.md#manning_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["chezy_discharge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/uniform.md#chezy_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["critical_slope"]
 kind = "textbook"
 method = "docs/methods/uniform.md#critical_slope"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["manning_roughness"]
 kind = "textbook"
 method = "docs/methods/uniform.md#manning_roughness"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "hecras2020", locator = "Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31)", read = "via", via = "hecras2020", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["chezy_coefficient"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/uniform.md#chezy_coefficient"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["mean_boundary_shear_stress"]
 kind = "derived"
@@ -227,22 +234,24 @@ method = "docs/methods/uniform.md#mean_boundary_shear_stress"
 ["rectangular_weir_discharge"]
 kind = "textbook"
 method = "docs/methods/weir.md#rectangular_weir_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "usbr2001", locator = "Chapter 2, Section 9, Eqs. (2-17), (2-18), pp. 2-6 and 2-7", read = "via", via = "usbr2001", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["v_notch_weir_discharge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/weir.md#v_notch_weir_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["broad_crested_weir_discharge"]
 kind = "textbook"
 method = "docs/methods/weir.md#broad_crested_weir_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "usbr2001", locator = "Chapter 2, Discharge Equation for Broad-Crested Rectangular Weirs, Eq. (2-40), p. 21 of the chapter PDF", read = "via", via = "usbr2001", role = "formula"}, {work = "chow1959", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26; supplied in the work packet. Source text was not read by the author of this record."
 
 ["trapezoidal_weir_discharge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/weir.md#trapezoidal_weir_discharge"
-refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["rectangular_weir_head"]
 kind = "derived"

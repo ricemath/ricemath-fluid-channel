@@ -31,3 +31,21 @@ year = 1950
 container = "Engineering Hydraulics"
 publisher = "Wiley"
 checked = "no"
+
+[usbr2001]
+kind = "report"
+authors = ["U.S. Department of the Interior, Bureau of Reclamation"]
+title = "Water Measurement Manual"
+year = 2001
+edition = "Third edition, revised reprint 2001"
+url = "https://www.usbr.gov/tsc/techreferences/mands/wmm/"
+checked = "2026-12-26"
+
+[hecras2020]
+kind = "report"
+authors = ["U.S. Army Corps of Engineers, Hydrologic Engineering Center"]
+title = "HEC-RAS River Analysis System, Hydraulic Reference Manual"
+year = 2020
+edition = "Version 6.0"
+url = "https://www.hec.usace.army.mil/software/hec-ras/documentation.aspx"
+checked = "2026-12-26"

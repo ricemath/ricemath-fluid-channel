@@ -136,13 +136,13 @@ fn standard_steps_satisfy_signed_energy_equation() {
     };
     for (start, stations) in [(1.5, [2.0, 5.0]), (0.15, [-2.0, -5.0])] {
         let mut depths = [0.0; 2];
-        step::standard_step_profile(section, reach, start, &stations, &mut depths).unwrap();
+        standard_step_profile(section, reach, start, &stations, &mut depths).unwrap();
         let (mut previous, mut x) = (start, 0.0);
         for (next_x, y) in stations.into_iter().zip(depths) {
             let dx = next_x - x;
             let rhs = energy(previous) + dx * (friction(previous) + friction(y)) / 2.0 - reach.slope * dx;
             close(energy(y), rhs, 2e-11);
-            close(step::standard_step_depth(section, reach.discharge, reach.n, reach.slope, reach.k, reach.g, previous, dx).unwrap(), y, 2e-12);
+            close(standard_step_depth(section, reach.discharge, reach.n, reach.slope, reach.k, reach.g, previous, dx).unwrap(), y, 2e-12);
             (previous, x) = (y, next_x);
         }
     }
