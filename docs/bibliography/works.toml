@@ -1,0 +1,33 @@
+[chow1959]
+kind = "book"
+authors = ["Chow, Ven Te"]
+title = "Open-Channel Hydraulics"
+year = 1959
+publisher = "McGraw-Hill"
+checked = "no"
+
+[meyerpeter1948]
+kind = "paper"
+authors = ["Meyer-Peter, E.", "Müller, R."]
+title = "Formulas for bed-load transport"
+year = 1948
+container = "Proceedings of the 2nd Meeting of the International Association for Hydraulic Structures Research"
+checked = "no"
+
+[shields1936]
+kind = "report"
+authors = ["Shields, A."]
+title = "Anwendung der Ähnlichkeitsmechanik und der Turbulenzforschung auf die Geschiebebewegung"
+year = 1936
+container = "Mitteilungen der Preußischen Versuchsanstalt für Wasserbau und Schiffbau"
+issue = "26"
+checked = "no"
+
+[brown1950]
+kind = "book"
+authors = ["Brown"]
+title = "Sedimentation"
+year = 1950
+container = "Engineering Hydraulics"
+publisher = "Wiley"
+checked = "no"

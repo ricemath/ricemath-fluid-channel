@@ -68,6 +68,12 @@ fn moving<T: Float>(tau: T, critical_shields: T, grains: Grains<T>) -> Result<Op
 /// [`critical_shear_stress`].
 ///
 /// Reading aid: [Shields parameter](https://en.wikipedia.org/wiki/Shields_parameter).
+///
+/// # References
+///
+/// Method: `docs/methods/sediment.md`, section `shields_parameter`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn shields_parameter<T: Float>(
     shear_stress: T,
     sediment_density: T,
@@ -104,6 +110,12 @@ pub fn shields_parameter<T: Float>(
 /// [`shields_parameter`].
 ///
 /// Reading aid: [Shields parameter](https://en.wikipedia.org/wiki/Shields_parameter).
+///
+/// # References
+///
+/// Method: `docs/methods/sediment.md`, section `critical_shear_stress`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn critical_shear_stress<T: Float>(
     critical_shields: T,
     sediment_density: T,
@@ -141,6 +153,12 @@ pub fn critical_shear_stress<T: Float>(
 /// [`bedload_eb`].
 ///
 /// Reading aid: [Sediment transport](https://en.wikipedia.org/wiki/Sediment_transport).
+///
+/// # References
+///
+/// Method: `docs/methods/sediment.md`, section `bedload_mpm`.
+///
+/// - Meyer-Peter and Müller (1948), Formulas for bed-load transport; formula; not read, no locator.
 pub fn bedload_mpm<T: Float>(
     shear_stress: T,
     critical_shields: T,
@@ -185,6 +203,12 @@ pub fn bedload_mpm<T: Float>(
 /// [`bedload_mpm`].
 ///
 /// Reading aid: [Sediment transport](https://en.wikipedia.org/wiki/Sediment_transport).
+///
+/// # References
+///
+/// Method: `docs/methods/sediment.md`, section `bedload_eb`.
+///
+/// - Brown (1950), Sedimentation; formula; not read, no locator.
 pub fn bedload_eb<T: Float>(
     shear_stress: T,
     critical_shields: T,

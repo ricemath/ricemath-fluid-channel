@@ -44,6 +44,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::exact`] makes a number with standard deviation 0.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md`, section `measurednew`.
+    ///
+    /// - Source: defined or derived in the method section; no outside source is needed.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -68,6 +74,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::new`] checks a standard deviation.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md`, section `measuredexact`.
+    ///
+    /// - Source: defined or derived in the method section; no outside source is needed.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -94,6 +106,12 @@ impl<T: Copy> Measured<T> {
     /// # See also
     ///
     /// [`Measured::std_dev`] reads the standard deviation.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md`, section `measured-accessors`.
+    ///
+    /// - Source: defined or derived in the method section; no outside source is needed.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -115,6 +133,12 @@ impl<T: Copy> Measured<T> {
     /// # See also
     ///
     /// [`Measured::value`] reads the value.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md`, section `measured-accessors`.
+    ///
+    /// - Source: defined or derived in the method section; no outside source is needed.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

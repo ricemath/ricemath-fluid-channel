@@ -7,8 +7,13 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, numpy and scipy for the oracle; no text
    source was read for the formulas). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
+   source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC,
+   ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or
+   Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not
+   a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read only as the owner decision of 2026-12-25 (item 1) allows.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    Do not read the source of another hydraulics library, and do not write its code from memory.
 4. Pure mechanics only (owner decision D13): no design-code factor, clause or table. Roughness and weir
@@ -43,6 +48,8 @@
    and the functions of the modules that its row depends on.
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
+   A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+   section in `docs/methods/`, or a line in `docs/missing-citations.txt`; `tools/bibliography.py --check` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; `src/lib.rs` forbids unsafe by default; the `simd` feature permits unsafe only in `mod simd`, with SAFETY comments.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in

@@ -1,0 +1,237 @@
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["rectangular_weir_discharge_batch"]
+kind = "same-as"
+of = "rectangular_weir_discharge"
+
+["broad_crested_weir_discharge_batch"]
+kind = "same-as"
+of = "broad_crested_weir_discharge"
+
+["froude_number"]
+kind = "definition"
+method = "docs/methods/critical.md#froude_number"
+
+["critical_depth"]
+kind = "derived"
+method = "docs/methods/critical.md#critical_depth"
+
+["culvert_full_flow_loss"]
+kind = "textbook"
+method = "docs/methods/culvert.md#culvert_full_flow_loss"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["culvert_outlet_control_headwater"]
+kind = "textbook"
+method = "docs/methods/culvert.md#culvert_outlet_control_headwater"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["culvert_full_flow_discharge"]
+kind = "textbook"
+method = "docs/methods/culvert.md#culvert_full_flow_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["culvert_outlet_control_discharge"]
+kind = "textbook"
+method = "docs/methods/culvert.md#culvert_outlet_control_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["specific_energy"]
+kind = "definition"
+method = "docs/methods/energy.md#specific_energy"
+
+["alternate_depth"]
+kind = "derived"
+method = "docs/methods/energy.md#alternate_depth"
+
+["minimum_specific_energy"]
+kind = "derived"
+method = "docs/methods/energy.md#minimum_specific_energy"
+
+["energy_discharge"]
+kind = "derived"
+method = "docs/methods/energy.md#energy_discharge"
+
+["max_discharge_at_energy"]
+kind = "derived"
+method = "docs/methods/energy.md#max_discharge_at_energy"
+
+["friction_slope"]
+kind = "textbook"
+method = "docs/methods/gvf.md#friction_slope"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["gvf_slope"]
+kind = "derived"
+method = "docs/methods/gvf.md#gvf_slope"
+
+["direct_step_length"]
+kind = "derived"
+method = "docs/methods/gvf.md#direct_step_length"
+
+["profile_class"]
+kind = "definition"
+method = "docs/methods/gvf.md#profile_class"
+
+["specific_force"]
+kind = "definition"
+method = "docs/methods/jump.md#specific_force"
+
+["sequent_depth"]
+kind = "derived"
+method = "docs/methods/jump.md#sequent_depth"
+
+["jump_head_loss"]
+kind = "derived"
+method = "docs/methods/jump.md#jump_head_loss"
+
+["normal_depth"]
+kind = "textbook"
+method = "docs/methods/normal.md#normal_depth"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["chezy_normal_depth"]
+kind = "textbook"
+method = "docs/methods/normal.md#chezy_normal_depth"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["flow_area"]
+kind = "definition"
+method = "docs/methods/section.md#flow_area"
+
+["wetted_perimeter"]
+kind = "definition"
+method = "docs/methods/section.md#wetted_perimeter"
+
+["top_width"]
+kind = "definition"
+method = "docs/methods/section.md#top_width"
+
+["hydraulic_radius"]
+kind = "definition"
+method = "docs/methods/section.md#hydraulic_radius"
+
+["centroid_depth"]
+kind = "definition"
+method = "docs/methods/section.md#centroid_depth"
+
+["shields_parameter"]
+kind = "definition"
+method = "docs/methods/sediment.md#shields_parameter"
+
+["critical_shear_stress"]
+kind = "definition"
+method = "docs/methods/sediment.md#critical_shear_stress"
+
+["bedload_mpm"]
+kind = "published"
+method = "docs/methods/sediment.md#bedload_mpm"
+refs = [{work = "meyerpeter1948", locator = "missing", read = "none", role = "formula"}]
+
+["bedload_eb"]
+kind = "published"
+method = "docs/methods/sediment.md#bedload_eb"
+refs = [{work = "brown1950", locator = "missing", read = "none", role = "formula"}]
+
+["parabola_area"]
+kind = "derived"
+method = "docs/methods/shapes.md#parabola_area"
+
+["parabola_top_width"]
+kind = "definition"
+method = "docs/methods/shapes.md#parabola_top_width"
+
+["parabola_wetted_perimeter"]
+kind = "derived"
+method = "docs/methods/shapes.md#parabola_wetted_perimeter"
+
+["parabola_hydraulic_radius"]
+kind = "definition"
+method = "docs/methods/shapes.md#parabola_hydraulic_radius"
+
+["compound_flow_area"]
+kind = "definition"
+method = "docs/methods/shapes.md#compound_flow_area"
+
+["compound_wetted_perimeter"]
+kind = "definition"
+method = "docs/methods/shapes.md#compound_wetted_perimeter"
+
+["compound_top_width"]
+kind = "definition"
+method = "docs/methods/shapes.md#compound_top_width"
+
+["compound_hydraulic_radius"]
+kind = "definition"
+method = "docs/methods/shapes.md#compound_hydraulic_radius"
+
+["compound_conveyance_dcm"]
+kind = "textbook"
+method = "docs/methods/shapes.md#compound_conveyance_dcm"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["compound_conveyance_scm"]
+kind = "textbook"
+method = "docs/methods/shapes.md#compound_conveyance_scm"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["standard_step_depth"]
+kind = "textbook"
+method = "docs/methods/step.md#standard_step_depth"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["standard_step_profile"]
+kind = "algorithm"
+method = "docs/methods/step.md#standard_step_profile"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "algorithm"}]
+
+["standard_step_depth_u"]
+kind = "same-as"
+of = "standard_step_depth"
+
+["standard_step_depth_propagate"]
+kind = "same-as"
+of = "standard_step_depth"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["manning_discharge"]
+kind = "textbook"
+method = "docs/methods/uniform.md#manning_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["chezy_discharge"]
+kind = "textbook"
+method = "docs/methods/uniform.md#chezy_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["critical_slope"]
+kind = "textbook"
+method = "docs/methods/uniform.md#critical_slope"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["manning_roughness"]
+kind = "textbook"
+method = "docs/methods/uniform.md#manning_roughness"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["chezy_coefficient"]
+kind = "textbook"
+method = "docs/methods/uniform.md#chezy_coefficient"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["mean_boundary_shear_stress"]
+kind = "derived"
+method = "docs/methods/uniform.md#mean_boundary_shear_stress"

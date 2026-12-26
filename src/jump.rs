@@ -88,6 +88,12 @@ use crate::solve::{Grow, solve_monotone};
 /// - [`specific_energy`](crate::specific_energy): evaluate energy rather than momentum.
 ///
 /// Reading aid: [Hydraulic jump](https://en.wikipedia.org/wiki/Hydraulic_jump).
+///
+/// # References
+///
+/// Method: `docs/methods/jump.md`, section `specific_force`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn specific_force<T: Float>(
     section: Section<T>,
     depth: T,
@@ -138,6 +144,12 @@ pub fn specific_force<T: Float>(
 /// - [`alternate_depth`](crate::alternate_depth): find an equal-energy depth.
 ///
 /// Reading aid: [Hydraulic jump](https://en.wikipedia.org/wiki/Hydraulic_jump).
+///
+/// # References
+///
+/// Method: `docs/methods/jump.md`, section `sequent_depth`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn sequent_depth<T: Float>(
     section: Section<T>,
     depth: T,
@@ -208,6 +220,12 @@ pub fn sequent_depth<T: Float>(
 /// - [`specific_energy`](crate::specific_energy): evaluate energy at either depth.
 ///
 /// Reading aid: [Hydraulic jump](https://en.wikipedia.org/wiki/Hydraulic_jump).
+///
+/// # References
+///
+/// Method: `docs/methods/jump.md`, section `jump_head_loss`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn jump_head_loss<T: Float>(
     section: Section<T>,
     depth: T,

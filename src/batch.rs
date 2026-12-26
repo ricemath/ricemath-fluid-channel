@@ -41,6 +41,12 @@ impl core::error::Error for BatchError {}
 /// [`rectangular_weir_discharge_batch`].
 ///
 /// Reading aid: [Batch processing](https://en.wikipedia.org/wiki/Batch_processing).
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md`, section `batch_kernel`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -71,6 +77,10 @@ pub fn batch_kernel() -> &'static str {
 /// [`crate::rectangular_weir_discharge`], [`broad_crested_weir_discharge_batch`].
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Same method as [`rectangular_weir_discharge`]; see its record.
 pub fn rectangular_weir_discharge_batch<T: Float>(
     width: &[T],
     head: &[T],
@@ -103,6 +113,10 @@ pub fn rectangular_weir_discharge_batch<T: Float>(
 /// [`crate::broad_crested_weir_discharge`], [`rectangular_weir_discharge_batch`].
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Same method as [`broad_crested_weir_discharge`]; see its record.
 pub fn broad_crested_weir_discharge_batch<T: Float>(
     width: &[T],
     head: &[T],

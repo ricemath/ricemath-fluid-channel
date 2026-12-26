@@ -98,6 +98,12 @@ use crate::uncertain::{
 /// [`critical_depth`] locates the boundary between the two flow branches.
 ///
 /// Reading aid: [Standard step method](https://en.wikipedia.org/wiki/Standard_step_method).
+///
+/// # References
+///
+/// Method: `docs/methods/step.md`, section `standard_step_depth`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn standard_step_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -232,6 +238,12 @@ pub struct Reach<T> {
 /// between known depths.
 ///
 /// Reading aid: [Standard step method](https://en.wikipedia.org/wiki/Standard_step_method).
+///
+/// # References
+///
+/// Method: `docs/methods/step.md`, section `standard_step_profile`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; algorithm; not read, no locator.
 pub fn standard_step_profile<T: Float>(
     section: Section<T>,
     reach: Reach<T>,
@@ -489,6 +501,10 @@ fn step_dims(s: Section<f64>) -> (f64, f64) {
 /// # See also
 ///
 /// [`standard_step_depth`] is the plain call; [`standard_step_depth_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`standard_step_depth`]; see its record.
 pub fn standard_step_depth_u<T: Float>(
     section: Section<Measured<T>>,
     discharge: Measured<T>,
@@ -566,6 +582,9 @@ pub fn standard_step_depth_u<T: Float>(
     clippy::too_many_arguments,
     reason = "public signature: one argument for each of the 8 inputs of the plain call, then the deviations and the matrix; changing it would break the API"
 )]
+/// # References
+///
+/// Same method as [`standard_step_depth`]; see its record.
 pub fn standard_step_depth_propagate<T: Float>(
     section: Section<T>,
     discharge: T,
