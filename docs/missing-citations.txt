@@ -1,9 +1,9 @@
 bedload_eb	the published relation; the source was not read
 bedload_mpm	the published relation; the source was not read
-broad_crested_weir_discharge	next part
+broad_crested_weir_discharge	textbook relation; the source was not read
 broad_crested_weir_discharge_batch	same as broad_crested_weir_discharge, which is not complete
-broad_crested_weir_discharge_propagate	next part
-broad_crested_weir_discharge_u	next part
+broad_crested_weir_discharge_propagate	same as broad_crested_weir_discharge, which is not complete
+broad_crested_weir_discharge_u	same as broad_crested_weir_discharge, which is not complete
 chezy_coefficient	textbook relation; the source was not read
 chezy_discharge	textbook relation; the source was not read
 chezy_normal_depth	textbook relation; the source was not read
@@ -18,26 +18,17 @@ friction_slope	textbook relation; the source was not read
 manning_discharge	textbook relation; the source was not read
 manning_roughness	textbook relation; the source was not read
 normal_depth	textbook relation; the source was not read
-rectangular_weir_discharge	next part
+rectangular_weir_discharge	textbook relation; the source was not read
 rectangular_weir_discharge_batch	same as rectangular_weir_discharge, which is not complete
-rectangular_weir_discharge_propagate	next part
-rectangular_weir_discharge_u	next part
-rectangular_weir_head	next part
-rectangular_weir_head_propagate	next part
-rectangular_weir_head_u	next part
+rectangular_weir_discharge_propagate	same as rectangular_weir_discharge, which is not complete
+rectangular_weir_discharge_u	same as rectangular_weir_discharge, which is not complete
 standard_step_depth	textbook relation; the source was not read
 standard_step_depth_propagate	same as standard_step_depth, which is not complete
 standard_step_depth_u	same as standard_step_depth, which is not complete
 standard_step_profile	textbook method; the source was not read
-trapezoidal_weir_discharge	next part
-trapezoidal_weir_discharge_propagate	next part
-trapezoidal_weir_discharge_u	next part
-trapezoidal_weir_head	next part
-trapezoidal_weir_head_propagate	next part
-trapezoidal_weir_head_u	next part
-v_notch_weir_discharge	next part
-v_notch_weir_discharge_propagate	next part
-v_notch_weir_discharge_u	next part
-v_notch_weir_head	next part
-v_notch_weir_head_propagate	next part
-v_notch_weir_head_u	next part
+trapezoidal_weir_discharge	textbook relation; the source was not read
+trapezoidal_weir_discharge_propagate	same as trapezoidal_weir_discharge, which is not complete
+trapezoidal_weir_discharge_u	same as trapezoidal_weir_discharge, which is not complete
+v_notch_weir_discharge	textbook relation; the source was not read
+v_notch_weir_discharge_propagate	same as v_notch_weir_discharge, which is not complete
+v_notch_weir_discharge_u	same as v_notch_weir_discharge, which is not complete
