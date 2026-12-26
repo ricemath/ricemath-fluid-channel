@@ -292,7 +292,7 @@ test('release files: a filled orcid in CITATION.cff fails', t => {
 test('ci workflow runs the gate on push and pull request with pinned actions', () => {
   const text = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(text, /^name: gate$/m);
-  assert.match(text, /^on: \[push, pull_request\]$/m);
+  assert.match(text, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(text, /^permissions:\n  contents: read$/m);
   assert.match(text, /runs-on: ubuntu-24\.04/);
   assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
