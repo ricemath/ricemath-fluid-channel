@@ -281,7 +281,8 @@ env = dict(os.environ)
 env["CARGO_NET_OFFLINE"] = "true"
 for old in glob.glob(os.path.join("target", "package", CRATE + "-*.crate")):
     os.remove(old)
-done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config",
+                       f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"],
                       capture_output=True, text=True, check=False, env=env)
 if done.returncode != 0:
     fail("cargo package failed: " + done.stderr.strip())
@@ -295,6 +296,11 @@ try:
     unpacked = glob.glob(os.path.join(work, CRATE + "-*"))
     if len(unpacked) != 1:
         fail("the .crate file has no single top folder")
+    # Until ricemath-core 0.1.3 is published: the unpacked package takes the checked copy.
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(unpacked[0], "num-core"))
+    with open(os.path.join(unpacked[0], "Cargo.toml"), "a") as handle:
+        handle.write('\n[patch.crates-io]\nricemath-core = { path = "num-core" }\n')
     bindir = os.path.join(work, "bin")
     os.mkdir(bindir)
     for name in LINKED:
