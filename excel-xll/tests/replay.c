@@ -240,6 +240,10 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     double c_value = 0; int32_t c_status = (int32_t)status;
     XLOPER12 result_value = invoke(module, name, args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;
+    /* The profile UDF returns a one-cell array for one station; compare that cell with the C value. */
+    if (id == 33 && answer->xltype == xltypeMulti && answer->val.array.rows == 1 && answer->val.array.columns == 1) {
+        answer = &answer->val.array.lparray[0];
+    }
     if (answer->xltype == 0) { return 1; }
     /* The result stream holds the profile class as a zero-based index; the C library gives 1 to 12. */
     if (id == 32 && status == 0) { expected[0] += 1; }
