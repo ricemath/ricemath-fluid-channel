@@ -13,6 +13,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-fluid-channel = { path = "../.." }
+# The shared number crate by path, so that the source package packs it (the patch below names the same folder).
+ricemath-core = { path = "../../vendor/generated/num-core", version = "0.1.3" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 # The C library of capi/ as a Rust library: keep.rs keeps its exports in the module file, so a
 # source package needs no built C library.
@@ -22,6 +24,9 @@ ricemath-fluid-channel-capi = { path = "../../capi" }
 default = ["abi3"]
 abi3 = ["pyo3/abi3-py311"]
 free-threaded = []
+
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 [lints]
 workspace = true

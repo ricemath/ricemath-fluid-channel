@@ -63,6 +63,10 @@ step "scratch and build files are not tracked"
 scratch_check || fail "tracked scratch or build files found (see above); git rm them"
 node --test tests/scratch_check.test.mjs
 
+step "vendored shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
