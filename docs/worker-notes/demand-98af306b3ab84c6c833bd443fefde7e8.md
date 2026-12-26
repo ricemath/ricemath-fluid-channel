@@ -1,1 +1,2 @@
 - 21:38 Gate failure: tests/alpine_config_quotes.rs lacks crate doc comment (-D missing-docs in package test). Adding //! doc header, then running that test.
+- 21:38 Added //! crate doc; alpine_config_quotes 2/2 pass; compiles with -D missing-docs. Committing.
