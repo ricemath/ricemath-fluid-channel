@@ -1,1 +1,3 @@
 - Plan: fix Alpine job script quoting in .github/workflows/release-ci.yml; fix tests/alpine_config_quotes.rs; run only that test.
+- Alpine script already fixed on branch; restored set -- spacing (set --"..." was a bug). Next: verify test fails on old form, commit.
+- Verified: old form fails 2 tests, fixed form passes. Committing.
