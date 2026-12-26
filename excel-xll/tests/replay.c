@@ -227,9 +227,40 @@ static int replay_error(const XLOPER12 *answer, long status) {
     return answer->xltype != xltypeErr || answer->val.err != error;
 }
 
+/* Standard step profile rows: a[11] is the station count m (1 to 32), a[12..] the m stations, and the
+ * m depths come back as a column. The UDF answer is compared cell by cell with the C library and the bits. */
+static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
+    XLOPER12 *(WINAPI *call)(ARGS_PROFILE) = NULL; FARPROC address = GetProcAddress(module, "xll_standard_step_profile");
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    double a[32] = {0}; double expected[32] = {0};
+    int count = parse_bits(f[4], a, 32); int outputs = parse_bits(f[5], expected, 32);
+    char *end = NULL; long status = strtol(f[6], &end, 10);
+    if (call == NULL || *end != '\0' || count < 12 || a[11] < 1 || a[11] > 32) { return 1; }
+    size_t n = (size_t)a[11];
+    if (count != (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
+    ReplayInput ctx; prepare(&ctx, a, 14);
+    XLOPER12 station_cells[32]; XLOPER12 stations = {.xltype = xltypeMulti};
+    stations.val.array.lparray = station_cells; stations.val.array.rows = (int32_t)n; stations.val.array.columns = 1;
+    for (size_t i = 0; i < n; ++i) { station_cells[i].xltype = xltypeNum; station_cells[i].val.num = a[12 + i]; }
+    const XLOPER12 *answer = call(&ctx.input, a[5], a[6], a[7], a[8], a[9], a[10], &stations);
+    if (answer->xltype == 0) { return 1; }
+    if (status != 0) { return replay_error(answer, status); }
+    rm_fluidchannel_section section = {a[0], a[1], a[2], a[3], (int32_t)a[4]};
+    rm_fluidchannel_reach reach = {a[5], a[6], a[7], a[8], a[9]};
+    double c_values[32] = {0};
+    if (rm_fluidchannel_standard_step_profile(&section, &reach, a[10], a + 12, n, n, c_values, NULL) != 0) { return 1; }
+    if (answer->xltype != xltypeMulti || answer->val.array.rows != (int32_t)n || answer->val.array.columns != 1) { return 1; }
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &answer->val.array.lparray[i];
+        if (same_bits(cell, c_values[i]) == 0 || same_bits(cell, expected[i]) == 0) { return 1; }
+    }
+    ++success[33];
+    return 0;
+}
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
+    if (id == 33) { return replay_profile_row(module, f, success); }
     int length = 0;
     const char *name = find_export(id, &length);
     if (name == NULL) { return 2; }
