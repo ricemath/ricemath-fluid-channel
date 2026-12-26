@@ -1,0 +1,2 @@
+- plan: check current state of matlab/ and excel-xll/ for standard_step_profile and minimum_specific_energy; fix failing lint/test steps; commit each part.
+- files: matlab/src/mex_core.c, matlab/src/+ricemath/+fluidchannel/standard_step_profile.m, excel-xll/src/
