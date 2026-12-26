@@ -3,3 +3,4 @@
 - lint: mex_core gcc/clang-tidy clean now; checking cppcheck/XLL and profile replay
 - MATLAB mkoctfile build + Octave run_tests exit 0. cppcheck XLL clean. Next: XLL cross build and wine harness
 - XLL wine: profile replay rows (id 33) mismatch; investigating unpack/args
+- XLL profile fixed: prepare length 5; 1 diff left (row 5099)

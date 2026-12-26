@@ -235,7 +235,8 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     double a[32] = {0}; double expected[32] = {0};
     int count = parse_bits(f[4], a, 32); int outputs = parse_bits(f[5], expected, 32);
     char *end = NULL; long status = strtol(f[6], &end, 10);
-    if (call == NULL || *end != '\0' || count < 12 || a[11] < 1 || a[11] > 32) { return 1; }
+    /* A row with zero stations is an error row: the UDF must return the error for the empty list. */
+    if (call == NULL || *end != '\0' || count < 12 || a[11] < 0 || a[11] > 32) { return 1; }
     size_t n = (size_t)a[11];
     if (count < (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
     ReplayInput ctx; prepare(&ctx, a, 5); /* the section is the 5 input cells; the reach comes in as arguments */
