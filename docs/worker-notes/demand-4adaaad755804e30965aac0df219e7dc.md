@@ -5,3 +5,4 @@ I will add focused Rust checks and run the bibliography and relevant gate steps 
 Compared the code with supplied equations; added formula, residual, branch and citation-closure tests before editing the register. Circular roots and grouped flood plains need explicit qualifications.
 - 2026-12-26T22:36:24Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/bibliography/functions.toml, docs/bibliography/works.toml, docs/missing-citations.txt, docs/worker-notes/demand-4adaaad755804e30965aac0df219e7dc.md, tests/citation_values.rs.
 Eight formula/residual tests passed; citation-closure test failed as intended on the untouched register. Added indirect source records and full derivations, including circular peak equations and step signs.
+Bibliography reports 71 of 73 complete (32 closed); all nine new checks and workspace clippy passed. Running document checks and focused existing hydraulic/result-bit tests.
