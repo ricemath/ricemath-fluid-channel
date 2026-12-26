@@ -5,7 +5,7 @@ This file lists what is new for a user of each release. The newest release is fi
 ## Unreleased
 
 - Rust API change (for release 0.2.0): the measured-value types of `ricemath_fluid_channel::uncertain` (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are now the shared types of the ricemath-core crate, so a measured number can go into another ricemath library with no conversion. The paths in this library do not change, and `Fraction` is also exported, so `Measured::from_fraction` works. `Measured::new` now gives the error `ricemath_core::measured::UncertainError`; it changes into the `UncertainError` of this library with `?`, with the same text. `WarningKind` has one more variant (`OutsideCalibration`). No result, warning or error text changes, and the C, wasm and Python packages do not change.
-
+- CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; task branches are gated on the developer's machine before merge.
 - MATLAB and Octave: `minimum_specific_energy` is now `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)`, and `standard_step_profile` is `ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)`, which takes a vector of stations and returns a vector of depths.
 - Excel XLL: `FLUIDCHANNEL.STANDARD_STEP_PROFILE` takes a range of stations (one column, at most 256) and spills the depth at each station into a column of cells.
 - Excel XLL: the 51 functions with an uncertainty form in the C library have a `_U` function that takes a standard deviation for each input and gives value, std_dev and note.
