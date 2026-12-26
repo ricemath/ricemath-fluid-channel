@@ -254,6 +254,76 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: unpack it and run its tests as a user gets it (no python3, node or git)"
+python3 -I - <<'PYUNPACK'
+import glob
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+CRATE = "ricemath-fluid-channel"
+LINKED = ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar")
+BLOCKED = ("python3", "node", "git")
+
+
+def fail(message):
+    print(f"gate: ERROR: package test: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+repo = os.getcwd()
+env = dict(os.environ)
+env["CARGO_NET_OFFLINE"] = "true"
+for old in glob.glob(os.path.join("target", "package", CRATE + "-*.crate")):
+    os.remove(old)
+done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                      capture_output=True, text=True, check=False, env=env)
+if done.returncode != 0:
+    fail("cargo package failed: " + done.stderr.strip())
+crates = glob.glob(os.path.join("target", "package", CRATE + "-*.crate"))
+if len(crates) != 1:
+    fail(f"expected one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    unpacked = glob.glob(os.path.join(work, CRATE + "-*"))
+    if len(unpacked) != 1:
+        fail("the .crate file has no single top folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for name in LINKED:
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bindir, name))
+    for name in BLOCKED:
+        script = os.path.join(bindir, name)
+        with open(script, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(script, os.stat(script).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    test_env = dict(env)
+    test_env["PATH"] = bindir
+    test_env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # cargo and rustc need HOME (rustup proxies) and the toolchain: keep the other variables.
+    done = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=test_env,
+                          capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        print(done.stdout)
+        print(done.stderr, file=sys.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {done.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", done.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYUNPACK
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
