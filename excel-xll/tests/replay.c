@@ -21,7 +21,6 @@ static const char *const required_exports[] = {
     "gvf_slope",
     "standard_step_depth",
     "direct_step_length",
-    "standard_step_profile",
     "culvert_full_flow_loss",
     "culvert_outlet_control_headwater",
     "flow_area",
@@ -43,7 +42,7 @@ static const char *const required_exports[] = {
 };
 /* Functions of the later rows: the fixture id, the name and the number of arguments. */
 static const struct { const char *name; unsigned id; int length; } extra_exports[] = {
-    {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
+    {"standard_step_profile", 33, 14}, {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
     {"minimum_specific_energy", 29, 7}, {"energy_discharge", 30, 8}, {"max_discharge_at_energy", 31, 7},
     {"profile_class", 32, 11}, {"manning_roughness", 34, 9}, {"chezy_coefficient", 35, 8},
     {"mean_boundary_shear_stress", 36, 9}, {"trapezoidal_weir_discharge", 37, 5},
@@ -201,7 +200,7 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
     }
     return (XLOPER12){.xltype = 0};
 }
-static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4};
+static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
 _Static_assert(sizeof(required_lengths) / sizeof(required_lengths[0]) == sizeof(required_exports) / sizeof(required_exports[0]),
                "one length per required export");
 
