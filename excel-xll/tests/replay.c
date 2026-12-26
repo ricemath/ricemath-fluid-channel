@@ -214,6 +214,20 @@ static const char *find_export(unsigned long id, int *length) {
     return NULL;
 }
 
+/* Checks a row whose C call succeeded: the UDF answer must match the C value and the expected bits. */
+static int replay_success(const XLOPER12 *answer, double c_value, int32_t c_status, double expected,
+                          unsigned *success, unsigned long id) {
+    if (c_status != 0 || same_bits(answer, c_value) == 0 || same_bits(answer, expected) == 0) { return 1; }
+    ++success[id];
+    return 0;
+}
+/* Checks a row whose C call failed: the UDF must return the Excel error that matches the status. */
+static int replay_error(const XLOPER12 *answer, long status) {
+    int kind = (int)(status % 256);
+    int error = kind == 1 || kind == 3 ? xlerrNum : xlerrValue;
+    return answer->xltype != xltypeErr || answer->val.err != error;
+}
+
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
@@ -230,12 +244,8 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     if (answer->xltype == 0) { return 1; }
     /* The result stream holds the profile class as a zero-based index; the C library gives 1 to 12. */
     if (id == 32 && status == 0) { expected[0] += 1; }
-    if (status == 0) {
-        if (c_status != 0 || same_bits(answer, c_value) == 0 || same_bits(answer, expected[0]) == 0) { return 1; }
-        ++success[id]; return 0;
-    }
-    int kind = (int)(status % 256); int error = kind == 1 || kind == 3 ? xlerrNum : xlerrValue;
-    return answer->xltype != xltypeErr || answer->val.err != error;
+    if (status == 0) { return replay_success(answer, c_value, c_status, expected[0], success, id); }
+    return replay_error(answer, status);
 }
 static int replay_line(HMODULE module, char *line, unsigned *success) {
     char *fields[8] = {0}; size_t n = 0; char *token = strtok(line, "\t\r\n");
