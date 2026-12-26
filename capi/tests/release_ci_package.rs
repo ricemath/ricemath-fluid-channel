@@ -1,4 +1,5 @@
 //! Offline contract: each job of `release-ci.yml` tests the unpacked crate package.
+#![cfg(test)]
 
 use std::fs;
 use std::path::Path;
