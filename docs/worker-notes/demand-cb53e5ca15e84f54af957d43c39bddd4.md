@@ -1,0 +1,1 @@
+- start: plan = fix gate failures on head (mex_core.c warnings, test_coverage.m lint, standard_step_profile.m indent, replay C profile, XLL replay.c lint). Delete tests/zz_probe_tmp.rs. Run only changed-file checks.
