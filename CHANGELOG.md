@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- CI: the two Alpine jobs of `.github/workflows/release-ci.yml` pass the `--config` path to cargo with double quotes and no single quote in the job script, so cargo gets a valid TOML value. Test: `tests/alpine_config_quotes.rs`.
 - Tests: the exported-names test in `capi/tests/c_release_uncertain.rs` takes the leading underscore off each `nm` name on macOS, so it passes on the Mac platform jobs. No result changes and no check is removed.
 - Package test: `tools/gate.sh` and the release CI now run `cargo test` on the unpacked crate package, as a user gets it. Tests of the repository itself (documents, lint, generators, other languages) are left out of the package.
 - Rust API change (for release 0.2.0): the measured-value types of `ricemath_fluid_channel::uncertain` (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are now the shared types of the ricemath-core crate, so a measured number can go into another ricemath library with no conversion. The paths in this library do not change, and `Fraction` is also exported, so `Measured::from_fraction` works. `Measured::new` now gives the error `ricemath_core::measured::UncertainError`; it changes into the `UncertainError` of this library with `?`, with the same text. `WarningKind` has one more variant (`OutsideCalibration`). No result, warning or error text changes, and the C, wasm and Python packages do not change.

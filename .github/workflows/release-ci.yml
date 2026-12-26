@@ -118,7 +118,7 @@ jobs:
               cargo fetch --locked
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test mutants_1_fields
-              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
               set -- "${CARGO_TARGET_DIR:-target}"/package/${LIB_CRATE}-*.crate
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
