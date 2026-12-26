@@ -238,7 +238,7 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     if (call == NULL || *end != '\0' || count < 12 || a[11] < 1 || a[11] > 32) { return 1; }
     size_t n = (size_t)a[11];
     if (count < (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
-    ReplayInput ctx; prepare(&ctx, a, 14);
+    ReplayInput ctx; prepare(&ctx, a, 5); /* the section is the 5 input cells; the reach comes in as arguments */
     XLOPER12 station_cells[32]; XLOPER12 stations = {.xltype = xltypeMulti};
     stations.val.array.lparray = station_cells; stations.val.array.rows = (int32_t)n; stations.val.array.columns = 1;
     for (size_t i = 0; i < n; ++i) { station_cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = a[12 + i]}; }
