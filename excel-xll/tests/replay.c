@@ -200,13 +200,14 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
     }
     return (XLOPER12){.xltype = 0};
 }
+#define REQUIRED_COUNT (sizeof(required_lengths) / sizeof(required_lengths[0]))
 static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
 _Static_assert(sizeof(required_lengths) / sizeof(required_lengths[0]) == sizeof(required_exports) / sizeof(required_exports[0]),
                "one length per required export");
 
 /* Looks up the export name and argument count for a numeric id; returns NULL when the id is unknown. */
 static const char *find_export(unsigned long id, int *length) {
-    if (id < sizeof(required_exports) / sizeof(required_exports[0])) { *length = required_lengths[id]; return required_exports[id]; }
+    if (id < REQUIRED_COUNT) { *length = required_lengths[id]; return required_exports[id]; }
     for (size_t i = 0; i < EXTRA_COUNT; ++i) {
         if (extra_exports[i].id == id) { *length = extra_exports[i].length; return extra_exports[i].name; }
     }
@@ -258,6 +259,11 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     ++success[33];
     return 0;
 }
+/* Checks the argument count, the output count and the status of a row before the C call. */
+static int row_shape_ok(int count, int length, int outputs, long status) {
+    int want = (status == 0) ? 1 : 0;
+    return count == length && outputs >= 0 && outputs == want;
+}
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
@@ -268,7 +274,7 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     double args[32] = {0}; double expected[1] = {0};
     int count = parse_bits(f[4], args, 32); int outputs = parse_bits(f[5], expected, 1);
     long status = strtol(f[6], &end, 10);
-    if (*end != '\0' || count != length || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
+    if (*end != '\0' || !row_shape_ok(count, length, outputs, status)) { return 1; }
     double c_value = 0; int32_t c_status = (int32_t)status;
     XLOPER12 result_value = invoke(module, name, args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;

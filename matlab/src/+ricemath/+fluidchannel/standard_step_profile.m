@@ -9,5 +9,6 @@ function varargout = standard_step_profile(section, reach, depth, stations)
     % Copyright (c) 2026 Kevin J. Rice
     args = {section, reach, depth, stations};
     name = 'standard_step_profile';
-    [varargout{1:max(1, nargout)}] = ricemath_fluidchannel_call(name, args{:});
+    [varargout{1:max(1, nargout)}] = ...
+        ricemath_fluidchannel_call(name, args{:});
 end
