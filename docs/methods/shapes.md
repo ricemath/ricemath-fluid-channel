@@ -56,10 +56,20 @@ Calculates: `compound_flow_area / compound_wetted_perimeter`. Definition of the 
 
 Calculates: the divided-channel conveyance `K = sum of (k / n_i) A_i R_i^(2/3)` over the main part (roughness `n_main`) and the flood plains taken as one part (`n_plain`). A part with area 0 adds 0. Steps: `parts`, then `manning_part` for each; `R^(2/3)` is `powf(A / P, 2/3)`.
 
-Source: Manning's equation and the divided-channel method; the textbook was not read (gap).
+Source: `hecras2020`, Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and divided-channel conveyance, p. 2-9 (PDF page 31), supplied by the planner on 2026-12-26 (indirect reading). Apply `K_i = (k/n_i) A_i (A_i/P_i)^(2/3)` to each selected subdivision and sum the conveyances. The code selects two subdivisions: the main channel and both flood plains combined. It does not compute a separate conveyance for each plain. The combined plain area and perimeter include only wet plains of positive width; artificial interfaces are excluded as described above.
+
+All dimensions and arguments are finite; depth, `n_main`, `n_plain`, `k` are positive. Dry subdivisions add zero without evaluating their hydraulic radius. Invalid inputs give `InvalidInput`, nonfinite results `NoValue`. With consistent units the conveyance times `sqrt(Sf)` has units volume/time.
 
 ## compound_conveyance_scm
 
 Calculates: the single-channel conveyance `K = (k / n_e) A R^(2/3)` for the whole section with the equivalent roughness `n_e = (sum of P_i n_i^1.5 / P)^(2/3)`. Steps: the total area and perimeter; `n_e` from the main and plain perimeters; `manning_part`.
 
-Source: the equivalent-roughness rule and Manning's equation; the textbook was not read (gap).
+Derivation: assume the parts of the wetted perimeter experience a common mean speed `V`, common friction slope `S`, and common unit factor `k`. This closure introduces effective areas `A_i = P_i R_i`; these are not the fixed geometric subdivision areas used by DCM. For each part, start with `V = (k/n_i) R_i^(2/3) sqrt(S)`.
+
+1. Rearrange and raise to the power `3/2`: `R_i = [V/(k sqrt(S))]^(3/2) n_i^(3/2)`.
+2. Write `B = [V/(k sqrt(S))]^(3/2)`. Summing effective areas gives `A = B sum(P_i n_i^(3/2))`.
+3. For the total perimeter `P`, define `n_e` by the same uniform-flow law: `R = A/P = B n_e^(3/2)`.
+4. Substitute the sum for `A`, cancel the common positive `B`, and obtain `n_e^(3/2) = sum(P_i n_i^(3/2))/P`.
+5. Hence `n_e = [sum(P_i n_i^(3/2))/P]^(2/3)` and the whole-section conveyance is `K = (k/n_e) A (A/P)^(2/3)`, exactly the implementation.
+
+The code combines the plain perimeters because their roughness is the same. A dry plain contributes zero perimeter; below the bank this reduces to main-channel roughness. Equal roughnesses give that same roughness for the whole channel. Inputs and errors match DCM. The derivation assumes positive flow slope; the resulting conveyance itself is independent of slope.
