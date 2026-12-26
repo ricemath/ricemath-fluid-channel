@@ -337,8 +337,8 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     const int single = mxIsSingle(section_in) || mxIsSingle(reach_in) || mxIsSingle(depth_in) ||
                        mxIsSingle(stations_in);
     const size_t n = mxGetNumberOfElements(stations_in);
-    const mwSize rows = mxGetM(stations_in);
-    const mwSize cols = mxGetN(stations_in);
+    const mwSize rows = (mwSize)mxGetM(stations_in);
+    const mwSize cols = (mwSize)mxGetN(stations_in);
     rm_fluidchannel_error_detail detail = {0};
     int32_t code = 0;
     plhs[0] = mxCreateNumericMatrix(rows, cols, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
