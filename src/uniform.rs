@@ -86,7 +86,8 @@ use crate::uncertain::{
 ///
 /// Method: `docs/methods/uniform.md`, section `manning_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn manning_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -147,7 +148,7 @@ pub fn manning_discharge<T: Float>(
 ///
 /// Method: `docs/methods/uniform.md`, section `chezy_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn chezy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -204,7 +205,8 @@ pub fn chezy_discharge<T: Float>(
 ///
 /// Method: `docs/methods/uniform.md`, section `critical_slope`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn critical_slope<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -257,7 +259,8 @@ pub fn critical_slope<T: Float>(
 ///
 /// Method: `docs/methods/uniform.md`, section `manning_roughness`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn manning_roughness<T: Float>(
     section: Section<T>,
     depth: T,
@@ -306,7 +309,7 @@ pub fn manning_roughness<T: Float>(
 ///
 /// Method: `docs/methods/uniform.md`, section `chezy_coefficient`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn chezy_coefficient<T: Float>(
     section: Section<T>,
     depth: T,

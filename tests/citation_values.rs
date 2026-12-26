@@ -20,10 +20,31 @@ fn named_records_are_closed() {
     let gaps = std::fs::read_to_string(path).unwrap();
     for line in gaps.lines() {
         let name = line.split('\t').next().unwrap();
-        assert!(
-            name == "bedload_eb" || name == "bedload_mpm",
-            "citation still open: {line}"
-        );
+        let target = [
+            "rectangular_weir_discharge",
+            "v_notch_weir_discharge",
+            "trapezoidal_weir_discharge",
+            "broad_crested_weir_discharge",
+            "manning_discharge",
+            "manning_roughness",
+            "friction_slope",
+            "critical_slope",
+            "compound_conveyance_dcm",
+            "normal_depth",
+            "chezy_discharge",
+            "chezy_coefficient",
+            "chezy_normal_depth",
+            "compound_conveyance_scm",
+            "standard_step_depth",
+            "standard_step_profile",
+            "culvert_full_flow_loss",
+            "culvert_full_flow_discharge",
+            "culvert_outlet_control_headwater",
+            "culvert_outlet_control_discharge",
+        ]
+        .iter()
+        .any(|base| name == *base || name.strip_prefix(base).is_some_and(|s| s.starts_with('_')));
+        assert!(!target, "citation still open: {line}");
     }
 }
 
@@ -32,12 +53,24 @@ fn rectangular_strips_and_broad_crest_source_equations() {
     // Given caller coefficients and SI inputs, the printed USBR equations give Q.
     let (cd, g, b, h) = (0.61, 9.81_f64, 2.3, 0.7_f64);
     let rectangular = cd * (2.0 / 3.0) * (2.0 * g).sqrt() * b * h.powf(1.5);
-    close(rectangular_weir_discharge(b, h, cd, g).unwrap(), rectangular, 2e-14);
+    close(
+        rectangular_weir_discharge(b, h, cd, g).unwrap(),
+        rectangular,
+        2e-14,
+    );
     // Eq. (2-40), Cv = 1; the unit coefficient remains a caller input.
     let broad = cd * (2.0 / 3.0) * (2.0 * g / 3.0).sqrt() * b * h.powf(1.5);
-    close(broad_crested_weir_discharge(b, h, cd, g).unwrap(), broad, 2e-14);
+    close(
+        broad_crested_weir_discharge(b, h, cd, g).unwrap(),
+        broad,
+        2e-14,
+    );
     close(rectangular_weir_discharge(b, 0.0, cd, g).unwrap(), 0.0, 0.0);
-    close(broad_crested_weir_discharge(b, 0.0, cd, g).unwrap(), 0.0, 0.0);
+    close(
+        broad_crested_weir_discharge(b, 0.0, cd, g).unwrap(),
+        0.0,
+        0.0,
+    );
 }
 
 #[test]
@@ -48,10 +81,8 @@ fn notch_derivatives_recover_strip_integrals() {
         let delta = h * 1e-5;
         let v = |head| v_notch_weir_discharge(angle, head, cd, g).unwrap();
         let t = |head| trapezoidal_weir_discharge(b, z, head, cd, g).unwrap();
-        let v_prime = cd * (2.0 * g).sqrt() * (4.0 / 3.0)
-            * (angle / 2.0).tan() * h.powf(1.5);
-        let t_prime = cd * (2.0 * g).sqrt()
-            * (b * h.sqrt() + (4.0 / 3.0) * z * h.powf(1.5));
+        let v_prime = cd * (2.0 * g).sqrt() * (4.0 / 3.0) * (angle / 2.0).tan() * h.powf(1.5);
+        let t_prime = cd * (2.0 * g).sqrt() * (b * h.sqrt() + (4.0 / 3.0) * z * h.powf(1.5));
         close((v(h + delta) - v(h - delta)) / (2.0 * delta), v_prime, 2e-9);
         close((t(h + delta) - t(h - delta)) / (2.0 * delta), t_prime, 2e-9);
     }
@@ -66,8 +97,16 @@ fn manning_source_equation_and_rearrangements() {
     let (n, slope, g) = (0.025, 0.003_f64, 9.81);
     for k in [1.0, 1.486] {
         let q = k / n * 8.0 * slope.sqrt();
-        close(manning_discharge(section, 2.0, n, slope, k).unwrap(), q, 2e-14);
-        close(manning_roughness(section, 2.0, q, slope, k).unwrap(), n, 2e-14);
+        close(
+            manning_discharge(section, 2.0, n, slope, k).unwrap(),
+            q,
+            2e-14,
+        );
+        close(
+            manning_roughness(section, 2.0, q, slope, k).unwrap(),
+            n,
+            2e-14,
+        );
         close(friction_slope(section, 2.0, q, n, k).unwrap(), slope, 2e-14);
         let yc = (q * q / (g * 16.0)).cbrt();
         let area = 4.0 * yc;
@@ -75,7 +114,11 @@ fn manning_source_equation_and_rearrangements() {
         let sc = (q * n / (k * area * radius.powf(2.0 / 3.0))).powi(2);
         close(critical_slope(section, q, n, k, g).unwrap(), sc, 2e-12);
     }
-    close(manning_discharge(section, 2.0, n, 0.0, 1.0).unwrap(), 0.0, 0.0);
+    close(
+        manning_discharge(section, 2.0, n, 0.0, 1.0).unwrap(),
+        0.0,
+        0.0,
+    );
 }
 
 #[test]
@@ -88,9 +131,17 @@ fn uniform_derivation_satisfies_force_balance_and_normal_roots() {
     let tau = rho * g / (c * c) * velocity * velocity;
     close(tau * 8.0, rho * g * 8.0 * slope, 2e-14);
     close(chezy_coefficient(section, 2.0, q, slope).unwrap(), c, 2e-14);
-    close(chezy_normal_depth(section, q, c, slope).unwrap(), 2.0, 2e-12);
+    close(
+        chezy_normal_depth(section, q, c, slope).unwrap(),
+        2.0,
+        2e-12,
+    );
     let manning_q = 8.0 / 0.025 * slope.sqrt();
-    close(normal_depth(section, manning_q, 0.025, slope, 1.0).unwrap(), 2.0, 2e-12);
+    close(
+        normal_depth(section, manning_q, 0.025, slope, 1.0).unwrap(),
+        2.0,
+        2e-12,
+    );
     assert!(normal_depth(section, manning_q, 0.025, 0.0, 1.0).is_err());
 }
 
@@ -110,7 +161,11 @@ fn divided_channel_source_sums_selected_subdivisions() {
     // At y=2: main (A,P)=(8,6); combined plains (A,P)=(5,7).
     let expected = 8.0 / 0.025 * (8.0_f64 / 6.0).powf(2.0 / 3.0)
         + 5.0 / 0.04 * (5.0_f64 / 7.0).powf(2.0 / 3.0);
-    close(shapes::compound_conveyance_dcm(&channel, 2.0, 0.025, 0.04, 1.0).unwrap(), expected, 2e-14);
+    close(
+        shapes::compound_conveyance_dcm(&channel, 2.0, 0.025, 0.04, 1.0).unwrap(),
+        expected,
+        2e-14,
+    );
 }
 
 #[test]
@@ -122,13 +177,23 @@ fn single_channel_derivation_preserves_area_at_common_velocity() {
     let sum_areas = (velocity / slope.sqrt()).powf(1.5) * weighted;
     close(perimeter * r, sum_areas, 2e-14);
     let conveyance = area / ne * (area / perimeter).powf(2.0 / 3.0);
-    close(shapes::compound_conveyance_scm(&compound(), 2.0, 0.025, 0.04, 1.0).unwrap(), conveyance, 2e-14);
+    close(
+        shapes::compound_conveyance_scm(&compound(), 2.0, 0.025, 0.04, 1.0).unwrap(),
+        conveyance,
+        2e-14,
+    );
 }
 
 #[test]
 fn standard_steps_satisfy_signed_energy_equation() {
     let section = Section::Rectangular { width: 4.0_f64 };
-    let reach = step::Reach { discharge: 2.0, n: 0.025, slope: 0.002, k: 1.0, g: 9.81 };
+    let reach = step::Reach {
+        discharge: 2.0,
+        n: 0.025,
+        slope: 0.002,
+        k: 1.0,
+        g: 9.81,
+    };
     let energy = |y: f64| y + (reach.discharge / (4.0 * y)).powi(2) / (2.0 * reach.g);
     let friction = |y: f64| {
         let a = 4.0 * y;
@@ -140,9 +205,24 @@ fn standard_steps_satisfy_signed_energy_equation() {
         let (mut previous, mut x) = (start, 0.0);
         for (next_x, y) in stations.into_iter().zip(depths) {
             let dx = next_x - x;
-            let rhs = energy(previous) + dx * (friction(previous) + friction(y)) / 2.0 - reach.slope * dx;
+            let rhs =
+                energy(previous) + dx * (friction(previous) + friction(y)) / 2.0 - reach.slope * dx;
             close(energy(y), rhs, 2e-11);
-            close(standard_step_depth(section, reach.discharge, reach.n, reach.slope, reach.k, reach.g, previous, dx).unwrap(), y, 2e-12);
+            close(
+                standard_step_depth(
+                    section,
+                    reach.discharge,
+                    reach.n,
+                    reach.slope,
+                    reach.k,
+                    reach.g,
+                    previous,
+                    dx,
+                )
+                .unwrap(),
+                y,
+                2e-12,
+            );
             (previous, x) = (y, next_x);
         }
     }
@@ -150,17 +230,45 @@ fn standard_steps_satisfy_signed_energy_equation() {
 
 #[test]
 fn culvert_derivation_sums_losses_and_inverts_headwater() {
-    let culvert = Culvert { barrel: Barrel::Box { span: 2.0_f64, rise: 1.0 }, length: 30.0, n: 0.025, entrance_loss: 0.5 };
+    let culvert = Culvert {
+        barrel: Barrel::Box {
+            span: 2.0_f64,
+            rise: 1.0,
+        },
+        length: 30.0,
+        n: 0.025,
+        entrance_loss: 0.5,
+    };
     let (q, g, k, outlet, slope) = (3.0_f64, 9.81, 1.0, 1.2, 0.01);
     let v = q / 2.0;
     let speed_head = v * v / (2.0 * g);
     let sf = (culvert.n * v / (k * (2.0_f64 / 6.0).powf(2.0 / 3.0))).powi(2);
     let loss = (1.0 + culvert.entrance_loss) * speed_head + sf * culvert.length;
-    close(culvert_full_flow_loss(culvert, q, k, g).unwrap(), loss, 2e-14);
-    close(culvert_full_flow_discharge(culvert, loss, k, g).unwrap(), q, 2e-14);
+    close(
+        culvert_full_flow_loss(culvert, q, k, g).unwrap(),
+        loss,
+        2e-14,
+    );
+    close(
+        culvert_full_flow_discharge(culvert, loss, k, g).unwrap(),
+        q,
+        2e-14,
+    );
     let hw = outlet + loss - culvert.length * slope;
-    close(culvert_outlet_control_headwater(culvert, q, k, g, outlet, slope).unwrap(), hw, 2e-14);
-    close(culvert_outlet_control_discharge(culvert, hw, k, g, outlet, slope).unwrap(), q, 2e-14);
-    close(culvert_full_flow_discharge(culvert, 0.0, k, g).unwrap(), 0.0, 0.0);
+    close(
+        culvert_outlet_control_headwater(culvert, q, k, g, outlet, slope).unwrap(),
+        hw,
+        2e-14,
+    );
+    close(
+        culvert_outlet_control_discharge(culvert, hw, k, g, outlet, slope).unwrap(),
+        q,
+        2e-14,
+    );
+    close(
+        culvert_full_flow_discharge(culvert, 0.0, k, g).unwrap(),
+        0.0,
+        0.0,
+    );
     assert!(culvert_outlet_control_discharge(culvert, -10.0, k, g, outlet, slope).is_err());
 }

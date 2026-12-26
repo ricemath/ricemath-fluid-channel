@@ -289,7 +289,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, `n` or `k` is 0 or negative, or the slope is negative.
 - **Method:** The library uses the Manning equation.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/uniform.md#manning_discharge`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/uniform.md#manning_discharge`.
 - **Uncertain form:** `manning_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; n, k > 0; slope >= 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### chezy_discharge
@@ -304,7 +304,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, `c` is 0 or negative, or the slope is negative.
 - **Method:** The library uses the Chezy equation.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/uniform.md#chezy_discharge`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/uniform.md#chezy_discharge`.
 - **Uncertain form:** `chezy_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; c > 0; slope >= 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### critical_slope
@@ -319,7 +319,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The critical slope, a number without unit.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `k` or `g` is 0 or negative.
 - **Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/uniform.md#critical_slope`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/uniform.md#critical_slope`.
 - **Uncertain form:** `critical_slope_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, n, k, g > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### manning_roughness
@@ -334,7 +334,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The Manning roughness `n`, in s/m^(1/3) with SI inputs.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge, the slope or `k` is 0 or negative.
 - **Method:** The library turns the Manning equation around to give `n`.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/uniform.md#manning_roughness`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/uniform.md#manning_roughness`.
 - **Uncertain form:** `manning_roughness_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, slope, k > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### chezy_coefficient
@@ -349,7 +349,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The Chezy coefficient, in square root of length per time.
 - **It fails when:** An input is not finite, the section or the depth is out of range, or the discharge or the slope is 0 or negative.
 - **Method:** The library turns the Chezy equation around to give the coefficient.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/uniform.md#chezy_coefficient`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/uniform.md#chezy_coefficient`.
 - **Uncertain form:** `chezy_coefficient_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, slope > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### mean_boundary_shear_stress
@@ -381,7 +381,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `n`, `slope` or `k` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry. It fails when the solver does not find an answer.
 - **Method:** The library solves the Manning equation for the depth with a bracketing search.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/normal.md#normal_depth`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/normal.md#normal_depth`.
 - **Uncertain form:** `normal_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, n, slope, k > 0; circular Q <= Qmax). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); circular normal depth near the maximum discharge; a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ### chezy_normal_depth
@@ -396,7 +396,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The normal depth, in length units. For a circle, it gives the shallower root, up to the depth of largest discharge.
 - **It fails when:** An input is not finite, the section is out of range, or the discharge, `c` or `slope` is 0 or negative. For a circle, it also fails when the discharge is more than the pipe can carry.
 - **Method:** The library solves the Chezy equation for the depth with a bracketing search.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/normal.md#chezy_normal_depth`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/normal.md#chezy_normal_depth`.
 - **Uncertain form:** `chezy_normal_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; Q, c, slope > 0; circular Q <= Qmax). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); circular normal depth near the maximum discharge; a solver switch (a corner). Jumps: none, so no output is unavailable here.
 
 ## Energy and hydraulic jump
@@ -536,7 +536,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The friction slope, a number without unit.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge is negative, or `n` or `k` is 0 or negative.
 - **Method:** The library uses the Manning equation to find the slope that gives this discharge.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/gvf.md#friction_slope`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/gvf.md#friction_slope`.
 - **Uncertain form:** `friction_slope_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; n, k > 0). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it). Jumps: none, so no output is unavailable here.
 
 ### gvf_slope
@@ -596,7 +596,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** The depth at the new place, in length units.
 - **It fails when:** An input is not finite, the section or the depth is out of range, the discharge, `n`, `k` or `g` is 0 or negative, or `dx` is 0. It fails when `dx` has the wrong sign for the flow, or when no depth fits.
 - **Method:** The library solves the energy balance between the two places with a bracketing search.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/step.md#standard_step_depth`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/step.md#standard_step_depth`.
 - **Uncertain form:** `standard_step_depth_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid section; 0 < y <= D for circle; y > 0 otherwise; Q, n, k, g > 0; slope finite; dx > 0 if y > yc, dx < 0 otherwise; a root must exist on the selected branch). Corners that give a warning: circle depth where the area formula changes (a corner); circle depth at half the diameter (a corner); a domain end point (an error beyond it); depth at critical depth (the two roots merge); a circle root that reaches the diameter. Jumps: none, so no output is unavailable here.
 
 ### standard_step_profile
@@ -611,7 +611,7 @@ These functions measure the water in a section at a given depth.
 - **Result:** Nothing is returned. The function writes one depth for each station into `depths`.
 - **It fails when:** A reach value or the start depth is out of range, `stations` is empty or has a bad value, or `depths` has a different length. A failed step stops the work. The depths written before it stay.
 - **Method:** The library calls `standard_step_depth` for each station, one after the other.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; algorithm; not read, no locator (gap: textbook method; the source was not read). Method: `docs/methods/step.md#standard_step_profile`.
+- **Sources:** U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31); Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/step.md#standard_step_profile`.
 - **Uncertain form:** none. This function takes plain numbers only.
 
 ## Parabola, compound sections and sediment
@@ -706,7 +706,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the weir equation with the head to the power 3/2.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#rectangular_weir_discharge`.
+- **Sources:** U.S. Department of the Interior (2001), Water Measurement Manual; formula; taken from another work, locator Chapter 2, Section 9, Eqs. (2-17), (2-18), pp. 2-6 and 2-7; Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/weir.md#rectangular_weir_discharge`.
 - **Uncertain form:** `rectangular_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### v_notch_weir_discharge
@@ -721,7 +721,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the V-notch equation with the head to the power 5/2.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#v_notch_weir_discharge`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/weir.md#v_notch_weir_discharge`.
 - **Uncertain form:** `v_notch_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### broad_crested_weir_discharge
@@ -736,7 +736,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the equation for critical flow over the weir crest.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#broad_crested_weir_discharge`.
+- **Sources:** U.S. Department of the Interior (2001), Water Measurement Manual; formula; taken from another work, locator Chapter 2, Discharge Equation for Broad-Crested Rectangular Weirs, Eq. (2-40), p. 21 of the chapter PDF; Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator (complete). Method: `docs/methods/weir.md#broad_crested_weir_discharge`.
 - **Uncertain form:** `broad_crested_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### trapezoidal_weir_discharge
@@ -751,7 +751,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `head` is negative.
 - **Method:** The library adds the flow of the rectangle and of the two side triangles.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#trapezoidal_weir_discharge`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/weir.md#trapezoidal_weir_discharge`.
 - **Uncertain form:** `trapezoidal_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### rectangular_weir_head
@@ -815,7 +815,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The head loss, in length units.
 - **It fails when:** An input is not finite, the culvert has a bad size, the discharge is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/culvert.md#culvert_full_flow_loss`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/culvert.md#culvert_full_flow_loss`.
 - **Uncertain form:** `culvert_full_flow_loss_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_outlet_control_headwater
@@ -830,7 +830,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The headwater level, in length units.
 - **It fails when:** An input is not finite, the culvert has a bad size, the discharge or the outlet depth is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library adds the outlet depth and the head loss, then subtracts the fall of the barrel.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/culvert.md#culvert_outlet_control_headwater`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/culvert.md#culvert_outlet_control_headwater`.
 - **Uncertain form:** `culvert_outlet_control_headwater_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_full_flow_discharge
@@ -845,7 +845,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the culvert has a bad size, the loss is negative, or `k` or `g` is 0 or negative.
 - **Method:** The library turns the full flow loss equation around.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/culvert.md#culvert_full_flow_discharge`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/culvert.md#culvert_full_flow_discharge`.
 - **Uncertain form:** `culvert_full_flow_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### culvert_outlet_control_discharge
@@ -860,7 +860,7 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the culvert has a bad size, the outlet depth is negative, `k` or `g` is 0 or negative, or the available head is negative.
 - **Method:** The library finds the available head and turns the loss equation around.
-- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/culvert.md#culvert_outlet_control_discharge`.
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/culvert.md#culvert_outlet_control_discharge`.
 - **Uncertain form:** `culvert_outlet_control_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; a valid barrel; k, g > 0; Q or loss >= 0; outlet_depth >= 0; headwater and slope finite; discharge inverse requires headwater - outlet_depth + L slope >= 0). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ## Numbers with an uncertainty
@@ -1075,7 +1075,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
-- **Sources:** same method as `rectangular_weir_discharge` (gap: same as rectangular_weir_discharge, which is not complete). Method: ``.
+- **Sources:** same method as `rectangular_weir_discharge` (complete). Method: ``.
 - **Uncertain form:** none. This function takes plain numbers only.
 
 ### broad_crested_weir_discharge_batch
@@ -1090,7 +1090,7 @@ These methods accept special number values and return values directly, without a
 - **Result:** Each output lane holds its scalar discharge value or error, in the input number type.
 - **It fails when:** A list length differs from the output length. No output is written in this case. A scalar error affects only its own lane.
 - **Method:** Calls the scalar function for each lane, in groups of at most 64. The result has the same bits as the scalar result. Empty lists succeed.
-- **Sources:** same method as `broad_crested_weir_discharge` (gap: same as broad_crested_weir_discharge, which is not complete). Method: ``.
+- **Sources:** same method as `broad_crested_weir_discharge` (complete). Method: ``.
 - **Uncertain form:** none. This function takes plain numbers only.
 
 ### batch_kernel

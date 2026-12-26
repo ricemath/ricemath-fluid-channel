@@ -103,7 +103,7 @@ pub struct Culvert<T> {
 ///
 /// Method: `docs/methods/culvert.md`, section `culvert_full_flow_loss`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn culvert_full_flow_loss<T: Float>(
     culvert: Culvert<T>,
     discharge: T,
@@ -166,7 +166,7 @@ pub fn culvert_full_flow_loss<T: Float>(
 ///
 /// Method: `docs/methods/culvert.md`, section `culvert_outlet_control_headwater`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn culvert_outlet_control_headwater<T: Float>(
     culvert: Culvert<T>,
     discharge: T,
@@ -245,7 +245,7 @@ fn barrel_geometry<T: Float>(barrel: Barrel<T>) -> (T, T) {
 ///
 /// Method: `docs/methods/culvert.md`, section `culvert_full_flow_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn culvert_full_flow_discharge<T: Float>(
     culvert: Culvert<T>,
     loss: T,
@@ -293,7 +293,7 @@ pub fn culvert_full_flow_discharge<T: Float>(
 ///
 /// Method: `docs/methods/culvert.md`, section `culvert_outlet_control_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn culvert_outlet_control_discharge<T: Float>(
     culvert: Culvert<T>,
     headwater: T,
