@@ -2870,7 +2870,7 @@ let area = flow_area(Section::Rectangular { width: 3.0 }, 0.5)?;
 let r = flow_area_u(Section::Rectangular { width: Measured::exact(3.0) }, Measured::new(0.5, 0.01)?)?;
 ```
 
-The [guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows warnings, unavailable outputs and correlated inputs.
+The measured number type is shared by the ricemath libraries (crate ricemath-core), so a measured value of one library goes into another with no conversion. The [guide](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows warnings, unavailable outputs and correlated inputs.
 
 ## Accuracy
 

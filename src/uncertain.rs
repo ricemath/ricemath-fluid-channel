@@ -5,6 +5,9 @@
 //! gives an [`Uncertain`] result. The variance of an output is the sum over `i` and `j` of
 //! `g[i] g[j] u[i] u[j] r[i][j]` (`g` the partial derivatives, `u` the standard deviations,
 //! `r` the correlation matrix, the identity when none is given).
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the
+//! shared types of the ricemath-core crate, so the ricemath libraries use one measured-value type.
 
 use core::fmt;
 

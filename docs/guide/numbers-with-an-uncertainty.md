@@ -136,3 +136,7 @@ By default the inputs count as independent. If two inputs share a cause, for exa
 - Each function page in [the function list](../pages/functions.md) names the limits that give a warning and the jumps where an output is unavailable. A function that is not in that list takes plain numbers only.
 
 Go back to the [guide index](index.md).
+
+## Shared type
+
+The measured number, the result with its warning and the unavailable output are types of the ricemath-core crate that all ricemath libraries share. A `Measured` value from one ricemath library goes into a `_u` function of this library with no conversion. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
