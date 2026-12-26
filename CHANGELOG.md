@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- CI: the platform jobs of `.github/workflows/release-ci.yml` find the one unpacked crate folder first and copy `num-core` and the patch line into it; the old wildcard targets made `cp` fail with "No such file or directory". `tools/check_release_cp_targets.mjs` refuses a `cp` or `>>` target with a wildcard (test: `tools/check_release_cp_targets.test.mjs`). The platform jobs were not run offline.
 - CI: the two Alpine jobs of `.github/workflows/release-ci.yml` pass the `--config` path to cargo with double quotes and no single quote in the job script, so cargo gets a valid TOML value. Test: `tests/alpine_config_quotes.rs`.
 - Tests: the exported-names test in `capi/tests/c_release_uncertain.rs` takes the leading underscore off each `nm` name on macOS, so it passes on the Mac platform jobs. No result changes and no check is removed.
 - Package test: `tools/gate.sh` and the release CI now run `cargo test` on the unpacked crate package, as a user gets it. Tests of the repository itself (documents, lint, generators, other languages) are left out of the package.
