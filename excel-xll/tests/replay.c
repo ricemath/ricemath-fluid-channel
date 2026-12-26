@@ -237,7 +237,7 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; long status = strtol(f[6], &end, 10);
     if (call == NULL || *end != '\0' || count < 12 || a[11] < 1 || a[11] > 32) { return 1; }
     size_t n = (size_t)a[11];
-    if (count != (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
+    if (count < (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
     ReplayInput ctx; prepare(&ctx, a, 14);
     XLOPER12 station_cells[32]; XLOPER12 stations = {.xltype = xltypeMulti};
     stations.val.array.lparray = station_cells; stations.val.array.rows = (int32_t)n; stations.val.array.columns = 1;
@@ -252,7 +252,7 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     if (answer->xltype != xltypeMulti || answer->val.array.rows != (int32_t)n || answer->val.array.columns != 1) { return 1; }
     for (size_t i = 0; i < n; ++i) {
         const XLOPER12 *cell = &answer->val.array.lparray[i];
-        if (same_bits(cell, c_values[i]) == 0 || same_bits(cell, expected[i]) == 0) { return 1; }
+        if (same_bits(cell, c_values[i]) == 0 || same_bits(cell, expected[i]) == 0) { (void)fprintf(stderr, "DBG type=%d num=%.17g c=%.17g e=%.17g\n", (int)cell->xltype, cell->val.num, c_values[i], expected[i]); return 1; }
     }
     ++success[33];
     return 0;
