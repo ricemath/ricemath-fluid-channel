@@ -48,7 +48,7 @@ func weirValidate[T Float](slots []weirSlot, stdDev []T, corr [][]T) (devs []flo
 		if len(r) != len(slots) {
 			return nil, nil, &BadCorrelationError{"is not square"}
 		}
-		if err = CheckCorrelation(r); err != nil {
+		if err := CheckCorrelation(r); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -110,7 +110,7 @@ func weirU[T Float](plain T, perr error, slots []weirSlot, in []Measured[T], gra
 	return res
 }
 
-func weirP[T Float](plain T, perr error, slots []weirSlot, in []T, sd []T, corr [][]T, grad weirGrad) Result[T] {
+func weirP[T Float](plain T, perr error, slots []weirSlot, in, sd []T, corr [][]T, grad weirGrad) Result[T] {
 	v := make([]float64, len(in))
 	for i, x := range in {
 		v[i] = float64(x)
