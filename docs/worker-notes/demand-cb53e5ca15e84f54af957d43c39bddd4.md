@@ -1,3 +1,4 @@
 - start: plan = fix gate failures on head (mex_core.c warnings, test_coverage.m lint, standard_step_profile.m indent, replay C profile, XLL replay.c lint). Delete tests/zz_probe_tmp.rs. Run only changed-file checks.
 - fixed: probe deleted; mex_core gcc lint clean; MISS_HIT clean. next: gen check, build capi, octave tests, XLL replay
 - XLL next
+- XLL profile shape fails in wine harness; C probe of same inputs OK (code 0)
