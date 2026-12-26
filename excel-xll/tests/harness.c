@@ -215,13 +215,13 @@ static void test_profile_inputs(HMODULE module) {
     range.val.array.lparray = stations; range.val.array.rows = 3; range.val.array.columns = 1;
     for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = 0; }
     cells[0].val.num = 3;
-    for (size_t i = 0; i < 3; ++i) { stations[i].xltype = xltypeNum; stations[i].val.num = 10.0 * (double)i; }
+    for (size_t i = 0; i < 3; ++i) { stations[i].xltype = xltypeNum; stations[i].val.num = 10.0 * (double)(i + 1); }
     const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, 1, &range);
     check(answer->xltype == xltypeMulti && answer->val.array.rows == 3 && answer->val.array.columns == 1, "profile shape");
     double expected[3] = {0};
     rm_fluidchannel_reach reach = {1, .013, .001, 1, 9.81};
     rm_fluidchannel_section section = {3, 0, 0, 0, 0};
-    const double points[3] = {0, 10, 20};
+    const double points[3] = {10, 20, 30};
     check(rm_fluidchannel_standard_step_profile(&section, &reach, 1, points, 3, 3, expected, NULL) == 0, "C profile");
     for (size_t i = 0; i < 3 && answer->xltype == xltypeMulti; ++i) {
         check(same_bits(&answer->val.array.lparray[i], expected[i]), "profile bits");
