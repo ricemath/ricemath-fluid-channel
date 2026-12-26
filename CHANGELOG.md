@@ -4,6 +4,8 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+- CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; task branches are gated on the developer's machine before merge.
+
 - Excel XLL: the 51 functions with an uncertainty form in the C library have a `_U` function that takes a standard deviation for each input and gives value, std_dev and note.
 
 - Excel (Office.js): the 14 parabola, compound-section and sediment functions have a `_U` form with a standard deviation for each input. Fortran: the same 14 functions, `sequent_depth` and `standard_step_depth` take `fc_measured` inputs.
