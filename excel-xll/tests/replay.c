@@ -241,7 +241,7 @@ static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
     ReplayInput ctx; prepare(&ctx, a, 14);
     XLOPER12 station_cells[32]; XLOPER12 stations = {.xltype = xltypeMulti};
     stations.val.array.lparray = station_cells; stations.val.array.rows = (int32_t)n; stations.val.array.columns = 1;
-    for (size_t i = 0; i < n; ++i) { station_cells[i].xltype = xltypeNum; station_cells[i].val.num = a[12 + i]; }
+    for (size_t i = 0; i < n; ++i) { station_cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = a[12 + i]}; }
     const XLOPER12 *answer = call(&ctx.input, a[5], a[6], a[7], a[8], a[9], a[10], &stations);
     if (answer->xltype == 0) { return 1; }
     if (status != 0) { return replay_error(answer, status); }
@@ -271,10 +271,6 @@ static int replay_row(HMODULE module, char **f, unsigned *success) {
     double c_value = 0; int32_t c_status = (int32_t)status;
     XLOPER12 result_value = invoke(module, name, args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;
-    /* The profile UDF returns a one-cell array for one station; compare that cell with the C value. */
-    if (id == 33 && answer->xltype == xltypeMulti && answer->val.array.rows == 1 && answer->val.array.columns == 1) {
-        answer = &answer->val.array.lparray[0];
-    }
     if (answer->xltype == 0) { return 1; }
     /* The result stream holds the profile class as a zero-based index; the C library gives 1 to 12. */
     if (id == 32 && status == 0) { expected[0] += 1; }
