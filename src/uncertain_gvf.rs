@@ -387,7 +387,7 @@ gvf_u!(
 gvf_u!(
     #[expect(
         clippy::too_many_arguments,
-        reason = "public signature: one argument for each input of the plain function, then the deviations and the matrix; changing it would break the API"
+        reason = "public signature: one argument for each input of the plain function, then the deviations and the matrix; this exception stays: fewer arguments would change the public signature and break the API"
     )]
     gvf_slope_u,
     gvf_slope_propagate,
