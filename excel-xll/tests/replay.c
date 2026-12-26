@@ -201,7 +201,7 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
     }
     return (XLOPER12){.xltype = 0};
 }
-static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
+static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4};
 _Static_assert(sizeof(required_lengths) / sizeof(required_lengths[0]) == sizeof(required_exports) / sizeof(required_exports[0]),
                "one length per required export");
 
