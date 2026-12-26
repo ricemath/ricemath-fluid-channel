@@ -580,7 +580,7 @@ pub fn standard_step_depth_u<T: Float>(
 /// [`standard_step_depth_u`] takes one measured number for each input.
 #[expect(
     clippy::too_many_arguments,
-    reason = "public signature: one argument for each of the 8 inputs of the plain call, then the deviations and the matrix; changing it would break the API"
+    reason = "public signature: one argument for each of the 8 inputs of the plain call, then the deviations and the matrix; this exception stays: fewer arguments would change the public signature and break the API"
 )]
 /// # References
 ///
