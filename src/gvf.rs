@@ -90,6 +90,12 @@ use crate::section::{Section, check_section, geometry};
 /// - [`normal_depth`](crate::normal_depth): find the depth where friction equals bed slope.
 ///
 /// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/gvf.md`, section `friction_slope`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn friction_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -141,6 +147,12 @@ pub fn friction_slope<T: Float>(
 /// - [`standard_step_depth`](crate::standard_step_depth): advance depth over a given distance.
 ///
 /// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
+///
+/// # References
+///
+/// Method: `docs/methods/gvf.md`, section `gvf_slope`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn gvf_slope<T: Float>(
     section: Section<T>,
     depth: T,
@@ -205,6 +217,12 @@ pub fn gvf_slope<T: Float>(
 /// - [`specific_energy`](crate::specific_energy): evaluate the energy used in each step.
 ///
 /// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
+///
+/// # References
+///
+/// Method: `docs/methods/gvf.md`, section `direct_step_length`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn direct_step_length<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -322,6 +340,12 @@ pub enum Profile {
 /// - [`normal_depth`](crate::normal::normal_depth): find the normal boundary.
 ///
 /// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
+///
+/// # References
+///
+/// Method: `docs/methods/gvf.md`, section `profile_class`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn profile_class<T: Float>(
     section: Section<T>,
     depth: T,

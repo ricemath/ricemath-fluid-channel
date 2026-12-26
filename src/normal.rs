@@ -145,6 +145,12 @@ fn circle_peak<T: Float>(section: Section<T>, ratio: f64) -> Option<T> {
 /// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
 ///
 /// Reading aid: [Normal depth](https://en.wikipedia.org/wiki/Normal_depth).
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md`, section `normal_depth`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -209,6 +215,12 @@ pub fn normal_depth<T: Float>(
 /// - [`critical_depth`](crate::critical_depth): find critical rather than uniform flow.
 ///
 /// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md`, section `chezy_normal_depth`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn chezy_normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,

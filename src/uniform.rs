@@ -81,6 +81,12 @@ use crate::uncertain::{
 /// [`critical_slope`] finds the bed slope at critical flow.
 ///
 /// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `manning_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn manning_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -136,6 +142,12 @@ pub fn manning_discharge<T: Float>(
 /// gives the geometric resistance length.
 ///
 /// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `chezy_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn chezy_discharge<T: Float>(
     section: Section<T>,
     depth: T,
@@ -187,6 +199,12 @@ pub fn chezy_discharge<T: Float>(
 /// [`manning_discharge`] computes discharge for a supplied depth and slope.
 ///
 /// Reading aid: [Open-channel flow](https://en.wikipedia.org/wiki/Open-channel_flow).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `critical_slope`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn critical_slope<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -234,6 +252,12 @@ pub fn critical_slope<T: Float>(
 /// [`manning_discharge`], [`chezy_coefficient`].
 ///
 /// Reading aid: [Manning formula](https://en.wikipedia.org/wiki/Manning_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `manning_roughness`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn manning_roughness<T: Float>(
     section: Section<T>,
     depth: T,
@@ -277,6 +301,12 @@ pub fn manning_roughness<T: Float>(
 /// [`chezy_discharge`], [`manning_roughness`].
 ///
 /// Reading aid: [Chézy formula](https://en.wikipedia.org/wiki/Ch%C3%A9zy_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `chezy_coefficient`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn chezy_coefficient<T: Float>(
     section: Section<T>,
     depth: T,
@@ -318,6 +348,12 @@ pub fn chezy_coefficient<T: Float>(
 /// [`crate::hydraulic_radius`], [`manning_discharge`], [`chezy_discharge`].
 ///
 /// Reading aid: [Shear stress](https://en.wikipedia.org/wiki/Shear_stress).
+///
+/// # References
+///
+/// Method: `docs/methods/uniform.md`, section `mean_boundary_shear_stress`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn mean_boundary_shear_stress<T: Float>(
     section: Section<T>,
     depth: T,
