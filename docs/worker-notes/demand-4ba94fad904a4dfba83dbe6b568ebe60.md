@@ -1,0 +1,2 @@
+- Plan: finish the open gate failures on the existing branch (MATLAB mex_core.c lint, replay.c lint, Octave wrapper check, XLL replay/profile shape). Delete tests/zz_probe_tmp.rs, add doc lines and CHANGELOG line.
+- Run focused tests only, not the whole gate (40 min limit).
