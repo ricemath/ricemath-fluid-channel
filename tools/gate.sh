@@ -316,6 +316,10 @@ try:
     test_env["PATH"] = bindir
     test_env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
     # cargo and rustc need HOME (rustup proxies) and the toolchain: keep the other variables.
+    # The test binaries bake in CARGO_MANIFEST_DIR of the unpack folder, which is new on each run:
+    # drop the old build of this package from the shared target folder so that no stale path stays.
+    subprocess.run(["cargo", "clean", "--offline", "-p", CRATE], cwd=unpacked[0], env=test_env,
+                   capture_output=True, text=True, check=False)
     done = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=test_env,
                           capture_output=True, text=True, check=False)
     if done.returncode != 0:
