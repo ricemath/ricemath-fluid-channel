@@ -17,6 +17,10 @@ include = [
     # language folders (see the section "crates.io package" of docs/release-checklist-0.1.md).
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
     "!/tests/sverif.rs", "!/tests/bench_doc.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/cobol_measured.rs", "!/tests/excel_xll_coverage.rs", "!/tests/fortran_docs.rs",
+    "!/tests/java_docs.rs", "!/tests/validation_report_coverage.rs", "!/tests/guide_uncertainty.rs",
+    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/tool_present/**",
+    "!/tests/sverif/**", "!/tests/features/**", "!/tests/data/plain_api.txt", "!/tests/*.mjs",
 ]
 
 [lib]
