@@ -865,6 +865,8 @@ A culvert is described by a `Culvert` value. It has a barrel (`Barrel::Circular`
 
 ## Numbers with an uncertainty
 
+The measured number type is shared by the ricemath libraries (crate ricemath-core): a `Measured` value of another ricemath library goes into a `_u` function with no conversion.
+
 Each function below has a second form with the suffix `_u`, and a form with the suffix `_propagate`. The plain call stays as it is. The `_u` form takes one measured number (value and standard deviation) for each input, in the order of the plain function, and gives a value with its standard deviation. The value has the same bits as the plain result. A standard deviation of 0 means an exact input. The standard deviation comes from exact derivatives, not from small steps. A result that comes from a root search uses the derivative of the equation that is solved.
 
 A warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range. The result is complete. A function whose slope with respect to an input that has a standard deviation is infinite or has no single value gives an error that names the input (the energy equal to the depth in `energy_discharge_u`, a loss of 0 in the culvert discharge forms). `alternate_depth_u` gives this error when the depth is within 2 standard deviations of the critical depth.
