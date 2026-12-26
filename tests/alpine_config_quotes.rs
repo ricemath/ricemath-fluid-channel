@@ -24,7 +24,9 @@ fn workflow_text() -> Option<String> {
         eprintln!("skipped: {} is not in the package", path.display());
         return None;
     }
-    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
+    Some(
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())),
+    )
 }
 
 // The text of the Alpine job's sh script, without the outer quotes.
@@ -56,7 +58,9 @@ fn config_args(script: &str) -> Vec<String> {
 
 #[test]
 fn alpine_script_has_no_single_quote() {
-    let Some(workflow) = workflow_text() else { return };
+    let Some(workflow) = workflow_text() else {
+        return;
+    };
     let script = alpine_script(&workflow);
     assert!(
         !script.contains('\''),
@@ -66,7 +70,9 @@ fn alpine_script_has_no_single_quote() {
 
 #[test]
 fn alpine_config_args_give_cargo_a_quoted_path() {
-    let Some(workflow) = workflow_text() else { return };
+    let Some(workflow) = workflow_text() else {
+        return;
+    };
     let script = alpine_script(&workflow);
     let args = config_args(&script);
     assert!(
