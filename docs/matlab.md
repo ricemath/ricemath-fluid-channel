@@ -148,6 +148,8 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`manning_discharge`](#ricemathfluidchannelmanning_discharge) | `ricemath.fluidchannel.manning_discharge(section, depth, n, slope, k)` |
 | [`manning_roughness`](#ricemathfluidchannelmanning_roughness) | `ricemath.fluidchannel.manning_roughness(section, depth, discharge, slope, k)` |
 | [`mean_boundary_shear_stress`](#ricemathfluidchannelmean_boundary_shear_stress) | `ricemath.fluidchannel.mean_boundary_shear_stress(section, depth, slope, density, g)` |
+| [`minimum_specific_energy`](#ricemathfluidchannelminimum_specific_energy) | `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)` |
+| [`standard_step_profile`](#ricemathfluidchannelstandard_step_profile) | `ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)` |
 | [`normal_depth`](#ricemathfluidchannelnormal_depth) | `ricemath.fluidchannel.normal_depth(section, discharge, n, slope, k)` |
 | [`profile_class`](#ricemathfluidchannelprofile_class) | `ricemath.fluidchannel.profile_class(section, depth, discharge, n, slope, k, g)` |
 | [`rectangular_weir_discharge`](#ricemathfluidchannelrectangular_weir_discharge) | `ricemath.fluidchannel.rectangular_weir_discharge(width, head, cd, g)` |
@@ -164,7 +166,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`version`](#ricemathfluidchannelversion) | `ricemath.fluidchannel.version()` |
 | [`wetted_perimeter`](#ricemathfluidchannelwetted_perimeter) | `ricemath.fluidchannel.wetted_perimeter(section, depth)` |
 
-Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, minimum_specific_energy, powf, sqrt, standard_step_profile, tan, to_f64.
+Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, powf, sqrt, tan, to_f64.
 
 These functions are in the Rust library. This package does not have them yet.
 
@@ -784,6 +786,23 @@ fprintf('%.12g\n', value);
 
 - **Method:** The library multiplies density, gravity, hydraulic radius and slope.
 
+### `ricemath.fluidchannel.minimum_specific_energy`
+
+**In plain words:** Tells you the smallest energy at which a given discharge can flow in the channel.
+
+- **Call:** `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | scalar struct | none | The shape of the channel. | Fields as in the section table above; kind is 0, 1, 2 or 3. |
+| `discharge` | double or single array | L³/T | Volume of water that passes in one unit of time. | volume per time, above 0 |
+| `g` | double or single array | L/T² | Gravity. | gravity, above 0 |
+
+- **Result:** The minimum specific energy, in length units. Class: `double` array of the broadcast shape of the inputs. If any input is `single`, the call uses single precision and the result is a `single` array.
+- **Errors:** An input is not finite, the section is out of range, or the discharge or `g` is 0 or negative. The call throws an error with an identifier `ricemath:fluidchannel:<kind>` (see [Errors](#errors)). Correct the input that the message names.
+- **Method:** The library finds the critical depth for the discharge and takes the specific energy at that depth.
+
 ### `ricemath.fluidchannel.normal_depth`
 
 **In plain words:** Tells you how deep the water is when it flows at a steady speed down a channel, when you know the discharge, the slope and the roughness.
@@ -1026,6 +1045,24 @@ fprintf('%.12g\n', value);
 ```
 
 - **Method:** The library solves the energy balance between the two places with a bracketing search.
+
+### `ricemath.fluidchannel.standard_step_profile`
+
+**In plain words:** Tells you the depth of the water at a list of places along the channel, when you know the depth at the start.
+
+- **Call:** `depths = ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `section` | scalar struct | none | The shape of the channel. | Fields as in the section table above; kind is 0, 1, 2 or 3. |
+| `reach` | scalar struct | none | The flow data of the reach. | Each field has the limit of its own name. |
+| `depth` | double or single scalar | L | Water depth at the first station. | known depth, above 0 |
+| `stations` | real vector | L | Distances from the start; positive upstream for slow flow, negative downstream for fast flow. | a nonempty list of finite nonzero values of one sign, strictly growing in size |
+
+- **Result:** A column vector with one depth for each station, in length units. Class: `double`, or `single` when any input is `single`.
+- **Errors:** An input is not finite, the stations are empty or not in order, the section or reach is out of range, or a step fails. The call throws an error with an identifier `ricemath:fluidchannel:<kind>` (see [Errors](#errors)). Correct the input that the message names.
+- **Method:** The library runs the standard step method for each station, starting from the known depth.
 
 ### `ricemath.fluidchannel.top_width`
 
@@ -1325,7 +1362,7 @@ To report a fault or ask a question, open an issue on the [issues page](https://
 
 ## Technical notes
 
-The C functions `standard_step_profile` (slice or buffer binding), `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `minimum_specific_energy`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
+The C functions `culvert_full_flow_discharge`, `culvert_outlet_control_discharge`, `energy_discharge` and `max_discharge_at_energy` are not in the generated MATLAB API. `error_kind` and `error_kind_name` appear in the returned errors. The generated list is authoritative: `python3 -I tools/matlab/gen_mex.py --list`. Do not hand-edit `matlab/generated/`.
 
 #### Bits
 Each element calls C directly, preserving Rust result bits for its precision; the Rust core uses `libm`. Single inputs run in f32; casting a double result to single is a different

@@ -203,6 +203,36 @@ static void test_culverts(HMODULE module) {
         answer = head(&input, 2, 1, -1, 1, .01); check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "headwater invalid");
     }
 }
+/* Given a stations range, when standard_step_profile runs, then it gives the bits of the C profile;
+ * an empty or non-numeric range gives an error cell. */
+static void test_profile_inputs(HMODULE module) {
+    XLOPER12 *(WINAPI *call)(ARGS_PROFILE) = NULL; FARPROC address = GetProcAddress(module, "xll_standard_step_profile");
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL, "profile export");
+    if (call == NULL) { return; }
+    static XLOPER12 cells[5]; XLOPER12 input = {.xltype = xltypeMulti};
+    static XLOPER12 stations[3]; XLOPER12 range = {.xltype = xltypeMulti};
+    input.val.array.lparray = cells; input.val.array.rows = 5; input.val.array.columns = 1;
+    range.val.array.lparray = stations; range.val.array.rows = 3; range.val.array.columns = 1;
+    for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = 0; }
+    cells[0].val.num = 3;
+    for (size_t i = 0; i < 3; ++i) { stations[i].xltype = xltypeNum; stations[i].val.num = 10.0 * (double)(i + 1); }
+    const XLOPER12 *answer = call(&input, 1, .013, .001, 1, 9.81, 1, &range);
+    check(answer->xltype == xltypeMulti && answer->val.array.rows == 3 && answer->val.array.columns == 1, "profile shape");
+    double expected[3] = {0};
+    rm_fluidchannel_reach reach = {1, .013, .001, 1, 9.81};
+    rm_fluidchannel_section section = {3, 0, 0, 0, 0};
+    const double points[3] = {10, 20, 30};
+    check(rm_fluidchannel_standard_step_profile(&section, &reach, 1, points, 3, 3, expected, NULL) == 0, "C profile");
+    for (size_t i = 0; i < 3 && answer->xltype == xltypeMulti; ++i) {
+        check(same_bits(&answer->val.array.lparray[i], expected[i]), "profile bits");
+    }
+    stations[1].xltype = xltypeStr;
+    answer = call(&input, 1, .013, .001, 1, 9.81, 1, &range);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "profile text station");
+    range.val.array.rows = 0;
+    answer = call(&input, 1, .013, .001, 1, 9.81, 1, &range);
+    check(answer->xltype == xltypeErr && answer->val.err == xlerrNum, "profile empty range");
+}
 static void test_direct_inputs(HMODULE module) {
     XLOPER12 *(WINAPI *call)(ARGS_DIRECT) = NULL; FARPROC address = GetProcAddress(module, "xll_direct_step_length");
     memcpy((void *)&call, (const void *)&address, sizeof(call)); check(call != NULL, "direct step export");
@@ -269,7 +299,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_addin)(void) = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin)); check(open_addin != NULL && open_addin() == 1, "xlAutoOpen");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(registrations[i] == 1, "registered once"); }
-    test_sections(module); test_culverts(module); test_parabola(module); test_compound(module); test_sediment(module); test_expansion_invalid(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); check(xll_uncertain_replay(module) == 0, "uncertain forms"); test_direct_inputs(module);
+    test_sections(module); test_culverts(module); test_parabola(module); test_compound(module); test_sediment(module); test_expansion_invalid(module); check(xll_replay_coverage(module) == 0, "UDF coverage"); check(xll_uncertain_replay(module) == 0, "uncertain forms"); test_direct_inputs(module); test_profile_inputs(module);
     check(argc >= 3 && xll_replay(module, argv[2]) == 0, "fixture replay");
     check(xll_docs(module) == 0, "document check");
     check(frees > 1, "Excel allocations freed"); (void)FreeLibrary(module);

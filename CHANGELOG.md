@@ -5,14 +5,15 @@ This file lists what is new for a user of each release. The newest release is fi
 ## Unreleased
 
 - CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; task branches are gated on the developer's machine before merge.
-
+- MATLAB and Octave: `minimum_specific_energy` is now `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)`, and `standard_step_profile` is `ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)`, which takes a vector of stations and returns a vector of depths.
+- Excel XLL: `FLUIDCHANNEL.STANDARD_STEP_PROFILE` takes a range of stations (one column, at most 256) and spills the depth at each station into a column of cells.
 - Excel XLL: the 51 functions with an uncertainty form in the C library have a `_U` function that takes a standard deviation for each input and gives value, std_dev and note.
 
 - Excel (Office.js): the 14 parabola, compound-section and sediment functions have a `_U` form with a standard deviation for each input. Fortran: the same 14 functions, `sequent_depth` and `standard_step_depth` take `fc_measured` inputs.
 
 - JavaScript: the 14 parabola, compound-section and sediment functions take `{ value, stdDev }` inputs. Ada: 40 weir, parabola, compound-section, sediment, section and culvert functions have a Measured form (`Measured_Forms`).
 
-- R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number; `standard_step_profile` stays out because a cell holds one number); R has a user page.
+- R, Java and C# have the 14 parabola, compound-section and sediment functions; Excel XLL has 12 more functions (`profile_class` gives its class code as a number); R has a user page.
 
 - C#: each in-scope method that has a C `_propagate` function (37 today) has an overload of the same name with one `Measured(value, stdDev)` for each input (`MeasuredSection`, `MeasuredCulvert`, `MeasuredReach` for sections, culverts and reaches), and a `...Propagate` method with spans and a correlation matrix. `MeasuredResult` has `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable`; the new error kind `ErrorKind.Unavailable` is for an unavailable output. Plain calls do not change. The overloads are written by `tools/gen_csharp_uncertain.py`.
 

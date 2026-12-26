@@ -122,6 +122,49 @@ static XLOPER12 *direct_result(DirectFn call, ARGS_DIRECT) {
     code = call(&section, &reach, pair[0], pair[1], (uint32_t)steps, &value, NULL); return finish(code, value);
 }
 #define HELPER_DIRECT direct_result
+/* Range input and array output. The result cells are static, so Excel copies them on return and no
+ * xlAutoFree12 is needed. At most PROFILE_MAX stations are accepted. */
+#define PROFILE_MAX 256
+static double profile_stations[PROFILE_MAX], profile_depths[PROFILE_MAX];
+static XLOPER12 profile_cells[PROFILE_MAX], profile_array;
+static int32_t unpack_range(XLOPER12 *input, double *values, size_t capacity, size_t *count) {
+    if (input == NULL) { return RM_FLUIDCHANNEL_INVALID_INPUT; }
+    XLOPER12 value = {0}; XLOPER12 type = {.xltype = xltypeInt};
+    type.val.w = xltypeMulti; XLOPER12 *args[] = {input, &type};
+    if (excel == NULL || excel(xlCoerce, 2, args, &value) != xlretSuccess) { return RM_FLUIDCHANNEL_UNKNOWN_ERROR; }
+    int32_t code = RM_FLUIDCHANNEL_INVALID_INPUT;
+    if (value.xltype == xltypeMulti && value.val.array.lparray != NULL && value.val.array.rows > 0 &&
+        value.val.array.columns > 0 && (value.val.array.rows == 1 || value.val.array.columns == 1)) {
+        size_t n = (size_t)value.val.array.rows * (size_t)value.val.array.columns;
+        if (n <= capacity) {
+            code = 0;
+            for (size_t i = 0; i < n; ++i) {
+                if (value.val.array.lparray[i].xltype != xltypeNum) { code = RM_FLUIDCHANNEL_INVALID_INPUT; break; }
+                values[i] = value.val.array.lparray[i].val.num;
+            }
+            *count = n;
+        }
+    }
+    XLOPER12 *release[] = {&value}; (void)excel(xlFree, 1, release, NULL); return code;
+}
+typedef int32_t (*ProfileFn)(const rm_fluidchannel_section *, const rm_fluidchannel_reach *, double, const double *, size_t, size_t, double *, rm_fluidchannel_error_detail *);
+static XLOPER12 *profile_result(ProfileFn call, ARGS_PROFILE) {
+    double fields[5] = {0};
+    int32_t code = unpack(input, fields, 5, 3);
+    if (code != 0) { return finish(code, 0); }
+    rm_fluidchannel_section section = {fields[0], fields[1], fields[2], fields[3], (int32_t)fields[4]};
+    rm_fluidchannel_reach reach = {a, b, c, d, e};
+    size_t count = 0;
+    code = unpack_range(stations, profile_stations, PROFILE_MAX, &count);
+    if (code != 0) { return finish(code, 0); }
+    code = call(&section, &reach, depth, profile_stations, count, count, profile_depths, NULL);
+    if (code != 0) { return finish(code, 0); }
+    for (size_t i = 0; i < count; ++i) { profile_cells[i].xltype = xltypeNum; profile_cells[i].val.num = profile_depths[i]; }
+    profile_array.xltype = xltypeMulti; profile_array.val.array.lparray = profile_cells;
+    profile_array.val.array.rows = (int32_t)count; profile_array.val.array.columns = 1;
+    return &profile_array;
+}
+#define HELPER_PROFILE profile_result
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(ARGS_##shape); \
     XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return HELPER_##shape(rm_fluidchannel_##fn, PASS_##shape); }

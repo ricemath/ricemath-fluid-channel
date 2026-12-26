@@ -20,6 +20,9 @@
 #define ARGS_DIRECT XLOPER12 *input, double a, double b, double c, double d, double e, XLOPER12 *depths, double steps
 #define PASS_DIRECT input, a, b, c, d, e, depths, steps
 #define TYPE_DIRECT "QQBBBBBQB$"
+#define ARGS_PROFILE XLOPER12 *input, double a, double b, double c, double d, double e, double depth, XLOPER12 *stations
+#define PASS_PROFILE input, a, b, c, d, e, depth, stations
+#define TYPE_PROFILE "QQBBBBBBQ$"
 #define ARGS_WEIR double a, double b, double c, double d
 #define PASS_WEIR a, b, c, d
 #define TYPE_WEIR "QBBBB$"
@@ -40,6 +43,7 @@ UDF(friction_slope, FRICTION_SLOPE, S4, "friction slope; section, depth, dischar
 UDF(gvf_slope, GVF_SLOPE, S6, "gvf slope; section, depth, discharge, n, slope, k, g; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(standard_step_depth, STANDARD_STEP_DEPTH, STEP, "standard step depth; section, reach, depth, dx; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(direct_step_length, DIRECT_STEP_LENGTH, DIRECT, "direct step length; section, reach, depth_start, depth_end, steps; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
+UDF(standard_step_profile, STANDARD_STEP_PROFILE, PROFILE, "standard step profile; section, reach, depth; stations: a range of distances (one column), gives the depth at each station as a column; length L, discharge L^3/T, g L/T^2, angle rad; consistent units. At most 256 stations.")
 UDF(top_width, TOP_WIDTH, SECTION, "top width; section, depth; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(hydraulic_radius, HYDRAULIC_RADIUS, SECTION, "hydraulic radius; section, depth; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")
 UDF(centroid_depth, CENTROID_DEPTH, SECTION, "centroid depth; section, depth; length L, discharge L^3/T, g L/T^2, angle rad; consistent units.")

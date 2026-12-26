@@ -683,6 +683,30 @@ static int32_t call_rectangular_weir_head_f32(const mxArray **a, mwIndex i, cons
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_rectangular_weir_head_f32(width, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
 }
+static int32_t call_minimum_specific_energy(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double discharge = number(a[1], i);
+    const double g = number(a[2], i);
+    return rm_fluidchannel_minimum_specific_energy(&section, discharge, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_minimum_specific_energy_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float discharge = (float)number(a[1], i);
+    const float g = (float)number(a[2], i);
+    return rm_fluidchannel_minimum_specific_energy_f32(&section, discharge, g, &((float *)mxGetData(out))[i], detail);
+}
 static int32_t call_manning_roughness(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
@@ -1069,6 +1093,7 @@ static const Entry entries[] = {
     {"v_notch_weir_discharge", 4, call_v_notch_weir_discharge, call_v_notch_weir_discharge_f32},
     {"broad_crested_weir_discharge", 4, call_broad_crested_weir_discharge, call_broad_crested_weir_discharge_f32},
     {"rectangular_weir_head", 4, call_rectangular_weir_head, call_rectangular_weir_head_f32},
+    {"minimum_specific_energy", 3, call_minimum_specific_energy, call_minimum_specific_energy_f32},
     {"manning_roughness", 5, call_manning_roughness, call_manning_roughness_f32},
     {"chezy_coefficient", 4, call_chezy_coefficient, call_chezy_coefficient_f32},
     {"mean_boundary_shear_stress", 5, call_mean_boundary_shear_stress, call_mean_boundary_shear_stress_f32},
@@ -1188,6 +1213,14 @@ static int32_t mcall_critical_depth(const mxArray **a, Record *r, rm_fluidchanne
     const double g = scalar_slot(a[2], r, 3, "g");
     r->count = 4;
     return rm_fluidchannel_critical_depth_propagate(&section, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_minimum_specific_energy(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double discharge = scalar_slot(a[1], r, 2, "discharge");
+    const double g = scalar_slot(a[2], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_minimum_specific_energy_propagate(&section, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
 }
 static int32_t mcall_manning_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_section section = {0};
@@ -1518,6 +1551,7 @@ static const MeasuredEntry measured_entries[] = {
     {"alternate_depth", mcall_alternate_depth},
     {"jump_head_loss", mcall_jump_head_loss},
     {"critical_depth", mcall_critical_depth},
+    {"minimum_specific_energy", mcall_minimum_specific_energy},
     {"manning_discharge", mcall_manning_discharge},
     {"chezy_discharge", mcall_chezy_discharge},
     {"critical_slope", mcall_critical_slope},
