@@ -23,7 +23,10 @@ func fdCheck(t *testing.T, name string, all []float64, skip map[int]bool,
 		ev := func(d float64) float64 {
 			x := append([]float64{}, all...)
 			x[i] += d
-			v, _ := plain(x)
+			v, perr := plain(x)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			return v
 		}
 		want := (ev(h) - ev(-h)) / (2 * h)
@@ -117,7 +120,10 @@ func TestUncertainStandardStepGradientsMatchDifferences(t *testing.T) {
 			return StandardStepDepthPropagate(sec(x), x[2], x[3], x[4], x[5], x[6], x[7], x[8], sd, nil)
 		})
 	// a start depth within two deviations of the critical depth is unavailable
-	yc, _ := CriticalDepth(sec(all), 6, 9.81)
+	yc, perr := CriticalDepth(sec(all), 6, 9.81)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	r := StandardStepDepthU(SectionU[float64]{Kind: SectionTrapezoidal, BottomWidth: Measured[float64]{3, 0}, SideSlope: Measured[float64]{1.5, 0}},
 		Measured[float64]{6, 0}, Measured[float64]{0.013, 0}, Measured[float64]{0.001, 0}, Measured[float64]{1, 0},
 		Measured[float64]{9.81, 0}, Measured[float64]{yc + 0.001, 0.01}, Measured[float64]{20, 0})

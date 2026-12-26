@@ -41,7 +41,7 @@ func energyFrictionGrad(s Section[float64], yy float64, p [4]float64) (energyFri
 }
 
 // criticalWithSlopes gives the critical depth and its slopes over the nine slots.
-func criticalWithSlopes(s Section[float64], q, g float64) (float64, [9]float64, error) {
+func criticalWithSlopes(s Section[float64], q, g float64) (depth float64, slopes [9]float64, err error) {
 	yc, err := CriticalDepth(s, q, g)
 	if err != nil {
 		return 0, [9]float64{}, err
@@ -138,7 +138,7 @@ func stepRun[T Float](s Section[T], discharge, n, slope, k, g, depth, dx T, stdD
 	gr[4] = -ddx / gy
 	gr[7] = (at0.eY + ddx*at0.sfY/2) / gy
 	gr[8] = -(v[4] - atY.sf/2 - at0.sf/2) / gy
-	if err := stepCleanGrad(&gr, names, sd, onlyUsed); err != nil {
+	if err = stepCleanGrad(&gr, names, sd, onlyUsed); err != nil {
 		return failed[T](err)
 	}
 	yc, ycs, err := criticalWithSlopes(s64, q, gg)

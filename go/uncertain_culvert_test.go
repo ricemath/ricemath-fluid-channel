@@ -32,7 +32,10 @@ func TestUncertainCulvertGradientsMatchDifferences(t *testing.T) {
 				ev := func(d float64) float64 {
 					x := append([]float64{}, all...)
 					x[i] += d
-					v, _ := f.plain(mk(x[:5]), x[5:])
+					v, perr := f.plain(mk(x[:5]), x[5:])
+					if perr != nil {
+						t.Fatal(perr)
+					}
 					return v
 				}
 				want := (ev(h) - ev(-h)) / (2 * h)

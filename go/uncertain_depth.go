@@ -79,7 +79,7 @@ type depthGeo struct {
 	ga, gt, gm [3]float64
 }
 
-func depthGeometry(s Section[float64], y float64) (depthGeo, error) {
+func depthGeometry(s Section[float64], y float64) (geo depthGeo, err error) {
 	g, err := sectionGeometryGrad(s, y)
 	if err != nil {
 		return depthGeo{}, err
@@ -88,13 +88,13 @@ func depthGeometry(s Section[float64], y float64) (depthGeo, error) {
 }
 
 // energyParts gives the partial derivatives of y + q²/(2 g A²) over (slots, q, g).
-func energyParts(h depthGeo, q, g float64) ([3]float64, float64, float64) {
+func energyParts(h *depthGeo, q, g float64) (slots [3]float64, dq, dg float64) {
 	k := -q * q / (g * h.a * h.a * h.a)
 	return [3]float64{k * h.ga[0], k * h.ga[1], 1 + k*h.ga[2]}, q / (g * h.a * h.a), -q * q / (2 * g * g * h.a * h.a)
 }
 
 // forceParts gives the partial derivatives of the specific force over (slots, q, g).
-func forceParts(h depthGeo, q, g float64) ([3]float64, float64, float64) {
+func forceParts(h *depthGeo, q, g float64) (slots [3]float64, dq, dg float64) {
 	k := -q * q / (g * h.a * h.a)
 	return [3]float64{k*h.ga[0] + h.gm[0], k*h.ga[1] + h.gm[1], k*h.ga[2] + h.gm[2]}, 2 * q / (g * h.a), -q * q / (g * g * h.a)
 }
@@ -141,25 +141,25 @@ func depthU[T Float](plain func(Section[T], T, T, T) (T, error), extraName strin
 	return res
 }
 
-func specificEnergyKernel(s Section[float64], y, q, g, _ float64, sd []float64) ([5]float64, string, error) {
+func specificEnergyKernel(s Section[float64], y, q, g, _ float64, sd []float64) (grad [5]float64, warning string, err error) {
 	h, err := depthGeometry(s, y)
 	if err != nil {
 		return [5]float64{}, "", err
 	}
-	d, dq, dg := energyParts(h, q, g)
+	d, dq, dg := energyParts(&h, q, g)
 	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
-func specificForceKernel(s Section[float64], y, q, g, _ float64, sd []float64) ([5]float64, string, error) {
+func specificForceKernel(s Section[float64], y, q, g, _ float64, sd []float64) (grad [5]float64, warning string, err error) {
 	h, err := depthGeometry(s, y)
 	if err != nil {
 		return [5]float64{}, "", err
 	}
-	d, dq, dg := forceParts(h, q, g)
+	d, dq, dg := forceParts(&h, q, g)
 	return [5]float64{d[0], d[1], d[2], dq, dg}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
-func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) ([5]float64, string, error) {
+func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) (grad [5]float64, warning string, err error) {
 	h, err := depthGeometry(s, y)
 	if err != nil {
 		return [5]float64{}, "", err
@@ -171,13 +171,13 @@ func froudeKernel(s Section[float64], y, q, g, fr float64, sd []float64) ([5]flo
 	}, depthWarn(s, y, sd, q, g, [2]uint8{2, 1}), nil
 }
 
-func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64) ([5]float64, string, error) {
+func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64) (grad [5]float64, warning string, err error) {
 	h, err := depthGeometry(s, y)
 	if err != nil {
 		return [5]float64{}, "", err
 	}
 	r := math.Sqrt(2 * g * (e - y))
-	grad := [5]float64{r * h.ga[0], r * h.ga[1], r*h.ga[2] - h.a*g/r, h.a * g / r, h.a * (e - y) / r}
+	grad = [5]float64{r * h.ga[0], r * h.ga[1], r*h.ga[2] - h.a*g/r, h.a * g / r, h.a * (e - y) / r}
 	w := sectionNearLimit(s, y, [3]float64{sd[0], sd[1], sd[2]})
 	if w == "" {
 		w = lowerWarn([]float64{g}, []float64{sd[4]}, []string{"g"}, []uint8{1})
@@ -188,7 +188,7 @@ func energyDischargeKernel(s Section[float64], y, e, g, _ float64, sd []float64)
 	return grad, w, nil
 }
 
-func alternateKernel(s Section[float64], y1, q, g, y2 float64, sd []float64) ([5]float64, string, error) {
+func alternateKernel(s Section[float64], y1, q, g, y2 float64, sd []float64) (grad [5]float64, warning string, err error) {
 	h1, err := depthGeometry(s, y1)
 	if err != nil {
 		return [5]float64{}, "", err
@@ -197,8 +197,8 @@ func alternateKernel(s Section[float64], y1, q, g, y2 float64, sd []float64) ([5
 	if err != nil {
 		return [5]float64{}, "", err
 	}
-	p1, q1, g1 := energyParts(h1, q, g)
-	p2, q2, g2 := energyParts(h2, q, g)
+	p1, q1, g1 := energyParts(&h1, q, g)
+	p2, q2, g2 := energyParts(&h2, q, g)
 	yc, err := CriticalDepth(s, q, g)
 	if err != nil {
 		return [5]float64{}, "", err
@@ -207,7 +207,7 @@ func alternateKernel(s Section[float64], y1, q, g, y2 float64, sd []float64) ([5
 		return [5]float64{}, "", &UnavailableError{"the alternate depth has no single slope near the critical depth"}
 	}
 	c2 := p2[2]
-	grad := [5]float64{-(p2[0] - p1[0]) / c2, -(p2[1] - p1[1]) / c2, p1[2] / c2, -(q2 - q1) / c2, -(g2 - g1) / c2}
+	grad = [5]float64{-(p2[0] - p1[0]) / c2, -(p2[1] - p1[1]) / c2, p1[2] / c2, -(q2 - q1) / c2, -(g2 - g1) / c2}
 	return grad, depthWarn(s, y1, sd, q, g, [2]uint8{1, 1}), nil
 }
 
@@ -227,10 +227,10 @@ func jumpKernel(sequent func(Section[float64], float64, float64, float64) (float
 		if err != nil {
 			return [5]float64{}, "", err
 		}
-		e1, eq1, eg1 := energyParts(h1, q, g)
-		e2, eq2, eg2 := energyParts(h2, q, g)
-		f1, fq1, fg1 := forceParts(h1, q, g)
-		f2, fq2, fg2 := forceParts(h2, q, g)
+		e1, eq1, eg1 := energyParts(&h1, q, g)
+		e2, eq2, eg2 := energyParts(&h2, q, g)
+		f1, fq1, fg1 := forceParts(&h1, q, g)
+		f2, fq2, fg2 := forceParts(&h2, q, g)
 		sg := 1.0
 		if y1 > y2 {
 			sg = -1

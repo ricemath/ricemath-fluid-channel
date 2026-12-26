@@ -71,7 +71,7 @@ func densityWarn(rs, r, uRs, uR float64) string {
 }
 
 // thetaParts gives theta = tau/(rs-r)/g/d and its gradient over (tau, rs, r, d, g).
-func thetaParts(tau, rs, r, d, g float64) (float64, [5]float64) {
+func thetaParts(tau, rs, r, d, g float64) (value float64, grad [5]float64) {
 	dd := rs - r
 	th := tau / dd / g / d
 	return th, [5]float64{1 / (dd * g * d), -th / dd, th / dd, -th / d, -th / g}
@@ -96,31 +96,31 @@ func sedLower(v, sd []float64, names []string, kinds []uint8, dens int) string {
 	return w
 }
 
-func shieldsKernel(v, sd []float64, _ [][]float64) ([]float64, string, error) {
+func shieldsKernel(v, sd []float64, _ [][]float64) (grad []float64, warning string, err error) {
 	_, g := thetaParts(v[0], v[1], v[2], v[3], v[4])
 	return g[:], sedLower(v, sd, sedLowerNames5("shear_stress"), sedKinds5, 1), nil
 }
 
-func criticalKernel(v, sd []float64, _ [][]float64) ([]float64, string, error) {
+func criticalKernel(v, sd []float64, _ [][]float64) (grad []float64, warning string, err error) {
 	tc, rs, r, d, g := v[0], v[1], v[2], v[3], v[4]
 	dd := rs - r
-	grad := []float64{dd * g * d, tc * g * d, -tc * g * d, tc * dd * g, tc * dd * d}
+	grad = []float64{dd * g * d, tc * g * d, -tc * g * d, tc * dd * g, tc * dd * d}
 	return grad, sedLower(v, sd, sedLowerNames5("critical_shields"), sedKinds5, 1), nil
 }
 
 // rateParts gives R = d sqrt((rs-r) g d / r) and its gradient over (tau, theta_c, rs, r, d, g).
-func rateParts(rs, r, d, g float64) (float64, [6]float64) {
+func rateParts(rs, r, d, g float64) (value float64, grad [6]float64) {
 	dd := rs - r
 	big := d * math.Sqrt(dd/r*g*d)
 	return big, [6]float64{0, 0, big / (2 * dd), big * (-1/(2*dd) - 1/(2*r)), 1.5 * big / d, big / (2 * g)}
 }
 
-func excessGrad(tau, rs, r, d, g float64) (float64, [6]float64) {
+func excessGrad(tau, rs, r, d, g float64) (value float64, grad [6]float64) {
 	th, p := thetaParts(tau, rs, r, d, g)
 	return th, [6]float64{p[0], -1, p[1], p[2], p[3], p[4]}
 }
 
-func mpmKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
+func mpmKernel(v, sd []float64, r [][]float64) (grad []float64, warning string, err error) {
 	tau, tc, rs, rho, d, g := v[0], v[1], v[2], v[3], v[4], v[5]
 	th, dx := excessGrad(tau, rs, rho, d, g)
 	x := th - tc
@@ -131,7 +131,7 @@ func mpmKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
 		xe = math.Max(x+2*sigx, 0)
 	}
 	big, dr := rateParts(rs, rho, d, g)
-	grad := make([]float64, 6)
+	grad = make([]float64, 6)
 	for i := range grad {
 		grad[i] = 12*math.Sqrt(xe)*big*dx[i] + 8*xe*math.Sqrt(xe)*dr[i]
 	}
@@ -142,7 +142,7 @@ func mpmKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
 	return grad, sedLower(v, sd, names, sedKinds6, 2), nil
 }
 
-func applyStep(grad, sd []float64, r [][]float64, step float64) ([]float64, error) {
+func applyStep(grad, sd []float64, r [][]float64, step float64) (scaled []float64, err error) {
 	u := StdDevOf(grad, sd, r)
 	if step > 0.01*u {
 		return nil, &UnavailableError{sedimentJump}
@@ -156,7 +156,7 @@ func applyStep(grad, sd []float64, r [][]float64, step float64) ([]float64, erro
 	return grad, nil
 }
 
-func ebKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
+func ebKernel(v, sd []float64, r [][]float64) (grad []float64, warning string, err error) {
 	tau, tc, rs, rho, d, g, nu := v[0], v[1], v[2], v[3], v[4], v[5], v[6]
 	th, dx6 := excessGrad(tau, rs, rho, d, g)
 	big, dr6 := rateParts(rs, rho, d, g)
@@ -167,7 +167,7 @@ func ebKernel(v, sd []float64, r [][]float64) ([]float64, string, error) {
 	dfda := -fall / (2 * math.Sqrt(a*b))
 	dlna := [7]float64{0, 0, -1 / dd, 1/rho + 1/dd, -3 / d, -1 / g, 2 / nu}
 	dx := make([]float64, 7)
-	grad := make([]float64, 7)
+	grad = make([]float64, 7)
 	var dx7, dr7 [7]float64
 	copy(dx7[:], dx6[:])
 	copy(dr7[:], dr6[:])

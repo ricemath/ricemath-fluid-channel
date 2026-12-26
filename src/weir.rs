@@ -75,6 +75,12 @@ use crate::uncertain::{
 /// [`v_notch_weir_discharge`] uses a triangular notch.
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `rectangular_weir_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -119,6 +125,12 @@ pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> R
 /// [`broad_crested_weir_discharge`] uses a broad crest.
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `v_notch_weir_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {
@@ -179,6 +191,12 @@ pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Resul
 /// [`v_notch_weir_discharge`] uses a sharp-crested triangular notch.
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `broad_crested_weir_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -222,6 +240,12 @@ pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) ->
 /// [`broad_crested_weir_discharge`] computes discharge for a broad crest.
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `rectangular_weir_head`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("discharge", discharge)?;
@@ -247,6 +271,12 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 /// [`trapezoidal_weir_head`] and [`rectangular_weir_discharge`].
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `trapezoidal_weir_discharge`.
+///
+/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
 pub fn trapezoidal_weir_discharge<T: Float>(
     width: T,
     side_slope: T,
@@ -281,6 +311,12 @@ pub fn trapezoidal_weir_discharge<T: Float>(
 /// [`trapezoidal_weir_discharge`], [`rectangular_weir_head`].
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `trapezoidal_weir_head`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn trapezoidal_weir_head<T: Float>(
     width: T,
     side_slope: T,
@@ -321,6 +357,12 @@ pub fn trapezoidal_weir_head<T: Float>(
 /// [`v_notch_weir_discharge`], [`trapezoidal_weir_head`].
 ///
 /// Reading aid: [Weir](https://en.wikipedia.org/wiki/Weir).
+///
+/// # References
+///
+/// Method: `docs/methods/weir.md`, section `v_notch_weir_head`.
+///
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn v_notch_weir_head<T: Float>(angle: T, discharge: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {
@@ -529,6 +571,10 @@ fn trap_h(v: &[f64; 5], h: f64) -> [f64; 5] {
 /// # See also
 ///
 /// [`rectangular_weir_discharge`] is the plain call; [`rectangular_weir_discharge_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`rectangular_weir_discharge`]; see its record.
 pub fn rectangular_weir_discharge_u<T: Float>(
     width: Measured<T>,
     head: Measured<T>,
@@ -583,6 +629,10 @@ pub fn rectangular_weir_discharge_u<T: Float>(
 /// # See also
 ///
 /// [`rectangular_weir_discharge_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`rectangular_weir_discharge`]; see its record.
 pub fn rectangular_weir_discharge_propagate<T: Float>(
     width: T,
     head: T,
@@ -634,6 +684,10 @@ pub fn rectangular_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_discharge`] is the plain call; [`v_notch_weir_discharge_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`v_notch_weir_discharge`]; see its record.
 pub fn v_notch_weir_discharge_u<T: Float>(
     angle: Measured<T>,
     head: Measured<T>,
@@ -688,6 +742,10 @@ pub fn v_notch_weir_discharge_u<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_discharge_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`v_notch_weir_discharge`]; see its record.
 pub fn v_notch_weir_discharge_propagate<T: Float>(
     angle: T,
     head: T,
@@ -739,6 +797,10 @@ pub fn v_notch_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`broad_crested_weir_discharge`] is the plain call; [`broad_crested_weir_discharge_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`broad_crested_weir_discharge`]; see its record.
 pub fn broad_crested_weir_discharge_u<T: Float>(
     width: Measured<T>,
     head: Measured<T>,
@@ -793,6 +855,10 @@ pub fn broad_crested_weir_discharge_u<T: Float>(
 /// # See also
 ///
 /// [`broad_crested_weir_discharge_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`broad_crested_weir_discharge`]; see its record.
 pub fn broad_crested_weir_discharge_propagate<T: Float>(
     width: T,
     head: T,
@@ -844,6 +910,10 @@ pub fn broad_crested_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`rectangular_weir_head`] is the plain call; [`rectangular_weir_head_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`rectangular_weir_head`]; see its record.
 pub fn rectangular_weir_head_u<T: Float>(
     width: Measured<T>,
     discharge: Measured<T>,
@@ -903,6 +973,10 @@ pub fn rectangular_weir_head_u<T: Float>(
 /// # See also
 ///
 /// [`rectangular_weir_head_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`rectangular_weir_head`]; see its record.
 pub fn rectangular_weir_head_propagate<T: Float>(
     width: T,
     discharge: T,
@@ -954,6 +1028,10 @@ pub fn rectangular_weir_head_propagate<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_discharge`] is the plain call; [`trapezoidal_weir_discharge_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`trapezoidal_weir_discharge`]; see its record.
 pub fn trapezoidal_weir_discharge_u<T: Float>(
     width: Measured<T>,
     side_slope: Measured<T>,
@@ -1023,6 +1101,10 @@ pub fn trapezoidal_weir_discharge_u<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_discharge_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`trapezoidal_weir_discharge`]; see its record.
 pub fn trapezoidal_weir_discharge_propagate<T: Float>(
     width: T,
     side_slope: T,
@@ -1082,6 +1164,10 @@ pub fn trapezoidal_weir_discharge_propagate<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_head`] is the plain call; [`trapezoidal_weir_head_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`trapezoidal_weir_head`]; see its record.
 pub fn trapezoidal_weir_head_u<T: Float>(
     width: Measured<T>,
     side_slope: Measured<T>,
@@ -1151,6 +1237,10 @@ pub fn trapezoidal_weir_head_u<T: Float>(
 /// # See also
 ///
 /// [`trapezoidal_weir_head_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`trapezoidal_weir_head`]; see its record.
 pub fn trapezoidal_weir_head_propagate<T: Float>(
     width: T,
     side_slope: T,
@@ -1210,6 +1300,10 @@ pub fn trapezoidal_weir_head_propagate<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_head`] is the plain call; [`v_notch_weir_head_propagate`] gives the gradient.
+///
+/// # References
+///
+/// Same method as [`v_notch_weir_head`]; see its record.
 pub fn v_notch_weir_head_u<T: Float>(
     angle: Measured<T>,
     discharge: Measured<T>,
@@ -1269,6 +1363,10 @@ pub fn v_notch_weir_head_u<T: Float>(
 /// # See also
 ///
 /// [`v_notch_weir_head_u`] takes one measured number for each input.
+///
+/// # References
+///
+/// Same method as [`v_notch_weir_head`]; see its record.
 pub fn v_notch_weir_head_propagate<T: Float>(
     angle: T,
     discharge: T,

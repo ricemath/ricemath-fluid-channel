@@ -235,3 +235,91 @@ refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"
 ["mean_boundary_shear_stress"]
 kind = "derived"
 method = "docs/methods/uniform.md#mean_boundary_shear_stress"
+
+["rectangular_weir_discharge"]
+kind = "textbook"
+method = "docs/methods/weir.md#rectangular_weir_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["v_notch_weir_discharge"]
+kind = "textbook"
+method = "docs/methods/weir.md#v_notch_weir_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["broad_crested_weir_discharge"]
+kind = "textbook"
+method = "docs/methods/weir.md#broad_crested_weir_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["trapezoidal_weir_discharge"]
+kind = "textbook"
+method = "docs/methods/weir.md#trapezoidal_weir_discharge"
+refs = [{work = "chow1959", locator = "missing", read = "none", role = "formula"}]
+
+["rectangular_weir_head"]
+kind = "derived"
+method = "docs/methods/weir.md#rectangular_weir_head"
+
+["trapezoidal_weir_head"]
+kind = "derived"
+method = "docs/methods/weir.md#trapezoidal_weir_head"
+
+["v_notch_weir_head"]
+kind = "derived"
+method = "docs/methods/weir.md#v_notch_weir_head"
+
+["rectangular_weir_discharge_u"]
+kind = "same-as"
+of = "rectangular_weir_discharge"
+
+["rectangular_weir_discharge_propagate"]
+kind = "same-as"
+of = "rectangular_weir_discharge"
+
+["v_notch_weir_discharge_u"]
+kind = "same-as"
+of = "v_notch_weir_discharge"
+
+["v_notch_weir_discharge_propagate"]
+kind = "same-as"
+of = "v_notch_weir_discharge"
+
+["broad_crested_weir_discharge_u"]
+kind = "same-as"
+of = "broad_crested_weir_discharge"
+
+["broad_crested_weir_discharge_propagate"]
+kind = "same-as"
+of = "broad_crested_weir_discharge"
+
+["rectangular_weir_head_u"]
+kind = "same-as"
+of = "rectangular_weir_head"
+
+["rectangular_weir_head_propagate"]
+kind = "same-as"
+of = "rectangular_weir_head"
+
+["trapezoidal_weir_head_u"]
+kind = "same-as"
+of = "trapezoidal_weir_head"
+
+["trapezoidal_weir_head_propagate"]
+kind = "same-as"
+of = "trapezoidal_weir_head"
+
+["v_notch_weir_head_u"]
+kind = "same-as"
+of = "v_notch_weir_head"
+
+["v_notch_weir_head_propagate"]
+kind = "same-as"
+of = "v_notch_weir_head"
+
+["trapezoidal_weir_discharge_u"]
+kind = "same-as"
+of = "trapezoidal_weir_discharge"
+
+["trapezoidal_weir_discharge_propagate"]
+kind = "same-as"
+of = "trapezoidal_weir_discharge"

@@ -706,7 +706,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the weir equation with the head to the power 3/2.
-- **Sources:** not recorded yet (next part).
+- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#rectangular_weir_discharge`.
 - **Uncertain form:** `rectangular_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### v_notch_weir_discharge
@@ -721,7 +721,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the V-notch equation with the head to the power 5/2.
-- **Sources:** not recorded yet (next part).
+- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#v_notch_weir_discharge`.
 - **Uncertain form:** `v_notch_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### broad_crested_weir_discharge
@@ -736,7 +736,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `head` is negative.
 - **Method:** The library uses the equation for critical flow over the weir crest.
-- **Sources:** not recorded yet (next part).
+- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#broad_crested_weir_discharge`.
 - **Uncertain form:** `broad_crested_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### trapezoidal_weir_discharge
@@ -751,7 +751,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The discharge, in volume each unit of time.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `head` is negative.
 - **Method:** The library adds the flow of the rectangle and of the two side triangles.
-- **Sources:** not recorded yet (next part).
+- **Sources:** Chow (1959), Open-Channel Hydraulics; formula; not read, no locator (gap: textbook relation; the source was not read). Method: `docs/methods/weir.md#trapezoidal_weir_discharge`.
 - **Uncertain form:** `trapezoidal_weir_discharge_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### rectangular_weir_head
@@ -766,7 +766,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `discharge` is negative.
 - **Method:** The library turns the rectangular weir equation around.
-- **Sources:** not recorded yet (next part).
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/weir.md#rectangular_weir_head`.
 - **Uncertain form:** `rectangular_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### v_notch_weir_head
@@ -781,7 +781,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, the angle is outside the range, `cd` or `g` is 0 or negative, or `discharge` is negative.
 - **Method:** The library turns the V-notch equation around.
-- **Sources:** not recorded yet (next part).
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/weir.md#v_notch_weir_head`.
 - **Uncertain form:** `v_notch_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ### trapezoidal_weir_head
@@ -796,7 +796,7 @@ These 14 functions work on a parabola section, a compound section (a trapezoid m
 - **Result:** The head, in length units.
 - **It fails when:** An input is not finite, `width`, `cd` or `g` is 0 or negative, or `side_slope` or `discharge` is negative.
 - **Method:** The library searches for the head that gives the discharge, starting from the rectangular head.
-- **Sources:** not recorded yet (next part).
+- **Sources:** defined or derived in the method note; no outside source is needed (complete). Method: `docs/methods/weir.md#trapezoidal_weir_head`.
 - **Uncertain form:** `trapezoidal_weir_head_u` in Rust, and the same name with measured numbers in the other languages (see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md)). Warning `near_limit`: an input within 2 std_dev of its limit (Finite inputs; width, cd, g > 0; 0 < angle < pi; side_slope >= 0; head or Q >= 0; only named arguments apply). Corners that give a warning: no interior seam. Jumps: none, so no output is unavailable here.
 
 ## Culverts
