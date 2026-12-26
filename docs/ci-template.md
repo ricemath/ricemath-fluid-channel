@@ -28,6 +28,7 @@ Change its package name and URL by hand.
 
 ## Fixed rules
 
+- The jobs of `release-ci.yml` test the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder). `Cargo.toml` `include` leaves out each test that reads a file outside the package or starts another program.
 - Pin each action to a full commit id.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
