@@ -170,16 +170,18 @@ fn divided_channel_source_sums_selected_subdivisions() {
 
 #[test]
 fn single_channel_derivation_preserves_area_at_common_velocity() {
-    let (area, perimeter, slope, velocity) = (13.0, 13.0, 0.002_f64, 1.2_f64);
+    let (area, perimeter, slope) = (13.0, 13.0, 0.002_f64);
+    let conveyance = shapes::compound_conveyance_scm(&compound(), 2.0, 0.025, 0.04, 1.0).unwrap();
+    let velocity = conveyance * slope.sqrt() / area;
+    // Common V and S in Manning's equation give each effective R_i and A_i = P_i R_i.
+    let main_radius = (velocity * 0.025 / slope.sqrt()).powf(1.5);
+    let plain_radius = (velocity * 0.04 / slope.sqrt()).powf(1.5);
+    close(6.0 * main_radius + 7.0 * plain_radius, area, 2e-14);
     let weighted = 6.0 * 0.025_f64.powf(1.5) + 7.0 * 0.04_f64.powf(1.5);
     let ne = (weighted / perimeter).powf(2.0 / 3.0);
-    let r = (velocity * ne / slope.sqrt()).powf(1.5);
-    let sum_areas = (velocity / slope.sqrt()).powf(1.5) * weighted;
-    close(perimeter * r, sum_areas, 2e-14);
-    let conveyance = area / ne * (area / perimeter).powf(2.0 / 3.0);
     close(
-        shapes::compound_conveyance_scm(&compound(), 2.0, 0.025, 0.04, 1.0).unwrap(),
         conveyance,
+        area / ne * (area / perimeter).powf(2.0 / 3.0),
         2e-14,
     );
 }
