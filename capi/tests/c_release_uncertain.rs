@@ -43,6 +43,24 @@ mod tests {
             .collect()
     }
 
+    /// The `rm_fluidchannel_*` names that an `nm` listing prints.
+    /// On macOS every C symbol has one leading underscore, so one is taken off first.
+    fn exported_names(listing: &str, apple: bool) -> BTreeSet<String> {
+        listing
+            .lines()
+            .filter_map(|line| line.split_whitespace().last())
+            .map(|name| {
+                let name = if apple {
+                    name.strip_prefix('_').unwrap_or(name)
+                } else {
+                    name
+                };
+                name.to_owned()
+            })
+            .filter(|name| name.starts_with("rm_fluidchannel_"))
+            .collect()
+    }
+
     fn library() -> PathBuf {
         let lib = root().join("target/release/libricemath_fluid_channel_capi.a");
         if !lib.exists() {
@@ -162,12 +180,7 @@ mod tests {
             return;
         };
         let text = String::from_utf8_lossy(&listing.stdout);
-        let exported: BTreeSet<String> = text
-            .lines()
-            .filter_map(|line| line.split_whitespace().last())
-            .filter(|name| name.starts_with("rm_fluidchannel_"))
-            .map(str::to_owned)
-            .collect();
+        let exported = exported_names(&text, cfg!(target_vendor = "apple"));
         assert_eq!(names, exported);
         // The scope page names the uncertain module list that the entry points implement.
         assert!(read("docs/uncertainty-scope.md").contains("_propagate"));
@@ -198,6 +211,33 @@ mod tests {
         for absent in ["swift", "ruby", "php", "dart", "lua"] {
             assert!(!root().join(absent).exists(), "{absent} must stay absent");
         }
+    }
+
+    #[test]
+    fn exported_names_match_on_macos_and_linux_listings() {
+        let linux = "0000000000001000 T rm_fluidchannel_a\n0000000000001010 T rm_fluidchannel_b\n0000000000001020 T other_symbol\n";
+        let macos = "0000000000001000 T _rm_fluidchannel_a\n0000000000001010 T _rm_fluidchannel_b\n0000000000001020 T _other_symbol\n";
+        let want: BTreeSet<String> = ["rm_fluidchannel_a", "rm_fluidchannel_b"]
+            .iter()
+            .map(|name| name.to_string())
+            .collect();
+        assert_eq!(exported_names(linux, false), want);
+        assert_eq!(exported_names(macos, true), want);
+        // A Linux listing read as macOS: no underscore to take, names still match.
+        assert_eq!(exported_names(linux, true), want);
+    }
+
+    #[test]
+    fn missing_name_still_fails_the_comparison() {
+        let listing = "0000000000001000 T _rm_fluidchannel_a\n";
+        let exported = exported_names(listing, true);
+        let expected: BTreeSet<String> = ["rm_fluidchannel_a", "rm_fluidchannel_missing"]
+            .iter()
+            .map(|name| name.to_string())
+            .collect();
+        assert_ne!(expected, exported);
+        assert!(!exported.contains("rm_fluidchannel_missing"));
+        assert!(exported_names("", true).is_empty());
     }
 
     #[test]
