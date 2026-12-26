@@ -89,7 +89,7 @@ func minimumEnergyKernel(s Section[float64], q, g, _ float64) ([4]float64, error
 		return [4]float64{}, err
 	}
 	// dE/dy is 0 at the critical depth: only the partial derivatives remain.
-	d, dq, dg := energyParts(h, q, g)
+	d, dq, dg := energyParts(&h, q, g)
 	return [4]float64{d[0], d[1], dq, dg}, nil
 }
 

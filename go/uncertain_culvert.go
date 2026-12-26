@@ -15,7 +15,7 @@ type CulvertU[T Float] struct {
 	Length, N, EntranceLoss Measured[T]
 }
 
-func (c CulvertU[T]) split() (Culvert[T], []T) {
+func (c CulvertU[T]) split() (value Culvert[T], stdDev []T) {
 	p := Culvert[T]{Length: c.Length.Value, N: c.N.Value, EntranceLoss: c.EntranceLoss.Value}
 	b := c.Barrel
 	var b0, b1 T

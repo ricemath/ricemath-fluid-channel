@@ -56,8 +56,14 @@ func TestUncertainSedimentGradientsMatchDifferences(t *testing.T) {
 			up, dn := append([]float64{}, c.v...), append([]float64{}, c.v...)
 			up[i] += h
 			dn[i] -= h
-			a, _ := c.plain(up)
-			b, _ := c.plain(dn)
+			a, perr := c.plain(up)
+			if perr != nil {
+				t.Fatal(perr)
+			}
+			b, perr := c.plain(dn)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			want := (a - b) / (2 * h)
 			if math.Abs(res.Gradient[i]-want) > 1e-5*math.Abs(want)+1e-12 {
 				t.Errorf("%s slot %d: %g want %g", c.name, i, res.Gradient[i], want)
@@ -78,10 +84,22 @@ func TestUncertainParabolaGradientsMatchDifferences(t *testing.T) {
 	for k := range plains {
 		res := props[k](c, y, []float64{0, 0}, nil)
 		h := 1e-6
-		a, _ := plains[k](c+h, y)
-		b, _ := plains[k](c-h, y)
-		d, _ := plains[k](c, y+h)
-		e, _ := plains[k](c, y-h)
+		a, perr := plains[k](c+h, y)
+		if perr != nil {
+			t.Fatal(perr)
+		}
+		b, perr := plains[k](c-h, y)
+		if perr != nil {
+			t.Fatal(perr)
+		}
+		d, perr := plains[k](c, y+h)
+		if perr != nil {
+			t.Fatal(perr)
+		}
+		e, perr := plains[k](c, y-h)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		if math.Abs(res.Gradient[0]-(a-b)/(2*h)) > 1e-6 || math.Abs(res.Gradient[1]-(d-e)/(2*h)) > 1e-6 {
 			t.Errorf("parabola %d: %v", k, res.Gradient)
 		}

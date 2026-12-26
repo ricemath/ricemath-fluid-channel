@@ -36,7 +36,7 @@ func weirNearLimit(rule weirRange, lo, hi float64) bool {
 	return lo <= 0 || hi >= math.Pi
 }
 
-func weirValidate[T Float](slots []weirSlot, stdDev []T, corr [][]T) ([]float64, [][]float64, error) {
+func weirValidate[T Float](slots []weirSlot, stdDev []T, corr [][]T) (devs []float64, matrix [][]float64, err error) {
 	sd := stdDevs(stdDev)
 	for i, u := range sd {
 		if math.IsNaN(u) || math.IsInf(u, 0) || u < 0 {
@@ -48,7 +48,7 @@ func weirValidate[T Float](slots []weirSlot, stdDev []T, corr [][]T) ([]float64,
 		if len(r) != len(slots) {
 			return nil, nil, &BadCorrelationError{"is not square"}
 		}
-		if err := CheckCorrelation(r); err != nil {
+		if err = CheckCorrelation(r); err != nil {
 			return nil, nil, err
 		}
 	}
