@@ -219,7 +219,7 @@ mod tests {
         let macos = "0000000000001000 T _rm_fluidchannel_a\n0000000000001010 T _rm_fluidchannel_b\n0000000000001020 T _other_symbol\n";
         let want: BTreeSet<String> = ["rm_fluidchannel_a", "rm_fluidchannel_b"]
             .iter()
-            .map(|name| name.to_string())
+            .map(ToString::to_string)
             .collect();
         assert_eq!(exported_names(linux, false), want);
         assert_eq!(exported_names(macos, true), want);
@@ -233,7 +233,7 @@ mod tests {
         let exported = exported_names(listing, true);
         let expected: BTreeSet<String> = ["rm_fluidchannel_a", "rm_fluidchannel_missing"]
             .iter()
-            .map(|name| name.to_string())
+            .map(ToString::to_string)
             .collect();
         assert_ne!(expected, exported);
         assert!(!exported.contains("rm_fluidchannel_missing"));
