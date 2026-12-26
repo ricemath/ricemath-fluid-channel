@@ -267,7 +267,7 @@ static void plain_vector_check(const mxArray *a) {
     /* An empty list is passed on: the C library names it as InvalidInput:stations with detail. */
     if (mxGetNumberOfElements(a) != 0 && mxGetM(a) != 1 && mxGetN(a) != 1) { invalid("stations must be a vector"); }
 }
-static double plain_at(const mxArray *a, mwIndex i) {
+static double plain_at(const mxArray *a, size_t i) {
     return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i]
                          : ((const double *)mxGetData(a))[i];
 }
@@ -280,7 +280,7 @@ static int32_t standard_step_profile_f32(const mxArray *section_in, const mxArra
     float *stations = mxMalloc((n ? n : 1) * sizeof(float));
     float *depths = mxMalloc((n ? n : 1) * sizeof(float));
     int32_t code = 0;
-    for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, (mwIndex)i); }
+    for (size_t i = 0; i < n; ++i) { stations[i] = (float)plain_at(stations_in, i); }
     section.width = (float)field_value(section_in, "width", 0);
     section.bottom_width = (float)field_value(section_in, "bottom_width", 0);
     section.side_slope = (float)field_value(section_in, "side_slope", 0);
@@ -307,7 +307,7 @@ static int32_t standard_step_profile_f64(const mxArray *section_in, const mxArra
     rm_fluidchannel_reach reach = {0};
     double *stations = mxMalloc((n ? n : 1) * sizeof(double));
     int32_t code = 0;
-    for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, (mwIndex)i); }
+    for (size_t i = 0; i < n; ++i) { stations[i] = plain_at(stations_in, i); }
     section.width = field_value(section_in, "width", 0);
     section.bottom_width = field_value(section_in, "bottom_width", 0);
     section.side_slope = field_value(section_in, "side_slope", 0);
@@ -337,8 +337,8 @@ static void standard_step_profile_call(int nlhs, mxArray *plhs[], const mxArray 
     const int single = mxIsSingle(section_in) || mxIsSingle(reach_in) || mxIsSingle(depth_in) ||
                        mxIsSingle(stations_in);
     const size_t n = mxGetNumberOfElements(stations_in);
-    const mwSize rows = (mwSize)mxGetM(stations_in);
-    const mwSize cols = (mwSize)mxGetN(stations_in);
+    const mwSize rows = mxGetM(stations_in);
+    const mwSize cols = mxGetN(stations_in);
     rm_fluidchannel_error_detail detail = {0};
     int32_t code = 0;
     plhs[0] = mxCreateNumericMatrix(rows, cols, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
