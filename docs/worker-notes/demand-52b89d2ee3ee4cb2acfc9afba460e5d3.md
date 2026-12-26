@@ -1,2 +1,3 @@
 - plan: check current state of matlab/ and excel-xll/ for standard_step_profile and minimum_specific_energy; fix failing lint/test steps; commit each part.
 - files: matlab/src/mex_core.c, matlab/src/+ricemath/+fluidchannel/standard_step_profile.m, excel-xll/src/
+- 2026-12-26T02:03:10Z launcher: no commit for 65 s; 99 s elapsed. Files changed so far: docs/worker-notes/demand-52b89d2ee3ee4cb2acfc9afba460e5d3.md.
