@@ -195,18 +195,6 @@ of = "standard_step_depth"
 kind = "same-as"
 of = "standard_step_depth"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-
 ["manning_discharge"]
 kind = "textbook"
 method = "docs/methods/uniform.md#manning_discharge"

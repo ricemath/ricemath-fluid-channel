@@ -1,6 +1,6 @@
 # Sources of the functions
 
-43 of 77 public functions have a complete record of source and method. The others are listed in `docs/missing-citations.txt` with the reason.
+39 of 73 public functions have a complete record of source and method. The others are listed in `docs/missing-citations.txt` with the reason.
 
 ## chow1959
 
