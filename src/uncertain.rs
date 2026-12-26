@@ -12,7 +12,7 @@
 use core::fmt;
 
 use crate::error::Error;
-#[cfg(not(feature = "std"))]
+#[cfg(all(not(feature = "std"), not(test)))]
 use crate::float::Float;
 
 pub use num_core::Fraction;
