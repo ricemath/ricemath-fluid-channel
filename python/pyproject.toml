@@ -52,5 +52,9 @@ python-source = "."
 python-packages = ["pyrmathfluidchannel"]
 # The build copies the C library of capi/ into pyrmathfluidchannel/_lib/ first (tools/gate.sh and
 # .github/workflows/wheels.yml): the ctypes layer is the fallback.
-include = [{ path = "pyrmathfluidchannel/_lib/*", format = "wheel" }]
+# The shared number crate is a [patch.crates-io] path: pack it so that the source package builds offline.
+include = [
+    { path = "pyrmathfluidchannel/_lib/*", format = "wheel" },
+    { path = "../vendor/generated/num-core/**", format = "sdist" },
+]
 exclude = ["pyrmathfluidchannel/**/__pycache__/**"]
