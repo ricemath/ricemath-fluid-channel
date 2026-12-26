@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 # These exports postdate the row's 760bc75aca1b scope.
 LATER = {"culvert_full_flow_discharge", "culvert_outlet_control_discharge",
-         "minimum_specific_energy", "energy_discharge", "max_discharge_at_energy"}
+         "energy_discharge", "max_discharge_at_energy"}
 EXPANSION = ROOT / "capi/include/ricemath_fluidchannel_expansion.h"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 

@@ -270,13 +270,13 @@ fn cross_binding_coverage_inventory() {
             "MATLAB",
             "matlab/generated/ricemath_fluidchannel_mex_table.h",
             include_str!("../matlab/generated/ricemath_fluidchannel_mex_table.h"),
-            33,
+            34,
         ),
         (
             "XLL",
             "excel-xll/src/udf_list.h",
             include_str!("../excel-xll/src/udf_list.h"),
-            38,
+            39,
         ),
     ] {
         let mut present = 0;

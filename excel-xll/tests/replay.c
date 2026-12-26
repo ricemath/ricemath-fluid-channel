@@ -42,7 +42,7 @@ static const char *const required_exports[] = {
 };
 /* Functions of the later rows: the fixture id, the name and the number of arguments. */
 static const struct { const char *name; unsigned id; int length; } extra_exports[] = {
-    {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
+    {"standard_step_profile", 33, 14}, {"culvert_full_flow_discharge", 27, 10}, {"culvert_outlet_control_discharge", 28, 12},
     {"minimum_specific_energy", 29, 7}, {"energy_discharge", 30, 8}, {"max_discharge_at_energy", 31, 7},
     {"profile_class", 32, 11}, {"manning_roughness", 34, 9}, {"chezy_coefficient", 35, 8},
     {"mean_boundary_shear_stress", 36, 9}, {"trapezoidal_weir_discharge", 37, 5},
@@ -130,6 +130,7 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define REPLAY_S6 REPLAY_S4, a[9], a[10]
 #define REPLAY_STEP REPLAY_S6, a[11]
 #define REPLAY_DIRECT &ctx->input, a[5], a[6], a[7], a[8], a[9], &ctx->pair, a[12]
+#define REPLAY_PROFILE &ctx->input, a[5], a[6], a[7], a[8], a[9], a[10], &ctx->stations
 #define REPLAY_WEIR a[0], a[1], a[2], a[3]
 #define REPLAY_WEIR5 a[0], a[1], a[2], a[3], a[4]
 #define CORE_SECTION &ctx->section, a[5]
@@ -141,10 +142,12 @@ static int parse_bits(char *text, double *values, size_t capacity) {
 #define CORE_DIRECT &ctx->section, &ctx->reach, a[10], a[11], (uint32_t)a[12]
 #define CORE_LOSS &ctx->culvert, a[7], a[8], a[9]
 #define CORE_HEAD CORE_LOSS, a[10], a[11]
+#define CORE_PROFILE &ctx->section, &ctx->reach, a[10], ctx->station_value, 1, 1
 #define CORE_WEIR REPLAY_WEIR
 #define CORE_WEIR5 REPLAY_WEIR5
 typedef struct {
     XLOPER12 cells[7]; XLOPER12 input; XLOPER12 depths[2]; XLOPER12 pair;
+    XLOPER12 station_cells[1]; XLOPER12 stations; double station_value[1];
     rm_fluidchannel_section section; rm_fluidchannel_culvert culvert; rm_fluidchannel_reach reach;
 } ReplayInput;
 static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
@@ -157,6 +160,10 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
     ctx->section = (rm_fluidchannel_section){a[0], a[1], a[2], a[3], (int32_t)a[4]};
     ctx->culvert = (rm_fluidchannel_culvert){a[0], a[1], a[2], a[3], a[4], a[5], (int32_t)a[6]};
     ctx->reach = (rm_fluidchannel_reach){a[5], a[6], a[7], a[8], a[9]};
+    ctx->station_value[0] = a[11];
+    ctx->station_cells[0].xltype = xltypeNum; ctx->station_cells[0].val.num = a[11];
+    ctx->stations.xltype = xltypeMulti; ctx->stations.val.array.lparray = ctx->station_cells;
+    ctx->stations.val.array.rows = 1; ctx->stations.val.array.columns = 1;
 }
 #define UDF(fn, id, shape, help) \
     static XLOPER12 invoke_##fn(HMODULE module, ReplayInput *ctx, double *a, double *value, int32_t *status) { \
@@ -165,7 +172,9 @@ static void prepare(ReplayInput *ctx, const double *a, int32_t length) {
         if (call == NULL) { return (XLOPER12){.xltype = 0}; } \
         (void)ctx; if (*status == 0) { *status = rm_fluidchannel_##fn(CORE_##shape, value, NULL); } \
         const XLOPER12 *raw = call(REPLAY_##shape); XLOPER12 copy = {.xltype = raw->xltype}; \
-        if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } else { copy.val.err = raw->val.err; } return copy; }
+        if (raw->xltype == xltypeNum) { copy.val.num = raw->val.num; } \
+        else if (raw->xltype == xltypeMulti) { copy.xltype = xltypeNum; copy.val.num = raw->val.array.lparray[0].val.num; } \
+        else { copy.val.err = raw->val.err; } return copy; }
 #include "udf_list.h"
 #undef UDF
 /* The profile class gives an integer in the C library and the same number in the UDF. */
@@ -191,32 +200,89 @@ static XLOPER12 invoke(HMODULE module, const char *name, double *a, double *valu
     }
     return (XLOPER12){.xltype = 0};
 }
+#define REQUIRED_COUNT (sizeof(required_lengths) / sizeof(required_lengths[0]))
+static const int required_lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
+_Static_assert(sizeof(required_lengths) / sizeof(required_lengths[0]) == sizeof(required_exports) / sizeof(required_exports[0]),
+               "one length per required export");
+
+/* Looks up the export name and argument count for a numeric id; returns NULL when the id is unknown. */
+static const char *find_export(unsigned long id, int *length) {
+    if (id < REQUIRED_COUNT) { *length = required_lengths[id]; return required_exports[id]; }
+    for (size_t i = 0; i < EXTRA_COUNT; ++i) {
+        if (extra_exports[i].id == id) { *length = extra_exports[i].length; return extra_exports[i].name; }
+    }
+    return NULL;
+}
+
+/* Checks a row whose C call succeeded: the UDF answer must match the C value and the expected bits. */
+static int replay_success(const XLOPER12 *answer, double c_value, int32_t c_status, double expected,
+                          unsigned *success, unsigned long id) {
+    if (c_status != 0 || same_bits(answer, c_value) == 0 || same_bits(answer, expected) == 0) { return 1; }
+    ++success[id];
+    return 0;
+}
+/* Checks a row whose C call failed: the UDF must return the Excel error that matches the status. */
+static int replay_error(const XLOPER12 *answer, long status) {
+    int kind = (int)(status % 256);
+    int error = kind == 1 || kind == 3 ? xlerrNum : xlerrValue;
+    return answer->xltype != xltypeErr || answer->val.err != error;
+}
+
+/* Standard step profile rows: a[11] is the station count m (1 to 32), a[12..] the m stations, and the
+ * m depths come back as a column. The UDF answer is compared cell by cell with the C library and the bits. */
+static int replay_profile_row(HMODULE module, char **f, unsigned *success) {
+    XLOPER12 *(WINAPI *call)(ARGS_PROFILE) = NULL; FARPROC address = GetProcAddress(module, "xll_standard_step_profile");
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    double a[32] = {0}; double expected[32] = {0};
+    int count = parse_bits(f[4], a, 32); int outputs = parse_bits(f[5], expected, 32);
+    char *end = NULL; long status = strtol(f[6], &end, 10);
+    /* A row with zero stations is an error row: the UDF must return the error for the empty list. */
+    if (call == NULL || *end != '\0' || count < 12 || a[11] < 0 || a[11] > 32) { return 1; }
+    size_t n = (size_t)a[11];
+    if (count < (int)(12 + n) || outputs != (status == 0 ? (int)n : 0)) { return 1; }
+    ReplayInput ctx; prepare(&ctx, a, 5); /* the section is the 5 input cells; the reach comes in as arguments */
+    XLOPER12 station_cells[32]; XLOPER12 stations = {.xltype = xltypeMulti};
+    stations.val.array.lparray = station_cells; stations.val.array.rows = (int32_t)n; stations.val.array.columns = 1;
+    for (size_t i = 0; i < n; ++i) { station_cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = a[12 + i]}; }
+    const XLOPER12 *answer = call(&ctx.input, a[5], a[6], a[7], a[8], a[9], a[10], &stations);
+    if (answer->xltype == 0) { return 1; }
+    if (status != 0) { return replay_error(answer, status); }
+    rm_fluidchannel_section section = {a[0], a[1], a[2], a[3], (int32_t)a[4]};
+    rm_fluidchannel_reach reach = {a[5], a[6], a[7], a[8], a[9]};
+    double c_values[32] = {0};
+    if (rm_fluidchannel_standard_step_profile(&section, &reach, a[10], a + 12, n, n, c_values, NULL) != 0) { return 1; }
+    if (answer->xltype != xltypeMulti || answer->val.array.rows != (int32_t)n || answer->val.array.columns != 1) { return 1; }
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &answer->val.array.lparray[i];
+        if (same_bits(cell, c_values[i]) == 0 || same_bits(cell, expected[i]) == 0) { return 1; }
+    }
+    ++success[33];
+    return 0;
+}
+/* Checks the argument count, the output count and the status of a row before the C call. */
+static int row_shape_ok(int count, int length, int outputs, long status) {
+    int want = (status == 0) ? 1 : 0;
+    return count == length && outputs >= 0 && outputs == want;
+}
 static int replay_row(HMODULE module, char **f, unsigned *success) {
     char *end = NULL; unsigned long id = strtoul(f[2], &end, 10);
     if (*end != '\0') { return 1; }
-    const char *name = NULL; int length = 0;
-    static const int lengths[] = {9, 8, 9, 9, 8, 9, 11, 12, 13, 10, 12, 6, 6, 6, 6, 6, 8, 7, 8, 8, 8, 8, 8, 4, 4, 4, 4};
-    if (id < sizeof(required_exports) / sizeof(required_exports[0])) { name = required_exports[id]; length = lengths[id]; }
-    for (size_t i = 0; name == NULL && i < EXTRA_COUNT; ++i) {
-        if (extra_exports[i].id == id) { name = extra_exports[i].name; length = extra_exports[i].length; }
-    }
+    if (id == 33) { return replay_profile_row(module, f, success); }
+    int length = 0;
+    const char *name = find_export(id, &length);
     if (name == NULL) { return 2; }
     double args[32] = {0}; double expected[1] = {0};
     int count = parse_bits(f[4], args, 32); int outputs = parse_bits(f[5], expected, 1);
     long status = strtol(f[6], &end, 10);
-    if (*end != '\0' || count != length || outputs < 0 || (status == 0 ? outputs != 1 : outputs != 0)) { return 1; }
+    if (*end != '\0' || !row_shape_ok(count, length, outputs, status)) { return 1; }
     double c_value = 0; int32_t c_status = (int32_t)status;
     XLOPER12 result_value = invoke(module, name, args, &c_value, &c_status);
     const XLOPER12 *answer = &result_value;
     if (answer->xltype == 0) { return 1; }
     /* The result stream holds the profile class as a zero-based index; the C library gives 1 to 12. */
     if (id == 32 && status == 0) { expected[0] += 1; }
-    if (status == 0) {
-        if (c_status != 0 || same_bits(answer, c_value) == 0 || same_bits(answer, expected[0]) == 0) { return 1; }
-        ++success[id]; return 0;
-    }
-    int kind = (int)(status % 256); int error = kind == 1 || kind == 3 ? xlerrNum : xlerrValue;
-    return answer->xltype != xltypeErr || answer->val.err != error;
+    if (status == 0) { return replay_success(answer, c_value, c_status, expected[0], success, id); }
+    return replay_error(answer, status);
 }
 static int replay_line(HMODULE module, char *line, unsigned *success) {
     char *fields[8] = {0}; size_t n = 0; char *token = strtok(line, "\t\r\n");
