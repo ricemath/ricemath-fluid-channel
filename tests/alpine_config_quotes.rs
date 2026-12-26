@@ -1,8 +1,8 @@
-// Checks the "Test in Alpine" job of .github/workflows/release-ci.yml.
-// Its script sits between `sh -eu -c '` and the closing quote, so a single quote
-// inside the script ends the outer quote early and cargo gets an unquoted path.
-// The test takes the script text, requires that it has no single quote, and runs
-// each `--config` argument through sh to check that cargo receives a quoted value.
+//! Checks the "Test in Alpine" job of .github/workflows/release-ci.yml.
+//! Its script sits between `sh -eu -c '` and the closing quote, so a single quote
+//! inside the script ends the outer quote early and cargo gets an unquoted path.
+//! The test takes the script text, requires that it has no single quote, and runs
+//! each `--config` argument through sh to check that cargo receives a quoted value.
 
 use std::fs;
 use std::path::PathBuf;
