@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -134,17 +134,24 @@ for (const [label, native, capi, valid, status, message] of [
     // Given a wheel, when the gate checks its contents, then it drains output and rejects missing libraries.
     const root = sandbox(t);
     const wheel = join(root, 'test.whl');
+    // The gate compares the wheel's licence files with the root files, so the sandbox holds copies of them.
+    const licences = ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
+    for (const name of licences) copyFileSync(join(repoRoot, name), join(root, name));
     const created = spawnSync('python3', ['-I', '-c', `
 import sys
 import zipfile
+licences = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 with zipfile.ZipFile(sys.argv[1], "w") as wheel:
     if sys.argv[2] == "true":
         wheel.writestr("pyrmathfluidchannel/_native_pyo3.abi3.so", b"")
     if sys.argv[3] == "true":
         wheel.writestr("pyrmathfluidchannel/_lib/libricemath_fluid_channel_capi.so", b"")
+    for name in licences:
+        with open(name, "rb") as source:
+            wheel.writestr("pyrmathfluidchannel/" + name, source.read())
     for index in range(2000):
         wheel.writestr(f"padding/{index:04d}/" + "x" * 100, b"")
-`, wheel, String(native), String(capi)], { encoding: 'utf8', timeout: 5000 });
+`, wheel, String(native), String(capi)], { encoding: 'utf8', timeout: 5000, cwd: root });
     assert.equal(created.status, 0, created.stderr);
     if (!valid) writeFileSync(wheel, 'invalid archive');
     const start = gate.indexOf('  python3 -m zipfile -l');
