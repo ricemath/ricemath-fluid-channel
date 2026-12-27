@@ -35,8 +35,8 @@ In Excel you type a formula such as `=FLUIDCHANNEL.FLOW_AREA(A1:E1, 1)` in a cel
    enable its checkbox and select **OK**.
 4. Use the `FLUIDCHANNEL.*` functions in cells. Load only one add-in route.
 
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. The owner must assess the file's origin before enabling it.
+The add-in is never signed. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Check where the file came from before you enable it.
 Unblocking does not sign the file or override an organization's add-in policy;
 follow that policy if Excel still blocks loading. No certificate is needed to
 build this XLL.

@@ -32,7 +32,7 @@ go work init . /path/to/ricemath-fluid-channel/go
 ```
 
 - **Go version:** 1.24 or newer (the `go` line of `go.mod`).
-- **Platforms:** The package has no cgo and no other module. The gate builds it for linux (amd64, arm64 and s390x), darwin arm64, windows amd64 and js/wasm.
+- **Platforms:** The package has no cgo and no other module. It is built for linux (amd64, arm64 and s390x), darwin arm64, windows amd64 and js/wasm.
 - **Import line:** `import fc "ricemath.com/fluid-channel"`
 
 ## Quick start
