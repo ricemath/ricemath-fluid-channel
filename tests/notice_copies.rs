@@ -39,3 +39,15 @@ fn python_package_names_notice_in_license_files() {
         pyproject.contains("license-files = [\"LICENSE-MIT\", \"LICENSE-APACHE\", \"NOTICE\"]")
     );
 }
+
+#[test]
+fn wheel_workflow_stages_root_notice_and_licences_before_each_wheel_build() {
+    let workflow = read(".github/workflows/wheels.yml");
+    assert_eq!(
+        workflow
+            .matches("cp LICENSE-MIT LICENSE-APACHE NOTICE python/")
+            .count(),
+        3,
+        "each wheel build path must stage all root licence files into python/"
+    );
+}
