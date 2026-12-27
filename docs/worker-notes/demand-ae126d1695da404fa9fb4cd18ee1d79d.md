@@ -1,0 +1,1 @@
+Plan: add use Math::RiceMath::FluidChannel qw(...) line to each printing Perl example in docs/perl.md; make perl/t example test write each block to a file and run perl alone; keep outputs unchanged. Run only focused tests.
