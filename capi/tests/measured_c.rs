@@ -22,23 +22,52 @@ fn root() -> PathBuf {
     manifest.parent().unwrap_or(manifest).to_path_buf()
 }
 
+/// The static library. It is built first when it is not there (the lookup honors `CARGO_TARGET_DIR`).
 fn library() -> PathBuf {
-    let target = root().join("target");
-    let found = ["debug", "release"]
-        .iter()
-        .map(|profile| {
-            target
-                .join(profile)
-                .join("libricemath_fluid_channel_capi.a")
-        })
-        .filter(|path| path.exists())
-        .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok());
+    let base = root();
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => base.join(dir),
+        None => base.join("target"),
+    };
+    let find = || {
+        ["debug", "release"]
+            .iter()
+            .map(|profile| {
+                target
+                    .join(profile)
+                    .join("libricemath_fluid_channel_capi.a")
+            })
+            .filter(|path| path.exists())
+            .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok())
+    };
+    if find().is_none() {
+        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+        let status = Command::new(cargo)
+            .args([
+                "build",
+                "--release",
+                "--locked",
+                "-p",
+                "ricemath-fluid-channel-capi",
+            ])
+            .current_dir(&base)
+            .status();
+        assert!(
+            status.is_ok_and(|s| s.success()),
+            "cargo build of the C library"
+        );
+    }
+    let found = find();
     assert!(found.is_some(), "the static library is built");
     found.unwrap_or_default()
 }
 
 fn out_dir() -> PathBuf {
-    let dir = root().join("target").join("capi");
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => root().join(dir),
+        None => root().join("target"),
+    };
+    let dir = target.join("capi");
     assert!(std::fs::create_dir_all(&dir).is_ok(), "create dir");
     dir
 }
