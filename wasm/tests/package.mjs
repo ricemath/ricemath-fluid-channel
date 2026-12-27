@@ -97,6 +97,16 @@ test('the tarball lists the .wasm file and no file outside the "files" list', as
   assert.equal(packed.version, pkg.version);
 });
 
+test('the npm package carries the root licence files byte-for-byte', async () => {
+  for (const file of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert.deepEqual(
+      await readFile(join(installed, file)),
+      await readFile(join(root, file)),
+      `${file} differs from the root file`,
+    );
+  }
+});
+
 test('load() with no argument and load(bytes) give the recorded result', async () => {
   const row = await recordedRow();
   const wrapper = await import(pathToFileURL(join(installed, 'fluid-channel.js')).href);
