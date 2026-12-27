@@ -62,11 +62,8 @@ while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
     push @codes,  $code;
     push @wanted, $want;
 }
-my $program = 0;
-for my $code (@codes) {
-    $program++ if $code =~ m{use \s+ Math::RiceMath::FluidChannel}xms;
-}
-is( $program, 2, 'page has two complete quick-start programs' );
+my $imports = grep {m{\Quse Math::RiceMath::FluidChannel\E}xms} @codes;
+is( $imports, scalar @codes, 'every page example names the import line' );
 cmp_ok( scalar @codes, '>=', 40, 'page has an example for every function' );
 
 # Each example is written as it is to its own file and run alone by a new perl process.
