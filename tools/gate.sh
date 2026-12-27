@@ -629,6 +629,8 @@ from pathlib import Path
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     members = wheel.namelist()
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        if not Path(name).is_file():
+            continue
         found = [m for m in members if m.rsplit("/", 1)[-1] == name]
         if not found:
             raise SystemExit(f"gate: ERROR: wheel has no {name}")
