@@ -72,7 +72,7 @@ fn capi_test_files() -> Vec<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let entries = fs::read_dir(root.join("capi/tests")).expect("capi/tests");
     let mut names: Vec<String> = entries
-        .filter_map(|entry| entry.ok())
+        .filter_map(Result::ok)
         .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
         .filter_map(|name| name.strip_suffix(".rs").map(str::to_owned))
         .collect();
@@ -133,7 +133,7 @@ fn a_workflow_without_the_loop_leaves_test_files_uncovered() {
     // The workflow before the change ran one named file only: its shape must be rejected.
     let files = capi_test_files();
     let old = workflow().replace(LOOP, "cargo test --test mutants_1_fields");
-    assert!(!uncovered(&old, &files).is_empty());
+    assert_ne!(uncovered(&old, &files), Vec::<String>::new());
 }
 
 #[test]
