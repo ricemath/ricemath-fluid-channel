@@ -46,7 +46,7 @@ In a fresh Octave session, use `pkg load ricemath-fluidchannel`; uninstall with 
 `ricemath-fluidchannel-0.1.2.tar.gz` path outside the checkout. It includes wrappers, dispatch helper, gateway source, MEX, generated INDEX, DESCRIPTION, and both licences (MIT
 also as COPYING). `onCleanup` removes staging; only the archive remains. The builder never writes into the checkout.
 ### Build with MATLAB
-MATLAB is not run by the gate, and this project supplies no MATLAB licence. With a configured C compiler, build the release C library as above, then on Linux run this from MATLAB
+This project supplies no MATLAB licence. With a configured C compiler, build the release C library as above, then on Linux run this from MATLAB
 at the repository root:
 
 ```matlab
@@ -59,12 +59,12 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 eval(fileread('matlab/examples/example.m'));
 ```
 
-Other operating systems need the matching C static library and system link flags. The owner runs MATLAB `checkcode` as a separate step (D54). The Octave package builder and
+Other operating systems need the matching C static library and system link flags. You can run MATLAB `checkcode` as a separate step. The Octave package builder and
 `%!test` harness are Octave tools; use `addpath` for MATLAB.
 ### What differs between MATLAB and Octave
 
 - Octave builds the MEX file with `mkoctfile` and installs an Octave package with `pkg`. MATLAB builds it with `mex` and uses `addpath`.
-- Octave tests are in the repository. The MATLAB `checkcode` step is a manual step by the owner.
+- Octave tests are in the repository. The MATLAB `checkcode` step is a manual step that you can run.
 - The functions, the error identifiers and the results are the same in both. Octave does not need a MATLAB licence.
 
 ## Quick start
@@ -1319,7 +1319,7 @@ value = ricemath.fluidchannel.flow_area(section, depth);
 - The one-output form throws an error with the identifier `ricemath:fluidchannel:<kind_name>`. Catch it with `try` and `catch`, and read `fault.identifier` and `fault.message`.
 - The two-output form returns `value = []` and an error struct `err`. On success, `err` is `[]`.
 - If one element of an array fails, the whole result is empty. `err` holds the first error in column-major order.
-- Errors of the gateway (wrong type, wrong shape, wrong command, wrong argument count) throw in both forms.
+- Gateway errors (wrong type, wrong shape, wrong command, wrong argument count) throw in both forms.
 
 | Error field | Meaning |
 |---|---|

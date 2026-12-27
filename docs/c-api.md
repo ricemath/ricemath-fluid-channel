@@ -153,10 +153,10 @@ reason=must be at least 0
 ```
 
 A larger program is [capi/examples/example.c](https://github.com/ricemath/ricemath-fluid-channel/blob/main/capi/examples/example.c).
-The gate compiles it with both libraries and compares each output with this block.
+It is compiled with both libraries, and each output is the same as this block.
 
 The complete C99 program is [capi/examples/example.c](../capi/examples/example.c).
-The gate compiles it with both libraries and compares each output with this block.
+It is compiled with both libraries, and each output is the same as this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -2018,16 +2018,6 @@ d/dwidth 0.2911, d/dhead 2.9113
 The functions come from `tools/gen_capi_measured.py`; the tests are `capi/tests/measured.c` and
 `capi/tests/measured_coexist.c`, run by `capi/tests/measured_c.rs`.
 
-The gate runs `capi/tests/docs_examples.rs`.
-It compiles every example of this page and compares each output with the block after it.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 The header is generated, and the gate checks it with `--check`:
@@ -2049,3 +2039,15 @@ The result is `target/thumbv7em-none-eabihf/release/libricemath_fluid_channel_ca
 Use the same header and link into firmware without `-ldl -lpthread -lm`.
 The panic handler loops forever. Firmware must link one Rust static library only.
 The gate builds this library when the target is installed, and always compiles the no_std code on the host.
+
+### Documentation examples
+
+The gate runs `capi/tests/docs_examples.rs`.
+It compiles every example of this page and compares each output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-channel/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
