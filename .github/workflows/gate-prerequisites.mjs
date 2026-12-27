@@ -329,7 +329,7 @@ test('ci workflow: no step installs a tool or a language', () => {
 test('gate-setup installs no tool', () => {
   // Given the shared image, when gate-setup.sh is read, then it only fetches crates and never installs a tool.
   const text = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.doesNotMatch(text, /apt-get|npm |pip|go install|rustup|sudo|cargo install|gem install|curl |wget /);
+  assert.doesNotMatch(text, /apt-get|npm |\bpip3?\b|go install|rustup|sudo|cargo install|gem install|curl |wget /);
   assert.match(text, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
