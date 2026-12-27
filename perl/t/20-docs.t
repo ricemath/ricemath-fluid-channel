@@ -74,10 +74,11 @@ for my $index ( 0 .. $#codes ) {
     my $file = File::Spec->catfile( $workdir, 'example-' . ( $index + 1 ) . '.pl' );
     open my $fh, '>', $file or croak "Cannot write $file: $OS_ERROR";
     print {$fh} $codes[$index] or croak "Cannot write $file: $OS_ERROR";
-    close $fh or croak "Cannot close $file: $OS_ERROR";
+    close $fh                  or croak "Cannot close $file: $OS_ERROR";
     local $ENV{PERL5LIB} = join q{:}, grep {defined} $library, $ENV{PERL5LIB};
     open my $run, '-|', $EXECUTABLE_NAME, $file or croak "Cannot run example: $OS_ERROR";
-    push @got, do { local $INPUT_RECORD_SEPARATOR = undef; <$run> } // q{};
+    push @got, do { local $INPUT_RECORD_SEPARATOR = undef; <$run> }
+        // q{};
     ok( close($run), 'page example ' . ( $index + 1 ) . ' exits successfully' );
 }
 is( scalar @got, scalar @wanted, 'page example count' );

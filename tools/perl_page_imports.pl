@@ -40,5 +40,5 @@ $text =~ s{
 
 open my $out, '>', $path or die "Cannot write $path: $!\n";
 print {$out} $text or die "Cannot write $path: $!\n";
-close $out or die "Cannot close $path: $!\n";
+close $out         or die "Cannot close $path: $!\n";
 say "perl_page_imports: added $added import line(s) to $path";
