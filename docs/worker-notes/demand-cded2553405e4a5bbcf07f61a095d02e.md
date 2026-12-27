@@ -1,0 +1,2 @@
+- Plan: fix docs/excel-xll.md:3 and :1149 links to docs/c-api.md; add tools/check_pages.py + tests/test_check_pages.py (mark + missing own-file link, code/inline code skipped); run them only; then commit.
+- wrote tools/check_links.mjs (node, pattern of check_release_cp_targets); running it on repo
