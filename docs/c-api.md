@@ -51,6 +51,9 @@ The import line is:
 #include "ricemath_fluidchannel.h"
 ```
 
+A program finds the shared library by its file name (`libricemath_fluid_channel_capi.so` on Linux, `@rpath/libricemath_fluid_channel_capi.dylib` on macOS), so it works from any folder where the library is installed; it does not need the build folder.
+Link with `-lricemath_fluid_channel_capi` and keep the library next to the program, or in a standard folder such as `/usr/local/lib`.
+
 ## Prebuilt archives
 
 Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-channel/releases).

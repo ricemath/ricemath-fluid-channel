@@ -34,7 +34,13 @@ fn shared_library() -> Result<PathBuf, String> {
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
-        .args(["build", "--release", "--locked", "-p", "ricemath-fluid-channel-capi"])
+        .args([
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "ricemath-fluid-channel-capi",
+        ])
         .current_dir(root)
         .status()
         .map_err(|e| format!("cargo: {e}"))?;
@@ -92,8 +98,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() -> Result<(), String>
     // The program calls one function, so that the linker records the library as NEEDED.
     let code = "const char *rm_fluidchannel_version(void);\n\
                 int main(void) { return rm_fluidchannel_version()[0] == 0; }\n";
-    std::fs::write(&source, code)
-        .map_err(|e| format!("write source: {e}"))?;
+    std::fs::write(&source, code).map_err(|e| format!("write source: {e}"))?;
     let program = work.join("linked-by-path");
     let cc = std::env::var("CC").unwrap_or_else(|_| "cc".into());
     let status = Command::new(cc)
