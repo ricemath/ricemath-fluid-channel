@@ -30,6 +30,7 @@ fn npm_package_lists_notice_and_licences() {
 fn c_archive_copies_notice_and_licences() {
     let workflow = read(".github/workflows/c-release.yml");
     assert!(workflow.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\""));
+    assert!(workflow.contains("cmp \"$file\" \"$package/$file\""));
 }
 
 #[test]
