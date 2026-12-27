@@ -1,0 +1,2 @@
+- start: fix bloat finding (target-focus/ 57 files); inspect status and tracked files
+- removed target-focus from index (git rm --cached), ignored it in .gitignore

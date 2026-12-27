@@ -27,3 +27,6 @@ perl/MYMETA.*
 python/build/
 obj/
 target-native-run/
+
+# Cargo target folder used for focused test runs; never tracked.
+/target-focus/
