@@ -205,6 +205,7 @@ Those 13 names are helper methods of the number trait of the Rust crate. They ar
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(flow_area);
 my $section = { kind => 0, width => 3 };
 my $value = flow_area( $section, 1.0 );
 printf "%.6g\n", $value;
@@ -233,6 +234,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(wetted_perimeter);
 my $section = { kind => 0, width => 3 };
 my $value = wetted_perimeter( $section, 1.0 );
 printf "%.6g\n", $value;
@@ -261,6 +263,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(top_width);
 my $section = { kind => 0, width => 3 };
 my $value = top_width( $section, 1.0 );
 printf "%.6g\n", $value;
@@ -289,6 +292,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(hydraulic_radius);
 my $section = { kind => 0, width => 3 };
 my $value = hydraulic_radius( $section, 1.0 );
 printf "%.6g\n", $value;
@@ -317,6 +321,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(centroid_depth);
 my $section = { kind => 0, width => 3 };
 my $value = centroid_depth( $section, 1.0 );
 printf "%.6g\n", $value;
@@ -347,6 +352,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(froude_number);
 my $section = { kind => 0, width => 3 };
 my $value = froude_number( $section, 1.0, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -376,6 +382,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(critical_depth);
 my $section = { kind => 0, width => 3 };
 my $value = critical_depth( $section, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -407,6 +414,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(manning_discharge);
 my $section = { kind => 0, width => 3 };
 my $value = manning_discharge( $section, 1.0, 0.03, 0.001, 1 );
 printf "%.6g\n", $value;
@@ -437,6 +445,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(chezy_discharge);
 my $section = { kind => 0, width => 3 };
 my $value = chezy_discharge( $section, 1.0, 40, 0.001 );
 printf "%.6g\n", $value;
@@ -468,6 +477,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(critical_slope);
 my $section = { kind => 0, width => 3 };
 my $value = critical_slope( $section, 2.5, 0.03, 1, 9.81 );
 printf "%.6g\n", $value;
@@ -499,6 +509,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(manning_roughness);
 my $section = { kind => 0, width => 3 };
 my $value = manning_roughness( $section, 1.0, 2.5, 0.001, 1 );
 printf "%.6g\n", $value;
@@ -529,6 +540,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(chezy_coefficient);
 my $section = { kind => 0, width => 3 };
 my $value = chezy_coefficient( $section, 1.0, 2.5, 0.001 );
 printf "%.6g\n", $value;
@@ -560,6 +572,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(mean_boundary_shear_stress);
 my $section = { kind => 0, width => 3 };
 my $value = mean_boundary_shear_stress( $section, 1.0, 0.001, 1000, 9.81 );
 printf "%.6g\n", $value;
@@ -591,6 +604,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(normal_depth);
 my $section = { kind => 0, width => 3 };
 my $value = normal_depth( $section, 2.5, 0.03, 0.001, 1 );
 printf "%.6g\n", $value;
@@ -621,6 +635,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(chezy_normal_depth);
 my $section = { kind => 0, width => 3 };
 my $value = chezy_normal_depth( $section, 2.5, 40, 0.001 );
 printf "%.6g\n", $value;
@@ -651,6 +666,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(specific_energy);
 my $section = { kind => 0, width => 3 };
 my $value = specific_energy( $section, 1.0, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -681,6 +697,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(alternate_depth);
 my $section = { kind => 0, width => 3 };
 my $value = alternate_depth( $section, 1.0, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -710,6 +727,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(minimum_specific_energy);
 my $section = { kind => 0, width => 3 };
 my $value = minimum_specific_energy( $section, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -740,6 +758,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(energy_discharge);
 my $section = { kind => 0, width => 3 };
 my $value = energy_discharge( $section, 1.0, 1.5, 9.81 );
 printf "%.6g\n", $value;
@@ -769,6 +788,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(max_discharge_at_energy);
 my $section = { kind => 0, width => 3 };
 my $value = max_discharge_at_energy( $section, 1.5, 9.81 );
 printf "%.6g\n", $value;
@@ -799,6 +819,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(specific_force);
 my $section = { kind => 0, width => 3 };
 my $value = specific_force( $section, 1.0, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -829,6 +850,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(sequent_depth);
 my $section = { kind => 0, width => 3 };
 my $value = sequent_depth( $section, 0.3, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -859,6 +881,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(jump_head_loss);
 my $section = { kind => 0, width => 3 };
 my $value = jump_head_loss( $section, 0.3, 2.5, 9.81 );
 printf "%.6g\n", $value;
@@ -890,6 +913,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(friction_slope);
 my $section = { kind => 0, width => 3 };
 my $value = friction_slope( $section, 1.0, 2.5, 0.03, 1 );
 printf "%.6g\n", $value;
@@ -923,6 +947,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(gvf_slope);
 my $section = { kind => 0, width => 3 };
 my $value = gvf_slope( $section, 1.0, 2.5, 0.03, 0.001, 1, 9.81 );
 printf "%.6g\n", $value;
@@ -957,6 +982,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(direct_step_length);
 my $section = { kind => 0, width => 3 };
 my $value = direct_step_length( $section, 2.5, 0.03, 0.001, 1, 9.81, [ 0.9, 1.0 ], 10 );
 printf "%.6g\n", $value;
@@ -990,6 +1016,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(profile_class);
 my $section = { kind => 0, width => 3 };
 my $value = profile_class( $section, 1.0, 2.5, 0.03, 0.001, 1, 9.81 );
 printf "%.6g\n", $value;
@@ -1024,6 +1051,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(standard_step_depth);
 my $section = { kind => 0, width => 3 };
 my $value = standard_step_depth( $section, 2.5, 0.03, 0.001, 1, 9.81, 1.0, 50 );
 printf "%.6g\n", $value;
@@ -1055,6 +1083,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(standard_step_profile);
 my $section = { kind => 0, width => 3 };
 my $reach = { discharge => 2.5, n => 0.03, slope => 0.001, k => 1, g => 9.81 };
 my @stations = ( 50, 100, 150 );
@@ -1088,6 +1117,7 @@ printf "%d %s\n", $status, join q{ }, map { sprintf "%.6g", $_ } @depths;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(rectangular_weir_discharge);
 my $value = rectangular_weir_discharge( 2, 0.5, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1117,6 +1147,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(v_notch_weir_discharge);
 my $value = v_notch_weir_discharge( 1.5708, 0.5, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1146,6 +1177,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(broad_crested_weir_discharge);
 my $value = broad_crested_weir_discharge( 2, 0.5, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1176,6 +1208,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(trapezoidal_weir_discharge);
 my $value = trapezoidal_weir_discharge( 2, 0.5, 0.5, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1205,6 +1238,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(rectangular_weir_head);
 my $value = rectangular_weir_head( 2, 0.8, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1234,6 +1268,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(v_notch_weir_head);
 my $value = v_notch_weir_head( 1.5708, 0.8, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1264,6 +1299,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(trapezoidal_weir_head);
 my $value = trapezoidal_weir_head( 2, 0.5, 0.8, 0.6, 9.81 );
 printf "%.6g\n", $value;
 ```
@@ -1293,6 +1329,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(culvert_full_flow_loss);
 my $culvert = { barrel => 0, diameter => 1.2, length => 20, n => 0.013, entrance_loss => 0.5 };
 my $value = culvert_full_flow_loss( $culvert, 1.0, 1, 9.81 );
 printf "%.6g\n", $value;
@@ -1325,6 +1362,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(culvert_outlet_control_headwater);
 my $culvert = { barrel => 0, diameter => 1.2, length => 20, n => 0.013, entrance_loss => 0.5 };
 my $value = culvert_outlet_control_headwater( $culvert, 1.0, 1, 9.81, 0.8, 0.002 );
 printf "%.6g\n", $value;
@@ -1355,6 +1393,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(culvert_full_flow_discharge);
 my $culvert = { barrel => 0, diameter => 1.2, length => 20, n => 0.013, entrance_loss => 0.5 };
 my $value = culvert_full_flow_discharge( $culvert, 0.2, 1, 9.81 );
 printf "%.6g\n", $value;
@@ -1387,6 +1426,7 @@ printf "%.6g\n", $value;
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidChannel qw(culvert_outlet_control_discharge);
 my $culvert = { barrel => 0, diameter => 1.2, length => 20, n => 0.013, entrance_loss => 0.5 };
 my $value = culvert_outlet_control_discharge( $culvert, 2.0, 1, 9.81, 0.8, 0.001 );
 printf "%.6g\n", $value;

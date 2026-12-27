@@ -5,6 +5,8 @@ use warnings;
 use Carp                         qw(croak);
 use Cwd                          qw(abs_path);
 use English                      qw(-no_match_vars);
+use File::Spec                   ();
+use File::Temp                   qw(tempdir);
 use FindBin                      qw($Bin);
 use Math::RiceMath::FluidChannel ();
 require Test2::V0;
@@ -54,36 +56,31 @@ my @pairs       = $document =~ m{
     ^```perl\n$fenced_body^```\n\n
     (?:<!--[^\n]*-->\n)?```text\n$fenced_body^```
 }gxms;
-my $names    = join q{ }, @Math::RiceMath::FluidChannel::EXPORT_OK;
-my @snippets = ();
-my @wanted   = ();
-my $program  = 0;
-
+my @wanted = ();
+my @codes  = ();
 while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
-    if ( $code =~ m{use \s+ Math::RiceMath::FluidChannel}xms ) {
-        $program++;
-        open my $run, '-|', $EXECUTABLE_NAME, "-I$library", '-e', $code
-            or croak "Cannot run program: $OS_ERROR";
-        my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
-        close $run or croak "Program failed: $OS_ERROR";
-        is( $got, $want, "page program $program output" );
-        next;
-    }
-    push @snippets, $code;
-    push @wanted,   $want;
+    push @codes,  $code;
+    push @wanted, $want;
 }
-is( $program, 2, 'page has two complete quick-start programs' );
-cmp_ok( scalar @snippets, '>=', 40, 'page has an example for every function' );
-my $script = "use strict; use warnings; use Math::RiceMath::FluidChannel qw($names);\n";
-for my $index ( 0 .. $#snippets ) {
-    $script .= qq{print "--- $index\\n";\n\{\n$snippets[$index]\n\}\n};
+my $imports = grep {m{\Quse Math::RiceMath::FluidChannel\E}xms} @codes;
+is( $imports, scalar @codes, 'every page example names the import line' );
+cmp_ok( scalar @codes, '>=', 40, 'page has an example for every function' );
+
+# Each example is written as it is to its own file and run alone by a new perl process.
+# Only PERL5LIB is set, for the library path; no import, feature or variable is added.
+my $workdir = tempdir( CLEANUP => 1 );
+my @got     = ();
+for my $index ( 0 .. $#codes ) {
+    my $file = File::Spec->catfile( $workdir, 'example-' . ( $index + 1 ) . '.pl' );
+    open my $fh, '>', $file or croak "Cannot write $file: $OS_ERROR";
+    print {$fh} $codes[$index] or croak "Cannot write $file: $OS_ERROR";
+    close $fh                  or croak "Cannot close $file: $OS_ERROR";
+    local $ENV{PERL5LIB} = join q{:}, grep {defined} $library, $ENV{PERL5LIB};
+    open my $run, '-|', $EXECUTABLE_NAME, $file or croak "Cannot run example: $OS_ERROR";
+    push @got, do { local $INPUT_RECORD_SEPARATOR = undef; <$run> }
+        // q{};
+    ok( close($run), 'page example ' . ( $index + 1 ) . ' exits successfully' );
 }
-open my $batch, '-|', $EXECUTABLE_NAME, "-I$library", '-e', $script
-    or croak "Cannot run examples: $OS_ERROR";
-my $batch_output = do { local $INPUT_RECORD_SEPARATOR = undef; <$batch> };
-ok( close($batch), 'page examples run' );
-my @got = split /^---\ \d+\n/xms, $batch_output;
-shift @got;
 is( scalar @got, scalar @wanted, 'page example count' );
 
 for my $index ( 0 .. $#wanted ) {
