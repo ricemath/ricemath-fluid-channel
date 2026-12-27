@@ -550,12 +550,6 @@ result bit differs, and plain numbers never reach the uncertain code.
   `fluidchannel_error` that names the input.
 - `direct_step_length`, `profile_class` and `standard_step_profile` take plain numbers only.
 
-## Tests
-
-```sh
-Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat")'
-```
-
 ## Release notes
 
 The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
@@ -568,6 +562,14 @@ The newest release is first. The full list is in the [CHANGELOG](https://github.
 ## Help
 
 To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
+
+## Technical notes
+
+### Tests
+
+```sh
+Rscript -e 'library(testthat); library(ricemathfluidchannel); test_dir("r/tests/testthat")'
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
