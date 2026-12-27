@@ -137,7 +137,7 @@ jobs:
               tests=""
               for f in capi/tests/*.rs; do tests="$tests --test $(basename "$f" .rs)"; done
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --lib $tests
-              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
+              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\""
               set -- "${CARGO_TARGET_DIR:-target}"/package/${LIB_CRATE}-*.crate
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
