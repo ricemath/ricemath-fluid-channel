@@ -8,7 +8,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MARK = "<!-- user-page -->"
 HOME = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/"
-PAGE = HOME + "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", HOME + "README.md"),
     ("Go", HOME + "go/README.md"),
@@ -19,14 +18,14 @@ LANGS = [
     ("Perl", HOME + "docs/perl.md"),
     ("Java", HOME + "java/README.md"),
     ("Ada", HOME + "docs/ada.md"),
-    ("Kotlin (under construction)", PAGE + "kotlin"),
+    ("Kotlin", HOME + "kotlin/README.md"),
     ("Fortran", HOME + "fortran/README.md"),
     ("MATLAB and Octave", HOME + "docs/matlab.md"),
     ("C# and .NET", HOME + "csharp/README.md"),
     ("Excel", HOME + "docs/excel-xll.md"),
-    ("PHP (under construction)", PAGE + "php"),
-    ("Swift (under construction)", PAGE + "swift"),
-    ("Visual Basic (under construction)", PAGE + "vb"),
+    ("PHP", HOME + "php/README.md"),
+    ("Swift", HOME + "swift/README.md"),
+    ("Visual Basic", HOME + "vb/README.md"),
     ("COBOL", HOME + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
@@ -43,7 +42,9 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "java/README.md", "csharp/README.md", "r/README.md"]
+         "java/README.md", "csharp/README.md", "r/README.md", "kotlin/README.md", "php/README.md",
+         "swift/README.md", "vb/README.md"]
+PREP = "<!-- package: in preparation -->"
 NO_NOTES = ("functions.md", "under-construction.md")
 FLAGS = re.MULTILINE | re.DOTALL
 
@@ -96,7 +97,7 @@ def check_page(name: str, text: str, ref: dict[str, str | None], funcs: list[str
     if base not in NO_NOTES and "## Release notes" not in text.splitlines():
         errs.append(f"{name}: the section '## Release notes' is missing")
     errs += [f"{name}: banned text '{b}'" for b in BANNED if b.lower() in before.lower()]
-    if base == "under-construction.md":
+    if base == "under-construction.md" or PREP in text.splitlines():
         return errs
     secs = sections(before)
     skipped = {
@@ -168,6 +169,8 @@ def self_test() -> int:
         (good.replace("alpha_fn", "NewAlphaFn"), "go/README.md", None),
         (good.replace(head, "Not in this language: alpha_fn\n"), "README.md", None),
         (good.replace(head, f"```rust\n{head}```\n"), "README.md", "no section"),
+        (good.replace(head, ""), "kotlin/README.md", "no section"),
+        (good.replace(head, "") + PREP + "\n", "kotlin/README.md", None),
     ]
     for page, name, want in cases:
         errs = check_page(name, page, {"alphafn": "One two."}, ["alphafn"])
