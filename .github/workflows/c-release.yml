@@ -131,6 +131,9 @@ jobs:
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" capi/include/"$LIB_HEADER_EXPANSION" capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
+          for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+            cmp "$file" "$package/$file" || { echo "$package/$file differs from $file" >&2; exit 1; }
+          done
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
             cp "target/$TARGET/release/$STATIC" "$package/lib/"
