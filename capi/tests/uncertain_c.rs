@@ -89,18 +89,21 @@ fn c_propagate_test_passes() -> Result<(), String> {
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .output()
-        .expect("run cc");
-    assert!(
-        build.status.success(),
-        "{}",
-        String::from_utf8_lossy(&build.stderr)
-    );
+        .map_err(|e| format!("run cc: {e}"))?;
+    if !build.status.success() {
+        return Err(String::from_utf8_lossy(&build.stderr).into_owned());
+    }
     let run = Command::new(&exe)
         .current_dir(root)
         .arg("tests/data/uncertain_reference.tsv")
         .output()
-        .expect("run the C test");
-    let text = String::from_utf8_lossy(&run.stdout);
-    assert!(run.status.success(), "{text}");
-    assert!(text.contains("ok"), "{text}");
+        .map_err(|e| format!("run the C test: {e}"))?;
+    let text = String::from_utf8_lossy(&run.stdout).into_owned();
+    if !run.status.success() {
+        return Err(text);
+    }
+    if !text.contains("ok") {
+        return Err(text);
+    }
+    Ok(())
 }
