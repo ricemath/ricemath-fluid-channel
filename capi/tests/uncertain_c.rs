@@ -12,15 +12,39 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use tool_present::tool_present;
 
-fn library() -> Option<PathBuf> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()?
-        .join("target");
+/// The target folder of this build: `CARGO_TARGET_DIR` when it is set, else `target/`.
+fn target_dir(root: &Path) -> PathBuf {
+    match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => root.join(dir),
+        None => root.join("target"),
+    }
+}
+
+fn library_in(target: &Path) -> Option<PathBuf> {
     ["debug", "release"]
         .iter()
-        .map(|profile| root.join(profile).join("libricemath_fluid_channel_capi.a"))
+        .map(|profile| target.join(profile).join("libricemath_fluid_channel_capi.a"))
         .filter(|path| path.exists())
         .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok())
+}
+
+/// The static library; it is built here when it is not there yet, so the test never passes without it.
+fn library() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("workspace root");
+    let target = target_dir(root);
+    if let Some(lib) = library_in(&target) {
+        return lib;
+    }
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let status = Command::new(cargo)
+        .args(["build", "--release", "--locked", "-p", "ricemath-fluid-channel-capi"])
+        .current_dir(root)
+        .status()
+        .expect("cargo");
+    assert!(status.success(), "cargo build of the C library");
+    library_in(&target).expect("the static library is built")
 }
 
 #[test]
@@ -31,7 +55,7 @@ fn c_propagate_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("workspace root");
-    let lib = library().expect("the static library is built");
+    let lib = library();
     let exe = root.join("target").join("capi").join("uncertain_c_test");
     std::fs::create_dir_all(exe.parent().expect("parent")).expect("create dir");
     let build = Command::new("cc")
