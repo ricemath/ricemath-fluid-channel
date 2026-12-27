@@ -69,7 +69,11 @@ mod tests {
     }
 
     fn run_c(name: &str, source: &str) -> Result<String, Box<dyn core::error::Error>> {
-        let dir = root().join("target/docs-examples");
+        let target = match std::env::var_os("CARGO_TARGET_DIR") {
+            Some(dir) => root().join(dir),
+            None => root().join("target"),
+        };
+        let dir = target.join("docs-examples");
         fs::create_dir_all(&dir)?;
         let src = dir.join(format!("{name}.c"));
         let exe = dir.join(name);

@@ -63,10 +63,7 @@ mod tests {
 
     /// The static library in the target folder of this build (`CARGO_TARGET_DIR` when set); built when absent.
     fn library() -> PathBuf {
-        let target = match std::env::var_os("CARGO_TARGET_DIR") {
-            Some(dir) => root().join(dir),
-            None => root().join("target"),
-        };
+        let target = target_dir();
         let lib = target.join("release/libricemath_fluid_channel_capi.a");
         if !lib.exists() {
             let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -86,6 +83,13 @@ mod tests {
         lib
     }
 
+    fn target_dir() -> PathBuf {
+        match std::env::var_os("CARGO_TARGET_DIR") {
+            Some(dir) => root().join(dir),
+            None => root().join("target"),
+        }
+    }
+
     #[test]
     fn release_workflow_stages_and_checks_both_headers() {
         let flow = read(".github/workflows/c-release.yml");
@@ -100,7 +104,7 @@ mod tests {
     #[test]
     #[cfg(all(unix, not(target_env = "musl")))]
     fn distribution_with_both_headers_links_measured_and_propagate_calls() {
-        let dist = root().join("target/c-release-uncertain/dist");
+        let dist = target_dir().join("c-release-uncertain/dist");
         let include = dist.join("include");
         let lib_dir = dist.join("lib");
         fs::create_dir_all(&include).expect("include dir");

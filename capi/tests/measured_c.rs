@@ -63,7 +63,11 @@ fn library() -> PathBuf {
 }
 
 fn out_dir() -> PathBuf {
-    let dir = root().join("target").join("capi");
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => root().join(dir),
+        None => root().join("target"),
+    };
+    let dir = target.join("capi");
     assert!(std::fs::create_dir_all(&dir).is_ok(), "create dir");
     dir
 }
