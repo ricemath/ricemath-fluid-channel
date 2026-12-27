@@ -74,6 +74,10 @@ step "release-ci.yml: no cp or >> target has a wildcard (check and its test)"
 node --test tools/check_release_cp_targets.test.mjs
 node tools/check_release_cp_targets.mjs .github/workflows/release-ci.yml
 
+step 'Cargo workflow config paths do not use $PWD'
+node --test tools/check_cargo_workflow_paths.test.mjs
+node tools/check_cargo_workflow_paths.mjs .github/workflows
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JSPINS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
