@@ -16,7 +16,7 @@ include = [
     # Tests of the repository, not of the crate's functions: they read documents, tools or other
     # language folders (see the section "crates.io package" of docs/release-checklist-0.1.md).
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs", "!/tests/bench_doc.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/sverif.rs", "!/tests/bench_doc.rs", "!/tests/plain_api_unchanged.rs", "!/tests/notice_copies.rs",
     "!/tests/cobol_measured.rs", "!/tests/excel_xll_coverage.rs", "!/tests/fortran_docs.rs",
     "!/tests/java_docs.rs", "!/tests/validation_report_coverage.rs", "!/tests/guide_uncertainty.rs",
     "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/tool_present/**",
