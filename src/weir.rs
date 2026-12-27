@@ -80,7 +80,8 @@ use crate::uncertain::{
 ///
 /// Method: `docs/methods/weir.md`, section `rectangular_weir_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Department of the Interior (2001), Water Measurement Manual; formula; taken from another work, locator Chapter 2, Section 9, Eqs. (2-17), (2-18), pp. 2-6 and 2-7.
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -130,7 +131,7 @@ pub fn rectangular_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> R
 ///
 /// Method: `docs/methods/weir.md`, section `v_notch_weir_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Result<T, Error> {
     if !angle.is_finite() {
         return Err(Error::InvalidInput {
@@ -196,7 +197,8 @@ pub fn v_notch_weir_discharge<T: Float>(angle: T, head: T, cd: T, g: T) -> Resul
 ///
 /// Method: `docs/methods/weir.md`, section `broad_crested_weir_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Department of the Interior (2001), Water Measurement Manual; formula; taken from another work, locator Chapter 2, Discharge Equation for Broad-Crested Rectangular Weirs, Eq. (2-40), p. 21 of the chapter PDF.
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn broad_crested_weir_discharge<T: Float>(width: T, head: T, cd: T, g: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_non_negative("head", head)?;
@@ -276,7 +278,7 @@ pub fn rectangular_weir_head<T: Float>(width: T, discharge: T, cd: T, g: T) -> R
 ///
 /// Method: `docs/methods/weir.md`, section `trapezoidal_weir_discharge`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn trapezoidal_weir_discharge<T: Float>(
     width: T,
     side_slope: T,

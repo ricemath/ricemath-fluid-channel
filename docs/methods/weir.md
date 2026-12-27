@@ -12,7 +12,7 @@ Steps: `width`, `cd`, `g` must be above 0 and `head` at least 0. The code comput
 
 Range and errors: `InvalidInput` for a bad argument; `NoValue` for a result that is not finite. Zero head gives zero.
 
-Source: the textbook weir relation; the source was not read (see `docs/missing-citations.txt`).
+Source: `usbr2001`, Chapter 2, Section 9, Eqs. (2-17), (2-18), pp. 2-6 and 2-7, as supplied by the planner on 2026-12-26 (indirect reading). For a strip at depth `z` below the surface, the ideal speed is `sqrt(2 g z)`. Integrating `cd b sqrt(2 g z) dz` from zero to `H` gives the factor `2/3`. This agrees in sign, powers and units with the implementation. `cd` remains a caller input.
 
 ## v_notch_weir_discharge
 
@@ -24,7 +24,14 @@ Steps: `angle` must be finite with `0 < angle < pi`; `head >= 0`; `cd`, `g` abov
 
 Range and errors: `InvalidInput` (name `angle` for the angle) and `NoValue`. Zero head gives zero.
 
-Source: the textbook weir relation; the source was not read.
+Derivation: assume horizontal strips discharge independently with ideal speed `sqrt(2 g z)` at depth `z` below the surface, multiplied by the caller's constant `cd`. The full notch angle is `angle`; at that strip the height above the vertex is `H-z`, so the width is `2 (H-z) tan(angle/2)`. Therefore
+
+1. `Q = 2 cd tan(angle/2) sqrt(2 g) integral_0^H (H-z) z^(1/2) dz`.
+2. Split the integral into `H integral z^(1/2) dz - integral z^(3/2) dz`.
+3. Evaluating the endpoints gives `H (2/3) H^(3/2) - (2/5) H^(5/2) = (4/15) H^(5/2)`.
+4. Multiplying the outside factor gives `Q = cd (8/15) sqrt(2 g) tan(angle/2) H^(5/2)`, with `H^(5/2) = H H sqrt(H)` in the code.
+
+The result has units volume/time, is nonnegative for the permitted angle and head, and vanishes at zero head. No coefficient is fitted here.
 
 ## broad_crested_weir_discharge
 
@@ -36,7 +43,7 @@ Steps: the same checks as the rectangular weir. `w = head * 2 / 3`, then `cd * w
 
 Range and errors: `InvalidInput` and `NoValue`. Zero head gives zero.
 
-Source: the textbook weir relation; the source was not read.
+Source: `usbr2001`, Chapter 2, part "Discharge Equation for Broad-Crested Rectangular Weirs", Eq. (2-40), p. 21 of the chapter PDF, as supplied by the planner on 2026-12-26 (indirect reading). Set the approach-velocity factor `Cv = 1`. Then `cd Cv (2/3) sqrt(2 g/3) b H^(3/2)` equals `cd b sqrt(g) (2 H/3)^(3/2)`, the code's expression. This assumes critical crest flow without a separate approach-velocity correction; it does not select a discharge coefficient.
 
 ## trapezoidal_weir_discharge
 
@@ -48,7 +55,14 @@ Steps: `width`, `cd`, `g` above 0; `side_slope` and `head` at least 0. The code 
 
 Range and errors: `InvalidInput` and `NoValue`.
 
-Source: the textbook weir relation; the source was not read.
+Derivation: use independent strips with speed `sqrt(2 g z)` and the same caller coefficient `cd` throughout the notch. A strip `z` below the surface is `H-z` above the bottom, so its width is `b + 2 side_slope (H-z)`.
+
+1. Substitute that width into `Q = cd integral_0^H width(z) sqrt(2 g z) dz`.
+2. The constant-width contribution is `b integral_0^H z^(1/2) dz = (2 b/3) H^(3/2)`.
+3. The sloping-side contribution is `2 side_slope [H (2/3) H^(3/2) - (2/5) H^(5/2)] = (8 side_slope/15) H^(5/2)`.
+4. Factor out `cd sqrt(2 g) H^(3/2)` to obtain `Q = cd sqrt(2 g) H^(3/2) (2 b/3 + 8 side_slope H/15)`, the implemented expression.
+
+Both contributions have units volume/time. Zero slope recovers the rectangular formula; zero head gives zero. The API requires positive bottom width, so a zero-width triangle is handled by the V-notch API instead.
 
 ## rectangular_weir_head
 

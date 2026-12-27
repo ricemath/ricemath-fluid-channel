@@ -426,7 +426,8 @@ fn check_conveyance<T: Float>(c: &Compound<T>, depth: T, n: (T, T), k: T) -> Res
 ///
 /// Method: `docs/methods/shapes.md`, section `compound_conveyance_dcm`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn compound_conveyance_dcm<T: Float>(
     c: &Compound<T>,
     depth: T,
@@ -471,7 +472,7 @@ pub fn compound_conveyance_dcm<T: Float>(
 ///
 /// Method: `docs/methods/shapes.md`, section `compound_conveyance_scm`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn compound_conveyance_scm<T: Float>(
     c: &Compound<T>,
     depth: T,

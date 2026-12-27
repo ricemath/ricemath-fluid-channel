@@ -103,7 +103,8 @@ use crate::uncertain::{
 ///
 /// Method: `docs/methods/step.md`, section `standard_step_depth`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn standard_step_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -243,7 +244,8 @@ pub struct Reach<T> {
 ///
 /// Method: `docs/methods/step.md`, section `standard_step_profile`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; algorithm; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, energy equation, p. 2-2, and friction loss, p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn standard_step_profile<T: Float>(
     section: Section<T>,
     reach: Reach<T>,

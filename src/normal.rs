@@ -150,7 +150,7 @@ fn circle_peak<T: Float>(section: Section<T>, ratio: f64) -> Option<T> {
 ///
 /// Method: `docs/methods/normal.md`, section `normal_depth`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,
@@ -220,7 +220,7 @@ pub fn normal_depth<T: Float>(
 ///
 /// Method: `docs/methods/normal.md`, section `chezy_normal_depth`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn chezy_normal_depth<T: Float>(
     section: Section<T>,
     discharge: T,

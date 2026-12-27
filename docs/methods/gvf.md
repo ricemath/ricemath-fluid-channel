@@ -6,7 +6,7 @@ Calculates: the friction slope `Sf = (n Q / (k A R^(2/3)))^2` (no unit).
 
 Steps: `c = cbrt(A / P)` so `c^2 = R^(2/3)`; `u = n Q / (k A c^2)`; the result is `u^2`. Discharge 0 or more; `n`, `k` above 0.
 
-Source: Manning's equation solved for the slope; the textbook was not read (gap).
+Source: `hecras2020`, Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and friction slope p. 2-9 (PDF page 31), supplied by the planner on 2026-12-26 (indirect reading). Start with `Q = K sqrt(Sf)`, `K = (k/n) A R^(2/3)`. Since the conveyance is positive, division followed by squaring gives `Sf = (Q/K)^2 = (n Q/(k A R^(2/3)))^2`, matching the implemented cube-root form. The result is nonnegative and dimensionless; zero discharge gives zero slope. The section and positive depth must be valid, all arguments finite, discharge nonnegative, `n` and `k` positive. Invalid arguments give `InvalidInput`; nonfinite arithmetic gives `NoValue`.
 
 ## gvf_slope
 

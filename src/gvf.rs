@@ -95,7 +95,8 @@ use crate::section::{Section, check_section, geometry};
 ///
 /// Method: `docs/methods/gvf.md`, section `friction_slope`.
 ///
-/// - Chow (1959), Open-Channel Hydraulics; formula; not read, no locator.
+/// - U.S. Army Corps of Engineers (2020), HEC-RAS River Analysis System, Hydraulic Reference Manual; formula; taken from another work, locator Chapter 2, Eqs. (2-4), (2-5), p. 2-4 (PDF page 26), and p. 2-9 (PDF page 31).
+/// - Chow (1959), Open-Channel Hydraulics; see-also; not read, no locator.
 pub fn friction_slope<T: Float>(
     section: Section<T>,
     depth: T,
