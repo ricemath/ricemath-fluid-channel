@@ -55,7 +55,7 @@ jobs:
           cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test mutants_1_fields
       - name: Test the core crate from the unpacked package
         run: |
-          cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+          cargo package --no-verify --allow-dirty --locked --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
           crates=(target/package/${LIB_CRATE}-*.crate)
           if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
           pkg_dir="$RUNNER_TEMP/unpacked"
@@ -120,7 +120,7 @@ jobs:
               cargo fetch --locked
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test mutants_1_fields
-              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
+              cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\""
               set -- "${CARGO_TARGET_DIR:-target}"/package/${LIB_CRATE}-*.crate
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
@@ -160,7 +160,7 @@ jobs:
         env:
           CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
         run: |
-          cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+          cargo package --no-verify --allow-dirty --locked --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
           crates=(target/package/${LIB_CRATE}-*.crate)
           if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/unpacked"
