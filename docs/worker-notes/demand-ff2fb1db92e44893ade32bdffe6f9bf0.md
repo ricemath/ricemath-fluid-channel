@@ -1,5 +1,0 @@
-- start: fix bloat finding (target-focus/ 57 files); inspect status and tracked files
-- removed target-focus from index (git rm --cached), ignored it in .gitignore
-- committed; changed files vs base now listed above
-- reverted .gitignore (not in packet scope); target-focus stays untracked
-- stopping: bloat fixed. Still open: replay.rs, mutants_1_fields.rs, c_release_workflow.rs, release_ci_package.rs not named in release-ci.yml; check (criterion 3) not written; gate not run
