@@ -102,9 +102,10 @@ fn alpine_config_args_give_cargo_a_quoted_path() {
             value.starts_with(expected_prefix) && value.ends_with('"'),
             "cargo must get a quoted path, got: {value}"
         );
-        assert!(
-            value.contains(&format!("{dir_text}/vendor/generated/num-core")),
-            "the quoted path must be the core path, got: {value}"
+        assert_eq!(
+            value,
+            "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"",
+            "the quoted path must be the relative core path"
         );
     }
 }
