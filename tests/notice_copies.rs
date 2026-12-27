@@ -19,7 +19,10 @@ fn npm_build_copies_notice_and_licences() {
 fn npm_package_lists_notice_and_licences() {
     let package = read("wasm/js/package.json");
     for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
-        assert!(package.contains(&format!("\"{name}\"")), "package.json does not list {name}");
+        assert!(
+            package.contains(&format!("\"{name}\"")),
+            "package.json does not list {name}"
+        );
     }
 }
 
@@ -32,5 +35,7 @@ fn c_archive_copies_notice_and_licences() {
 #[test]
 fn python_package_names_notice_in_license_files() {
     let pyproject = read("python/pyproject.toml");
-    assert!(pyproject.contains("license-files = [\"LICENSE-MIT\", \"LICENSE-APACHE\", \"NOTICE\"]"));
+    assert!(
+        pyproject.contains("license-files = [\"LICENSE-MIT\", \"LICENSE-APACHE\", \"NOTICE\"]")
+    );
 }
