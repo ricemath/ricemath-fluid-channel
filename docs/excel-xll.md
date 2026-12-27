@@ -1146,7 +1146,7 @@ To report a fault or ask a question, open an issue on the [issues page](https://
 
 ### Status
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed (owner decision D55). The owner builds and distributes it. Calculations use the f64 C library over the Rust core. Each C function takes the f64 inputs followed by `out, detail`; see [the C API](https://github.com/ricemath/ricemath-fluid-channel/blob/main/c-api.md).
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed (owner decision D55). The owner builds and distributes it. Calculations use the f64 C library over the Rust core. Each C function takes the f64 inputs followed by `out, detail`; see [the C API](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md).
 
 ### Build
 
