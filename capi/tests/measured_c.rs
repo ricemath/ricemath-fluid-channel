@@ -43,10 +43,19 @@ fn library() -> PathBuf {
     if find().is_none() {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
         let status = Command::new(cargo)
-            .args(["build", "--release", "--locked", "-p", "ricemath-fluid-channel-capi"])
+            .args([
+                "build",
+                "--release",
+                "--locked",
+                "-p",
+                "ricemath-fluid-channel-capi",
+            ])
             .current_dir(&base)
             .status();
-        assert!(status.is_ok_and(|s| s.success()), "cargo build of the C library");
+        assert!(
+            status.is_ok_and(|s| s.success()),
+            "cargo build of the C library"
+        );
     }
     let found = find();
     assert!(found.is_some(), "the static library is built");

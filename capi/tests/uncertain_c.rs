@@ -23,41 +23,56 @@ fn target_dir(root: &Path) -> PathBuf {
 fn library_in(target: &Path) -> Option<PathBuf> {
     ["debug", "release"]
         .iter()
-        .map(|profile| target.join(profile).join("libricemath_fluid_channel_capi.a"))
+        .map(|profile| {
+            target
+                .join(profile)
+                .join("libricemath_fluid_channel_capi.a")
+        })
         .filter(|path| path.exists())
         .max_by_key(|path| path.metadata().and_then(|m| m.modified()).ok())
 }
 
-/// The static library; it is built here when it is not there yet, so the test never passes without it.
-fn library() -> PathBuf {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+fn workspace_root() -> Result<&'static Path, String> {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("workspace root");
+        .ok_or_else(|| "workspace root".to_string())
+}
+
+/// The static library; it is built here when it is not there yet, so the test never passes without it.
+fn library() -> Result<PathBuf, String> {
+    let root = workspace_root()?;
     let target = target_dir(root);
     if let Some(lib) = library_in(&target) {
-        return lib;
+        return Ok(lib);
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
-        .args(["build", "--release", "--locked", "-p", "ricemath-fluid-channel-capi"])
+        .args([
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "ricemath-fluid-channel-capi",
+        ])
         .current_dir(root)
         .status()
-        .expect("cargo");
-    assert!(status.success(), "cargo build of the C library");
-    library_in(&target).expect("the static library is built")
+        .map_err(|e| format!("cargo: {e}"))?;
+    if !status.success() {
+        return Err("cargo build of the C library".to_string());
+    }
+    library_in(&target).ok_or_else(|| "the static library is built".to_string())
 }
 
 #[test]
-fn c_propagate_test_passes() {
+fn c_propagate_test_passes() -> Result<(), String> {
     if !tool_present("cc", "--version") {
-        return;
+        return Ok(());
     }
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("workspace root");
-    let lib = library();
+    let root = workspace_root()?;
+    let lib = library()?;
     let exe = root.join("target").join("capi").join("uncertain_c_test");
-    std::fs::create_dir_all(exe.parent().expect("parent")).expect("create dir");
+    let parent = exe.parent().ok_or_else(|| "parent".to_string())?;
+    std::fs::create_dir_all(parent).map_err(|e| format!("create dir: {e}"))?;
     let build = Command::new("cc")
         .current_dir(root)
         .args([
