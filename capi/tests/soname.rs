@@ -89,7 +89,10 @@ fn program_linked_by_full_path_needs_only_the_short_name() -> Result<(), String>
     let work = target_dir(root).join("soname-test");
     std::fs::create_dir_all(&work).map_err(|e| format!("create folder: {e}"))?;
     let source = work.join("main.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n")
+    // The program calls one function, so that the linker records the library as NEEDED.
+    let code = "const char *rm_fluidchannel_version(void);\n\
+                int main(void) { return rm_fluidchannel_version()[0] == 0; }\n";
+    std::fs::write(&source, code)
         .map_err(|e| format!("write source: {e}"))?;
     let program = work.join("linked-by-path");
     let cc = std::env::var("CC").unwrap_or_else(|_| "cc".into());
