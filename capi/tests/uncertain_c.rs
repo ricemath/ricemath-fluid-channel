@@ -70,9 +70,7 @@ fn c_propagate_test_passes() -> Result<(), String> {
     }
     let root = workspace_root()?;
     let lib = library()?;
-    let exe = target_dir(root)
-        .join("capi")
-        .join("uncertain_c_test");
+    let exe = target_dir(root).join("capi").join("uncertain_c_test");
     let parent = exe.parent().ok_or_else(|| "parent".to_string())?;
     std::fs::create_dir_all(parent).map_err(|e| format!("create dir: {e}"))?;
     let build = Command::new("cc")
