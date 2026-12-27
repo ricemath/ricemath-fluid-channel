@@ -1,0 +1,2 @@
+- Plan: edit ci.yml gate job to image+checkout fetch-depth 0+safe.directory; trim gate-setup.sh to cargo fetch only; check other workflows running gate.sh; update gate-prerequisites.mjs cases; run node --test.
+- Wrote ci.yml and gate-setup.sh (proven shape). Next: edit gate-prerequisites.mjs: drop tool-install cases, add image/checkout/safe.directory/no-install cases.
