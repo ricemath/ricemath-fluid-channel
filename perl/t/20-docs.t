@@ -5,6 +5,8 @@ use warnings;
 use Carp                         qw(croak);
 use Cwd                          qw(abs_path);
 use English                      qw(-no_match_vars);
+use File::Spec                   ();
+use File::Temp                   qw(tempdir);
 use FindBin                      qw($Bin);
 use Math::RiceMath::FluidChannel ();
 require Test2::V0;
