@@ -1,0 +1,3 @@
+- start: resolve release-ci.yml conflict; remove target-focus/ bloat from tree (57 files over budget 30); add check for capi/tests coverage
+- removed target-focus/ (57 files) from index+tree, committed
+- running release_ci_package test
