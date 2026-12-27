@@ -127,3 +127,7 @@ or the lint tables.
 - The code gives the C argument position; `field` gives the core name of the bad field.
 - `set` and all number fields are 0: no core error has a number.
 - The library stores no error between calls (no `thread_local`, no `static mut`, no lock).
+
+## Language folders: kotlin, php, swift, vb
+
+- Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
