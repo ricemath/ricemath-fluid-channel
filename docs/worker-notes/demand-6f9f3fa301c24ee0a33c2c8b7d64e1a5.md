@@ -1,4 +1,0 @@
-- Plan: edit ci.yml gate job to image+checkout fetch-depth 0+safe.directory; trim gate-setup.sh to cargo fetch only; check other workflows running gate.sh; update gate-prerequisites.mjs cases; run node --test.
-- Wrote ci.yml and gate-setup.sh (proven shape). Next: edit gate-prerequisites.mjs: drop tool-install cases, add image/checkout/safe.directory/no-install cases.
-- Spliced gate-prerequisites.mjs: removed install-check cases, added image/checkout/safe.directory/no-install cases. Next: rerun node test, check gate-prerequisites tests.
-- Node tests 79/79 pass. tools/gate.sh untouched, full gate not run (time limit). Committing.
