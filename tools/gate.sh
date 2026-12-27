@@ -109,6 +109,9 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "NOTICE carries the licence texts of the compiled crates (tools/third_party_notices.py)"
+python3 -I tools/third_party_notices.py --check
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -618,6 +621,21 @@ python3 -c 'import yaml' 2>/dev/null || fail "required Python module yaml (PyYAM
   # Consume the full listing so zipfile cannot fail with a broken pipe after a match.
   python3 -m zipfile -l "${WHEELS[0]}" | grep 'pyrmathfluidchannel/_native_pyo3\.abi3\.so' > /dev/null \
     || fail "wheel ${WHEELS[0]} has no pyo3 module pyrmathfluidchannel/_native_pyo3.abi3.so"
+  python3 -I - "${WHEELS[0]}" <<'PYWHEEL'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    members = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        found = [m for m in members if m.rsplit("/", 1)[-1] == name]
+        if not found:
+            raise SystemExit(f"gate: ERROR: wheel has no {name}")
+        for member in found:
+            if wheel.read(member) != Path(name).read_bytes():
+                raise SystemExit(f"gate: ERROR: wheel file {member} differs from the root {name}")
+PYWHEEL
   python3 -m zipfile -l "${WHEELS[0]}" | grep 'pyrmathfluidchannel/_lib/.*ricemath_fluid_channel_capi' > /dev/null \
     || fail "wheel ${WHEELS[0]} has no C library in pyrmathfluidchannel/_lib/"
   python3 -m venv --system-site-packages target/wheel-venv
