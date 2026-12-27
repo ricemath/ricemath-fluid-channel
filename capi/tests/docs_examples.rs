@@ -45,7 +45,12 @@ mod tests {
     }
 
     fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
-        let lib = root().join("target/release/libricemath_fluid_channel_capi.a");
+        // The folder of this build: CARGO_TARGET_DIR when it is set (the Alpine and emulated jobs use one).
+        let target = match std::env::var_os("CARGO_TARGET_DIR") {
+            Some(dir) => root().join(dir),
+            None => root().join("target"),
+        };
+        let lib = target.join("release/libricemath_fluid_channel_capi.a");
         if !lib.exists() {
             let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
             let status = Command::new(cargo)

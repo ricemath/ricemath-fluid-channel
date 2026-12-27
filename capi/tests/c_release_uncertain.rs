@@ -61,15 +61,20 @@ mod tests {
             .collect()
     }
 
+    /// The static library in the target folder of this build (`CARGO_TARGET_DIR` when set); built when absent.
     fn library() -> PathBuf {
-        let lib = root().join("target/release/libricemath_fluid_channel_capi.a");
+        let target = match std::env::var_os("CARGO_TARGET_DIR") {
+            Some(dir) => root().join(dir),
+            None => root().join("target"),
+        };
+        let lib = target.join("release/libricemath_fluid_channel_capi.a");
         if !lib.exists() {
             let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
             let status = Command::new(cargo)
                 .args([
                     "build",
-                    "--offline",
                     "--release",
+                    "--locked",
                     "-p",
                     "ricemath-fluid-channel-capi",
                 ])
