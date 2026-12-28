@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, tests with the C library, and the examples of the page.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 
