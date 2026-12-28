@@ -66,6 +66,7 @@ final class Native
         $count = 0;
         $stdLen = 0;
         $vector = false;
+        $keep = [];
         foreach ($params as $text) {
             preg_match('/^(?:const )?(.*?)\s*(\*?)\s*(\w+)$/', $text, $m);
             [, $base, $pointer, $name] = $m;
@@ -86,7 +87,11 @@ final class Native
             } elseif ($pointer !== '' && preg_match(self::STRUCT, $base) === 1) {
                 $struct = $ffi->new($base);
                 self::fill($struct, $args[$next++]->fields());
+                $keep[] = $struct;
                 $cargs[] = \FFI::addr($struct);
+            } elseif ($pointer !== '' && str_starts_with($base, 'rm_measured_out')) {
+                $outs['out_struct'] = $ffi->new($base);
+                $cargs[] = \FFI::addr($outs['out_struct']);
             } elseif ($pointer !== '') {
                 $size = $name === 'out_grad' ? max(1, $stdLen) : ($name === 'out' ? max(1, $count) : 1);
                 $outs[$name] = $ffi->new($base . '[' . $size . ']');
@@ -124,6 +129,10 @@ final class Native
                 $gradient,
             );
         }
+        if (isset($outs['out_struct'])) {
+            $s = $outs['out_struct'];
+            return self::reading($s->value, $s->std_dev, $s->note, []);
+        }
         $out = $outs['out'];
         if ($vector) {
             $list = [];
@@ -132,11 +141,7 @@ final class Native
             }
             return $list;
         }
-        $first = $out[0];
-        if (is_object($first)) {
-            return self::reading($first->value, $first->std_dev, $first->note, []);
-        }
-        return $first;
+        return $out[0];
     }
 
     private static function reading(float $value, float $stdDev, int $note, array $gradient): Reading
