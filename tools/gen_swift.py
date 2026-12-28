@@ -309,9 +309,11 @@ def constructors(kind: str, name: str, number: str) -> list[str]:
     for label, names, extra, value in shapes:
         params = ", ".join(f"{n}: {number}" for n in names)
         call = ", ".join(f"{n}: {n}" for n in names)
-        out.append(f"    public static func {label}({params}) -> {name} {{")
-        out.append(f"        {name}({call}, {extra}: {value})")
-        out.append("    }")
+        out.extend((
+            f"    public static func {label}({params}) -> {name} {{",
+            f"        {name}({call}, {extra}: {value})",
+            "    }",
+        ))
     return out
 
 
