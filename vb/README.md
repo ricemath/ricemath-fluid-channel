@@ -539,9 +539,16 @@ These fourteen methods of `FluidChannel` take plain numbers in SI units. Each ha
 
 A bad input throws `FluidChannelException`; the C library does not call back, so nothing crosses the call.
 
-X;
-Console.WriteLine(FluidChannel.CompoundFlowArea(4.0, 0.0, 1.0, 10.0, 6.0, 1.5));
-Console.WriteLine(FluidChannel.CompoundTopWidth(4.0, 0.0, 1.0, 10.0, 6.0, 1.5));
+```vb
+Imports RiceMath.FluidChannel
+
+Module Example
+    Sub Main()
+        Console.WriteLine(FluidChannel.ParabolaArea(1.5, 4.0))
+        Console.WriteLine(FluidChannel.CompoundFlowArea(4.0, 0.0, 1.0, 10.0, 6.0, 1.5))
+        Console.WriteLine(FluidChannel.CompoundTopWidth(4.0, 0.0, 1.0, 10.0, 6.0, 1.5))
+    End Sub
+End Module
 ```
 
 Output:
