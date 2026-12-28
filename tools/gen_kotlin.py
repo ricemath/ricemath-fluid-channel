@@ -302,7 +302,7 @@ def parse_doc(body: str) -> tuple[str, dict[str, str]]:
 def parse_java(text: str) -> list[Method]:
     """Read every public static method with its Javadoc."""
     pattern = re.compile(
-        r"/\*\*(.*?)\*/\s*public static (\S+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL,
+        r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL,
     )
     found = []
     for doc, ret, name, args in pattern.findall(text):
