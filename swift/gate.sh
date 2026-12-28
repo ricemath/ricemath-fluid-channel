@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Gate of the Swift package: generator check, build with warnings as errors, XCTest, page example.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+cd "${BASH_SOURCE[0]%/*}/.."
 fail() { echo "FAIL: Swift: $*" >&2; exit 1; }
 
 python3 -I tools/gen_swift.py --check || fail "a generated file differs from the generator output"
@@ -34,4 +33,5 @@ swift build "${flags[@]}" > target/swift/build-output.txt 2>&1 || {
   fail "swift build failed"
 }
 bin=$(swift build "${flags[@]}" --show-bin-path)
-python3 -I tools/check_swift_example.py "$bin/RiceMathFluidChannelExample"
+"$bin/RiceMathFluidChannelExample" > target/swift/example-output.txt || fail "the example program failed"
+python3 -I tools/check_swift_example.py target/swift/example-output.txt
