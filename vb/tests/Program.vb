@@ -37,8 +37,8 @@ Module Program
         End Select
     End Function
 
-    Private Function MakeSection(variant As String) As Section
-        Dim p() As String = variant.Split("@"c)(0).Split("/"c)
+    Private Function MakeSection(shape As String) As Section
+        Dim p() As String = shape.Split("@"c)(0).Split("/"c)
         Select Case p(0)
             Case "rect" : Return Section.Rectangle(Number(p(1)))
             Case "trap" : Return Section.Trapezoid(Number(p(1)), Number(p(2)))
@@ -48,8 +48,8 @@ Module Program
         End Select
     End Function
 
-    Private Function MakeSectionSingle(variant As String) As Section
-        Dim p() As String = variant.Split("@"c)(0).Split("/"c)
+    Private Function MakeSectionSingle(shape As String) As Section
+        Dim p() As String = shape.Split("@"c)(0).Split("/"c)
         Select Case p(0)
             Case "rect" : Return Section.Rectangle(CSng(Number(p(1))))
             Case "trap" : Return Section.Trapezoid(CSng(Number(p(1))), CSng(Number(p(2))))
@@ -60,7 +60,7 @@ Module Program
     End Function
 
     ' One plain call of the three functions that the tests use. Returns the value; the caller catches the exception.
-    Private Function CallPlain(fn As String, variant As String, a() As Double, useSingle As Boolean) As Double
+    Private Function CallPlain(fn As String, shape As String, a() As Double, useSingle As Boolean) As Double
         Select Case fn
             Case "rectangular_weir_discharge"
                 If useSingle Then
@@ -69,14 +69,14 @@ Module Program
                 Return FluidChannel.RectangularWeirDischarge(a(0), a(1), a(2), a(3))
             Case "flow_area"
                 If useSingle Then
-                    Return FluidChannel.FlowArea(MakeSectionSingle(variant), CSng(a(0)))
+                    Return FluidChannel.FlowArea(MakeSectionSingle(shape), CSng(a(0)))
                 End If
-                Return FluidChannel.FlowArea(MakeSection(variant), a(0))
+                Return FluidChannel.FlowArea(MakeSection(shape), a(0))
             Case "manning_discharge"
                 If useSingle Then
-                    Return FluidChannel.ManningDischarge(MakeSectionSingle(variant), CSng(a(0)), CSng(a(1)), CSng(a(2)), CSng(a(3)))
+                    Return FluidChannel.ManningDischarge(MakeSectionSingle(shape), CSng(a(0)), CSng(a(1)), CSng(a(2)), CSng(a(3)))
                 End If
-                Return FluidChannel.ManningDischarge(MakeSection(variant), a(0), a(1), a(2), a(3))
+                Return FluidChannel.ManningDischarge(MakeSection(shape), a(0), a(1), a(2), a(3))
             Case Else
                 Throw New InvalidOperationException("function " & fn)
         End Select
