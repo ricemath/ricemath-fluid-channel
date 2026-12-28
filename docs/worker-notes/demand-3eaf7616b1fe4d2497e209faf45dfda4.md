@@ -4,3 +4,4 @@ Design: generator emits Wrappers.kt (top-level funs, defaults k/g, // C: markers
 - 2026-12-28T00:44:57Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-3eaf7616b1fe4d2497e209faf45dfda4.md.
 Wrote tools/gen_kotlin.py and kotlin/README.md; next run generator, ruff, then TestMain.kt and kotlin/gate.sh
 Wrote TestMain.kt, gate.sh; running generator then gate
+Gate passed, check_pages ok, lints ok. Done.
