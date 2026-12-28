@@ -70,6 +70,7 @@ The V-notch angle is the full angle in radians.
 Two functions of the C header have no method: `rm_fluidchannel_error_kind` and `rm_fluidchannel_error_kind_name`. Use `Kind` of the exception instead.
 
 Click a name to go to its section.
+Not in this language: abs, asin, batch_kernel, broad_crested_weir_discharge_batch, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, rectangular_weir_discharge_batch, sqrt, tan, to_f64.
 
 - Section geometry: [`flow_area`](#flow_area), [`wetted_perimeter`](#wetted_perimeter), [`top_width`](#top_width), [`hydraulic_radius`](#hydraulic_radius), [`centroid_depth`](#centroid_depth)
 - Critical flow: [`froude_number`](#froude_number), [`critical_depth`](#critical_depth), [`critical_slope`](#critical_slope)
