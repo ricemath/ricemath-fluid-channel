@@ -41,7 +41,8 @@
 //! source text was read.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! transcendental math goes through `libm`, so results are the same bits on every platform. The
+//! crate also depends on `ricemath-core` for shared measured-number types and traits.
 //!
 //! ```
 //! use ricemath_fluid_channel::{Section, critical_depth, flow_area};
