@@ -1,0 +1,5 @@
+module CRiceMathFluidChannel [system] {
+    header "../../../capi/include/ricemath_fluid_channel_uncertain.h"
+    link "ricemath_fluid_channel_capi"
+    export *
+}
