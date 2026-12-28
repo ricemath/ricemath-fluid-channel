@@ -55,7 +55,7 @@ final class MeasuredTests: XCTestCase {
     func testProfileClassAndStations() throws {
         let reach = Reach(discharge: 1, n: 0.013, slope: 0.0001, k: 1, g: 9.80665)
         let depths = try standardStepProfile(
-            Section.rectangle(width: 3), reach, depth: 0.6, stations: [0, 5, 10])
+            Section.rectangle(width: 3), reach, depth: 0.6, stations: [5, 10, 20])
         XCTAssertEqual(depths.count, 3)
         let c = try profileClass(Section.rectangle(width: 3), depth: 0.6, discharge: 1, n: 0.013,
             slope: 0.0001, k: 1, g: 9.80665)
