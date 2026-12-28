@@ -15,7 +15,7 @@ The library gives a result that your program can use.
 - No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Every function works with `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
-- One dependency: `libm`.
+- Two dependencies: `libm` for elementary functions and `ricemath-core` for shared measured-number types and traits.
 - The Rust crate exposes the 54 functions of its 18 specs; the other languages offer the first 40.
 - It contains pure mechanics only. You supply the roughness and weir coefficients. It has no design-code factors and no coefficient tables.
 
