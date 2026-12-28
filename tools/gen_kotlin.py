@@ -160,7 +160,13 @@ fun circularCulvert(diameter: Double, length: Double, n: Double, entranceLoss: D
  * @param entranceLoss the entrance loss coefficient
  * @return the culvert
  */
-fun boxCulvert(span: Double, rise: Double, length: Double, n: Double, entranceLoss: Double): Culvert =
+fun boxCulvert(
+    span: Double,
+    rise: Double,
+    length: Double,
+    n: Double,
+    entranceLoss: Double,
+): Culvert =
     Culvert.box(span, rise, length, n, entranceLoss)
 
 /**
@@ -395,7 +401,7 @@ def reason_for(symbol: str) -> str:
     """Return the reason that the Java package has no call for a C function."""
     base = symbol[len(PREFIX):]
     if base in ("error_kind", "error_kind_name"):
-        return "the package never gives a status code to the program: use ErrorKind of the exception"
+        return "the package gives no status code to the program: use ErrorKind of the exception"
     if base == "note_text":
         return "the Java package has no call for it: the warnings of a result are already text"
     if base.endswith(("_f32_u", "_propagate_f32")):
@@ -469,7 +475,7 @@ def page_block(methods: list[Method]) -> str:
     java_names = {m.name for m in methods}
     missing = [k for k in md if re.sub(r"_(\w)", lambda m: m.group(1).upper(), k) not in java_names]
     out = [START, "", "Not in this language: " + ", ".join(sorted(missing)) + ".", ""]
-    out += table_rows(methods) + [""]
+    out += [*table_rows(methods), ""]
     for key, item in md.items():
         camel = re.sub(r"_(\w)", lambda m: m.group(1).upper(), key)
         plain = [m for m in methods if m.name == camel and m.ret != "UncertainResult"]
