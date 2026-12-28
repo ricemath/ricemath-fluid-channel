@@ -83,9 +83,9 @@ Module Program
     End Function
 
     ' Replays the rows of one function from one table. Returns the number of values and of errors that agree.
-    Private Sub ReplayRows(file As String, useSingle As Boolean, functions As String(), counts As Integer())
+    Private Sub ReplayRows(path As String, useSingle As Boolean, functions As String(), counts As Integer())
         Dim eps As Double = If(useSingle, EpsSingle, EpsDouble)
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.StartsWith("function" & vbTab, StringComparison.Ordinal) Then
                 Continue For
             End If
@@ -97,7 +97,7 @@ Module Program
             For i As Integer = 0 To 7
                 a(i) = If(c(2 + i) = "-", 0.0, Number(c(2 + i)))
             Next
-            Dim label As String = Path.GetFileName(file) & " " & c(0) & " " & c(1) & " " & String.Join(",", c, 2, 4)
+            Dim label As String = Path.GetFileName(path) & " " & c(0) & " " & c(1) & " " & String.Join(",", c, 2, 4)
             Dim result As Double = 0.0
             Dim failure As FluidChannelException = Nothing
             Try
@@ -142,8 +142,8 @@ Module Program
 
     Private Sub StructureForm(root As String)
         Dim counts(1) As Integer
-        Dim file As String = Path.Combine(root, "tests", "fixtures", "values.tsv")
-        ReplayRows(file, False, {"flow_area", "manning_discharge"}, counts)
+        Dim path As String = Path.Combine(root, "tests", "fixtures", "values.tsv")
+        ReplayRows(path, False, {"flow_area", "manning_discharge"}, counts)
         Check(counts(0) > 50, "too few rows: " & counts(0))
         Console.WriteLine("  " & counts(0) & " values and " & counts(1) & " errors agree (Section)")
     End Sub
