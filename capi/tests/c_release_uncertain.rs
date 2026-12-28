@@ -217,8 +217,7 @@ mod tests {
         for dir in ["go", "python", "r", "matlab", "fortran", "cobol"] {
             assert!(root().join(dir).is_dir(), "{dir} exists");
         }
-        // This folder holds only a page while the package is in preparation.
-        assert!(!root().join("php").join("gate.sh").exists(), "php");
+        assert!(root().join("php").is_dir(), "php exists");
         for absent in ["ruby", "dart", "lua"] {
             assert!(!root().join(absent).exists(), "{absent} must stay absent");
         }
