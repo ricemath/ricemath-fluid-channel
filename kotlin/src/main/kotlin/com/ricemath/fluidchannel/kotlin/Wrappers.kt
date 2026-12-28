@@ -15,7 +15,7 @@ import com.ricemath.fluidchannel.Section
 
 // C: rm_fluidchannel_version
 /**
- * Open-channel hydraulics: one method for each function of the C library. <p>Each function has a binary64 form (arguments of type `double`) and a binary32 form (arguments of type `float`). Use one consistent set of units in each call. Each method throws [FluidChannelException] when the library rejects an input.</p> / public final class FluidChannel { private FluidChannel() { } /** Returns the version of the C library.
+ * Returns the version of the C library.
  *
  * @return the version text
  * @throws com.ricemath.fluidchannel.FluidChannelException when the library rejects an input

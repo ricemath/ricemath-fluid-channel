@@ -150,7 +150,7 @@ Not in this language: abs, asin, batch_kernel, bedload_mpm, bedload_eb, broad_cr
 
 | Function | Inputs | Result | Forms |
 |---|---|---|---|
-| `version` |  | Open-channel hydraulics: one method for each function of the C library. <p>Each function has a binary64 form (arguments of type `double`) and a binary32 form (arguments of type `float`). Use one consistent set of units in each call. Each method throws [FluidChannelException] when the library rejects an input.</p> / public final class FluidChannel { private FluidChannel() { } /** Returns the version of the C library. | `Double` |
+| `version` |  | Returns the version of the C library. | `Double` |
 | `manningDischarge` | `section` (the channel shape); `depth` (water depth, in length units); `n` (Manning roughness, above 0); `slope` (bed slope, no unit); `k` (unit factor of the Manning equation (1 for SI)) | Manning discharge in volume per unit of time. | `Double`, `Float`, uncertain |
 | `chezyDischarge` | `section` (the channel shape); `depth` (water depth, in length units); `c` (Chezy coefficient); `slope` (bed slope, no unit) | Chezy discharge in volume per unit of time. | `Double`, `Float`, uncertain |
 | `criticalSlope` | `section` (the channel shape); `discharge` (discharge, in volume per unit of time); `n` (Manning roughness, above 0); `k` (unit factor of the Manning equation (1 for SI)); `g` (gravity, in length per time squared) | Dimensionless critical bed slope. | `Double`, `Float`, uncertain |
