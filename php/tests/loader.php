@@ -13,8 +13,18 @@ $good = getenv('RICEMATH_FLUID_CHANNEL_LIB');
 check(is_string($good) && is_file($good), 'the test needs RICEMATH_FLUID_CHANNEL_LIB');
 if (($argv[1] ?? '') === 'child') {
     putenv('RICEMATH_FLUID_CHANNEL_LIB=/nonexistent/' . Library::fileName());
+    $onSystem = true;
+    try {
+        \FFI::cdef('', Library::fileName());
+    } catch (\Throwable) {
+        $onSystem = false;
+    }
     try {
         Library::ffi();
+        if ($onSystem) {
+            echo "loader: the system search finds the library here; the error path is not tested\n";
+            exit(0);
+        }
         fail('the loader found a library that is not there');
     } catch (FluidChannelException $e) {
         check($e->kind === ErrorKind::LibraryNotFound, 'kind LibraryNotFound');
