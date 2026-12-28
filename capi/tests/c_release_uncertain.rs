@@ -217,8 +217,8 @@ mod tests {
         for dir in ["go", "python", "r", "matlab", "fortran", "cobol"] {
             assert!(root().join(dir).is_dir(), "{dir} exists");
         }
-        // These folders hold only a page while the package is in preparation.
-        for page_only in ["swift", "php"] {
+        // This folder holds only a page while the package is in preparation.
+        for page_only in ["php"] {
             assert!(
                 !root().join(page_only).join("gate.sh").exists(),
                 "{page_only}"
