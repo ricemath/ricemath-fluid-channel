@@ -1,5 +1,6 @@
 """Generate the PHP package files from the C headers; check them with --check."""
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
@@ -154,9 +155,10 @@ def method_name(symbol: str) -> str:
 
 def signature(func: Func) -> str:
     """Return the PHP parameter list text of a wrapper."""
-    parts = []
-    for php, name in inputs(func):
-        parts.append(f"{php} ${name} = null" if php == "?array" else f"{php} ${name}")
+    parts = [
+        f"{php} ${name} = null" if php == "?array" else f"{php} ${name}"
+        for php, name in inputs(func)
+    ]
     return ", ".join(parts)
 
 
@@ -166,9 +168,11 @@ def wrapper(func: Func) -> str:
     args = ", ".join(f"${n}" for _, n in inputs(func))
     ret = php_return(func)
     summary = func.summary or f"Call the C function {func.symbol}."
-    lines = [f"    /** {summary.replace('*/', '* /')} */"]
-    lines.append(f"    public static function {name}({signature(func)}): {ret}")
-    lines.append("    {")
+    lines = [
+        f"    /** {summary.replace('*/', '* /')} */",
+        f"    public static function {name}({signature(func)}): {ret}",
+        "    {",
+    ]
     if ret == "string" or not any(split_param(p)[1] == "detail" for p in func.params):
         lines.append(f"        return Native::simple('{func.symbol}', [{args}]);")
     else:
@@ -188,22 +192,6 @@ def wrappers_text(funcs: list[Func]) -> str:
         "/** All functions of the C library, one static method each. */\n"
         "final class FluidChannel\n{\n" + body + "}\n"
     )
-
-
-def parse_functions_md(text: str) -> dict[str, dict[str, str]]:
-    """Read the sections of docs/pages/functions.md that have the page bullets."""
-    parts = re.split(r"^### (.*)$", text, flags=re.MULTILINE)
-    result: dict[str, dict[str, str]] = {}
-    for head, body in zip(parts[1::2], parts[2::2], strict=True):
-        found = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.MULTILINE)
-        if not found:
-            continue
-        item = {"plain": " ".join(found.group(1).split())}
-        for label in ("Inputs", "Result", "It fails when", "Method"):
-            bullet = re.search(rf"^- \*\*{label}:\*\* (.*)$", body, re.MULTILINE)
-            item[label] = bullet.group(1) if bullet else ""
-        result[head.strip().strip("`")] = item
-    return result
 
 
 def cell(text: str) -> str:
@@ -303,18 +291,28 @@ def outputs() -> dict[Path, str]:
     }
 
 
+def parse_functions_md(text: str) -> dict[str, dict[str, str]]:
+    """Read the page bullets with the parser of the Kotlin generator."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    return importlib.import_module("gen_kotlin").parse_functions_md(text)
+
+
+def stale_files(files: dict[Path, str]) -> list[str]:
+    """Return the names of the files that differ from the generated text."""
+    return [
+        str(p.relative_to(ROOT))
+        for p, t in files.items()
+        if not p.is_file() or p.read_text(encoding="utf-8") != t
+    ]
+
+
 def main() -> int:
-    """Write the files, or with --check compare them."""
+    """Write the generated files, or with --check report the stale ones."""
     files = outputs()
     if "--check" in sys.argv:
-        stale = [
-            str(p.relative_to(ROOT))
-            for p, t in files.items()
-            if not p.is_file() or p.read_text(encoding="utf-8") != t
-        ]
-        for name in stale:
-            print(f"gen_php: {name} differs from the generated text")
-        return int(bool(stale))
+        names = stale_files(files)
+        print("".join(f"gen_php: {n} differs from the generated text\n" for n in names), end="")
+        return int(bool(names))
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
