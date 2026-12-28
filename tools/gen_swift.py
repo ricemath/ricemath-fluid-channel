@@ -50,6 +50,7 @@ STRUCTS = {
     "Reach": (["discharge", "n", "slope", "k", "g"], ""),
     "Culvert": (["diameter", "span", "rise", "length", "n", "entrance_loss"], "barrel"),
 }
+UNKNOWN = "see the C header"
 SLOTS = {"section": 2, "reach": 5, "culvert": 5, "scalar": 1}
 
 
@@ -370,7 +371,7 @@ def wrappers(protos: list[Proto], variants: tuple[str, ...]) -> str:
     return "\n".join(out)
 
 
-def replay_expression(proto: Proto, f32: bool) -> str:
+def replay_expression(proto: Proto, *, f32: bool) -> str:
     """Return the closure text of one replay table entry."""
     letter = "f" if f32 else "d"
     tail = "F" if f32 else ""
@@ -400,9 +401,11 @@ def replay_source(protos: list[Proto]) -> str:
     out = [BANNER, "import RiceMathFluidChannel", ""]
     for name, f32, variant in (("replayDouble", False, "plain"), ("replayFloat", True, "f32")):
         out.append(f"let {name}: [String: @Sendable (ReplayArguments) throws -> Double] = [")
-        for proto in protos:
-            if proto.variant == variant and "stations" not in proto.kinds:
-                out.append(replay_expression(proto, f32))
+        out.extend(
+            replay_expression(proto, f32=f32)
+            for proto in protos
+            if proto.variant == variant and "stations" not in proto.kinds
+        )
         out += ["]", ""]
     return "\n".join(out).replace("{ r in", "{ (r: ReplayArguments) in")
 
@@ -413,13 +416,13 @@ def doc_sections() -> dict[str, dict[str, str]]:
     parts = re.split(r"^### (\S+)\s*$", text, flags=re.MULTILINE)
     found: dict[str, dict[str, str]] = {}
     for name, body in zip(parts[1::2], parts[2::2], strict=True):
-        words = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.M)
-        inputs = re.search(r"^- \*\*Inputs:\*\* (.*)$", body, re.M)
-        result = re.search(r"^- \*\*Result:\*\* (.*)$", body, re.M)
+        words = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.MULTILINE)
+        inputs = re.search(r"^- \*\*Inputs:\*\* (.*)$", body, re.MULTILINE)
+        result = re.search(r"^- \*\*Result:\*\* (.*)$", body, re.MULTILINE)
         found[name] = {
             "plain": " ".join(words.group(1).split()) if words else "",
-            "inputs": inputs.group(1) if inputs else "see the C header",
-            "result": result.group(1) if result else "see the C header",
+            "inputs": inputs.group(1) if inputs else UNKNOWN,
+            "result": result.group(1) if result else UNKNOWN,
         }
     return found
 
@@ -432,12 +435,10 @@ def page_block(protos: list[Proto]) -> str:
     rows = ["| Function | Swift call | Inputs | Result |", "| --- | --- | --- | --- |"]
     sections: list[str] = []
     for base in bases:
-        info = docs.get(base, {"plain": "", "inputs": "see the C header", "result": "see the C header"})
-        cell = lambda text: text.replace("|", "/")  # noqa: E731
-        plain = forms[(base, "plain")]
-        rows.append(
-            f"| `{base}` | `{swift_name(plain)}` | {cell(info['inputs'])} | {cell(info['result'])} |"
-        )
+        info = docs.get(base, {"plain": "", "inputs": UNKNOWN, "result": UNKNOWN})
+        name = swift_name(forms[(base, "plain")])
+        inputs = info["inputs"].replace("|", "/")
+        rows.append(f"| `{base}` | `{name}` | {inputs} | {info['result'].replace('|', '/')} |")
         if base in docs and info["plain"]:
             sections.append(section_text(base, info["plain"], forms))
     return "\n".join([*rows, "", *sections])
