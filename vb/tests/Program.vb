@@ -149,40 +149,44 @@ Module Program
     End Sub
 
     Private Sub ArrayForm(root As String)
-        ' Rows with the same inputs and a station index 1, 2, 3 ... make one call with an array of stations.
-        Dim groups As New SortedDictionary(Of String, List(Of String()))(StringComparer.Ordinal)
+        ' Column a7 is the distance between stations and a8 is the number of stations; the result is the last depth.
+        Dim values As Integer = 0
+        Dim errors As Integer = 0
         For Each line As String In File.ReadLines(Path.Combine(root, "tests", "data", "step_profile.tsv"))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.StartsWith("function" & vbTab, StringComparison.Ordinal) Then
                 Continue For
             End If
             Dim c() As String = line.Split(vbTab(0))
-            Dim key As String = String.Join(vbTab, c, 1, 8)
-            If Not groups.ContainsKey(key) Then
-                groups(key) = New List(Of String())()
-            End If
-            groups(key).Add(c)
-        Next
-        Dim checkedValues As Integer = 0
-        For Each rows As List(Of String()) In groups.Values
-            Dim first() As String = rows(0)
-            If first(10) <> "-" Then
-                Continue For
-            End If
-            Dim reach As New Reach(Number(first(2)), Number(first(3)), Number(first(4)), Number(first(5)), Number(first(6)))
-            Dim stations(rows.Count - 1) As Double
-            For i As Integer = 0 To rows.Count - 1
-                stations(i) = Number(rows(i)(9)) * Number(rows(i)(8))
+            Dim reach As New Reach(Number(c(2)), Number(c(3)), Number(c(4)), Number(c(5)), Number(c(6)))
+            Dim count As Integer = CInt(Number(c(9)))
+            Dim stations(count - 1) As Double
+            For i As Integer = 0 To count - 1
+                stations(i) = Number(c(8)) * (i + 1)
             Next
-            Dim depths() As Double = FluidChannel.StandardStepProfile(MakeSection(first(1)), reach, Number(first(7)), stations)
-            Check(depths.Length = rows.Count, "length " & depths.Length)
-            For i As Integer = 0 To rows.Count - 1
-                Dim tolerance As Double = Number(rows(i)(14)) * EpsDouble * Number(rows(i)(13))
-                Check(Math.Abs(depths(i) - Number(rows(i)(11))) <= tolerance, "step profile " & first(1) & " station " & stations(i) & ": " & depths(i).ToString("R", CultureInfo.InvariantCulture))
-                checkedValues += 1
-            Next
+            Dim label As String = "step profile " & c(1) & " " & c(9)
+            Dim depths() As Double = Nothing
+            Dim failure As FluidChannelException = Nothing
+            Try
+                depths = FluidChannel.StandardStepProfile(MakeSection(c(1)), reach, Number(c(7)), stations)
+            Catch e As FluidChannelException
+                failure = e
+            End Try
+            If c(10) <> "-" Then
+                Dim want() As String = c(10).Split(":"c)
+                Check(failure IsNot Nothing, label & ": expected error " & c(10))
+                Check(String.Equals(want(0), failure.Kind.ToString(), StringComparison.OrdinalIgnoreCase), label & ": kind " & failure.Kind.ToString())
+                Check(want(1) = failure.Field, label & ": field " & failure.Field)
+                errors += 1
+            Else
+                Check(failure Is Nothing, label & ": unexpected error")
+                Check(depths.Length = count, label & ": length " & depths.Length)
+                Dim tolerance As Double = Number(c(14)) * EpsDouble * Number(c(13))
+                Check(Math.Abs(depths(count - 1) - Number(c(11))) <= tolerance, label & ": " & depths(count - 1).ToString("R", CultureInfo.InvariantCulture))
+                values += 1
+            End If
         Next
-        Check(checkedValues >= 4, "too few step rows: " & checkedValues)
-        Console.WriteLine("  " & checkedValues & " depths of standard step profiles agree")
+        Check(values >= 20 AndAlso errors >= 3, "too few rows: " & values & "/" & errors)
+        Console.WriteLine("  " & values & " depths and " & errors & " errors of standard step profiles agree")
     End Sub
 
     Private Function MeasuredSectionOf(kind As String, p1 As Double, p2 As Double) As MeasuredSection
