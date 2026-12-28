@@ -2,6 +2,162 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-channel/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-channel/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-fluid-channel/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-channel/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-channel/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-channel/blob/main/cobol/README.md)
 
+This library helps you calculate how water moves through a ditch, a stream or a pipe.
+It finds the water depth, the water speed and the amount of water that can pass.
+It also checks water that flows over a wall or through a pipe under a road.
+Engineers and scientists can use it when they check drains and channels.
+For example, you can find how much water a roadside ditch carries when it is one metre deep.
+You give the shape, the slope and a measure of how rough the wall is.
+The library gives a result that your program can use.
+
+This package is the PHP form of the library, in the namespace `RiceMath\FluidChannel`.
+It is a thin layer over the C library. It does no calculation. Each function calls the C library with the FFI extension of PHP.
+It needs PHP 8.2 or later with `ext-ffi`, and it has no other package. It runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and prints no message.
+
+## Install
+
+The package is not on a package index. Build it from the source. In a copy of this repository, do these steps:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-channel-capi`. This makes `target/release/libricemath_fluid_channel_capi.so` (`.dylib` on macOS, `.dll` on Windows).
+2. Copy the folder `php/` to your project, for example to `vendor-local/fluid-channel`.
+3. Add a Composer path repository to the `composer.json` of your project, then require the package `ricemath/fluid-channel`:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "vendor-local/fluid-channel"}],
+    "require": {"ricemath/fluid-channel": "*"}
+}
+```
+
+4. Tell the package where the C library is. The package looks in this order: the environment variable `RICEMATH_FLUID_CHANNEL_LIB` (the full path of the file), then the folder `php/lib/` of the package, then the search of your system. When no place works, the exception names each place that it tried.
+5. Switch the FFI extension on. On the command line, run `php -d ffi.enable=1 program.php`. The setting `ffi.enable` has the value `preload` by default. With this value the extension works only on the command line, not in a web server.
+   For a web server (PHP-FPM or Apache), set `ffi.enable=preload` and `opcache.preload` to a file that loads the package, for example a file that calls `\RiceMath\FluidChannel\Library::ffi()`. A web request then uses the loaded library. You can also set `ffi.enable=true`, but this lets every script of the server use FFI, so use it only on a server that you control.
+
+## Quick start
+
+This program finds the discharge of a rectangular channel with Manning's equation.
+Then it finds the normal depth and the critical depth for that discharge.
+Use one consistent set of units. This page uses SI units: metres and seconds.
+The unit factor `k` is 1 for SI units and 1.486 for US customary units. The gravity `g` is 9.80665 in SI units.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\FluidChannel\FluidChannel;
+use RiceMath\FluidChannel\Section;
+
+$section = Section::rectangle(3.0);
+$discharge = FluidChannel::manningDischarge($section, 1.0, 0.03, 0.001, 1.0);
+$normal = FluidChannel::normalDepth($section, $discharge, 0.03, 0.001, 1.0);
+$critical = FluidChannel::criticalDepth($section, $discharge, 9.80665);
+printf("discharge: %.4f m^3/s\n", $discharge);
+printf("normal depth: %.4f m\n", $normal);
+printf("critical depth: %.4f m\n", $critical);
+```
+
+Output:
+
+```text
+discharge: 2.2496 m^3/s
+normal depth: 1.0000 m
+critical depth: 0.3856 m
+```
+
+## Errors
+
+A failed calculation throws `FluidChannelException`. These properties give the cause:
+
+- `kind`: an `ErrorKind` case: `InvalidInput`, `OutOfRange`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic` or `UnknownError`. The case `LibraryNotFound` means that the C library did not load.
+- `field`: the name of the input that failed (an empty string when there is none).
+- `reason`: the cause, as text.
+- `position`: the position of the argument that failed (the first is 0), or -1.
+- `status`: the status code of the C library.
+- `expected`, `found`, `index`, `expectedValue` and `foundValue`: extra data, or `null`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\FluidChannel\FluidChannel;
+use RiceMath\FluidChannel\FluidChannelException;
+use RiceMath\FluidChannel\Section;
+
+try {
+    FluidChannel::flowArea(Section::rectangle(3.0), 0.0);
+} catch (FluidChannelException $error) {
+    echo $error->kind->name, ' ', $error->field, "\n";
+    echo $error->reason, "\n";
+    echo $error->position, "\n";
+}
+```
+
+Output:
+
+```text
+InvalidInput depth
+must be greater than 0
+1
+```
+
+## Results with a standard deviation
+
+Use a `Measured` call when an input has a known standard deviation. The name ends with `Measured`, for example `flowAreaMeasured`.
+Wrap each such input with `new Measured(value, stdDev)`. The order of the arguments stays the same.
+The result is a `Reading` with the fields `value`, `stdDev`, `note`, `noteText` and `gradient`.
+The `value` is the same number as the plain call. The library treats the inputs as independent.
+The `stdDev` is the square root of the sum of (gradient times input deviation) squared.
+
+The `note` is 0 when there is nothing to say. Then `noteText` is an empty string.
+The text `near_limit` with an input position means that this input is near the edge of its range, so the standard deviation may be less exact.
+The text `unavailable` means that the library has no value and no deviation for this point; then `value` and `stdDev` are NAN.
+
+The `Propagate` form takes the standard deviations as a list (the section dimensions first, then the scalar inputs) and an optional correlation matrix. It gives the `gradient` too.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\FluidChannel\FluidChannel;
+use RiceMath\FluidChannel\Measured;
+use RiceMath\FluidChannel\Section;
+
+$area = FluidChannel::flowArea(Section::rectangle(3.0), 0.5);
+$reading = FluidChannel::flowAreaMeasured(
+    Section::rectangle(new Measured(3.0)),
+    new Measured(0.5, 0.01),
+);
+printf("plain: %.4f m^2\n", $area);
+printf("measured: %.4f m^2, std dev %.4f m^2\n", $reading->value, $reading->stdDev);
+echo 'note: ', $reading->note, "\n";
+```
+
+Output:
+
+```text
+plain: 1.5000 m^2
+measured: 1.5000 m^2, std dev 0.0300 m^2
+note: 0
+```
+
+## Functions
+
+All functions are static methods of the class `RiceMath\FluidChannel\FluidChannel`. Names are in lowerCamelCase: `flow_area` is `flowArea`.
+Each function has a binary64 form. The suffix `F32` is the binary32 form, `Measured` takes numbers with a standard deviation, and `Propagate` takes lists of standard deviations. A `Measured` form with `F32` ends with `MeasuredF32`. PHP numbers are `float`: write `1.0` for a whole number if you like, but an `int` is also accepted.
+Helpers make the inputs: `Section::rectangle`, `Section::trapezoid`, `Section::triangle` and `Section::circle` make a section, `Culvert::circular` and `Culvert::box` make a culvert, and `new Reach(...)` makes a reach.
+The Manning unit factor `k` is 1 for SI and 1.486 for US customary units. The V-notch angle is the full angle in radians.
+The `float` and the uncertain forms share the line of the table.
+The file `php/not-in-this-package.tsv` lists each function of the C library that has no call in this package, with a reason. It lists none today.
+
 <!-- functions:start -->
 
 Not in this language: abs, asin, batch_kernel, bedload_mpm, bedload_eb, broad_crested_weir_discharge_batch, cbrt, compound_conveyance_dcm, compound_conveyance_scm, compound_flow_area, compound_wetted_perimeter, compound_top_width, compound_hydraulic_radius, from_f64, hypot, is_finite, is_nan, max, min, parabola_area, parabola_wetted_perimeter, parabola_top_width, parabola_hydraulic_radius, powf, rectangular_weir_discharge_batch, shields_parameter, critical_shear_stress, sqrt, tan, to_f64.
@@ -469,9 +625,17 @@ Not in this language: abs, asin, batch_kernel, bedload_mpm, bedload_eb, broad_cr
 
 <!-- functions:end -->
 
+## Number types
+
+- Give numbers as PHP `float` values. A call without the suffix `F32` uses binary64 numbers. A call with `F32` uses binary32 numbers.
+- A function is safe to call from more than one thread. Each call has its own memory, and no memory stays after the call.
+
 ## Release notes
 
-No release yet.
+### 0.1.2
+
+- The first PHP form of the library. It is a layer over the C library with FFI, with a static method for each C function.
+- Measured calls and `Propagate` calls exist for every function that has a propagation entry point in the C library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
