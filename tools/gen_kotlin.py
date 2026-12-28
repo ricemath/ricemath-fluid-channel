@@ -35,10 +35,6 @@ KOTLIN_TYPES = {
     "double[][]": "Array<DoubleArray>?",
     "String": "String",
 }
-JAVA_CLASSES = {
-    "Section", "Reach", "Culvert", "Measured", "MeasuredSection", "MeasuredCulvert",
-    "MeasuredReach", "UncertainResult", "ProfileClass",
-}
 
 SUPPORT_TEXT = """@file:JvmName("Support")
 
