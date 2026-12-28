@@ -65,7 +65,7 @@ public struct Note: Sendable, Equatable {
     /// The raw note code: 0 for no note.
     public let code: Int32
 
-    init(code: Int32) {
+    public init(code: Int32) {
         self.code = code
     }
 
