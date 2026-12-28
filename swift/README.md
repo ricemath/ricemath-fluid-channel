@@ -2,7 +2,86 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-channel/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-channel/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-channel/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-channel/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-channel/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-channel/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-channel/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-channel/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-channel/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-fluid-channel/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-channel/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-channel/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-channel/blob/main/cobol/README.md)
 
+Calculate open-channel flow from Swift 6 on Linux. This package calls the C library of ricemath-fluid-channel. It has one Swift function for each function of the library. A function with a measured input also gives a standard deviation.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not on a package index. Use it as a path dependency on the `swift/` folder of the source tree.
+
+1. Build the C library with cargo: `cargo build --release -p ricemath-fluid-channel-capi`. This makes `target/release/libricemath_fluid_channel_capi.so`.
+2. Add the package to your `Package.swift`: `.package(path: "ricemath-fluid-channel/swift")`. Add the product `RiceMathFluidChannel` to your target.
+3. Tell the linker where the C library is, for build and for run: `swift build -Xlinker -L/path/to/target/release -Xlinker -rpath -Xlinker /path/to/target/release`.
+
+## Example
+
+The program below is `RiceMathFluidChannelExample` in this package. It finds the discharge of a trapezoid channel, then the same discharge with measured inputs, then shows an error.
+
+```swift
+import Foundation
+import RiceMathFluidChannel
+
+func round3(_ value: Double) -> Double { (value * 1000).rounded() / 1000 }
+
+let channel = Section.trapezoid(bottomWidth: 2.0, sideSlope: 1.5)
+do {
+    let flow = try manningDischarge(channel, depth: 0.8, n: 0.03, slope: 0.001, k: 1.0)
+    print("discharge: \(round3(flow))")
+    let measured = try manningDischarge(
+        MeasuredSection.trapezoid(bottomWidth: Measured(2.0, stdDev: 0.02), sideSlope: Measured(1.5)),
+        depth: Measured(0.8, stdDev: 0.04), n: Measured(0.03, stdDev: 0.003),
+        slope: Measured(0.001), k: Measured(1.0))
+    print("measured: \(round3(measured.value)) +/- \(round3(measured.stdDev))")
+    print("note: \(measured.note.text)")
+    _ = try flowArea(channel, depth: -1.0)
+} catch let error as FluidChannelError {
+    print("error: \(error.kindName) at \(error.field)")
+}
+```
+
+The program prints:
+
+```text
+discharge: 1.754
+measured: 1.754 +/- 0.242
+note: no note
+error: invalid_input at depth
+```
+
+## Reading an error
+
+Each function can throw a `FluidChannelError`. It has these parts:
+
+- `kind`: a `FluidChannelErrorKind`: `invalidInput`, `outOfRange`, `noValue`, `noConvergence`, `nullPointer`, `panic` or `unknownError`.
+- `field`: the name of the input that caused the error, for example `depth`. It is empty when no input applies.
+- `position`: the zero-based position of that input in the C call, or `nil`.
+- `reason`: a short text from the library.
+- `kindName`: the name of the kind, for example `invalid_input`.
+
+A function never gives a wrong number when it fails: it throws.
+
+## Reading a result with a standard deviation
+
+A call with `Measured` inputs gives a `MeasuredResult` (or `MeasuredResultF32` for `Float`). Make an input with `Measured(value, stdDev: deviation)`. The result has `value`, `stdDev` and `note`.
+
+The `note` tells you when the number needs care:
+
+- `note.text` is `no note` when there is nothing to report.
+- `note.isNearLimit` is true when an input is within 2 standard deviations of a limit of its range.
+- `note.isUnavailable` is true when the value and the standard deviation are not available (NaN).
+- `note.inputPosition` is the zero-based position of the input that the note names, or `nil`.
+
+A call with a name that ends in `Propagate` takes a plain input and an array of standard deviations in the order of the inputs. A section counts as 2 inputs, a reach as 5 and a culvert as 5; each number is 1. It gives a `Propagated` with `value`, `stdDev`, `note` and the `gradient` array. Give a `correlation` array of N times N values (row by row) when the inputs are not independent. The call throws an `invalidInput` error when an array has the wrong length.
+
 ## Functions
+
+Each function has a `Double` form and a `Float` form (the types with the end `F32`). A shape is a `Section` (`Section.rectangle`, `Section.trapezoid`, `Section.triangle` or `Section.circle`). A reach is a `Reach`. A culvert is a `Culvert` (`Culvert.circular` or `Culvert.box`). `profileClass` gives a `ProfileClass`. `standardStepProfile` takes an array of stations and gives an array of depths. `libraryVersion()` gives the version text of the C library. The Manning unit factor `k` is 1 for SI and 1.486 for US customary units. The V-notch angle is the full angle in radians.
+
+The package has no `bulk` or `batch` call, because the C library has none. Two functions of the C library have no Swift call by name: `rm_fluidchannel_error_kind` and `rm_fluidchannel_error_kind_name`. Use `kind` and `kindName` of the error.
+
+Not in this language: abs, asin, batch_kernel, broad_crested_weir_discharge_batch, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, rectangular_weir_discharge_batch, sqrt, tan, to_f64.
+
 
 <!-- BEGIN GENERATED FUNCTIONS (tools/gen_swift.py) -->
 | Function | Swift call | Inputs | Result |
@@ -420,7 +499,7 @@
 
 ## Release notes
 
-No release yet.
+No release yet. The first release has the Swift 6 package for Linux over the C library, with the Double, Float, measured and Propagate forms of every function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
