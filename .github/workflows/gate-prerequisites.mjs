@@ -304,7 +304,7 @@ test('ci workflow runs the gate in the shared image', () => {
 test('ci workflow: the gate job uses the image by its sha256 digest', () => {
   // Given the gate job, when its container is read, then it names the shared gate image by digest, not by tag.
   const text = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
-  assert.match(text, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(text, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
   assert.doesNotMatch(text, /ricemath-gate:/);
 });
 
