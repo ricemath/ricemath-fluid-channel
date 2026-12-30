@@ -143,9 +143,9 @@ fn gradually_varied_flow() {
             => |s| direct_step_length(s, q, n, i, k, g, [y1, y2], 4);
         profile_class(y = 0.5, q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81)
             => |s| profile_class(s, y, q, n, i, k, g);
-        standard_step_depth(q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81, y = 0.5, dx = 10.0)
+        standard_step_depth(q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81, y = 1.0, dx = 10.0)
             => |s| standard_step_depth(s, q, n, i, k, g, y, dx);
-        standard_step_profile(q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81, y = 0.5, x1 = 10.0, x2 = 20.0)
+        standard_step_profile(q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81, y = 1.0, x1 = 10.0, x2 = 20.0)
             => |s| {
                 let reach = step::Reach { discharge: q, n, slope: i, k, g };
                 let mut out = [0.0; 3];
