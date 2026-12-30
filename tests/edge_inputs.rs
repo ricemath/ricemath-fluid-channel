@@ -1,10 +1,10 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 //!
-//! not here: error_kind: gives a small whole number from an error, no number input
-//! not here: error_kind_name: gives a text from an error kind, no number input
-//! not here: note_text: gives a text from a note kind, no number input
-//! not here: version: gives a text, no input
+//! not here: `error_kind`: gives a small whole number from an error, no number input
+//! not here: `error_kind_name`: gives a text from an error kind, no number input
+//! not here: `note_text`: gives a text from a note kind, no number input
+//! not here: `version`: gives a text, no input
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -240,7 +240,13 @@ fn compound(b: f64, z: f64, h: f64, l: f64, r: f64) -> shapes::Compound<f64> {
 #[test]
 fn empty_and_wrong_length_lists() {
     let section = Section::Rectangular { width: 2.0_f64 };
-    let reach = step::Reach { discharge: 1.0, n: 0.013, slope: 0.001, k: 1.0, g: 9.81 };
+    let reach = step::Reach {
+        discharge: 1.0,
+        n: 0.013,
+        slope: 0.001,
+        k: 1.0,
+        g: 9.81,
+    };
     let stations: [&[f64]; 4] = [&[], &[0.0], &[0.0, 10.0, 20.0], &[0.0, 10.0, 20.0, 30.0]];
     let lengths = [0_usize, 1, 2, 3, 5];
     for st in stations {
