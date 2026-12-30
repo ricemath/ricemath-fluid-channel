@@ -121,6 +121,9 @@ fn standard_step_keeps_the_normal_depth() {
     law(8, [(0.5, 20.0), (0.2, 4.0), (0.01, 0.05), (1.0e-4, 1.0e-2), (1.0, 100.0)], |[b, y, n, i, dx]| {
         let s = Section::Rectangular { width: b };
         let q = manning_discharge(s, y, n, i, 1.0).unwrap();
+        if froude_number(s, y, q, G).unwrap() >= 0.95 {
+            return; // the step needs a positive distance, which means subcritical flow
+        }
         close("depth", standard_step_depth(s, q, n, i, 1.0, G, y, dx).unwrap(), y, 1e-6);
     });
 }

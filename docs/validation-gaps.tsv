@@ -1,0 +1,19 @@
+# function	reason
+bedload_eb	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+bedload_mpm	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+compound_conveyance_dcm	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+compound_conveyance_scm	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+compound_flow_area	not in the report generator examples/validation_report.rs; compared with the trapezoid in tests/properties.rs
+compound_hydraulic_radius	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+compound_top_width	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+compound_wetted_perimeter	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+critical_shear_stress	not in the report generator examples/validation_report.rs; round trip in tests/properties.rs
+error_kind	gives a small whole number from an error: no number result to compare
+error_kind_name	gives a text
+note_text	gives a text
+parabola_area	not in the report generator examples/validation_report.rs; closed form in tests/properties.rs
+parabola_hydraulic_radius	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+parabola_top_width	not in the report generator examples/validation_report.rs; closed form in tests/properties.rs
+parabola_wetted_perimeter	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
+shields_parameter	not in the report generator examples/validation_report.rs; round trip in tests/properties.rs
+version	gives a text

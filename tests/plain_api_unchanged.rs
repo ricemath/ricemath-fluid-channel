@@ -91,3 +91,16 @@ fn baseline_has_three_points_per_scalar_function_in_both_precisions() {
         }
     }
 }
+
+/// All ricemath libraries use one libm version: another one makes two libraries unusable together.
+#[test]
+fn libm_version_is_exact_in_each_manifest() {
+    for manifest in ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml"] {
+        let text = plain::read(manifest);
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(line.contains("\"=0.2.16\""), "{manifest}: {line}");
+            assert!(!line.contains("force-soft-floats"), "{manifest}: {line}");
+        }
+    }
+    assert!(plain::read("Cargo.toml").contains("libm = \"=0.2.16\""));
+}
