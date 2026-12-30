@@ -571,7 +571,7 @@ Near a seam of the formulas, the result carries `near_limit`; past it, an output
 
 ## Release notes
 
-Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
+Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
 - **0.1.1 (2026-12-08):** Fortran is in this repository. The module `ricemath_fluidchannel` has 40 functions. It has the types `fc_section`, `fc_culvert`, `fc_reach` and `fc_error_detail`. The package is not released yet. Build from a checkout, as the Install section shows.
 - **0.1.0 (2026-12-08):** The first release of the Rust crate that the Fortran module follows. It has sections, critical flow, uniform flow, energy and hydraulic jump, gradually varied flow, weirs and culverts under outlet control. Roughness and weir coefficients are inputs.

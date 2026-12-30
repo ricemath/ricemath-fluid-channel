@@ -552,7 +552,7 @@ result bit differs, and plain numbers never reach the uncertain code.
 
 ## Release notes
 
-The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
+The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
 ### Unreleased
 

@@ -41,7 +41,7 @@ Issues = "https://github.com/ricemath/ricemath-fluid-channel/issues"
 Install = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/python-notes.md"
-Changelog = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md"
+Changelog = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The pyo3 crate enables pyo3/abi3-py311 in its default feature abi3: one wheel per platform for CPython 3.11+.

@@ -1135,7 +1135,7 @@ The add-in calls the C library, which calls the Rust core. The project tests rep
 
 - The first release of the Rust core, which the add-in calls.
 
-The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
+The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
 
 ## Help
 

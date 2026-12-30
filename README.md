@@ -2893,7 +2893,7 @@ The crate has no design-code factor and no coefficient table. The inlet-control 
 
 ## Release notes
 
-The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md) has the full list.
+The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md) has the full list.
 
 ### 0.1.2 (2026-12-14)
 
