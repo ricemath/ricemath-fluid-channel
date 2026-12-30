@@ -17,3 +17,4 @@ parabola_top_width	not in the report generator examples/validation_report.rs; cl
 parabola_wetted_perimeter	not in the report generator examples/validation_report.rs; pinned in tests/plain_api_unchanged.rs
 shields_parameter	not in the report generator examples/validation_report.rs; round trip in tests/properties.rs
 version	gives a text
+batch_kernel	gives a text

@@ -5,6 +5,7 @@
 //! not here: `error_kind_name`: gives a text from an error kind, no number input
 //! not here: `note_text`: gives a text from a note kind, no number input
 //! not here: `version`: gives a text, no input
+//! not here: `batch_kernel`: gives a text, no input
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
