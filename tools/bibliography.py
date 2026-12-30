@@ -29,7 +29,6 @@ READ_WORDS = {
 RANK = {"none": 0, "via": 1, "direct": 2}
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|unsafe)\s+)*fn\s+(\w+)")
-HOME = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/"
 MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
