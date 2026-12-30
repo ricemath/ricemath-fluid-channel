@@ -42,7 +42,7 @@ fn valid(workflow: &str) -> bool {
     }
     header.contains("\non:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && header.contains("\npermissions:\n  contents: read\n")
-        && uses == 7
+        && uses == 9
         && TARGETS
             .iter()
             .all(|target| build.contains(&format!("target: {target}\n")))
