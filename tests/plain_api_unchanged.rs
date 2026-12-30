@@ -1,6 +1,10 @@
 //! Plain-call compatibility pins. Regenerate explicitly (the tests never write data):
 //! `nice -n 10 cargo run --offline --locked -j 2 --example gen_plain_api > tests/data/plain_api.txt`
 //! These are implementation snapshots, not mathematical reference fixtures.
+//! not here: `error_kind`: gives a small whole number from an error, no number input
+//! not here: `error_kind_name`: gives a text from an error kind, no number input
+//! not here: `note_text`: gives a text from a note kind, no number input
+//! not here: `version`: gives a text, no input
 #[path = "support/plain_calls.rs"]
 mod plain;
 
@@ -86,4 +90,17 @@ fn baseline_has_three_points_per_scalar_function_in_both_precisions() {
             }
         }
     }
+}
+
+/// All ricemath libraries use one libm version: another one makes two libraries unusable together.
+#[test]
+fn libm_version_is_exact_in_each_manifest() {
+    for manifest in ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml"] {
+        let text = plain::read(manifest);
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(line.contains("\"=0.2.16\""), "{manifest}: {line}");
+            assert!(!line.contains("force-soft-floats"), "{manifest}: {line}");
+        }
+    }
+    assert!(plain::read("Cargo.toml").contains("libm = \"=0.2.16\""));
 }
