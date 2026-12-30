@@ -12,8 +12,8 @@ fn ada_package_author_and_maintainer_fields() {
         return;
     }
     let path = root.join("ada/alire.toml");
-    let text = fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("cannot read ada/alire.toml: {e}"));
+    let text =
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read ada/alire.toml: {e}"));
     let lines: Vec<&str> = text.lines().collect();
     assert!(
         lines.contains(&r#"authors = ["Kevin J. Rice"]"#),
