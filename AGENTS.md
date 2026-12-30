@@ -136,6 +136,7 @@ or the lint tables.
 
 Many tasks run side by side, and two tasks never write the same file. The folder NAME.d/ makes the file NAME.EXT:
 `python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
+`cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran: a Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` `CARGO_MANIFEST_DIR`), never with `include_str!` or `read_to_string` of the joined file.
 Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
 a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
 

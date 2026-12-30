@@ -13,11 +13,17 @@ fn close(actual: f64, expected: f64, relative: f64) {
 fn named_records_are_closed() {
     // The published package does not contain the repository's citation register.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let path = root.join("docs/missing-citations.txt");
-    if !path.exists() {
+    if !root.join("tools/parts.py").is_file() {
         return;
     }
-    let gaps = std::fs::read_to_string(path).unwrap();
+    // The register is joined from docs/missing-citations.d/: ask the tool for the text.
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "docs/missing-citations.txt"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(shown.status.success(), "tools/parts.py --show failed");
+    let gaps = String::from_utf8(shown.stdout).unwrap();
     for line in gaps.lines() {
         let name = line.split('\t').next().unwrap();
         let target = [
