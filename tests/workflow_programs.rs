@@ -69,10 +69,16 @@ fn first_call(text: &str, word: &str) -> Option<usize> {
         if t.starts_with('#') || t.starts_with("- name:") {
             return false;
         }
-        t.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '-'))
-            .collect::<Vec<_>>()
-            .windows(1)
-            .any(|w| w[0] == word)
+        let starts = [
+            format!("{word} "),
+            format!("&& {word} "),
+            format!("; {word} "),
+            format!("do {word} "),
+            format!("$({word} "),
+            format!("then {word} "),
+        ];
+        let t = t.trim_start_matches("run: ").trim_start_matches("- run: ");
+        starts.iter().any(|p| t.starts_with(p.as_str()) || t.contains(&format!(" {p}")))
             && !t.contains(&format!("pip install {word}"))
             && !t.contains(&format!("install -y {word}"))
     })
