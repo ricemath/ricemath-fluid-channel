@@ -2923,7 +2923,7 @@ The first release of the crate.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
-Sources: 71 of 73 public functions have a complete record of source and method; see the [list of sources](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/bibliography.md). <!-- bibliography -->
+The [bibliography](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

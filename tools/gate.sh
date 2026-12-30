@@ -375,10 +375,6 @@ python3 -I tools/check_xll_uncertainty.py
 python3 -I tools/check_xll_uncertainty.py --self-test
 python3 -I tools/gen_xll_uncertain.py --check
 
-step "user pages: plain words, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "page links: no template mark, every link to this repository is a file of the work tree (check and its test)"
 node --test tests/check_links.test.mjs
 node tools/check_links.mjs
@@ -939,4 +935,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

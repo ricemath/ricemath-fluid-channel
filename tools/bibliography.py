@@ -475,10 +475,9 @@ def run(root: Path, *, write: bool) -> int:
     reg = Register(root)
     faults = reg.check()
     outputs = reg.outputs()
-    if True:
-        for rel in MADE:
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_text(outputs[rel], encoding="utf-8")
+    for rel in MADE:
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(outputs[rel], encoding="utf-8")
     if write:
         for rel, text in outputs.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
