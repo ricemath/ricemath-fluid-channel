@@ -4,6 +4,7 @@ This file lists what is new for a user of each release. The newest release is fi
 
 ## Unreleased
 
+<!-- parts -->
 - Docs: new pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now. The Languages line links to them.
 - C library: the shared library names itself `libricemath_fluid_channel_capi.so` (Linux) or `@rpath/libricemath_fluid_channel_capi.dylib` (macOS), so a program finds it in the folder where it is installed, not in the build folder. Test: `capi/tests/soname.rs`; the C archive job checks the name and runs the library from a new folder.
 - Licences: `NOTICE` carries the licence texts of the crates that the compiled packages contain (libc, libm, once_cell, pyo3, pyo3-ffi). `tools/third_party_notices.py --write` writes the last section; a gate step runs `--check`. libm is MIT only, and `NOTICE` says so. The wheel gate checks that `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in the built wheel equal the root files. Test: `tests/notice_copies.rs` (the npm package and the C archive copy the same files).
