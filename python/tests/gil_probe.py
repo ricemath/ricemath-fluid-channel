@@ -1,6 +1,7 @@
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
 import sys
+from pathlib import Path
 
 
 def gil_enabled() -> bool:
@@ -19,6 +20,7 @@ def same_or_free(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 def main() -> None:
     """Print `before after` as two words, each True or False."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     before = gil_enabled()
     import pyrmathfluidchannel  # noqa: F401, PLC0415 (the import is the thing under test)
 
