@@ -169,34 +169,31 @@ fn weirs() {
     }
 }
 
-fn barrels(d: f64, rise: f64) -> [Barrel<f64>; 2] {
-    [Barrel::Circular { diameter: d }, Barrel::Box { span: d, rise }]
+/// The same sweep on the two barrel kinds: the barrel size comes first, then length, roughness and entrance loss.
+macro_rules! barrel_sweeps {
+    ($($name:ident($($a:ident = $good:expr),*) => |$c:ident| $call:expr;)+) => {
+        $(
+            sweep(concat!(stringify!($name), "/circular"), [1.5, 30.0, 0.013, 0.5, $($good),*], |[d, l, n, ke, $($a),*]| {
+                let $c = Culvert { barrel: Barrel::Circular { diameter: d }, length: l, n, entrance_loss: ke };
+                $call
+            });
+            sweep(concat!(stringify!($name), "/box"), [1.5, 1.0, 30.0, 0.013, 0.5, $($good),*], |[d, r, l, n, ke, $($a),*]| {
+                let $c = Culvert { barrel: Barrel::Box { span: d, rise: r }, length: l, n, entrance_loss: ke };
+                $call
+            });
+        )+
+    };
 }
 
 #[test]
 fn culverts() {
-    for (kind, which) in [("circular", 0), ("box", 1)] {
-        let make = |d: f64, rise: f64, l: f64, n: f64, ke: f64| Culvert {
-            barrel: barrels(d, rise)[which],
-            length: l,
-            n,
-            entrance_loss: ke,
-        };
-        let label = |name: &str| format!("{name}/{kind}");
-        sweep(&label("culvert_full_flow_loss"), [1.5, 1.0, 30.0, 0.013, 0.5, 2.0, 1.0, 9.81],
-            |[d, r, l, n, ke, q, k, g]| culvert_full_flow_loss(make(d, r, l, n, ke), q, k, g));
-        sweep(&label("culvert_full_flow_discharge"), [1.5, 1.0, 30.0, 0.013, 0.5, 0.5, 1.0, 9.81],
-            |[d, r, l, n, ke, loss, k, g]| culvert_full_flow_discharge(make(d, r, l, n, ke), loss, k, g));
-        sweep(&label("culvert_outlet_control_headwater"),
-            [1.5, 1.0, 30.0, 0.013, 0.5, 2.0, 1.0, 9.81, 0.5, 0.01],
-            |[d, r, l, n, ke, q, k, g, yo, i]| {
-                culvert_outlet_control_headwater(make(d, r, l, n, ke), q, k, g, yo, i)
-            });
-        sweep(&label("culvert_outlet_control_discharge"),
-            [1.5, 1.0, 30.0, 0.013, 0.5, 2.0, 1.0, 9.81, 0.5, 0.01],
-            |[d, r, l, n, ke, hw, k, g, yo, i]| {
-                culvert_outlet_control_discharge(make(d, r, l, n, ke), hw, k, g, yo, i)
-            });
+    barrel_sweeps! {
+        culvert_full_flow_loss(q = 2.0, k = 1.0, g = 9.81) => |c| culvert_full_flow_loss(c, q, k, g);
+        culvert_full_flow_discharge(loss = 0.5, k = 1.0, g = 9.81) => |c| culvert_full_flow_discharge(c, loss, k, g);
+        culvert_outlet_control_headwater(q = 2.0, k = 1.0, g = 9.81, yo = 0.5, i = 0.01)
+            => |c| culvert_outlet_control_headwater(c, q, k, g, yo, i);
+        culvert_outlet_control_discharge(hw = 2.0, k = 1.0, g = 9.81, yo = 0.5, i = 0.01)
+            => |c| culvert_outlet_control_discharge(c, hw, k, g, yo, i);
     }
 }
 
@@ -254,7 +251,8 @@ fn empty_and_wrong_length_lists() {
             });
         }
     }
-    for steps in [0_u32, 1, u32::MAX] {
+    // The largest count is not run: it is a loop of 4e9 steps by the documented contract.
+    for steps in [0_u32, 1, 1000] {
         run("direct_step_length", &[], || {
             direct_step_length(section, 1.0, 0.013, 0.001, 1.0, 9.81, [0.5, 0.6], steps)
         });
