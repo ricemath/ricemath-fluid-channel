@@ -39,11 +39,17 @@ fn lib_uses(text: &str) -> Vec<String> {
     while let Some(p) = text[i..].find("LIB_") {
         let start = i + p;
         let mut end = start;
-        while end < b.len() && (b[end].is_ascii_uppercase() || b[end].is_ascii_digit() || b[end] == b'_') {
+        while end < b.len()
+            && (b[end].is_ascii_uppercase() || b[end].is_ascii_digit() || b[end] == b'_')
+        {
             end += 1;
         }
         let before = &text[..start];
-        if before.ends_with('$') || before.ends_with("${") || before.ends_with("env.") || before.ends_with("-e ") {
+        if before.ends_with('$')
+            || before.ends_with("${")
+            || before.ends_with("env.")
+            || before.ends_with("-e ")
+        {
             out.push(text[start..end].to_string());
         }
         i = end.max(start + 4);
@@ -78,24 +84,33 @@ fn first_call(text: &str, word: &str) -> Option<usize> {
             format!("then {word} "),
         ];
         let t = t.trim_start_matches("run: ").trim_start_matches("- run: ");
-        starts.iter().any(|p| t.starts_with(p.as_str()) || t.contains(&format!(" {p}")))
+        starts
+            .iter()
+            .any(|p| t.starts_with(p.as_str()) || t.contains(&format!(" {p}")))
             && !t.contains(&format!("pip install {word}"))
             && !t.contains(&format!("install -y {word}"))
     })
 }
 
 fn workflow_files() -> Option<Vec<(String, String)>> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github").join("workflows");
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(".github")
+        .join("workflows");
     if !dir.exists() {
         eprintln!("skipped: {} is not in the package", dir.display());
         return None;
     }
     let mut files = Vec::new();
-    for entry in fs::read_dir(&dir).unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display())) {
+    for entry in fs::read_dir(&dir).unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display()))
+    {
         let path = entry.expect("directory entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
-            let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
-            files.push((path.file_name().unwrap().to_string_lossy().into_owned(), text));
+            let text = fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+            files.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
         }
     }
     assert!(!files.is_empty(), "no workflow file");
@@ -118,19 +133,27 @@ fn problems(name: &str, text: &str) -> Vec<String> {
             let ok = before.contains("install -y cpanminus")
                 && before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
             if !ok {
-                bad.push(format!("{name}: job {job} calls cpanm without an earlier install with PERL5LIB"));
+                bad.push(format!(
+                    "{name}: job {job} calls cpanm without an earlier install with PERL5LIB"
+                ));
             }
         }
         if let Some(c) = first_call(&body, "pytest") {
             let lines: Vec<&str> = body.lines().collect();
             let before = lines[..=c].join("\n");
             if !before.contains("install") || !before.contains("pytest") {
-                bad.push(format!("{name}: job {job} runs pytest without an earlier install"));
+                bad.push(format!(
+                    "{name}: job {job} runs pytest without an earlier install"
+                ));
             }
         }
-        let uses_java = ["javac", "java", "mvn"].iter().any(|w| first_call(&body, w).is_some());
+        let uses_java = ["javac", "java", "mvn"]
+            .iter()
+            .any(|w| first_call(&body, w).is_some());
         if uses_java && !body.contains("actions/setup-java@") {
-            bad.push(format!("{name}: job {job} uses java, javac or mvn without the setup-java step"));
+            bad.push(format!(
+                "{name}: job {job} uses java, javac or mvn without the setup-java step"
+            ));
         }
     }
     bad
@@ -138,7 +161,9 @@ fn problems(name: &str, text: &str) -> Vec<String> {
 
 #[test]
 fn release_workflows_define_and_install_what_they_use() {
-    let Some(files) = workflow_files() else { return };
+    let Some(files) = workflow_files() else {
+        return;
+    };
     let bad: Vec<String> = files.iter().flat_map(|(n, t)| problems(n, t)).collect();
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
@@ -147,7 +172,10 @@ fn release_workflows_define_and_install_what_they_use() {
 fn undefined_lib_name_is_named() {
     let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
     let bad = problems("t.yml", text);
-    assert_eq!(bad, vec!["t.yml: LIB_B is used and not defined".to_string()]);
+    assert_eq!(
+        bad,
+        vec!["t.yml: LIB_B is used and not defined".to_string()]
+    );
 }
 
 #[test]
