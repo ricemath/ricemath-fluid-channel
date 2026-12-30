@@ -81,10 +81,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select the runner JDK
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check metadata and package all platforms
         run: |
           node --test java/package.test.mjs
@@ -114,11 +114,10 @@ jobs:
         with:
           name: java-jars
           path: java/target
-      - name: Select the runner JDK
-        run: |
-          if [[ "$RUNNER_ARCH" == ARM64 ]]; then jdk="$JAVA_HOME_25_ARM64"; else jdk="$JAVA_HOME_25_X64"; fi
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the assembled jar without library overrides
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)

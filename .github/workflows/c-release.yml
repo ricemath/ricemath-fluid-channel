@@ -12,6 +12,8 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-fluid-channel-capi
   LIB_CAPI_FILE: ricemath_fluid_channel_capi
+  LIB_WASM_PACKAGE: ricemath-fluid-channel-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   LIB_HEADER: ricemath_fluidchannel.h
   LIB_HEADER_EXPANSION: ricemath_fluidchannel_expansion.h
   LIB_HEADER_UNCERTAIN: ricemath_fluid_channel_uncertain.h
