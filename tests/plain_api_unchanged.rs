@@ -1,6 +1,10 @@
 //! Plain-call compatibility pins. Regenerate explicitly (the tests never write data):
 //! `nice -n 10 cargo run --offline --locked -j 2 --example gen_plain_api > tests/data/plain_api.txt`
 //! These are implementation snapshots, not mathematical reference fixtures.
+//! not here: error_kind: gives a small whole number from an error, no number input
+//! not here: error_kind_name: gives a text from an error kind, no number input
+//! not here: note_text: gives a text from a note kind, no number input
+//! not here: version: gives a text, no input
 #[path = "support/plain_calls.rs"]
 mod plain;
 
