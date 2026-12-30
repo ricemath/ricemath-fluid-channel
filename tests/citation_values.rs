@@ -18,7 +18,12 @@ fn named_records_are_closed() {
     }
     // The register is joined from docs/missing-citations.d/: ask the tool for the text.
     let shown = std::process::Command::new("python3")
-        .args(["-I", "tools/parts.py", "--show", "docs/missing-citations.txt"])
+        .args([
+            "-I",
+            "tools/parts.py",
+            "--show",
+            "docs/missing-citations.txt",
+        ])
         .current_dir(root)
         .output()
         .unwrap();
