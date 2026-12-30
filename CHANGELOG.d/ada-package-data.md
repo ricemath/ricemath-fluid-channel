@@ -1,0 +1,1 @@
+- The Ada package now has its final `authors` and `maintainers` fields in `ada/alire.toml`, checked by `tests/ada_package_data.rs`.
