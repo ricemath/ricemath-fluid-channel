@@ -8,7 +8,8 @@ Inputs: docs/bibliography/works.toml, docs/bibliography/functions.toml, docs/met
 docs/missing-citations.txt and docs/bibliography/first-gaps.txt. See docs/bibliography/README.md.
 Generated: docs/bibliography/works.bib, docs/pages/bibliography.md, the `# References` part of the
 rustdoc of each function with an entry and the `Sources` lines of docs/pages/functions.md.
-works.bib and docs/pages/bibliography.md are not in git: --check writes them and does not compare them.
+works.bib and docs/pages/bibliography.md are not in git: --check writes them and does not
+compare them.
 """
 
 import re
@@ -457,13 +458,10 @@ class Register:
 
     def outputs(self) -> dict[str, str]:
         """Return path -> text of each generated file."""
-        out = (
-            {
-                "docs/bibliography/works.bib": self.bib(),
-                "docs/pages/bibliography.md": self.page(),
-            }
-            | self.patch_rust()
-        )
+        out = {
+            "docs/bibliography/works.bib": self.bib(),
+            "docs/pages/bibliography.md": self.page(),
+        } | self.patch_rust()
         page = self.patch_functions_page()
         if page is not None:
             out["docs/pages/functions.md"] = page
