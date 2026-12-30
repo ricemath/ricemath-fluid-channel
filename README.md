@@ -2889,7 +2889,7 @@ The formulas are the standard forms of open-channel hydraulics: the geometry of 
 
 The crate has no design-code factor and no coefficient table. The inlet-control equations for culverts are not in this release. The text of V. T. Chow, *Open-Channel Hydraulics* (McGraw-Hill, 1959), and of the FHWA culvert manual HDS-5 was not read. Both are named as the sources of the relations only.
 
-[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.md) gives the sources, their licences and the citation table, with the column that says whether each source was read.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.d/_frame.md) gives the sources, their licences and the citation table, with the column that says whether each source was read.
 
 ## Release notes
 
@@ -2923,7 +2923,7 @@ The first release of the crate.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-channel/issues).
 
-The [bibliography](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

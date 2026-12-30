@@ -1178,7 +1178,7 @@ There is no signing step or certificate placeholder in the build.
 
 [excel-xll/src/xll_abi.h](https://github.com/ricemath/ricemath-fluid-channel/blob/main/excel-xll/src/xll_abi.h) contains our own small
 Excel C API declarations, written from interoperability facts in the public
-reference recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.md). No Microsoft SDK file
+reference recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/PROVENANCE.d/_frame.md). No Microsoft SDK file
 is in the tree or fetched by the build, and no SDK text or code was copied.
 The declarations are repository code under **MIT OR Apache-2.0**; this does
 not relicense Microsoft's reference documentation.

@@ -517,6 +517,20 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "C library: parts list (SBOM) and pkg-config file of the C archive"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-fluid-channel-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/*.h "$pc_dir/include/"
+cp target/release/libricemath_fluid_channel_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_fluid_channel_capi
+# shellcheck disable=SC2046
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_fluid_channel_capi) -lm -o "$pc_dir/example"
+LD_LIBRARY_PATH="$pc_dir/lib" "$pc_dir/example" > "$pc_dir/example.actual"
+diff -u target/capi/example.expected "$pc_dir/example.actual"
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
@@ -946,6 +960,10 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "repository basics: files, one version, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
