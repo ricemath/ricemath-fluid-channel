@@ -148,8 +148,8 @@ fn gradually_varied_flow() {
         standard_step_profile(q = 1.0, n = 0.013, i = 0.001, k = 1.0, g = 9.81, y = 1.0, x1 = 10.0, x2 = 20.0)
             => |s| {
                 let reach = step::Reach { discharge: q, n, slope: i, k, g };
-                let mut out = [0.0; 3];
-                standard_step_profile(s, reach, y, &[0.0, x1, x2], &mut out).map(|()| out)
+                let mut out = [0.0; 2];
+                standard_step_profile(s, reach, y, &[x1, x2], &mut out).map(|()| out)
             };
     }
 }
