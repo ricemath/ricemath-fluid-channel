@@ -1353,7 +1353,7 @@ Each element calls the C library, which calls the Rust core. The project tests c
 
 - The first release of the Rust core, which these functions call.
 
-The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
+The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

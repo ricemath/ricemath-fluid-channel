@@ -522,7 +522,7 @@ were. `examples/measured.cob` is the full program.
 
 ## Release notes
 
-Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
+Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
 
 - **Unreleased:** COBOL has a user page, copybooks for the C library, measured entries `<FUNCTION-NAME>-U`, and the parabola, compound-section and sediment functions. The package is not released yet. Build from a checkout, as the Install section shows.
 

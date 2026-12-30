@@ -1781,7 +1781,7 @@ These checks apply to the tested rows only, not to all inputs or to measured dat
 
 ## Release notes
 
-The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
+The newest release is first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
 
 ### 0.1.2 (2026-12-14)
 

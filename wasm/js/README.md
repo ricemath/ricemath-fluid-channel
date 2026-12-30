@@ -1496,7 +1496,7 @@ The full numbers are in the [validation report](https://github.com/ricemath/rice
 - 0.1.1 (2026-12-10): the first release of `@ricemath/fluid-channel` on npm. It has the functions of the Rust crate release 0.1.1 and the TypeScript types.
 - 0.1.0 (2026-12-08): the Rust crate only. The npm package has no 0.1.0.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-channel/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
