@@ -7,8 +7,8 @@ python3 -I tools/bibliography.py --self-test      the checks fail on a small sam
 Inputs: docs/bibliography/works.toml, docs/bibliography/functions.toml, docs/methods/<module>.md,
 docs/missing-citations.txt and docs/bibliography/first-gaps.txt. See docs/bibliography/README.md.
 Generated: docs/bibliography/works.bib, docs/pages/bibliography.md, the `# References` part of the
-rustdoc of each function with an entry, the `Sources` lines of docs/pages/functions.md and one
-line of README.md.
+rustdoc of each function with an entry and the `Sources` lines of docs/pages/functions.md.
+works.bib and docs/pages/bibliography.md are not in git: --check writes them and does not compare them.
 """
 
 import re
@@ -29,7 +29,7 @@ RANK = {"none": 0, "via": 1, "direct": 2}
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|unsafe)\s+)*fn\s+(\w+)")
 HOME = "https://github.com/ricemath/ricemath-fluid-channel/blob/main/"
-MARK = " <!-- bibliography -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -455,27 +455,12 @@ class Register:
                 out.append(self.source_line(name))
         return "\n".join(out)
 
-    def patch_readme(self) -> str:
-        """Return the new text of README.md."""
-        done, total = self.counts()
-        line = (
-            f"Sources: {done} of {total} public functions have a complete record of source and "
-            f"method; see the [list of sources]({HOME}docs/pages/bibliography.md).{MARK}"
-        )
-        lines = (self.root / "README.md").read_text(encoding="utf-8").split("\n")
-        while any(x.endswith(MARK) for x in lines):
-            at = next(i for i, x in enumerate(lines) if x.endswith(MARK))
-            del lines[at : at + 2]
-        at = max(i for i, x in enumerate(lines) if x == "---")
-        return "\n".join([*lines[:at], line, "", *lines[at:]])
-
     def outputs(self) -> dict[str, str]:
         """Return path -> text of each generated file."""
         out = (
             {
                 "docs/bibliography/works.bib": self.bib(),
                 "docs/pages/bibliography.md": self.page(),
-                "README.md": self.patch_readme(),
             }
             | self.patch_rust()
         )
@@ -489,13 +474,20 @@ def run(root: Path, *, write: bool) -> int:
     """Run --check or --write on a root."""
     reg = Register(root)
     faults = reg.check()
+    outputs = reg.outputs()
+    if True:
+        for rel in MADE:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(outputs[rel], encoding="utf-8")
     if write:
-        for rel, text in reg.outputs().items():
+        for rel, text in outputs.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         print(f"bibliography: written; {len(faults)} fault(s)")
         return 0
-    for rel, text in reg.outputs().items():
+    for rel, text in outputs.items():
+        if rel in MADE:
+            continue
         if (root / rel).read_text(encoding="utf-8") != text:
             faults.append(
                 f"{rel}: differs from the generated text; run tools/bibliography.py --write"
@@ -526,7 +518,6 @@ def sample(base: Path, funcs: str, gaps: str, first: str, extra: str = "") -> Pa
         "docs/missing-citations.txt": gaps,
         "docs/bibliography/first-gaps.txt": first,
         "docs/methods/m.md": "## f\n\ntext\n",
-        "README.md": "x\n---\nfooter\n",
     }.items():
         (base / rel).parent.mkdir(parents=True, exist_ok=True)
         (base / rel).write_text(text, encoding="utf-8")
@@ -599,11 +590,12 @@ def self_test() -> int:
                     (root / rel).parent.mkdir(parents=True, exist_ok=True)
                     (root / rel).write_text(text, encoding="utf-8")
                 if label == "file differs":
-                    (root / "docs/pages/bibliography.md").write_text("old\n", encoding="utf-8")
+                    (root / "src/m.rs").write_text("/// d\npub fn f() {}\n", encoding="utf-8")
             faults = reg.check() + [
                 f"{r}: differs from the generated"
                 for r, t in Register(root).outputs().items()
-                if not (root / r).exists() or (root / r).read_text(encoding="utf-8") != t
+                if r not in MADE
+                and (not (root / r).exists() or (root / r).read_text(encoding="utf-8") != t)
             ]
             ok = (not faults) if not want else any(want in f for f in faults)
             print(f"self-test {label}: {'ok' if ok else 'FAILED ' + str(faults)}")
