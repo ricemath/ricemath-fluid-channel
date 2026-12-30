@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | scipy (`scipy.optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values of the roots; source not read |
 | The books cited in `spec/*.yaml` (Chow 1959, named by the plan row; the FHWA manual HDS-5, named by the plan row) | as published | books and a US government manual (cite, no text copied) | text | named as sources of the relations; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations (the geometry of the rectangle, the
 trapezoid, the triangle and the circular segment; the Froude number and critical flow; Manning's and
