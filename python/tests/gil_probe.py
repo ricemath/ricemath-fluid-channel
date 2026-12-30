@@ -1,5 +1,6 @@
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def main() -> None:
     """Print `before after` as two words, each True or False."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     before = gil_enabled()
-    import pyrmathfluidchannel  # noqa: F401, PLC0415 (the import is the thing under test)
+    importlib.import_module("pyrmathfluidchannel")
 
     print(before, gil_enabled())
 
