@@ -9,8 +9,9 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def same_or_free(before: bool, after: bool, free_threaded: bool) -> bool:
-    """Return True when the import did not turn the GIL on, and a free-threaded Python has it off."""
+def same_or_free(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
+    """Return True when the import left the GIL as it was; a free-threaded Python has it off."""
+    before, after = pair
     if free_threaded:
         return not before and not after
     return before == after
