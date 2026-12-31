@@ -98,7 +98,7 @@ end
 
 function inputs = wrapper_inputs(id, args)
     % Restore the public records from the native producer's flat ABI inputs.
-    if ismember(id, [10, 11])
+    if ismember(id, [10, 11, 28, 29])
         fields = {'diameter', 'span', 'rise', 'length', 'n', 'entrance_loss', 'barrel'};
     elseif ismember(id, [24:27, 38:40])
         inputs = num2cell(args);
@@ -165,9 +165,7 @@ end
 
 function check_coverage(names, bound, seen)
     % Freeze the producer/binding gaps by name so additions require an explicit update.
-    unbound = {'culvert_full_flow_discharge', 'culvert_outlet_control_discharge', ...
-               'energy_discharge', 'max_discharge_at_energy', ...
-               'profile_class'};
+    unbound = {'profile_class'};
     assert(setdiff(names, bound), unbound);
     assert(isempty(setdiff(bound, names)), 'Bound function absent from producer');
     assert(all(seen(:)), 'Function or precision has no native rows');

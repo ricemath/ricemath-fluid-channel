@@ -270,7 +270,7 @@ fn cross_binding_coverage_inventory() {
             "MATLAB",
             "matlab/generated/ricemath_fluidchannel_mex_table.h",
             include_str!("../matlab/generated/ricemath_fluidchannel_mex_table.h"),
-            34,
+            38,
         ),
         (
             "XLL",
