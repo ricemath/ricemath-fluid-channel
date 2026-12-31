@@ -57,7 +57,11 @@ fn sandbox() -> Option<Sandbox> {
         "dirname", "mktemp", "mkfifo", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find",
         "sh", "tr",
     ] {
-        let path = Path::new("/usr/bin").join(tool);
+        let path = ["/usr/bin", "/bin"]
+            .iter()
+            .map(|directory| Path::new(directory).join(tool))
+            .find(|candidate| candidate.is_file())
+            .expect("standard shell utility must exist");
         symlink(path, fixture.0.join("bin").join(tool)).expect("link shell utility");
     }
     fs::write(fixture.0.join("wasm/first.js"), "// test\n").expect("write tracked file");

@@ -27,3 +27,5 @@ Extracted correlation validation in Ada measured forms to remove its pre-existin
 After both Ada refactors, all 30 AUnit tests pass again. The seven lint regression tests pass in 0.68 seconds; Clippy and lint-standard verification are finishing.
 Final all-language lint has passed C, JavaScript, Go and Ada. No source findings remain so far; checking total runtime before accepting the runner.
 Improved the two-worker runner to start the next language as soon as a worker finishes, avoiding idle time beside slow checks. Replaced the script atomically so the already-running verification retains its original file descriptor.
+Seven regression tests and strict Clippy pass with the rolling two-worker queue. Made the isolated utility links portable across Unix systems that place utilities in /bin instead of /usr/bin.
+All 17 languages passed the immutable paired-worker run, but it took 202.1 seconds. The rolling two-worker runner is now under timed verification to meet the three-minute requirement.
