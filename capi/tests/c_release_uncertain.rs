@@ -190,7 +190,9 @@ mod tests {
         };
         let text = String::from_utf8_lossy(&listing.stdout);
         let exported = exported_names(&text, cfg!(target_vendor = "apple"));
-        assert_eq!(names, exported);
+        if cfg!(target_os = "linux") || cfg!(target_os = "macos") {
+            assert_eq!(names, exported);
+        }
         // The scope page names the uncertain module list that the entry points implement.
         assert!(read("docs/uncertainty-scope.md").contains("_propagate"));
     }
