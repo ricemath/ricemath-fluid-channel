@@ -1,6 +1,17 @@
 --  SPARK_Mode is Off: classification uses floating-point arithmetic.
 package body Ricemath_Fluid_Channel.Profile_Class with SPARK_Mode => Off is
    use Normal.Flow;
+   function Check_Inputs (Discharge, N, Slope, K, G : Real) return Normal.Flow.Result is
+      R : Normal.Flow.Result;
+   begin
+      R := Check ("discharge", Discharge);
+      if R.Success then R := Check ("n", N); end if;
+      if R.Success then R := Check ("slope", Slope, 0); end if;
+      if R.Success then R := Check ("k", K); end if;
+      if R.Success then R := Check ("g", G); end if;
+      return R;
+   end Check_Inputs;
+
    function Classify (Item : Shapes.Section; Depth, Discharge, N, Slope, K, G : Real)
      return Result is
       Geo : constant Geometry.Geometry_Result := Geometry.Get_Geometry (Item, Depth);
@@ -9,11 +20,7 @@ package body Ricemath_Fluid_Channel.Profile_Class with SPARK_Mode => Off is
       Boundary : constant Error := No_Value_Error ("depth is on a profile zone boundary");
    begin
       if not Geo.Success then return (False, Geo.Fault); end if;
-      R := Check ("discharge", Discharge);
-      if R.Success then R := Check ("n", N); end if;
-      if R.Success then R := Check ("slope", Slope, 0); end if;
-      if R.Success then R := Check ("k", K); end if;
-      if R.Success then R := Check ("g", G); end if;
+      R := Check_Inputs (Discharge, N, Slope, K, G);
       if not R.Success then return (False, R.Fault); end if;
       Yc := Critical_Flow.Critical_Depth (Item, Discharge, G);
       if not Yc.Success then return (False, Yc.Fault); end if;

@@ -1,5 +1,5 @@
 -- Rules of gnatcheck for the crate. A recursion needs a written reason.
-+RGoto
++RGoto_Statements
 +RAbort_Statements
 +RRecursive_Subprograms
-+RCyclomatic_Complexity:20
++RMetrics_Cyclomatic_Complexity:20

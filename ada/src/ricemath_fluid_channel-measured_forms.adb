@@ -125,6 +125,20 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
          return Eval (Y);
       end At_Offset;
 
+      function Valid_Correlation return Boolean is
+      begin
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               if (I = J and then Corr (I, J) /= 1.0) or else Corr (I, J) /= Corr (J, I)
+                 or else not (abs Corr (I, J) <= 1.0)
+               then
+                  return False;
+               end if;
+            end loop;
+         end loop;
+         return True;
+      end Valid_Correlation;
+
       --  Derivative at slot I; Done is False when no point near X (I) is in the domain.
       procedure Derivative (I : Positive; D : out Real; Done : out Boolean) is
          H : constant Real := 1.0E-3 * (if X (I) = 0.0 then 1.0 else abs X (I));
@@ -172,16 +186,10 @@ package body Ricemath_Fluid_Channel.Measured_Forms with SPARK_Mode => Off is
          if Corr'Length (1) /= N or else Corr'Length (2) /= N then
             return (False, Invalid_Input_Error ("correlation", "wrong size"));
          end if;
-         for I in 1 .. N loop
-            for J in 1 .. N loop
-               if (I = J and then Corr (I, J) /= 1.0) or else Corr (I, J) /= Corr (J, I)
-                 or else not (abs Corr (I, J) <= 1.0)
-               then
-                  return (False, Invalid_Input_Error
-                            ("correlation", "symmetric, 1 on the diagonal"));
-               end if;
-            end loop;
-         end loop;
+         if not Valid_Correlation then
+            return (False, Invalid_Input_Error
+                      ("correlation", "symmetric, 1 on the diagonal"));
+         end if;
       end if;
       Nominal := Eval (X);
       if not Nominal.Ok then
