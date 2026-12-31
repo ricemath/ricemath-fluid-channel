@@ -136,9 +136,12 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`chezy_normal_depth`](#ricemathfluidchannelchezy_normal_depth) | `ricemath.fluidchannel.chezy_normal_depth(section, discharge, c, slope)` |
 | [`critical_depth`](#ricemathfluidchannelcritical_depth) | `ricemath.fluidchannel.critical_depth(section, discharge, g)` |
 | [`critical_slope`](#ricemathfluidchannelcritical_slope) | `ricemath.fluidchannel.critical_slope(section, discharge, n, k, g)` |
+| [`culvert_full_flow_discharge`](#ricemathfluidchannelculvert_full_flow_discharge) | `ricemath.fluidchannel.culvert_full_flow_discharge(culvert, loss, k, g)` |
 | [`culvert_full_flow_loss`](#ricemathfluidchannelculvert_full_flow_loss) | `ricemath.fluidchannel.culvert_full_flow_loss(culvert, discharge, k, g)` |
+| [`culvert_outlet_control_discharge`](#ricemathfluidchannelculvert_outlet_control_discharge) | `ricemath.fluidchannel.culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope)` |
 | [`culvert_outlet_control_headwater`](#ricemathfluidchannelculvert_outlet_control_headwater) | `ricemath.fluidchannel.culvert_outlet_control_headwater(culvert, discharge, k, g, outlet_depth, slope)` |
 | [`direct_step_length`](#ricemathfluidchanneldirect_step_length) | `ricemath.fluidchannel.direct_step_length(section, reach, depth_start, depth_end, steps)` |
+| [`energy_discharge`](#ricemathfluidchannelenergy_discharge) | `ricemath.fluidchannel.energy_discharge(section, depth, energy, g)` |
 | [`flow_area`](#ricemathfluidchannelflow_area) | `ricemath.fluidchannel.flow_area(section, depth)` |
 | [`friction_slope`](#ricemathfluidchannelfriction_slope) | `ricemath.fluidchannel.friction_slope(section, depth, discharge, n, k)` |
 | [`froude_number`](#ricemathfluidchannelfroude_number) | `ricemath.fluidchannel.froude_number(section, depth, discharge, g)` |
@@ -147,6 +150,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`jump_head_loss`](#ricemathfluidchanneljump_head_loss) | `ricemath.fluidchannel.jump_head_loss(section, depth, discharge, g)` |
 | [`manning_discharge`](#ricemathfluidchannelmanning_discharge) | `ricemath.fluidchannel.manning_discharge(section, depth, n, slope, k)` |
 | [`manning_roughness`](#ricemathfluidchannelmanning_roughness) | `ricemath.fluidchannel.manning_roughness(section, depth, discharge, slope, k)` |
+| [`max_discharge_at_energy`](#ricemathfluidchannelmax_discharge_at_energy) | `ricemath.fluidchannel.max_discharge_at_energy(section, energy, g)` |
 | [`mean_boundary_shear_stress`](#ricemathfluidchannelmean_boundary_shear_stress) | `ricemath.fluidchannel.mean_boundary_shear_stress(section, depth, slope, density, g)` |
 | [`minimum_specific_energy`](#ricemathfluidchannelminimum_specific_energy) | `ricemath.fluidchannel.minimum_specific_energy(section, discharge, g)` |
 | [`standard_step_profile`](#ricemathfluidchannelstandard_step_profile) | `ricemath.fluidchannel.standard_step_profile(section, reach, depth, stations)` |
@@ -166,7 +170,7 @@ Each name links to its section. Use one consistent set of units in each call: L 
 | [`version`](#ricemathfluidchannelversion) | `ricemath.fluidchannel.version()` |
 | [`wetted_perimeter`](#ricemathfluidchannelwetted_perimeter) | `ricemath.fluidchannel.wetted_perimeter(section, depth)` |
 
-Not in this language: abs, asin, cbrt, culvert_full_flow_discharge, culvert_outlet_control_discharge, energy_discharge, from_f64, hypot, is_finite, is_nan, max, max_discharge_at_energy, min, powf, sqrt, tan, to_f64.
+Not in this language: abs, asin, cbrt, from_f64, hypot, is_finite, is_nan, max, min, powf, sqrt, tan, to_f64.
 
 These functions are in the Rust library. This package does not have them yet.
 
@@ -419,6 +423,16 @@ fprintf('%.12g\n', value);
 
 - **Method:** The library finds the critical depth and puts it in the Manning equation to find the slope.
 
+### `ricemath.fluidchannel.culvert_full_flow_discharge`
+
+Finds the discharge through a full culvert for a given head loss.
+
+- **Call:** `ricemath.fluidchannel.culvert_full_flow_discharge(culvert, loss, k, g)`
+- **Inputs:** The culvert struct described above, head loss `loss` in length units,
+  unit factor `k`, and gravity `g` in length/time squared.
+- **Result:** Discharge in volume/time units, with the broadcast shape and precision of the inputs.
+- **Method:** Inverts `culvert_full_flow_loss`. Invalid inputs use the error forms described below.
+
 ### `ricemath.fluidchannel.culvert_full_flow_loss`
 
 **In plain words:** Tells you how much energy the water loses as it goes through a full culvert, when you know the discharge. The result gives this loss as a height.
@@ -448,6 +462,16 @@ fprintf('%.12g\n', value);
 ```
 
 - **Method:** The library adds the entrance loss, the wall friction loss and the exit loss as speed heads.
+
+### `ricemath.fluidchannel.culvert_outlet_control_discharge`
+
+Finds the discharge for a given headwater level when the outlet controls the flow.
+
+- **Call:** `ricemath.fluidchannel.culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope)`
+- **Inputs:** The culvert struct, headwater and outlet depth in length units, unit factor `k`,
+  gravity `g`, and barrel slope. These use the same conventions as `culvert_outlet_control_headwater`.
+- **Result:** Discharge in volume/time units, with the broadcast shape and precision of the inputs.
+- **Method:** Inverts `culvert_outlet_control_headwater`. Invalid inputs use the error forms below.
 
 ### `ricemath.fluidchannel.culvert_outlet_control_headwater`
 
@@ -785,6 +809,24 @@ fprintf('%.12g\n', value);
 ```
 
 - **Method:** The library multiplies density, gravity, hydraulic radius and slope.
+
+### `ricemath.fluidchannel.energy_discharge`
+
+Finds the discharge at a given water depth and specific energy.
+
+- **Call:** `ricemath.fluidchannel.energy_discharge(section, depth, energy, g)`
+- **Inputs:** The section struct, depth and specific energy in length units, and gravity `g`.
+- **Result:** Discharge in volume/time units, with the broadcast shape and precision of the inputs.
+- **Method:** Solves the specific-energy relation for discharge. Invalid inputs use the error forms below.
+
+### `ricemath.fluidchannel.max_discharge_at_energy`
+
+Finds the largest discharge that the section can carry at a given specific energy.
+
+- **Call:** `ricemath.fluidchannel.max_discharge_at_energy(section, energy, g)`
+- **Inputs:** The section struct, specific energy in length units, and gravity `g`.
+- **Result:** Discharge in volume/time units, with the broadcast shape and precision of the inputs.
+- **Method:** Finds the maximum discharge for the supplied energy. Invalid inputs use the error forms below.
 
 ### `ricemath.fluidchannel.minimum_specific_energy`
 
