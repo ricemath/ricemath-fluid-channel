@@ -17,3 +17,5 @@ All seven tests pass from the unpacked crate with the lint tooling absent. Ada l
 Packaged, no_std-mode, rustfmt, joined-parts checks and repository-basics self-test pass. Limit lint concurrency to two independent languages to meet the runtime budget without dropping checks.
 The Ada wrapper truncates progress output before diagnostics reach the caller. Use gnatcheck quiet mode to retain diagnostics; regression tests still pass with the two-worker lint runner.
 Ada lint exits nonzero without a stdout diagnostic even in quiet mode. Checking its report options to surface the violation before the final all-language run completes.
+Use gnatcheck --brief -m0 -j2: unlike quiet mode, brief mode retains all findings and suppresses only progress. No new lint exception was added.
+An older lint invocation was still reading the script when its runner was edited, so that old invocation cannot count as final evidence. Leave the script unchanged during the final verification run.
