@@ -14,3 +14,4 @@ Seven lint regression tests and strict Clippy pass; lint-standard checker and mu
 The isolated Go check passes with a writable cache. Ada lint still reports a finding after the first complexity fix; rerunning with normalized progress output to expose the remaining diagnostic.
 Ada AUnit suite passed all 30 tests; the seven lint tests passed under an empty HOME and /usr/bin:/bin. Final package and no_std-mode checks are running.
 All seven tests pass from the unpacked crate with the lint tooling absent. Ada linter now has no visible source diagnostic but exits nonzero; capturing its output without progress counters to diagnose the tool invocation.
+Packaged, no_std-mode, rustfmt, joined-parts checks and repository-basics self-test pass. Limit lint concurrency to two independent languages to meet the runtime budget without dropping checks.

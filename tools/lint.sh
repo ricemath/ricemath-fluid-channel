@@ -222,11 +222,26 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
-for language in $LANGUAGES; do
-    [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
-    if [ "${1-}" = --list ]; then echo "$language"; continue; fi
+# At most two independent language checks run at once to bound elapsed time and CPU use.
+run_check() {
+    language=$1
     name=$(printf '%s' "$language" | tr - _)
     sh tools/lint.sh --run "$name" >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
+}
+pending=
+for language in $LANGUAGES; do
+    [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
+    if [ "${1-}" = --list ]; then echo "$language"; continue; fi
+    run_check "$language" &
+    current=$!
+    if [ -n "$pending" ]; then
+        wait "$pending"
+        wait "$current"
+        pending=
+    else
+        pending=$current
+    fi
 done
+[ -z "$pending" ] || wait "$pending"
 test ! -e "$OUT/red"
