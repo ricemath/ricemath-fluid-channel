@@ -9,3 +9,4 @@ Five isolated lint tests pass in 0.65 seconds. Clippy found one std/core import 
 Clippy and shell syntax checks pass. Packaged-crate regression run is in progress. Ada rule spelling is corrected; COBOL needs the same extended fixed-column width used by its existing build.
 Packaged tests exposed that tools/oracle is shipped, although lint tooling is not: changed the present guard to tools/lint/. COBOL uses free format in its existing build; match that format instead of imposing fixed columns.
 COBOL lint now passes with its existing free-format syntax. Split Ada input validation from profile classification to meet the enabled complexity rule without exceptions or changing validation order.
+Packaged regression tests now pass. Added --list and failure-continuation edge cases; checking the updated seven-test suite and lint standard. Ada compilation and all-language lint are still running.
