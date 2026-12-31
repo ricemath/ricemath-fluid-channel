@@ -32,13 +32,14 @@
 //!
 //! # Number types
 //!
-//! Every function accepts `f32` or `f64` (the sealed trait [`Float`]) and nothing else. The
+//! Every plain function accepts `f32` or `f64` (the sealed trait [`Float`]). The
 //! `f32` type is supported in full: it has its own fixture file and error bounds, and the same
 //! relations run in it. A result is not promised to equal the `f64` result; each function
 //! documents its units, its range and its errors, and the fixtures hold the bound. Inputs
 //! that are out of range give [`Error`], and a result above the largest value of the type is
 //! `NoValue`. Citations are in `spec/*.yaml`; a citation with `read: none` means that no
 //! source text was read.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform. The
@@ -61,6 +62,7 @@ extern crate self as ricemath_fluid_channel;
 
 mod error;
 mod float;
+mod number;
 mod solve;
 
 #[cfg(feature = "simd")]
@@ -93,6 +95,7 @@ pub mod weir;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 pub use batch::{
     BatchError, batch_kernel, broad_crested_weir_discharge_batch, rectangular_weir_discharge_batch,
