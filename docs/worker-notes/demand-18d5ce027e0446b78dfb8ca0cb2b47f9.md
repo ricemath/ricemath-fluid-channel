@@ -34,3 +34,5 @@ All seven final Rust tests pass from the packaged crate. Joined parts, lint-stan
 Final empty-HOME and /usr/bin:/bin run passes all seven tests. The rolling lint run is processing the remaining languages without reported findings.
 All implementation work is written. Awaiting only the timed all-language lint result; the whole project gate remains assigned to the factory.
 The rolling run has passed Ada, MATLAB and Excel as well as the earlier languages; remaining checks are XLL, Kotlin, PHP, Swift and Visual Basic.
+Final all-language lint passed all 17 languages, exit 0, in 142.7 seconds with the rolling two-worker runner and writable Go cache.
+Completed: seven isolated Rust tests, packaged-crate tests, empty-HOME tests, strict Clippy, 30 Ada tests, 79 gate-prerequisite tests, lint-standard/self-test, gate-scope, shell syntax, rustfmt and whitespace checks passed. The full gate was not run, as required by this session; criterion 4 awaits the factory gate.
