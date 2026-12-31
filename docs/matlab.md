@@ -425,7 +425,7 @@ fprintf('%.12g\n', value);
 
 ### `ricemath.fluidchannel.culvert_full_flow_discharge`
 
-Finds the discharge through a full culvert for a given head loss.
+**In plain words:** Tells you how much water a full culvert carries, when you know how much head it loses.
 
 - **Call:** `ricemath.fluidchannel.culvert_full_flow_discharge(culvert, loss, k, g)`
 - **Inputs:** The culvert struct described above, head loss `loss` in length units,
@@ -465,7 +465,7 @@ fprintf('%.12g\n', value);
 
 ### `ricemath.fluidchannel.culvert_outlet_control_discharge`
 
-Finds the discharge for a given headwater level when the outlet controls the flow.
+**In plain words:** Tells you how much water a culvert carries, when you know the headwater level and the outlet depth.
 
 - **Call:** `ricemath.fluidchannel.culvert_outlet_control_discharge(culvert, headwater, k, g, outlet_depth, slope)`
 - **Inputs:** The culvert struct, headwater and outlet depth in length units, unit factor `k`,
@@ -812,7 +812,7 @@ fprintf('%.12g\n', value);
 
 ### `ricemath.fluidchannel.energy_discharge`
 
-Finds the discharge at a given water depth and specific energy.
+**In plain words:** Tells you how much water flows at a given depth, when the water has a given energy.
 
 - **Call:** `ricemath.fluidchannel.energy_discharge(section, depth, energy, g)`
 - **Inputs:** The section struct, depth and specific energy in length units, and gravity `g`.
@@ -821,7 +821,7 @@ Finds the discharge at a given water depth and specific energy.
 
 ### `ricemath.fluidchannel.max_discharge_at_energy`
 
-Finds the largest discharge that the section can carry at a given specific energy.
+**In plain words:** Tells you the largest discharge that a channel can pass at a given energy. A bigger discharge needs more energy.
 
 - **Call:** `ricemath.fluidchannel.max_discharge_at_energy(section, energy, g)`
 - **Inputs:** The section struct, specific energy in length units, and gravity `g`.

@@ -2,3 +2,5 @@ I will resolve the retained language-parity review findings within the existing 
 First read PLAN.md and AGENTS.md and inspect the MATLAB page and canonical descriptions.
 Correct the affected descriptions without weakening checks, then run focused page and parity checks.
 The full gate is reserved for the factory under the session instructions.
+Reproduced the four check_pages failures; replaced the four MATLAB introductory descriptions with the exact canonical plain-words paragraphs. Next run page checks and parity regressions.
+Page checks and language self-test/inventory now pass. mw-test cannot dispatch Rust tests (it passes --collect-only to cargo); use the focused cargo test directly. Export check needs a local C library build first.
