@@ -116,6 +116,10 @@ error: invalid input slope: must be greater than 0
 
 A copy of each example in this page runs as a test in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-fluid-channel/blob/main/tests/doc_examples.rs).
 
+## Worked examples
+
+See [worked examples](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/pages/examples.md) for channel geometry, critical flow and specific energy.
+
 ## Functions
 
 Every function works with `f32` and `f64`. In each call below, `T` stands for `f32` or `f64`. Use the same type for all inputs of one call. A call returns `Result<T, Error>`, unless the section says another type.
