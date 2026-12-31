@@ -173,3 +173,24 @@ fn committed_and_working_changes_select_only_their_language() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("lint: php is done"));
     assert!(!String::from_utf8_lossy(&output.stdout).contains("wasm"));
 }
+
+#[test]
+fn list_names_only_present_languages_without_running_tools() {
+    let Some(fixture) = sandbox() else { return };
+    let output = lint(&fixture, &["--list"]);
+    success(&output);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "wasm\nphp\n");
+}
+
+#[test]
+fn failure_does_not_hide_other_language_checks() {
+    let Some(fixture) = sandbox() else { return };
+    linter(&fixture, "node", "echo wasm-finding >&2; exit 9");
+    linter(&fixture, "php", "exit 0");
+    let output = lint(&fixture, &["--all"]);
+    assert_eq!(output.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("lint: wasm has findings"));
+    assert!(stdout.contains("lint: php is done"));
+    assert!(!stdout.contains("lint: php has findings"));
+}
