@@ -28,7 +28,12 @@ fn run(root: &Path, program: &str, args: &[&str]) -> Output {
 }
 
 fn success(output: &Output) {
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 fn sandbox() -> Option<Sandbox> {
@@ -37,13 +42,20 @@ fn sandbox() -> Option<Sandbox> {
         eprintln!("skipped: tools/ is not in this package");
         return None;
     }
-    let directory = std::env::temp_dir().join(format!("fluidchannel-lint-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let directory = std::env::temp_dir().join(format!(
+        "fluidchannel-lint-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     let fixture = Sandbox(directory);
     for folder in ["tools", "wasm", "php", "bin", "home"] {
         fs::create_dir_all(fixture.0.join(folder)).expect("create test folder");
     }
-    fs::copy(root.join("tools/lint.sh"), fixture.0.join("tools/lint.sh")).expect("tools/lint.sh must exist when tools/ is present");
-    for tool in ["dirname", "mktemp", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find"] {
+    fs::copy(root.join("tools/lint.sh"), fixture.0.join("tools/lint.sh"))
+        .expect("tools/lint.sh must exist when tools/ is present");
+    for tool in [
+        "dirname", "mktemp", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find", "sh", "tr",
+    ] {
         let path = Path::new("/usr/bin").join(tool);
         symlink(path, fixture.0.join("bin").join(tool)).expect("link shell utility");
     }
@@ -51,8 +63,26 @@ fn sandbox() -> Option<Sandbox> {
     fs::write(fixture.0.join("php/first.php"), "<?php\n").expect("write tracked file");
     success(&run(&fixture.0, "git", &["init", "-q"]));
     success(&run(&fixture.0, "git", &["add", "."]));
-    success(&run(&fixture.0, "git", &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "initial"]));
-    success(&run(&fixture.0, "git", &["update-ref", "refs/remotes/origin/main", "HEAD"]));
+    success(&run(
+        &fixture.0,
+        "git",
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "initial",
+        ],
+    ));
+    success(&run(
+        &fixture.0,
+        "git",
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    ));
     Some(fixture)
 }
 
@@ -79,7 +109,10 @@ fn clean_branch_selects_no_language() {
     let Some(fixture) = sandbox() else { return };
     let output = lint(&fixture, &[]);
     success(&output);
-    assert!(output.stdout.is_empty(), "a clean branch must select no language");
+    assert!(
+        output.stdout.is_empty(),
+        "a clean branch must select no language"
+    );
 }
 
 #[test]
@@ -120,7 +153,21 @@ fn committed_and_working_changes_select_only_their_language() {
     fs::write(fixture.0.join("php/first.php"), "<?php // changed\n").expect("change file");
     success(&lint(&fixture, &[]));
     success(&run(&fixture.0, "git", &["add", "php/first.php"]));
-    success(&run(&fixture.0, "git", &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "change"]));
+    success(&run(
+        &fixture.0,
+        "git",
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "change",
+        ],
+    ));
     let output = lint(&fixture, &[]);
     success(&output);
     assert!(String::from_utf8_lossy(&output.stdout).contains("lint: php is done"));
