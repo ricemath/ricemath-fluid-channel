@@ -1656,3 +1656,54 @@ fn readme_example_54_runs_and_prints_its_result() {
     let printed = readme_programs::take();
     assert_eq!(printed, readme_programs::expected(54));
 }
+
+#[test]
+fn worked_examples_page_results_match_rust_calculations() {
+    // Given the worked examples page, when its displayed results are checked, then each matches the Rust API.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let directory = root.join("docs/pages");
+    if !directory.is_dir() {
+        eprintln!("docs/pages is not present in this unpacked crate");
+        return;
+    }
+    let page = std::fs::read_to_string(directory.join("examples.md"))
+        .expect("worked examples page exists");
+    assert!(page.starts_with("# Worked examples\n"));
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
+    for heading in [
+        "## Measure a rectangular channel",
+        "## Check flow speed against a surface wave",
+        "## Find the other depth with equal energy",
+    ] {
+        assert!(page.contains(heading), "missing {heading}");
+    }
+
+    use ricemath_fluid_channel::{
+        Section, alternate_depth, critical_depth, flow_area, froude_number, hydraulic_radius,
+        specific_energy,
+    };
+    let channel = Section::Rectangular { width: 3.0_f64 };
+    let area = flow_area(channel, 1.0).unwrap();
+    let radius = hydraulic_radius(channel, 1.0).unwrap();
+    assert_eq!(
+        format!("area={area:.1} m^2, hydraulic radius={radius:.1} m"),
+        "area=3.0 m^2, hydraulic radius=0.6 m"
+    );
+    assert!(page.contains("area=3.0 m^2, hydraulic radius=0.6 m"));
+
+    let channel = Section::Rectangular { width: 1.0_f64 };
+    let froude = froude_number(channel, 1.0, 1.0, 1.0).unwrap();
+    let critical = critical_depth(channel, 1.0, 1.0).unwrap();
+    assert_eq!(
+        format!("Froude number={froude:.1}, critical depth={critical:.1} m"),
+        "Froude number=1.0, critical depth=1.0 m"
+    );
+    assert!(page.contains("Froude number=1.0, critical depth=1.0 m"));
+
+    let energy = specific_energy(channel, 1.0, 4.0, 8.0).unwrap();
+    let alternate = alternate_depth(channel, 1.0, 4.0, 8.0).unwrap();
+    let result = format!("specific energy={energy:.1} m, alternate depth={alternate:.3} m");
+    assert_eq!(result, "specific energy=2.0 m, alternate depth=1.618 m");
+    assert!(page.contains(&result));
+}
