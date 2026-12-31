@@ -69,7 +69,7 @@ lint_ada() {
 GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 export GPR_PROJECT_PATH
 for p in $(files ada '*.gpr'); do
-    gnatcheck -q -P "$p" -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from="$PWD/ada/gnatcheck.rules"
+    gnatcheck --brief -m0 -j2 -P "$p" -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from="$PWD/ada/gnatcheck.rules"
 done
 }
 
