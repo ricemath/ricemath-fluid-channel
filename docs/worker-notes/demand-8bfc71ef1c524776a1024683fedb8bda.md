@@ -4,3 +4,4 @@ Correct the affected descriptions without weakening checks, then run focused pag
 The full gate is reserved for the factory under the session instructions.
 Reproduced the four check_pages failures; replaced the four MATLAB introductory descriptions with the exact canonical plain-words paragraphs. Next run page checks and parity regressions.
 Page checks and language self-test/inventory now pass. mw-test cannot dispatch Rust tests (it passes --collect-only to cargo); use the focused cargo test directly. Export check needs a local C library build first.
+Focused cargo sverif passed all nine tests, including cross_binding_coverage_inventory. Gap regression assertions passed. C library built; export comparison passed. Running MATLAB documentation tests against a freshly built MEX gateway.
