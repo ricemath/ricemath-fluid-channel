@@ -38,8 +38,8 @@ fn success(output: &Output) {
 
 fn sandbox() -> Option<Sandbox> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("tools").is_dir() {
-        eprintln!("skipped: tools/ is not in this package");
+    if !root.join("tools/lint").is_dir() {
+        eprintln!("skipped: tools/lint/ is not in this package");
         return None;
     }
     let directory = std::env::temp_dir().join(format!(
@@ -52,7 +52,7 @@ fn sandbox() -> Option<Sandbox> {
         fs::create_dir_all(fixture.0.join(folder)).expect("create test folder");
     }
     fs::copy(root.join("tools/lint.sh"), fixture.0.join("tools/lint.sh"))
-        .expect("tools/lint.sh must exist when tools/ is present");
+        .expect("tools/lint.sh must exist when tools/lint/ is present");
     for tool in [
         "dirname", "mktemp", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find", "sh", "tr",
     ] {
