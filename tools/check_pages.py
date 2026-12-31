@@ -64,7 +64,9 @@ def public_functions(root: Path) -> list[str]:
         if path.is_file():
             source = path.read_text(encoding="utf-8")
             for trait, methods in re.findall(r"pub trait (\w+)\b(.*?)^}", source, FLAGS):
-                if re.search(rf"\b{trait}\b", body):
+                # Float methods have function pages. ExactNumber methods describe
+                # the input type and are covered by the trait's rustdoc instead.
+                if trait == "Float" and re.search(rf"\b{trait}\b", body):
                     names += re.findall(r"^    fn (\w+)\(", methods, re.MULTILINE)
     return sorted(set(names))
 
@@ -182,6 +184,13 @@ def self_test() -> int:
         (root / "src/lib.rs").write_text("pub use a::{alpha_fn, Beta};\npub use float::Float;\n")
         (root / "src/float.rs").write_text("pub trait Float {\n    fn sqrt(self) -> Self;\n}\n")
         (root / "docs/pages/functions.md").write_text(good)
+        assert public_functions(root) == ["alpha_fn", "sqrt"]
+        (root / "src/lib.rs").write_text(
+            "pub use a::{alpha_fn, Beta};\npub use float::Float;\npub use number::ExactNumber;\n"
+        )
+        (root / "src/number.rs").write_text(
+            "pub trait ExactNumber {\n    fn to_fraction(self) -> Option<u8>;\n}\n"
+        )
         assert public_functions(root) == ["alpha_fn", "sqrt"]
         assert any("sqrt" in e for e in run(root))
         (root / "docs/pages/functions.md").write_text(good.replace("**Method:** Text.", ""))
