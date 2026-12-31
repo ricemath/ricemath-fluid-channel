@@ -752,7 +752,7 @@ mod tests {
                 fn layout() {
                     let unit = core::mem::size_of::<F>();
                     let alignment = core::mem::align_of::<F>().max(core::mem::align_of::<i32>());
-                    let padded = |size: usize| (size + alignment - 1) / alignment * alignment;
+                    let padded = |size: usize| size.div_ceil(alignment) * alignment;
                     assert_eq!(core::mem::size_of::<RmFluidchannelReach<F>>(), 5 * unit);
                     assert_eq!([core::mem::offset_of!(RmFluidchannelReach<F>, discharge), core::mem::offset_of!(RmFluidchannelReach<F>, n), core::mem::offset_of!(RmFluidchannelReach<F>, slope), core::mem::offset_of!(RmFluidchannelReach<F>, k), core::mem::offset_of!(RmFluidchannelReach<F>, g)], [0, unit, 2 * unit, 3 * unit, 4 * unit]);
                     assert_eq!(core::mem::size_of::<RmFluidchannelCulvert<F>>(), padded(6 * unit + core::mem::size_of::<i32>()));
