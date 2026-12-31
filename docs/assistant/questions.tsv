@@ -1,0 +1,40 @@
+how big is the cross section of the water in my ditch	flow_area
+how much wall does the water touch	wetted_perimeter
+how wide is the water surface	top_width
+what is the hydraulic radius of my channel	hydraulic_radius
+how deep is the centre of the water area below the surface	centroid_depth
+is the flow slow or fast compared with a wave	froude_number
+at what depth does the flow turn from slow to fast	critical_depth
+how much water does a channel carry with Manning roughness	manning_discharge
+how much water flows with the Chezy coefficient	chezy_discharge
+what bed slope gives critical flow	critical_slope
+what is the roughness n from a measured flow	manning_roughness
+how do I find the Chezy C from a measurement	chezy_coefficient
+what is the drag of the water on the channel wall	mean_boundary_shear_stress
+how deep does water run in a channel for a flow rate and slope	normal_depth
+how deep is uniform flow when I know the Chezy coefficient	chezy_normal_depth
+how much energy has the flowing water as a height	specific_energy
+what is the other depth with the same energy	alternate_depth
+what is the smallest energy for a given flow	minimum_specific_energy
+what flow has this energy at this depth	energy_discharge
+what is the most water the channel can pass at this energy	max_discharge_at_energy
+what is the momentum function for a jump	specific_force
+how deep is the water after a hydraulic jump	sequent_depth
+how much energy is lost in a jump	jump_head_loss
+how much energy do I lose to wall drag per metre of channel	friction_slope
+how fast does the depth change along the channel here	gvf_slope
+how far along the channel between two depths	direct_step_length
+is the backwater curve M1 or S2	profile_class
+what is the depth at the next station upstream	standard_step_depth
+give me the water surface depths at a list of stations	standard_step_profile
+how much flows over a rectangular weir	rectangular_weir_discharge
+how much flows through a 90 degree notch	v_notch_weir_discharge
+how much flows over a wide flat-topped weir	broad_crested_weir_discharge
+how much flows over a Cipolletti weir	trapezoidal_weir_discharge
+how high is the water over a rectangular weir for this flow	rectangular_weir_head
+what head do I get in a V-notch for a flow rate	v_notch_weir_head
+what head over a trapezoid weir for a flow rate	trapezoidal_weir_head
+how much head does a full culvert lose	culvert_full_flow_loss
+how high does water rise upstream of a culvert with outlet control	culvert_outlet_control_headwater
+how much can a full culvert carry for a head loss	culvert_full_flow_discharge
+what flow does a culvert pass for a headwater level	culvert_outlet_control_discharge
