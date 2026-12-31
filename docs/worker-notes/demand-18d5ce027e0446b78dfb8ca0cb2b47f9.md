@@ -24,3 +24,5 @@ Ada lint passes with brief-mode reporting. Final immutable all-language lint run
 A direct Ada diagnostic report revealed one more existing complexity finding in measured_forms.adb; address it before accepting the final lint result.
 The final script is unchanged while verification runs. Both Ada changes only extract validation helpers; lint rules and numerical operations remain intact.
 Extracted correlation validation in Ada measured forms to remove its pre-existing complexity finding; preserved the size check, comparison order and error messages. The parallel all-language runner measured 162.8 seconds in a previous invocation; final immutable verification remains in progress.
+After both Ada refactors, all 30 AUnit tests pass again. The seven lint regression tests pass in 0.68 seconds; Clippy and lint-standard verification are finishing.
+Final all-language lint has passed C, JavaScript, Go and Ada. No source findings remain so far; checking total runtime before accepting the runner.
