@@ -6,3 +6,4 @@ I added `src/number.rs`, root exports/docs, and a joined changelog part; cargo f
 I am checking public API bibliography and lint expectations, then I will run library tests and clippy.
 The first lint-standard check correctly flagged the new `#[expect]` because the baseline part was missing; I added the sorted `number-types` part and `--self-test` now passes.
 I added an explicit pair-versus-Fraction equality assertion and am running no_std library tests, docs, ruff, and final diff checks.
+Final checks passed: no_std library tests, doctests, lint self-test, configured ruff, parts check, and diff check; I did not run tools/gate.sh because the session explicitly forbids the full gate.
