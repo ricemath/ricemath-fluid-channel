@@ -130,7 +130,7 @@ fn untracked_file_selects_only_its_language() {
 #[test]
 fn finding_names_language_and_exits_one() {
     let Some(fixture) = sandbox() else { return };
-    linter(&fixture, "php", "echo deliberate-finding; exit 9");
+    linter(&fixture, "php", "echo deliberate-finding >&2; exit 9");
     let output = lint(&fixture, &["php"]);
     assert_eq!(output.status.code(), Some(1));
     let stdout = String::from_utf8_lossy(&output.stdout);
