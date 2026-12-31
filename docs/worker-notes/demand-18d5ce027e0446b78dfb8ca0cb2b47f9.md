@@ -8,3 +8,4 @@ Gate prerequisite regression tests: all 79 passed; gate-scope self-test passed. 
 Five isolated lint tests pass in 0.65 seconds. Clippy found one std/core import to correct; all-language lint found a read-only shared staticcheck cache, so subsequent checks use a writable cache.
 Clippy and shell syntax checks pass. Packaged-crate regression run is in progress. Ada rule spelling is corrected; COBOL needs the same extended fixed-column width used by its existing build.
 Packaged tests exposed that tools/oracle is shipped, although lint tooling is not: changed the present guard to tools/lint/. COBOL uses free format in its existing build; match that format instead of imposing fixed columns.
+COBOL lint now passes with its existing free-format syntax. Split Ada input validation from profile classification to meet the enabled complexity rule without exceptions or changing validation order.
