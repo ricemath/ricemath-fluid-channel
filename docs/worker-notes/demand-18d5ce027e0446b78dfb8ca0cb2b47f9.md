@@ -33,3 +33,4 @@ The final portable seven-test suite passes, strict Clippy passes, and no lint ex
 All seven final Rust tests pass from the packaged crate. Joined parts, lint-standard checks, shell syntax, rustfmt and diff whitespace checks pass.
 Final empty-HOME and /usr/bin:/bin run passes all seven tests. The rolling lint run is processing the remaining languages without reported findings.
 All implementation work is written. Awaiting only the timed all-language lint result; the whole project gate remains assigned to the factory.
+The rolling run has passed Ada, MATLAB and Excel as well as the earlier languages; remaining checks are XLL, Kotlin, PHP, Swift and Visual Basic.
