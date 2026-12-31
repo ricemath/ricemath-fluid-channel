@@ -173,7 +173,7 @@ def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     done = subprocess.run(
         ["/bin/sh", "-c", 'exec nm --dynamic --defined-only --format=posix "$LIBRARY"'],
-        env={**os.environ, "LIBRARY": library},
+        env=os.environ | {"LIBRARY": library},
         capture_output=True,
         text=True,
         check=True,
