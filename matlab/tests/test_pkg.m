@@ -23,6 +23,12 @@ function test_pkg(folder, archive)
     extracted = fullfile(folder, 'inspect');
     untar(archive, extracted);
     package = fullfile(extracted, 'ricemath-fluidchannel-0.1.2');
+    wrappers = fullfile(package, 'inst', '+ricemath', '+fluidchannel');
+    for entry = {'flow_area', 'energy_discharge', 'culvert_full_flow_discharge', ...
+                 'culvert_outlet_control_discharge', 'max_discharge_at_energy', ...
+                 'standard_step_profile'}
+        assert(exist(fullfile(wrappers, [entry{1}, '.m']), 'file'), 2);
+    end
     for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
         assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
     end

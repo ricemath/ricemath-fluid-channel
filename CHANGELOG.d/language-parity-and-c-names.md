@@ -1,1 +1,2 @@
 - Added `tools/check_language_functions.py` and `docs/language-coverage.md`: each language is compared with the C header, and the header with the C library. The MATLAB package now has four more functions.
+- Fixed Octave package staging so generated wrappers share the package namespace with the hand-written profile wrapper. Package tests check the archive layout and load wrappers from the temporary installation.
