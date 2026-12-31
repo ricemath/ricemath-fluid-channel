@@ -1,0 +1,1 @@
+- Add docs/assistant/ (function descriptions, search questions), tools/check_assistant.py and its gate step; the wheel carries assistant.json.
