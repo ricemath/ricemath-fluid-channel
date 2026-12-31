@@ -1,0 +1,1 @@
+- Rust: added `ExactNumber` and `Fraction` for exact integer and ratio inputs, with checked conversion to `f64` and explicit rounding helpers for `f32` results.
