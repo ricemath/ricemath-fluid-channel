@@ -1,4 +1,4 @@
 - Make the bibliography integration tests skip when the packaged crate has no `tools/` directory, while failing if `tools/` exists without `bibliography.py`.
-- Calculate the C layout expectations from the target alignment of the float and `i32` fields, including the 52-byte `f64` culvert layout on 32-bit x86 Linux.
-- The `f32` rectangular critical-depth example reaches the cube-root step (`cbrt(Q / width / sqrt(g))`); skip only that numerical assertion on s390x because the same f32-only failure occurs in another library, indicating an emulator or compiler issue. The remaining example assertions still run.
-- Compare exported names from `nm` only on Linux and macOS; all other checks in the uncertain C release test still run on Windows.
+- Calculate the C layout expectations from the target alignments of the float and `i32` fields, including the 52-byte `f64` culvert layout on 32-bit x86 Linux.
+- The `f32` rectangular critical-depth example reaches the cube-root operation after `Q / width / sqrt(g)`. Since another library has the same f32-only failure on s390x while this crate's f64 test passes, treat this as an emulator/compiler issue and skip only this numerical assertion on s390x.
+- Compare exported names from `nm` only on Linux and macOS; all other checks of the uncertain C release test still run on Windows.
