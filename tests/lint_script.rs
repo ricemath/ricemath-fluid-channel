@@ -54,7 +54,8 @@ fn sandbox() -> Option<Sandbox> {
     fs::copy(root.join("tools/lint.sh"), fixture.0.join("tools/lint.sh"))
         .expect("tools/lint.sh must exist when tools/lint/ is present");
     for tool in [
-        "dirname", "mktemp", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find", "sh", "tr",
+        "dirname", "mktemp", "mkfifo", "rm", "git", "cut", "sort", "grep", "cat", "touch", "find",
+        "sh", "tr",
     ] {
         let path = Path::new("/usr/bin").join(tool);
         symlink(path, fixture.0.join("bin").join(tool)).expect("link shell utility");

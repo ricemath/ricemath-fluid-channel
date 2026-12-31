@@ -229,19 +229,16 @@ run_check() {
     sh tools/lint.sh --run "$name" >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 }
-pending=
+# A token lets the next language start as soon as either worker finishes.
+mkfifo "$OUT/slots" || exit 1
+exec 3<>"$OUT/slots"
+printf '%s\n' slot slot >&3
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    run_check "$language" &
-    current=$!
-    if [ -n "$pending" ]; then
-        wait "$pending"
-        wait "$current"
-        pending=
-    else
-        pending=$current
-    fi
+    read -r slot <&3 || exit 1
+    (run_check "$language"; printf '%s\n' slot >&3) &
 done
-[ -z "$pending" ] || wait "$pending"
+wait
+exec 3>&-
 test ! -e "$OUT/red"

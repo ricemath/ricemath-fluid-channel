@@ -26,3 +26,4 @@ The final script is unchanged while verification runs. Both Ada changes only ext
 Extracted correlation validation in Ada measured forms to remove its pre-existing complexity finding; preserved the size check, comparison order and error messages. The parallel all-language runner measured 162.8 seconds in a previous invocation; final immutable verification remains in progress.
 After both Ada refactors, all 30 AUnit tests pass again. The seven lint regression tests pass in 0.68 seconds; Clippy and lint-standard verification are finishing.
 Final all-language lint has passed C, JavaScript, Go and Ada. No source findings remain so far; checking total runtime before accepting the runner.
+Improved the two-worker runner to start the next language as soon as a worker finishes, avoiding idle time beside slow checks. Replaced the script atomically so the already-running verification retains its original file descriptor.
