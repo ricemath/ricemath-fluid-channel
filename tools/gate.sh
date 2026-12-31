@@ -410,8 +410,8 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C sanitizer test"
 C_INC="-I capi/include"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'

@@ -5,3 +5,4 @@ Run the focused tests and the complete lint entry point; the factory runs the fu
 - 2026-12-31T14:51:40Z launcher: no commit for 63 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-18d5ce027e0446b78dfb8ca0cb2b47f9.md, tests/lint_script.rs.
 Focused regression tests first failed because tools/lint.sh was absent; implemented the script and moved independent gate checks with their options.
 Gate prerequisite regression tests: all 79 passed; gate-scope self-test passed. Fixed the false-linter diagnostic to use stderr because PHP syntax stdout is intentionally hidden.
+Five isolated lint tests pass in 0.65 seconds. Clippy found one std/core import to correct; all-language lint found a read-only shared staticcheck cache, so subsequent checks use a writable cache.
