@@ -20,3 +20,4 @@ Ada lint exits nonzero without a stdout diagnostic even in quiet mode. Checking 
 Use gnatcheck --brief -m0 -j2: unlike quiet mode, brief mode retains all findings and suppresses only progress. No new lint exception was added.
 An older lint invocation was still reading the script when its runner was edited, so that old invocation cannot count as final evidence. Leave the script unchanged during the final verification run.
 Final checks remain limited to this task: no full gate was run. The remaining independent language checks continue while Ada brief-mode diagnostics are collected.
+Ada lint passes with brief-mode reporting. Final immutable all-language lint run started with writable Go caches and a two-worker limit.
