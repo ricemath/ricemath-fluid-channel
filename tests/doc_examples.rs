@@ -1659,6 +1659,11 @@ fn readme_example_54_runs_and_prints_its_result() {
 
 #[test]
 fn worked_examples_page_results_match_rust_calculations() {
+    use ricemath_fluid_channel::{
+        Section, alternate_depth, critical_depth, flow_area, froude_number, hydraulic_radius,
+        specific_energy,
+    };
+
     // Given the worked examples page, when its displayed results are checked, then each matches the Rust API.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let directory = root.join("docs/pages");
@@ -1679,10 +1684,6 @@ fn worked_examples_page_results_match_rust_calculations() {
         assert!(page.contains(heading), "missing {heading}");
     }
 
-    use ricemath_fluid_channel::{
-        Section, alternate_depth, critical_depth, flow_area, froude_number, hydraulic_radius,
-        specific_energy,
-    };
     let channel = Section::Rectangular { width: 3.0_f64 };
     let area = flow_area(channel, 1.0).unwrap();
     let radius = hydraulic_radius(channel, 1.0).unwrap();
