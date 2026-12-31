@@ -1,0 +1,1 @@
+The first notes write found that docs/worker-notes did not exist; I created the folder and will record progress there. Existing Rust coverage validates README examples and guides, so I am checking the page checker and gate wiring before choosing the smallest compatible addition.
