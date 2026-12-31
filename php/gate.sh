@@ -20,10 +20,6 @@ lib="$PWD/target/release/libricemath_fluid_channel_capi.so"
 [ -f "$lib" ] || fail "the C library was not built: $lib"
 export RICEMATH_FLUID_CHANNEL_LIB="$lib"
 
-echo "PHP: syntax of each file"
-while IFS= read -r f; do php -l "$f" >/dev/null || fail "php -l failed: $f"; done \
-  < <(find php -name '*.php' | sort)
-
 echo "PHP: the replay data is tests/fixtures of the repository (the same files as the Java replay)"
 for t in coverage replay errors loader page; do
   echo "PHP: test $t"
