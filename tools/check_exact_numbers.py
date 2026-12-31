@@ -1,7 +1,9 @@
-# Rule: in the files of tools/exact_scope.txt an exact number is a fraction of two integers (1.0 / 3.0), never rounded
-# decimal text. A decimal literal passes when its value is an integer or has a power of two as denominator, or when it
-# has a mark: `// cited: <source>` (measured number), `// exact-ok: <reason>` (tolerance or limit), the blocks
-# `// cited-begin: <source>` ... `// cited-end` and `// exact-ok-begin: <reason>` ... `// exact-ok-end`.
+# Rule: in the files of tools/exact_scope.txt an exact number is a fraction of two
+# integers (1.0 / 3.0), never rounded decimal text. A decimal literal passes when its
+# value is an integer or has a power of two as denominator, or when it has a mark:
+# `// cited: <source>` (measured number), `// exact-ok: <reason>` (tolerance or limit),
+# the blocks `// cited-begin: <source>` ... `// cited-end` and
+# `// exact-ok-begin: <reason>` ... `// exact-ok-end`.
 """Gate check: new numbers in the library stay exact (no rounded decimal text)."""
 
 import re
@@ -130,9 +132,8 @@ def literals(code: str) -> list[tuple[int, str, Fraction]]:
         body, suffix = m.group(1), m.group(2) or ""
         if body is None:
             continue
-        if suffix and suffix.lstrip("_") not in ("f32", "f64"):
-            if not re.fullmatch(r"[eE][+-]?\d+", suffix):
-                continue
+        if suffix not in ("", "f32", "f64"):
+            continue
         if not ("." in body or "e" in body.lower() or suffix in ("f32", "f64")):
             continue
         line = code.count("\n", 0, m.start()) + 1
@@ -148,13 +149,12 @@ def is_exact(value: Fraction) -> bool:
 
 def mark_errors(comments: dict[int, str]) -> list[tuple[int, str]]:
     """Return the errors of marks that have no text."""
-    errors = []
-    for line, text in sorted(comments.items()):
-        t = text.strip()
-        for mark in MARKS:
-            if t.startswith(mark) and not t[len(mark) :].strip():
-                errors.append((line, f"mark {mark} has no text"))
-    return errors
+    return [
+        (line, f"mark {mark} has no text")
+        for line, text in sorted(comments.items())
+        for mark in MARKS
+        if text.strip().startswith(mark) and not text.strip()[len(mark) :].strip()
+    ]
 
 
 def covered_lines(comments: dict[int, str], last: int) -> set[int]:
