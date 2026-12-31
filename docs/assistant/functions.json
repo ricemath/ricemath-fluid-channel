@@ -1,0 +1,2394 @@
+{
+ "library": "fluidchannel",
+ "groups": [
+  {
+   "id": "geometry",
+   "title": "Section geometry"
+  },
+  {
+   "id": "critical",
+   "title": "Critical flow"
+  },
+  {
+   "id": "uniform",
+   "title": "Uniform flow"
+  },
+  {
+   "id": "normal",
+   "title": "Normal depth"
+  },
+  {
+   "id": "energy",
+   "title": "Specific energy"
+  },
+  {
+   "id": "jump",
+   "title": "Hydraulic jump"
+  },
+  {
+   "id": "gvf",
+   "title": "Gradually varied flow"
+  },
+  {
+   "id": "weir",
+   "title": "Weirs"
+  },
+  {
+   "id": "culvert",
+   "title": "Culverts"
+  }
+ ],
+ "functions": [
+  {
+   "function": "alternate_depth",
+   "summary": "Second water depth that carries the same discharge at the same energy",
+   "other_names": [
+    "conjugate depth",
+    "alternate stage",
+    "other depth same energy"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "alternate depth"
+    }
+   ],
+   "forms": [
+    "alternate_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "broad_crested_weir_discharge",
+   "summary": "Flow rate over a wide flat-topped weir from its width and head",
+   "other_names": [
+    "broad crested weir",
+    "flat crest weir",
+    "long crested weir flow"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "width of the weir crest"
+    },
+    {
+     "name": "head",
+     "unit": "m",
+     "meaning": "water head over the weir crest"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "broad_crested_weir_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 2.0,
+     "head": 0.3,
+     "cd": 0.9,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "usbr2001"
+  },
+  {
+   "function": "centroid_depth",
+   "summary": "Depth of the centre of the water area below the surface",
+   "other_names": [
+    "centroid of flow area",
+    "depth of centroid",
+    "hydrostatic centre depth"
+   ],
+   "group": "geometry",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "depth of the centre of the water area below the surface"
+    }
+   ],
+   "forms": [
+    "centroid_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "chezy_coefficient",
+   "summary": "Chezy coefficient found from a measured discharge, depth and slope",
+   "other_names": [
+    "Chezy C",
+    "Chezy constant",
+    "calibrate Chezy"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^(1/2)/s",
+     "meaning": "Chezy coefficient"
+    }
+   ],
+   "forms": [
+    "chezy_coefficient_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 2.0,
+     "slope": 0.001
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "chezy_discharge",
+   "summary": "Flow rate of a channel at a steady depth from the Chezy coefficient and slope",
+   "other_names": [
+    "Chezy equation",
+    "Chezy formula",
+    "Chezy flow"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "c",
+     "unit": "m^(1/2)/s",
+     "meaning": "Chezy coefficient"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "chezy_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "c": 40.0,
+     "slope": 0.001
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "chezy_normal_depth",
+   "summary": "Depth of steady uniform flow for a discharge and a Chezy coefficient",
+   "other_names": [
+    "Chezy uniform depth",
+    "Chezy depth",
+    "yn Chezy"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "c",
+     "unit": "m^(1/2)/s",
+     "meaning": "Chezy coefficient"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "normal depth"
+    }
+   ],
+   "forms": [
+    "chezy_normal_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 2.0,
+     "c": 40.0,
+     "slope": 0.001
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "critical_depth",
+   "summary": "Water depth at the limit between slow and fast flow for a discharge",
+   "other_names": [
+    "critical flow depth",
+    "yc",
+    "depth of critical flow",
+    "limit depth"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "critical depth"
+    }
+   ],
+   "forms": [
+    "critical_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "critical_slope",
+   "summary": "Bed slope at which a given discharge flows at critical depth",
+   "other_names": [
+    "limit slope",
+    "slope for critical flow",
+    "Sc"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "critical slope"
+    }
+   ],
+   "forms": [
+    "critical_slope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 3.0,
+     "n": 0.03,
+     "k": 1.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "culvert_full_flow_discharge",
+   "summary": "Flow rate of a full culvert barrel for a given head loss",
+   "other_names": [
+    "culvert capacity",
+    "culvert flow",
+    "culvert discharge from loss"
+   ],
+   "group": "culvert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "culvert",
+     "unit": "1",
+     "meaning": "culvert record: diameter, span, rise, length in m, n, entrance_loss, barrel (0 circular, 1 box)"
+    },
+    {
+     "name": "loss",
+     "unit": "m",
+     "meaning": "head loss"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "culvert_full_flow_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "culvert": {
+      "diameter": 1.2,
+      "length": 30.0,
+      "n": 0.013,
+      "entrance_loss": 0.5,
+      "barrel": 0
+     },
+     "loss": 0.5,
+     "k": 1.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "culvert_full_flow_loss",
+   "summary": "Head lost as water flows through a full culvert barrel at a given flow rate",
+   "other_names": [
+    "culvert head loss",
+    "barrel loss",
+    "entrance and friction loss",
+    "culvert energy loss"
+   ],
+   "group": "culvert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "culvert",
+     "unit": "1",
+     "meaning": "culvert record: diameter, span, rise, length in m, n, entrance_loss, barrel (0 circular, 1 box)"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "head loss"
+    }
+   ],
+   "forms": [
+    "culvert_full_flow_loss_f32"
+   ],
+   "example": {
+    "arguments": {
+     "culvert": {
+      "diameter": 1.2,
+      "length": 30.0,
+      "n": 0.013,
+      "entrance_loss": 0.5,
+      "barrel": 0
+     },
+     "discharge": 1.0,
+     "k": 1.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "culvert_outlet_control_discharge",
+   "summary": "Flow rate of a culvert from the headwater level and the outlet depth",
+   "other_names": [
+    "culvert flow from headwater",
+    "outlet control flow",
+    "culvert rating"
+   ],
+   "group": "culvert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "culvert",
+     "unit": "1",
+     "meaning": "culvert record: diameter, span, rise, length in m, n, entrance_loss, barrel (0 circular, 1 box)"
+    },
+    {
+     "name": "headwater",
+     "unit": "m",
+     "meaning": "water level above the inlet floor"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "outlet_depth",
+     "unit": "m",
+     "meaning": "water depth above the outlet floor"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "barrel slope"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "culvert_outlet_control_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "culvert": {
+      "diameter": 1.2,
+      "length": 30.0,
+      "n": 0.013,
+      "entrance_loss": 0.5,
+      "barrel": 0
+     },
+     "headwater": 1.5,
+     "k": 1.0,
+     "g": 9.81,
+     "outlet_depth": 0.8,
+     "slope": 0.01
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "culvert_outlet_control_headwater",
+   "summary": "Water level upstream of a culvert when the outlet limits the flow",
+   "other_names": [
+    "headwater depth",
+    "culvert headwater",
+    "upstream level of culvert",
+    "outlet control"
+   ],
+   "group": "culvert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "culvert",
+     "unit": "1",
+     "meaning": "culvert record: diameter, span, rise, length in m, n, entrance_loss, barrel (0 circular, 1 box)"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "outlet_depth",
+     "unit": "m",
+     "meaning": "water depth above the outlet floor"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "barrel slope"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "headwater level above the inlet floor"
+    }
+   ],
+   "forms": [
+    "culvert_outlet_control_headwater_f32"
+   ],
+   "example": {
+    "arguments": {
+     "culvert": {
+      "diameter": 1.2,
+      "length": 30.0,
+      "n": 0.013,
+      "entrance_loss": 0.5,
+      "barrel": 0
+     },
+     "discharge": 1.0,
+     "k": 1.0,
+     "g": 9.81,
+     "outlet_depth": 0.8,
+     "slope": 0.01
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "direct_step_length",
+   "summary": "Distance along the channel between two water depths",
+   "other_names": [
+    "direct step method",
+    "backwater distance",
+    "reach length between depths"
+   ],
+   "group": "gvf",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "depths",
+     "unit": "m",
+     "meaning": "start depth and end depth"
+    },
+    {
+     "name": "steps",
+     "unit": "1",
+     "meaning": "number of equal depth steps"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "distance along the channel"
+    }
+   ],
+   "forms": [
+    "direct_step_length_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 2.0,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0,
+     "g": 9.81,
+     "depths": [
+      0.8,
+      1.0
+     ],
+     "steps": 10
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "energy_discharge",
+   "summary": "Flow rate that has a given energy at a given depth",
+   "other_names": [
+    "discharge from energy",
+    "flow from specific energy",
+    "Q from E"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "energy",
+     "unit": "m",
+     "meaning": "specific energy of the water, as a height"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "energy_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "energy": 1.5,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "flow_area",
+   "summary": "Cross-section area of the water in a channel at a given depth",
+   "other_names": [
+    "wetted area",
+    "cross sectional area",
+    "area of flow",
+    "water area"
+   ],
+   "group": "geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^2",
+     "meaning": "area of the water cut across the channel"
+    }
+   ],
+   "forms": [
+    "flow_area_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "friction_slope",
+   "summary": "Energy lost to wall drag for each unit of channel length at a given depth",
+   "other_names": [
+    "energy slope",
+    "Sf",
+    "friction gradient",
+    "head loss slope"
+   ],
+   "group": "gvf",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "friction slope"
+    }
+   ],
+   "forms": [
+    "friction_slope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 2.0,
+     "n": 0.03,
+     "k": 1.0
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "froude_number",
+   "summary": "Ratio of flow speed to wave speed: slow below 1, fast above 1",
+   "other_names": [
+    "Froude",
+    "flow regime",
+    "subcritical or supercritical",
+    "Fr"
+   ],
+   "group": "critical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Froude number"
+    }
+   ],
+   "forms": [
+    "froude_number_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gvf_slope",
+   "summary": "Rate of change of water depth along the channel at one place",
+   "other_names": [
+    "backwater slope",
+    "dy/dx",
+    "water surface slope",
+    "gradually varied flow equation"
+   ],
+   "group": "gvf",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "change of depth for each unit of length"
+    }
+   ],
+   "forms": [
+    "gvf_slope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 2.0,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hydraulic_radius",
+   "summary": "Flow area divided by wetted perimeter: how well the shape carries water",
+   "other_names": [
+    "hydraulic mean depth",
+    "R",
+    "flow area over wetted perimeter"
+   ],
+   "group": "geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "area divided by wet perimeter"
+    }
+   ],
+   "forms": [
+    "hydraulic_radius_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "jump_head_loss",
+   "summary": "Energy lost in a hydraulic jump, as a height",
+   "other_names": [
+    "energy dissipation in jump",
+    "jump loss",
+    "hydraulic jump energy loss"
+   ],
+   "group": "jump",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "energy loss"
+    }
+   ],
+   "forms": [
+    "jump_head_loss_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 0.3,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "manning_discharge",
+   "summary": "Flow rate of a channel at a steady depth from Manning roughness and slope",
+   "other_names": [
+    "Manning equation",
+    "Manning formula",
+    "channel capacity",
+    "uniform flow discharge"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "manning_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "manning_roughness",
+   "summary": "Manning roughness found from a measured discharge, depth and slope",
+   "other_names": [
+    "Manning n",
+    "roughness coefficient",
+    "calibrate roughness",
+    "back-calculate n"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness n"
+    }
+   ],
+   "forms": [
+    "manning_roughness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 2.0,
+     "slope": 0.001,
+     "k": 1.0
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "max_discharge_at_energy",
+   "summary": "Largest flow rate that a channel can pass at a given energy",
+   "other_names": [
+    "choked flow",
+    "maximum flow for energy",
+    "greatest discharge"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "energy",
+     "unit": "m",
+     "meaning": "specific energy of the water, as a height"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "largest discharge"
+    }
+   ],
+   "forms": [
+    "max_discharge_at_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "energy": 1.5,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mean_boundary_shear_stress",
+   "summary": "Average drag of flowing water on the channel wall for each unit of wall area",
+   "other_names": [
+    "bed shear stress",
+    "wall shear",
+    "tractive force",
+    "boundary shear"
+   ],
+   "group": "uniform",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "density",
+     "unit": "kg/m^3",
+     "meaning": "density of water"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "Pa",
+     "meaning": "mean shear stress on the wall"
+    }
+   ],
+   "forms": [
+    "mean_boundary_shear_stress_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "slope": 0.001,
+     "density": 1000.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "minimum_specific_energy",
+   "summary": "Smallest energy at which a given discharge can flow in the channel",
+   "other_names": [
+    "minimum energy",
+    "Emin",
+    "critical energy"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "minimum specific energy"
+    }
+   ],
+   "forms": [
+    "minimum_specific_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_depth",
+   "summary": "Depth of steady uniform flow for a given discharge, roughness and slope",
+   "other_names": [
+    "uniform flow depth",
+    "Manning depth",
+    "yn",
+    "depth for a flow rate"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "normal depth"
+    }
+   ],
+   "forms": [
+    "normal_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 2.2,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "profile_class",
+   "summary": "Type of water surface curve, such as M1 or S2, as an index of the 12 classes",
+   "other_names": [
+    "water surface profile type",
+    "backwater curve class",
+    "M1 M2 S2 profile",
+    "GVF profile classification"
+   ],
+   "group": "gvf",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "index of the class in the order M1 M2 M3 S1 S2 S3 C1 C3 H2 H3 A2 A3"
+    }
+   ],
+   "forms": [
+    "profile_class_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 2.0,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rectangular_weir_discharge",
+   "summary": "Flow rate over a sharp-crested rectangular weir from its width and head",
+   "other_names": [
+    "weir flow",
+    "weir equation",
+    "rectangular weir",
+    "sharp crested weir discharge"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "width of the weir crest"
+    },
+    {
+     "name": "head",
+     "unit": "m",
+     "meaning": "water head over the weir crest"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "rectangular_weir_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 2.0,
+     "head": 0.3,
+     "cd": 0.62,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "usbr2001"
+  },
+  {
+   "function": "rectangular_weir_head",
+   "summary": "Water head over a rectangular weir for a given flow rate",
+   "other_names": [
+    "weir head",
+    "head over weir",
+    "height over crest",
+    "weir stage"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "width of the weir crest"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "head over the crest"
+    }
+   ],
+   "forms": [
+    "rectangular_weir_head_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 2.0,
+     "discharge": 0.5,
+     "cd": 0.62,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "sequent_depth",
+   "summary": "Water depth after a hydraulic jump, from the depth before it",
+   "other_names": [
+    "conjugate depth of jump",
+    "depth after jump",
+    "hydraulic jump downstream depth",
+    "Belanger"
+   ],
+   "group": "jump",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "depth after the jump"
+    }
+   ],
+   "forms": [
+    "sequent_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 0.3,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "specific_energy",
+   "summary": "Energy of the flowing water as a height, from depth and discharge",
+   "other_names": [
+    "energy head",
+    "specific head",
+    "Bernoulli energy",
+    "E"
+   ],
+   "group": "energy",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "specific energy"
+    }
+   ],
+   "forms": [
+    "specific_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "specific_force",
+   "summary": "Momentum function of the flow: pressure force plus momentum flux for each unit of weight",
+   "other_names": [
+    "momentum function",
+    "force function",
+    "M",
+    "hydraulic jump force"
+   ],
+   "group": "jump",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3",
+     "meaning": "specific force"
+    }
+   ],
+   "forms": [
+    "specific_force_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0,
+     "discharge": 3.0,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "standard_step_depth",
+   "summary": "Water depth at the next place along the channel from the known depth",
+   "other_names": [
+    "standard step method",
+    "backwater depth",
+    "next station depth",
+    "step backwater"
+   ],
+   "group": "gvf",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "n",
+     "unit": "s/m^(1/3)",
+     "meaning": "Manning roughness"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "bed slope, drop for each length"
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "unit factor of Manning: 1 in SI, 1.486 in US customary units"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "dx",
+     "unit": "m",
+     "meaning": "distance to the new place"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "depth at the new place"
+    }
+   ],
+   "forms": [
+    "standard_step_depth_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "discharge": 2.0,
+     "n": 0.03,
+     "slope": 0.001,
+     "k": 1.0,
+     "g": 9.81,
+     "depth": 1.0,
+     "dx": 10.0
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "standard_step_profile",
+   "summary": "Water depths at a list of places along the channel from the start depth",
+   "other_names": [
+    "water surface profile",
+    "backwater profile",
+    "step profile",
+    "depths at stations"
+   ],
+   "group": "gvf",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "reach",
+     "unit": "1",
+     "meaning": "record with discharge, n, slope, k and g of the reach"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    },
+    {
+     "name": "stations",
+     "unit": "m",
+     "meaning": "distances from the start"
+    },
+    {
+     "name": "depths",
+     "unit": "m",
+     "meaning": "output list of depths, one for each station"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "nothing returned: the depths are written into the list depths"
+    }
+   ],
+   "forms": [
+    "standard_step_profile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "reach": {
+      "discharge": 2.0,
+      "n": 0.03,
+      "slope": 0.001,
+      "k": 1.0,
+      "g": 9.81
+     },
+     "depth": 1.0,
+     "stations": [
+      10.0,
+      20.0
+     ],
+     "depths": [
+      0.0,
+      0.0
+     ]
+    },
+    "result": null
+   },
+   "source": "hecras2020"
+  },
+  {
+   "function": "top_width",
+   "summary": "Width of the water surface in a channel at a given depth",
+   "other_names": [
+    "surface width",
+    "free surface width",
+    "water surface breadth"
+   ],
+   "group": "geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "width of the free surface"
+    }
+   ],
+   "forms": [
+    "top_width_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "bottom_width": 2.0,
+      "side_slope": 1.5,
+      "kind": 1
+     },
+     "depth": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "trapezoidal_weir_discharge",
+   "summary": "Flow rate over a weir with a trapezoid opening from width, side slope and head",
+   "other_names": [
+    "Cipolletti weir",
+    "trapezoid weir",
+    "trapezoidal notch flow"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "width of the weir crest"
+    },
+    {
+     "name": "side_slope",
+     "unit": "1",
+     "meaning": "horizontal distance for each vertical distance"
+    },
+    {
+     "name": "head",
+     "unit": "m",
+     "meaning": "water head over the weir crest"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "trapezoidal_weir_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 2.0,
+     "side_slope": 0.25,
+     "head": 0.3,
+     "cd": 0.62,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "trapezoidal_weir_head",
+   "summary": "Water head over a trapezoid weir for a given flow rate",
+   "other_names": [
+    "Cipolletti head",
+    "trapezoid weir stage",
+    "head over trapezoid weir"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "width of the weir crest"
+    },
+    {
+     "name": "side_slope",
+     "unit": "1",
+     "meaning": "horizontal distance for each vertical distance"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "head over the crest"
+    }
+   ],
+   "forms": [
+    "trapezoidal_weir_head_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 2.0,
+     "side_slope": 0.25,
+     "discharge": 0.5,
+     "cd": 0.62,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "v_notch_weir_discharge",
+   "summary": "Flow rate through a V-notch weir from its notch angle and head",
+   "other_names": [
+    "triangular weir",
+    "V notch weir equation",
+    "Thomson weir",
+    "90 degree notch"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "full angle of the V-notch"
+    },
+    {
+     "name": "head",
+     "unit": "m",
+     "meaning": "water head over the weir crest"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m^3/s",
+     "meaning": "discharge"
+    }
+   ],
+   "forms": [
+    "v_notch_weir_discharge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "angle": 1.5707963267948966,
+     "head": 0.2,
+     "cd": 0.58,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "v_notch_weir_head",
+   "summary": "Water head in a V-notch weir for a given flow rate and notch angle",
+   "other_names": [
+    "V notch head",
+    "triangular weir head",
+    "notch stage"
+   ],
+   "group": "weir",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "full angle of the V-notch"
+    },
+    {
+     "name": "discharge",
+     "unit": "m^3/s",
+     "meaning": "volume of water each second"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "weir coefficient that the caller gives"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "head over the notch"
+    }
+   ],
+   "forms": [
+    "v_notch_weir_head_f32"
+   ],
+   "example": {
+    "arguments": {
+     "angle": 1.5707963267948966,
+     "discharge": 0.05,
+     "cd": 0.58,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "wetted_perimeter",
+   "summary": "Length of channel wall that the water touches at a given depth",
+   "other_names": [
+    "wetted length",
+    "wet perimeter",
+    "contact length"
+   ],
+   "group": "geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "channel shape: a record with kind (0 rectangle, 1 trapezoid, 2 triangle, 3 circle) and its sizes in m"
+    },
+    {
+     "name": "depth",
+     "unit": "m",
+     "meaning": "water depth"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "length of wet wall"
+    }
+   ],
+   "forms": [
+    "wetted_perimeter_f32"
+   ],
+   "example": {
+    "arguments": {
+     "section": {
+      "width": 3.0,
+      "kind": 0
+     },
+     "depth": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  }
+ ]
+}
