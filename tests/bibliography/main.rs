@@ -27,6 +27,15 @@ fn case_passes(case: &str) {
     if !tool_present("python3", "--version") {
         return;
     }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is absent from this unpacked crate");
+        return;
+    }
+    assert!(
+        root.join("tools/bibliography.py").is_file(),
+        "tools/ exists but tools/bibliography.py is missing"
+    );
     let (success, stdout, stderr) = tool("--self-test");
     assert!(success, "{stdout}{stderr}");
     assert!(
@@ -82,6 +91,15 @@ fn repository_register_passes_the_check() {
     if !tool_present("python3", "--version") {
         return;
     }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is absent from this unpacked crate");
+        return;
+    }
+    assert!(
+        root.join("tools/bibliography.py").is_file(),
+        "tools/ exists but tools/bibliography.py is missing"
+    );
     let (success, stdout, stderr) = tool("--check");
     assert!(success, "{stdout}{stderr}");
 }
