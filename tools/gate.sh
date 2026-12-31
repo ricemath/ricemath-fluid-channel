@@ -781,6 +781,17 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+command -v eslint >/dev/null 2>&1 || fail "eslint is missing (RICEMATH_JS_TOOLS=$JS_TOOLS)"
+command -v prettier >/dev/null 2>&1 || fail "prettier is missing (RICEMATH_JS_TOOLS=$JS_TOOLS)"
+test -d "$JS_TOOLS/node_modules/typescript-eslint" || fail "typescript-eslint is missing under $JS_TOOLS/node_modules"
+RICEMATH_JS_TOOLS="$JS_TOOLS" eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' --include='*.ts' --include='*.mjs' excel | grep -vE 'eslint-disable(-next-line|-line)? +[@a-z][-@/a-z0-9]* +-- +[^ ]'; then
+  fail "eslint-disable needs a rule and ' -- <reason>'"
+fi
+
+
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
 
