@@ -1,0 +1,1 @@
+- Added `tools/check_language_functions.py` and `docs/language-coverage.md`: each language is compared with the C header, and the header with the C library. The MATLAB package now has four more functions.

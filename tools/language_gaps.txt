@@ -84,7 +84,6 @@ critical_slope_f32_u: ada cobol csharp excel excel-xll fortran go java matlab pe
 critical_slope_propagate: ada excel excel-xll matlab perl r
 critical_slope_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 critical_slope_u: ada cobol csharp fortran java matlab perl r wasm
-culvert_full_flow_discharge: matlab
 culvert_full_flow_discharge_f32: ada cobol excel excel-xll fortran go java matlab r wasm
 culvert_full_flow_discharge_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 culvert_full_flow_discharge_propagate: ada excel excel-xll matlab perl r
@@ -95,7 +94,6 @@ culvert_full_flow_loss_f32_u: ada cobol csharp excel excel-xll fortran go java m
 culvert_full_flow_loss_propagate: ada excel excel-xll matlab perl r
 culvert_full_flow_loss_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 culvert_full_flow_loss_u: ada cobol csharp fortran java matlab perl r wasm
-culvert_outlet_control_discharge: matlab
 culvert_outlet_control_discharge_f32: ada cobol excel excel-xll fortran go java matlab r wasm
 culvert_outlet_control_discharge_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 culvert_outlet_control_discharge_propagate: ada excel excel-xll matlab perl r
@@ -107,7 +105,6 @@ culvert_outlet_control_headwater_propagate: ada excel excel-xll matlab perl r
 culvert_outlet_control_headwater_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 culvert_outlet_control_headwater_u: ada cobol csharp fortran java matlab perl r wasm
 direct_step_length_f32: ada cobol excel excel-xll fortran java matlab r wasm
-energy_discharge: matlab
 energy_discharge_f32: ada cobol excel excel-xll fortran go java matlab r wasm
 energy_discharge_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 energy_discharge_propagate: ada excel excel-xll matlab perl r
@@ -153,7 +150,6 @@ manning_roughness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab
 manning_roughness_propagate: ada excel excel-xll matlab perl r
 manning_roughness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 manning_roughness_u: ada cobol csharp fortran java matlab perl r wasm
-max_discharge_at_energy: matlab
 max_discharge_at_energy_f32: ada cobol excel excel-xll fortran go java matlab r wasm
 max_discharge_at_energy_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 max_discharge_at_energy_propagate: ada excel excel-xll matlab perl r
@@ -194,7 +190,6 @@ parabola_wetted_perimeter_f32_u: ada cobol csharp excel excel-xll fortran go jav
 parabola_wetted_perimeter_propagate: ada excel excel-xll matlab perl r
 parabola_wetted_perimeter_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 parabola_wetted_perimeter_u: ada cobol csharp fortran java matlab perl r wasm
-profile_class: matlab
 profile_class_f32: ada cobol excel excel-xll fortran go java matlab r wasm
 rectangular_weir_discharge_f32: ada cobol excel excel-xll fortran java matlab r wasm
 rectangular_weir_discharge_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
@@ -257,7 +252,6 @@ v_notch_weir_head_f32_u: ada cobol csharp excel excel-xll fortran go java matlab
 v_notch_weir_head_propagate: ada excel excel-xll matlab perl r
 v_notch_weir_head_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 v_notch_weir_head_u: ada cobol csharp fortran java matlab perl r wasm
-version: cobol excel-xll
 wetted_perimeter_f32: ada cobol excel excel-xll fortran java matlab r wasm
 wetted_perimeter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wetted_perimeter_propagate: ada excel excel-xll matlab perl r

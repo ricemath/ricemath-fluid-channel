@@ -683,6 +683,70 @@ static int32_t call_rectangular_weir_head_f32(const mxArray **a, mwIndex i, cons
     const float g = (float)number(a[3], i);
     return rm_fluidchannel_rectangular_weir_head_f32(width, discharge, cd, g, &((float *)mxGetData(out))[i], detail);
 }
+static int32_t call_culvert_full_flow_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_culvert culvert = {
+        .diameter = field_value(a[0], "diameter", i),
+        .span = field_value(a[0], "span", i),
+        .rise = field_value(a[0], "rise", i),
+        .length = field_value(a[0], "length", i),
+        .n = field_value(a[0], "n", i),
+        .entrance_loss = field_value(a[0], "entrance_loss", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
+    };
+    const double loss = number(a[1], i);
+    const double k = number(a[2], i);
+    const double g = number(a[3], i);
+    return rm_fluidchannel_culvert_full_flow_discharge(&culvert, loss, k, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_culvert_full_flow_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_culvert_f32 culvert = {
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .span = (float)field_value(a[0], "span", i),
+        .rise = (float)field_value(a[0], "rise", i),
+        .length = (float)field_value(a[0], "length", i),
+        .n = (float)field_value(a[0], "n", i),
+        .entrance_loss = (float)field_value(a[0], "entrance_loss", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
+    };
+    const float loss = (float)number(a[1], i);
+    const float k = (float)number(a[2], i);
+    const float g = (float)number(a[3], i);
+    return rm_fluidchannel_culvert_full_flow_discharge_f32(&culvert, loss, k, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_culvert_outlet_control_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_culvert culvert = {
+        .diameter = field_value(a[0], "diameter", i),
+        .span = field_value(a[0], "span", i),
+        .rise = field_value(a[0], "rise", i),
+        .length = field_value(a[0], "length", i),
+        .n = field_value(a[0], "n", i),
+        .entrance_loss = field_value(a[0], "entrance_loss", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
+    };
+    const double headwater = number(a[1], i);
+    const double k = number(a[2], i);
+    const double g = number(a[3], i);
+    const double outlet_depth = number(a[4], i);
+    const double slope = number(a[5], i);
+    return rm_fluidchannel_culvert_outlet_control_discharge(&culvert, headwater, k, g, outlet_depth, slope, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_culvert_outlet_control_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_culvert_f32 culvert = {
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .span = (float)field_value(a[0], "span", i),
+        .rise = (float)field_value(a[0], "rise", i),
+        .length = (float)field_value(a[0], "length", i),
+        .n = (float)field_value(a[0], "n", i),
+        .entrance_loss = (float)field_value(a[0], "entrance_loss", i),
+        .barrel = (int32_t)integer(field_value(a[0], "barrel", i), INT32_MIN, INT32_MAX),
+    };
+    const float headwater = (float)number(a[1], i);
+    const float k = (float)number(a[2], i);
+    const float g = (float)number(a[3], i);
+    const float outlet_depth = (float)number(a[4], i);
+    const float slope = (float)number(a[5], i);
+    return rm_fluidchannel_culvert_outlet_control_discharge_f32(&culvert, headwater, k, g, outlet_depth, slope, &((float *)mxGetData(out))[i], detail);
+}
 static int32_t call_minimum_specific_energy(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
         .width = field_value(a[0], "width", i),
@@ -706,6 +770,56 @@ static int32_t call_minimum_specific_energy_f32(const mxArray **a, mwIndex i, co
     const float discharge = (float)number(a[1], i);
     const float g = (float)number(a[2], i);
     return rm_fluidchannel_minimum_specific_energy_f32(&section, discharge, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_energy_discharge(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double depth = number(a[1], i);
+    const double energy = number(a[2], i);
+    const double g = number(a[3], i);
+    return rm_fluidchannel_energy_discharge(&section, depth, energy, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_energy_discharge_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float depth = (float)number(a[1], i);
+    const float energy = (float)number(a[2], i);
+    const float g = (float)number(a[3], i);
+    return rm_fluidchannel_energy_discharge_f32(&section, depth, energy, g, &((float *)mxGetData(out))[i], detail);
+}
+static int32_t call_max_discharge_at_energy(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section section = {
+        .width = field_value(a[0], "width", i),
+        .bottom_width = field_value(a[0], "bottom_width", i),
+        .side_slope = field_value(a[0], "side_slope", i),
+        .diameter = field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const double energy = number(a[1], i);
+    const double g = number(a[2], i);
+    return rm_fluidchannel_max_discharge_at_energy(&section, energy, g, &((double *)mxGetData(out))[i], detail);
+}
+static int32_t call_max_discharge_at_energy_f32(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
+    const rm_fluidchannel_section_f32 section = {
+        .width = (float)field_value(a[0], "width", i),
+        .bottom_width = (float)field_value(a[0], "bottom_width", i),
+        .side_slope = (float)field_value(a[0], "side_slope", i),
+        .diameter = (float)field_value(a[0], "diameter", i),
+        .kind = (int32_t)integer(field_value(a[0], "kind", i), INT32_MIN, INT32_MAX),
+    };
+    const float energy = (float)number(a[1], i);
+    const float g = (float)number(a[2], i);
+    return rm_fluidchannel_max_discharge_at_energy_f32(&section, energy, g, &((float *)mxGetData(out))[i], detail);
 }
 static int32_t call_manning_roughness(const mxArray **a, mwIndex i, const mxArray *out, rm_fluidchannel_error_detail *detail) {
     const rm_fluidchannel_section section = {
@@ -1093,7 +1207,11 @@ static const Entry entries[] = {
     {"v_notch_weir_discharge", 4, call_v_notch_weir_discharge, call_v_notch_weir_discharge_f32},
     {"broad_crested_weir_discharge", 4, call_broad_crested_weir_discharge, call_broad_crested_weir_discharge_f32},
     {"rectangular_weir_head", 4, call_rectangular_weir_head, call_rectangular_weir_head_f32},
+    {"culvert_full_flow_discharge", 4, call_culvert_full_flow_discharge, call_culvert_full_flow_discharge_f32},
+    {"culvert_outlet_control_discharge", 6, call_culvert_outlet_control_discharge, call_culvert_outlet_control_discharge_f32},
     {"minimum_specific_energy", 3, call_minimum_specific_energy, call_minimum_specific_energy_f32},
+    {"energy_discharge", 4, call_energy_discharge, call_energy_discharge_f32},
+    {"max_discharge_at_energy", 3, call_max_discharge_at_energy, call_max_discharge_at_energy_f32},
     {"manning_roughness", 5, call_manning_roughness, call_manning_roughness_f32},
     {"chezy_coefficient", 4, call_chezy_coefficient, call_chezy_coefficient_f32},
     {"mean_boundary_shear_stress", 5, call_mean_boundary_shear_stress, call_mean_boundary_shear_stress_f32},
@@ -1188,6 +1306,15 @@ static int32_t mcall_froude_number(const mxArray **a, Record *r, rm_fluidchannel
     r->count = 5;
     return rm_fluidchannel_froude_number_propagate(&section, depth, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
 }
+static int32_t mcall_energy_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double depth = scalar_slot(a[1], r, 2, "depth");
+    const double energy = scalar_slot(a[2], r, 3, "energy");
+    const double g = scalar_slot(a[3], r, 4, "g");
+    r->count = 5;
+    return rm_fluidchannel_energy_discharge_propagate(&section, depth, energy, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
 static int32_t mcall_alternate_depth(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_section section = {0};
     section_slots(a[0], &section, r);
@@ -1221,6 +1348,14 @@ static int32_t mcall_minimum_specific_energy(const mxArray **a, Record *r, rm_fl
     const double g = scalar_slot(a[2], r, 3, "g");
     r->count = 4;
     return rm_fluidchannel_minimum_specific_energy_propagate(&section, discharge, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_max_discharge_at_energy(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_section section = {0};
+    section_slots(a[0], &section, r);
+    const double energy = scalar_slot(a[1], r, 2, "energy");
+    const double g = scalar_slot(a[2], r, 3, "g");
+    r->count = 4;
+    return rm_fluidchannel_max_discharge_at_energy_propagate(&section, energy, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
 }
 static int32_t mcall_manning_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_section section = {0};
@@ -1340,6 +1475,15 @@ static int32_t mcall_culvert_full_flow_loss(const mxArray **a, Record *r, rm_flu
     r->count = 8;
     return rm_fluidchannel_culvert_full_flow_loss_propagate(&culvert, discharge, k, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
 }
+static int32_t mcall_culvert_full_flow_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_culvert culvert = {0};
+    culvert_slots(a[0], &culvert, r);
+    const double loss = scalar_slot(a[1], r, 5, "loss");
+    const double k = scalar_slot(a[2], r, 6, "k");
+    const double g = scalar_slot(a[3], r, 7, "g");
+    r->count = 8;
+    return rm_fluidchannel_culvert_full_flow_discharge_propagate(&culvert, loss, k, g, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
 static int32_t mcall_culvert_outlet_control_headwater(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
     rm_fluidchannel_culvert culvert = {0};
     culvert_slots(a[0], &culvert, r);
@@ -1350,6 +1494,17 @@ static int32_t mcall_culvert_outlet_control_headwater(const mxArray **a, Record 
     const double slope = scalar_slot(a[5], r, 9, "slope");
     r->count = 10;
     return rm_fluidchannel_culvert_outlet_control_headwater_propagate(&culvert, discharge, k, g, outlet_depth, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
+}
+static int32_t mcall_culvert_outlet_control_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
+    rm_fluidchannel_culvert culvert = {0};
+    culvert_slots(a[0], &culvert, r);
+    const double headwater = scalar_slot(a[1], r, 5, "headwater");
+    const double k = scalar_slot(a[2], r, 6, "k");
+    const double g = scalar_slot(a[3], r, 7, "g");
+    const double outlet_depth = scalar_slot(a[4], r, 8, "outlet_depth");
+    const double slope = scalar_slot(a[5], r, 9, "slope");
+    r->count = 10;
+    return rm_fluidchannel_culvert_outlet_control_discharge_propagate(&culvert, headwater, k, g, outlet_depth, slope, r->sd, NULL, &r->value, &r->std_dev, &r->note, r->grad, detail);
 }
 static int32_t mcall_rectangular_weir_discharge(const mxArray **a, Record *r, rm_fluidchannel_error_detail *detail) {
     const double width = scalar_slot(a[0], r, 0, "width");
@@ -1548,10 +1703,12 @@ static const MeasuredEntry measured_entries[] = {
     {"specific_force", mcall_specific_force},
     {"sequent_depth", mcall_sequent_depth},
     {"froude_number", mcall_froude_number},
+    {"energy_discharge", mcall_energy_discharge},
     {"alternate_depth", mcall_alternate_depth},
     {"jump_head_loss", mcall_jump_head_loss},
     {"critical_depth", mcall_critical_depth},
     {"minimum_specific_energy", mcall_minimum_specific_energy},
+    {"max_discharge_at_energy", mcall_max_discharge_at_energy},
     {"manning_discharge", mcall_manning_discharge},
     {"chezy_discharge", mcall_chezy_discharge},
     {"critical_slope", mcall_critical_slope},
@@ -1564,7 +1721,9 @@ static const MeasuredEntry measured_entries[] = {
     {"chezy_normal_depth", mcall_chezy_normal_depth},
     {"standard_step_depth", mcall_standard_step_depth},
     {"culvert_full_flow_loss", mcall_culvert_full_flow_loss},
+    {"culvert_full_flow_discharge", mcall_culvert_full_flow_discharge},
     {"culvert_outlet_control_headwater", mcall_culvert_outlet_control_headwater},
+    {"culvert_outlet_control_discharge", mcall_culvert_outlet_control_discharge},
     {"rectangular_weir_discharge", mcall_rectangular_weir_discharge},
     {"v_notch_weir_discharge", mcall_v_notch_weir_discharge},
     {"broad_crested_weir_discharge", mcall_broad_crested_weir_discharge},
