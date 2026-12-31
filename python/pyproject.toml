@@ -52,5 +52,8 @@ python-source = "."
 python-packages = ["pyrmathfluidchannel"]
 # The build copies the C library of capi/ into pyrmathfluidchannel/_lib/ first (tools/gate.sh and
 # .github/workflows/wheels.yml): the ctypes layer is the fallback.
-include = [{ path = "pyrmathfluidchannel/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathfluidchannel/_lib/*", format = "wheel" },
+    { path = "pyrmathfluidchannel/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathfluidchannel/**/__pycache__/**"]
