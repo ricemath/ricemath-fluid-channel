@@ -147,10 +147,8 @@ def call_arguments(shape: str, real: list[str], lines: list[str]) -> list[str]:
         ]
     elif shape == "compound":
         lines.append(
-
-                "        let compound = shapes::Compound { bottom_width, "
-                "side_slope, bank_height, left_width, right_width };"
-
+            "        let compound = shapes::Compound { bottom_width, "
+            "side_slope, bank_height, left_width, right_width };"
         )
         call = ["&compound", *real[5:]]
     return call
@@ -206,7 +204,8 @@ def render(found: list[Export]) -> str:
         "//! Checked integer and ratio C exports.\n",
         (
             "use super::{RmFluidchannelSection, RmFluidchannelReach, "
-            "RmFluidchannelCulvert, RmFluidchannelErrorDetail, finish, run, not_null, section_of, culvert_of, profile_code};"
+            "RmFluidchannelCulvert, RmFluidchannelErrorDetail, finish, run, not_null, "
+            "section_of, culvert_of, profile_code};"
         ),
         (
             "use ricemath_fluid_channel::{Error, uniform, normal, gvf, step, "
@@ -233,7 +232,8 @@ impl Input for RmRatio {
     fn fraction(self) -> Option<Fraction> { (self.num, self.den).to_fraction() }
 }
 fn invalid(name: &'static str) -> Error {
-    Error::InvalidInput { name, reason: "requires a nonzero denominator and an integer representable in f64" }
+    Error::InvalidInput { name,
+        reason: "requires a nonzero denominator and an integer representable in f64" }
 }
 fn fraction(x: impl Input, name: &'static str) -> Result<Fraction, Error> {
     x.fraction().ok_or(invalid(name))
@@ -249,7 +249,9 @@ fn real(x: impl Input, name: &'static str) -> Result<f64, Error> {
 }
 fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
     let fail = |_| Error::NoValue { reason: "the exact ratio does not fit in int64_t" };
-    Ok(RmRatio { num: i64::try_from(x.numer()).map_err(fail)?, den: i64::try_from(x.denom()).map_err(fail)? })
+    Ok(RmRatio {
+        num: i64::try_from(x.numer()).map_err(fail)?,
+        den: i64::try_from(x.denom()).map_err(fail)? })
 }
 """,
     ]
@@ -257,7 +259,8 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
         s = kind.lower()
         tail = {"Section": "kind", "Culvert": "barrel"}.get(kind)
         lines.append(
-            f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) -> Result<RmFluidchannel{kind}<f64>, Error> {{"
+            f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) "
+            f"-> Result<RmFluidchannel{kind}<f64>, Error> {{"
         )
         lines.append(f"    Ok(RmFluidchannel{kind} {{")
         for field in fields:
@@ -287,6 +290,7 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
 
 
 def literal(text: str, suffix: str) -> tuple[str, str]:
+    """Render a C argument and the same core argument."""
     sys.path.insert(0, str(ROOT / "tools"))
     n = importlib.import_module("gen_number_forms").number(text)
     if n is None:
@@ -380,21 +384,26 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
     expected = f"core_api::{module}::{core}({', '.join(args)})"
     exact = row["ratio"] == "exact" and suffix != "f32"
     out = "RmRatio { num: 0, den: 1 }" if exact else "0_i32" if shape == "classification" else "0.0"
+    binding_module = (
+        "number_forms::"
+        if suffix != "f32"
+        else ("expansion::" if module in ("shapes", "sediment") else "")
+    )
+    binding = f"ricemath_fluid_channel_capi::{binding_module}{PREFIX}{name}_{suffix}"
     lines += [
         f"    let expected = {expected};",
         f"    let mut out = {out};",
         "    // SAFETY: all inputs and outputs are valid local values with disjoint storage.",
-        f"    let code = unsafe {{ ricemath_fluid_channel_capi::{'number_forms::' if suffix != 'f32' else 'expansion::' if module in ('shapes', 'sediment') else ''}{PREFIX}{name}_{suffix}({', '.join(cargs)}, &raw mut out, core::ptr::null_mut()) }};",
+        f"    let code = unsafe {{ {binding}({', '.join(cargs)}, "
+        "&raw mut out, core::ptr::null_mut()) };",
         "    match expected {",
         "        Ok(value) => {",
         "            assert_eq!(code, 0);",
     ]
     if exact:
         lines.append(
-
-                "            assert!((core_api::ExactNumber::to_f64((out.num, "
-                "out.den)).unwrap() - value).abs() <= value.abs() * 1e-12);"
-
+            "            assert!((core_api::ExactNumber::to_f64((out.num, "
+            "out.den)).unwrap() - value).abs() <= value.abs() * 1e-12);"
         )
     elif shape == "classification":
         lines.append("            assert_eq!(out, value as i32 + 1);")
@@ -404,7 +413,8 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
         "        }",
         (
             "        Err(e) => assert_eq!(code.rem_euclid(256), match e { "
-            "Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),"
+            "Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, "
+            "Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),"
         ),
         "    }",
         "}",
