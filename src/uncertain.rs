@@ -156,6 +156,23 @@ pub(crate) fn std_dev_of<const N: usize>(
     std_dev: &[f64; N],
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
+    let var = plain_sum(gradient, std_dev, r);
+    if var.is_finite() {
+        return var.max(0.0).sqrt();
+    }
+    // The plain sum overflowed (or is NaN): rescale by the largest |g u| so no term overflows.
+    match largest_term(gradient, std_dev) {
+        Some(m) => m * sqrt_nonneg_of(scaled_sum(gradient, std_dev, r, m)),
+        None => f64::NAN,
+    }
+}
+
+/// The plain sum `sum g_i g_j u_i u_j r_ij`; terms with `u = 0` or `r = 0` add nothing.
+fn plain_sum<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+) -> f64 {
     let mut var = 0.0_f64;
     for (i, (gi, ui)) in gradient.iter().zip(std_dev).enumerate() {
         if *ui == 0.0 {
@@ -166,12 +183,127 @@ pub(crate) fn std_dev_of<const N: usize>(
             None => var += a * a,
             Some(r) => {
                 for (j, (gj, uj)) in gradient.iter().zip(std_dev).enumerate() {
-                    if *uj != 0.0 {
-                        var += a * gj * uj * at(r, i, j);
+                    let rij = at(r, i, j);
+                    if *uj != 0.0 && rij != 0.0 {
+                        var += a * gj * uj * rij;
                     }
                 }
             }
         }
     }
-    var.max(0.0).sqrt()
+    var
+}
+
+/// The largest `|g u|` over the inputs with `u != 0`; `None` when it is NaN or infinite.
+fn largest_term<const N: usize>(gradient: &[f64; N], std_dev: &[f64; N]) -> Option<f64> {
+    let mut m = 0.0_f64;
+    for (gi, ui) in gradient.iter().zip(std_dev) {
+        if *ui == 0.0 {
+            continue;
+        }
+        let x = (gi * ui).abs();
+        if x.is_nan() {
+            return None;
+        }
+        if x > m {
+            m = x;
+        }
+    }
+    if m.is_finite() { Some(m) } else { None }
+}
+
+/// The sum of the same terms with each `g u` divided by `m` (every term is then at most 1).
+fn scaled_sum<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+    m: f64,
+) -> f64 {
+    let mut s = 0.0_f64;
+    for (i, (gi, ui)) in gradient.iter().zip(std_dev).enumerate() {
+        if *ui == 0.0 {
+            continue;
+        }
+        let a = (gi * ui) / m;
+        match r {
+            None => s += a * a,
+            Some(r) => {
+                for (j, (gj, uj)) in gradient.iter().zip(std_dev).enumerate() {
+                    let rij = at(r, i, j);
+                    if *uj != 0.0 && rij != 0.0 {
+                        s += a * ((gj * uj) / m) * rij;
+                    }
+                }
+            }
+        }
+    }
+    s
+}
+
+/// Square root of `max(0, s)`; NaN stays NaN (it never reaches `max`).
+fn sqrt_nonneg_of(s: f64) -> f64 {
+    if s.is_nan() {
+        f64::NAN
+    } else {
+        s.max(0.0).sqrt()
+    }
+}
+
+/// The standard deviation `sqrt(ua^2 + ub^2 - 2 rho ua ub)` of the difference of two
+/// quantities with standard deviations `ua` and `ub`, rescaled when the squares overflow.
+pub(crate) fn seam_sd(ua: f64, ub: f64, rho: f64) -> f64 {
+    let var = ua * ua + ub * ub - 2.0 * rho * ua * ub;
+    if var.is_finite() {
+        return sqrt_nonneg_of(var);
+    }
+    let m = ua.abs().max(ub.abs());
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let (a, b) = (ua / m, ub / m);
+    m * sqrt_nonneg_of(a * a + b * b - 2.0 * rho * a * b)
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::{seam_sd, std_dev_of};
+
+    const IDENTITY: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
+    const ANTI: [[f64; 2]; 2] = [[1.0, -0.5], [-0.5, 1.0]];
+
+    #[test]
+    fn huge_slope_with_zero_deviation_gives_the_true_value() {
+        // Given slopes [1e200, 1], deviations [0, 1] and no correlation: the result is 1.
+        assert_eq!(std_dev_of(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+    }
+
+    #[test]
+    fn two_large_slopes_with_negative_correlation_are_not_zero() {
+        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5: the result is 1e200.
+        let got = std_dev_of(&[1e200, 1e200], &[1.0, 1.0], Some(&ANTI));
+        assert_eq!(got, 1e200);
+    }
+
+    #[test]
+    fn ordinary_case_keeps_its_bits() {
+        // Given slopes [2, 3], deviations [0.5, 0.25] and no correlation: sqrt(1 + 0.5625).
+        assert_eq!(
+            std_dev_of(&[2.0, 3.0], &[0.5, 0.25], Some(&IDENTITY)),
+            (1.0_f64 + 0.5625).sqrt()
+        );
+    }
+
+    #[test]
+    fn nan_input_is_not_turned_into_zero() {
+        // A NaN slope gives NaN, not a zero standard deviation.
+        assert!(std_dev_of(&[f64::NAN, 1.0], &[1.0, 1.0], None).is_nan());
+    }
+
+    #[test]
+    fn seam_sd_rescales_when_squares_overflow() {
+        // Given deviations 1e200 and 1e200 with correlation 0.5: sqrt(1e400 (1 + 1 - 1)) = 1e200.
+        assert_eq!(seam_sd(1e200, 1e200, 0.5), 1e200);
+        // Given deviations 3 and 4 with correlation 0: the ordinary result is 5.
+        assert_eq!(seam_sd(3.0, 4.0, 0.0), 5.0);
+    }
 }

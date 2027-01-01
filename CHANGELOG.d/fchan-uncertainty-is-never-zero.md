@@ -1,0 +1,1 @@
+- An uncertainty whose sum overflows now gives the rescaled true value (or NaN), never 0; the terms with a zero deviation or correlation add nothing.
