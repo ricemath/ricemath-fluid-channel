@@ -2,7 +2,13 @@
 
 //! Checked integer and ratio C exports.
 
-use super::*;
+use super::{
+    RmFluidchannelCulvert, RmFluidchannelErrorDetail, RmFluidchannelReach, RmFluidchannelSection,
+    culvert_of, finish, not_null, profile_code, run, section_of,
+};
+use ricemath_fluid_channel::{
+    Error, critical, culvert, energy, gvf, jump, normal, section, step, uniform, weir,
+};
 use ricemath_fluid_channel::{ExactNumber, Fraction, sediment, shapes};
 
 /// An exact C input ratio; a zero denominator is invalid.
@@ -2213,7 +2219,7 @@ pub unsafe extern "C" fn rm_fluidchannel_profile_class_ratio(
                 let g = real(g, "g")?;
                 let value =
                     gvf::profile_class(section_of(&section)?, depth, discharge, n, slope, k, g)?;
-                let value = value as i32;
+                let value = profile_code(value)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked.
                 unsafe { out.write(value) };
                 Ok(())
@@ -2263,7 +2269,7 @@ pub unsafe extern "C" fn rm_fluidchannel_profile_class_i64(
                 let g = real(g, "g")?;
                 let value =
                     gvf::profile_class(section_of(&section)?, depth, discharge, n, slope, k, g)?;
-                let value = value as i32;
+                let value = profile_code(value)?;
                 // SAFETY: caller guarantees writable aligned storage; null was checked.
                 unsafe { out.write(value) };
                 Ok(())

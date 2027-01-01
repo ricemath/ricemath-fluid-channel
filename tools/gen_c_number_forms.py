@@ -2,8 +2,8 @@
 
 import csv
 import importlib
-from fractions import Fraction
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,11 +19,15 @@ STRUCTS = {
 }
 PATTERN = re.compile(
     r'^([a-z_]+)! \{ "[^"]*", rm_fluidchannel_(\w+), rm_fluidchannel_\w+_f32, '
-    r'(?:(\w+)::)?(\w+)(?:, ([^}]*?))? \}', re.MULTILINE
+    r"(?:(\w+)::)?(\w+)(?:, ([^}]*?))? \}",
+    re.MULTILINE,
 )
 
 
-def inputs():
+Export = tuple[str, str, str, str, list[str], dict[str, str]]
+
+
+def inputs() -> tuple[dict[str, dict[str, str]], list[Export]]:
     """Read the index and the existing export declarations."""
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
@@ -31,13 +35,31 @@ def inputs():
     for file in ("lib.rs", "expansion.rs"):
         text = (ROOT / "capi/src" / file).read_text()
         for shape, name, module, core, args in PATTERN.findall(text):
-            if shape not in ("numbers", "compound", "section", "culvert", "reach", "reach_steps", "classification", "profile"):
+            if shape not in (
+                "numbers",
+                "compound",
+                "section",
+                "culvert",
+                "reach",
+                "reach_steps",
+                "classification",
+                "profile",
+            ):
                 continue
-            found.append((shape, name, module or "shapes", core, [a for a in args.strip().split(", ") if a], rows[name]))
+            found.append(
+                (
+                    shape,
+                    name,
+                    module or "shapes",
+                    core,
+                    [a for a in args.strip().split(", ") if a],
+                    rows[name],
+                )
+            )
     return rows, found
 
 
-def header(found):
+def header(found: list[Export]) -> list[str]:
     """Return declarations inserted in the main header, without any include cycle."""
     lines = ["typedef struct { int64_t num; int64_t den; } rm_ratio;"]
     for kind, fields in STRUCTS.items():
@@ -46,24 +68,49 @@ def header(found):
             body = [f"{scalar} {f};" for f in fields]
             if tail:
                 body.append(f"int32_t {tail};")
-            lines.append(f"typedef struct {{ {' '.join(body)} }} rm_fluidchannel_{kind.lower()}_{suffix};")
+            lines.append(
+                f"typedef struct {{ {' '.join(body)} }} rm_fluidchannel_{kind.lower()}_{suffix};"
+            )
     for f in found:
         for suffix in ("ratio", "i64"):
-            if f[0] != "profile" and f[5]["ratio" if suffix == "ratio" else "integer"] != "-":
+            if (
+                f[0] != "profile"
+                and f[5]["ratio" if suffix == "ratio" else "integer"] != "-"
+            ):
                 params, _, _, _ = signature(f, suffix, c=True)
                 lines.append(f"int32_t {PREFIX}{f[1]}_{suffix}({', '.join(params)});")
     return lines
 
 
-def signature(f, suffix, c=False):
+def signature(
+    f: Export, suffix: str, *, c: bool = False
+) -> tuple[list[str], list[str], list[str], str]:
     """Return parameters and argument names for a supported binding shape."""
     shape, _, _, _, args, row = f
-    scalar = ("rm_ratio" if suffix == "ratio" else "int64_t") if c else ("RmRatio" if suffix == "ratio" else "i64")
+    scalar = (
+        ("rm_ratio" if suffix == "ratio" else "int64_t")
+        if c
+        else ("RmRatio" if suffix == "ratio" else "i64")
+    )
     real = list(args)
     if shape == "compound":
-        real = ["bottom_width", "side_slope", "bank_height", "left_width", "right_width", "depth", *args]
+        real = [
+            "bottom_width",
+            "side_slope",
+            "bank_height",
+            "left_width",
+            "right_width",
+            "depth",
+            *args,
+        ]
         real = list(dict.fromkeys(real))
-    structs = {"section": ["Section"], "classification": ["Section"], "culvert": ["Culvert"], "reach": ["Section", "Reach"], "reach_steps": ["Section", "Reach"]}.get(shape, [])
+    structs = {
+        "section": ["Section"],
+        "classification": ["Section"],
+        "culvert": ["Culvert"],
+        "reach": ["Section", "Reach"],
+        "reach_steps": ["Section", "Reach"],
+    }.get(shape, [])
     out = "rm_ratio" if c else "RmRatio"
     if row["ratio"] != "exact":
         out = "double" if c else "f64"
@@ -72,25 +119,44 @@ def signature(f, suffix, c=False):
     params = []
     for kind in structs:
         name = kind.lower()
-        params.append(f"const rm_fluidchannel_{name}_{suffix} *{name}" if c else f"{name}: *const RmFluidchannel{kind}<{scalar}>")
+        params.append(
+            f"const rm_fluidchannel_{name}_{suffix} *{name}"
+            if c
+            else f"{name}: *const RmFluidchannel{kind}<{scalar}>"
+        )
     for a in real:
         type_ = ("uint32_t" if c else "u32") if a == "steps" else scalar
         params.append(f"{type_} {a}" if c else f"{a}: {type_}")
-    params += [f"{out} *out", "rm_fluidchannel_error_detail *detail"] if c else [f"out: *mut {out}", "detail: *mut RmFluidchannelErrorDetail"]
+    params += (
+        [f"{out} *out", "rm_fluidchannel_error_detail *detail"]
+        if c
+        else [f"out: *mut {out}", "detail: *mut RmFluidchannelErrorDetail"]
+    )
     return params, real, structs, out
 
 
-def wrapper(f, suffix):
+def wrapper(f: Export, suffix: str) -> str:
     """Render a full exported function, including checks and output commit."""
     shape, name, module, core, _, row = f
     params, real, structs, _ = signature(f, suffix)
     names = [s.lower() for s in structs] + real + ["out"]
-    lines = [f"/// The `{suffix}` form of the plain C function `{name}`.", "/// # Safety", "/// Pointers must be aligned and valid; outputs and detail must be writable and disjoint.", "#[unsafe(no_mangle)]", f"pub unsafe extern \"C\" fn {PREFIX}{name}_{suffix}({', '.join(params)}) -> i32 {{", f"    finish(run(&{names!r}, || {{".replace("'", '"')]
+    lines = [
+        f"/// The `{suffix}` form of the plain C function `{name}`.",
+        "/// # Safety",
+        "/// Pointers must be aligned and valid; outputs and detail must be writable and disjoint.",
+        "#[unsafe(no_mangle)]",
+        f'pub unsafe extern "C" fn {PREFIX}{name}_{suffix}({", ".join(params)}) -> i32 {{',
+        f"    finish(run(&{names!r}, || {{".replace("'", '"'),
+    ]
     for s in [s.lower() for s in structs] + ["out"]:
         lines.append(f'        not_null("{s}", {s})?;')
     for kind in structs:
         s = kind.lower()
-        lines += ["        // SAFETY: caller guarantees readable aligned storage; null was checked.", f"        let {s} = unsafe {{ &*{s} }};", f'        let {s} = convert_{s}({s})?;']
+        lines += [
+            "        // SAFETY: caller guarantees readable aligned storage; null was checked.",
+            f"        let {s} = unsafe {{ &*{s} }};",
+            f"        let {s} = convert_{s}({s})?;",
+        ]
     exact = row["ratio"] == "exact"
     for a in real:
         if a != "steps":
@@ -103,23 +169,41 @@ def wrapper(f, suffix):
         call.insert(0, "culvert_of(&culvert)?")
     elif shape in ("reach", "reach_steps"):
         end = ["[depth_start, depth_end]", "steps"] if shape == "reach_steps" else real
-        call = ["section_of(&section)?", *[f"reach.{p}" for p in STRUCTS["Reach"]], *end]
+        call = [
+            "section_of(&section)?",
+            *[f"reach.{p}" for p in STRUCTS["Reach"]],
+            *end,
+        ]
     elif shape == "compound":
-        lines.append("        let compound = shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };")
+        lines.append(
+            "        let compound = shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };"
+        )
         call = ["&compound", *real[5:]]
     path = f"{module}::{core}{'_ratio' if exact else ''}"
     lines.append(f"        let value = {path}({', '.join(call)})?;")
     if exact:
         lines.append("        let value = output_ratio(value)?;")
     if shape == "classification":
-        lines.append("        let value = value as i32;")
-    lines += ["        // SAFETY: caller guarantees writable aligned storage; null was checked.", "        unsafe { out.write(value) };", "        Ok(())", "    }), detail)", "}"]
+        lines.append("        let value = profile_code(value)?;")
+    lines += [
+        "        // SAFETY: caller guarantees writable aligned storage; null was checked.",
+        "        unsafe { out.write(value) };",
+        "        Ok(())",
+        "    }), detail)",
+        "}",
+    ]
     return "\n".join(lines)
 
 
-def render(found):
+def render(found: list[Export]) -> str:
     """Build the Rust module from the table and existing export shapes."""
-    lines = [BANNER, "//! Checked integer and ratio C exports.\n", "use super::*;", "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};", '''
+    lines = [
+        BANNER,
+        "//! Checked integer and ratio C exports.\n",
+        "use super::{RmFluidchannelSection, RmFluidchannelReach, RmFluidchannelCulvert, RmFluidchannelErrorDetail, finish, run, not_null, section_of, culvert_of, profile_code};",
+        "use ricemath_fluid_channel::{Error, uniform, normal, gvf, step, culvert, section, critical, energy, jump, weir};",
+        "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};",
+        """
 /// An exact C input ratio; a zero denominator is invalid.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -157,17 +241,25 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
     let fail = |_| Error::NoValue { reason: "the exact ratio does not fit in int64_t" };
     Ok(RmRatio { num: i64::try_from(x.numer()).map_err(fail)?, den: i64::try_from(x.denom()).map_err(fail)? })
 }
-''']
+""",
+    ]
     for kind, fields in STRUCTS.items():
         s = kind.lower()
         tail = {"Section": "kind", "Culvert": "barrel"}.get(kind)
-        lines.append(f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) -> Result<RmFluidchannel{kind}<f64>, Error> {{")
+        lines.append(
+            f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) -> Result<RmFluidchannel{kind}<f64>, Error> {{"
+        )
         lines.append(f"    Ok(RmFluidchannel{kind} {{")
         for field in fields:
             # Unselected struct fields are deliberately ignored by the existing boundary.
             condition = None
             if kind == "Section":
-                condition = {"width": "x.kind == 0", "bottom_width": "x.kind == 1", "side_slope": "x.kind == 1 || x.kind == 2", "diameter": "x.kind == 3"}[field]
+                condition = {
+                    "width": "x.kind == 0",
+                    "bottom_width": "x.kind == 1",
+                    "side_slope": "x.kind == 1 || x.kind == 2",
+                    "diameter": "x.kind == 3",
+                }[field]
             if kind == "Culvert" and field in ("diameter", "span", "rise"):
                 condition = "x.barrel == 0" if field == "diameter" else "x.barrel == 1"
             val = f'real(x.{field}, "{field}")?'
@@ -179,18 +271,25 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
         lines += ["    })", "}"]
     for f in found:
         for suffix in ("ratio", "i64"):
-            if f[0] != "profile" and f[5]["ratio" if suffix == "ratio" else "integer"] != "-":
+            if (
+                f[0] != "profile"
+                and f[5]["ratio" if suffix == "ratio" else "integer"] != "-"
+            ):
                 lines.append(wrapper(f, suffix))
     return "\n".join(lines) + "\n"
 
 
-def example_tests(found):
+def example_tests(found: list[Export]) -> str:
     """Generate one binding call per example/form, compared with the core function."""
     sys.path.insert(0, str(ROOT / "tools"))
     forms = importlib.import_module("gen_number_forms")
-    lines = [BANNER, "//! Calls from the number-form index through every supported C form.",
-             "use ricemath_fluid_channel_capi::{*, expansion::*, number_forms::*};",
-             "use ricemath_fluid_channel::{self as core_api, Error};"]
+    lines = [
+        BANNER,
+        "//! Calls from the number-form index through every supported C form.",
+        "use ricemath_fluid_channel_capi::{RmFluidchannelSection, RmFluidchannelReach, RmFluidchannelCulvert};",
+        "use ricemath_fluid_channel_capi::number_forms::RmRatio;",
+        "use ricemath_fluid_channel::{self as core_api, Error};",
+    ]
     for f in found:
         shape, name, module, core, _, row = f
         if shape == "profile":
@@ -199,26 +298,42 @@ def example_tests(found):
         examples = forms.split_top(row["example"])
         original = dict(zip((p.name for p in definition.params), examples, strict=True))
         for suffix in ("f32", "ratio", "i64"):
-            if row["f32" if suffix == "f32" else "ratio" if suffix == "ratio" else "integer"] == "-":
+            if (
+                row[
+                    "f32"
+                    if suffix == "f32"
+                    else "ratio"
+                    if suffix == "ratio"
+                    else "integer"
+                ]
+                == "-"
+            ):
                 continue
             _, real, structs, _ = signature(f, "ratio")
             values = dict(original)
             if shape == "reach_steps":
-                ends = forms.split_top(values.get("depths", values.get("depth", "[1.0, 2.0]")).strip("[]"))
+                ends = forms.split_top(
+                    values.get("depths", values.get("depth", "[1.0, 2.0]")).strip("[]")
+                )
                 values.update(zip(("depth_start", "depth_end"), ends, strict=True))
             if shape == "compound":
                 compound = next(v for v in original.values() if "Compound" in v)
                 values.update(re.findall(r"(\w+): ([0-9.eE_-]+)", compound))
             cargs, expected_args = [], {}
-            def literal(text):
+
+            def literal(text: str) -> tuple[str, str]:
                 n = forms.number(text)
                 if n is None:
                     raise ValueError((name, text))
                 if suffix == "ratio":
-                    return f"RmRatio {{ num: {n.numerator}, den: {n.denominator} }}", f"({n.numerator}.0_f64 / {n.denominator}.0_f64)"
+                    return (
+                        f"RmRatio {{ num: {n.numerator}, den: {n.denominator} }}",
+                        f"{n.numerator}.0_f64 / {n.denominator}.0_f64",
+                    )
                 if suffix == "i64":
                     return str(int(n)), f"{int(n)}.0_f64"
                 return f"{float(n)!r}_f32", f"{float(n)!r}_f32"
+
             lines += ["#[test]", f"fn {name}_{suffix}_example() {{"]
             for kind in structs:
                 key = kind.lower()
@@ -233,15 +348,45 @@ def example_tests(found):
                     plain_body.append(f"{field}: {y}")
                 if kind == "Section":
                     variant = re.search(r"Section::(\w+)", source)[1]
-                    body.append(f"kind: {dict(Rectangular=0, Trapezoidal=1, Triangular=2, Circular=3)[variant]}")
-                    needed = dict(Rectangular=["width"], Trapezoidal=["bottom_width", "side_slope"], Triangular=["side_slope"], Circular=["diameter"])[variant]
-                    expected_args["section"] = f"core_api::Section::{variant} {{ " + ", ".join(v for v in plain_body if v.split(":")[0] in needed) + " }"
+                    body.append(
+                        f"kind: {dict(Rectangular=0, Trapezoidal=1, Triangular=2, Circular=3)[variant]}"
+                    )
+                    needed = dict(
+                        Rectangular=["width"],
+                        Trapezoidal=["bottom_width", "side_slope"],
+                        Triangular=["side_slope"],
+                        Circular=["diameter"],
+                    )[variant]
+                    expected_args["section"] = (
+                        f"core_api::Section::{variant} {{ "
+                        + ", ".join(v for v in plain_body if v.split(":")[0] in needed)
+                        + " }"
+                    )
                 elif kind == "Culvert":
                     body.append("barrel: 1")
-                    expected_args["culvert"] = "core_api::Culvert { barrel: core_api::Barrel::Box { " + ", ".join(v for v in plain_body if v.startswith(("span:", "rise:"))) + " }, " + ", ".join(v for v in plain_body if v.startswith(("length:", "n:", "entrance_loss:"))) + " }"
+                    expected_args["culvert"] = (
+                        "core_api::Culvert { barrel: core_api::Barrel::Box { "
+                        + ", ".join(
+                            v for v in plain_body if v.startswith(("span:", "rise:"))
+                        )
+                        + " }, "
+                        + ", ".join(
+                            v
+                            for v in plain_body
+                            if v.startswith(("length:", "n:", "entrance_loss:"))
+                        )
+                        + " }"
+                    )
                 else:
-                    expected_args.update({k: y.split(": ", 1)[1] for k, y in zip(STRUCTS[kind], plain_body, strict=True)})
-                lines.append(f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};")
+                    expected_args.update(
+                        {
+                            k: y.split(": ", 1)[1]
+                            for k, y in zip(STRUCTS[kind], plain_body, strict=True)
+                        }
+                    )
+                lines.append(
+                    f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};"
+                )
                 cargs.append(f"&{key}")
             for a in real:
                 if a == "steps":
@@ -252,42 +397,104 @@ def example_tests(found):
                 cargs.append(x)
                 expected_args[a] = y
             if shape == "reach_steps":
-                expected_args["depths"] = "[" + expected_args["depth_start"] + ", " + expected_args["depth_end"] + "]"
+                expected_args["depths"] = (
+                    "["
+                    + expected_args["depth_start"]
+                    + ", "
+                    + expected_args["depth_end"]
+                    + "]"
+                )
             if shape == "compound":
                 body = ", ".join(k + ": " + expected_args[k] for k in real[:5])
                 compound = "&core_api::shapes::Compound { " + body + " }"
                 expected_args[definition.params[0].name] = compound
-            args = [expected_args.get(p.name, original[p.name]) for p in definition.params]
+            args = [
+                expected_args.get(p.name, original[p.name]) for p in definition.params
+            ]
             expected = f"core_api::{module}::{core}({', '.join(args)})"
             exact = row["ratio"] == "exact" and suffix != "f32"
-            out = "RmRatio { num: 0, den: 1 }" if exact else "0_i32" if shape == "classification" else "0.0"
-            lines += [f"    let expected = {expected};", f"    let mut out = {out};", "    // SAFETY: all inputs and outputs are valid local values with disjoint storage.", f"    let code = unsafe {{ {PREFIX}{name}_{suffix}({', '.join(cargs)}, &mut out, std::ptr::null_mut()) }};", "    match expected {", "        Ok(value) => {", "            assert_eq!(code, 0);"]
+            out = (
+                "RmRatio { num: 0, den: 1 }"
+                if exact
+                else "0_i32"
+                if shape == "classification"
+                else "0.0"
+            )
+            lines += [
+                f"    let expected = {expected};",
+                f"    let mut out = {out};",
+                "    // SAFETY: all inputs and outputs are valid local values with disjoint storage.",
+                f"    let code = unsafe {{ ricemath_fluid_channel_capi::{'number_forms::' if suffix != 'f32' else 'expansion::' if module in ('shapes', 'sediment') else ''}{PREFIX}{name}_{suffix}({', '.join(cargs)}, &mut out, std::ptr::null_mut()) }};",
+                "    match expected {",
+                "        Ok(value) => {",
+                "            assert_eq!(code, 0);",
+            ]
             if exact:
-                lines.append("            assert!((out.num as f64 / out.den as f64 - value).abs() <= value.abs() * 1e-12);")
+                lines.append(
+                    "            assert!((core_api::ExactNumber::to_f64((out.num, out.den)).unwrap() - value).abs() <= value.abs() * 1e-12);"
+                )
             elif shape == "classification":
-                lines.append("            assert_eq!(out, value as i32);")
+                lines.append("            assert_eq!(out, value as i32 + 1);")
             else:
                 lines.append("            assert_eq!(out.to_bits(), value.to_bits());")
-            lines += ["        }", "        Err(e) => assert_eq!(code.rem_euclid(256), match e { Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),", "    }", "}"]
+            lines += [
+                "        }",
+                "        Err(e) => assert_eq!(code.rem_euclid(256), match e { Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),",
+                "    }",
+                "}",
+            ]
     return "\n".join(lines) + "\n"
 
 
-def main():
+def main() -> None:
     """Write generated files or check that they match their inputs."""
     rows, found = inputs()
     text = render(found)
-    text = subprocess.run(["rustfmt", "--edition", "2024"], input=text, text=True, capture_output=True, check=True).stdout
+    text = subprocess.run(
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        input=text,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
     supported = {f[1] for f in found}
     coverage = ["function\tf32\tratio\ti64\treason"]
     for name, row in rows.items():
-        reason = "" if name in supported else "the present C binding has no entry point for this Rust function"
+        reason = (
+            ""
+            if name in supported
+            else "the present C binding has no entry point for this Rust function"
+        )
         profile = name == "standard_step_profile"
         if profile:
             reason = "ratio and i64: station arrays need caller work storage to convert without allocation"
-        coverage.append("\t".join([name, "yes" if name in supported and row["f32"] != "-" else "-", "yes" if name in supported and not profile and row["ratio"] != "-" else "-", "yes" if name in supported and not profile and row["integer"] != "-" else "-", reason or row["reason"]]))
-    outputs = {ROOT / "capi/src/number_forms.rs": text, ROOT / "docs/c-number-forms.tsv": "\n".join(coverage) + "\n"}
+        coverage.append(
+            "\t".join(
+                [
+                    name,
+                    "yes" if name in supported and row["f32"] != "-" else "-",
+                    "yes"
+                    if name in supported and not profile and row["ratio"] != "-"
+                    else "-",
+                    "yes"
+                    if name in supported and not profile and row["integer"] != "-"
+                    else "-",
+                    reason or row["reason"],
+                ]
+            )
+        )
+    outputs = {
+        ROOT / "capi/src/number_forms.rs": text,
+        ROOT / "docs/c-number-forms.tsv": "\n".join(coverage) + "\n",
+    }
     tests = example_tests(found)
-    tests = subprocess.run(["rustfmt", "--edition", "2024"], input=tests, text=True, capture_output=True, check=True).stdout
+    tests = subprocess.run(
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        input=tests,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
     outputs[ROOT / "capi/tests/number_forms_generated.rs"] = tests
     for path, content in outputs.items():
         if "--check" in sys.argv:

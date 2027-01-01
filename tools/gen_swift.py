@@ -130,7 +130,12 @@ def parse_headers() -> list[Proto]:
             if found is None or found.group(1) in UTILITIES:
                 continue
             # The number forms of this language come with their own task.
-            if found.group(1).endswith(("_ratio", "_i64")) and re.search(r"\b" + re.escape(found.group(1).rsplit("_", 1)[0]) + r"\(", "\n".join((INCLUDE / h).read_text() for h in HEADERS)):
+            if found.group(1).endswith(("_ratio", "_i64")) and re.search(
+                r"\b"
+                + re.escape("rm_fluidchannel_" + found.group(1).rsplit("_", 1)[0])
+                + r"\(",
+                "\n".join((INCLUDE / h).read_text() for h in HEADERS),
+            ):
                 continue
             params = [parse_param(x) for x in found.group(2).split(",")]
             proto = Proto(found.group(1), params, doc)
@@ -188,7 +193,11 @@ def argument(prm: Param, kind: str, variant: str) -> tuple[str, str, str]:
     local = camel(prm.name)
     number = real(variant)
     handlers = {
-        "scalar": (f"{local}: {number}", "", f"{local}.c" if number[0] == "M" else local),
+        "scalar": (
+            f"{local}: {number}",
+            "",
+            f"{local}.c" if number[0] == "M" else local,
+        ),
         "steps": ("steps: UInt32", "", "steps"),
         "stations": (f"stations: [{number}]", "", "stations"),
         "len": ("", "", "stations.count"),
@@ -217,8 +226,12 @@ def output(proto: Proto, kind: str) -> tuple[str, str]:
     }
     if kind == "out_real" and "stations" in proto.kinds:
         pre["out_real"] = f"var out = [{number}](repeating: 0, count: stations.count)"
-    names = {"out_value": "outValue", "out_std": "outStdDev", "out_note": "outNote",
-             "out_grad": "outGrad"}
+    names = {
+        "out_value": "outValue",
+        "out_std": "outStdDev",
+        "out_note": "outNote",
+        "out_grad": "outGrad",
+    }
     return pre[kind], "&" + names.get(kind, "out")
 
 
@@ -239,8 +252,10 @@ def return_expression(proto: Proto) -> str:
     """Return the Swift expression that builds the result."""
     suffix = "F32" if is_f32(proto.variant) else ""
     if proto.variant.startswith("prop"):
-        return ("Propagated" + suffix + "(value: outValue, stdDev: outStdDev, "
-                "note: Note(code: outNote), gradient: outGrad)")
+        return (
+            "Propagated" + suffix + "(value: outValue, stdDev: outStdDev, "
+            "note: Note(code: outNote), gradient: outGrad)"
+        )
     if proto.variant in ("u", "u32"):
         return f"MeasuredResult{suffix}(out)"
     if "out_int" in proto.kinds:
@@ -263,7 +278,9 @@ def render(proto: Proto) -> str:
         sig += [text] if text else []
         pre += [line] if line else []
         args.append(arg)
-    proto.signature = f"{swift_name(proto)}({', '.join(sig)}) throws -> {result_type(proto)}"
+    proto.signature = (
+        f"{swift_name(proto)}({', '.join(sig)}) throws -> {result_type(proto)}"
+    )
     body = [*checks(proto), *pre]
     body.append(f"let code = rm_fluidchannel_{proto.short}({', '.join(args)})")
     body += ["try check(code, detail)", f"return {return_expression(proto)}"]
@@ -291,9 +308,9 @@ def struct_source(kind: str, variant: str) -> str:
     out.append(f"    public init({params}) {{")
     out += [f"        self.{n} = {n}" for n, _, _ in props] + ["    }"]
     out += constructors(kind, name, number)
-    cargs = ", ".join(
-        f"{x}: {camel(x)}{'.c' if measured else ''}" for x in fields
-    ) + (f", {extra}: {extra}" if extra else "")
+    cargs = ", ".join(f"{x}: {camel(x)}{'.c' if measured else ''}" for x in fields) + (
+        f", {extra}: {extra}" if extra else ""
+    )
     out += [f"    var c: {cname} {{ {cname}({cargs}) }}", "}", ""]
     return "\n".join(out)
 
@@ -301,22 +318,28 @@ def struct_source(kind: str, variant: str) -> str:
 def constructors(kind: str, name: str, number: str) -> list[str]:
     """Return the named constructors of a section or a culvert."""
     shapes = {
-        "section": [("rectangle", ["width"], "kind", 0),
-                    ("trapezoid", ["bottomWidth", "sideSlope"], "kind", 1),
-                    ("triangle", ["sideSlope"], "kind", 2),
-                    ("circle", ["diameter"], "kind", 3)],
-        "culvert": [("circular", ["diameter", "length", "n", "entranceLoss"], "barrel", 0),
-                    ("box", ["span", "rise", "length", "n", "entranceLoss"], "barrel", 1)],
+        "section": [
+            ("rectangle", ["width"], "kind", 0),
+            ("trapezoid", ["bottomWidth", "sideSlope"], "kind", 1),
+            ("triangle", ["sideSlope"], "kind", 2),
+            ("circle", ["diameter"], "kind", 3),
+        ],
+        "culvert": [
+            ("circular", ["diameter", "length", "n", "entranceLoss"], "barrel", 0),
+            ("box", ["span", "rise", "length", "n", "entranceLoss"], "barrel", 1),
+        ],
     }.get(kind, [])
     out: list[str] = []
     for label, names, extra, value in shapes:
         params = ", ".join(f"{n}: {number}" for n in names)
         call = ", ".join(f"{n}: {n}" for n in names)
-        out.extend((
-            f"    public static func {label}({params}) -> {name} {{",
-            f"        {name}({call}, {extra}: {value})",
-            "    }",
-        ))
+        out.extend(
+            (
+                f"    public static func {label}({params}) -> {name} {{",
+                f"        {name}({call}, {extra}: {value})",
+                "    }",
+            )
+        )
     return out
 
 
@@ -390,7 +413,9 @@ def replay_expression(proto: Proto, *, f32: bool) -> str:
             args.append(label + "r.steps()")
         elif kind == "scalar":
             lead = "r.lead()" if first and "culvert" in proto.kinds else f"r.{letter}()"
-            args.append(label + (f"Float({lead})" if lead == "r.lead()" and f32 else lead))
+            args.append(
+                label + (f"Float({lead})" if lead == "r.lead()" and f32 else lead)
+            )
             first = False
     call = f"{swift_name(proto)}({', '.join(args)})"
     result = f"try {call}"
@@ -404,8 +429,13 @@ def replay_expression(proto: Proto, *, f32: bool) -> str:
 def replay_source(protos: list[Proto]) -> str:
     """Return the source of the replay table for the test target."""
     out = [BANNER, "import RiceMathFluidChannel", ""]
-    for name, f32, variant in (("replayDouble", False, "plain"), ("replayFloat", True, "f32")):
-        out.append(f"let {name}: [String: @Sendable (ReplayArguments) throws -> Double] = [")
+    for name, f32, variant in (
+        ("replayDouble", False, "plain"),
+        ("replayFloat", True, "f32"),
+    ):
+        out.append(
+            f"let {name}: [String: @Sendable (ReplayArguments) throws -> Double] = ["
+        )
         out.extend(
             replay_expression(proto, f32=f32)
             for proto in protos
@@ -421,7 +451,9 @@ def doc_sections() -> dict[str, dict[str, str]]:
     parts = re.split(r"^### (\S+)\s*$", text, flags=re.MULTILINE)
     found: dict[str, dict[str, str]] = {}
     for name, body in zip(parts[1::2], parts[2::2], strict=True):
-        words = re.search(r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.MULTILINE)
+        words = re.search(
+            r"^\*\*In plain words:\*\*([^\n]*(?:\n(?!\s*$).+)*)", body, re.MULTILINE
+        )
         inputs = re.search(r"^- \*\*Inputs:\*\* (.*)$", body, re.MULTILINE)
         result = re.search(r"^- \*\*Result:\*\* (.*)$", body, re.MULTILINE)
         found[name] = {
@@ -443,7 +475,9 @@ def page_block(protos: list[Proto]) -> str:
         info = docs.get(base, {"plain": "", "inputs": UNKNOWN, "result": UNKNOWN})
         name = swift_name(forms[(base, "plain")])
         inputs = info["inputs"].replace("|", "/")
-        rows.append(f"| `{base}` | `{name}` | {inputs} | {info['result'].replace('|', '/')} |")
+        rows.append(
+            f"| `{base}` | `{name}` | {inputs} | {info['result'].replace('|', '/')} |"
+        )
         if base in docs and info["plain"]:
             sections.append(section_text(base, info["plain"], forms))
     return "\n".join([*rows, "", *sections])
@@ -452,8 +486,12 @@ def page_block(protos: list[Proto]) -> str:
 def section_text(base: str, plain: str, forms: dict[tuple[str, str], Proto]) -> str:
     """Return the page section of one function."""
     lines = [f"### `{base}`", "", f"**In plain words:** {plain}", ""]
-    labels = (("plain", "Call"), ("f32", "Float form"), ("u", "With a standard deviation"),
-              ("prop", "With a standard deviation and a gradient"))
+    labels = (
+        ("plain", "Call"),
+        ("f32", "Float form"),
+        ("u", "With a standard deviation"),
+        ("prop", "With a standard deviation and a gradient"),
+    )
     for variant, label in labels:
         if (base, variant) in forms:
             lines.append(f"- **{label}:** `{forms[(base, variant)].signature}`")
@@ -490,9 +528,13 @@ def main() -> int:
     """Write the generated files, or with --check compare them with the files on disk."""
     files = outputs()
     if "--check" in sys.argv[1:]:
-        bad = [p for p, text in files.items() if not p.is_file() or p.read_text() != text]
+        bad = [
+            p for p, text in files.items() if not p.is_file() or p.read_text() != text
+        ]
         for path in bad:
-            print(f"gen_swift: {path.relative_to(ROOT)} differs from the generator output")
+            print(
+                f"gen_swift: {path.relative_to(ROOT)} differs from the generator output"
+            )
         return 1 if bad else 0
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
