@@ -148,7 +148,12 @@ def _wrap(name: str, plain: Callable, single: Callable, *, force_single: bool = 
     @functools.wraps(plain)
     def function(*args: object, **kwargs: object) -> object:
         values = dict(signature.bind(*args, **kwargs).arguments)
-        leaves = [item for key, value in values.items() for item in _leaves(key, value)]
+        leaves = [
+            item
+            for key, value in values.items()
+            if not (name == "standard_step_profile" and key == "depths")
+            for item in _leaves(key, value)
+        ]
         if any(isinstance(item, bool) for item in leaves) or isinstance(values.get("steps"), bool):
             message = "bool is not a real-number input"
             raise TypeError(message)

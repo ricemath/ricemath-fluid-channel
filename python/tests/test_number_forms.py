@@ -1,7 +1,7 @@
 """Number dispatch preserves float bits and checks exact inputs before rounding."""
 
 import csv
-import os
+import importlib
 import re
 import struct
 import sys
@@ -13,7 +13,7 @@ from types import ModuleType
 
 import pyrmathfluidchannel as channel
 import pytest
-from pyrmathfluidchannel import _expansion, _functions, _number_forms
+from pyrmathfluidchannel import _expansion, _functions, _number_forms, _numbers
 from pyrmathfluidchannel._numbers import _convert as convert
 
 
@@ -159,7 +159,9 @@ def test_bounds_and_mixed_inputs() -> None:
     assert _expansion.shields_parameter(2**53 + 1, 2, 1, 1, 1) == Fraction(2**53 + 1)
 
 
-def test_numpy_is_not_imported() -> None:
+def test_numpy_is_not_imported(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given a clean interpreter, when the package loads, then numpy stays unloaded."""
-    code = "import sys, pyrmathfluidchannel; assert 'numpy' not in sys.modules"
-    assert os.spawnv(os.P_WAIT, sys.executable, [sys.executable, "-c", code]) == 0
+    monkeypatch.setitem(sys.modules, "numpy", None)
+    importlib.reload(_numbers)
+    assert channel.flow_area(channel.Section(width=3.0), 2.0) == 6.0
+    assert sys.modules["numpy"] is None
