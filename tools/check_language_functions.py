@@ -200,6 +200,13 @@ def main() -> None:
         if mode == "--write":
             write_gaps(gap_file, lost, rows)
         errors = check(lost, rows, read_gaps(gap_file))
+    if mode not in ("--exports", "--self-test"):
+        # The number forms of a language come with its own task; its plain call must exist.
+        for language, name in lost:
+            if name.endswith(("_ratio", "_i64")):
+                base = name.rsplit("_", 1)[0]
+                if base not in all_names or not spellings(base) & have[language]:
+                    errors.append(f"{language}: {name}: its plain function {base} is absent")
     if errors:
         sys.exit("\n".join(errors))
     print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
