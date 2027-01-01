@@ -285,8 +285,27 @@ static void expansion(void)
     CHECK(rm_fluidchannel_parabola_area(1.5, 4.0, NULL, &d) == 5 + 256 * 3);
 }
 
+/* Given C number types, when forms run, then exact values and errors cross the ABI. */
+static void number_types(void)
+{
+    double out = 71;
+    rm_ratio exact = {0, 1};
+    rm_ratio one = {1, 1};
+    rm_ratio big = {INT64_C(9007199254740993), 1};
+    CHECK(rm_fluidchannel_parabola_top_width_ratio(one, one, &out, NULL) == 0);
+    CHECK(out == 2);
+    CHECK(rm_fluidchannel_parabola_top_width_i64(1, 1, &out, NULL) == 0);
+    CHECK(out == 2);
+    CHECK(rm_fluidchannel_error_kind(
+        rm_fluidchannel_parabola_top_width_ratio(big, one, &out, NULL)) == 1);
+    CHECK(out == 2);
+    CHECK(rm_fluidchannel_critical_shear_stress_i64(1, 3, 1, 1, 1, &exact, NULL) == 0);
+    CHECK(exact.num == 2 && exact.den == 1);
+}
+
 int main(void)
 {
+    number_types();
     expansion();
     layout();
     layout_f32();

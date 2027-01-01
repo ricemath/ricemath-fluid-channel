@@ -1,3 +1,4 @@
+capi/src/number_forms.rs
 src/batch/kernel.rs
 src/batch.rs
 src/culvert.rs

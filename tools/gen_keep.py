@@ -29,6 +29,7 @@ def exported_names() -> list[str]:
 def module_paths() -> dict[str, str]:
     """Map each source file of capi/src to its module path inside the crate."""
     paths = {"lib.rs": ""}
+    paths["number_forms.rs"] = "number_forms::"
     paths["expansion.rs"] = "expansion::"
     paths["uncertain.rs"] = "uncertain::"
     paths["measured.rs"] = "uncertain::measured::"
@@ -41,7 +42,7 @@ def locate(name: str, paths: dict[str, str]) -> str:
     found = [
         prefix
         for file, prefix in sorted(paths.items())
-        if word.search((SOURCES / file).read_text(encoding="utf-8"))
+        if word.search(re.sub(r"//[^\n]*", "", (SOURCES / file).read_text(encoding="utf-8")))
     ]
     if len(found) != 1:
         message = f"gen_keep: {name} is in {len(found)} source files of capi/src"

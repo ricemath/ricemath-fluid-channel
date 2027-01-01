@@ -109,6 +109,12 @@ internal static class Program
         var methods = typeof(FluidChannel).GetMethods(BindingFlags.Public | BindingFlags.Static);
         foreach (string name in names)
         {
+            // The number forms of this language come with their own task.
+            if ((name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+                && methods.Any(m => m.Name == Pascal(name[..name.LastIndexOf('_')])))
+            {
+                continue;
+            }
             bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
             if (CannotCall.Contains(name))
             {
