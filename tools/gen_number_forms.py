@@ -495,14 +495,32 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
-    call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
-    plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
+    ratio_args = call_args(f, args, "ratio", "")
+    plain_args = call_args(f, args, "f64", "")
+    outs = [p for p in f.params if p.kind == "out"]
+    setup = []
+    for p, arg in zip(f.params, args, strict=True):
+        if p.kind == "out":
+            size = arg.rsplit(";", 1)[-1].strip(" ]")
+            setup.append(
+                f'        let (mut {p.name}_ratio, mut {p.name}_f64) = '
+                f'([Err(number::refused("output")); {size}], '
+                f'[Err(number::refused("output")); {size}]);'
+            )
+    if outs:
+        ratio_args = ratio_args.replace("&mut output_f64", "&mut output_ratio")
+    call = f"{f.name}_ratio({ratio_args})"
+    plain = f"super::super::{f.name}({plain_args})"
     checked = f.result.startswith("Result")
     if formula:
         plain += ".unwrap()" * checked
-        return [f"        number::agrees({call}, {plain});"]
+        return [*setup, f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    lines = [
+        *setup,
+        f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});",
+    ]
+    lines += [f"        assert_eq!({p.name}_ratio, {p.name}_f64);" for p in outs]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
