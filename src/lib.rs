@@ -145,3 +145,52 @@ mod tests {
         assert_eq!(super::VERSION.split('.').count(), 3);
     }
 }
+
+pub use critical::{critical_depth_ratio, froude_number_ratio};
+
+pub use culvert::{
+    culvert_full_flow_discharge_ratio, culvert_full_flow_loss_ratio,
+    culvert_outlet_control_discharge_ratio, culvert_outlet_control_headwater_ratio,
+};
+
+pub use energy::{
+    alternate_depth_ratio, energy_discharge_ratio, max_discharge_at_energy_ratio,
+    minimum_specific_energy_ratio, specific_energy_ratio,
+};
+
+pub use gvf::{
+    direct_step_length_ratio, friction_slope_ratio, gvf_slope_ratio, profile_class_ratio,
+};
+
+pub use jump::{jump_head_loss_ratio, sequent_depth_ratio, specific_force_ratio};
+
+pub use normal::{chezy_normal_depth_ratio, normal_depth_ratio};
+
+pub use section::{
+    centroid_depth_ratio, flow_area_ratio, hydraulic_radius_ratio, top_width_ratio,
+    wetted_perimeter_ratio,
+};
+
+pub use sediment::{
+    bedload_eb_ratio, bedload_mpm_ratio, critical_shear_stress_ratio, shields_parameter_ratio,
+};
+
+pub use shapes::{
+    compound_conveyance_dcm_ratio, compound_conveyance_scm_ratio, compound_flow_area_ratio,
+    compound_hydraulic_radius_ratio, compound_top_width_ratio, compound_wetted_perimeter_ratio,
+    parabola_area_ratio, parabola_hydraulic_radius_ratio, parabola_top_width_ratio,
+    parabola_wetted_perimeter_ratio,
+};
+
+pub use step::standard_step_depth_ratio;
+
+pub use uniform::{
+    chezy_coefficient_ratio, chezy_discharge_ratio, critical_slope_ratio, manning_discharge_ratio,
+    manning_roughness_ratio, mean_boundary_shear_stress_ratio,
+};
+
+pub use weir::{
+    broad_crested_weir_discharge_ratio, rectangular_weir_discharge_ratio,
+    rectangular_weir_head_ratio, trapezoidal_weir_discharge_ratio, trapezoidal_weir_head_ratio,
+    v_notch_weir_discharge_ratio, v_notch_weir_head_ratio,
+};
