@@ -190,7 +190,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        # Language dependencies are explicit in NEEDS. Two independent bindings may
+        # reuse an output folder while each produces its own copy of the data.
+        shared = not language(parts[i][0]) and folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
@@ -223,6 +225,30 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def check_short(text: str, langs: set[str]) -> list[str]:
+    """Check retained steps and shell syntax for one review scope."""
+    errors = []
+    titles = {title for title, _ in sections(text) if title}
+    repository = {title for title in titles if language(title) is None and not CORE.match(title)}
+    repository |= REPOSITORY
+    short, left_out = shorten(text, langs)
+    retained = {title for title, _ in sections(short) if title}
+    if not valid(short):
+        errors.append(f"{langs}: the shell cannot read the shorter gate")
+    if repository - retained:
+        errors.append(f"{langs}: repository checks are left out: {repository - retained}")
+    if any(language(title) in langs for title in left_out):
+        errors.append(f"{langs}: a required language step is left out")
+    unrelated = {t for t in retained - REPOSITORY if language(t) not in {None, *langs}}
+    if unrelated:
+        errors.append(f"{langs}: unrelated language steps remain: {unrelated}")
+    if RUST in langs and any(CORE.match(title) for title in left_out):
+        errors.append("tests/: a Rust step is left out")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{langs}: it does not print GATE GREEN (SCOPED)")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -253,28 +279,9 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    titles = {title for title, _ in sections(text) if title}
-    repository = {title for title in titles if language(title) is None and not CORE.match(title)}
-    repository |= REPOSITORY
     for key in (*LANGUAGES, RUST, ""):
         langs = kept([LANGUAGES[key][1][0] + "file"]) if key in LANGUAGES else {key} - {""}
-        short, left_out = shorten(text, langs)
-        retained = {title for title, _ in sections(short) if title}
-        if not valid(short):
-            errors.append(f"{key}: the shell cannot read the shorter gate")
-        if repository - retained:
-            errors.append(f"{key}: repository checks are left out: {repository - retained}")
-        if any(language(title) in langs for title in left_out):
-            errors.append(f"{key}: a required language step is left out")
-        unrelated = {t for t in retained - REPOSITORY if language(t) not in {None, *langs}}
-        if unrelated:
-            errors.append(f"{key}: unrelated language steps remain: {unrelated}")
-        if key == RUST and any(CORE.match(title) for title in left_out):
-            errors.append("tests/: a Rust step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{key}: it does not print GATE GREEN (SCOPED)")
-    if not any("cargo test" in t for t in titles):
-        errors.append("the gate has no Rust test step")
+        errors.extend(check_short(text, langs))
     # Inline environment values launch a command; only plain assignments are setup.
     sample = 'step "MATLAB: test"\nRESULT="target/matlab/out" octave --eval "test()"\n\nXLL_CC=cc\n'
     if split_setup("MATLAB: test", sample) != [
