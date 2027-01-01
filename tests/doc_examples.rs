@@ -1,15 +1,34 @@
 //! Executable README examples and documentation acceptance checks.
 
+// Generated forms share the README entry of their plain function.
+fn generated_function_names() -> std::collections::BTreeSet<String> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let mut names = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(folder).into_iter().flatten() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "rs") {
+            let source = std::fs::read_to_string(path).unwrap();
+            names.extend(source.lines().filter_map(|line| {
+                Some(line.strip_prefix("pub fn ")?.split_once('(')?.0.to_string())
+            }));
+        }
+    }
+    names
+}
+
 #[test]
 fn readme_sections_and_root_function_index() {
     // Given the root exports, when reading the README, then every function has an index row and a section.
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    let generated = generated_function_names();
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap_or_default();
         let names = declaration.split("::").last().unwrap_or_default();
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
-            if name.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
+            if name.chars().next().is_some_and(|c| c.is_ascii_lowercase())
+                && !generated.contains(name)
+            {
                 assert!(
                     readme.contains(&format!("| [`{name}`](#{name}) |")),
                     "missing index row {name}"

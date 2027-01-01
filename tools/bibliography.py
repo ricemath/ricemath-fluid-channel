@@ -41,6 +41,9 @@ def public_functions(root: Path) -> dict[str, tuple[str, str]]:
     """Return name -> (module, file) of each public function of src/ (not the macro forms)."""
     found: dict[str, tuple[str, str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("#[cfg(test)]"):

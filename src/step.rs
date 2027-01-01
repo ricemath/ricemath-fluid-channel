@@ -615,3 +615,8 @@ pub fn standard_step_depth_propagate<T: Float>(
     let plain = standard_step_depth(section, discharge, n, slope, k, g, depth, dx);
     step_run(plain, s64, v, std_dev, correlation, false)
 }
+
+#[rustfmt::skip]
+#[path = "generated/step.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+flow_area	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+wetted_perimeter	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+top_width	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+hydraulic_radius	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+centroid_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	

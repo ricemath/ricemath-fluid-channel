@@ -1,0 +1,1 @@
+- Add ratio and integer forms for critical flow, culverts, energy, gradually varied flow, hydraulic jumps, normal flow, section geometry, sediment, compound shapes, standard steps, uniform flow and weirs, with exact Shields relations and checked examples.

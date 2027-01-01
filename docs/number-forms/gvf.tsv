@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+friction_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 1.0	
+gvf_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	
+direct_step_length	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, [2.0, 2.1], 4	uncertain: to do
+profile_class	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	uncertain: the result is a discrete profile class

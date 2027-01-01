@@ -100,6 +100,9 @@ def main() -> None:
     total = 0
     bad = False
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms use the documentation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         count, faults = check_file(path.read_text(encoding="utf-8"))
         total += count
         for number, name, missing in faults:

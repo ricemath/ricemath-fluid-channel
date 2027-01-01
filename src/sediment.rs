@@ -231,3 +231,8 @@ pub fn bedload_eb<T: Float>(
     let fall = two_thirds / ((two_thirds + a).sqrt() + a.sqrt());
     rate(T::from_f64(40.0) * fall * t * t * t, grains)
 }
+
+#[rustfmt::skip]
+#[path = "generated/sediment.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+manning_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 0.03, 0.001, 1.0	
+chezy_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 50.0, 0.001	
+critical_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 1.0, 9.81	
+manning_roughness	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001, 1.0	
+chezy_coefficient	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001	
+mean_boundary_shear_stress	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 0.001, 1000.0, 9.81	

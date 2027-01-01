@@ -773,3 +773,8 @@ uniform_u!(
     "let r = mean_boundary_shear_stress_u(Section::Rectangular { width: Measured::new(4.0_f64, 0.04).unwrap() }, Measured::new(2.0, 0.02).unwrap(), Measured::new(0.001, 0.0001).unwrap(), Measured::new(1000.0, 5.0).unwrap(), Measured::new(9.81, 0.0981).unwrap()).unwrap();",
     "let r = mean_boundary_shear_stress_propagate(Section::Rectangular { width: 4.0_f64 }, 2.0, 0.001, 1000.0, 9.81, [0.04, 0.0, 0.02, 0.0001, 5.0, 0.0981], None).unwrap();"
 );
+
+#[rustfmt::skip]
+#[path = "generated/uniform.rs"]
+mod forms;
+pub use forms::*;

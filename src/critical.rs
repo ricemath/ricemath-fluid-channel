@@ -168,6 +168,11 @@ pub fn critical_depth<T: Float>(section: Section<T>, discharge: T, g: T) -> Resu
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/critical.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{critical_depth, froude_number};

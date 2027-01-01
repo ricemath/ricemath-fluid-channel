@@ -1314,3 +1314,8 @@ conveyance_u!(
     compound_conveyance_scm_propagate,
     "compound_conveyance_scm"
 );
+
+#[rustfmt::skip]
+#[path = "generated/shapes.rs"]
+mod forms;
+pub use forms::*;

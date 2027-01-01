@@ -345,3 +345,8 @@ pub fn max_discharge_at_energy<T: Float>(section: Section<T>, energy: T, g: T) -
     let geo = geometry(section, y)?;
     value(geo.area * (g * geo.area / geo.top_width).sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/energy.rs"]
+mod forms;
+pub use forms::*;
