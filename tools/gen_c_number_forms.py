@@ -267,8 +267,10 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
         tail = {"Section": "kind", "Culvert": "barrel"}.get(kind)
         lines.extend(
             (
-                f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) "
-                f"-> Result<RmFluidchannel{kind}<f64>, Error> {{",
+                (
+                    f"fn convert_{s}<T: Input>(x: &RmFluidchannel{kind}<T>) "
+                    f"-> Result<RmFluidchannel{kind}<f64>, Error> {{"
+                ),
                 f"    Ok(RmFluidchannel{kind} {{",
             )
         )
@@ -355,7 +357,9 @@ def example_struct(
     return f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};", f"&raw const {key}"
 
 
-def example_case(f: Export, suffix: str, original: dict[str, str], definition: Function) -> list[str]:
+def example_case(
+    f: Export, suffix: str, original: dict[str, str], definition: Function
+) -> list[str]:
     """Render one form example and its comparison."""
     lines: list[str] = []
     shape, name, module, core, _, row = f
