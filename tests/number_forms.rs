@@ -38,8 +38,8 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !here.join("tools").is_dir() {
-        eprintln!("SKIP: tools/ is absent from the crate package");
+    if !here.join("tools/gen_number_forms.py").is_file() {
+        eprintln!("SKIP: tools/gen_number_forms.py is absent from the crate package");
         return;
     }
     if !tool_present::tool_present("python3", "--version") {
