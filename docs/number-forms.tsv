@@ -15,7 +15,7 @@ energy	energy_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width
 energy	max_discharge_at_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 3.0, 9.81	
 gvf	friction_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 1.0	
 gvf	gvf_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	
-gvf	direct_step_length	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, [2.0, 2.1], 4	uncertain: to do
+gvf	direct_step_length	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, [2.0, 2.1], 4	
 gvf	profile_class	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	uncertain: the result is a discrete profile class
 jump	specific_force	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
 jump	sequent_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	

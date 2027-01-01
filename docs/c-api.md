@@ -1899,6 +1899,8 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ## Numbers with an uncertainty
 
+`direct_step_length_u`: not exported, the C form comes with its own task.
+
 The optional header `ricemath_fluid_channel_uncertain.h` is for measured inputs. Each measured input has a
 value and a standard deviation, and the result has a standard deviation too. The plain header is not
 changed and does not know these types. The C archive holds both headers in `include/`.

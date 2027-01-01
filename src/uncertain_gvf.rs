@@ -421,6 +421,8 @@ gvf_u!(
 
 /// Direct-step length with independent measured section dimensions, flow inputs and depths.
 ///
+/// # Usage
+///
 /// The step count is exact. The nominal value has the bits of [`crate::direct_step_length`].
 /// Standard deviation uses first-order propagation with checked central differences.
 /// A warning names an input whose value plus or minus two standard deviations leaves
@@ -452,6 +454,11 @@ gvf_u!(
 /// # References
 ///
 /// Method: `docs/methods/gvf.md`, section `direct_step_length_u`.
+///
+/// # See also
+///
+/// - [`crate::direct_step_length`]: the discrete sum without uncertainty.
+/// - [`gvf_slope_u`]: uncertainty of the local profile slope.
 pub fn direct_step_length_u<T: Float>(
     section: Section<Measured<T>>,
     discharge: Measured<T>,

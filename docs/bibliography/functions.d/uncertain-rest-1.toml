@@ -1,0 +1,4 @@
+["direct_step_length_u"]
+kind = "derived"
+method = "docs/methods/gvf.md#direct_step_length_u"
+refs = []

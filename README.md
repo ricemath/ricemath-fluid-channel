@@ -2869,6 +2869,14 @@ false
 
 ## Numbers with an uncertainty
 
+`uncertain_gvf::direct_step_length_u` accepts measured section dimensions, flow inputs
+and two endpoint depths, with an exact step count. Its value and standard deviation
+are lengths. Checked numerical slopes propagate independent input deviations; the
+nominal value preserves the plain direct-step result's bits. See the
+[method](https://github.com/ricemath/ricemath-fluid-channel/blob/main/docs/methods/gvf.md#direct_step_length_u)
+and the Rust API example. `profile_class` returns a discrete class, so it has no
+standard-deviation form.
+
 If an input has a known standard deviation, give a measured number (value, `std_dev`) for each input, in the order of the plain function. The value of the result has the same bits as the plain result. Without it, nothing changes.
 
 ```rust,ignore

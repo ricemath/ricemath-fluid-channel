@@ -25,7 +25,7 @@ fn nominal_bits_and_one_step_slope_derivative() {
     )
     .unwrap();
     assert_eq!(out.value.to_bits(), plain.to_bits());
-    let expected = (plain / (0.001 - (sf0 + sf1) / 2.0)).abs() * 1e-7;
+    let expected = (plain / (0.001 - sf0.midpoint(sf1))).abs() * 1e-7;
     assert!((out.std_dev / expected - 1.0).abs() <= 1e-6);
 }
 
