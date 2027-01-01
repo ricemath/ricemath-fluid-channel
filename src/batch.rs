@@ -131,3 +131,8 @@ pub fn broad_crested_weir_discharge_batch<T: Float>(
         true,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
