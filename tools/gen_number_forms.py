@@ -105,6 +105,8 @@ def kind_of(type_: str) -> str:
         return "list"
     if type_ == "&mut [f64]":
         return "out"
+    if type_ == "&mut [Result<f64, Error>]":
+        return "out_result"
     if type_ in WHOLE:
         return "whole"
     return "other" if re.search(r"\bf64\b|\bFn", type_) else "same"
@@ -450,7 +452,7 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
         }[form]
         if big == p.name and texts:
             texts[0] = texts[0] if pair else BIG
-        if p.kind == "out":
+        if p.kind in ("out", "out_result"):
             out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
         elif p.kind == "list":
             out.append(f"&[{', '.join(texts)}]")
@@ -495,14 +497,33 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
-    call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
-    plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
+    ratio_args = call_args(f, args, "ratio", "")
+    plain_args = call_args(f, args, "f64", "")
+    outs = [p for p in f.params if p.kind in ("out", "out_result")]
+    setup = []
+    for p, arg in zip(f.params, args, strict=True):
+        if p.kind in ("out", "out_result"):
+            size = arg.rsplit(";", 1)[-1].strip(" ]")
+            setup.append(
+                f'        let (mut {p.name}_ratio, mut {p.name}_f64) = '
+                f'([Err(number::refused("output")); {size}], '
+                f'[Err(number::refused("output")); {size}]);'
+            )
+    if outs:
+        ratio_args = ratio_args.replace("&mut output_f64", "&mut output_ratio")
+    call = f"{f.name}_ratio({ratio_args})"
+    plain = f"super::super::{f.name}({plain_args})"
     checked = f.result.startswith("Result")
     if formula:
         plain += ".unwrap()" * checked
-        return [f"        number::agrees({call}, {plain});"]
+        return [*setup, f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    plain_result = plain if f.result.endswith(", Error>") else f"Ok({plain})"
+    lines = [
+        *setup,
+        f"        assert_eq!({call}, {plain_result if checked else f'Ok({plain})'});",
+    ]
+    lines += [f"        assert_eq!({p.name}_ratio, {p.name}_f64);" for p in outs]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines

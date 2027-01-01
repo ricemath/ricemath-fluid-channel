@@ -2364,6 +2364,10 @@ The `Error` type is non-exhaustive. It implements `Display` and `core::error::Er
 
 ## Number types
 
+Each function has four number forms. `name` takes `f64`; `name_f32` takes `f32` and rounds once when converting the result. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when the function is made only from addition, subtraction, multiplication and division with no rounding step; other ratio forms return an `f64` result. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `manning_discharge(...)` returns `f64`, `manning_discharge_f32(...)` returns `f32`, `manning_discharge_u(...)` takes measured inputs, and `manning_discharge_ratio(...)` takes exact inputs.
+
 The functions are generic over the sealed `Float` trait. `Float` is implemented for `f32` and `f64`. Select the type with a suffix, for example `3.0_f32`. Use the same type for all inputs of a call. The crate allocates no memory. All transcendental math goes through `libm`.
 
 The public `Float` trait also gives the methods below, for `f32` and `f64`. These methods accept special number values and return values directly, without an `Error`.
