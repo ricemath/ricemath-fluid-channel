@@ -1,9 +1,20 @@
 """Number dispatch preserves float bits and checks exact inputs before rounding."""
 
+import csv
+import os
+import re
+import struct
+import sys
+from collections.abc import Callable
+from dataclasses import replace
 from fractions import Fraction
+from pathlib import Path
+from types import ModuleType
 
 import pyrmathfluidchannel as channel
 import pytest
+from pyrmathfluidchannel import _expansion, _functions, _number_forms
+from pyrmathfluidchannel._numbers import _convert as convert
 
 
 def test_rounded_integer_rejects_loss() -> None:
@@ -16,18 +27,8 @@ def test_ratio_and_bool() -> None:
     """Given fractions or bool, when geometry runs, then fractions work and bool fails."""
     assert channel.flow_area(channel.Section(width=Fraction(3)), Fraction(2)) == 6.0
     with pytest.raises(TypeError):
-        channel.flow_area(channel.Section(width=3.0), True)
+        channel.flow_area(channel.Section(width=3.0), depth=True)
 
-
-import csv
-import re
-import struct
-import sys
-from dataclasses import replace
-from pathlib import Path
-
-from pyrmathfluidchannel import _expansion, _functions, _number_forms
-from pyrmathfluidchannel._numbers import _convert as convert
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as stream:
@@ -67,8 +68,8 @@ def example(name: str) -> tuple:
                 )
                 return record, reach, 2.0, [1.0, 2.0], [0.0, 0.0]
             values = []
-            for item in re.findall(r"\[[^]]+\]|[^,]+", tail):
-                item = item.strip()
+            for token in re.findall(r"\[[^]]+\]|[^,\s][^,]*", tail):
+                item = token.strip()
                 values.append(
                     [float(x) for x in item.strip("[]").split(",")]
                     if item.startswith("[")
@@ -80,12 +81,12 @@ def example(name: str) -> tuple:
     return tuple(float(x) for x in text.split(", "))
 
 
-def binding(name: str):
+def binding(name: str) -> ModuleType:
     """Return the module that already exposes the function."""
     return _expansion if name in _expansion.EXPANSION_FUNCTIONS else channel
 
 
-def mapped(name: str, args: tuple, transform) -> tuple:
+def mapped(name: str, args: tuple, transform: Callable) -> tuple:
     """Map all real inputs, keeping count and tag arguments unchanged."""
     return tuple(
         convert(key, value, transform)
@@ -160,7 +161,5 @@ def test_bounds_and_mixed_inputs() -> None:
 
 def test_numpy_is_not_imported() -> None:
     """Given a clean interpreter, when the package loads, then numpy stays unloaded."""
-    import subprocess
-
     code = "import sys, pyrmathfluidchannel; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
+    assert os.spawnv(os.P_WAIT, sys.executable, [sys.executable, "-c", code]) == 0
