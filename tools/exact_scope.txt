@@ -18,3 +18,4 @@ src/step.rs
 src/uncertain_flow.rs
 src/uncertain_gvf.rs
 src/uniform.rs
+src/numeric_slope.rs

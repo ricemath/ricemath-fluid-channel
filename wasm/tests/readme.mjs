@@ -85,6 +85,14 @@ test('every Quick start program and every function example runs on the built pac
   const output = run(process.execPath, ['functions.mjs'], consumer).split(/^@@\d+\n/mu).slice(1);
   assert.equal(output.length, examples.length);
   examples.forEach((example, index) => assert.equal(output[index], example.expected, example.name));
+  const numberSection = readme.split('\n## Number types\n')[1].split('\n## ')[0];
+  const numberCode = numberSection.match(/^```js\n([\s\S]*?)^```$/mu)?.[1];
+  assert(numberCode, 'Number types needs an executable example');
+  const expectedNumbers = [...numberCode.matchAll(/\/\/ output: (.*)$/gmu)].map(match => match[1]);
+  assert(expectedNumbers.length >= 5, 'examples of every number form');
+  writeFileSync(join(consumer, 'numbers.mjs'), numberCode);
+  assert.deepEqual(run(process.execPath, ['numbers.mjs'], consumer).trimEnd().split('\n'), expectedNumbers);
+
 });
 
 test('the sections are in order', () => {
@@ -108,5 +116,6 @@ test('the Functions table names load and every member of the .d.ts Functions int
     .split('export interface Functions {')[1].split('\n}')[0];
   const members = [...declarations.matchAll(/^ {2}(\w+)\(/gmu)].map(match => match[1]);
   const table = readme.split('\n## Functions\n')[1].split('\n## ')[0];
-  for (const name of ['load', ...members]) assert(table.includes(`\`${name}`), `Functions section has no ${name}`);
+  // Number-form suffixes are documented together in Number types.
+  for (const name of ['load', ...members.filter(name => !/(F32|Ratio|I64)$/u.test(name))]) assert(table.includes(`\`${name}`), `Functions section has no ${name}`);
 });

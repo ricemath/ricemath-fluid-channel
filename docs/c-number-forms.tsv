@@ -15,7 +15,7 @@ energy_discharge	yes	yes	yes
 max_discharge_at_energy	yes	yes	yes	
 friction_slope	yes	yes	yes	
 gvf_slope	yes	yes	yes	
-direct_step_length	yes	yes	yes	uncertain: to do
+direct_step_length	yes	yes	yes	
 profile_class	yes	yes	yes	uncertain: the result is a discrete profile class
 specific_force	yes	yes	yes	
 sequent_depth	yes	yes	yes	
