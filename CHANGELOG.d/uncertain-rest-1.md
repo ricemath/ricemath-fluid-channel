@@ -1,0 +1,1 @@
+- Add `uncertain_gvf::direct_step_length_u` for independent measured dimensions, flow inputs and endpoint depths; retain the discrete-class uncertainty reason for `profile_class`.

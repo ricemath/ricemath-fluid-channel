@@ -298,12 +298,10 @@ def main() -> None:
             reason = "helper: returns a kernel name"
         elif "batch" in function:
             reason = "batch: takes slices; SIMD dispatch shares these entry points"
-        elif function in {"standard_step_profile", "direct_step_length"}:
-            reason = (
-                "arrays: caller profile buffers"
-                if function == "standard_step_profile"
-                else "arrays: fixed depth pair and integer step count"
-            )
+        elif function == "standard_step_profile":
+            reason = "arrays: caller profile buffers"
+        elif function == "direct_step_length":
+            reason = "not in this language yet: the uncertain form is in the Rust crate only"
         elif function == "profile_class":
             reason = "exact: returns a discrete Profile enum"
         if reason:

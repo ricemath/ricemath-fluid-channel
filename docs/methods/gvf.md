@@ -31,3 +31,28 @@ Calculates: the class of a water-surface profile (M1, M2, M3, S1, S2, S3, C1, C3
 Steps: `yc` from `critical_depth`; a depth equal to `yc` is `NoValue`. A slope of 0 or less gives H2 and H3 (slope 0) or A2 and A3 (slope below 0), by depth above or below `yc`. For a positive slope the normal depth `yn` comes from `normal_depth`; a depth equal to `yn` is `NoValue`. `yn > yc` (mild slope): above `yn` M1, between M2, below `yc` M3. `yn < yc` (steep): above `yc` S1, between S2, below `yn` S3. Equal: C1 above, C3 below.
 
 Definition: the class is the name of the zone of the depth against `yc` and `yn`; the letters are the usual names of the classes.
+
+## direct_step_length_u
+
+Calculates: the same discrete reach length as `direct_step_length`, with a standard
+ deviation from independent measured section dimensions, discharge, roughness, bed
+slope, unit factor, gravity and both endpoint depths. The integer step count is exact.
+
+Derivation: the first-order rule is `s^2 = sum (df/dx_i s_i)^2`. The closure rebuilds
+the section and evaluates the plain discrete sum at perturbed inputs. The checked
+central-difference slopes compare the left and right derivatives and two widths;
+a domain edge uses agreeing one-sided widths. Exact inputs are not varied.
+The contributions are combined with `hypot`. A missing finite slope makes the
+uncertainty unavailable. The nominal result comes directly from the plain call in
+its original scalar type, preserving its bits.
+
+Precision: slopes are evaluated in `f64` and the standard deviation is converted
+once to the caller's scalar type. This is a local approximation, valid for small
+independent deviations away from singularities. It does not model correlations or
+uncertainty in the step count. A warning names a varied input whose two-standard-
+deviation interval leaves the plain domain. The analytic one-step slope derivative
+`dL/dS0 = -L / (S0 - (Sf0 + Sf1)/2)` is checked within relative error `1e-6` in
+`tests/uncertain_direct_step.rs::nominal_bits_and_one_step_slope_derivative`.
+
+`profile_class` returns a discrete class, for which a standard deviation is not defined;
+its omission reason remains in `docs/number-forms/gvf.tsv`.
