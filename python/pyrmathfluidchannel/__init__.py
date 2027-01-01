@@ -8,7 +8,7 @@ present (the wheel holds it). Else they come from the ctypes layer over the C li
 import importlib
 from types import ModuleType
 
-from . import _errors, _functions, _native, _uncertain
+from . import _errors, _expansion, _functions, _native, _numbers, _uncertain
 from ._functions import Barrel as Barrel
 from ._functions import Reach as Reach
 from ._functions import SectionKind as SectionKind
@@ -47,8 +47,6 @@ for _name in _functions_names:
         globals()[_name] = _uncertain.wrap_native(globals()[_name], _hook)
 
 # Number forms share one dispatcher; plain calls still use the selected backend above.
-from . import _expansion, _numbers
-
 _numbers._install(_functions, list(_functions.FUNCTIONS | _functions.PART2_FUNCTIONS))
 if _pyo3 is None:
     globals().update({name: getattr(_functions, name) for name in _functions_names})

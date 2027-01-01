@@ -39,9 +39,11 @@ def _fields(name: str, value: object) -> tuple[str, ...]:
         kind = value.kind
         return _SECTION_FIELDS[kind] if 0 <= kind < len(_SECTION_FIELDS) else ()
     if name == "culvert":
-        return (
-            ("diameter",) if value.barrel == 0 else ("span", "rise")
-        ) + ("length", "n", "entrance_loss")
+        return (("diameter",) if value.barrel == 0 else ("span", "rise")) + (
+            "length",
+            "n",
+            "entrance_loss",
+        )
     return tuple(LAYOUTS[name][0].split())
 
 
@@ -49,7 +51,7 @@ def _leaves(name: str, value: object) -> list[object]:
     """Flatten real inputs to select one form for the whole call."""
     if name in LAYOUTS:
         return [getattr(value, field) for field in _fields(name, value)]
-    if name == "steps" or name == "depths" and not isinstance(value, tuple | list):
+    if name == "steps" or (name == "depths" and not isinstance(value, tuple | list)):
         return []
     if isinstance(value, tuple | list):
         return list(value)
@@ -113,9 +115,7 @@ def _call_ratio(name: str, values: dict[str, object]) -> object:
     for key in form[6]:
         value = values[key]
         if key in LAYOUTS:
-            record = _STRUCTS[key](
-                **{field: _Ratio(0, 1) for field in LAYOUTS[key][0].split()}
-            )
+            record = _STRUCTS[key](**{field: _Ratio(0, 1) for field in LAYOUTS[key][0].split()})
             for field in _fields(key, value):
                 setattr(record, field, _ratio(getattr(value, field)))
             for field in LAYOUTS[key][1].split():
@@ -129,9 +129,9 @@ def _call_ratio(name: str, values: dict[str, object]) -> object:
     if name == "profile_class":
         output_type = ct.c_int32
     output, detail = output_type(), Detail()
-    native = ct.CFUNCTYPE(
-        ct.c_int32, *types, ct.POINTER(output_type), ct.POINTER(Detail)
-    )(("rm_fluidchannel_" + form[4], LIB))
+    native = ct.CFUNCTYPE(ct.c_int32, *types, ct.POINTER(output_type), ct.POINTER(Detail))(
+        ("rm_fluidchannel_" + form[4], LIB)
+    )
     check(native(*inputs, ct.byref(output), ct.byref(detail)), detail)
     if isinstance(output, _Ratio):
         return Fraction(output.num, output.den)
@@ -155,7 +155,7 @@ def _wrap(name: str, plain: Callable, single: Callable, *, force_single: bool = 
         # Caller-defined measured numbers keep the established uncertainty route.
         if any(hasattr(item, "nominal") for item in leaves):
             return plain(*args, **kwargs)
-        is_single = force_single or bool(leaves) and all(_float32(item) for item in leaves)
+        is_single = force_single or (bool(leaves) and all(_float32(item) for item in leaves))
         if is_single:
             converted = {key: _convert(key, value, _single) for key, value in values.items()}
             if name == "standard_step_profile":
