@@ -10,9 +10,9 @@ For example, you can find how much water a roadside ditch carries when it is one
 You give the shape, the slope and a measure of how rough the wall is.
 The library gives a result that your program can use.
 
-The package is a WebAssembly module with a small JavaScript layer and TypeScript types.
-Every number comes from the packaged `.wasm` file.
-The JavaScript file only passes the arguments to that file and reads the results.
+The package is a WebAssembly module with a JavaScript layer and TypeScript types.
+It accepts ordinary numbers, bigint integers and exact ratios.
+The Number types section below explains the forms and their results.
 
 ## Install
 
