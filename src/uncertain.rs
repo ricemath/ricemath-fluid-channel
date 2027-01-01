@@ -242,7 +242,11 @@ fn scaled_sum<const N: usize>(
 
 /// Square root of `max(0, s)`; NaN stays NaN (it never reaches `max`).
 fn sqrt_nonneg_of(s: f64) -> f64 {
-    if s.is_nan() { f64::NAN } else { s.max(0.0).sqrt() }
+    if s.is_nan() {
+        f64::NAN
+    } else {
+        s.max(0.0).sqrt()
+    }
 }
 
 /// The standard deviation `sqrt(ua^2 + ub^2 - 2 rho ua ub)` of the difference of two
