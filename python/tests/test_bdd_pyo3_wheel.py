@@ -57,7 +57,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert native.__file__ is not None
     assert Path(native.__file__).resolve().parent == folder
     for name in FUNCTIONS:
-        assert getattr(pyrmathfluidchannel, name).__wrapped__ is getattr(native, name), name
+        assert inspect.unwrap(getattr(pyrmathfluidchannel, name)) is getattr(native, name), name
     # the error classes are the compiled classes themselves, not wrapped
     for name in ERRORS:
         assert getattr(pyrmathfluidchannel, name) is getattr(native, name), name
