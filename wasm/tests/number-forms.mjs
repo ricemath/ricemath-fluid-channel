@@ -146,3 +146,13 @@ test('Given oversized or inexact integers in records and lists, when Ratio runs,
   assert.equal(plain.f64.flowAreaF32(fields, 2.3), plain.f32.flowArea(fields, 2.3));
   assert.equal(fields.width, 3.1, 'rounding never changes the caller record');
 });
+
+test('Given large ratio parts, when rounded, then the quotient is rounded only once', () => {
+  const numerator = 2n ** 53n + 1n;
+  const width = {num: numerator, den: 7n};
+  const section = {width, bottom_width: 0n, side_slope: 0n, diameter: 0n, kind: 0};
+  // At this magnitude the spacing is one quarter; divide in integers before converting.
+  const expected = Number((numerator * 4n + 3n) / 7n) / 4;
+  assert.notEqual(Number(numerator) / 7, expected, 'separate conversions lose a bit');
+  assert.equal(plain.f64.flowAreaRatio(section, 1n), expected);
+});

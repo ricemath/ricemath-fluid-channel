@@ -377,12 +377,29 @@ function inputRatio(value, integer) {
 }
 /** @param {Ratio} value @param {boolean} exact @returns {number} */
 function ratioNumber(value, exact) {
-  const result = Number(value.num) / Number(value.den);
-  if (!exact && value.den === 1n && BigInt(result) !== value.num) {
+  if (!exact && value.den === 1n && BigInt(Number(value.num)) !== value.num) {
     badNumber('integer is not exactly representable as a JavaScript number');
   }
-  return result;
+  if (value.num === 0n) return 0;
+  // Round the exact quotient once to 53 significant bits, with ties to even.
+  // Rounding the two bigint parts separately before division can lose another bit.
+  const negative = value.num < 0n;
+  const numerator = negative ? -value.num : value.num;
+  let exponent = numerator.toString(2).length - value.den.toString(2).length;
+  if (exponent >= 0 ? numerator < (value.den << BigInt(exponent))
+    : (numerator << BigInt(-exponent)) < value.den) exponent -= 1;
+  const shift = 52 - exponent;
+  const scaled = shift >= 0 ? numerator << BigInt(shift) : numerator;
+  const divisor = shift >= 0 ? value.den : value.den << BigInt(-shift);
+  let significand = scaled / divisor;
+  const remainder = scaled % divisor;
+  if (2n * remainder > divisor || (2n * remainder === divisor && significand % 2n === 1n)) {
+    significand += 1n;
+  }
+  const result = Number(significand) * 2 ** (exponent - 52);
+  return negative ? -result : result;
 }
+
 /** @param {string} operation @param {Ratio} a @param {Ratio} b @returns {Ratio} */
 function ratioOp(operation, a, b) {
   switch (operation) {
