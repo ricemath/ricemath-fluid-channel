@@ -184,11 +184,3 @@ def _wrap(name: str, plain: Callable, single: Callable, *, force_single: bool = 
         return plain(*args, **kwargs)
 
     return function
-
-
-def _install(module: object, names: list[str]) -> None:
-    """Install both compatible names from generated form availability."""
-    for name in names:
-        plain, single = getattr(module, name), getattr(module, name + "_f32")
-        setattr(module, name, _wrap(name, plain, single))
-        setattr(module, name + "_f32", _wrap(name, single, single, force_single=True))

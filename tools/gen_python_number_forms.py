@@ -75,7 +75,18 @@ def _render() -> str:
         lines += ["        ("] if cargs else ["        (),"]
         lines += ["            " + json.dumps(arg) + "," for arg in cargs]
         lines += ["        ),", "    ),"] if cargs else ["    ),"]
-    lines += ["}", ""]
+    lines += [
+        "}",
+        "",
+        "",
+        "def _install(module: object, names: list[str], wrap: object) -> None:",
+        '    """Create the indexed functions with one shared dispatcher factory."""',
+        "    for name in names:",
+        '        plain, single = getattr(module, name), getattr(module, name + "_f32")',
+        "        setattr(module, name, wrap(name, plain, single))",
+        '        setattr(module, name + "_f32", wrap(name, single, single, force_single=True))',
+        "",
+    ]
     return "\n".join(lines)
 
 
