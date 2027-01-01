@@ -1,6 +1,7 @@
 //! Edge and coverage checks for the C number forms.
 use ricemath_fluid_channel_capi::number_forms::{
-    RmRatio, rm_fluidchannel_critical_shear_stress_i64, rm_fluidchannel_parabola_top_width_i64,
+    RmRatio, rm_fluidchannel_critical_shear_stress_i64,
+    rm_fluidchannel_critical_shear_stress_ratio, rm_fluidchannel_parabola_top_width_i64,
     rm_fluidchannel_parabola_top_width_ratio,
 };
 use ricemath_fluid_channel_capi::{
@@ -78,6 +79,29 @@ fn exact_results_preserve_large_integers_and_refuse_overflow() {
     };
     assert_eq!(rm_fluidchannel_error_kind(code), 3);
     assert_eq!(out.num, 9_007_199_254_740_993);
+}
+
+#[test]
+fn an_exact_denominator_outside_int64_is_refused() {
+    let one = RmRatio { num: 1, den: 1 };
+    let mut out = one;
+    // SAFETY: output is writable local storage; detail is null.
+    let code = unsafe {
+        rm_fluidchannel_critical_shear_stress_ratio(
+            RmRatio {
+                num: 1,
+                den: i64::MAX,
+            },
+            RmRatio { num: 2, den: 1 },
+            one,
+            RmRatio { num: 1, den: 2 },
+            one,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(rm_fluidchannel_error_kind(code), 3);
+    assert_eq!(out, one);
 }
 
 #[test]
