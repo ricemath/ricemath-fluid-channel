@@ -45,3 +45,13 @@ for _name in _functions_names:
     _hook = _uncertain.install(_name.removesuffix("_f32"), "_f32" if _name.endswith("_f32") else "")
     if _pyo3 is not None:
         globals()[_name] = _uncertain.wrap_native(globals()[_name], _hook)
+
+# Number forms share one dispatcher; plain calls still use the selected backend above.
+from . import _expansion, _numbers
+
+_numbers._install(_functions, list(_functions.FUNCTIONS | _functions.PART2_FUNCTIONS))
+if _pyo3 is None:
+    globals().update({name: getattr(_functions, name) for name in _functions_names})
+else:
+    _numbers._install(__import__(__name__), list(_functions.FUNCTIONS | _functions.PART2_FUNCTIONS))
+_numbers._install(_expansion, list(_expansion.EXPANSION_FUNCTIONS))
