@@ -129,23 +129,6 @@ pub use weir::{
     trapezoidal_weir_discharge, trapezoidal_weir_head, v_notch_weir_discharge, v_notch_weir_head,
 };
 
-/// The crate version, from `Cargo.toml`.
-///
-/// # Examples
-///
-/// ```
-/// assert_eq!(ricemath_fluid_channel::VERSION.split('.').count(), 3);
-/// ```
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_eq!(super::VERSION.split('.').count(), 3);
-    }
-}
-
 pub use critical::{critical_depth_ratio, froude_number_ratio};
 
 pub use culvert::{
@@ -194,3 +177,21 @@ pub use weir::{
     rectangular_weir_head_ratio, trapezoidal_weir_discharge_ratio, trapezoidal_weir_head_ratio,
     v_notch_weir_discharge_ratio, v_notch_weir_head_ratio,
 };
+
+
+/// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_fluid_channel::VERSION.split('.').count(), 3);
+/// ```
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}
