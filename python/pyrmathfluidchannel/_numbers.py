@@ -5,9 +5,9 @@ import functools
 import inspect
 import math
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from fractions import Fraction
-from typing import Protocol, SupportsFloat, cast
+from typing import cast
 
 from . import _functions
 from ._errors import check
@@ -28,18 +28,6 @@ _STRUCTS = {
 _SECTION_FIELDS = (("width",), ("bottom_width", "side_slope"), ("side_slope",), ("diameter",))
 
 
-class _SectionTag(Protocol):
-    """The section discriminant used to select active fields."""
-
-    kind: int
-
-
-class _CulvertTag(Protocol):
-    """The barrel discriminant used to select active fields."""
-
-    barrel: int
-
-
 def _float32(value: object) -> bool:
     """Recognize numpy's scalar only when numpy is already loaded."""
     numpy = sys.modules.get("numpy")
@@ -49,10 +37,10 @@ def _float32(value: object) -> bool:
 def _fields(name: str, value: object) -> tuple[str, ...]:
     """Select real input fields, excluding unused zero defaults and integer tags."""
     if name == "section":
-        kind = cast(_SectionTag, value).kind
+        kind = value.kind
         return _SECTION_FIELDS[kind] if 0 <= kind < len(_SECTION_FIELDS) else ()
     if name == "culvert":
-        return (("diameter",) if cast(_CulvertTag, value).barrel == 0 else ("span", "rise")) + (
+        return (("diameter",) if value.barrel == 0 else ("span", "rise")) + (
             "length",
             "n",
             "entrance_loss",
@@ -65,7 +53,7 @@ def _leaves(name: str, value: object) -> list[object]:
     if name in LAYOUTS:
         return [getattr(value, field) for field in _fields(name, value)]
     if name == "stations":
-        return [] if isinstance(value, bytes) else list(cast(Iterable[object], value))
+        return [] if isinstance(value, bytes) else list(value)
     if name == "steps" or (name == "depths" and not isinstance(value, tuple | list)):
         return []
     if isinstance(value, tuple | list):
@@ -75,7 +63,7 @@ def _leaves(name: str, value: object) -> list[object]:
 
 def _double(value: object) -> float:
     """Refuse integers that binary64 cannot represent exactly before conversion."""
-    number = float(cast(SupportsFloat, value))
+    number = float(value)
     if isinstance(value, int) and (not math.isfinite(number) or int(number) != value):
         message = "integer cannot be represented exactly as float"
         raise ValueError(message)
@@ -127,9 +115,7 @@ def _call_ratio(name: str, values: dict[str, object]) -> object:
             *(values.pop(key) for key in LAYOUTS["reach"][0].split())
         )
         if name == "direct_step_length":
-            values["depth_start"], values["depth_end"] = cast(
-                Iterable[object], values.pop("depths")
-            )
+            values["depth_start"], values["depth_end"] = values.pop("depths")
     inputs, types = [], []
     for key in form[6]:
         value = values[key]
