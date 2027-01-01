@@ -42,7 +42,7 @@ A scalar return alone does not make an array-input function eligible. Small reco
 | `energy/max_discharge_at_energy` | in scope | Finite inputs; S; E, g > 0 | C1, C2 (circle only); E0; R2 (half-depth/bracket switch) |
 | `energy/minimum_specific_energy` | in scope | Finite inputs; S; Q, g > 0 | C1, C2 (circle only); E0; R2 inherited through critical depth |
 | `energy/specific_energy` | in scope | Finite inputs; S; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; g > 0 | C1, C2 (circle only); E0 |
-| `gvf/direct_step_length` | out: arrays: fixed depth pair and integer step count | See source | Not applicable |
+| `gvf/direct_step_length` | in scope | Finite inputs; S; 0 < y <= D for circle; y > 0 otherwise; see source input checks | C1, C2 (circle only); E0 |
 | `gvf/friction_slope` | in scope | Finite inputs; S; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; n, k > 0 | C1, C2 (circle only); E0 |
 | `gvf/gvf_slope` | in scope | Finite inputs; S; 0 < y <= D for circle; y > 0 otherwise; Q >= 0; n, k, g > 0; slope finite; Fr != 1 | C1, C2 (circle only); E0; R5 (critical-flow pole) |
 | `gvf/profile_class` | out: exact: returns a discrete Profile enum | See source | Not applicable |

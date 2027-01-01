@@ -120,3 +120,44 @@ fn measured_dimensions_and_endpoints_for_every_section() {
     .unwrap();
     assert_eq!(warning.input, "side_slope");
 }
+
+#[test]
+fn all_rectangular_inputs_match_the_analytic_one_step_gradient() {
+    // Given one rectangular step, differentiating L = (E1-E0)/(S0-mean(Sf))
+    // gives each independent contribution without numerical differences.
+    let [w, q, n, bed, k, g, first, last] = [3.0_f64, 1.0, 0.013, 0.001, 1.0, 9.81, 1.0, 1.1];
+    let point = |y: f64, slot: usize| {
+        let area = w * y;
+        let perimeter = w + 2.0 * y;
+        let sf = (n * q / k).powi(2) * perimeter.powf(4.0 / 3.0) / area.powf(10.0 / 3.0);
+        let kinetic = (q / area).powi(2) / (2.0 * g);
+        let mut energy = [0.0; 8];
+        energy[0] = -2.0 * kinetic / w;
+        energy[1] = 2.0 * kinetic / q;
+        energy[5] = -kinetic / g;
+        energy[slot] = 1.0 - 2.0 * kinetic / y;
+        let mut friction = [0.0; 8];
+        friction[0] = sf * (4.0 / (3.0 * perimeter) - 10.0 / (3.0 * w));
+        friction[1] = 2.0 * sf / q;
+        friction[2] = 2.0 * sf / n;
+        friction[4] = -2.0 * sf / k;
+        friction[slot] = sf * (8.0 / (3.0 * perimeter) - 10.0 / (3.0 * y));
+        (y + kinetic, sf, energy, friction)
+    };
+    let (e0, sf0, de0, df0) = point(first, 6);
+    let (e1, sf1, de1, df1) = point(last, 7);
+    let den = bed - sf0.midpoint(sf1);
+    let length = (e1 - e0) / den;
+    let x = [w, q, n, bed, k, g, first, last];
+    for slot in 0..8 {
+        let inputs: [Measured<f64>; 8] = std::array::from_fn(|i| {
+            Measured::new(x[i], if i == slot { x[i] * 1e-6 } else { 0.0 }).unwrap()
+        });
+        let [w, q, n, bed, k, g, first, last] = inputs;
+        let out = direct_step_length_u(Section::Rectangular { width: w }, q, n, bed, k, g, [first, last], 1).unwrap();
+        let dden = f64::from(slot == 3) - df0[slot].midpoint(df1[slot]);
+        let derivative = (de1[slot] - de0[slot] - length * dden) / den;
+        let expected = derivative.abs() * x[slot] * 1e-6;
+        assert!((out.std_dev / expected - 1.0).abs() <= 1e-6, "slot {slot}: {} {expected}", out.std_dev);
+    }
+}
