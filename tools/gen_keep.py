@@ -29,6 +29,7 @@ def exported_names() -> list[str]:
 def module_paths() -> dict[str, str]:
     """Map each source file of capi/src to its module path inside the crate."""
     paths = {"lib.rs": ""}
+    paths["number_forms.rs"] = "number_forms::"
     paths["expansion.rs"] = "expansion::"
     paths["uncertain.rs"] = "uncertain::"
     paths["measured.rs"] = "uncertain::measured::"

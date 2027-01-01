@@ -3,6 +3,9 @@
 import argparse
 import re
 import sys
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from gen_c_number_forms import header as number_header, inputs as number_inputs
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -228,6 +231,7 @@ def generate(source: str) -> str:
             *structs,
             *(functions[n] for n in FIXED),
             *exports,
+            *number_header(number_inputs()[1]),
             "#ifdef __cplusplus",
             "}",
             "#endif",
