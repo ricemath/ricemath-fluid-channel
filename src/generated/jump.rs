@@ -47,4 +47,24 @@ pub fn jump_head_loss_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn specific_force_forms() {
+        assert_eq!(specific_force_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::specific_force(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = specific_force_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn sequent_depth_forms() {
+        assert_eq!(sequent_depth_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::sequent_depth(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = sequent_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn jump_head_loss_forms() {
+        assert_eq!(jump_head_loss_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::jump_head_loss(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = jump_head_loss_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }

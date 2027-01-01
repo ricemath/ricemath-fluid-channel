@@ -71,4 +71,31 @@ pub fn profile_class_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn friction_slope_forms() {
+        assert_eq!(friction_slope_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (3, 100), 1_i64), super::super::friction_slope(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 1.0));
+        let big = friction_slope_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (3, 100), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn gvf_slope_forms() {
+        assert_eq!(gvf_slope_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100)), super::super::gvf_slope(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81));
+        let big = gvf_slope_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn direct_step_length_forms() {
+        assert_eq!(direct_step_length_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100), [2.0, 2.1], 4), super::super::direct_step_length(Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, [2.0, 2.1], 4));
+        let big = direct_step_length_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 1_000), 1_i64, (981, 100), [2.0, 2.1], 4);
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn profile_class_forms() {
+        assert_eq!(profile_class_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100)), super::super::profile_class(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81));
+        let big = profile_class_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }

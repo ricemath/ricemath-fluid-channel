@@ -3,9 +3,9 @@ parabola_area	yes	native	yes	rounded	yes		1.5_f64, 4.0
 parabola_top_width	yes	native	yes	rounded	yes		1.5_f64, 4.0	
 parabola_wetted_perimeter	yes	native	yes	rounded	yes		1.0_f64, 0.0	
 parabola_hydraulic_radius	yes	native	yes	rounded	yes		1.5_f64, 4.0	
-compound_flow_area	yes	native	yes	rounded	yes		?	
-compound_wetted_perimeter	yes	native	yes	rounded	yes		?	
-compound_top_width	yes	native	yes	rounded	yes		?	
-compound_hydraulic_radius	yes	native	yes	rounded	yes		?	
-compound_conveyance_dcm	yes	native	yes	rounded	yes		?	
-compound_conveyance_scm	yes	native	yes	rounded	yes		?	
+compound_flow_area	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+compound_wetted_perimeter	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+compound_top_width	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+compound_hydraulic_radius	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+compound_conveyance_dcm	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0	
+compound_conveyance_scm	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0	

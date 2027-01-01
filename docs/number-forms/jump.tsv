@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-specific_force	yes	native	yes	rounded	yes		?	
-sequent_depth	yes	native	yes	rounded	yes		?	
-jump_head_loss	yes	native	yes	rounded	yes		?	
+specific_force	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+sequent_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+jump_head_loss	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	

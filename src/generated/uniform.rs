@@ -90,4 +90,45 @@ pub fn mean_boundary_shear_stress_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn manning_discharge_forms() {
+        assert_eq!(manning_discharge_ratio(Section::Rectangular { width: 3.0 }, 2_i64, (3, 100), (1, 1_000), 1_i64), super::super::manning_discharge(Section::Rectangular { width: 3.0 }, 2.0, 0.03, 0.001, 1.0));
+        let big = manning_discharge_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 1_000), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn chezy_discharge_forms() {
+        assert_eq!(chezy_discharge_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 50_i64, (1, 1_000)), super::super::chezy_discharge(Section::Rectangular { width: 3.0 }, 2.0, 50.0, 0.001));
+        let big = chezy_discharge_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 50_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn critical_slope_forms() {
+        assert_eq!(critical_slope_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (3, 100), 1_i64, (981, 100)), super::super::critical_slope(Section::Rectangular { width: 3.0 }, 4.0, 0.03, 1.0, 9.81));
+        let big = critical_slope_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), 1_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn manning_roughness_forms() {
+        assert_eq!(manning_roughness_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (1, 1_000), 1_i64), super::super::manning_roughness(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001, 1.0));
+        let big = manning_roughness_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (1, 1_000), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn chezy_coefficient_forms() {
+        assert_eq!(chezy_coefficient_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (1, 1_000)), super::super::chezy_coefficient(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001));
+        let big = chezy_coefficient_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn mean_boundary_shear_stress_forms() {
+        assert_eq!(mean_boundary_shear_stress_ratio(Section::Rectangular { width: 3.0 }, 2_i64, (1, 1_000), 1_000_i64, (981, 100)), super::super::mean_boundary_shear_stress(Section::Rectangular { width: 3.0 }, 2.0, 0.001, 1_000.0, 9.81));
+        let big = mean_boundary_shear_stress_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (1, 1_000), 1_000_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }

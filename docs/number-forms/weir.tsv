@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 rectangular_weir_discharge	yes	native	yes	rounded	yes		3.0_f64, 0.5, 1.0, 9.80665	
-v_notch_weir_discharge	yes	native	yes	rounded	yes		?	
+v_notch_weir_discharge	yes	native	yes	rounded	yes		1.0, 0.5, 0.62, 9.81	
 broad_crested_weir_discharge	yes	native	yes	rounded	yes		3.0_f64, 0.5, 1.0, 9.80665	
 rectangular_weir_head	yes	native	yes	rounded	yes		3.0_f64, 1.0, 1.0, 9.80665	
 trapezoidal_weir_discharge	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.5, 0.62, 9.81	

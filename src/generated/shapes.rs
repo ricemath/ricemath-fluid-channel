@@ -142,4 +142,46 @@ mod tests {
         let big = parabola_hydraulic_radius_ratio(9_007_199_254_740_993_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("c")));
     }
+
+    #[test]
+    fn compound_flow_area_forms() {
+        assert_eq!(compound_flow_area_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64), super::super::compound_flow_area(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0));
+        let big = compound_flow_area_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn compound_wetted_perimeter_forms() {
+        assert_eq!(compound_wetted_perimeter_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64), super::super::compound_wetted_perimeter(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0));
+        let big = compound_wetted_perimeter_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn compound_top_width_forms() {
+        assert_eq!(compound_top_width_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64), super::super::compound_top_width(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0));
+        let big = compound_top_width_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn compound_hydraulic_radius_forms() {
+        assert_eq!(compound_hydraulic_radius_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64), super::super::compound_hydraulic_radius(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0));
+        let big = compound_hydraulic_radius_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn compound_conveyance_dcm_forms() {
+        assert_eq!(compound_conveyance_dcm_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64, (3, 100), (1, 25), 1_i64), super::super::compound_conveyance_dcm(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0));
+        let big = compound_conveyance_dcm_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 25), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn compound_conveyance_scm_forms() {
+        assert_eq!(compound_conveyance_scm_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2_i64, (3, 100), (1, 25), 1_i64), super::super::compound_conveyance_scm(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0));
+        let big = compound_conveyance_scm_ratio(&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 25), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }

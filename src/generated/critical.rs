@@ -33,4 +33,17 @@ pub fn critical_depth_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn froude_number_forms() {
+        assert_eq!(froude_number_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::froude_number(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = froude_number_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn critical_depth_forms() {
+        assert_eq!(critical_depth_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (981, 100)), super::super::critical_depth(Section::Rectangular { width: 3.0 }, 4.0, 9.81));
+        let big = critical_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
 }

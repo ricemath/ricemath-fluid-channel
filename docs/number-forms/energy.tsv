@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-specific_energy	yes	native	yes	rounded	yes		?	
-alternate_depth	yes	native	yes	rounded	yes		?	
-minimum_specific_energy	yes	native	yes	rounded	yes		?	
-energy_discharge	yes	native	yes	rounded	yes		?	
-max_discharge_at_energy	yes	native	yes	rounded	yes		?	
+specific_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+alternate_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+minimum_specific_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 9.81	
+energy_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 3.0, 9.81	
+max_discharge_at_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 3.0, 9.81	

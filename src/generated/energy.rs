@@ -71,4 +71,38 @@ pub fn max_discharge_at_energy_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn specific_energy_forms() {
+        assert_eq!(specific_energy_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::specific_energy(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = specific_energy_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn alternate_depth_forms() {
+        assert_eq!(alternate_depth_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 4_i64, (981, 100)), super::super::alternate_depth(Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81));
+        let big = alternate_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 4_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn minimum_specific_energy_forms() {
+        assert_eq!(minimum_specific_energy_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (981, 100)), super::super::minimum_specific_energy(Section::Rectangular { width: 3.0 }, 4.0, 9.81));
+        let big = minimum_specific_energy_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn energy_discharge_forms() {
+        assert_eq!(energy_discharge_ratio(Section::Rectangular { width: 3.0 }, 2_i64, 3_i64, (981, 100)), super::super::energy_discharge(Section::Rectangular { width: 3.0 }, 2.0, 3.0, 9.81));
+        let big = energy_discharge_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 3_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn max_discharge_at_energy_forms() {
+        assert_eq!(max_discharge_at_energy_ratio(Section::Rectangular { width: 3.0 }, 3_i64, (981, 100)), super::super::max_discharge_at_energy(Section::Rectangular { width: 3.0 }, 3.0, 9.81));
+        let big = max_discharge_at_energy_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("energy")));
+    }
 }

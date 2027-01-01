@@ -54,4 +54,38 @@ pub fn centroid_depth_ratio(section: Section<f64>, depth: impl ExactNumber) -> R
 mod tests {
     use super::*;
 
+    #[test]
+    fn flow_area_forms() {
+        assert_eq!(flow_area_ratio(Section::Rectangular { width: 3.0 }, 2_i64), super::super::flow_area(Section::Rectangular { width: 3.0 }, 2.0));
+        let big = flow_area_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn wetted_perimeter_forms() {
+        assert_eq!(wetted_perimeter_ratio(Section::Rectangular { width: 3.0 }, 2_i64), super::super::wetted_perimeter(Section::Rectangular { width: 3.0 }, 2.0));
+        let big = wetted_perimeter_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn top_width_forms() {
+        assert_eq!(top_width_ratio(Section::Rectangular { width: 3.0 }, 2_i64), super::super::top_width(Section::Rectangular { width: 3.0 }, 2.0));
+        let big = top_width_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn hydraulic_radius_forms() {
+        assert_eq!(hydraulic_radius_ratio(Section::Rectangular { width: 3.0 }, 2_i64), super::super::hydraulic_radius(Section::Rectangular { width: 3.0 }, 2.0));
+        let big = hydraulic_radius_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
+
+    #[test]
+    fn centroid_depth_forms() {
+        assert_eq!(centroid_depth_ratio(Section::Rectangular { width: 3.0 }, 2_i64), super::super::centroid_depth(Section::Rectangular { width: 3.0 }, 2.0));
+        let big = centroid_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }

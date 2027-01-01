@@ -108,6 +108,13 @@ mod tests {
     }
 
     #[test]
+    fn v_notch_weir_discharge_forms() {
+        assert_eq!(v_notch_weir_discharge_ratio(1_i64, (1, 2), (31, 50), (981, 100)), super::super::v_notch_weir_discharge(1.0, 0.5, 0.62, 9.81));
+        let big = v_notch_weir_discharge_ratio(9_007_199_254_740_993_i64, (1, 2), (31, 50), (981, 100));
+        assert_eq!(big.err(), Some(number::refused("angle")));
+    }
+
+    #[test]
     fn broad_crested_weir_discharge_forms() {
         assert_eq!(broad_crested_weir_discharge_ratio(3_i64, (1, 2), 1_i64, (196_133, 20_000)), super::super::broad_crested_weir_discharge(3.0, 0.5, 1.0, 9.806_65));
         let big = broad_crested_weir_discharge_ratio(9_007_199_254_740_993_i64, (1, 2), 1_i64, (196_133, 20_000));

@@ -35,4 +35,17 @@ pub fn chezy_normal_depth_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn normal_depth_forms() {
+        assert_eq!(normal_depth_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (3, 100), (1, 1_000), 1_i64), super::super::normal_depth(Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0));
+        let big = normal_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 1_000), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn chezy_normal_depth_forms() {
+        assert_eq!(chezy_normal_depth_ratio(Section::Rectangular { width: 3.0 }, 4_i64, 50_i64, (1, 1_000)), super::super::chezy_normal_depth(Section::Rectangular { width: 3.0 }, 4.0, 50.0, 0.001));
+        let big = chezy_normal_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, 50_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
 }

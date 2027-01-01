@@ -64,4 +64,31 @@ pub fn culvert_outlet_control_discharge_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn culvert_full_flow_loss_forms() {
+        assert_eq!(culvert_full_flow_loss_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4_i64, 1_i64, (981, 100)), super::super::culvert_full_flow_loss(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4.0, 1.0, 9.81));
+        let big = culvert_full_flow_loss_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 9_007_199_254_740_993_i64, 1_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn culvert_outlet_control_headwater_forms() {
+        assert_eq!(culvert_outlet_control_headwater_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4_i64, 1_i64, (981, 100), 2_i64, (1, 1_000)), super::super::culvert_outlet_control_headwater(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4.0, 1.0, 9.81, 2.0, 0.001));
+        let big = culvert_outlet_control_headwater_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 9_007_199_254_740_993_i64, 1_i64, (981, 100), 2_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn culvert_full_flow_discharge_forms() {
+        assert_eq!(culvert_full_flow_discharge_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 1_i64, 1_i64, (981, 100)), super::super::culvert_full_flow_discharge(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 1.0, 1.0, 9.81));
+        let big = culvert_full_flow_discharge_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 9_007_199_254_740_993_i64, 1_i64, (981, 100));
+        assert_eq!(big.err(), Some(number::refused("loss")));
+    }
+
+    #[test]
+    fn culvert_outlet_control_discharge_forms() {
+        assert_eq!(culvert_outlet_control_discharge_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 3_i64, 1_i64, (981, 100), 2_i64, (1, 1_000)), super::super::culvert_outlet_control_discharge(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 3.0, 1.0, 9.81, 2.0, 0.001));
+        let big = culvert_outlet_control_discharge_ratio(Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 9_007_199_254_740_993_i64, 1_i64, (981, 100), 2_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("headwater")));
+    }
 }

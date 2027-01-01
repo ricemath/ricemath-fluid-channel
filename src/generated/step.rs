@@ -42,4 +42,18 @@ pub fn standard_step_profile_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn standard_step_depth_forms() {
+        assert_eq!(standard_step_depth_ratio(Section::Rectangular { width: 3.0 }, 4_i64, (3, 100), (1, 1_000), 1_i64, (981, 100), 2_i64, 1_i64), super::super::standard_step_depth(Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, 2.0, 1.0));
+        let big = standard_step_depth_ratio(Section::Rectangular { width: 3.0 }, 9_007_199_254_740_993_i64, (3, 100), (1, 1_000), 1_i64, (981, 100), 2_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("discharge")));
+    }
+
+    #[test]
+    fn standard_step_profile_forms() {
+        let (mut depths_f64, mut depths_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(standard_step_profile_ratio(Section::Rectangular { width: 3.0 }, Reach { discharge: 4.0, n: 0.03, slope: 0.001, k: 1.0, g: 9.81 }, 2_i64, &[1_i64, 2_i64], &mut depths_f64, &mut [0.0; 64]), super::super::standard_step_profile(Section::Rectangular { width: 3.0 }, Reach { discharge: 4.0, n: 0.03, slope: 0.001, k: 1.0, g: 9.81 }, 2.0, &[1.0, 2.0], &mut depths_f64));
+        let big = standard_step_profile_ratio(Section::Rectangular { width: 3.0 }, Reach { discharge: 4.0, n: 0.03, slope: 0.001, k: 1.0, g: 9.81 }, 9_007_199_254_740_993_i64, &[1_i64, 2_i64], &mut depths_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("depth")));
+    }
 }
