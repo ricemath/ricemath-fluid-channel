@@ -33,7 +33,10 @@ fn plain_header_names(header: &str) -> BTreeSet<String> {
             let plain =
                 !(name.ends_with("_f32") || name.ends_with("_u") || name.ends_with("_propagate"));
             // The number forms of this language come with their own task.
-            let new_form = ["_ratio", "_i64"].iter().any(|suffix| name.strip_suffix(suffix).is_some_and(|base| header.contains(&format!("rm_fluidchannel_{base}("))));
+            let new_form = ["_ratio", "_i64"].iter().any(|suffix| {
+                name.strip_suffix(suffix)
+                    .is_some_and(|base| header.contains(&format!("rm_fluidchannel_{base}(")))
+            });
             if plain && !new_form {
                 names.insert(name);
             }
