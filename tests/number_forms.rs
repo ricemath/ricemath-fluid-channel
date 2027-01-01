@@ -296,94 +296,35 @@ fn shapes_examples_succeed() {
 
 #[test]
 fn compound_examples_succeed() {
+    let c = Compound {
+        bottom_width: 2.0,
+        side_slope: 1.0,
+        bank_height: 1.0,
+        left_width: 3.0,
+        right_width: 3.0,
+    };
     assert!(
-        channel::shapes::compound_flow_area(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0
-        )
-        .is_ok(),
+        channel::shapes::compound_flow_area(&c, 2.0).is_ok(),
         "compound_flow_area"
     );
     assert!(
-        channel::shapes::compound_wetted_perimeter(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0
-        )
-        .is_ok(),
+        channel::shapes::compound_wetted_perimeter(&c, 2.0).is_ok(),
         "compound_wetted_perimeter"
     );
     assert!(
-        channel::shapes::compound_top_width(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0
-        )
-        .is_ok(),
+        channel::shapes::compound_top_width(&c, 2.0).is_ok(),
         "compound_top_width"
     );
     assert!(
-        channel::shapes::compound_hydraulic_radius(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0
-        )
-        .is_ok(),
+        channel::shapes::compound_hydraulic_radius(&c, 2.0).is_ok(),
         "compound_hydraulic_radius"
     );
     assert!(
-        channel::shapes::compound_conveyance_dcm(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0,
-            0.03,
-            0.04,
-            1.0
-        )
-        .is_ok(),
+        channel::shapes::compound_conveyance_dcm(&c, 2.0, 0.03, 0.04, 1.0).is_ok(),
         "compound_conveyance_dcm"
     );
     assert!(
-        channel::shapes::compound_conveyance_scm(
-            &Compound {
-                bottom_width: 2.0,
-                side_slope: 1.0,
-                bank_height: 1.0,
-                left_width: 3.0,
-                right_width: 3.0
-            },
-            2.0,
-            0.03,
-            0.04,
-            1.0
-        )
-        .is_ok(),
+        channel::shapes::compound_conveyance_scm(&c, 2.0, 0.03, 0.04, 1.0).is_ok(),
         "compound_conveyance_scm"
     );
 }
