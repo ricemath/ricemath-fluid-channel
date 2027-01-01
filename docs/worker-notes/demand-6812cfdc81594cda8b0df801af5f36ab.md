@@ -4,3 +4,5 @@ I will keep merge-gate behavior unchanged and run only focused tests and checks.
 The referenced upstream model will be used only if an approved offline copy exists.
 Inspected the selector: tests-only and language gate/lint files currently fall back to the whole gate; documentation-only changes also fall back. Next I will add failing regressions for these cases.
 Added regression cases before implementation; the baseline self-test is running. Implemented ownership for Rust tests, language gate/lint helpers, neutral text, and transitive NEEDS; added shell-validation caching to keep self-tests fast.
+Baseline regressions failed for the intended rules. The implementation now passes ownership checks; I am checking actual retained step titles and keeping shared C build/check prerequisites unchanged.
+Focused ownership self-test passed. Actual gate inspection found wasm/XLL changes retain a MATLAB step through a reused variable; next I will fix that false dependency and test exact retained language sets. mw-test misclassified the Rust test as pytest, so cargo runs the focused Rust harness directly.
