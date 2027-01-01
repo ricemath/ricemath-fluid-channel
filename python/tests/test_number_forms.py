@@ -145,7 +145,7 @@ def test_each_float32_example(name: str) -> None:
 def test_bounds_and_mixed_inputs() -> None:
     """Given boundary values, when dispatched, then invalid conversions fail before arithmetic."""
     section = channel.Section(width=1.0)
-    with pytest.raises(ValueError, match="represent|exact|rounded"):
+    with pytest.raises(ValueError, match=r"represent|exact|rounded"):
         channel.flow_area(channel.Section(width=1), 2**53 + 1)
     with pytest.raises(ValueError, match="exactly"):
         channel.flow_area(section, 2**53 + 1)
