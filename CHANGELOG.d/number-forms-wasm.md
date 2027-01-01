@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms and TypeScript declarations from the number-form index; test every bound form and integer boundaries.

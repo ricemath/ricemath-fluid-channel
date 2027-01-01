@@ -10,9 +10,9 @@ For example, you can find how much water a roadside ditch carries when it is one
 You give the shape, the slope and a measure of how rough the wall is.
 The library gives a result that your program can use.
 
-The package is a WebAssembly module with a small JavaScript layer and TypeScript types.
-Every number comes from the packaged `.wasm` file.
-The JavaScript file only passes the arguments to that file and reads the results.
+The package is a WebAssembly module with a JavaScript layer and TypeScript types.
+It accepts ordinary numbers, bigint integers and exact ratios.
+The Number types section below explains the forms and their results.
 
 ## Install
 
@@ -1424,13 +1424,52 @@ A panic in the module throws a `WebAssembly.RuntimeError`, not a `FluidChannelEr
 
 ## Number types
 
-- All numeric arguments are JavaScript numbers.
-- The `f64` members give the same bits as the native Rust build.
-- The `f32` members round the inputs and the results to 32-bit floating point.
-- A list of stations or depths can have at most 16777216 values.
-- Use any consistent system of units. The unit factor `k` of Manning is 1 in SI and 1.486 in US customary units.
-- Angles are in radians. Side slopes are horizontal divided by vertical.
-- Use one module instance for each thread.
+Plain calls take JavaScript `number` values. The `f64` members keep double precision;
+the existing `f32` members calculate in single precision.
+Each plain function also has an `F32` ending, for example `flowAreaF32`.
+It rounds every real input with `Math.fround`, including record fields and array items,
+uses the single precision calculation and gives a single precision result.
+The same endings work on `f64` and `f32`, and on `loadExpansion()` functions.
+
+`Ratio` takes a `bigint` or `{ num, den }` with `bigint` parts for every real input.
+You can mix them in one call. Record fields and array items accept the same forms;
+record tags (`kind`, `barrel`) and step counts stay ordinary numbers.
+Each input integer or ratio part must fit in a signed 64-bit integer.
+A zero denominator is an error. Negative denominators are accepted.
+
+Most ratio calls round each ratio to double precision and return a `number`.
+An integer that double precision cannot hold exactly, such as `9007199254740993n`,
+is an error in these calls. `shieldsParameterRatio` and `criticalShearStressRatio`
+return an exact reduced `{ num, den }` with a positive denominator.
+Their integer arithmetic stays exact, including integers above `2^53`.
+The `I64` ending takes only `bigint` real inputs and has the same result rules as `Ratio`.
+Both endings use double precision for rounded results, even on `f32`.
+
+```js
+import { load, loadExpansion } from '@ricemath/fluid-channel';
+const m = await load();
+const e = await loadExpansion();
+const section = { width: 3, bottom_width: 0, side_slope: 0, diameter: 0, kind: 0 };
+const exactSection = { width: 3n, bottom_width: 0n, side_slope: 0n, diameter: 0n, kind: 0 };
+console.log(m.f64.flowArea(section, 2)); // output: 6
+console.log(m.f64.flowAreaF32(section, 2)); // output: 6
+console.log(m.f64.flowAreaRatio(exactSection, { num: 1n, den: 2n })); // output: 1.5
+console.log(m.f64.flowAreaI64(exactSection, 2n)); // output: 6
+console.log(e.f64.shieldsParameterRatio({ num: 33n, den: 2n }, 2650n, 1000n,
+  { num: 1n, den: 100n }, 10n)); // output: { num: 1n, den: 10n }
+```
+
+`standardStepProfile` has `F32` only: the shared table has no ratio or integer form
+for its output buffer. Its stations and depths use the existing arrays.
+The batch functions `rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch`
+have no JavaScript forms: the present binding has no batch input or per-lane result ABI.
+`batch_kernel` selects a Rust implementation and has no numeric JavaScript call.
+All other bound functions support the endings allowed by the shared number-form table.
+
+A list can have at most 16777216 values. Use any consistent system of units.
+Manning's unit factor `k` is 1 in SI and 1.486 in US customary units.
+Angles are in radians. Side slopes are horizontal divided by vertical.
+Use one module instance for each thread.
 
 ## Measured inputs and uncertainty
 

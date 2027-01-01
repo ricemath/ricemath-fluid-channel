@@ -17,6 +17,13 @@ const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/flui
 const members = [...new Set(names(body, /^\s*(\w+)\(/gmu))];
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 Functions members');
+const extra = await wrapper.loadExpansion(await readFile(process.argv[2] ?? 'target/wasm/fluid-channel.wasm'));
+const expansionBody = declarations.match(/export interface Expansion\s*\{([^}]+)\}/u)?.[1];
+assert(expansionBody, 'Expansion declaration missing');
+const expansionMembers = [...new Set(names(expansionBody, /^\s*(\w+)\(/gmu))];
+assert.deepEqual(expansionMembers, Object.keys(extra.f64).sort(), 'Expansion members');
+assert.deepEqual(expansionMembers, Object.keys(extra.f32).sort(), 'f32 Expansion members');
+
 assert.equal(pkg.private, undefined, 'the npm package has no private key');
 const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/mu)?.[1], 'package version equals Cargo.toml version');
