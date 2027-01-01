@@ -241,8 +241,10 @@ fn fraction(x: impl Input, name: &'static str) -> Result<Fraction, Error> {
 fn real(x: impl Input, name: &'static str) -> Result<f64, Error> {
     let f = fraction(x, name)?;
     if f.denom() == 1 {
-        let n = i64::try_from(f.numer()).map_err(|_| invalid(name))?;
-        n.to_f64().ok_or(invalid(name))
+        let size = f.numer().unsigned_abs();
+        let bits = 128 - size.leading_zeros();
+        if bits > 53 + size.trailing_zeros() { return Err(invalid(name)); }
+        f.to_f64().ok_or(invalid(name))
     } else {
         f.to_f64().ok_or(invalid(name))
     }
@@ -394,8 +396,10 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
         f"    let expected = {expected};",
         f"    let mut out = {out};",
         "    // SAFETY: all inputs and outputs are valid local values with disjoint storage.",
-        f"    let code = unsafe {{ {binding}({', '.join(cargs)}, "
-        "&raw mut out, core::ptr::null_mut()) };",
+        (
+            f"    let code = unsafe {{ {binding}({', '.join(cargs)}, "
+            "&raw mut out, core::ptr::null_mut()) };"
+        ),
         "    match expected {",
         "        Ok(value) => {",
         "            assert_eq!(code, 0);",

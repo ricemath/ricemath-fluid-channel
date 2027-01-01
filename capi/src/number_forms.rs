@@ -45,8 +45,12 @@ fn fraction(x: impl Input, name: &'static str) -> Result<Fraction, Error> {
 fn real(x: impl Input, name: &'static str) -> Result<f64, Error> {
     let f = fraction(x, name)?;
     if f.denom() == 1 {
-        let n = i64::try_from(f.numer()).map_err(|_| invalid(name))?;
-        n.to_f64().ok_or(invalid(name))
+        let size = f.numer().unsigned_abs();
+        let bits = 128 - size.leading_zeros();
+        if bits > 53 + size.trailing_zeros() {
+            return Err(invalid(name));
+        }
+        f.to_f64().ok_or(invalid(name))
     } else {
         f.to_f64().ok_or(invalid(name))
     }
