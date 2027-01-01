@@ -1,6 +1,8 @@
 """Generate checked C integer and ratio forms from the shared number-form index."""
 
 import csv
+import importlib
+from fractions import Fraction
 import re
 import subprocess
 import sys
@@ -182,6 +184,94 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
     return "\n".join(lines) + "\n"
 
 
+def example_tests(found):
+    """Generate one binding call per example/form, compared with the core function."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    forms = importlib.import_module("gen_number_forms")
+    lines = [BANNER, "//! Calls from the number-form index through every supported C form.",
+             "use ricemath_fluid_channel_capi::{*, expansion::*, number_forms::*};",
+             "use ricemath_fluid_channel::{self as core_api, Error};"]
+    for f in found:
+        shape, name, module, core, _, row = f
+        if shape == "profile":
+            continue
+        definition = next(x for x in forms.read_module(row["module"]) if x.name == name)
+        examples = forms.split_top(row["example"])
+        original = dict(zip((p.name for p in definition.params), examples, strict=True))
+        for suffix in ("f32", "ratio", "i64"):
+            if row["f32" if suffix == "f32" else "ratio" if suffix == "ratio" else "integer"] == "-":
+                continue
+            _, real, structs, _ = signature(f, "ratio")
+            values = dict(original)
+            if shape == "reach_steps":
+                ends = forms.split_top(values.get("depths", values.get("depth", "[1.0, 2.0]")).strip("[]"))
+                values.update(zip(("depth_start", "depth_end"), ends, strict=True))
+            if shape == "compound":
+                compound = next(v for v in original.values() if "Compound" in v)
+                values.update(re.findall(r"(\w+): ([0-9.eE_-]+)", compound))
+            cargs, expected_args = [], {}
+            def literal(text):
+                n = forms.number(text)
+                if n is None:
+                    raise ValueError((name, text))
+                if suffix == "ratio":
+                    return f"RmRatio {{ num: {n.numerator}, den: {n.denominator} }}", f"({n.numerator}.0_f64 / {n.denominator}.0_f64)"
+                if suffix == "i64":
+                    return str(int(n)), f"{int(n)}.0_f64"
+                return f"{float(n)!r}_f32", f"{float(n)!r}_f32"
+            lines += ["#[test]", f"fn {name}_{suffix}_example() {{"]
+            for kind in structs:
+                key = kind.lower()
+                source = original.get(key, "")
+                field_values = dict(re.findall(r"(\w+): ([0-9.eE_-]+)", source))
+                if kind == "Reach":
+                    field_values = {k: original[k] for k in STRUCTS[kind]}
+                body, plain_body = [], []
+                for field in STRUCTS[kind]:
+                    x, y = literal(field_values.get(field, "0.0"))
+                    body.append(f"{field}: {x}")
+                    plain_body.append(f"{field}: {y}")
+                if kind == "Section":
+                    variant = re.search(r"Section::(\w+)", source)[1]
+                    body.append(f"kind: {dict(Rectangular=0, Trapezoidal=1, Triangular=2, Circular=3)[variant]}")
+                    needed = dict(Rectangular=["width"], Trapezoidal=["bottom_width", "side_slope"], Triangular=["side_slope"], Circular=["diameter"])[variant]
+                    expected_args["section"] = f"core_api::Section::{variant} {{ " + ", ".join(v for v in plain_body if v.split(":")[0] in needed) + " }"
+                elif kind == "Culvert":
+                    body.append("barrel: 1")
+                    expected_args["culvert"] = "core_api::Culvert { barrel: core_api::Barrel::Box { " + ", ".join(v for v in plain_body if v.startswith(("span:", "rise:"))) + " }, " + ", ".join(v for v in plain_body if v.startswith(("length:", "n:", "entrance_loss:"))) + " }"
+                else:
+                    expected_args.update({k: y.split(": ", 1)[1] for k, y in zip(STRUCTS[kind], plain_body, strict=True)})
+                lines.append(f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};")
+                cargs.append(f"&{key}")
+            for a in real:
+                if a == "steps":
+                    x = values[a]
+                    y = x
+                else:
+                    x, y = literal(values[a])
+                cargs.append(x)
+                expected_args[a] = y
+            if shape == "reach_steps":
+                expected_args["depths"] = "[" + expected_args["depth_start"] + ", " + expected_args["depth_end"] + "]"
+            if shape == "compound":
+                body = ", ".join(k + ": " + expected_args[k] for k in real[:5])
+                compound = "&core_api::shapes::Compound { " + body + " }"
+                expected_args[definition.params[0].name] = compound
+            args = [expected_args.get(p.name, original[p.name]) for p in definition.params]
+            expected = f"core_api::{module}::{core}({', '.join(args)})"
+            exact = row["ratio"] == "exact" and suffix != "f32"
+            out = "RmRatio { num: 0, den: 1 }" if exact else "0_i32" if shape == "classification" else "0.0"
+            lines += [f"    let expected = {expected};", f"    let mut out = {out};", "    // SAFETY: all inputs and outputs are valid local values with disjoint storage.", f"    let code = unsafe {{ {PREFIX}{name}_{suffix}({', '.join(cargs)}, &mut out, std::ptr::null_mut()) }};", "    match expected {", "        Ok(value) => {", "            assert_eq!(code, 0);"]
+            if exact:
+                lines.append("            assert!((out.num as f64 / out.den as f64 - value).abs() <= value.abs() * 1e-12);")
+            elif shape == "classification":
+                lines.append("            assert_eq!(out, value as i32);")
+            else:
+                lines.append("            assert_eq!(out.to_bits(), value.to_bits());")
+            lines += ["        }", "        Err(e) => assert_eq!(code.rem_euclid(256), match e { Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),", "    }", "}"]
+    return "\n".join(lines) + "\n"
+
+
 def main():
     """Write generated files or check that they match their inputs."""
     rows, found = inputs()
@@ -196,6 +286,9 @@ def main():
             reason = "ratio and i64: station arrays need caller work storage to convert without allocation"
         coverage.append("\t".join([name, "yes" if name in supported and row["f32"] != "-" else "-", "yes" if name in supported and not profile and row["ratio"] != "-" else "-", "yes" if name in supported and not profile and row["integer"] != "-" else "-", reason or row["reason"]]))
     outputs = {ROOT / "capi/src/number_forms.rs": text, ROOT / "docs/c-number-forms.tsv": "\n".join(coverage) + "\n"}
+    tests = example_tests(found)
+    tests = subprocess.run(["rustfmt", "--edition", "2024"], input=tests, text=True, capture_output=True, check=True).stdout
+    outputs[ROOT / "capi/tests/number_forms_generated.rs"] = tests
     for path, content in outputs.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != content:
