@@ -1,4 +1,4 @@
-step "language gates fail when their required tool is missing"
+printf '\n== language gates fail when their required tool is missing\n'
 bin="$PWD/target/language-gate-tools/bin"
 mkdir -p "$bin"
 for name in bash dirname readlink; do
