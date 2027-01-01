@@ -1,0 +1,58 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	rectangular_weir_discharge_batch	yes	native	-	rounded	yes		&[2.0, 3.0], &[0.5; 2], &[0.62; 2], &[9.81; 2], &mut [0.0; 2]	uncertain: output is a slice of per-lane results
+batch	broad_crested_weir_discharge_batch	yes	native	-	rounded	yes		&[2.0], &[0.5], &[0.62], &[9.81], &mut [0.0; 2]	uncertain: output is a slice of per-lane results
+critical	froude_number	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+critical	critical_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 9.81	
+culvert	culvert_full_flow_loss	yes	native	yes	rounded	yes		Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4.0, 1.0, 9.81	
+culvert	culvert_outlet_control_headwater	yes	native	yes	rounded	yes		Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 4.0, 1.0, 9.81, 2.0, 0.001	
+culvert	culvert_full_flow_discharge	yes	native	yes	rounded	yes		Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 1.0, 1.0, 9.81	
+culvert	culvert_outlet_control_discharge	yes	native	yes	rounded	yes		Culvert { barrel: crate::Barrel::Box { span: 2.0, rise: 2.0 }, length: 10.0, n: 0.013, entrance_loss: 0.5 }, 3.0, 1.0, 9.81, 2.0, 0.001	
+energy	specific_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+energy	alternate_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+energy	minimum_specific_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 9.81	
+energy	energy_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 3.0, 9.81	
+energy	max_discharge_at_energy	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 3.0, 9.81	
+gvf	friction_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 1.0	
+gvf	gvf_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	
+gvf	direct_step_length	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, [2.0, 2.1], 4	uncertain: to do
+gvf	profile_class	yes	native	-	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.03, 0.001, 1.0, 9.81	uncertain: the result is a discrete profile class
+jump	specific_force	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+jump	sequent_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+jump	jump_head_loss	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 9.81	
+normal	normal_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0	
+normal	chezy_normal_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 50.0, 0.001	
+section	flow_area	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+section	wetted_perimeter	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+section	top_width	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+section	hydraulic_radius	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+section	centroid_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0	
+sediment	shields_parameter	yes	native	yes	exact	yes	shear_stress / ((sediment_density - water_density) * g * grain_diameter)	16.5_f64, 2650.0, 1000.0, 0.01, 10.0	
+sediment	critical_shear_stress	yes	native	yes	exact	yes	critical_shields * (sediment_density - water_density) * g * grain_diameter	0.05_f64, 2650.0, 1000.0, 0.01, 10.0	
+sediment	bedload_mpm	yes	native	yes	rounded	yes		1.0_f64, 0.047, 2650.0, 1000.0, 0.01, 9.81	
+sediment	bedload_eb	yes	native	yes	rounded	yes		25.0_f64, 0.047, 2650.0, 1000.0, 0.01, 9.81, 1e-6	
+shapes	parabola_area	yes	native	yes	rounded	yes		1.5_f64, 4.0	
+shapes	parabola_top_width	yes	native	yes	rounded	yes		1.5_f64, 4.0	
+shapes	parabola_wetted_perimeter	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+shapes	parabola_hydraulic_radius	yes	native	yes	rounded	yes		1.5_f64, 4.0	
+shapes	compound_flow_area	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+shapes	compound_wetted_perimeter	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+shapes	compound_top_width	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+shapes	compound_hydraulic_radius	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0	
+shapes	compound_conveyance_dcm	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0	
+shapes	compound_conveyance_scm	yes	native	yes	rounded	yes		&Compound { bottom_width: 2.0, side_slope: 1.0, bank_height: 1.0, left_width: 3.0, right_width: 3.0 }, 2.0, 0.03, 0.04, 1.0	
+step	standard_step_depth	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 0.001, 1.0, 9.81, 2.0, 1.0	
+step	standard_step_profile	yes	native	-	-	-		Section::Rectangular { width: 3.0 }, Reach { discharge: 4.0, n: 0.03, slope: 0.001, k: 1.0, g: 9.81 }, 2.0, &[1.0, 2.0], &mut [0.0; 2]	uncertain: to do; ratio: generated output-buffer test has unused variables
+uniform	manning_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 0.03, 0.001, 1.0	
+uniform	chezy_discharge	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 50.0, 0.001	
+uniform	critical_slope	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 4.0, 0.03, 1.0, 9.81	
+uniform	manning_roughness	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001, 1.0	
+uniform	chezy_coefficient	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 4.0, 0.001	
+uniform	mean_boundary_shear_stress	yes	native	yes	rounded	yes		Section::Rectangular { width: 3.0 }, 2.0, 0.001, 1000.0, 9.81	
+weir	rectangular_weir_discharge	yes	native	yes	rounded	yes		3.0_f64, 0.5, 1.0, 9.80665	
+weir	v_notch_weir_discharge	yes	native	yes	rounded	yes		1.0, 0.5, 0.62, 9.81	
+weir	broad_crested_weir_discharge	yes	native	yes	rounded	yes		3.0_f64, 0.5, 1.0, 9.80665	
+weir	rectangular_weir_head	yes	native	yes	rounded	yes		3.0_f64, 1.0, 1.0, 9.80665	
+weir	trapezoidal_weir_discharge	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.5, 0.62, 9.81	
+weir	trapezoidal_weir_head	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0, 0.62, 9.81	
+weir	v_notch_weir_head	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.62, 9.81	
