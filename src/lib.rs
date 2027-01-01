@@ -82,10 +82,12 @@ pub mod energy;
 pub mod gvf;
 pub mod jump;
 pub mod normal;
+mod numeric_slope;
 pub mod section;
 pub mod sediment;
 pub mod shapes;
 pub mod step;
+
 pub mod uncertain;
 pub mod uncertain_flow;
 pub mod uncertain_gvf;

@@ -418,3 +418,124 @@ gvf_u!(
     [discharge, c, slope],
     "use ricemath_fluid_channel::Section;\nuse ricemath_fluid_channel::uncertain::Measured;\nuse ricemath_fluid_channel::uncertain_gvf::chezy_normal_depth_u;\nlet m = |v: f64| Measured::new(v, 0.01).unwrap();\nlet s = Section::Rectangular { width: m(3.0) };\nlet y = chezy_normal_depth_u(s, m(3.0), Measured::exact(50.0), Measured::exact(0.001)).unwrap();\nassert!(y.std_dev > 0.0);"
 );
+
+/// Direct-step length with independent measured section dimensions, flow inputs and depths.
+///
+/// The step count is exact. The nominal value has the bits of [`crate::direct_step_length`].
+/// Standard deviation uses first-order propagation with checked central differences.
+/// A warning names an input whose value plus or minus two standard deviations leaves
+/// the plain function's domain. Section dimensions and endpoint depths have length units;
+/// discharge has volume/time units, and the result and its standard deviation are lengths.
+///
+/// Precision: differences are evaluated in `f64`; the nominal call uses `T` unchanged.
+/// This is a local linear approximation for independent inputs, without correlations.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] if the plain function refuses the nominal inputs;
+/// [`UncertainError::Unavailable`] if a varied input has no single finite slope or the
+/// propagated standard deviation cannot be represented by `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_channel::{Section, uncertain::Measured};
+/// use ricemath_fluid_channel::uncertain_gvf::direct_step_length_u;
+/// let e = Measured::exact;
+/// let section = Section::Rectangular { width: e(3.0_f64) };
+/// let length = direct_step_length_u(section, e(1.0), e(0.013),
+///     Measured::new(0.001, 0.000001).unwrap(), e(1.0), e(9.81),
+///     [e(1.0), e(1.1)], 8).unwrap();
+/// assert!(length.std_dev > 0.0);
+/// ```
+///
+/// # References
+///
+/// Method: `docs/methods/gvf.md`, section `direct_step_length_u`.
+pub fn direct_step_length_u<T: Float>(
+    section: Section<Measured<T>>,
+    discharge: Measured<T>,
+    n: Measured<T>,
+    slope: Measured<T>,
+    k: Measured<T>,
+    g: Measured<T>,
+    depths: [Measured<T>; 2],
+    steps: u32,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (plain_section, [s0, s1]) = split(section);
+    let [start, end] = depths;
+    let inputs = [discharge, n, slope, k, g, start, end];
+    let [q, roughness, bed, unit, gravity, first, last] = inputs.map(|m| m.value());
+    let value = crate::gvf::direct_step_length(
+        plain_section,
+        q,
+        roughness,
+        bed,
+        unit,
+        gravity,
+        [first, last],
+        steps,
+    )?;
+    let shape = section_f64(plain_section);
+    let (a, b) = match shape {
+        Section::Rectangular { width } => (width, 0.0),
+        Section::Trapezoidal {
+            bottom_width,
+            side_slope,
+        } => (bottom_width, side_slope),
+        Section::Triangular { side_slope } => (side_slope, 0.0),
+        Section::Circular { diameter } => (diameter, 0.0),
+    };
+    let x = [
+        a,
+        b,
+        q.to_f64(),
+        roughness.to_f64(),
+        bed.to_f64(),
+        unit.to_f64(),
+        gravity.to_f64(),
+        first.to_f64(),
+        last.to_f64(),
+    ];
+    let [uq, un, us, uk, ug, ufirst, ulast] = inputs.map(|m| m.std_dev().to_f64());
+    let u = [s0.to_f64(), s1.to_f64(), uq, un, us, uk, ug, ufirst, ulast];
+    let [n0, n1, _] = slot_names(&shape);
+    let names = [
+        n0,
+        n1,
+        "discharge",
+        "n",
+        "slope",
+        "k",
+        "g",
+        "depth_start",
+        "depth_end",
+    ];
+    let f = |x: &[f64; 9]| {
+        let [a, b, q, n, slope, k, g, start, end] = *x;
+        let section = match shape {
+            Section::Rectangular { .. } => Section::Rectangular { width: a },
+            Section::Trapezoidal { .. } => Section::Trapezoidal {
+                bottom_width: a,
+                side_slope: b,
+            },
+            Section::Triangular { .. } => Section::Triangular { side_slope: a },
+            Section::Circular { .. } => Section::Circular { diameter: a },
+        };
+        crate::gvf::direct_step_length(section, q, n, slope, k, g, [start, end], steps)
+            .ok()
+            .map(|v| [v])
+    };
+    let ([std_dev], warning) = crate::numeric_slope::std_devs(f, &names, &x, &u)?;
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite here",
+        }));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
