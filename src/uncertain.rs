@@ -259,3 +259,47 @@ pub(crate) fn seam_sd(ua: f64, ub: f64, rho: f64) -> f64 {
     let (a, b) = (ua / m, ub / m);
     m * sqrt_nonneg_of(a * a + b * b - 2.0 * rho * a * b)
 }
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::{seam_sd, std_dev_of};
+
+    const IDENTITY: [[f64; 2]; 2] = [[1.0, 0.0], [0.0, 1.0]];
+    const ANTI: [[f64; 2]; 2] = [[1.0, -0.5], [-0.5, 1.0]];
+
+    #[test]
+    fn huge_slope_with_zero_deviation_gives_the_true_value() {
+        // Given slopes [1e200, 1], deviations [0, 1] and no correlation: the result is 1.
+        assert_eq!(std_dev_of(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+    }
+
+    #[test]
+    fn two_large_slopes_with_negative_correlation_are_not_zero() {
+        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5: the result is 1e200.
+        let got = std_dev_of(&[1e200, 1e200], &[1.0, 1.0], Some(&ANTI));
+        assert_eq!(got, 1e200);
+    }
+
+    #[test]
+    fn ordinary_case_keeps_its_bits() {
+        // Given slopes [2, 3], deviations [0.5, 0.25] and no correlation: sqrt(1 + 0.5625).
+        assert_eq!(
+            std_dev_of(&[2.0, 3.0], &[0.5, 0.25], Some(&IDENTITY)),
+            (1.0_f64 + 0.5625).sqrt()
+        );
+    }
+
+    #[test]
+    fn nan_input_is_not_turned_into_zero() {
+        // A NaN slope gives NaN, not a zero standard deviation.
+        assert!(std_dev_of(&[f64::NAN, 1.0], &[1.0, 1.0], None).is_nan());
+    }
+
+    #[test]
+    fn seam_sd_rescales_when_squares_overflow() {
+        // Given deviations 1e200 and 1e200 with correlation 0.5: sqrt(1e400 (1 + 1 - 1)) = 1e200.
+        assert_eq!(seam_sd(1e200, 1e200, 0.5), 1e200);
+        // Given deviations 3 and 4 with correlation 0: the ordinary result is 5.
+        assert_eq!(seam_sd(3.0, 4.0, 0.0), 5.0);
+    }
+}
