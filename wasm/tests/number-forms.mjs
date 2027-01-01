@@ -133,3 +133,16 @@ test('Given 2^53 + 1, when an exact form runs, then the exact result is retained
 test('Given a value above f32 range, when F32 runs, then the native range error is retained', () => {
   assert.throws(() => extra.f64.parabolaAreaF32(1e40, 4), FluidChannelError);
 });
+
+test('Given oversized or inexact integers in records and lists, when Ratio runs, then it errors', () => {
+  const section = {width: 3n, bottom_width: 0n, side_slope: 0n, diameter: 0n, kind: 0};
+  const reach = {discharge: 4n, n: {num: 3n, den: 100n}, slope: {num: 1n, den: 1000n},
+    k: 1n, g: {num: 981n, den: 100n}};
+  assert.throws(() => plain.f64.flowAreaRatio({...section, width: 2n ** 53n + 1n}, 2n), FluidChannelError);
+  assert.throws(() => plain.f64.flowAreaRatio({...section, width: 2n ** 63n}, 2n), FluidChannelError);
+  assert.throws(() => plain.f64.directStepLengthRatio(section, reach, [2n, 2n ** 53n + 1n], 4), FluidChannelError);
+  assert.throws(() => plain.f64.flowAreaF32({...section, width: 3}, 2), FluidChannelError);
+  const fields = {...section, width: 3.1, bottom_width: 0, side_slope: 0, diameter: 0};
+  assert.equal(plain.f64.flowAreaF32(fields, 2.3), plain.f32.flowArea(fields, 2.3));
+  assert.equal(fields.width, 3.1, 'rounding never changes the caller record');
+});
