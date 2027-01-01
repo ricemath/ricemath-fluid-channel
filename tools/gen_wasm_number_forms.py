@@ -49,6 +49,9 @@ def record_example(text: str) -> dict[str, object]:
         )
     if "Culvert" in kind:
         barrel = values.pop("barrel")
+        if not isinstance(barrel, dict):
+            msg = "culvert barrel example must be a record"
+            raise ValueError(msg)
         return dict.fromkeys(FIELDS["Culvert"].split(), 0) | values | barrel
     if "Barrel::" in kind:
         return values | {"barrel": int("Box" in kind)}
