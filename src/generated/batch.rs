@@ -50,15 +50,19 @@ mod tests {
 
     #[test]
     fn rectangular_weir_discharge_batch_forms() {
-        assert_eq!(rectangular_weir_discharge_batch_ratio(&[2_i64, 3_i64], &[(1, 2), (1, 2)], &[(31, 50), (31, 50)], &[(981, 100), (981, 100)], &mut [0.0; 2], &mut [0.0; 64]), super::super::rectangular_weir_discharge_batch(&[2.0, 3.0], &[0.5, 0.5], &[0.62, 0.62], &[9.81, 9.81], &mut [0.0; 2]));
-        let big = rectangular_weir_discharge_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64], &[(1, 2), (1, 2)], &[(31, 50), (31, 50)], &[(981, 100), (981, 100)], &mut [0.0; 2], &mut [0.0; 64]);
+        let (mut output_ratio, mut output_f64) = ([Err(number::refused("output")); 2], [Err(number::refused("output")); 2]);
+        assert_eq!(rectangular_weir_discharge_batch_ratio(&[2_i64, 3_i64], &[(1, 2), (1, 2)], &[(31, 50), (31, 50)], &[(981, 100), (981, 100)], &mut output_ratio, &mut [0.0; 64]), Ok(super::super::rectangular_weir_discharge_batch(&[2.0, 3.0], &[0.5, 0.5], &[0.62, 0.62], &[9.81, 9.81], &mut output_f64)));
+        assert_eq!(output_ratio, output_f64);
+        let big = rectangular_weir_discharge_batch_ratio(&[9_007_199_254_740_993_i64, 3_i64], &[(1, 2), (1, 2)], &[(31, 50), (31, 50)], &[(981, 100), (981, 100)], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("width")));
     }
 
     #[test]
     fn broad_crested_weir_discharge_batch_forms() {
-        assert_eq!(broad_crested_weir_discharge_batch_ratio(&[2_i64], &[(1, 2)], &[(31, 50)], &[(981, 100)], &mut [0.0; 2], &mut [0.0; 64]), super::super::broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut [0.0; 2]));
-        let big = broad_crested_weir_discharge_batch_ratio(&[9_007_199_254_740_993_i64], &[(1, 2)], &[(31, 50)], &[(981, 100)], &mut [0.0; 2], &mut [0.0; 64]);
+        let (mut output_ratio, mut output_f64) = ([Err(number::refused("output")); 2], [Err(number::refused("output")); 2]);
+        assert_eq!(broad_crested_weir_discharge_batch_ratio(&[2_i64], &[(1, 2)], &[(31, 50)], &[(981, 100)], &mut output_ratio, &mut [0.0; 64]), Ok(super::super::broad_crested_weir_discharge_batch(&[2.0], &[0.5], &[0.62], &[9.81], &mut output_f64)));
+        assert_eq!(output_ratio, output_f64);
+        let big = broad_crested_weir_discharge_batch_ratio(&[9_007_199_254_740_993_i64], &[(1, 2)], &[(31, 50)], &[(981, 100)], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("width")));
     }
 }
