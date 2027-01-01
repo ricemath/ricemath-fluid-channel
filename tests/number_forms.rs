@@ -292,6 +292,10 @@ fn shapes_examples_succeed() {
         channel::shapes::parabola_hydraulic_radius(1.5_f64, 4.0).is_ok(),
         "parabola_hydraulic_radius"
     );
+}
+
+#[test]
+fn compound_examples_succeed() {
     assert!(
         channel::shapes::compound_flow_area(
             &Compound {
