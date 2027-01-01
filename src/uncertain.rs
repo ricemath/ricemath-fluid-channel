@@ -156,6 +156,23 @@ pub(crate) fn std_dev_of<const N: usize>(
     std_dev: &[f64; N],
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
+    let var = plain_sum(gradient, std_dev, r);
+    if var.is_finite() {
+        return var.max(0.0).sqrt();
+    }
+    // The plain sum overflowed (or is NaN): rescale by the largest |g u| so no term overflows.
+    match largest_term(gradient, std_dev) {
+        Some(m) => m * sqrt_nonneg_of(scaled_sum(gradient, std_dev, r, m)),
+        None => f64::NAN,
+    }
+}
+
+/// The plain sum `sum g_i g_j u_i u_j r_ij`; terms with `u = 0` or `r = 0` add nothing.
+fn plain_sum<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+) -> f64 {
     let mut var = 0.0_f64;
     for (i, (gi, ui)) in gradient.iter().zip(std_dev).enumerate() {
         if *ui == 0.0 {
@@ -166,12 +183,79 @@ pub(crate) fn std_dev_of<const N: usize>(
             None => var += a * a,
             Some(r) => {
                 for (j, (gj, uj)) in gradient.iter().zip(std_dev).enumerate() {
-                    if *uj != 0.0 {
-                        var += a * gj * uj * at(r, i, j);
+                    let rij = at(r, i, j);
+                    if *uj != 0.0 && rij != 0.0 {
+                        var += a * gj * uj * rij;
                     }
                 }
             }
         }
     }
-    var.max(0.0).sqrt()
+    var
+}
+
+/// The largest `|g u|` over the inputs with `u != 0`; `None` when it is NaN or infinite.
+fn largest_term<const N: usize>(gradient: &[f64; N], std_dev: &[f64; N]) -> Option<f64> {
+    let mut m = 0.0_f64;
+    for (gi, ui) in gradient.iter().zip(std_dev) {
+        if *ui == 0.0 {
+            continue;
+        }
+        let x = (gi * ui).abs();
+        if x.is_nan() {
+            return None;
+        }
+        if x > m {
+            m = x;
+        }
+    }
+    if m.is_finite() { Some(m) } else { None }
+}
+
+/// The sum of the same terms with each `g u` divided by `m` (every term is then at most 1).
+fn scaled_sum<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+    m: f64,
+) -> f64 {
+    let mut s = 0.0_f64;
+    for (i, (gi, ui)) in gradient.iter().zip(std_dev).enumerate() {
+        if *ui == 0.0 {
+            continue;
+        }
+        let a = (gi * ui) / m;
+        match r {
+            None => s += a * a,
+            Some(r) => {
+                for (j, (gj, uj)) in gradient.iter().zip(std_dev).enumerate() {
+                    let rij = at(r, i, j);
+                    if *uj != 0.0 && rij != 0.0 {
+                        s += a * ((gj * uj) / m) * rij;
+                    }
+                }
+            }
+        }
+    }
+    s
+}
+
+/// Square root of `max(0, s)`; NaN stays NaN (it never reaches `max`).
+fn sqrt_nonneg_of(s: f64) -> f64 {
+    if s.is_nan() { f64::NAN } else { s.max(0.0).sqrt() }
+}
+
+/// The standard deviation `sqrt(ua^2 + ub^2 - 2 rho ua ub)` of the difference of two
+/// quantities with standard deviations `ua` and `ub`, rescaled when the squares overflow.
+pub(crate) fn seam_sd(ua: f64, ub: f64, rho: f64) -> f64 {
+    let var = ua * ua + ub * ub - 2.0 * rho * ua * ub;
+    if var.is_finite() {
+        return sqrt_nonneg_of(var);
+    }
+    let m = ua.abs().max(ub.abs());
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let (a, b) = (ua / m, ub / m);
+    m * sqrt_nonneg_of(a * a + b * b - 2.0 * rho * a * b)
 }
