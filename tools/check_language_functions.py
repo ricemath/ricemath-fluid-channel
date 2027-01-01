@@ -205,7 +205,13 @@ def main() -> None:
         for language, name in lost:
             if name.endswith(("_ratio", "_i64")):
                 base = name.rsplit("_", 1)[0]
-                if base not in all_names or not spellings(base) & have[language]:
+                base_excused = any(
+                    language == lang and fnmatch(base, pattern)
+                    for lang, pattern, _ in rows
+                )
+                if base not in all_names or (
+                    not spellings(base) & have[language] and not base_excused
+                ):
                     errors.append(f"{language}: {name}: its plain function {base} is absent")
     if errors:
         sys.exit("\n".join(errors))
