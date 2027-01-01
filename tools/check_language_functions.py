@@ -200,7 +200,6 @@ def main() -> None:
         if mode == "--write":
             write_gaps(gap_file, lost, rows)
         errors = check(lost, rows, read_gaps(gap_file))
-    if mode not in ("--exports", "--self-test"):
         # The number forms of a language come with its own task; its plain call must exist.
         for language, name in lost:
             if name.endswith(("_ratio", "_i64")):
