@@ -28,7 +28,8 @@ test('Plain JavaScript calls remain unchanged', () => {
   for (const [name, line] of first) {
     assert(!/Measured/u.test(line), `${name}: first declaration is plain`);
   }
-  assert.equal(first.size, 41);
+  // Suffix declarations have separate coverage in number-forms.mjs.
+  assert.equal([...first.keys()].filter(name => !/(F32|Ratio|I64)$/u.test(name)).length, 41);
 });
 
 test('JavaScript matches uncertainty references', async () => {

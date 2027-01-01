@@ -58,7 +58,11 @@ function coverage(groups) {
         assert.equal(typeof group.f64[member + suffix], 'function', `${member}${suffix} missing`);
         assert.equal(typeof group.f32[member + suffix], 'function', `f32.${member}${suffix} missing`);
       } else {
-        assert(page.includes(row.function), `page needs a reason for ${row.function}`);
+        const reason = row.function.endsWith('_batch')
+          ? 'the present binding has no batch input or per-lane result ABI'
+          : row.function === 'batch_kernel' ? 'selects a Rust implementation' : '';
+        assert(reason && page.includes(reason) && page.includes(row.function),
+          `page needs a technical reason for ${row.function}`);
       }
     }
   }
