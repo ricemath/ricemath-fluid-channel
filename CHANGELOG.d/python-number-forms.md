@@ -1,0 +1,1 @@
+- Python plain names select float32, checked integer or ratio forms from their real inputs; generated metadata follows the shared number-form list, and exact sediment results use Fraction.

@@ -1740,12 +1740,50 @@ An argument of the wrong Python type can raise `TypeError`.
 
 ## Number types
 
-- Give numbers as Python `float` or `int` values.
-- Each function returns a Python `float` (binary64).
-- An `_f32` function rounds the inputs to binary32 and returns the binary32 result as a `float`.
-- `profile_class` returns an index from 0 to 11 as a `float`.
-- `standard_step_profile` returns `None` and writes the depths into your mutable sequence.
-- Step counts must fit an unsigned 32-bit integer.
+A plain function selects its number form from its real inputs, including the active fields
+of a section, reach or culvert. Python `float` inputs use binary64 with the same result bits.
+All `numpy.float32` inputs select binary32; the package never imports numpy itself.
+The existing `_f32` names also select binary32 and return a Python `float`.
+A finite input above the binary32 range raises `OverflowError`.
+
+An `int` or `fractions.Fraction` selects the ratio form when every real input is exact.
+Rounded ratio forms return a `float`; exact forms in the sediment module return a `Fraction`.
+If a `float` is mixed with an exact input, the binary64 form runs after checking each integer.
+An integer that binary64 cannot represent exactly raises `ValueError`, including `2**53 + 1`.
+The ratio ABI accepts signed 64-bit numerators and positive signed 64-bit denominators;
+larger parts raise `OverflowError`. A zero denominator raises `ZeroDivisionError` when the
+`Fraction` is constructed. `bool` is refused with `TypeError`.
+
+```python
+from fractions import Fraction
+import pyrmathfluidchannel as channel
+
+print(channel.flow_area(channel.Section(width=3.0), 2.0))
+print(channel.flow_area(channel.Section(width=3), 2))
+print(channel.flow_area(channel.Section(width=Fraction(3)), Fraction(1, 2)))
+print(channel.flow_area_f32(channel.Section(width=3.0), 0.5))
+```
+
+```text
+6.0
+6.0
+1.5
+1.5
+```
+
+With numpy already imported, `channel.flow_area(channel.Section(width=numpy.float32(3)),
+numpy.float32(0.5))` returns `1.5`. For an exact result,
+`from pyrmathfluidchannel import _expansion` followed by
+`_expansion.shields_parameter(1, 2, 1, 1, 1)` returns `Fraction(1, 1)`.
+These expansion functions retain their current module location.
+
+`profile_class` returns an index from 0 to 11 as a `float`.
+`standard_step_profile` has only float and float32 forms: its present binding writes a mutable
+output sequence, and the shared list provides no ratio or integer form for that output buffer.
+`direct_step_length` carries its two-element depth list through the existing scalar C arguments.
+No allocation by the core library is needed for records or these inputs.
+`rectangular_weir_discharge_batch` and `broad_crested_weir_discharge_batch` have no Python forms:
+the present binding has no batch buffer interface. Step counts remain unsigned 32-bit integers.
 
 ### Uncertain numbers
 
