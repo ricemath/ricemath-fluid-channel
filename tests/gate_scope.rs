@@ -48,5 +48,5 @@ fn gate_scope_without_review_base_requires_whole_gate() {
         .output()
         .expect("run gate_scope without a review base");
     assert_eq!(out.status.code(), Some(3));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout, Vec::<u8>::new());
 }
