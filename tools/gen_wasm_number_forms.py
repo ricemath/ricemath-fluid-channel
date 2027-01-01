@@ -36,22 +36,29 @@ def camel(name: str) -> str:
     return re.sub(r"_([a-z])", lambda m: m[1].upper(), name)
 
 
+def record_example(text: str) -> dict[str, object]:
+    """Translate a Rust record, including its section or barrel tag."""
+    kind, body = text.split("{", 1)
+    fields = dict(part.split(": ", 1) for part in split(body.rsplit("}", 1)[0]))
+    values = {k: example(v) for k, v in fields.items()}
+    if "Section::" in kind:
+        return (
+            dict.fromkeys(FIELDS["Section"].split(), 0)
+            | values
+            | {"kind": KINDS[kind.strip().split("::")[-1]]}
+        )
+    if "Culvert" in kind:
+        barrel = values.pop("barrel")
+        return dict.fromkeys(FIELDS["Culvert"].split(), 0) | values | barrel
+    if "Barrel::" in kind:
+        return values | {"barrel": int("Box" in kind)}
+    return values
+
+
 def example(text: str) -> object:
     """Translate an indexed Rust example into plain binding arguments."""
     if "{" in text:
-        kind, body = text.split("{", 1)
-        fields = dict(part.split(": ", 1) for part in split(body.rsplit("}", 1)[0]))
-        values = {k: example(v) for k, v in fields.items()}
-        if "Section::" in kind:
-            return dict.fromkeys(FIELDS["Section"].split(), 0) | values | {
-                "kind": KINDS[kind.strip().split("::")[-1]]
-            }
-        if "Culvert" in kind:
-            barrel = values.pop("barrel")
-            return dict.fromkeys(FIELDS["Culvert"].split(), 0) | values | barrel
-        if "Barrel::" in kind:
-            return values | {"barrel": int("Box" in kind)}
-        return values
+        return record_example(text)
     text = text.removeprefix("&mut ").removeprefix("&")
     if text.startswith("["):
         body = text[1:-1]
@@ -77,6 +84,39 @@ def formula(text: str, params: list[str]) -> str:
     return emit(ast.parse(text, mode="eval").body)
 
 
+def declarations_for(
+    params: list[list[str]], member: str, row: dict[str, str], result: str
+) -> list[str]:
+    """Render supported suffix signatures from one plain signature."""
+    declarations = []
+    for suffix, column in (("F32", "f32"), ("Ratio", "ratio"), ("I64", "integer")):
+        if row[column] == "-":
+            continue
+        arguments = []
+        for name, original in params:
+            converted = original
+            if suffix != "F32" and name != "steps":
+                scalar = "RatioInput" if suffix == "Ratio" else "bigint"
+                converted = converted.replace("number", scalar)
+                for kind in FIELDS:
+                    converted = converted.replace(kind, f"{suffix}{kind}")
+            arguments.append(f"{name}: {converted}")
+        out = "Ratio" if suffix != "F32" and row["ratio"] == "exact" else result
+        declarations.append(f"  {member}{suffix}({', '.join(arguments)}): {out};")
+    return declarations
+
+
+def example_args(row: dict[str, str], member: str) -> list[object]:
+    """Adapt core examples to the existing flattened or record binding signature."""
+    args = [example(arg) for arg in split(row["example"])]
+    if row["module"] == "shapes" and isinstance(args[0], dict):
+        args = [*args[0].values(), *args[1:]]
+    if member in ("directStepLength", "standardStepDepth"):
+        reach = dict(zip(FIELDS["Reach"].split(), args[1:6], strict=True))
+        args = [args[0], reach, *args[6:]]
+    return args
+
+
 def render() -> dict[Path, str]:
     """Render bindings and test examples for every existing plain member."""
     template = ROOT / "wasm/templates"
@@ -85,8 +125,10 @@ def render() -> dict[Path, str]:
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = {camel(r["function"]): r for r in csv.DictReader(stream, delimiter="\t")}
     descriptors, cases = [], []
-    for interface, token in (("Functions", "FUNCTION_NUMBER_FORMS"),
-                             ("Expansion", "EXPANSION_NUMBER_FORMS")):
+    for interface, token in (
+        ("Functions", "FUNCTION_NUMBER_FORMS"),
+        ("Expansion", "EXPANSION_NUMBER_FORMS"),
+    ):
         body = dts.split(f"export interface {interface} {{", 1)[1].split("\n}", 1)[0]
         methods = re.findall(r"^  (\w+)\(([^\n]*)\): (\w+);", body, re.MULTILINE)
         declarations, seen = [], set()
@@ -95,54 +137,49 @@ def render() -> dict[Path, str]:
                 continue
             seen.add(member)
             row = rows[member]
-            params = [p.split(":", 1) for p in signature.split(", ")]
+            params = [p.split(":", 1) for p in split(signature)]
             names = [p[0] for p in params]
             whole = [name for name in names if name == "steps"]
             descriptors.append(
                 f"  ['{member}', {json.dumps(whole)}, '{row['f32']}', "
                 f"'{row['ratio']}', '{row['integer']}'],"
             )
-            for suffix, column in (("F32", "f32"), ("Ratio", "ratio"), ("I64", "integer")):
-                if row[column] == "-":
-                    continue
-                arguments = []
-                for name, type_ in params:
-                    if suffix != "F32" and name not in whole:
-                        type_ = type_.replace("number", "RatioInput" if suffix == "Ratio" else "bigint")
-                        for kind in FIELDS:
-                            type_ = type_.replace(kind, f"{suffix}{kind}")
-                    arguments.append(f"{name}: {type_}")
-                out = "Ratio" if suffix != "F32" and row["ratio"] == "exact" else result
-                declarations.append(f"  {member}{suffix}({', '.join(arguments)}): {out};")
-            args = [example(arg) for arg in split(row["example"])]
-            if row["module"] == "shapes" and isinstance(args[0], dict):
-                args = [*args[0].values(), *args[1:]]
-            if member in ("directStepLength", "standardStepDepth"):
-                args = [args[0], dict(zip(FIELDS["Reach"].split(), args[1:6], strict=True)), *args[6:]]
-            cases.append([interface, member, row["function"], whole, args])
+            declarations.extend(declarations_for(params, member, row, result))
+            cases.append([interface, member, row["function"], whole, example_args(row, member)])
             if row["ratio"] == "exact":
                 descriptors.append(f"  // EXACT {member}: {formula(row['formula'], names)}")
         dts = dts.replace(token, "\n".join(declarations))
     exact = re.findall(r"  // EXACT (\w+): (.*)", "\n".join(descriptors))
     descriptors = [d for d in descriptors if not d.startswith("  // EXACT")]
-    block = "/** @type {readonly (readonly [string, readonly string[], string, string, string])[]} */\n"
+    block = (
+        "/** @type {readonly (readonly [string, readonly string[], string, string, string])[]} */\n"
+    )
     block += "const numberForms = [\n" + "\n".join(descriptors) + "\n];\n"
     block += "/** @type {Record<string, (v: Ratio[]) => Ratio>} */\nconst exactForms = {\n"
     block += "\n".join(f"  {name}: v => {code}," for name, code in exact) + "\n};\n"
     js = js.replace("// NUMBER_FORM_DESCRIPTORS", block)
-    types = ["export interface Ratio { num: bigint; den: bigint }",
-             "export type RatioInput = bigint | Ratio;"]
+    types = [
+        "export interface Ratio { num: bigint; den: bigint }",
+        "export type RatioInput = bigint | Ratio;",
+    ]
     for suffix, scalar in (("Ratio", "RatioInput"), ("I64", "bigint")):
         for kind, fields in FIELDS.items():
-            types.append(f"export interface {suffix}{kind} {{ " + "; ".join(
-                f"{field}: {'number' if field in ('kind', 'barrel') else scalar}"
-                for field in fields.split()) + " }")
+            types.append(
+                f"export interface {suffix}{kind} {{ "
+                + "; ".join(
+                    f"{field}: {'number' if field in ('kind', 'barrel') else scalar}"
+                    for field in fields.split()
+                )
+                + " }"
+            )
     dts = dts.replace("NUMBER_FORM_TYPES", "\n".join(types))
     return {
         ROOT / "wasm/js/fluid-channel.js": BANNER + js,
         ROOT / "wasm/js/fluid-channel.d.ts": BANNER + dts,
         ROOT / "wasm/tests/number-form-examples.mjs": BANNER
-        + "export const examples = " + json.dumps(cases, indent=2) + ";\n",
+        + "export const examples = "
+        + json.dumps(cases, indent=2)
+        + ";\n",
     }
 
 
@@ -154,7 +191,8 @@ def main() -> None:
     for path, text in render().items():
         if args.check:
             if not path.is_file() or path.read_text() != text:
-                raise SystemExit(f"stale generated file: {path.relative_to(ROOT)}")
+                message = f"stale generated file: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
         else:
             path.write_text(text)
     print("wasm number forms: current")
