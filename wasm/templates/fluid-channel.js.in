@@ -274,10 +274,13 @@ export async function load(source) {
         return measured(member, name, arguments_, args);
       };
     }
-    attachNumberForms(functions, callExport.endsWith('_f32') ? functions : precision('call_f32'));
-    return Object.freeze(functions);
+    return functions;
   };
-  return Object.freeze({version, exports, functionNames, f64: precision('call'), f32: precision('call_f32')});
+  const f64 = precision('call');
+  const f32 = precision('call_f32');
+  attachNumberForms(f64, f32, f64);
+  attachNumberForms(f32, f32, f64);
+  return Object.freeze({version, exports, functionNames, f64: Object.freeze(f64), f32: Object.freeze(f32)});
 }
 
 // Parabola, compound-section and sediment functions, in the order of the module's numbers.
@@ -330,10 +333,13 @@ export async function loadExpansion(source) {
       return {value: /** @type {number} */ (result[0]), stdDev: /** @type {number} */ (result[1]),
         gradient: result.slice(3), inputs: names, warnings};
     }])));
-    attachNumberForms(functions, callExport.endsWith('_f32') ? functions : precision('expansion_call_f32'));
-    return Object.freeze(functions);
+    return functions;
   };
-  return Object.freeze({f64: precision('expansion_call'), f32: precision('expansion_call_f32')});
+  const f64 = precision('expansion_call');
+  const f32 = precision('expansion_call_f32');
+  attachNumberForms(f64, f32, f64);
+  attachNumberForms(f32, f32, f64);
+  return Object.freeze({f64: Object.freeze(f64), f32: Object.freeze(f32)});
 }
 
 // NUMBER_FORM_DESCRIPTORS
