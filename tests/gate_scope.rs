@@ -38,7 +38,11 @@ fn gate_scope_without_review_base_requires_whole_gate() {
         return;
     }
     let out = Command::new("python3")
-        .args(["-I", "tools/gate_scope.py", "target/gate-scope-no-review.sh"])
+        .args([
+            "-I",
+            "tools/gate_scope.py",
+            "target/gate-scope-no-review.sh",
+        ])
         .env_remove("SKYBUILD_REVIEW_BASE")
         .current_dir(root)
         .output()
