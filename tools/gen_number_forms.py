@@ -105,6 +105,8 @@ def kind_of(type_: str) -> str:
         return "list"
     if type_ == "&mut [f64]":
         return "out"
+    if type_ == "&mut [Result<f64, Error>]":
+        return "out_result"
     if type_ in WHOLE:
         return "whole"
     return "other" if re.search(r"\bf64\b|\bFn", type_) else "same"
@@ -450,7 +452,7 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
         }[form]
         if big == p.name and texts:
             texts[0] = texts[0] if pair else BIG
-        if p.kind == "out":
+        if p.kind in ("out", "out_result"):
             out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
         elif p.kind == "list":
             out.append(f"&[{', '.join(texts)}]")
@@ -497,10 +499,10 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     ratio_args = call_args(f, args, "ratio", "")
     plain_args = call_args(f, args, "f64", "")
-    outs = [p for p in f.params if p.kind == "out"]
+    outs = [p for p in f.params if p.kind in ("out", "out_result")]
     setup = []
     for p, arg in zip(f.params, args, strict=True):
-        if p.kind == "out":
+        if p.kind in ("out", "out_result"):
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             setup.append(
                 f'        let (mut {p.name}_ratio, mut {p.name}_f64) = '
@@ -516,9 +518,10 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [*setup, f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
+    plain_result = plain if f.result.endswith(", Error>") else f"Ok({plain})"
     lines = [
         *setup,
-        f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});",
+        f"        assert_eq!({call}, {plain_result if checked else f'Ok({plain})'});",
     ]
     lines += [f"        assert_eq!({p.name}_ratio, {p.name}_f64);" for p in outs]
     big = call_args(f, args, "ratio", first)
