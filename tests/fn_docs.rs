@@ -301,6 +301,10 @@ fn version_and_the_float_items_have_an_example_or_a_reason() {
 
 #[test]
 fn generated_forms_inherit_docs_but_handwritten_functions_still_need_sections() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+        eprintln!("SKIP: tools is absent from the crate package");
+        return;
+    }
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("generated-form-docs");
     std::fs::create_dir_all(root.join("src/generated")).unwrap();
     std::fs::write(root.join("src/plain.rs"), COMPLETE).unwrap();

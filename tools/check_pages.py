@@ -70,8 +70,10 @@ def public_functions(root: Path) -> list[str]:
                     names += re.findall(r"^    fn (\w+)\(", methods, re.MULTILINE)
     # Generated forms share the page of their plain function.
     generated = root / "src/generated"
-    made = {name for path in generated.glob("*.rs")
-            for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)}
+    made = {
+        name for path in generated.glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     return sorted(set(names) - made)
 
 
