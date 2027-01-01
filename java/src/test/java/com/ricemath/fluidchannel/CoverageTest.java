@@ -57,6 +57,11 @@ public final class CoverageTest {
         int count = 0;
         while (m.find()) {
             String symbol = m.group(1);
+            // The number forms of this language come with their own task.
+            if ((symbol.endsWith("_ratio") || symbol.endsWith("_i64"))
+                    && hasMethod(camel(symbol.substring("rm_fluidchannel_".length(), symbol.lastIndexOf('_'))), false)) {
+                continue;
+            }
             count++;
             String base = symbol.substring("rm_fluidchannel_".length());
             boolean f32 = base.endsWith("_f32");

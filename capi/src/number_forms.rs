@@ -2879,7 +2879,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_flow_area_ratio(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -2928,7 +2928,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_flow_area_i64(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -2977,7 +2977,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_wetted_perimeter_ratio(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3026,7 +3026,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_wetted_perimeter_i64(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3075,7 +3075,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_top_width_ratio(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3124,7 +3124,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_top_width_i64(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3173,7 +3173,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_hydraulic_radius_ratio(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3222,7 +3222,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_hydraulic_radius_i64(
                 let left_width = real(left_width, "left_width")?;
                 let right_width = real(right_width, "right_width")?;
                 let depth = real(depth, "depth")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3280,7 +3280,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_conveyance_dcm_ratio(
                 let n_main = real(n_main, "n_main")?;
                 let n_plain = real(n_plain, "n_plain")?;
                 let k = real(k, "k")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3338,7 +3338,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_conveyance_dcm_i64(
                 let n_main = real(n_main, "n_main")?;
                 let n_plain = real(n_plain, "n_plain")?;
                 let k = real(k, "k")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3396,7 +3396,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_conveyance_scm_ratio(
                 let n_main = real(n_main, "n_main")?;
                 let n_plain = real(n_plain, "n_plain")?;
                 let k = real(k, "k")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,
@@ -3454,7 +3454,7 @@ pub unsafe extern "C" fn rm_fluidchannel_compound_conveyance_scm_i64(
                 let n_main = real(n_main, "n_main")?;
                 let n_plain = real(n_plain, "n_plain")?;
                 let k = real(k, "k")?;
-                let compound = ricemath_fluid_channel::shapes::Compound {
+                let compound = shapes::Compound {
                     bottom_width,
                     side_slope,
                     bank_height,

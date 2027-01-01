@@ -396,6 +396,8 @@ def header_functions() -> list[str]:
 def reason_for(symbol: str) -> str:
     """Return the reason that the Java package has no call for a C function."""
     base = symbol[len(PREFIX):]
+    if base.endswith(("_ratio", "_i64")) and symbol.rsplit("_", 1)[0] in header_functions():
+        return "the forms of this language come with its own task"
     if base in ("error_kind", "error_kind_name"):
         return "the package gives no status code to the program: use ErrorKind of the exception"
     if base == "note_text":

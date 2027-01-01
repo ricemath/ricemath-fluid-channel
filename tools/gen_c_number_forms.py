@@ -105,7 +105,7 @@ def wrapper(f, suffix):
         end = ["[depth_start, depth_end]", "steps"] if shape == "reach_steps" else real
         call = ["section_of(&section)?", *[f"reach.{p}" for p in STRUCTS["Reach"]], *end]
     elif shape == "compound":
-        lines.append("        let compound = ricemath_fluid_channel::shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };")
+        lines.append("        let compound = shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };")
         call = ["&compound", *real[5:]]
     path = f"{module}::{core}{'_ratio' if exact else ''}"
     lines.append(f"        let value = {path}({', '.join(call)})?;")

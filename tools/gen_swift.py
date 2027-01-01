@@ -129,6 +129,9 @@ def parse_headers() -> list[Proto]:
             found = PROTO.match(line)
             if found is None or found.group(1) in UTILITIES:
                 continue
+            # The number forms of this language come with their own task.
+            if found.group(1).endswith(("_ratio", "_i64")) and re.search(r"\b" + re.escape(found.group(1).rsplit("_", 1)[0]) + r"\(", (INCLUDE / name).read_text()):
+                continue
             params = [parse_param(x) for x in found.group(2).split(",")]
             proto = Proto(found.group(1), params, doc)
             proto.base, proto.variant = split_variant(proto.short)

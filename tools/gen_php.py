@@ -283,9 +283,12 @@ def page_text(funcs: list[Func]) -> str:
 
 def outputs() -> dict[Path, str]:
     """Return every file that the generator writes, with its text."""
-    funcs = read_headers()
+    all_funcs = read_headers()
+    new_forms = {f.symbol for f in all_funcs if f.symbol.endswith(("_ratio", "_i64")) and f.symbol.rsplit("_", 1)[0] in {x.symbol for x in all_funcs}}
+    funcs = [f for f in all_funcs if f.symbol not in new_forms]
     return {
-        PHP_DIR / "src/declarations.h": declarations(funcs),
+        PHP_DIR / "src/declarations.h": declarations(all_funcs),
+        PHP_DIR / "not-in-this-package.tsv": "# function\treason\n" + "".join(f"{name}\tthe forms of this language come with its own task\n" for name in sorted(new_forms)),
         PHP_DIR / "src/FluidChannel.php": wrappers_text(funcs),
         PAGE_FILE: page_text(funcs),
     }
