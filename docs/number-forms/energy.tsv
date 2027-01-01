@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+specific_energy	yes	native	yes	rounded	yes		?	
+alternate_depth	yes	native	yes	rounded	yes		?	
+minimum_specific_energy	yes	native	yes	rounded	yes		?	
+energy_discharge	yes	native	yes	rounded	yes		?	
+max_discharge_at_energy	yes	native	yes	rounded	yes		?	

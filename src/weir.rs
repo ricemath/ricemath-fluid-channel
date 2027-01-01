@@ -1393,3 +1393,8 @@ pub fn v_notch_weir_head_propagate<T: Float>(
         vnotch_h,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/weir.rs"]
+mod forms;
+pub use forms::*;

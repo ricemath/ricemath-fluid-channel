@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+manning_discharge	yes	native	yes	rounded	yes		?	
+chezy_discharge	yes	native	yes	rounded	yes		?	
+critical_slope	yes	native	yes	rounded	yes		?	
+manning_roughness	yes	native	yes	rounded	yes		?	
+chezy_coefficient	yes	native	yes	rounded	yes		?	
+mean_boundary_shear_stress	yes	native	yes	rounded	yes		?	

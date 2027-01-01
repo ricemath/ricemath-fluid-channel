@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+friction_slope	yes	native	yes	rounded	yes		?	
+gvf_slope	yes	native	yes	rounded	yes		?	
+direct_step_length	yes	native	-	rounded	yes		?	?
+profile_class	yes	native	-	rounded	yes		?	?

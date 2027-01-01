@@ -324,3 +324,8 @@ fn full_discharge<T: Float>(culvert: Culvert<T>, loss: T, k: T, g: T) -> Result<
     let coefficient = T::ONE + culvert.entrance_loss + fric;
     value(a * ((g + g) * loss / coefficient).sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/culvert.rs"]
+mod forms;
+pub use forms::*;

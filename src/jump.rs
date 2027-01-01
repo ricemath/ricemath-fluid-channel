@@ -247,3 +247,8 @@ pub fn jump_head_loss<T: Float>(
         value((energy(lo)? - energy(hi)?).abs())
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/jump.rs"]
+mod forms;
+pub use forms::*;

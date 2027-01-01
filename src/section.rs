@@ -790,6 +790,11 @@ section_u!(
     "centroid_depth"
 );
 
+#[rustfmt::skip]
+#[path = "generated/section.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{F_SERIES, G_SERIES, Section, geometry, series};

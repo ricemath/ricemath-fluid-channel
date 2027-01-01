@@ -403,3 +403,8 @@ pub fn profile_class<T: Float>(
         Profile::C3
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/gvf.rs"]
+mod forms;
+pub use forms::*;

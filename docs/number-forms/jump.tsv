@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+specific_force	yes	native	yes	rounded	yes		?	
+sequent_depth	yes	native	yes	rounded	yes		?	
+jump_head_loss	yes	native	yes	rounded	yes		?	

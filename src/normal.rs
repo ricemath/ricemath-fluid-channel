@@ -239,6 +239,11 @@ pub fn chezy_normal_depth<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/normal.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::solve_rising;
