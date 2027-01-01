@@ -35,10 +35,10 @@ parabola_area	yes	yes	yes
 parabola_top_width	yes	yes	yes	
 parabola_wetted_perimeter	yes	yes	yes	
 parabola_hydraulic_radius	yes	yes	yes	
-compound_flow_area	-	-	-	the present C binding has no entry point for this Rust function
-compound_wetted_perimeter	-	-	-	the present C binding has no entry point for this Rust function
-compound_top_width	-	-	-	the present C binding has no entry point for this Rust function
-compound_hydraulic_radius	-	-	-	the present C binding has no entry point for this Rust function
+compound_flow_area	yes	yes	yes	
+compound_wetted_perimeter	yes	yes	yes	
+compound_top_width	yes	yes	yes	
+compound_hydraulic_radius	yes	yes	yes	
 compound_conveyance_dcm	yes	yes	yes	
 compound_conveyance_scm	yes	yes	yes	
 standard_step_depth	yes	yes	yes	

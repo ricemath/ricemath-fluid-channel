@@ -117,7 +117,7 @@ def wrapper(f, suffix):
 
 def render(found):
     """Build the Rust module from the table and existing export shapes."""
-    lines = [BANNER, "use super::*;", "//! Checked integer and ratio C exports.\n", "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};", '''
+    lines = [BANNER, "//! Checked integer and ratio C exports.\n", "use super::*;", "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};", '''
 /// An exact C input ratio; a zero denominator is invalid.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
