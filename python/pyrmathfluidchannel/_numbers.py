@@ -7,7 +7,7 @@ import math
 import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
-from typing import SupportsFloat, cast
+from typing import Protocol, SupportsFloat, cast
 
 from . import _functions
 from ._errors import check
@@ -28,6 +28,18 @@ _STRUCTS = {
 _SECTION_FIELDS = (("width",), ("bottom_width", "side_slope"), ("side_slope",), ("diameter",))
 
 
+class _SectionTag(Protocol):
+    """The section discriminant used to select active fields."""
+
+    kind: int
+
+
+class _CulvertTag(Protocol):
+    """The barrel discriminant used to select active fields."""
+
+    barrel: int
+
+
 def _float32(value: object) -> bool:
     """Recognize numpy's scalar only when numpy is already loaded."""
     numpy = sys.modules.get("numpy")
@@ -37,10 +49,10 @@ def _float32(value: object) -> bool:
 def _fields(name: str, value: object) -> tuple[str, ...]:
     """Select real input fields, excluding unused zero defaults and integer tags."""
     if name == "section":
-        kind = getattr(value, "kind")
+        kind = cast("_SectionTag", value).kind
         return _SECTION_FIELDS[kind] if 0 <= kind < len(_SECTION_FIELDS) else ()
     if name == "culvert":
-        return (("diameter",) if getattr(value, "barrel") == 0 else ("span", "rise")) + (
+        return (("diameter",) if cast("_CulvertTag", value).barrel == 0 else ("span", "rise")) + (
             "length",
             "n",
             "entrance_loss",
@@ -154,7 +166,7 @@ def _wrap(name: str, plain: Callable, single: Callable, *, force_single: bool = 
 
     @functools.wraps(plain)
     def function(*args: object, **kwargs: object) -> object:
-        values = dict(signature.bind(*args, **kwargs).arguments)
+        values = signature.bind(*args, **kwargs).arguments.copy()
         leaves = [
             item
             for key, value in values.items()

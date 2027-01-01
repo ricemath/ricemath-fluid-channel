@@ -115,8 +115,7 @@ def _stub() -> str:
         if row["ratio"] == "exact":
             lines.append("@overload")
             parameters = ", ".join(arg + ": int | Fraction" for arg in args)
-            lines.append(f"def {name}({parameters}) -> Fraction: ...")
-            lines.append("@overload")
+            lines.extend((f"def {name}({parameters}) -> Fraction: ...", "@overload"))
         parameters = ", ".join(arg + ": _Real" for arg in args)
         lines.append(
             f"def {name}({parameters}) -> "
