@@ -74,8 +74,10 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
 #[test]
 fn every_header_function_has_an_excel_udf_or_a_reason() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header =
-        fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h")).expect("header");
+    let header = fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h"))
+        .expect("header")
+        + &fs::read_to_string(root.join("capi/include/ricemath_fluidchannel_expansion.h"))
+            .expect("expansion header");
     let udfs = udf_names(root);
     let mut missing = Vec::new();
     for name in plain_header_names(&header) {
