@@ -150,14 +150,28 @@ fn all_rectangular_inputs_match_the_analytic_one_step_gradient() {
     let length = (e1 - e0) / den;
     let x = [w, q, n, bed, k, g, first, last];
     for slot in 0..8 {
-        let inputs: [Measured<f64>; 8] = std::array::from_fn(|i| {
+        let inputs: [Measured<f64>; 8] = core::array::from_fn(|i| {
             Measured::new(x[i], if i == slot { x[i] * 1e-6 } else { 0.0 }).unwrap()
         });
         let [w, q, n, bed, k, g, first, last] = inputs;
-        let out = direct_step_length_u(Section::Rectangular { width: w }, q, n, bed, k, g, [first, last], 1).unwrap();
-        let dden = f64::from(slot == 3) - df0[slot].midpoint(df1[slot]);
-        let derivative = (de1[slot] - de0[slot] - length * dden) / den;
+        let out = direct_step_length_u(
+            Section::Rectangular { width: w },
+            q,
+            n,
+            bed,
+            k,
+            g,
+            [first, last],
+            1,
+        )
+        .unwrap();
+        let denominator_slope = f64::from(slot == 3) - df0[slot].midpoint(df1[slot]);
+        let derivative = (de1[slot] - de0[slot] - length * denominator_slope) / den;
         let expected = derivative.abs() * x[slot] * 1e-6;
-        assert!((out.std_dev / expected - 1.0).abs() <= 1e-6, "slot {slot}: {} {expected}", out.std_dev);
+        assert!(
+            (out.std_dev / expected - 1.0).abs() <= 1e-6,
+            "slot {slot}: {} {expected}",
+            out.std_dev
+        );
     }
 }
