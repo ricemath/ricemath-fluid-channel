@@ -178,7 +178,6 @@ pub use weir::{
     v_notch_weir_discharge_ratio, v_notch_weir_head_ratio,
 };
 
-
 /// The crate version, from `Cargo.toml`.
 ///
 /// # Examples

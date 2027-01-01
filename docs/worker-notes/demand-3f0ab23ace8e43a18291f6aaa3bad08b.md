@@ -5,3 +5,4 @@ Leave the full gate to the factory as required by this run.
 Generated twelve lists; filled explicit examples, missing uncertainty reasons, and two algebraic sediment formulas. Citation reader now skips generated forms.
 Initial 54 generated tests passed; standard_step_profile generated test has unused variables, so disabled that ratio form with a reason as instructed. Adding exports and excluding generated forms from documentation readers.
 Focused generation, bibliography, function-doc and page checks pass. First clippy run caught exports after the test module; moved exports before it. Checking language readers and plain fixture regressions next.
+87 library tests and focused API, fixture-metadata, documentation and bitwise pin tests passed; workspace clippy passed. Added successful-example and integer/error boundary tests plus a regression proving handwritten documentation checks stay strict.
