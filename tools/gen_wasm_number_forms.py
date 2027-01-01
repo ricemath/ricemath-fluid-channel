@@ -140,8 +140,9 @@ def render() -> dict[Path, str]:
             params = [p.split(":", 1) for p in split(signature)]
             names = [p[0] for p in params]
             whole = [name for name in names if name == "steps"]
+            discrete = [i for i, name in enumerate(names) if name in whole]
             descriptors.append(
-                f"  ['{member}', {json.dumps([i for i, name in enumerate(names) if name in whole])}, '{row['f32']}', "
+                f"  ['{member}', {json.dumps(discrete)}, '{row['f32']}', "
                 f"'{row['ratio']}', '{row['integer']}'],"
             )
             declarations.extend(declarations_for(params, member, row, result))
