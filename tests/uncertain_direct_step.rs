@@ -71,3 +71,52 @@ fn exact_inputs_and_invalid_plain_call() {
         Err(UncertainError::Plain(_))
     ));
 }
+
+#[test]
+fn measured_dimensions_and_endpoints_for_every_section() {
+    // Given measured section fields and endpoint depths, changing each field contributes
+    // its own first-order variance, including the second trapezoid dimension.
+    let m = |v| Measured::new(v, 1e-6).unwrap();
+    let e = Measured::exact;
+    let sections = [
+        Section::Rectangular { width: m(3.0_f64) },
+        Section::Trapezoidal {
+            bottom_width: m(3.0),
+            side_slope: m(1.5),
+        },
+        Section::Triangular { side_slope: m(1.5) },
+        Section::Circular { diameter: m(3.0) },
+    ];
+    for section in sections {
+        let out = direct_step_length_u(
+            section,
+            m(1.0),
+            m(0.013),
+            m(0.001),
+            m(1.0),
+            m(9.81),
+            [m(1.0), m(1.1)],
+            4,
+        )
+        .unwrap();
+        assert!(out.value.is_finite() && out.std_dev > 0.0);
+        assert_eq!(out.warning, None);
+    }
+    let warning = direct_step_length_u(
+        Section::Trapezoidal {
+            bottom_width: e(3.0),
+            side_slope: Measured::new(0.0, 0.1).unwrap(),
+        },
+        e(1.0),
+        e(0.013),
+        e(0.001),
+        e(1.0),
+        e(9.81),
+        [e(1.0), e(1.1)],
+        4,
+    )
+    .unwrap()
+    .warning
+    .unwrap();
+    assert_eq!(warning.input, "side_slope");
+}

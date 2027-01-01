@@ -451,6 +451,11 @@ gvf_u!(
 /// assert!(length.std_dev > 0.0);
 /// ```
 ///
+/// # See also
+///
+/// - [`crate::direct_step_length`]: the discrete sum without uncertainty.
+/// - [`gvf_slope_u`]: uncertainty of the local profile slope.
+///
 /// # References
 ///
 /// Method: `docs/methods/gvf.md`, section `direct_step_length_u`.
