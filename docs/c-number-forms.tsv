@@ -1,0 +1,58 @@
+function	f32	ratio	i64	reason
+batch_kernel	-	-	-	the present C binding has no entry point for this Rust function
+rectangular_weir_discharge_batch	-	-	-	the present C binding has no entry point for this Rust function
+broad_crested_weir_discharge_batch	-	-	-	the present C binding has no entry point for this Rust function
+froude_number	yes	yes	yes	
+critical_depth	yes	yes	yes	
+culvert_full_flow_loss	yes	yes	yes	
+culvert_outlet_control_headwater	yes	yes	yes	
+culvert_full_flow_discharge	yes	yes	yes	
+culvert_outlet_control_discharge	yes	yes	yes	
+specific_energy	yes	yes	yes	
+alternate_depth	yes	yes	yes	
+minimum_specific_energy	yes	yes	yes	
+energy_discharge	yes	yes	yes	
+max_discharge_at_energy	yes	yes	yes	
+friction_slope	yes	yes	yes	
+gvf_slope	yes	yes	yes	
+direct_step_length	yes	yes	yes	uncertain: to do
+profile_class	yes	yes	yes	uncertain: the result is a discrete profile class
+specific_force	yes	yes	yes	
+sequent_depth	yes	yes	yes	
+jump_head_loss	yes	yes	yes	
+normal_depth	yes	yes	yes	
+chezy_normal_depth	yes	yes	yes	
+flow_area	yes	yes	yes	
+wetted_perimeter	yes	yes	yes	
+top_width	yes	yes	yes	
+hydraulic_radius	yes	yes	yes	
+centroid_depth	yes	yes	yes	
+shields_parameter	yes	yes	yes	
+critical_shear_stress	yes	yes	yes	
+bedload_mpm	yes	yes	yes	
+bedload_eb	yes	yes	yes	
+parabola_area	yes	yes	yes	
+parabola_top_width	yes	yes	yes	
+parabola_wetted_perimeter	yes	yes	yes	
+parabola_hydraulic_radius	yes	yes	yes	
+compound_flow_area	yes	yes	yes	
+compound_wetted_perimeter	yes	yes	yes	
+compound_top_width	yes	yes	yes	
+compound_hydraulic_radius	yes	yes	yes	
+compound_conveyance_dcm	yes	yes	yes	
+compound_conveyance_scm	yes	yes	yes	
+standard_step_depth	yes	yes	yes	
+standard_step_profile	yes	-	-	ratio and i64: station arrays need caller work storage to convert without allocation
+manning_discharge	yes	yes	yes	
+chezy_discharge	yes	yes	yes	
+critical_slope	yes	yes	yes	
+manning_roughness	yes	yes	yes	
+chezy_coefficient	yes	yes	yes	
+mean_boundary_shear_stress	yes	yes	yes	
+rectangular_weir_discharge	yes	yes	yes	
+v_notch_weir_discharge	yes	yes	yes	
+broad_crested_weir_discharge	yes	yes	yes	
+rectangular_weir_head	yes	yes	yes	
+trapezoidal_weir_discharge	yes	yes	yes	
+trapezoidal_weir_head	yes	yes	yes	
+v_notch_weir_head	yes	yes	yes	

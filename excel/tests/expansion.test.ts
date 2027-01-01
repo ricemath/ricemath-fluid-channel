@@ -131,7 +131,8 @@ await test("coverage: every function of the C headers has a custom function, and
     const text = readFileSync(`capi/include/${file}`, "utf8");
     for (const m of text.matchAll(/^int32_t rm_fluidchannel_(\w+)\(/gm)) {
       const name = m[1] ?? "";
-      if (!name.endsWith("_f32")) names.add(name);
+      // The number forms of this language come with their own task.
+      if (!/_(f32|ratio|i64)$/.test(name)) names.add(name);
     }
   }
   const uncertainHeader = readFileSync("capi/include/ricemath_fluid_channel_uncertain.h", "utf8");

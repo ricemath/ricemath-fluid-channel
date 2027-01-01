@@ -1,9 +1,13 @@
 """Generate the C99 interface from the deliberately restricted Rust export syntax."""
 
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+NUMBER_FORMS = importlib.import_module("gen_c_number_forms")
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "capi/src/lib.rs"
@@ -93,7 +97,9 @@ def field_decl(field: str, kind: str, scalar: str, line: int) -> str:
 def structure(block: str, names: set[str], line: int) -> list[str]:
     """Translate a repr(C) struct with public scalar or character-array fields."""
     clean = re.sub(r"(?m)^\s*///[^\n]*\n|^#\[derive\([^\n]*\n", "", block)
-    match = require(r"#\[repr\(C\)\]\n\s*pub struct (\w+)(<T>)? \{\n(.*?)\n\}", clean, line)
+    match = require(
+        r"#\[repr\(C\)\]\n\s*pub struct (\w+)(<T>)? \{\n(.*?)\n\}", clean, line
+    )
     fields = []
     for text in match[3].splitlines():
         member_line = line + block.splitlines().index(text)
@@ -101,7 +107,9 @@ def structure(block: str, names: set[str], line: int) -> list[str]:
         fields.append((member[1], member[2], member_line))
     base = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower()
     result = []
-    for scalar, suffix in (("double", ""), ("float", "_f32")) if match[2] else (("", ""),):
+    for scalar, suffix in (
+        (("double", ""), ("float", "_f32")) if match[2] else (("", ""),)
+    ):
         name = register(base + suffix, names, line)
         body = " ".join(field_decl(f, t, scalar, n) for f, t, n in fields)
         result.append(f"typedef struct {{ {body} }} {name};")
@@ -113,14 +121,23 @@ def macro_shape(block: str, line: int) -> str:
     shape = require(r"macro_rules! (\w+) \{.*", block, line)[1]
     if shape not in SHAPES:
         fail(line, block)
-    signature = re.search(r'pub unsafe extern "C" fn \$f\((.*?)\) -> i32', block, re.DOTALL)
-    prefix = "".join(f"{p}: *const RmFluidchannel{p.title()}<$t>," for p in SHAPES[shape])
+    signature = re.search(
+        r'pub unsafe extern "C" fn \$f\((.*?)\) -> i32', block, re.DOTALL
+    )
+    prefix = "".join(
+        f"{p}: *const RmFluidchannel{p.title()}<$t>," for p in SHAPES[shape]
+    )
     args = "$a: $t,$b: $t," if shape.startswith("reach") else "$($arg: $t,)+"
     steps = "$steps: u32," if shape == "reach_steps" else ""
     output = "i32" if shape == "classification" else "$t"
     if shape == "profile":
         args = "$depth: $t,stations: *const $t,stations_len: usize,depths_len: usize,"
-    expected = prefix + args + steps + f"out: *mut {output},detail: *mut RmFluidchannelErrorDetail"
+    expected = (
+        prefix
+        + args
+        + steps
+        + f"out: *mut {output},detail: *mut RmFluidchannelErrorDetail"
+    )
     if signature is None or re.sub(r"\s", "", signature[1]).rstrip(",") != re.sub(
         r"\s", "", expected
     ):
@@ -153,10 +170,15 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
         register(name, names, line)
         params = [f"const rm_fluidchannel_{p}{suffix} *{p}" for p in SHAPES[shape]]
         params += [
-            f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}" for a in args
+            f"{'uint32_t' if shape == 'reach_steps' and a == 'steps' else scalar} {a}"
+            for a in args
         ]
         if shape == "profile":
-            params += [f"const {scalar} *stations", "size_t stations_len", "size_t depths_len"]
+            params += [
+                f"const {scalar} *stations",
+                "size_t stations_len",
+                "size_t depths_len",
+            ]
         output = "int32_t" if shape == "classification" else scalar
         params += [f"{output} *out", "rm_fluidchannel_error_detail *detail"]
         result.append(f"int32_t {name}({', '.join(params)});")
@@ -166,7 +188,9 @@ def export(text: str, names: set[str], line: int, shapes: set[str]) -> list[str]
 def fixed(block: str, names: set[str], line: int) -> tuple[str, str]:
     """Validate an unmangled fixed function's signature before rendering it."""
     match = require(
-        r'#\[unsafe\(no_mangle\)\]\n(pub extern "C" fn (\w+)\((.*?)\) -> ([^{]+)) \{.*', block, line
+        r'#\[unsafe\(no_mangle\)\]\n(pub extern "C" fn (\w+)\((.*?)\) -> ([^{]+)) \{.*',
+        block,
+        line,
     )
     name = match[2]
     if name not in FIXED or (match[3], match[4]) != FIXED[name][:2]:
@@ -189,7 +213,9 @@ def generate(source: str) -> str:
         index += 1
         if text.startswith("pub const RM_"):
             match = require(
-                r"pub const (RM_\w+): (i32|u32|f64) = (-?[\d_]+(?:\.[\d_]+)?);", text, line
+                r"pub const (RM_\w+): (i32|u32|f64) = (-?[\d_]+(?:\.[\d_]+)?);",
+                text,
+                line,
             )
             name = register(match[1], names, line)
             constants.append(f"#define {name} {match[3].replace('_', '')}")
@@ -215,7 +241,7 @@ def generate(source: str) -> str:
         fail(len(lines), f"missing fixed functions: {FIXED.keys() - functions.keys()}")
     return "\n".join(
         [
-            "/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
+            "/* @generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
             "#ifndef RICEMATH_FLUIDCHANNEL_H",
             "#define RICEMATH_FLUIDCHANNEL_H",
             "#include <stddef.h>",
@@ -228,6 +254,7 @@ def generate(source: str) -> str:
             *structs,
             *(functions[n] for n in FIXED),
             *exports,
+            *NUMBER_FORMS.header(NUMBER_FORMS.inputs()[1]),
             "#ifdef __cplusplus",
             "}",
             "#endif",
@@ -240,14 +267,17 @@ def generate(source: str) -> str:
 def main() -> int:
     """Write the header, or check it without changing any file."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check the header without writing")
+    parser.add_argument(
+        "--check", action="store_true", help="check the header without writing"
+    )
     args = parser.parse_args()
     try:
         header = generate(SOURCE.read_text(encoding="utf-8"))
         if args.check:
             if not HEADER.is_file() or HEADER.read_bytes() != header.encode("utf-8"):
                 print(
-                    "capi/include/ricemath_fluidchannel.h: missing or not current", file=sys.stderr
+                    "capi/include/ricemath_fluidchannel.h: missing or not current",
+                    file=sys.stderr,
                 )
                 return 1
         else:

@@ -32,7 +32,12 @@ fn plain_header_names(header: &str) -> BTreeSet<String> {
         if after.starts_with('(') && !name.is_empty() {
             let plain =
                 !(name.ends_with("_f32") || name.ends_with("_u") || name.ends_with("_propagate"));
-            if plain {
+            // The number forms of this language come with their own task.
+            let new_form = ["_ratio", "_i64"].iter().any(|suffix| {
+                name.strip_suffix(suffix)
+                    .is_some_and(|base| header.contains(&format!("rm_fluidchannel_{base}(")))
+            });
+            if plain && !new_form {
                 names.insert(name);
             }
         }
@@ -69,8 +74,10 @@ fn udf_names(root: &Path) -> BTreeSet<String> {
 #[test]
 fn every_header_function_has_an_excel_udf_or_a_reason() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header =
-        fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h")).expect("header");
+    let header = fs::read_to_string(root.join("capi/include/ricemath_fluidchannel.h"))
+        .expect("header")
+        + &fs::read_to_string(root.join("capi/include/ricemath_fluidchannel_expansion.h"))
+            .expect("expansion header");
     let udfs = udf_names(root);
     let mut missing = Vec::new();
     for name in plain_header_names(&header) {
