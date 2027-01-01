@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,9 +55,13 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md")
+# Whole-repository checks remain enabled even when their title names a language.
+REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
+RUST = "rust"
 STEP = re.compile(r'^step "([^"]*)"')
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+ASSIGNMENT = r"""(?:export\s+)?[A-Za-z_]\w*=(?:[^\s"'`;]|"[^"]*"|'[^']*')*"""
+SETUP = re.compile(rf"\s*(#.*|{ASSIGNMENT}(?:\s*;\s*{ASSIGNMENT})*|export( \w+)+)?\s*$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -64,23 +69,35 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/"):
+        return RUST
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+"
+                rf"|tools/gate\.d/\d\d-{stem}(?:[-_.].*)?\.sh"
+                rf"|tools/(?:language_gaps|lint)/{stem}(?:[-_./].*)?)"
+            )
             if re.fullmatch(own, name):
                 return lang
+    if name in {"AGENTS.md", "README.md"} or (
+        name.startswith("docs/") and name.endswith((".md", ".txt"))
+    ):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # Include dependents of changed bindings, then the prerequisites of those steps.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -160,7 +177,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and title not in REPOSITORY
+        and (
+            language(title) not in {None, *langs}
+            or (RUST not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -168,7 +190,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        # Language dependencies are explicit in NEEDS. Two independent bindings may
+        # reuse an output folder while each produces its own copy of the data.
+        shared = not language(parts[i][0]) and folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
@@ -195,9 +219,34 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
+
+
+def check_short(text: str, langs: set[str]) -> list[str]:
+    """Check retained steps and shell syntax for one review scope."""
+    errors = []
+    titles = {title for title, _ in sections(text) if title}
+    repository = {title for title in titles if language(title) is None and not CORE.match(title)}
+    repository |= REPOSITORY
+    short, left_out = shorten(text, langs)
+    retained = {title for title, _ in sections(short) if title}
+    if not valid(short):
+        errors.append(f"{langs}: the shell cannot read the shorter gate")
+    if repository - retained:
+        errors.append(f"{langs}: repository checks are left out: {repository - retained}")
+    if any(language(title) in langs for title in left_out):
+        errors.append(f"{langs}: a required language step is left out")
+    unrelated = {t for t in retained - REPOSITORY if language(t) not in {None, *langs}}
+    if unrelated:
+        errors.append(f"{langs}: unrelated language steps remain: {unrelated}")
+    if RUST in langs and any(CORE.match(title) for title in left_out):
+        errors.append("tests/: a Rust step is left out")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{langs}: it does not print GATE GREEN (SCOPED)")
+    return errors
 
 
 def self_test() -> int:
@@ -207,21 +256,44 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["tests/energy.rs"], {"rust"}),
+            (["tests/common/mod.rs", "README.md"], {"rust"}),
+            (["src/lib.rs"], None),
+            (["capi/include/ricemath_fluidchannel.h"], None),
+            (["unrecognized/file"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["AGENTS.md", "README.md", "docs/guide.md"], set()),
+            (["docs/worker-notes/review.md", "php/src/api.php"], {"php"}),
+            (["tools/gate.d/65-php-tests.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/gen_php.py"], {"php"}),
+            (["docs/wasm.md"], {"wasm", "excel", "sheets", "xll"}),
+            (["kotlin/src/API.kt"], {"kotlin", "java"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for key in (*LANGUAGES, RUST, ""):
+        langs = kept([LANGUAGES[key][1][0] + "file"]) if key in LANGUAGES else {key} - {""}
+        if langs is None:
+            errors.append(f"{key}: a known scope unexpectedly requires the whole gate")
+        else:
+            errors.extend(check_short(text, langs))
+    # Inline environment values launch a command; only plain assignments are setup.
+    sample = 'step "MATLAB: test"\nRESULT="target/matlab/out" octave --eval "test()"\n\nXLL_CC=cc\n'
+    if split_setup("MATLAB: test", sample) != [
+        ("MATLAB: test", sample.removesuffix("\nXLL_CC=cc\n")),
+        ("", "\nXLL_CC=cc\n"),
+    ]:
+        errors.append("an inline environment command was split from its step")
+    if changed_files("") or changed_files("not-a-commit"):
+        errors.append("a missing or invalid review base did not request the whole gate")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

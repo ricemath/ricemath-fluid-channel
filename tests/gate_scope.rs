@@ -30,3 +30,23 @@ fn gate_scope_self_test_passes() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn gate_scope_without_review_base_requires_whole_gate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gate_scope.py").exists() {
+        return;
+    }
+    let out = Command::new("python3")
+        .args([
+            "-I",
+            "tools/gate_scope.py",
+            "target/gate-scope-no-review.sh",
+        ])
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .current_dir(root)
+        .output()
+        .expect("run gate_scope without a review base");
+    assert_eq!(out.status.code(), Some(3));
+    assert_eq!(out.stdout, Vec::<u8>::new());
+}
