@@ -300,6 +300,8 @@ def main() -> None:
             reason = "batch: takes slices; SIMD dispatch shares these entry points"
         elif function == "standard_step_profile":
             reason = "arrays: caller profile buffers"
+        elif function == "direct_step_length":
+            reason = "not in this language yet: the uncertain form is in the Rust crate only"
         elif function == "profile_class":
             reason = "exact: returns a discrete Profile enum"
         if reason:
