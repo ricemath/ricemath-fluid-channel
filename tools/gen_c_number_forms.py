@@ -72,10 +72,7 @@ def header(found: list[Export]) -> list[str]:
             )
     for f in found:
         for suffix in ("ratio", "i64"):
-            if (
-                f[0] != "profile"
-                and f[5]["ratio" if suffix == "ratio" else "integer"] != "-"
-            ):
+            if f[0] != "profile" and f[5]["ratio" if suffix == "ratio" else "integer"] != "-":
                 params, _, _, _ = signature(f, suffix, c=True)
                 lines.append(f"int32_t {PREFIX}{f[1]}_{suffix}({', '.join(params)});")
     return lines
@@ -150,7 +147,10 @@ def call_arguments(shape: str, real: list[str], lines: list[str]) -> list[str]:
         ]
     elif shape == "compound":
         lines.append(
-            "        let compound = shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };"
+
+                "        let compound = shapes::Compound { bottom_width, "
+                "side_slope, bank_height, left_width, right_width };"
+
         )
         call = ["&compound", *real[5:]]
     return call
@@ -204,8 +204,14 @@ def render(found: list[Export]) -> str:
     lines = [
         BANNER,
         "//! Checked integer and ratio C exports.\n",
-        "use super::{RmFluidchannelSection, RmFluidchannelReach, RmFluidchannelCulvert, RmFluidchannelErrorDetail, finish, run, not_null, section_of, culvert_of, profile_code};",
-        "use ricemath_fluid_channel::{Error, uniform, normal, gvf, step, culvert, section, critical, energy, jump, weir};",
+        (
+            "use super::{RmFluidchannelSection, RmFluidchannelReach, "
+            "RmFluidchannelCulvert, RmFluidchannelErrorDetail, finish, run, not_null, section_of, culvert_of, profile_code};"
+        ),
+        (
+            "use ricemath_fluid_channel::{Error, uniform, normal, gvf, step, "
+            "culvert, section, critical, energy, jump, weir};"
+        ),
         "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};",
         """
 /// An exact C input ratio; a zero denominator is invalid.
@@ -275,10 +281,7 @@ fn output_ratio(x: Fraction) -> Result<RmRatio, Error> {
         lines += ["    })", "}"]
     for f in found:
         for suffix in ("ratio", "i64"):
-            if (
-                f[0] != "profile"
-                and f[5]["ratio" if suffix == "ratio" else "integer"] != "-"
-            ):
+            if f[0] != "profile" and f[5]["ratio" if suffix == "ratio" else "integer"] != "-":
                 lines.append(wrapper(f, suffix))
     return "\n".join(lines) + "\n"
 
@@ -298,60 +301,42 @@ def literal(text: str, suffix: str) -> tuple[str, str]:
     return f"{float(n)!r}_f32", f"{float(n)!r}_f32"
 
 
-def example_struct(kind: str, original: dict[str, str], suffix: str, expected_args: dict[str, str]) -> tuple[str, str]:
+def example_struct(
+    kind: str, original: dict[str, str], suffix: str, expected_args: dict[str, str]
+) -> tuple[str, str]:
     """Construct one C structure and its core counterpart."""
     key = kind.lower()
     source = original.get(key, "")
-    field_values = dict(re.findall(r"(\w+): ([0-9.eE_-]+)", source))
+    fields = dict(re.findall(r"(\w+): ([0-9.eE_-]+)", source))
     if kind == "Reach":
-    field_values = {k: original[k] for k in STRUCTS[kind]}
-    body, plain_body = [], []
+        fields = {k: original[k] for k in STRUCTS[kind]}
+    body, plain = [], {}
     for field in STRUCTS[kind]:
-    x, y = literal(field_values.get(field, "0.0"), suffix)
-    body.append(f"{field}: {x}")
-    plain_body.append(f"{field}: {y}")
+        x, y = literal(fields.get(field, "0.0"), suffix)
+        body.append(f"{field}: {x}")
+        plain[field] = y
     if kind == "Section":
-    variant = re.search(r"Section::(\w+)", source)[1]
-    body.append(
-        f"kind: {dict(Rectangular=0, Trapezoidal=1, Triangular=2, Circular=3)[variant]}"
-    )
-    needed = dict(
-        Rectangular=["width"],
-        Trapezoidal=["bottom_width", "side_slope"],
-        Triangular=["side_slope"],
-        Circular=["diameter"],
-    )[variant]
-    expected_args["section"] = (
-        f"core_api::Section::{variant} {{ "
-        + ", ".join(v for v in plain_body if v.split(":")[0] in needed)
-        + " }"
-    )
+        variant = re.search(r"Section::(\w+)", source)[1]
+        variants = {"Rectangular": 0, "Trapezoidal": 1, "Triangular": 2, "Circular": 3}
+        body.append(f"kind: {variants[variant]}")
+        needed = {
+            "Rectangular": ["width"],
+            "Trapezoidal": ["bottom_width", "side_slope"],
+            "Triangular": ["side_slope"],
+            "Circular": ["diameter"],
+        }[variant]
+        text = ", ".join(f"{k}: {plain[k]}" for k in needed)
+        expected_args[key] = f"core_api::Section::{variant} {{ {text} }}"
     elif kind == "Culvert":
-    body.append("barrel: 1")
-    expected_args["culvert"] = (
-        "core_api::Culvert { barrel: core_api::Barrel::Box { "
-        + ", ".join(
-            v for v in plain_body if v.startswith(("span:", "rise:"))
+        body.append("barrel: 1")
+        barrel = ", ".join(f"{k}: {plain[k]}" for k in ("span", "rise"))
+        rest = ", ".join(f"{k}: {plain[k]}" for k in ("length", "n", "entrance_loss"))
+        expected_args[key] = (
+            "core_api::Culvert { barrel: core_api::Barrel::Box { " + barrel + " }, " + rest + " }"
         )
-        + " }, "
-        + ", ".join(
-            v
-            for v in plain_body
-            if v.startswith(("length:", "n:", "entrance_loss:"))
-        )
-        + " }"
-    )
     else:
-    expected_args.update(
-        {
-            k: y.split(": ", 1)[1]
-            for k, y in zip(STRUCTS[kind], plain_body, strict=True)
-        }
-    )
-    lines.append(
-    f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};"
-    )
-    cargs.append(f"&{key}")
+        expected_args.update(plain)
+    return f"    let {key} = RmFluidchannel{kind} {{ {', '.join(body)} }};", f"&raw const {key}"
 
 
 def example_case(f: Export, suffix: str, original: dict[str, str], definition: object) -> list[str]:
@@ -363,9 +348,7 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
     _, real, structs, _ = signature(f, "ratio")
     values = dict(original)
     if shape == "reach_steps":
-        ends = forms.split_top(
-            values.get("depths", values.get("depth", "[1.0, 2.0]")).strip("[]")
-        )
+        ends = forms.split_top(values.get("depths", values.get("depth", "[1.0, 2.0]")).strip("[]"))
         values.update(zip(("depth_start", "depth_end"), ends, strict=True))
     if shape == "compound":
         compound = next(v for v in original.values() if "Compound" in v)
@@ -387,28 +370,16 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
         expected_args[a] = y
     if shape == "reach_steps":
         expected_args["depths"] = (
-            "["
-            + expected_args["depth_start"]
-            + ", "
-            + expected_args["depth_end"]
-            + "]"
+            "[" + expected_args["depth_start"] + ", " + expected_args["depth_end"] + "]"
         )
     if shape == "compound":
         body = ", ".join(k + ": " + expected_args[k] for k in real[:5])
         compound = "&core_api::shapes::Compound { " + body + " }"
         expected_args[definition.params[0].name] = compound
-    args = [
-        expected_args.get(p.name, original[p.name]) for p in definition.params
-    ]
+    args = [expected_args.get(p.name, original[p.name]) for p in definition.params]
     expected = f"core_api::{module}::{core}({', '.join(args)})"
     exact = row["ratio"] == "exact" and suffix != "f32"
-    out = (
-        "RmRatio { num: 0, den: 1 }"
-        if exact
-        else "0_i32"
-        if shape == "classification"
-        else "0.0"
-    )
+    out = "RmRatio { num: 0, den: 1 }" if exact else "0_i32" if shape == "classification" else "0.0"
     lines += [
         f"    let expected = {expected};",
         f"    let mut out = {out};",
@@ -420,7 +391,10 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
     ]
     if exact:
         lines.append(
-            "            assert!((core_api::ExactNumber::to_f64((out.num, out.den)).unwrap() - value).abs() <= value.abs() * 1e-12);"
+
+                "            assert!((core_api::ExactNumber::to_f64((out.num, "
+                "out.den)).unwrap() - value).abs() <= value.abs() * 1e-12);"
+
         )
     elif shape == "classification":
         lines.append("            assert_eq!(out, value as i32 + 1);")
@@ -428,7 +402,10 @@ def example_case(f: Export, suffix: str, original: dict[str, str], definition: o
         lines.append("            assert_eq!(out.to_bits(), value.to_bits());")
     lines += [
         "        }",
-        "        Err(e) => assert_eq!(code.rem_euclid(256), match e { Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),",
+        (
+            "        Err(e) => assert_eq!(code.rem_euclid(256), match e { "
+            "Error::InvalidInput { .. } => 1, Error::OutOfRange { .. } => 2, Error::NoValue { .. } => 3, Error::NoConvergence { .. } => 4, _ => 7 }),"
+        ),
         "    }",
         "}",
     ]
@@ -442,12 +419,15 @@ def example_tests(found: list[Export]) -> str:
     lines = [
         BANNER,
         "//! Calls from the number-form index through every supported C form.",
-        "use ricemath_fluid_channel_capi::{RmFluidchannelSection, RmFluidchannelReach, RmFluidchannelCulvert};",
+        (
+            "use ricemath_fluid_channel_capi::{RmFluidchannelSection, "
+            "RmFluidchannelReach, RmFluidchannelCulvert};"
+        ),
         "use ricemath_fluid_channel_capi::number_forms::RmRatio;",
         "use ricemath_fluid_channel::{self as core_api, Error};",
     ]
     for f in found:
-        shape, name, module, core, _, row = f
+        shape, name, _module, _core, _, row = f
         if shape == "profile":
             continue
         definition = next(x for x in forms.read_module(row["module"]) if x.name == name)
@@ -455,13 +435,7 @@ def example_tests(found: list[Export]) -> str:
         original = dict(zip((p.name for p in definition.params), examples, strict=True))
         for suffix in ("f32", "ratio", "i64"):
             if (
-                row[
-                    "f32"
-                    if suffix == "f32"
-                    else "ratio"
-                    if suffix == "ratio"
-                    else "integer"
-                ]
+                row["f32" if suffix == "f32" else "ratio" if suffix == "ratio" else "integer"]
                 == "-"
             ):
                 continue
@@ -490,18 +464,17 @@ def main() -> None:
         )
         profile = name == "standard_step_profile"
         if profile:
-            reason = "ratio and i64: station arrays need caller work storage to convert without allocation"
+            reason = (
+                "ratio and i64: station arrays need caller work storage to "
+                "convert without allocation"
+            )
         coverage.append(
             "\t".join(
                 [
                     name,
                     "yes" if name in supported and row["f32"] != "-" else "-",
-                    "yes"
-                    if name in supported and not profile and row["ratio"] != "-"
-                    else "-",
-                    "yes"
-                    if name in supported and not profile and row["integer"] != "-"
-                    else "-",
+                    "yes" if name in supported and not profile and row["ratio"] != "-" else "-",
+                    "yes" if name in supported and not profile and row["integer"] != "-" else "-",
                     reason or row["reason"],
                 ]
             )

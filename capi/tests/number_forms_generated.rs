@@ -26,13 +26,13 @@ fn manning_discharge_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_manning_discharge_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             0.03_f32,
             0.001_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -67,20 +67,20 @@ fn manning_discharge_ratio_example() {
         },
         2.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_manning_discharge_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 3, den: 100 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -120,13 +120,13 @@ fn manning_discharge_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_manning_discharge_i64(
-            &section,
+            &raw const section,
             2,
             0,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -165,12 +165,12 @@ fn chezy_discharge_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_chezy_discharge_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             50.0_f32,
             0.001_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -205,18 +205,18 @@ fn chezy_discharge_ratio_example() {
         },
         2.0_f64 / 1.0_f64,
         50.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_discharge_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 50, den: 1 },
-            RmRatio { num: 1, den: 1000 },
-            &mut out,
-            std::ptr::null_mut(),
+            RmRatio { num: 1, den: 1_000 },
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -255,12 +255,12 @@ fn chezy_discharge_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_discharge_i64(
-            &section,
+            &raw const section,
             2,
             50,
             0,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -300,13 +300,13 @@ fn critical_slope_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_critical_slope_f32(
-            &section,
+            &raw const section,
             4.0_f32,
             0.03_f32,
             1.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -348,13 +348,13 @@ fn critical_slope_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_critical_slope_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 3, den: 100 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -394,13 +394,13 @@ fn critical_slope_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_critical_slope_i64(
-            &section,
+            &raw const section,
             4,
             0,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -440,13 +440,13 @@ fn normal_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_normal_depth_f32(
-            &section,
+            &raw const section,
             4.0_f32,
             0.03_f32,
             0.001_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -481,20 +481,20 @@ fn normal_depth_ratio_example() {
         },
         4.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_normal_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 3, den: 100 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -534,13 +534,13 @@ fn normal_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_normal_depth_i64(
-            &section,
+            &raw const section,
             4,
             0,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -579,12 +579,12 @@ fn chezy_normal_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_chezy_normal_depth_f32(
-            &section,
+            &raw const section,
             4.0_f32,
             50.0_f32,
             0.001_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -619,18 +619,18 @@ fn chezy_normal_depth_ratio_example() {
         },
         4.0_f64 / 1.0_f64,
         50.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_normal_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 50, den: 1 },
-            RmRatio { num: 1, den: 1000 },
-            &mut out,
-            std::ptr::null_mut(),
+            RmRatio { num: 1, den: 1_000 },
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -669,12 +669,12 @@ fn chezy_normal_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_normal_depth_i64(
-            &section,
+            &raw const section,
             4,
             50,
             0,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -714,13 +714,13 @@ fn friction_slope_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_friction_slope_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             0.03_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -762,13 +762,13 @@ fn friction_slope_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_friction_slope_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 3, den: 100 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -808,13 +808,13 @@ fn friction_slope_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_friction_slope_i64(
-            &section,
+            &raw const section,
             2,
             4,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -856,15 +856,15 @@ fn gvf_slope_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_gvf_slope_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             0.03_f32,
             0.001_f32,
             1.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -900,7 +900,7 @@ fn gvf_slope_ratio_example() {
         2.0_f64 / 1.0_f64,
         4.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
     );
@@ -908,15 +908,15 @@ fn gvf_slope_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_gvf_slope_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 3, den: 100 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -958,15 +958,15 @@ fn gvf_slope_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_gvf_slope_i64(
-            &section,
+            &raw const section,
             2,
             4,
             0,
             0,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1016,12 +1016,12 @@ fn standard_step_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_standard_step_depth_f32(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             2.0_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1053,7 +1053,7 @@ fn standard_step_depth_ratio_example() {
     let reach = RmFluidchannelReach {
         discharge: RmRatio { num: 4, den: 1 },
         n: RmRatio { num: 3, den: 100 },
-        slope: RmRatio { num: 1, den: 1000 },
+        slope: RmRatio { num: 1, den: 1_000 },
         k: RmRatio { num: 1, den: 1 },
         g: RmRatio { num: 981, den: 100 },
     };
@@ -1063,7 +1063,7 @@ fn standard_step_depth_ratio_example() {
         },
         4.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
         2.0_f64 / 1.0_f64,
@@ -1073,12 +1073,12 @@ fn standard_step_depth_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_standard_step_depth_ratio(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1128,12 +1128,12 @@ fn standard_step_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_standard_step_depth_i64(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             2,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1183,13 +1183,13 @@ fn direct_step_length_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_direct_step_length_f32(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             2.0_f32,
             2.1_f32,
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1221,7 +1221,7 @@ fn direct_step_length_ratio_example() {
     let reach = RmFluidchannelReach {
         discharge: RmRatio { num: 4, den: 1 },
         n: RmRatio { num: 3, den: 100 },
-        slope: RmRatio { num: 1, den: 1000 },
+        slope: RmRatio { num: 1, den: 1_000 },
         k: RmRatio { num: 1, den: 1 },
         g: RmRatio { num: 981, den: 100 },
     };
@@ -1231,7 +1231,7 @@ fn direct_step_length_ratio_example() {
         },
         4.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
         [2.0_f64 / 1.0_f64, 21.0_f64 / 10.0_f64],
@@ -1241,13 +1241,13 @@ fn direct_step_length_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_direct_step_length_ratio(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 21, den: 10 },
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1297,13 +1297,13 @@ fn direct_step_length_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_direct_step_length_i64(
-            &section,
-            &reach,
+            &raw const section,
+            &raw const reach,
             2,
             2,
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1352,12 +1352,12 @@ fn culvert_full_flow_loss_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_culvert_full_flow_loss_f32(
-            &culvert,
+            &raw const culvert,
             4.0_f32,
             1.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1384,7 +1384,10 @@ fn culvert_full_flow_loss_ratio_example() {
         span: RmRatio { num: 2, den: 1 },
         rise: RmRatio { num: 2, den: 1 },
         length: RmRatio { num: 10, den: 1 },
-        n: RmRatio { num: 13, den: 1000 },
+        n: RmRatio {
+            num: 13,
+            den: 1_000,
+        },
         entrance_loss: RmRatio { num: 1, den: 2 },
         barrel: 1,
     };
@@ -1395,7 +1398,7 @@ fn culvert_full_flow_loss_ratio_example() {
                 rise: 2.0_f64 / 1.0_f64,
             },
             length: 10.0_f64 / 1.0_f64,
-            n: 13.0_f64 / 1000.0_f64,
+            n: 13.0_f64 / 1_000.0_f64,
             entrance_loss: 1.0_f64 / 2.0_f64,
         },
         4.0_f64 / 1.0_f64,
@@ -1406,12 +1409,12 @@ fn culvert_full_flow_loss_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_full_flow_loss_ratio(
-            &culvert,
+            &raw const culvert,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1460,12 +1463,12 @@ fn culvert_full_flow_loss_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_full_flow_loss_i64(
-            &culvert,
+            &raw const culvert,
             4,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1516,14 +1519,14 @@ fn culvert_outlet_control_headwater_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_culvert_outlet_control_headwater_f32(
-            &culvert,
+            &raw const culvert,
             4.0_f32,
             1.0_f32,
             9.81_f32,
             2.0_f32,
             0.001_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1550,7 +1553,10 @@ fn culvert_outlet_control_headwater_ratio_example() {
         span: RmRatio { num: 2, den: 1 },
         rise: RmRatio { num: 2, den: 1 },
         length: RmRatio { num: 10, den: 1 },
-        n: RmRatio { num: 13, den: 1000 },
+        n: RmRatio {
+            num: 13,
+            den: 1_000,
+        },
         entrance_loss: RmRatio { num: 1, den: 2 },
         barrel: 1,
     };
@@ -1561,19 +1567,19 @@ fn culvert_outlet_control_headwater_ratio_example() {
                 rise: 2.0_f64 / 1.0_f64,
             },
             length: 10.0_f64 / 1.0_f64,
-            n: 13.0_f64 / 1000.0_f64,
+            n: 13.0_f64 / 1_000.0_f64,
             entrance_loss: 1.0_f64 / 2.0_f64,
         },
         4.0_f64 / 1.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
         2.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
-        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_headwater_ratio(&culvert, RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 981, den: 100 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1000 }, &mut out, std::ptr::null_mut())
+        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_headwater_ratio(&raw const culvert, RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 981, den: 100 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1_000 }, &raw mut out, core::ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -1622,7 +1628,7 @@ fn culvert_outlet_control_headwater_i64_example() {
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
-        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_headwater_i64(&culvert, 4, 1, 9, 2, 0, &mut out, std::ptr::null_mut())
+        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_headwater_i64(&raw const culvert, 4, 1, 9, 2, 0, &raw mut out, core::ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -1656,10 +1662,10 @@ fn flow_area_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_flow_area_f32(
-            &section,
+            &raw const section,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1698,10 +1704,10 @@ fn flow_area_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_flow_area_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1736,10 +1742,10 @@ fn flow_area_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_flow_area_i64(
-            &section,
+            &raw const section,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1776,10 +1782,10 @@ fn wetted_perimeter_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_wetted_perimeter_f32(
-            &section,
+            &raw const section,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1818,10 +1824,10 @@ fn wetted_perimeter_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_wetted_perimeter_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1858,10 +1864,10 @@ fn wetted_perimeter_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_wetted_perimeter_i64(
-            &section,
+            &raw const section,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1896,10 +1902,10 @@ fn top_width_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_top_width_f32(
-            &section,
+            &raw const section,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1938,10 +1944,10 @@ fn top_width_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_top_width_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -1976,10 +1982,10 @@ fn top_width_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_top_width_i64(
-            &section,
+            &raw const section,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2016,10 +2022,10 @@ fn hydraulic_radius_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_hydraulic_radius_f32(
-            &section,
+            &raw const section,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2058,10 +2064,10 @@ fn hydraulic_radius_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_hydraulic_radius_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2098,10 +2104,10 @@ fn hydraulic_radius_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_hydraulic_radius_i64(
-            &section,
+            &raw const section,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2138,10 +2144,10 @@ fn centroid_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_centroid_depth_f32(
-            &section,
+            &raw const section,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2180,10 +2186,10 @@ fn centroid_depth_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_centroid_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2220,10 +2226,10 @@ fn centroid_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_centroid_depth_i64(
-            &section,
+            &raw const section,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2262,12 +2268,12 @@ fn froude_number_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_froude_number_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2308,12 +2314,12 @@ fn froude_number_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_froude_number_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2352,12 +2358,12 @@ fn froude_number_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_froude_number_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2395,11 +2401,11 @@ fn critical_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_critical_depth_f32(
-            &section,
+            &raw const section,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2439,11 +2445,11 @@ fn critical_depth_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_critical_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2481,11 +2487,11 @@ fn critical_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_critical_depth_i64(
-            &section,
+            &raw const section,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2524,12 +2530,12 @@ fn specific_energy_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_specific_energy_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2570,12 +2576,12 @@ fn specific_energy_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_specific_energy_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2614,12 +2620,12 @@ fn specific_energy_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_specific_energy_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2658,12 +2664,12 @@ fn alternate_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_alternate_depth_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2704,12 +2710,12 @@ fn alternate_depth_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_alternate_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2748,12 +2754,12 @@ fn alternate_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_alternate_depth_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2792,12 +2798,12 @@ fn specific_force_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_specific_force_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2838,12 +2844,12 @@ fn specific_force_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_specific_force_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2882,12 +2888,12 @@ fn specific_force_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_specific_force_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2926,12 +2932,12 @@ fn sequent_depth_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_sequent_depth_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -2972,12 +2978,12 @@ fn sequent_depth_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_sequent_depth_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3016,12 +3022,12 @@ fn sequent_depth_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_sequent_depth_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3060,12 +3066,12 @@ fn jump_head_loss_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_jump_head_loss_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3106,12 +3112,12 @@ fn jump_head_loss_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_jump_head_loss_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3150,12 +3156,12 @@ fn jump_head_loss_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_jump_head_loss_i64(
-            &section,
+            &raw const section,
             2,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3187,8 +3193,8 @@ fn rectangular_weir_discharge_f32_example() {
             0.5_f32,
             1.0_f32,
             9.80665_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3214,7 +3220,7 @@ fn rectangular_weir_discharge_ratio_example() {
         3.0_f64 / 1.0_f64,
         1.0_f64 / 2.0_f64,
         1.0_f64 / 1.0_f64,
-        196133.0_f64 / 20000.0_f64,
+        196_133.0_f64 / 20_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
@@ -3224,11 +3230,11 @@ fn rectangular_weir_discharge_ratio_example() {
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 1 },
             RmRatio {
-                num: 196133,
-                den: 20000,
+                num: 196_133,
+                den: 20_000,
             },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3259,8 +3265,8 @@ fn rectangular_weir_discharge_i64_example() {
             0,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3291,8 +3297,8 @@ fn v_notch_weir_discharge_f32_example() {
             0.5_f32,
             0.62_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3328,8 +3334,8 @@ fn v_notch_weir_discharge_ratio_example() {
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 31, den: 50 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3360,8 +3366,8 @@ fn v_notch_weir_discharge_i64_example() {
             0,
             0,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3393,8 +3399,8 @@ fn broad_crested_weir_discharge_f32_example() {
             0.5_f32,
             1.0_f32,
             9.80665_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3420,12 +3426,12 @@ fn broad_crested_weir_discharge_ratio_example() {
         3.0_f64 / 1.0_f64,
         1.0_f64 / 2.0_f64,
         1.0_f64 / 1.0_f64,
-        196133.0_f64 / 20000.0_f64,
+        196_133.0_f64 / 20_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
-        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_broad_crested_weir_discharge_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 196133, den: 20000 }, &mut out, std::ptr::null_mut())
+        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_broad_crested_weir_discharge_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 196_133, den: 20_000 }, &raw mut out, core::ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -3455,8 +3461,8 @@ fn broad_crested_weir_discharge_i64_example() {
             0,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3487,8 +3493,8 @@ fn rectangular_weir_head_f32_example() {
             1.0_f32,
             1.0_f32,
             9.80665_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3514,7 +3520,7 @@ fn rectangular_weir_head_ratio_example() {
         3.0_f64 / 1.0_f64,
         1.0_f64 / 1.0_f64,
         1.0_f64 / 1.0_f64,
-        196133.0_f64 / 20000.0_f64,
+        196_133.0_f64 / 20_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
@@ -3524,11 +3530,11 @@ fn rectangular_weir_head_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio {
-                num: 196133,
-                den: 20000,
+                num: 196_133,
+                den: 20_000,
             },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3559,8 +3565,8 @@ fn rectangular_weir_head_i64_example() {
             1,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3609,12 +3615,12 @@ fn culvert_full_flow_discharge_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_culvert_full_flow_discharge_f32(
-            &culvert,
+            &raw const culvert,
             1.0_f32,
             1.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3641,7 +3647,10 @@ fn culvert_full_flow_discharge_ratio_example() {
         span: RmRatio { num: 2, den: 1 },
         rise: RmRatio { num: 2, den: 1 },
         length: RmRatio { num: 10, den: 1 },
-        n: RmRatio { num: 13, den: 1000 },
+        n: RmRatio {
+            num: 13,
+            den: 1_000,
+        },
         entrance_loss: RmRatio { num: 1, den: 2 },
         barrel: 1,
     };
@@ -3652,7 +3661,7 @@ fn culvert_full_flow_discharge_ratio_example() {
                 rise: 2.0_f64 / 1.0_f64,
             },
             length: 10.0_f64 / 1.0_f64,
-            n: 13.0_f64 / 1000.0_f64,
+            n: 13.0_f64 / 1_000.0_f64,
             entrance_loss: 1.0_f64 / 2.0_f64,
         },
         1.0_f64 / 1.0_f64,
@@ -3663,12 +3672,12 @@ fn culvert_full_flow_discharge_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_full_flow_discharge_ratio(
-            &culvert,
+            &raw const culvert,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3717,12 +3726,12 @@ fn culvert_full_flow_discharge_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_full_flow_discharge_i64(
-            &culvert,
+            &raw const culvert,
             1,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3773,14 +3782,14 @@ fn culvert_outlet_control_discharge_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_culvert_outlet_control_discharge_f32(
-            &culvert,
+            &raw const culvert,
             3.0_f32,
             1.0_f32,
             9.81_f32,
             2.0_f32,
             0.001_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3807,7 +3816,10 @@ fn culvert_outlet_control_discharge_ratio_example() {
         span: RmRatio { num: 2, den: 1 },
         rise: RmRatio { num: 2, den: 1 },
         length: RmRatio { num: 10, den: 1 },
-        n: RmRatio { num: 13, den: 1000 },
+        n: RmRatio {
+            num: 13,
+            den: 1_000,
+        },
         entrance_loss: RmRatio { num: 1, den: 2 },
         barrel: 1,
     };
@@ -3818,19 +3830,19 @@ fn culvert_outlet_control_discharge_ratio_example() {
                 rise: 2.0_f64 / 1.0_f64,
             },
             length: 10.0_f64 / 1.0_f64,
-            n: 13.0_f64 / 1000.0_f64,
+            n: 13.0_f64 / 1_000.0_f64,
             entrance_loss: 1.0_f64 / 2.0_f64,
         },
         3.0_f64 / 1.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
         2.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
-        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_discharge_ratio(&culvert, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 981, den: 100 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1000 }, &mut out, std::ptr::null_mut())
+        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_discharge_ratio(&raw const culvert, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 981, den: 100 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1_000 }, &raw mut out, core::ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -3879,7 +3891,7 @@ fn culvert_outlet_control_discharge_i64_example() {
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
-        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_discharge_i64(&culvert, 3, 1, 9, 2, 0, &mut out, std::ptr::null_mut())
+        ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_culvert_outlet_control_discharge_i64(&raw const culvert, 3, 1, 9, 2, 0, &raw mut out, core::ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -3916,11 +3928,11 @@ fn minimum_specific_energy_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_minimum_specific_energy_f32(
-            &section,
+            &raw const section,
             4.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -3960,11 +3972,11 @@ fn minimum_specific_energy_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_minimum_specific_energy_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4002,11 +4014,11 @@ fn minimum_specific_energy_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_minimum_specific_energy_i64(
-            &section,
+            &raw const section,
             4,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4045,12 +4057,12 @@ fn energy_discharge_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_energy_discharge_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             3.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4091,12 +4103,12 @@ fn energy_discharge_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_energy_discharge_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4135,12 +4147,12 @@ fn energy_discharge_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_energy_discharge_i64(
-            &section,
+            &raw const section,
             2,
             3,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4178,11 +4190,11 @@ fn max_discharge_at_energy_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_max_discharge_at_energy_f32(
-            &section,
+            &raw const section,
             3.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4222,11 +4234,11 @@ fn max_discharge_at_energy_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_max_discharge_at_energy_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4264,11 +4276,11 @@ fn max_discharge_at_energy_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_max_discharge_at_energy_i64(
-            &section,
+            &raw const section,
             3,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4310,15 +4322,15 @@ fn profile_class_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_profile_class_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             0.03_f32,
             0.001_f32,
             1.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4354,7 +4366,7 @@ fn profile_class_ratio_example() {
         2.0_f64 / 1.0_f64,
         4.0_f64 / 1.0_f64,
         3.0_f64 / 100.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
     );
@@ -4362,15 +4374,15 @@ fn profile_class_ratio_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_profile_class_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 3, den: 100 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4412,15 +4424,15 @@ fn profile_class_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_profile_class_i64(
-            &section,
+            &raw const section,
             2,
             4,
             0,
             0,
             1,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4460,13 +4472,13 @@ fn manning_roughness_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_manning_roughness_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             0.001_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4501,20 +4513,20 @@ fn manning_roughness_ratio_example() {
         },
         2.0_f64 / 1.0_f64,
         4.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
         1.0_f64 / 1.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_manning_roughness_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4554,13 +4566,13 @@ fn manning_roughness_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_manning_roughness_i64(
-            &section,
+            &raw const section,
             2,
             4,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4599,12 +4611,12 @@ fn chezy_coefficient_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_chezy_coefficient_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             4.0_f32,
             0.001_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4639,18 +4651,18 @@ fn chezy_coefficient_ratio_example() {
         },
         2.0_f64 / 1.0_f64,
         4.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
+        1.0_f64 / 1_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_coefficient_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
-            RmRatio { num: 1, den: 1000 },
-            &mut out,
-            std::ptr::null_mut(),
+            RmRatio { num: 1, den: 1_000 },
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4689,12 +4701,12 @@ fn chezy_coefficient_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_chezy_coefficient_i64(
-            &section,
+            &raw const section,
             2,
             4,
             0,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4734,13 +4746,13 @@ fn mean_boundary_shear_stress_f32_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::rm_fluidchannel_mean_boundary_shear_stress_f32(
-            &section,
+            &raw const section,
             2.0_f32,
             0.001_f32,
             1000.0_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4774,21 +4786,21 @@ fn mean_boundary_shear_stress_ratio_example() {
             width: 3.0_f64 / 1.0_f64,
         },
         2.0_f64 / 1.0_f64,
-        1.0_f64 / 1000.0_f64,
-        1000.0_f64 / 1.0_f64,
+        1.0_f64 / 1_000.0_f64,
+        1_000.0_f64 / 1.0_f64,
         981.0_f64 / 100.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_mean_boundary_shear_stress_ratio(
-            &section,
+            &raw const section,
             RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 1000 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1, den: 1_000 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4828,13 +4840,13 @@ fn mean_boundary_shear_stress_i64_example() {
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_mean_boundary_shear_stress_i64(
-            &section,
+            &raw const section,
             2,
             0,
             1000,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4867,8 +4879,8 @@ fn trapezoidal_weir_discharge_f32_example() {
             0.5_f32,
             0.62_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4906,8 +4918,8 @@ fn trapezoidal_weir_discharge_ratio_example() {
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 31, den: 50 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4940,8 +4952,8 @@ fn trapezoidal_weir_discharge_i64_example() {
             0,
             0,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -4974,8 +4986,8 @@ fn trapezoidal_weir_head_f32_example() {
             1.0_f32,
             0.62_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5013,8 +5025,8 @@ fn trapezoidal_weir_head_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 31, den: 50 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5047,8 +5059,8 @@ fn trapezoidal_weir_head_i64_example() {
             1,
             0,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5079,8 +5091,8 @@ fn v_notch_weir_head_f32_example() {
             1.0_f32,
             0.62_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5116,8 +5128,8 @@ fn v_notch_weir_head_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 31, den: 50 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5148,8 +5160,8 @@ fn v_notch_weir_head_i64_example() {
             1,
             0,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5178,8 +5190,8 @@ fn parabola_area_f32_example() {
         ricemath_fluid_channel_capi::expansion::rm_fluidchannel_parabola_area_f32(
             1.5_f32,
             4.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5208,8 +5220,8 @@ fn parabola_area_ratio_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_area_ratio(
             RmRatio { num: 3, den: 2 },
             RmRatio { num: 4, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5238,8 +5250,8 @@ fn parabola_area_i64_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_area_i64(
             1,
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5268,8 +5280,8 @@ fn parabola_wetted_perimeter_f32_example() {
         ricemath_fluid_channel_capi::expansion::rm_fluidchannel_parabola_wetted_perimeter_f32(
             1.0_f32,
             0.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5299,8 +5311,8 @@ fn parabola_wetted_perimeter_ratio_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_wetted_perimeter_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5329,8 +5341,8 @@ fn parabola_wetted_perimeter_i64_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_wetted_perimeter_i64(
             1,
             0,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5359,8 +5371,8 @@ fn parabola_top_width_f32_example() {
         ricemath_fluid_channel_capi::expansion::rm_fluidchannel_parabola_top_width_f32(
             1.5_f32,
             4.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5389,8 +5401,8 @@ fn parabola_top_width_ratio_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_top_width_ratio(
             RmRatio { num: 3, den: 2 },
             RmRatio { num: 4, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5419,8 +5431,8 @@ fn parabola_top_width_i64_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_top_width_i64(
             1,
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5449,8 +5461,8 @@ fn parabola_hydraulic_radius_f32_example() {
         ricemath_fluid_channel_capi::expansion::rm_fluidchannel_parabola_hydraulic_radius_f32(
             1.5_f32,
             4.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5480,8 +5492,8 @@ fn parabola_hydraulic_radius_ratio_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_hydraulic_radius_ratio(
             RmRatio { num: 3, den: 2 },
             RmRatio { num: 4, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5510,8 +5522,8 @@ fn parabola_hydraulic_radius_i64_example() {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_parabola_hydraulic_radius_i64(
             1,
             4,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5553,8 +5565,8 @@ fn compound_flow_area_f32_example() {
             3.0_f32,
             3.0_f32,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5596,8 +5608,8 @@ fn compound_flow_area_ratio_example() {
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5639,8 +5651,8 @@ fn compound_flow_area_i64_example() {
             3,
             3,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5682,8 +5694,8 @@ fn compound_wetted_perimeter_f32_example() {
             3.0_f32,
             3.0_f32,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5725,8 +5737,8 @@ fn compound_wetted_perimeter_ratio_example() {
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5768,8 +5780,8 @@ fn compound_wetted_perimeter_i64_example() {
             3,
             3,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5811,8 +5823,8 @@ fn compound_top_width_f32_example() {
             3.0_f32,
             3.0_f32,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5854,8 +5866,8 @@ fn compound_top_width_ratio_example() {
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5897,8 +5909,8 @@ fn compound_top_width_i64_example() {
             3,
             3,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5940,8 +5952,8 @@ fn compound_hydraulic_radius_f32_example() {
             3.0_f32,
             3.0_f32,
             2.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -5983,8 +5995,8 @@ fn compound_hydraulic_radius_ratio_example() {
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 2, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6026,8 +6038,8 @@ fn compound_hydraulic_radius_i64_example() {
             3,
             3,
             2,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6075,8 +6087,8 @@ fn compound_conveyance_dcm_f32_example() {
             0.03_f32,
             0.04_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6124,8 +6136,8 @@ fn compound_conveyance_dcm_ratio_example() {
             RmRatio { num: 3, den: 100 },
             RmRatio { num: 1, den: 25 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6173,8 +6185,8 @@ fn compound_conveyance_dcm_i64_example() {
             0,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6222,8 +6234,8 @@ fn compound_conveyance_scm_f32_example() {
             0.03_f32,
             0.04_f32,
             1.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6271,8 +6283,8 @@ fn compound_conveyance_scm_ratio_example() {
             RmRatio { num: 3, den: 100 },
             RmRatio { num: 1, den: 25 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6320,8 +6332,8 @@ fn compound_conveyance_scm_i64_example() {
             0,
             0,
             1,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6354,8 +6366,8 @@ fn shields_parameter_f32_example() {
             1000.0_f32,
             0.01_f32,
             10.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6379,8 +6391,8 @@ fn shields_parameter_f32_example() {
 fn shields_parameter_ratio_example() {
     let expected = core_api::sediment::shields_parameter(
         33.0_f64 / 2.0_f64,
-        2650.0_f64 / 1.0_f64,
-        1000.0_f64 / 1.0_f64,
+        2_650.0_f64 / 1.0_f64,
+        1_000.0_f64 / 1.0_f64,
         1.0_f64 / 100.0_f64,
         10.0_f64 / 1.0_f64,
     );
@@ -6389,12 +6401,12 @@ fn shields_parameter_ratio_example() {
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_shields_parameter_ratio(
             RmRatio { num: 33, den: 2 },
-            RmRatio { num: 2650, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 2_650, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio { num: 10, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6430,8 +6442,8 @@ fn shields_parameter_i64_example() {
             1000,
             0,
             10,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6468,8 +6480,8 @@ fn critical_shear_stress_f32_example() {
             1000.0_f32,
             0.01_f32,
             10.0_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6493,8 +6505,8 @@ fn critical_shear_stress_f32_example() {
 fn critical_shear_stress_ratio_example() {
     let expected = core_api::sediment::critical_shear_stress(
         1.0_f64 / 20.0_f64,
-        2650.0_f64 / 1.0_f64,
-        1000.0_f64 / 1.0_f64,
+        2_650.0_f64 / 1.0_f64,
+        1_000.0_f64 / 1.0_f64,
         1.0_f64 / 100.0_f64,
         10.0_f64 / 1.0_f64,
     );
@@ -6503,12 +6515,12 @@ fn critical_shear_stress_ratio_example() {
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_critical_shear_stress_ratio(
             RmRatio { num: 1, den: 20 },
-            RmRatio { num: 2650, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 2_650, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio { num: 10, den: 1 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6545,8 +6557,8 @@ fn critical_shear_stress_i64_example() {
             1000,
             0,
             10,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6584,8 +6596,8 @@ fn bedload_mpm_f32_example() {
             1000.0_f32,
             0.01_f32,
             9.81_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6609,9 +6621,9 @@ fn bedload_mpm_f32_example() {
 fn bedload_mpm_ratio_example() {
     let expected = core_api::sediment::bedload_mpm(
         1.0_f64 / 1.0_f64,
-        47.0_f64 / 1000.0_f64,
-        2650.0_f64 / 1.0_f64,
-        1000.0_f64 / 1.0_f64,
+        47.0_f64 / 1_000.0_f64,
+        2_650.0_f64 / 1.0_f64,
+        1_000.0_f64 / 1.0_f64,
         1.0_f64 / 100.0_f64,
         981.0_f64 / 100.0_f64,
     );
@@ -6620,13 +6632,16 @@ fn bedload_mpm_ratio_example() {
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_bedload_mpm_ratio(
             RmRatio { num: 1, den: 1 },
-            RmRatio { num: 47, den: 1000 },
-            RmRatio { num: 2650, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio {
+                num: 47,
+                den: 1_000,
+            },
+            RmRatio { num: 2_650, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio { num: 981, den: 100 },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6660,8 +6675,8 @@ fn bedload_mpm_i64_example() {
             1000,
             0,
             9,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6697,8 +6712,8 @@ fn bedload_eb_f32_example() {
             0.01_f32,
             9.81_f32,
             1e-06_f32,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6722,29 +6737,32 @@ fn bedload_eb_f32_example() {
 fn bedload_eb_ratio_example() {
     let expected = core_api::sediment::bedload_eb(
         25.0_f64 / 1.0_f64,
-        47.0_f64 / 1000.0_f64,
-        2650.0_f64 / 1.0_f64,
-        1000.0_f64 / 1.0_f64,
+        47.0_f64 / 1_000.0_f64,
+        2_650.0_f64 / 1.0_f64,
+        1_000.0_f64 / 1.0_f64,
         1.0_f64 / 100.0_f64,
         981.0_f64 / 100.0_f64,
-        1.0_f64 / 1000000.0_f64,
+        1.0_f64 / 1_000_000.0_f64,
     );
     let mut out = 0.0;
     // SAFETY: all inputs and outputs are valid local values with disjoint storage.
     let code = unsafe {
         ricemath_fluid_channel_capi::number_forms::rm_fluidchannel_bedload_eb_ratio(
             RmRatio { num: 25, den: 1 },
-            RmRatio { num: 47, den: 1000 },
-            RmRatio { num: 2650, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio {
+                num: 47,
+                den: 1_000,
+            },
+            RmRatio { num: 2_650, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio { num: 981, den: 100 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
@@ -6780,8 +6798,8 @@ fn bedload_eb_i64_example() {
             0,
             9,
             0,
-            &mut out,
-            std::ptr::null_mut(),
+            &raw mut out,
+            core::ptr::null_mut(),
         )
     };
     match expected {
