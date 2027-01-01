@@ -49,10 +49,10 @@ def _float32(value: object) -> bool:
 def _fields(name: str, value: object) -> tuple[str, ...]:
     """Select real input fields, excluding unused zero defaults and integer tags."""
     if name == "section":
-        kind = cast("_SectionTag", value).kind
+        kind = cast(_SectionTag, value).kind
         return _SECTION_FIELDS[kind] if 0 <= kind < len(_SECTION_FIELDS) else ()
     if name == "culvert":
-        return (("diameter",) if cast("_CulvertTag", value).barrel == 0 else ("span", "rise")) + (
+        return (("diameter",) if cast(_CulvertTag, value).barrel == 0 else ("span", "rise")) + (
             "length",
             "n",
             "entrance_loss",
@@ -65,7 +65,7 @@ def _leaves(name: str, value: object) -> list[object]:
     if name in LAYOUTS:
         return [getattr(value, field) for field in _fields(name, value)]
     if name == "stations":
-        return [] if isinstance(value, bytes) else list(cast("Iterable[object]", value))
+        return [] if isinstance(value, bytes) else list(cast(Iterable[object], value))
     if name == "steps" or (name == "depths" and not isinstance(value, tuple | list)):
         return []
     if isinstance(value, tuple | list):
@@ -75,7 +75,7 @@ def _leaves(name: str, value: object) -> list[object]:
 
 def _double(value: object) -> float:
     """Refuse integers that binary64 cannot represent exactly before conversion."""
-    number = float(cast("SupportsFloat", value))
+    number = float(cast(SupportsFloat, value))
     if isinstance(value, int) and (not math.isfinite(number) or int(number) != value):
         message = "integer cannot be represented exactly as float"
         raise ValueError(message)
@@ -128,7 +128,7 @@ def _call_ratio(name: str, values: dict[str, object]) -> object:
         )
         if name == "direct_step_length":
             values["depth_start"], values["depth_end"] = cast(
-                "Iterable[object]", values.pop("depths")
+                Iterable[object], values.pop("depths")
             )
     inputs, types = [], []
     for key in form[6]:
