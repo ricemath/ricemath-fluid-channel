@@ -37,6 +37,8 @@ function checkBindings(members: string[], custom: Record<string, Custom>): void 
   const source = readFileSync("excel/src/functions.ts", "utf8");
   const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/gu)].map((match) => match[1]);
   for (const member of members.filter((m) => m !== "call")) {
+    // Excel cells carry numbers; suffix forms require bigint inputs or explicit single precision.
+    if (/(F32|Ratio|I64)$/u.test(member)) continue;
     const name = snake(member);
     assert.equal(typeof custom[name], "function", `no custom function for member ${member}`);
     const count = ids.filter((id) => id === name.toUpperCase()).length;

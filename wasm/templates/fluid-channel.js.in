@@ -408,12 +408,10 @@ function mapNumberInput(value, scalar) {
  * @param {Expansion} target @param {Expansion} single @param {Expansion} wide
  */
 function attachNumberForms(target, single, wide) {
-  for (const [member, whole, f32, ratio, integer] of numberForms) {
+  for (const [member, discrete, f32, ratio, integer] of numberForms) {
     const plain = wide[member];
     const nativeSingle = single[member];
     if (!plain || !nativeSingle) continue;
-    // Whole parameters are identified from the generated signature positions.
-    const discrete = whole.length ? [member === 'directStepLength' ? 3 : -1] : [];
     if (f32 !== '-') target[`${member}F32`] = (...args) => {
       const rounded = args.map((arg, i) => discrete.includes(i) ? arg
         : mapNumberInput(arg, value => {

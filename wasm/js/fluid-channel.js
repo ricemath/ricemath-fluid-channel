@@ -343,7 +343,7 @@ export async function loadExpansion(source) {
   return Object.freeze({f64: Object.freeze(f64), f32: Object.freeze(f32)});
 }
 
-/** @type {readonly (readonly [string, readonly string[], string, string, string])[]} */
+/** @type {readonly (readonly [string, readonly number[], string, string, string])[]} */
 const numberForms = [
   ['manningDischarge', [], 'native', 'rounded', 'yes'],
   ['chezyDischarge', [], 'native', 'rounded', 'yes'],
@@ -353,7 +353,7 @@ const numberForms = [
   ['frictionSlope', [], 'native', 'rounded', 'yes'],
   ['gvfSlope', [], 'native', 'rounded', 'yes'],
   ['standardStepDepth', [], 'native', 'rounded', 'yes'],
-  ['directStepLength', ["steps"], 'native', 'rounded', 'yes'],
+  ['directStepLength', [3], 'native', 'rounded', 'yes'],
   ['culvertFullFlowLoss', [], 'native', 'rounded', 'yes'],
   ['culvertOutletControlHeadwater', [], 'native', 'rounded', 'yes'],
   ['flowArea', [], 'native', 'rounded', 'yes'],
@@ -471,12 +471,10 @@ function mapNumberInput(value, scalar) {
  * @param {Expansion} target @param {Expansion} single @param {Expansion} wide
  */
 function attachNumberForms(target, single, wide) {
-  for (const [member, whole, f32, ratio, integer] of numberForms) {
+  for (const [member, discrete, f32, ratio, integer] of numberForms) {
     const plain = wide[member];
     const nativeSingle = single[member];
     if (!plain || !nativeSingle) continue;
-    // Whole parameters are identified from the generated signature positions.
-    const discrete = whole.length ? [member === 'directStepLength' ? 3 : -1] : [];
     if (f32 !== '-') target[`${member}F32`] = (...args) => {
       const rounded = args.map((arg, i) => discrete.includes(i) ? arg
         : mapNumberInput(arg, value => {

@@ -141,7 +141,7 @@ def render() -> dict[Path, str]:
             names = [p[0] for p in params]
             whole = [name for name in names if name == "steps"]
             descriptors.append(
-                f"  ['{member}', {json.dumps(whole)}, '{row['f32']}', "
+                f"  ['{member}', {json.dumps([i for i, name in enumerate(names) if name in whole])}, '{row['f32']}', "
                 f"'{row['ratio']}', '{row['integer']}'],"
             )
             declarations.extend(declarations_for(params, member, row, result))
@@ -152,7 +152,7 @@ def render() -> dict[Path, str]:
     exact = re.findall(r"  // EXACT (\w+): (.*)", "\n".join(descriptors))
     descriptors = [d for d in descriptors if not d.startswith("  // EXACT")]
     block = (
-        "/** @type {readonly (readonly [string, readonly string[], string, string, string])[]} */\n"
+        "/** @type {readonly (readonly [string, readonly number[], string, string, string])[]} */\n"
     )
     block += "const numberForms = [\n" + "\n".join(descriptors) + "\n];\n"
     block += "/** @type {Record<string, (v: Ratio[]) => Ratio>} */\nconst exactForms = {\n"
