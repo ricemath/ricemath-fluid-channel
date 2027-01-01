@@ -60,7 +60,8 @@ NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md")
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
 RUST = "rust"
 STEP = re.compile(r'^step "([^"]*)"')
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+ASSIGNMENT = r"""(?:export\s+)?[A-Za-z_]\w*=(?:[^\s"'`;]|"[^"]*"|'[^']*')*"""
+SETUP = re.compile(rf"\s*(#.*|{ASSIGNMENT}(?:\s*;\s*{ASSIGNMENT})*|export( \w+)+)?\s*$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -252,14 +253,37 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    titles = {title for title, _ in sections(text) if title}
+    repository = {title for title in titles if language(title) is None and not CORE.match(title)}
+    repository |= REPOSITORY
+    for key in (*LANGUAGES, RUST, ""):
+        langs = kept([LANGUAGES[key][1][0] + "file"]) if key in LANGUAGES else {key} - {""}
+        short, left_out = shorten(text, langs)
+        retained = {title for title, _ in sections(short) if title}
         if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+            errors.append(f"{key}: the shell cannot read the shorter gate")
+        if repository - retained:
+            errors.append(f"{key}: repository checks are left out: {repository - retained}")
+        if any(language(title) in langs for title in left_out):
+            errors.append(f"{key}: a required language step is left out")
+        unrelated = {t for t in retained - REPOSITORY if language(t) not in {None, *langs}}
+        if unrelated:
+            errors.append(f"{key}: unrelated language steps remain: {unrelated}")
+        if key == RUST and any(CORE.match(title) for title in left_out):
+            errors.append("tests/: a Rust step is left out")
         if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+            errors.append(f"{key}: it does not print GATE GREEN (SCOPED)")
+    if not any("cargo test" in t for t in titles):
+        errors.append("the gate has no Rust test step")
+    # Inline environment values launch a command; only plain assignments are setup.
+    sample = 'step "MATLAB: test"\nRESULT="target/matlab/out" octave --eval "test()"\n\nXLL_CC=cc\n'
+    if split_setup("MATLAB: test", sample) != [
+        ("MATLAB: test", sample.removesuffix("\nXLL_CC=cc\n")),
+        ("", "\nXLL_CC=cc\n"),
+    ]:
+        errors.append("an inline environment command was split from its step")
+    if changed_files("") or changed_files("not-a-commit"):
+        errors.append("a missing or invalid review base did not request the whole gate")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
