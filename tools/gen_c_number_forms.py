@@ -17,7 +17,7 @@ STRUCTS = {
 }
 PATTERN = re.compile(
     r'^([a-z_]+)! \{ "[^"]*", rm_fluidchannel_(\w+), rm_fluidchannel_\w+_f32, '
-    r'(?:(\w+)::)?(\w+),? ([^}]*?) \}', re.MULTILINE
+    r'(?:(\w+)::)?(\w+)(?:, ([^}]*?))? \}', re.MULTILINE
 )
 
 
@@ -31,7 +31,7 @@ def inputs():
         for shape, name, module, core, args in PATTERN.findall(text):
             if shape not in ("numbers", "compound", "section", "culvert", "reach", "reach_steps", "classification", "profile"):
                 continue
-            found.append((shape, name, module or "shapes", core, args.strip().split(", "), rows[name]))
+            found.append((shape, name, module or "shapes", core, [a for a in args.strip().split(", ") if a], rows[name]))
     return rows, found
 
 
@@ -83,7 +83,7 @@ def wrapper(f, suffix):
     shape, name, module, core, _, row = f
     params, real, structs, _ = signature(f, suffix)
     names = [s.lower() for s in structs] + real + ["out"]
-    lines = [f"/// The `{suffix}` form of `{PREFIX}{name}`.", "/// # Safety", "/// Pointers must be aligned and valid; outputs and detail must be writable and disjoint.", "#[unsafe(no_mangle)]", f"pub unsafe extern \"C\" fn {PREFIX}{name}_{suffix}({', '.join(params)}) -> i32 {{", f"    finish(run(&{names!r}, || {{".replace("'", '"')]
+    lines = [f"/// The `{suffix}` form of the plain C function `{name}`.", "/// # Safety", "/// Pointers must be aligned and valid; outputs and detail must be writable and disjoint.", "#[unsafe(no_mangle)]", f"pub unsafe extern \"C\" fn {PREFIX}{name}_{suffix}({', '.join(params)}) -> i32 {{", f"    finish(run(&{names!r}, || {{".replace("'", '"')]
     for s in [s.lower() for s in structs] + ["out"]:
         lines.append(f'        not_null("{s}", {s})?;')
     for kind in structs:
@@ -105,7 +105,7 @@ def wrapper(f, suffix):
     elif shape == "compound":
         lines.append("        let compound = ricemath_fluid_channel::shapes::Compound { bottom_width, side_slope, bank_height, left_width, right_width };")
         call = ["&compound", *real[5:]]
-    path = f"ricemath_fluid_channel::{module}::{core}{'_ratio' if exact else ''}"
+    path = f"{module}::{core}{'_ratio' if exact else ''}"
     lines.append(f"        let value = {path}({', '.join(call)})?;")
     if exact:
         lines.append("        let value = output_ratio(value)?;")
@@ -117,7 +117,7 @@ def wrapper(f, suffix):
 
 def render(found):
     """Build the Rust module from the table and existing export shapes."""
-    lines = [BANNER, "use super::*;", "use ricemath_fluid_channel::{ExactNumber, Fraction};", '''
+    lines = [BANNER, "use super::*;", "//! Checked integer and ratio C exports.\n", "use ricemath_fluid_channel::{ExactNumber, Fraction, shapes, sediment};", '''
 /// An exact C input ratio; a zero denominator is invalid.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]

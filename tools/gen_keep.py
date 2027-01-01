@@ -42,7 +42,7 @@ def locate(name: str, paths: dict[str, str]) -> str:
     found = [
         prefix
         for file, prefix in sorted(paths.items())
-        if word.search((SOURCES / file).read_text(encoding="utf-8"))
+        if word.search(re.sub(r"//[^\n]*", "", (SOURCES / file).read_text(encoding="utf-8")))
     ]
     if len(found) != 1:
         message = f"gen_keep: {name} is in {len(found)} source files of capi/src"
