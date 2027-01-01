@@ -51,6 +51,8 @@ def _leaves(name: str, value: object) -> list[object]:
     """Flatten real inputs to select one form for the whole call."""
     if name in LAYOUTS:
         return [getattr(value, field) for field in _fields(name, value)]
+    if name == "stations":
+        return [] if isinstance(value, bytes) else list(value)
     if name == "steps" or (name == "depths" and not isinstance(value, tuple | list)):
         return []
     if isinstance(value, tuple | list):
@@ -95,6 +97,8 @@ def _convert(name: str, value: object, convert: Callable) -> object:
         if isinstance(value, bool):
             message = "bool is not a step count"
             raise TypeError(message)
+        return value
+    if name == "stations" and not isinstance(value, tuple | list):
         return value
     if isinstance(value, tuple | list):
         return [convert(item) for item in value]
