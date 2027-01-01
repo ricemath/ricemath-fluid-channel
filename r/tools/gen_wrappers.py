@@ -12,6 +12,9 @@ HEADER = Path("capi/include/ricemath_fluidchannel.h").read_text(encoding="utf-8"
 PROTOS = re.findall(r"^int32_t rm_fluidchannel_(\w+)\(([^)]*)\);", HEADER, re.MULTILINE)
 FUNCS = {}
 for name, params in PROTOS:
+    # The number forms of this language come with their own task.
+    if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in {n for n, _ in PROTOS}:
+        continue
     if name.endswith("_f32") or name.startswith("error_kind"):
         continue
     if name == "version":
