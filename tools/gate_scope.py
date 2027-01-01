@@ -281,7 +281,10 @@ def self_test() -> int:
     ]
     for key in (*LANGUAGES, RUST, ""):
         langs = kept([LANGUAGES[key][1][0] + "file"]) if key in LANGUAGES else {key} - {""}
-        errors.extend(check_short(text, langs))
+        if langs is None:
+            errors.append(f"{key}: a known scope unexpectedly requires the whole gate")
+        else:
+            errors.extend(check_short(text, langs))
     # Inline environment values launch a command; only plain assignments are setup.
     sample = 'step "MATLAB: test"\nRESULT="target/matlab/out" octave --eval "test()"\n\nXLL_CC=cc\n'
     if split_setup("MATLAB: test", sample) != [
