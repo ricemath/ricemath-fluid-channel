@@ -455,10 +455,7 @@ gvf_u!(
 ///
 /// Method: `docs/methods/gvf.md`, section `direct_step_length_u`.
 ///
-/// # See also
-///
-/// - [`crate::direct_step_length`]: the discrete sum without uncertainty.
-/// - [`gvf_slope_u`]: uncertainty of the local profile slope.
+/// - Source: defined or derived in the method section; no outside source is needed.
 pub fn direct_step_length_u<T: Float>(
     section: Section<Measured<T>>,
     discharge: Measured<T>,
