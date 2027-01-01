@@ -5,8 +5,9 @@ import functools
 import inspect
 import math
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from fractions import Fraction
+from typing import SupportsFloat, cast
 
 from . import _functions
 from ._errors import check
@@ -36,10 +37,10 @@ def _float32(value: object) -> bool:
 def _fields(name: str, value: object) -> tuple[str, ...]:
     """Select real input fields, excluding unused zero defaults and integer tags."""
     if name == "section":
-        kind = value.kind
+        kind = getattr(value, "kind")
         return _SECTION_FIELDS[kind] if 0 <= kind < len(_SECTION_FIELDS) else ()
     if name == "culvert":
-        return (("diameter",) if value.barrel == 0 else ("span", "rise")) + (
+        return (("diameter",) if getattr(value, "barrel") == 0 else ("span", "rise")) + (
             "length",
             "n",
             "entrance_loss",
@@ -52,7 +53,7 @@ def _leaves(name: str, value: object) -> list[object]:
     if name in LAYOUTS:
         return [getattr(value, field) for field in _fields(name, value)]
     if name == "stations":
-        return [] if isinstance(value, bytes) else list(value)
+        return [] if isinstance(value, bytes) else list(cast("Iterable[object]", value))
     if name == "steps" or (name == "depths" and not isinstance(value, tuple | list)):
         return []
     if isinstance(value, tuple | list):
@@ -62,7 +63,7 @@ def _leaves(name: str, value: object) -> list[object]:
 
 def _double(value: object) -> float:
     """Refuse integers that binary64 cannot represent exactly before conversion."""
-    number = float(value)
+    number = float(cast("SupportsFloat", value))
     if isinstance(value, int) and (not math.isfinite(number) or int(number) != value):
         message = "integer cannot be represented exactly as float"
         raise ValueError(message)
@@ -81,7 +82,7 @@ def _single(value: object) -> float:
 
 def _ratio(value: object) -> _Ratio:
     """Convert an integer or Fraction after checking the signed 64-bit ABI limits."""
-    exact = Fraction(value)
+    exact = Fraction(cast("int | Fraction", value))
     if not -(2**63) <= exact.numerator < 2**63 or not 0 < exact.denominator < 2**63:
         message = "ratio numerator or denominator is outside the signed 64-bit range"
         raise OverflowError(message)
@@ -114,7 +115,9 @@ def _call_ratio(name: str, values: dict[str, object]) -> object:
             *(values.pop(key) for key in LAYOUTS["reach"][0].split())
         )
         if name == "direct_step_length":
-            values["depth_start"], values["depth_end"] = values.pop("depths")
+            values["depth_start"], values["depth_end"] = cast(
+                "Iterable[object]", values.pop("depths")
+            )
     inputs, types = [], []
     for key in form[6]:
         value = values[key]
