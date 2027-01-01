@@ -343,3 +343,97 @@ export async function loadExpansion(source) {
 }
 
 // NUMBER_FORM_DESCRIPTORS
+
+/** @typedef {{num: bigint, den: bigint}} Ratio */
+/** @param {string} reason @returns {never} */
+function badNumber(reason) {
+  throw new FluidChannelError(STATUS.INVALID_INPUT, 'invalid_input', '', reason);
+}
+/** @param {bigint} num @param {bigint} den @returns {Ratio} */
+function reduced(num, den) {
+  if (den === 0n) badNumber('a ratio denominator must not be zero');
+  if (den < 0n) { num = -num; den = -den; }
+  let a = num < 0n ? -num : num;
+  let b = den;
+  while (b !== 0n) { const rest = a % b; a = b; b = rest; }
+  return {num: num / a, den: den / a};
+}
+/** Check input parts before reduction, so cancellation cannot hide an oversized input.
+ * @param {unknown} value @param {boolean} integer @returns {Ratio}
+ */
+function inputRatio(value, integer) {
+  if (integer && typeof value !== 'bigint') badNumber('I64 inputs must be bigint');
+  const pair = typeof value === 'bigint' ? {num: value, den: 1n} : value;
+  if (!pair || typeof pair !== 'object' || !('num' in pair) || !('den' in pair)) {
+    badNumber('expected bigint or { num, den } with bigint parts');
+  }
+  const {num, den} = /** @type {Ratio} */ (pair);
+  if (typeof num !== 'bigint' || typeof den !== 'bigint') badNumber('ratio parts must be bigint');
+  const limit = 1n << 63n;
+  if (num < -limit || num >= limit || den < -limit || den >= limit) {
+    badNumber('input is outside the signed 64-bit integer range');
+  }
+  return reduced(num, den);
+}
+/** @param {Ratio} value @param {boolean} exact @returns {number} */
+function ratioNumber(value, exact) {
+  const result = Number(value.num) / Number(value.den);
+  if (!exact && value.den === 1n && BigInt(result) !== value.num) {
+    badNumber('integer is not exactly representable as a JavaScript number');
+  }
+  return result;
+}
+/** @param {string} operation @param {Ratio} a @param {Ratio} b @returns {Ratio} */
+function ratioOp(operation, a, b) {
+  switch (operation) {
+    case 'add': return reduced(a.num * b.den + b.num * a.den, a.den * b.den);
+    case 'sub': return reduced(a.num * b.den - b.num * a.den, a.den * b.den);
+    case 'mul': return reduced(a.num * b.num, a.den * b.den);
+    case 'div': return reduced(a.num * b.den, a.den * b.num);
+    default: return badNumber('unknown exact operation');
+  }
+}
+/** Transform real fields and lists, leaving discrete record tags as numbers.
+ * @param {unknown} value @param {(value: unknown) => any} scalar @returns {any}
+ */
+function mapNumberInput(value, scalar) {
+  if (Array.isArray(value)) return value.map(item => mapNumberInput(item, scalar));
+  if (value && typeof value === 'object' && !('num' in value) && !('den' in value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+      [key, key === 'kind' || key === 'barrel' ? item : mapNumberInput(item, scalar)]));
+  }
+  return scalar(value);
+}
+/** Add generated suffix members without changing the existing plain functions.
+ * @param {Expansion} target @param {Expansion} single @param {Expansion} wide
+ */
+function attachNumberForms(target, single, wide) {
+  for (const [member, whole, f32, ratio, integer] of numberForms) {
+    const plain = wide[member];
+    const nativeSingle = single[member];
+    if (!plain || !nativeSingle) continue;
+    // Whole parameters are identified from the generated signature positions.
+    const discrete = whole.length ? [member === 'directStepLength' ? 3 : -1] : [];
+    if (f32 !== '-') target[`${member}F32`] = (...args) => {
+      const rounded = args.map((arg, i) => discrete.includes(i) ? arg
+        : mapNumberInput(arg, value => {
+          if (typeof value !== 'number') badNumber('F32 inputs must be numbers');
+          return Math.fround(/** @type {number} */ (value));
+        }));
+      const result = nativeSingle(...rounded);
+      return Array.isArray(result) ? Object.freeze(result.map(Math.fround)) : Math.fround(result);
+    };
+    for (const [suffix, available] of [['Ratio', ratio], ['I64', integer]]) {
+      if (available === '-') continue;
+      target[`${member}${suffix}`] = (...args) => {
+        const exact = exactForms[member];
+        const pairs = args.map((arg, i) => discrete.includes(i) ? arg
+          : mapNumberInput(arg, value => inputRatio(value, suffix === 'I64')));
+        const numeric = pairs.map((arg, i) => discrete.includes(i) ? arg
+          : mapNumberInput(arg, value => ratioNumber(/** @type {Ratio} */ (value), !!exact)));
+        const result = plain(...numeric);
+        return exact ? exact(pairs) : result;
+      };
+    }
+  }
+}
